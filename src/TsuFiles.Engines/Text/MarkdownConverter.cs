@@ -29,7 +29,7 @@ public sealed class MarkdownConverter : IConverter
 
     public async Task<IReadOnlyList<string>> ConvertAsync(ConversionStep step, IProgress<double>? progress, CancellationToken cancellationToken)
     {
-        var markdown = HwpxConverter.DecodeText(await File.ReadAllBytesAsync(step.InputPath, cancellationToken));
+        var markdown = DocumentReaders.DecodeText(await File.ReadAllBytesAsync(step.InputPath, cancellationToken));
         progress?.Report(0.3);
         var output = step.Output.Allocate(step.To);
         if (output is null)

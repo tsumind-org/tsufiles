@@ -16,7 +16,7 @@ Một sản phẩm của [TsuMIND](https://tsudev.com).
 trọn vẹn không cần internet và không cần tài khoản; kiểm tra cập nhật là tùy chọn.
 
 Kéo tệp, thả vào một định dạng trên vòng "donut" mở ra ngay tại con trỏ chuột là xong. Hơn 260 định dạng: ảnh, PDF,
-Word, Excel, PowerPoint, HWP/HWPX, video, âm thanh, sách điện tử, tệp nén, CAD, bản đồ, 3D... Mọi xử lý chạy **trên
+Word, Excel, PowerPoint, video, âm thanh, sách điện tử, tệp nén, CAD, bản đồ, 3D... Mọi xử lý chạy **trên
 máy của bạn**, không tải tệp lên bất kỳ máy chủ nào, không cần cài Microsoft Office.
 
 <p align="center"><img src="assets/screenshots/tsufiles-toolbar-vi.png" alt="TsuFiles ở kiểu giao diện Cú đêm: trang Thanh công cụ vòng tròn, mỗi loại tệp có một vòng định dạng riêng" width="760"></p>
@@ -70,7 +70,7 @@ Chuẩn bị một lần sau khi clone (giống CI): phông Noto và engine dùn
 ```bash
 dotnet tool install --global PowerShell   # cần cho script build/*.ps1 trên Linux/WSL
 pwsh -NoProfile -File build/fetch-fonts.ps1
-tools/fetch-engines-linux.sh 7zip         # Windows: pwsh build/fetch-engines.ps1 -Only rhwp,pandoc,7zip,exiftool
+tools/fetch-engines-linux.sh 7zip         # Windows: pwsh build/fetch-engines.ps1 -Only rhwp,7zip,exiftool
 ```
 
 ```bash

@@ -1,7 +1,7 @@
 // Spreadsheets between XLSX, XLS, ODS, CSV and TSV without Excel or LibreOffice (XLS / XLT and the XLSM / XLTX
 // variants are read, not written).
-// XLSX / XLS / ODS / CSV / TSV → PDF, HWPX and HTML go through the HWPX writer (sheets become 한글 tables), see
-// HwpxConverter and SheetDocument.
+// XLSX / XLS / ODS / CSV / TSV → PDF goes through the document model (sheets become tables, SheetDocument) and the
+// built-in PDF renderer (RhwpConverter).
 
 using TsuFiles.Core.Conversion;
 using TsuFiles.Engines.Infrastructure;

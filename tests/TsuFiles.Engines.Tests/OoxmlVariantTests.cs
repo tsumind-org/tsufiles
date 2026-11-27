@@ -22,6 +22,8 @@ public class OoxmlVariantTests(EngineFixture fx) : IClassFixture<EngineFixture>
 
     private async Task<string> ConvertAsync(string input, string target)
     {
+        if (target == "hwpx")
+            return await fx.WriteHwpxAsync(input);
         var job = await fx.ConvertAsync([input], new Preset { TargetFormat = target });
         Assert.True(job.State == JobState.Completed, string.Join("; ", job.Files.Select(f => $"{f.ErrorKey} {f.ErrorDetail}")));
         return job.Outputs.Single();
@@ -119,7 +121,7 @@ public class OoxmlVariantTests(EngineFixture fx) : IClassFixture<EngineFixture>
         // Families never mix.
         Assert.DoesNotContain(fx.Converters.Single(c => c.Id == "ooxml").Edges, e => OoxmlConverter.Variants[e.From].Family != OoxmlConverter.Variants[e.To].Family);
         foreach (var from in new[] { "docm", "dotx", "dotm", "xlsm", "xltx", "pptm", "potx", "potm", "ppsx" })
-            Assert.Equal("hwpx-writer", Assert.Single(planner.Plan(from, "hwpx")!.Steps).Converter.Id);
+            Assert.Contains(fx.Converters.Single(c => c.Id == "rhwp").Edges, e => e.From == from && e.To == "pdf");
         Assert.Equal("spreadsheet", Assert.Single(planner.Plan("xlsm", "csv")!.Steps).Converter.Id);
         Assert.Equal("spreadsheet", Assert.Single(planner.Plan("xltx", "csv")!.Steps).Converter.Id);
     }

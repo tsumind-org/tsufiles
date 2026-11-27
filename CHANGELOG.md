@@ -48,6 +48,8 @@ vi: Bỏ các công cụ AI cục bộ (phụ đề Whisper, phóng ảnh Upscay
 en: The local AI tools are gone (Whisper captions, Upscayl upscaling, Ollama translation): slow, and they needed outside software and models
 vi: Bỏ chuyển phông chữ (TTF, OTF, WOFF, EOT, FON), EPS/PS qua Ghostscript và tạo ảnh đĩa ISO; ISO vẫn mở và giải nén được
 en: Font conversion (TTF, OTF, WOFF, EOT, FON), EPS/PS through Ghostscript and making ISO images are gone; ISO images still open and extract
+vi: Bỏ định dạng HWP/HWPX (Hancom, Hàn Quốc) và gói H2Orestart/Java; Word, Excel, PowerPoint, TXT, Markdown, EPUB sang PDF vẫn chạy ngay sau khi cài
+en: HWP/HWPX (the Korean Hancom formats) and the H2Orestart/Java add-on are gone; Word, Excel, PowerPoint, TXT, Markdown and EPUB to PDF still work right after install
 vi: macOS tạm dừng đến quý 1/2027: bản cuối cho macOS là 2.4.1; Windows và Linux phát hành bình thường
 en: macOS is paused until Q1 2027: 2.4.1 is the last macOS release; Windows and Linux releases continue
 vi: Bỏ các bộ xử lý trùng lặp (Pandoc, Calibre, Apple Vision, Unhwp): mỗi loại tệp chỉ một cách chuyển, kết quả như nhau trên mọi máy; nhận dạng chữ dùng Tesseract
@@ -139,6 +141,10 @@ en: Scanned PDF to Word: recognized text you can edit, in place on the page, wit
   còn đọc/ghi EPS, PS (Ghostscript); không còn tạo ảnh đĩa ISO từ thư mục hay tệp nén (donut Thư mục và Phông chữ dựng
   sẵn biến mất). ISO vẫn mở và giải nén bằng 7-Zip. Tệp Illustrator lưu kèm PDF vẫn chuyển được, tệp `.ai` thuần
   PostScript báo lỗi rõ ràng. Nén PDF chỉ dùng bộ nén có sẵn; trang CMYK ra ảnh RGB. Kéo thư mục vào vẫn nén thành ZIP.
+- **Bỏ HWP/HWPX** (phiếu TG1): định dạng văn bản Hancom của Hàn Quốc không dùng ở Việt Nam. Không còn đọc, ghi
+  HWP/HWPX, preset Sang HWPX/HWP, donut HWP dựng sẵn và gói H2Orestart + Java cho LibreOffice. Bộ dựng PDF có sẵn
+  (Word, Excel, PowerPoint, TXT, Markdown, HTML, EPUB... sang PDF không cần Office) vẫn giữ: nó dùng HWPX làm tệp tạm
+  bên trong rồi vẽ PDF bằng rhwp, người dùng không thấy bước này. Cài đặt lên schema 82; preset bạn tự tạo vẫn giữ.
 - **Bộ nhận diện chuẩn v5** (tsudev-standards v5.4.0, phiếu STD50): màu Cú đêm đọc lúc build từ token chuẩn
   (`.standards/tokens/`): tím logo cú `#A970FF` (Tối) / `#7C3AED` (Sáng), nền và chữ theo lớp nền chung, viền nút đạt
   3:1. Website files.tsudev.com dùng cùng token, font tiêu đề Lexend, bộ bo góc "mềm", lần đầu theo chế độ sáng/tối của

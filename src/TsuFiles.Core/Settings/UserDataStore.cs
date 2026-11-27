@@ -285,6 +285,7 @@ public sealed class UserDataStore
         }
         // A bundle from a TsuFiles before back faces has none: a built-in donut gets its default one, as on loading.
         SettingsMigrations.AddBackFaces(Presets, bundle.Profiles);
+        SettingsMigrations.RemoveHwp(Presets, bundle.Profiles); // the library itself has none since schema 82
         // Mixed-selection profiles stay mixed: several may exist, and the catch-all is the first one with nothing
         // checked, so an imported one added at the end never replaces ours.
         foreach (var profile in bundle.Profiles)
@@ -510,6 +511,19 @@ internal static class SettingsMigrations
             settings.TurnedOffFields.RemoveAll(f => string.Equals(f, "font", StringComparison.OrdinalIgnoreCase));
         }
 
+        // v82 (TsuFiles, phiếu TG1 G3a): HWP and HWPX are no formats of TsuFiles; the HWPX writer became part of the
+        //      built-in PDF renderer (rhwp), and LibreOffice no longer gets the H2Orestart extension and its Java.
+        if (settings.SchemaVersion < 82)
+        {
+            foreach (var id in RemovedHwpEngines)
+            {
+                settings.EnginePriority.RemoveAll(e => string.Equals(e, id, StringComparison.OrdinalIgnoreCase));
+                settings.EngineOwnCopies.Remove(id);
+                settings.NotifiedEngineVersions.Remove(id);
+            }
+            settings.TurnedOffFields.RemoveAll(f => string.Equals(f, "hwp", StringComparison.OrdinalIgnoreCase));
+        }
+
         if (settings.Triggers.Count == 0)
             settings.Triggers = TriggerGesture.Defaults();
 
@@ -518,6 +532,9 @@ internal static class SettingsMigrations
 
     /// <summary>Engine ids removed in schema 77 (phiếu TG1 G2).</summary>
     internal static readonly string[] RemovedEngines = ["pandoc", "calibre", "vision", "unhwp"];
+
+    /// <summary>Engine ids removed in schema 82 (phiếu TG1 G3a): rhwp stays, as the built-in PDF renderer.</summary>
+    internal static readonly string[] RemovedHwpEngines = ["hwpx-writer", "h2orestart", "jre"];
 
     /// <summary>Engine ids removed in schema 80 (phiếu TG1 G3b).</summary>
     internal static readonly string[] RemovedLocalAiEngines = ["whisper", "upscaler", "translator"];
@@ -585,15 +602,11 @@ internal static class SettingsMigrations
         if (from < 6)
             changed |= AddCatalog(presets, profiles);
 
-        // v7: conversions that already worked through another format but were on no donut. HWP as a target (through
-        //     HWPX), PDF → Markdown / EPUB (through DOCX), Word → PNG, HWP → JPG / EPUB (through PDF / DOCX).
+        // v7: conversions that already worked through another format but were on no donut: PDF → Markdown / EPUB
+        //     (through DOCX), Word → PNG. It also added HWP as a target and HWP → JPG / EPUB, which schema 82 takes
+        //     away again, so they are left out here (the migration stays the same when it runs twice).
         if (from < 7)
         {
-            foreach (var preset in BuiltInData.HwpPresets().Where(p => presets.All(existing => existing.Id != p.Id)))
-            {
-                presets.Add(preset);
-                changed = true;
-            }
             foreach (var (profile, preset, after) in Version7Offers)
                 changed |= Offer(presets, profiles, profile, preset, after);
         }
@@ -1139,8 +1152,35 @@ internal static class SettingsMigrations
             changed |= profiles.RemoveAll(p => p.Id is "fonts" or "folders"
                 && p.PresetIds.All(id => id == "zip-all") && (p.BackPresetIds ?? []).All(id => id == "zip-all")) > 0;
         }
+        // v82 (TsuFiles, phiếu TG1 G3a): HWP and HWPX are no formats of TsuFiles. Their built-in presets leave the
+        //      library and every donut, donuts forget .hwp and .hwpx, and the built-in HWP donut goes when no extension
+        //      of the user's own is left on it. The user's own presets for these formats stay and say no engine
+        //      converts them.
+        if (from < 82)
+            changed |= RemoveHwp(presets, profiles);
         return changed;
     }
+
+    /// <summary>
+    /// Schema 82 on a library, or on a bundle as it is imported (a bundle from an older TsuFiles isn't migrated):
+    /// built-in HWP presets, HWP extensions and the built-in HWP donut leave. Returns true when something changed.
+    /// </summary>
+    internal static bool RemoveHwp(List<Preset> presets, List<ToolbarProfile> profiles)
+    {
+        var changed = presets.RemoveAll(p => HwpPresets.Contains(p.Id)) > 0;
+        foreach (var profile in profiles)
+        {
+            changed |= profile.PresetIds.RemoveAll(HwpPresets.Contains) > 0;
+            changed |= profile.BackPresetIds?.RemoveAll(HwpPresets.Contains) > 0;
+            changed |= profile.Extensions.RemoveAll(e => e.Equals("hwp", StringComparison.OrdinalIgnoreCase)
+                                                         || e.Equals("hwpx", StringComparison.OrdinalIgnoreCase)) > 0;
+        }
+        changed |= profiles.RemoveAll(p => p.Id == "hwp" && p.Extensions.Count == 0) > 0;
+        return changed;
+    }
+
+    /// <summary>Built-in HWP and HWPX presets removed in schema 82 (phiếu TG1 G3a).</summary>
+    internal static readonly HashSet<string> HwpPresets = ["to-hwpx", "to-hwp"];
 
     /// <summary>Built-in presets of the local AI tools removed in schema 80 (phiếu TG1 G3b).</summary>
     internal static readonly HashSet<string> LocalAiPresets = ["caption-video", "translate", "tool-upscale"];
@@ -1336,13 +1376,13 @@ internal static class SettingsMigrations
         foreach (var profile in profiles.Where(p => p.BackPresetIds is null && frozen.ContainsKey(p.Id)))
         {
             var front = storedFronts?.GetValueOrDefault(profile.Id) ?? profile.PresetIds;
-            var fresh = current[profile.Id];
-            // Presentations, CAD and mixed have the same front in both layouts, so the front can't tell a new library
-            // from an existing one. Text: the TsuFiles 1.0.1 front plus HWP from schema 7 is exactly the new text front.
-            // Their schema 58 back faces hold every slot of the new ones.
+            // A donut no new library gets (HWP, schema 82) keeps its schema 58 back face.
+            var fresh = current.GetValueOrDefault(profile.Id) ?? frozen[profile.Id];
+            // CAD, mixed and vector have the same front in both layouts, so the front can't tell a new library from an
+            // existing one; their schema 58 back faces hold every slot of the new ones. (Presentations and text were
+            // such donuts until HWP left their new fronts with schema 82.)
             var isNew = front.SequenceEqual(fresh.PresetIds)
-                        && !fresh.PresetIds.SequenceEqual(frozen[profile.Id].PresetIds)
-                        && profile.Id != "text";
+                        && !fresh.PresetIds.SequenceEqual(frozen[profile.Id].PresetIds);
             profile.BackPresetIds = ((isNew ? fresh : frozen[profile.Id]).BackPresetIds ?? []).Where(ids.Contains).ToList();
             changed = true;
         }
@@ -1655,11 +1695,7 @@ internal static class SettingsMigrations
     /// <summary>Presets that settings schema 7 puts on the built-in donuts: (donut, preset, after which preset).</summary>
     private static readonly (string Profile, string Preset, string After)[] Version7Offers =
     [
-        ("pdf", "to-md", "to-txt"), ("pdf", "to-epub", "to-md"), ("pdf", "to-hwp", "to-hwpx"),
-        ("office", "to-hwp", "to-hwpx"), ("office", "to-png", "to-epub"),
-        ("hwp", "to-hwp", "to-hwpx"), ("hwp", "to-jpg", "to-png"), ("hwp", "to-epub", "to-md"),
-        ("spreadsheets", "to-hwp", "to-hwpx"), ("presentations", "to-hwp", "to-hwpx"),
-        ("text", "to-hwp", "to-hwpx"), ("ebooks", "to-hwp", "to-hwpx"),
+        ("pdf", "to-md", "to-txt"), ("pdf", "to-epub", "to-md"), ("office", "to-png", "to-epub"),
     ];
 
     /// <summary>

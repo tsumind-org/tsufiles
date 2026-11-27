@@ -110,8 +110,6 @@ public static class FormatRegistry
         new("p7m", "P7M", FormatCategory.Document, ["p7m"], Writable: false),
 
         // Korean word processor (Hancom)
-        new("hwpx", "HWPX", FormatCategory.Hwp, ["hwpx"]),
-        new("hwp", "HWP", FormatCategory.Hwp, ["hwp"]),
 
         // Spreadsheets
         new("xlsx", "XLSX", FormatCategory.Spreadsheet, ["xlsx"]),

@@ -1,6 +1,6 @@
 // Plain text → HDocument for e-books: paragraphs are separated by empty lines, and hard-wrapped lines inside a
 // paragraph (Project Gutenberg style, ~70 characters) are joined. Text without empty lines keeps one paragraph per
-// line. (TXT → HWPX keeps every line as it is, see HwpxConverter.TextDocument.)
+// line. (TXT → PDF keeps every line as it is, see DocumentReaders.TextDocument.)
 
 using TsuFiles.Engines.Hwp.Hwpx;
 

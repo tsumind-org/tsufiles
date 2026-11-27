@@ -16,11 +16,8 @@ public class DocxToHwpxTests(EngineFixture fx) : IClassFixture<EngineFixture>
     private async Task<string> ConvertAsync(DocxBuilder docx, string name, int? expectImages = 0)
     {
         var path = docx.Save(Path.Combine(fx.NewFolder(), name + ".docx"));
-        var job = await fx.ConvertAsync([path], new Preset { TargetFormat = "hwpx" });
-        Assert.True(job.State == JobState.Completed, string.Join("; ", job.Files.Select(f => $"{f.ErrorKey} {f.ErrorDetail}")));
-        var hwpx = job.Outputs.Single();
+        var hwpx = await fx.WriteHwpxAsync(path);
         ValidPackage(hwpx, expectImages);
-        await ReadableByH2OrestartAsync(fx, hwpx);
         return hwpx;
     }
 

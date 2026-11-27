@@ -111,7 +111,7 @@ public sealed class Preset
     /// <summary>Options used when the input or output is a PDF.</summary>
     public PdfOptions Pdf { get; set; } = new();
 
-    /// <summary>Options used for office / HWP documents.</summary>
+    /// <summary>Options used for office documents.</summary>
     public DocumentOptions Document { get; set; } = new();
 
     /// <summary>Options used for video and audio.</summary>
@@ -1242,11 +1242,11 @@ public sealed class PdfOptions
     public bool FinishesPdf => !string.IsNullOrWhiteSpace(Watermark) || PageNumbers || Password.Length > 0 || PasswordLeftOut;
 
     /// <summary>Formats text read from scans can go into (<see cref="Ocr"/>): those TsuFiles writes from a PDF's text itself.</summary>
-    public static readonly IReadOnlyList<string> OcrTargets = ["pdf", "docx", "txt", "md", "hwpx"];
+    public static readonly IReadOnlyList<string> OcrTargets = ["pdf", "docx", "txt", "md"];
 
     /// <summary>
     /// Recognize the text of scanned pages and pictures with Tesseract (<see cref="Preset.RecognizesTextOf"/>): a PDF
-    /// gets a searchable text layer, a DOCX, TXT, Markdown or HWPX gets the text. Pages that already have text stay as
+    /// gets a searchable text layer, a DOCX, TXT or Markdown gets the text. Pages that already have text stay as
     /// they are.
     /// </summary>
     public bool Ocr { get; set; }
@@ -1269,7 +1269,7 @@ public sealed class PdfOptions
     public PdfOptions Clone() => (PdfOptions)MemberwiseClone();
 }
 
-/// <summary>Options for office and HWP documents.</summary>
+/// <summary>Options for office documents.</summary>
 public sealed class DocumentOptions
 {
     /// <summary>Export PDF/A (archival) when producing PDF from documents.</summary>

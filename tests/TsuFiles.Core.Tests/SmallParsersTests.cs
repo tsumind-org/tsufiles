@@ -25,7 +25,6 @@ public class FormatRegistryTests
     [Theory]
     [InlineData("a.JPEG", "jpg")]
     [InlineData("b.tif", "tiff")]
-    [InlineData("c.HWPX", "hwpx")]
     [InlineData(".md", "md")]
     [InlineData("DSCF0001.HIF", "heic")] // Fujifilm's HEIF
     [InlineData("anim.apng", "apng")]

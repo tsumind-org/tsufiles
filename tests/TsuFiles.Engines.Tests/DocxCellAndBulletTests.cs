@@ -13,9 +13,7 @@ public class DocxCellAndBulletTests(EngineFixture fx) : IClassFixture<EngineFixt
     private async Task<string> ConvertAsync(DocxBuilder docx)
     {
         var source = docx.Save(Path.Combine(fx.NewFolder(), "source.docx"));
-        var job = await fx.ConvertAsync([source], new Preset { TargetFormat = "hwpx" });
-        Assert.True(job.State == JobState.Completed, string.Join("; ", job.Files.Select(f => f.ErrorDetail)));
-        var output = job.Outputs.Single();
+        var output = await fx.WriteHwpxAsync(source);
         ValidPackage(output, 0);
         return output;
     }

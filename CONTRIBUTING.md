@@ -6,10 +6,9 @@ Thanks for helping! TsuFiles (a Vietnamese-first, offline file converter by [Tsu
 
 1. Install the .NET 10 SDK (the exact feature band is pinned in `global.json`, newer patches roll forward).
 2. `pwsh build/fetch-fonts.ps1` (optional, for the Noto Sans UI fonts).
-3. `pwsh build/fetch-engines.ps1 -Only rhwp,pandoc` (optional: rhwp renders HWP/HWPX, and everything converted
-   through HWPX - DOCX, XLSX, CSV, PPTX, Markdown - to PDF, and converts HWP ↔ HWPX; Pandoc adds HTML / Markdown ↔
-   DOCX. XLSX ↔ CSV and anything → HWPX work without either). Without `-Only` it also downloads LibreOffice with
-   H2Orestart and Java (~420 MB), which only older formats such as DOC, XLS and PPT need. Engines in the
+3. `pwsh build/fetch-engines.ps1 -Only rhwp,7zip` (optional: rhwp draws the PDFs of the built-in renderer - DOCX,
+   XLSX, CSV, PPTX, Markdown and the other documents → PDF; XLSX ↔ CSV and → DOCX work without it). Without `-Only`
+   it also downloads LibreOffice (~350 MB), which only older formats such as DOC, XLS and PPT need. Engines in the
    repository's `engines/` folder are picked up by debug builds; users download the large ones from the app.
    TsuFiles can also discover supported engines on `PATH` and in their standard installation folders. Settings >
    Engines lets you choose a specific copy. Microsoft Office is not used.
@@ -68,8 +67,7 @@ local package without it needs the glibc of the machine that built it. Check a p
   Keep the development `.app` at a stable path while testing these permissions. Finder integration is a Quick
   Action under Services; auto-start uses a per-user LaunchAgent.
 - **Engines:** packages are selected by OS and architecture. Linux LibreOffice/Ghostscript and macOS
-  FFmpeg/Ghostscript currently use system or user-selected installations. Linux ARM64 has no Unhwp native binary.
-  The macOS LibreOffice package does not include H2Orestart; native rhwp/Unhwp provide the supported HWP routes.
+  FFmpeg currently use system or user-selected installations.
   Use Settings > Engines to inspect actual availability before comparing formats.
 
 The reusable `portable.yml` workflow builds and tests all four targets and starts the Linux packages on Ubuntu 22.04.

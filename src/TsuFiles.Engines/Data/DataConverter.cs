@@ -48,7 +48,7 @@ public sealed class DataConverter : IConverter
             progress?.Report(0.1);
             if (step.From == "txt" && step.To == "csv")
             {
-                var source = HwpxConverter.DecodeText(File.ReadAllBytes(step.InputPath));
+                var source = DocumentReaders.DecodeText(File.ReadAllBytes(step.InputPath));
                 var table = FreeMasterText.Read(source);
                 cancellationToken.ThrowIfCancellationRequested();
                 if (step.Output.Allocate("csv") is not { } csv)
@@ -134,7 +134,7 @@ public sealed class DataConverter : IConverter
     {
         "xml" => XmlData.Read(path),
         "csv" => CsvData.Read(path),
-        _ => ReadText(HwpxConverter.DecodeText(File.ReadAllBytes(path)), format),
+        _ => ReadText(DocumentReaders.DecodeText(File.ReadAllBytes(path)), format),
     };
 
     private static object? ReadText(string text, string format) => format switch

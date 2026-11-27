@@ -28,6 +28,8 @@ public class PdfReaderTests(EngineFixture fx) : IClassFixture<EngineFixture>
 
     private async Task<string> ConvertAsync(string input, string target)
     {
+        if (target == "hwpx")
+            return await fx.WriteHwpxAsync(input);
         var job = await RunAsync(input, target);
         Assert.True(job.State == JobState.Completed, string.Join("; ", job.Files.Select(f => $"{f.ErrorKey} {f.ErrorDetail}")));
         return job.Outputs.Single();
@@ -413,9 +415,8 @@ public class PdfReaderTests(EngineFixture fx) : IClassFixture<EngineFixture>
     }
 
     [Fact]
-    public async Task Pdf_to_hwpx_goes_through_the_document_model()
+    public async Task Pdf_is_read_into_the_document_model()
     {
-        Assert.Equal("hwpx-writer", Assert.Single(fx.Catalog.CreatePlanner().Plan("pdf", "hwpx")!.Steps).Converter.Id);
         Assert.Equal("pdf-text", Assert.Single(fx.Catalog.CreatePlanner().Plan("pdf", "txt")!.Steps).Converter.Id);
 
         var hwpx = await ConvertAsync(Report(fx.NewFolder()), "hwpx");

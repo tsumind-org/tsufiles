@@ -135,7 +135,8 @@ public partial class BackFaceTests
         profiles.Insert(0, mine);
         // A preset of the default back face the user deleted stays deleted.
         presets.RemoveAll(p => p.Id == "to-gif");
-        var fronts = profiles.ToDictionary(p => p.Id, p => p.PresetIds.ToList());
+        // Schema 82 then takes HWP off the fronts and the HWP donut away.
+        var fronts = profiles.ToDictionary(p => p.Id, p => p.PresetIds.Where(id => id is not ("to-hwpx" or "to-hwp")).ToList());
 
         Assert.True(SettingsMigrations.ApplyToLibrary(29, presets, profiles));
 
@@ -197,10 +198,9 @@ public partial class BackFaceTests
         var back = NewStore(dir);
 
         // A new library: its fronts are still the new ones, so its new back faces return (the PDF back keeps split and
-        // merge, the images back half size and the image editor). Presentations, CAD, mixed and vector (since EPS left
-        // with schema 81) have the same front in both layouts and text the front of a Filee 1.0.1 library after schema 7:
-        // these five get the schema 58 ones.
-        string[] schema58Backs = ["presentations", "cad", "mixed", "vector", "text"];
+        // merge, the images back half size and the image editor). CAD, mixed and vector (since EPS left with schema 81)
+        // have the same front in both layouts: these three get the schema 58 ones.
+        string[] schema58Backs = ["cad", "mixed", "vector"];
         Assert.Equal(BuiltInData.CreateProfiles().Select(p => p.Id), back.Profiles.Select(p => p.Id));
         foreach (var expected in BuiltInData.CreateProfiles())
         {
@@ -236,8 +236,8 @@ public partial class BackFaceTests
         // The fronts as read are the new ones, so the new back faces; the migrations before 30 then add front slots, and
         // v31, v33 and v37 back slots, as for any library of that schema.
         Assert.Equal(schema == 4
-            ? ["to-png", "to-jpg", "pdf-long-image", "to-docx", "pdf-slides", "to-hwp", "to-md", "to-epub"]
-            : ["to-png", "to-jpg", "pdf-long-image", "to-docx", "pdf-slides", "to-txt", "to-md", "to-epub", "to-hwpx", "to-hwp"],
+            ? ["to-png", "to-jpg", "pdf-long-image", "to-docx", "pdf-slides", "to-md", "to-epub"]
+            : ["to-png", "to-jpg", "pdf-long-image", "to-docx", "pdf-slides", "to-txt", "to-md", "to-epub"],
             Profile(back, "pdf").PresetIds);
         Assert.Equal(["pdf-edit", "pdf-split", "merge-pdf", "compress-pdf", "remove-metadata", "to-tiff", "to-html", "zip-all"],
             Profile(back, "pdf").BackPresetIds);
@@ -248,8 +248,7 @@ public partial class BackFaceTests
             Profile(back, "video").PresetIds);
         Assert.Equal(["tool-clip", "crop-video", "compress-video", "merge-videos", "remove-metadata", "mp4-av1", "extract-frames-png",
             "live-photo-iphone", "motion-photo-android", "extract-audio", "zip-all"], Profile(back, "video").BackPresetIds);
-        Assert.Equal(["to-pdf", "to-docx", "to-hwpx", "to-hwp", "to-png", "to-jpg", "to-txt", "merge-pdf", "to-epub"], Profile(back, "hwp").PresetIds);
-        Assert.Equal(["to-html", "to-odt", "pdf-long-image", "zip-all"], Profile(back, "hwp").BackPresetIds);
+        Assert.DoesNotContain(back.Profiles, p => p.Id == "hwp"); // schema 82
     }
 
     [Theory]

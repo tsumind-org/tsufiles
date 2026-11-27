@@ -132,8 +132,6 @@ public static class BuiltInData
         .. MediaToolPresets(),
         .. MergeImagesPresets(),
         new() { Id = "to-docx", Name = "DOCX", TargetFormat = "docx" },
-        new() { Id = "to-hwpx", Name = "HWPX", TargetFormat = "hwpx" },
-        .. HwpPresets(),
         new() { Id = "to-odt", Name = "ODT", TargetFormat = "odt" },
         new() { Id = "to-rtf", Name = "RTF", TargetFormat = "rtf" },
         new() { Id = "to-txt", Name = "TXT", TargetFormat = "txt" },
@@ -513,12 +511,6 @@ public static class BuiltInData
         new() { Id = "to-ttml", Name = "TTML", TargetFormat = "ttml" },
     ];
 
-    /// <summary>HWP as a target, through HWPX (added in settings schema 7, see SettingsMigrations).</summary>
-    public static List<Preset> HwpPresets() =>
-    [
-        new() { Id = "to-hwp", Name = "HWP", TargetFormat = "hwp" },
-    ];
-
     /// <summary>Spreadsheet targets (added in settings schema 5, see SettingsMigrations).</summary>
     public static List<Preset> SpreadsheetPresets() =>
     [
@@ -687,23 +679,23 @@ public static class BuiltInData
     public static List<ToolbarProfile> CreateProfiles()
     {
         var profiles = ProfilesSchema58();
+        // HWP and HWPX are no formats of TsuFiles since settings schema 82 (phiếu TG1 G3a): no new library gets their donut.
+        profiles.RemoveAll(p => p.Id == "hwp");
         foreach (var profile in profiles)
         {
             (List<string> Front, List<string> Back) layout = profile.Id switch
             {
                 "images" => (["to-png", "to-jpg", "to-webp", "to-gif", "to-pdf", "trace-svg"],
                     ["tool-crop", "rotate", "remove-background", "merge-images", "compress-image", "half-size", "tool-image-edit", "zip-all"]),
-                "pdf" => (["to-png", "to-jpg", "to-docx", "pdf-slides", "to-txt", "to-hwpx", "to-hwp"],
+                "pdf" => (["to-png", "to-jpg", "to-docx", "pdf-slides", "to-txt"],
                     ["pdf-edit", "pdf-split", "merge-pdf", "compress-pdf", "remove-metadata", "to-tiff", "to-html", "zip-all"]),
-                "office" => (["to-pdf", "to-hwpx", "to-hwp", "to-docx", "to-txt", "to-png", "merge-pdf"],
+                "office" => (["to-pdf", "to-docx", "to-txt", "to-png", "merge-pdf"],
                     ["to-md", "pdf-long-image", "zip-all"]),
-                "spreadsheets" => (["to-pdf", "to-xlsx", "to-csv", "to-hwpx", "to-hwp", "merge-pdf"],
+                "spreadsheets" => (["to-pdf", "to-xlsx", "to-csv", "merge-pdf"],
                     ["tool-sheet-studio", "to-docx", "to-vcf", "to-ics", "zip-all"]),
-                "presentations" => (["to-pdf", "to-png", "to-jpg", "to-pptx", "to-hwpx", "to-hwp", "merge-pdf"],
+                "presentations" => (["to-pdf", "to-png", "to-jpg", "to-pptx", "merge-pdf"],
                     ["to-odp", "pdf-long-image", "to-docx", "zip-all"]),
-                "hwp" => (["to-pdf", "to-docx", "to-hwpx", "to-hwp", "to-png", "to-txt", "merge-pdf"],
-                    ["to-html", "to-odt", "pdf-long-image", "zip-all"]),
-                "text" => (["to-pdf", "to-hwpx", "to-hwp", "to-docx", "to-html", "to-txt"],
+                "text" => (["to-pdf", "to-docx", "to-html", "to-txt"],
                     ["to-md", "to-odt", "merge-pdf", "zip-all"]),
                 "ebooks" => (["to-pdf", "to-epub", "to-docx", "to-txt", "to-fb2", "to-kepub"], ["to-md", "zip-all"]),
                 // Every frame as pictures stays behind a flip: a missed front slice must not create thousands of files.

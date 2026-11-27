@@ -134,6 +134,8 @@ public class MhtmlTests(EngineFixture fx) : IClassFixture<EngineFixture>
 
     private async Task<string> ConvertAsync(string input, string target)
     {
+        if (target == "hwpx")
+            return await fx.WriteHwpxAsync(input);
         var job = await fx.ConvertAsync([input], new Preset { TargetFormat = target });
         Assert.True(job.State == JobState.Completed, string.Join("; ", job.Files.Select(f => $"{f.ErrorKey} {f.ErrorDetail}")));
         return job.Outputs.Single();
@@ -161,9 +163,8 @@ public class MhtmlTests(EngineFixture fx) : IClassFixture<EngineFixture>
 
         Assert.Equal("email", Assert.Single(planner.Plan("mhtml", "html")!.Steps).Converter.Id);
         Assert.Equal("docx-writer", Assert.Single(planner.Plan("mhtml", "docx")!.Steps).Converter.Id);
-        Assert.Equal("hwpx-writer", Assert.Single(planner.Plan("mhtml", "hwpx")!.Steps).Converter.Id);
-        Assert.Equal(["hwpx-writer", "rhwp"], planner.Plan("mhtml", "pdf")!.Steps.Select(s => s.Converter.Id));
-        foreach (var target in new[] { "txt", "md", "epub", "hwp" })
+        Assert.Equal("rhwp", Assert.Single(planner.Plan("mhtml", "pdf")!.Steps).Converter.Id);
+        foreach (var target in new[] { "txt", "md", "epub" })
             Assert.NotNull(planner.Plan("mhtml", target));
     }
 

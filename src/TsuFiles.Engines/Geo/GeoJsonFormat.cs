@@ -62,7 +62,7 @@ internal static class GeoJsonFormat
         // the parser alone would accept invalid UTF-8 inside strings and fail later, in an unhelpful way.
         if (Utf8.IsValid(bytes.AsSpan(skip)))
             return JsonDocument.Parse(bytes.AsMemory(skip), options);
-        return JsonDocument.Parse(HwpxConverter.DecodeText(bytes), options);
+        return JsonDocument.Parse(DocumentReaders.DecodeText(bytes), options);
     }
 
     private static void ReadCrs(JsonElement root, GeoDataset dataset)

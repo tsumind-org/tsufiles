@@ -81,6 +81,8 @@ public class DocxEquationTests(EngineFixture fx) : IClassFixture<EngineFixture>
     private async Task<string> ConvertAsync(DocxBuilder docx, string name, string target)
     {
         var path = docx.Save(Path.Combine(fx.NewFolder(), name + ".docx"));
+        if (target == "hwpx")
+            return await fx.WriteHwpxAsync(path);
         var job = await fx.ConvertAsync([path], new Preset { TargetFormat = target });
         Assert.True(job.State == JobState.Completed, string.Join("; ", job.Files.Select(f => $"{f.ErrorKey} {f.ErrorDetail}")));
         return job.Outputs.Single();
@@ -215,7 +217,6 @@ public class DocxEquationTests(EngineFixture fx) : IClassFixture<EngineFixture>
         var paraPr = HeadItem(hwpx, "paraPr", (string)display.Attribute("paraPrIDRef")!);
         Assert.Equal("CENTER", (string?)paraPr.Element(Hh + "align")!.Attribute("horizontal"));
 
-        await ReadableByH2OrestartAsync(fx, hwpx);
         RenderWithRhwp(fx, hwpx, "docx-equations");
     }
 
@@ -266,21 +267,6 @@ public class DocxEquationTests(EngineFixture fx) : IClassFixture<EngineFixture>
         Assert.Equal((int)System.Math.Ceiling(height * 0.35), After(matrix.Ancestors(Hp + "p").First()));
         Assert.Equal(0, After(ParagraphWith(section, "Text after")));
         Assert.Equal(0, After(ParagraphWith(section, "Inline"))); // a text line holds E = mc^2
-    }
-
-    [Fact]
-    public async Task Hwp_keeps_the_equations()
-    {
-        var rhwp = fx.Converters.Single(c => c.Id == "rhwp");
-        Assert.SkipUnless(fx.Catalog.StatusOf(rhwp).IsAvailable, "rhwp not found (pwsh build/fetch-engines.ps1 -Only rhwp)");
-
-        var hwp = await ConvertAsync(SampleDocument(), "equations-hwp", "hwp");
-        var back = Path.Combine(Path.GetDirectoryName(hwp)!, "back.hwpx");
-        await rhwp.ConvertAsync(new ConversionStep(hwp, "hwp", "hwpx", new Preset(), new FixedPath(back), Path.GetDirectoryName(hwp)!),
-            null, TestContext.Current.CancellationToken);
-        var scripts = Xml(back).Descendants(Hp + "equation").Select(e => e.Element(Hp + "script")!.Value).ToList();
-        Assert.Contains("{{a + b} over {2 c}}", scripts);
-        Assert.Contains("A = pmatrix {1 & 2 # 3 & 4}", scripts);
     }
 
     [Fact]

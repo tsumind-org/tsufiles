@@ -53,7 +53,7 @@ public partial class UserDataStoreTests
             // The receiving library is part of the input, not a new installation's changing defaults.
             var library = Schema58Library();
             store.Profiles.Clear();
-            store.Profiles.AddRange(library.Profiles);
+            store.Profiles.AddRange(HwpRemovedTests.WithoutHwp(library.Profiles)); // as schema 82 left it
             store.Presets.Clear();
             store.Presets.AddRange(library.Presets);
             var bundlePath = Path.Combine(dir.Path, "bundle.json");
@@ -77,7 +77,8 @@ public partial class UserDataStoreTests
             "UserWithoutBack" => UserWithoutBackKept(),
             _ => Schema58Library(),
         };
-        Assert.Equal(JsonSerializer.Serialize(expected.Profiles, TsuFilesJsonContext.Default.ListToolbarProfile),
+        // Schema 82 then takes HWP away (written out in HwpRemovedTests.WithoutHwp).
+        Assert.Equal(JsonSerializer.Serialize(HwpRemovedTests.WithoutHwp(expected.Profiles), TsuFilesJsonContext.Default.ListToolbarProfile),
             JsonSerializer.Serialize(store.Profiles, TsuFilesJsonContext.Default.ListToolbarProfile));
         Assert.Equal(JsonSerializer.Serialize(expected.Presets, TsuFilesJsonContext.Default.ListPreset),
             JsonSerializer.Serialize(store.Presets, TsuFilesJsonContext.Default.ListPreset));

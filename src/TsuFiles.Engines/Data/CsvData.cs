@@ -18,7 +18,7 @@ internal static partial class CsvData
     /// <summary>The rows of a CSV file as text, delimiter (comma, semicolon or tab) and encoding detected.</summary>
     public static List<List<string>> ReadRows(string path)
     {
-        var text = HwpxConverter.DecodeText(File.ReadAllBytes(path));
+        var text = DocumentReaders.DecodeText(File.ReadAllBytes(path));
         var rows = CsvFormat.Parse(text, CsvFormat.DetectDelimiter(text));
         rows.RemoveAll(row => row.All(cell => cell.Length == 0));
         return rows;

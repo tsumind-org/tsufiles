@@ -137,7 +137,7 @@ public sealed class DonutSettings
 public sealed class AppSettings
 {
     /// <summary>Current schema version. Increase when the format changes and add a migration.</summary>
-    public const int CurrentSchemaVersion = 81;
+    public const int CurrentSchemaVersion = 82;
 
     public int SchemaVersion { get; set; } = CurrentSchemaVersion;
 
@@ -219,7 +219,7 @@ public sealed class AppSettings
     /// <summary>Engine ids in preferred order (see <see cref="Conversion.ConverterCatalog.Priority"/>).</summary>
     public List<string> EnginePriority { get; set; } =
     [
-        "magick", "pdfium", "pdfsharp", "rhwp", "markdown", "spreadsheet", "ooxml", "hwpx-writer", "docx-writer",
+        "magick", "pdfium", "pdfsharp", "rhwp", "markdown", "spreadsheet", "ooxml", "docx-writer",
         "pdf-text", "pdf-slides", "email", "data", "vector", "icns", "cad", "model3d", "geo", "archive", "ebook",
         "subtitle", "wic", "ffmpeg", "libreoffice",
     ];
@@ -247,15 +247,9 @@ public sealed class AppSettings
 
     /// <summary>
     /// With LibreOffice installed, presentations (PPTX, PPT, ODP) → PDF go through it instead of the built-in route
-    /// (HWPX writer and rhwp): slide backgrounds and shape positions come out as in PowerPoint.
+    /// (rhwp): slide backgrounds and shape positions come out as in PowerPoint.
     /// </summary>
     public bool LibreOfficeForSlides { get; set; } = true;
-
-    /// <summary>
-    /// With LibreOffice and H2Orestart installed, HWP / HWPX → PDF go through it instead of rhwp: a way around a
-    /// document rhwp lays out wrong (each engine gets different documents right).
-    /// </summary>
-    public bool LibreOfficeForHwp { get; set; }
 
     /// <summary>
     /// With LibreOffice installed, Word documents (DOCX, DOC, ODT, RTF) → PDF go through it instead of the built-in

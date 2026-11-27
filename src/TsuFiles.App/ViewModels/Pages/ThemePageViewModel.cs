@@ -52,7 +52,7 @@ public sealed partial class ThemePageViewModel : ObservableObject, IDisposable
             new DonutItem { Id = "a", Label = "PNG" },
             new DonutItem { Id = "b", Label = "PDF" },
             new DonutItem { Id = "c", Label = "WEBP" },
-            new DonutItem { Id = "d", Label = "HWPX" },
+            new DonutItem { Id = "d", Label = "DOCX" },
             new DonutItem { Id = "e", Label = "JPG 70%", Caption = "JPG" },
             new DonutItem { Id = "f", Label = "TIFF" },
         ];

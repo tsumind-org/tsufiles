@@ -17,16 +17,16 @@ const heKhac = [
 ].filter((h) => !ban || ban.goi.some((g) => `goi-${g.nenTang}` === h.neo));
 const lenhScoop = caiBangLenh.kenh.find((k) => k.he === 'windows')?.lenh.join('\n');
 // Ví dụ đường chuyển đổi (minh hoạ, không phải vùng thả thật: website không nhận tệp)
-const viDu = [['HEIC', 'JPG'], ['PDF', 'DOCX'], ['MKV', 'MP4'], ['HWP', 'DOCX']];
+const viDu = [['HEIC', 'JPG'], ['PDF', 'DOCX'], ['MKV', 'MP4'], ['DOCX', 'PDF']];
 const buoc = [
   { t: 'Giữ phím và kéo tệp', d: 'Giữ Ctrl (Option trên macOS) rồi kéo một hay nhiều tệp, từ trình quản lý tệp hoặc từ trình duyệt.' },
   { t: 'Vòng tròn mở ra tại con trỏ', d: 'Chỉ những định dạng hợp với tệp đang kéo mới hiện. Nhấn Tab hoặc lăn chuột để lật sang công cụ ít dùng.' },
   { t: 'Thả vào định dạng muốn có', d: 'Tệp kết quả nằm cạnh tệp gốc (hoặc thư mục bạn chọn). Không hộp thoại, không bước thừa.' },
 ];
 const tinhNang = [
-  { t: 'Hơn 260 định dạng', d: 'Ảnh, PDF, Word, Excel, PowerPoint, HWP, video, âm thanh, phụ đề, sách điện tử, tệp nén, CAD, phông chữ, bản đồ, 3D.' },
+  { t: 'Hơn 260 định dạng', d: 'Ảnh, PDF, Word, Excel, PowerPoint, video, âm thanh, phụ đề, sách điện tử, tệp nén, CAD, bản đồ, 3D.' },
   { t: 'Không cần Microsoft Office', d: 'Phần lớn chuyển đổi chạy bằng bộ đọc, bộ ghi có sẵn. Engine tùy chọn (LibreOffice, FFmpeg, Pandoc...) chỉ tải khi cần.' },
-  { t: 'Nhiều tệp cùng lúc', d: 'Chuyển song song cả loạt tệp. Đường đi nhiều bước (HWP sang HWPX sang DOCX) được tự tìm.' },
+  { t: 'Nhiều tệp cùng lúc', d: 'Chuyển song song cả loạt tệp. Đường đi nhiều bước (DOCX sang PDF sang PNG) được tự tìm.' },
   { t: 'Preset theo loại tệp', d: 'Mỗi loại tệp một thanh công cụ riêng: chất lượng, kích thước, DPI, trang PDF, nén, video, thư mục và tên tệp đầu ra.' },
   { t: 'Thư mục theo dõi', d: 'Tệp nào rơi vào thư mục đã chọn đều được chuyển tự động, kết quả gom vào một chỗ.' },
   { t: 'Dòng lệnh tsufiles', d: 'Dùng chung engine và preset với ứng dụng, có đầu ra JSON cho script. Xem trang Dòng lệnh.' },
@@ -36,12 +36,12 @@ const tinhNang = [
 const nhom = [
   'Ảnh: JPG, PNG, WEBP, AVIF, HEIC, RAW máy ảnh, PSD...',
   'PDF: sang DOCX, ảnh, PPTX; ghép, tách, nén',
-  'Văn bản: DOCX, DOC, ODT, RTF, EML, MSG, HWP',
+  'Văn bản: DOCX, DOC, ODT, RTF, EML, MSG',
   'Bảng tính: XLSX, XLS, ODS, CSV, JSON',
   'Trình chiếu: PPTX, PPT, ODP sang PDF, ảnh',
   'Video, âm thanh: MP4, MKV, MP3, FLAC... (FFmpeg)',
   'Sách điện tử: EPUB, MOBI, AZW3, CBZ',
-  'Tệp nén, CAD, phông chữ, dữ liệu, bản đồ, 3D',
+  'Tệp nén, CAD, dữ liệu, bản đồ, 3D',
 ];
 const baoMat = [
   { t: 'Tệp không rời khỏi máy', d: 'Không tải tệp lên máy chủ nào, không thu thập dữ liệu, không cần tài khoản. Chuyển đổi chạy được khi không có mạng.' },

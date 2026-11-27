@@ -8,12 +8,12 @@ namespace TsuFiles.Engines.Infrastructure;
 
 /// <summary>One download from engines.json.</summary>
 /// <param name="Kind">
-/// Archive format: zip, tar.gz, tar.xz, dmg, msi, oxt, conda or nsis.
+/// Archive format: zip, tar.gz, tar.xz, dmg, msi, conda or nsis.
 /// </param>
 /// <param name="Size">Download size in bytes.</param>
 public sealed record EngineComponent(string Id, string Version, string Url, string Sha256, long Size, string Kind);
 
-/// <summary>A set of components the user installs together, e.g. LibreOffice with its HWP import filter and Java.</summary>
+/// <summary>A set of components the user installs together (one or more), e.g. LibreOffice.</summary>
 /// <param name="Components">Installed in this order (the LibreOffice extension needs LibreOffice first).</param>
 /// <param name="InstalledSize">Approximate size on disk in bytes, shown before installing.</param>
 /// <param name="ConverterIds">Engines (<see cref="TsuFiles.Core.Conversion.IConverter.Id"/>) the package provides.</param>
@@ -43,7 +43,7 @@ public static class EngineDownloads
     /// </summary>
     public static IReadOnlyList<EnginePackage> Packages { get; } =
     [
-        new("libreoffice", OperatingSystem.IsWindows() ? ["libreoffice", "h2orestart", "jre"] : ["libreoffice"], 1_265_000_000, ["libreoffice"]),
+        new("libreoffice", ["libreoffice"], 1_265_000_000, ["libreoffice"]),
         new("ffmpeg", ["ffmpeg"], 272_000_000, ["ffmpeg"]),
         new("tesseract", ["tesseract"], 168_000_000, ["tesseract"]),
         // The Metadata tool reads with it and its conversions write with it (TsuFiles.Engines.Metadata).
@@ -70,7 +70,7 @@ public static class EngineDownloads
         if (OperatingSystem.IsLinux())
             return package.Id switch
             {
-                "libreoffice" => "Install LibreOffice using your distribution's package manager (Ubuntu/Debian: sudo apt install libreoffice), then check again. HWP import through LibreOffice also needs Java and the H2Orestart extension.",
+                "libreoffice" => "Install LibreOffice using your distribution's package manager (Ubuntu/Debian: sudo apt install libreoffice), then check again.",
                 "tesseract" => "Install Tesseract using your distribution's package manager (Ubuntu/Debian: sudo apt install tesseract-ocr), then check again.",
                 _ => $"No TsuFiles download is available for {RuntimeIdentifier}. Install {package.Id} using your distribution's package manager and select its program folder.",
             };

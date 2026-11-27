@@ -1,5 +1,5 @@
 # Checks a portable package the way a user gets it: verifies the archive checksum, unpacks it and runs the CLI,
-# rhwp and 7-Zip from it, including conversions through rhwp (TXT -> HWPX -> HWP -> PDF). On Linux it also loads
+# rhwp and 7-Zip from it, including a conversion through rhwp (TXT -> PDF). On Linux it also loads
 # the X11 input hook back end (libuiohook-xrecord.so) to prove its libraries and glibc requirement resolve.
 # Used by .github/workflows/portable.yml on the build machine and on the oldest supported Ubuntu.
 #
@@ -58,10 +58,8 @@ function Convert-Smoke([string]$source, [string]$target) {
 
 $inputFile = Join-Path $smoke 'sample.txt'
 'TsuFiles 한글 conversion smoke test' | Set-Content -LiteralPath $inputFile -Encoding utf8NoBOM
-$hwpx = Convert-Smoke $inputFile 'hwpx'
-# HWPX -> HWP and HWP -> PDF are rhwp's routes: they run the bundled rhwp from the package.
-$hwp = Convert-Smoke $hwpx 'hwp'
-$pdf = Convert-Smoke $hwp 'pdf'
+# TXT -> PDF is rhwp's route (the built-in PDF renderer): it runs the bundled rhwp from the package.
+$pdf = Convert-Smoke $inputFile 'pdf'
 $header = [Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes($pdf), 0, 5)
 if ($header -ne '%PDF-') { throw "rhwp's PDF does not start with %PDF- ($header)." }
 

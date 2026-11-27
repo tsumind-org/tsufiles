@@ -106,7 +106,7 @@ public class NestingLimitTests(EngineFixture fx) : IClassFixture<EngineFixture>
         Assert.Contains("word/document.xml", error.Detail);
         Assert.Contains("1000 levels", error.Detail);
 
-        var (key, detail) = await fx.ConvertFailsAsync(path, "hwpx");
+        var (key, detail) = await fx.ConvertFailsAsync(path, "epub");
         Assert.Equal(TooLarge, key);
         Assert.Contains("levels", detail);
     }
@@ -232,57 +232,6 @@ public class NestingLimitTests(EngineFixture fx) : IClassFixture<EngineFixture>
         var error = Assert.Throws<ConversionRefusedException>(() => PptxReader.Read(path, Path.Combine(fx.NewFolder(), "media")));
         Assert.Equal(TooLarge, error.ErrorKey);
         Assert.Contains("ppt/slides/slide1.xml", error.Detail);
-    }
-
-    // ───────────────────────── HWPX ─────────────────────────
-
-    /// <summary>An HWPX from the writer whose paragraph "MARK" is replaced by <paramref name="levels"/> tables nested in each other's cell.</summary>
-    private string NestedHwpxTables(int levels)
-    {
-        var document = new HDocument();
-        var section = new HSection();
-        var paragraph = new HParagraph();
-        paragraph.Inlines.Add(new HText("MARK", default));
-        section.Blocks.Add(paragraph);
-        document.Sections.Add(section);
-        var path = Path.Combine(fx.NewFolder(), "nested.hwpx");
-        HwpxWriter.Write(document, path);
-
-        var tables = new StringBuilder();
-        for (var i = 1; i <= levels; i++)
-            tables.Append($"<hp:tbl rowCnt=\"1\" colCnt=\"1\"><hp:tr><hp:tc><hp:subList><hp:p><hp:run><hp:t>level {i}</hp:t></hp:run></hp:p><hp:p><hp:run>");
-        tables.Append("<hp:t>deepest</hp:t>").Append(Repeat("</hp:run></hp:p></hp:subList></hp:tc></hp:tr></hp:tbl>", levels));
-        using var zip = ZipFile.Open(path, ZipArchiveMode.Update);
-        var entry = zip.GetEntry("Contents/section0.xml")!;
-        string xml;
-        using (var reader = new StreamReader(entry.Open()))
-            xml = reader.ReadToEnd();
-        Assert.Contains("<hp:t>MARK</hp:t>", xml);
-        xml = xml.Replace("<hp:t>MARK</hp:t>", tables + "<hp:t>after</hp:t>", StringComparison.Ordinal);
-        entry.Delete();
-        using (var writer = new StreamWriter(zip.CreateEntry("Contents/section0.xml").Open(), new UTF8Encoding(false)))
-            writer.Write(xml);
-        return path;
-    }
-
-    [Fact]
-    public void Hwpx_tables_nested_past_the_limit_keep_their_text()
-    {
-        var document = HwpxReader.Read(NestedHwpxTables(150), Path.Combine(fx.NewFolder(), "media"));
-
-        Assert.InRange(Depth(document), Nesting.MaxDepth, Nesting.MaxDepth + 1);
-        var texts = Texts(document);
-        foreach (var expected in new[] { "level 1", "level 33", "level 150", "deepest", "after" })
-            Assert.Contains(expected, texts);
-        WriteAll(document);
-    }
-
-    [Fact]
-    public void Five_thousand_nested_hwpx_tables_are_refused()
-    {
-        var error = Assert.Throws<ConversionRefusedException>(() => HwpxReader.Read(NestedHwpxTables(5_000), Path.Combine(fx.NewFolder(), "media")));
-        Assert.Equal(TooLarge, error.ErrorKey);
-        Assert.Contains("Contents/section0.xml", error.Detail);
     }
 
     // ───────────────────────── Writers ─────────────────────────
