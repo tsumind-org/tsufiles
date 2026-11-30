@@ -9,6 +9,8 @@
 ^scripts/\(sync\|check\)-standards\.sh:
 # Công cụ đổi tên Filee/Tsudev.Files -> TsuFiles: phải chứa tên cũ để nhận ra chúng
 ^tools/\(doi-ten-tsufiles\|xoa-ten-cu\)\.py:
+# Kế hoạch Phase TM7 mô tả chính việc đổi tên cũ → mới
+^docs/PLAN\.md:
 
 # --- Tên do bên thứ ba quy định / bất khả xâm phạm ---
 # Tài khoản GitHub của chủ dự án

@@ -123,7 +123,7 @@ jobs:
       - run: ./scripts/check-standards.sh
         env:
           STANDARDS_VERIFY_UPSTREAM: '1'
-      # TM7 B7 (NAMING_CONVENTION): chặn tên cũ "tsudev" mới thêm. Dòng được phép: allowlist-legacy.txt hoặc
+      # TM7 B7 (NAMING_CONVENTION): chặn tên cũ "tsudev" mới thêm. Dòng được phép: allowlist-legacy.txt hoặc (TMNC-EXCEPTION: mô tả cổng)
       # TMNC-EXCEPTION trên cùng dòng; mục "TẠM" của allowlist xoá dần theo docs/PLAN.md Phase TM7b.
       - name: Kiểm tên TsuMIND (check-naming)
         run: .standards/scripts/check-naming.sh
