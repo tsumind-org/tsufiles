@@ -234,7 +234,9 @@ public sealed class EnginesCommandTests : IDisposable
             Assert.Equal(own, tesseract.GetProperty("folder").GetString());
             var row = (await Run("engines")).Output.Split('\n').Single(l => l.StartsWith("tesseract ", StringComparison.Ordinal));
             Assert.Contains("own copy", row);
-            Assert.DoesNotContain("1.0", row);
+            // No version for the user's own copy. The folder is left out of the look: its random temporary name can hold
+            // "1.0" itself (filee-own-tesseract-i013i3n1.0jp failed main on 27/11/2026).
+            Assert.DoesNotContain("1.0", row.Replace(own, "", StringComparison.Ordinal));
 
             (code, output, _) = await Run("engines", "install", "tesseract", "--json");
             Assert.Equal(0, code);
