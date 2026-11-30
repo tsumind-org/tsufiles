@@ -31,7 +31,7 @@ Thumbs.db
 src/TsuFiles.App/Assets/Fonts/*.ttf
 src/TsuFiles.App/Assets/Fonts/*.otf
 
-# --- tsudev-standards v3.1.1 (base + dotnet) ---
+# --- tsumind-standards v3.1.1 (base + dotnet) ---
 .env
 .env.*
 !.env.example

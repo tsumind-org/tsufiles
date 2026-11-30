@@ -11,7 +11,7 @@ namespace TsuFiles.Core.Share;
 public static class LotusShare
 {
     /// <summary>Trang tải Lotus Share.</summary>
-    public const string DownloadUrl = "https://lotus.tsudev.com";
+    public const string DownloadUrl = "https://lotus." + ForkDefaults.EcosystemDomain;
 
     /// <summary>AppId của bộ cài Windows (Inno Setup) - khóa gỡ cài đặt là "{AppId}_is1".</summary>
     internal const string WindowsUninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\{21D09887-EE8E-478B-B43F-BD492DE6EFE3}_is1";

@@ -113,7 +113,7 @@ jobs:
   # theo .standards-upstream; STANDARDS_VERIFY_UPSTREAM=1 tải `ref` từ github.com/KnifeLemon/Filee để chống khai giả.
   # Cần toàn bộ lịch sử (fetch-depth: 0) để kiểm `ref` là tổ tiên của HEAD.
   standards:
-    name: Quy ước tsudev
+    name: Quy ước tsumind
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -123,3 +123,10 @@ jobs:
       - run: ./scripts/check-standards.sh
         env:
           STANDARDS_VERIFY_UPSTREAM: '1'
+      # TM7 B7 (NAMING_CONVENTION): chặn tên cũ "tsudev" mới thêm. Dòng được phép: allowlist-legacy.txt hoặc
+      # TMNC-EXCEPTION trên cùng dòng; mục "TẠM" của allowlist xoá dần theo docs/PLAN.md Phase TM7b.
+      - name: Kiểm tên TsuMIND (check-naming)
+        run: .standards/scripts/check-naming.sh
+        env:
+          NAMING_LEGACY: full
+          NAMING_STRICT: '1'

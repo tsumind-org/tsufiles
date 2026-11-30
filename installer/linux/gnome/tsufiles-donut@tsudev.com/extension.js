@@ -111,7 +111,7 @@ export default class TsuFilesDonutExtension extends Extension {
         // X11/XWayland: WM class. Native Wayland (TSUFILES_USE_WAYLAND=1): the app id, which Mutter reports as the WM
         // class, or, when TsuFiles sets none, the connected TsuFiles process or the process name.
         return [window.get_wm_class(), window.get_wm_class_instance(), window.get_gtk_application_id()]
-            .some(value => /^(tsufiles|com\.tsudev\.tsufiles)$/i.test(value ?? '')) ||
+            .some(value => /^(tsufiles|com\.tsumind\.tsufiles|com\.tsudev\.tsufiles)$/i.test(value ?? '')) || // TMNC-EXCEPTION: app id cũ (B8)
             (this._peerPid > 0 && window.get_pid() === this._peerPid) ||
             /^tsufiles$/i.test(this._processName(window) ?? '');
     }

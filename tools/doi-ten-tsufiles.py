@@ -7,9 +7,9 @@ môi trường `FILEE_*` -> `TSUFILES_*` (không giữ tên cũ, ADR-0003). Các
 Filee.exe/filee-cli, AppGuid, COM/Explorer, GNOME, bundle macOS) cần di trú cho bản đã cài, đổi tay ở các PR T3b.
 
 Dùng:
-  python3 -I tools/doi-ten-tsudev.py            đổi tên cả repo (git mv + sửa nội dung)
-  python3 -I tools/doi-ten-tsudev.py --kiem     chỉ liệt kê chỗ còn tên cũ (thoát 1 nếu còn)
-  python3 -I tools/doi-ten-tsudev.py --tep A B  chỉ sửa nội dung các tệp chỉ định (bản vá lấy từ upstream)
+  python3 -I tools/doi-ten-tsufiles.py            đổi tên cả repo (git mv + sửa nội dung)
+  python3 -I tools/doi-ten-tsufiles.py --kiem     chỉ liệt kê chỗ còn tên cũ (thoát 1 nếu còn)
+  python3 -I tools/doi-ten-tsufiles.py --tep A B  chỉ sửa nội dung các tệp chỉ định (bản vá lấy từ upstream)
 """
 
 import pathlib
@@ -41,7 +41,7 @@ SOLUTIONS_OLD, SOLUTION_NEW = ("Filee.slnx", "tsudev-files.slnx"), "TsuFiles.sln
 
 # Lịch sử và tài liệu bản quyền giữ nguyên chữ cũ.
 SKIP_PREFIXES = (".standards/", "logs/", "docs/adr/", "CHANGELOG.md", "LICENSE", "THIRD-PARTY-NOTICES.md",
-                 "tools/doi-ten-tsudev.py", ".standards-upstream", ".gitleaksignore")
+                 "tools/doi-ten-tsufiles.py", ".standards-upstream", ".gitleaksignore")
 TEXT_SUFFIXES = {".cs", ".csproj", ".props", ".targets", ".slnx", ".axaml", ".xaml", ".json", ".jsonc", ".xml", ".yml",
                  ".yaml", ".ps1", ".psm1", ".sh", ".py", ".md", ".txt", ".plist", ".resx", ".manifest", ".js", ".mjs",
                  ".ts", ".astro", ".toml", ".editorconfig", ".runsettings", ".c", ".h", ".rc", ".def", ".iss", ".cmd",

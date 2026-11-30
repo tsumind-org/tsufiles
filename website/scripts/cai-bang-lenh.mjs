@@ -1,7 +1,7 @@
 // Sinh dữ liệu khối "Cài bằng lệnh" của /tai-ve/ lúc build (phiếu 20261114-02, kế hoạch 20261114-01 việc C5).
 //
-// Nguồn sự thật là catalog của BA kho gói tsudev (cùng hợp đồng schema 1 mà tsudev.com/apps đọc qua
-// tsudev/scripts/pkg-catalog-sync.js): APT/RPM pkg.tsudev.com, Scoop bucket, Homebrew tap. Lọc gói có
+// Nguồn sự thật là catalog của BA kho gói tsumind (cùng hợp đồng schema 1 mà tsudev.com/apps đọc qua
+// tsumind/scripts/pkg-catalog-sync.js): APT/RPM pkg.tsudev.com, Scoop bucket, Homebrew tap. Lọc gói có
 // homepage = trang này; bỏ gói chuyển tiếp (replacedBy). KHÔNG chép tay tên gói hay lệnh: kho đổi tên gói thì
 // lần build sau trang tự đúng. Riêng winget đọc mã gói từ packaging/package.json (manifest nằm ở
 // microsoft/winget-pkgs, không có catalog) và chỉ hiện khi "winget" đã ở "channels".
@@ -20,7 +20,7 @@ const NGUON = {
   scoop: 'https://raw.githubusercontent.com/tsumind-org/scoop-bucket/main/catalog.json',
   brew: 'https://raw.githubusercontent.com/tsumind-org/homebrew-tap/main/catalog.json',
 };
-// Vân tay khóa ký kho APT/RPM: giá trị CỨNG, không tin vân tay tải về (khớp PKG_REPO của tsudev và keys/ của
+// Vân tay khóa ký kho APT/RPM: giá trị CỨNG, không tin vân tay tải về (khớp PKG_REPO của tsumind và keys/ của
 // tsumind-org/linux-packages).
 const VAN_TAY = '388310F47FA8224D76C0A9C79745B6AF3EA33C74';
 

@@ -19,9 +19,9 @@
     <Product>TsuFiles</Product>
     <!-- TsuFiles: siêu dữ liệu nhà phát hành theo ECOSYSTEM_IDENTITY 2.3 (Company, Copyright). Thông báo bản
          quyền đầy đủ (giấy phép MIT) nằm trong LICENSE đi kèm mọi bản phát hành. -->
-    <Company>TsuDEV</Company>
-    <Authors>TsuDEV; TsuFiles contributors</Authors>
-    <Copyright>Copyright (c) 2026 TsuDEV</Copyright>
+    <Company>TsuMIND</Company>
+    <Authors>TsuMIND; TsuFiles contributors</Authors>
+    <Copyright>Copyright (c) 2026 TsuMIND</Copyright>
 
     <!-- Single source of truth for the GitHub repository (used by the updater and the About page). -->
     <!-- TsuFiles: bản fork Việt hóa; trình cập nhật chỉ hỏi repo này (không hỏi repo gốc). -->

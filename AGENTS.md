@@ -30,7 +30,7 @@ Bản quy ước repo này đang dùng: xem [`.standards-version`](.standards-ve
 | Khả năng truy cập | `.standards/docs/ACCESSIBILITY.md` |
 
 `MUST NOT` sửa bất kỳ file nào trong `.standards/`. Cần đổi quy ước thì mở đề
-xuất tại repo `tsudev-standards` theo `.standards/docs/SYNC.md` mục 1.
+xuất tại repo `tsumind-standards` theo `.standards/docs/SYNC.md` mục 1.
 
 ## Phần B - Riêng của repo này
 
@@ -65,8 +65,8 @@ dotnet run --project src/TsuFiles.Cli -- help # TSUFILES_LANG=en để xem tiế
 ### B.4. Quy tắc riêng
 
 - Hard fork (ADR-0002): KHÔNG `git merge upstream/main`. Bản vá bảo mật của KnifeLemon/Filee chép thủ công:
-  `git format-patch` -> `python3 -I tools/doi-ten-tsudev.py --tep <tệp>` -> `git apply`, ghi nguồn trong commit.
-- Mã mới dùng tên TsuFiles (`TsuFiles.*`, `TsuFiles*`, ADR-0003); `python3 -I tools/doi-ten-tsudev.py --kiem` phải sạch.
+  `git format-patch` -> `python3 -I tools/doi-ten-tsufiles.py --tep <tệp>` -> `git apply`, ghi nguồn trong commit.
+- Mã mới dùng tên TsuFiles (`TsuFiles.*`, `TsuFiles*`, ADR-0003); `python3 -I tools/doi-ten-tsufiles.py --kiem` phải sạch.
 - Không đổi khóa JSON đầu ra của dòng lệnh (script bên ngoài phụ thuộc).
 - Không bao giờ đưa khóa bí mật ký cập nhật vào repo; quy trình ở `docs/vi/PHAT-HANH.md`.
 - Em-dash trong mã kế thừa: còn miễn theo dòng (`.standards-upstream`) cho tới khi sửa hết; dòng đã sửa thì phải tuân

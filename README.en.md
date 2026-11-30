@@ -10,7 +10,7 @@
 
 **An offline, free and open-source file converter - fully translated into Vietnamese and security-hardened.**
 
-A [TsuDEV](https://tsudev.com) product. Vietnamese version: [README.md](README.md). Website: <https://files.tsudev.com>.
+A [TsuMIND](https://tsudev.com) product. Vietnamese version: [README.md](README.md). Website: <https://files.tsudev.com>.
 
 Drag a file and drop it on a format in the "donut" ring that opens under the pointer - that's it. More than 260
 formats: images, PDF, Word, Excel, PowerPoint, HWP/HWPX, video, audio, e-books, archives, CAD, maps, 3D... Everything
@@ -22,10 +22,10 @@ runs **on your computer**: no file is uploaded anywhere, and Microsoft Office is
 
 | System | Command |
 | --- | --- |
-| Windows (Scoop) | `scoop bucket add tsudev https://github.com/tsumind-org/scoop-bucket; scoop install tsudev/tsudev-files` |
+| Windows (Scoop) | `scoop bucket add tsumind https://github.com/tsumind-org/scoop-bucket; scoop install tsudev/tsudev-files` |
 | Debian, Ubuntu, Fedora | `curl -fsSL https://tsudev.com/install.sh \| sh -s -- tsudev-files` |
 
-The one-line installer only adds the signed TsuDEV repository (APT/DNF, key fingerprint
+The one-line installer only adds the signed TsuMIND repository (APT/DNF, key fingerprint
 `3883 10F4 7FA8 224D 76C0 A9C7 9745 B6AF 3EA3 3C74`) and lets the package manager verify and install
 the package; read it first at <https://tsudev.com/install.sh>. Manual downloads (Windows Setup/Portable, Linux tar.gz)
  are on [GitHub Releases](https://github.com/tsumind-org/tsufiles/releases/latest) with signed `SHA256SUMS`

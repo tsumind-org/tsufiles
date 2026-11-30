@@ -1,11 +1,12 @@
 ---
-// Khối kênh ủng hộ - CÙNG KHUÔN với https://tsudev.com/ung-ho (phiên 55 tsudev, 16/11/2026): khung cảnh báo "nơi
+// Khối kênh ủng hộ - CÙNG KHUÔN với trang ủng hộ của trang chủ TsuMIND (phiên 55 tsumind, 16/11/2026): khung cảnh báo "nơi
 // duy nhất công bố", thẻ QR trên ô trắng (quét được ở cả hai chế độ màu) + bảng thông tin có nút Chép, và hai câu
 // hỏi thường gặp. Dữ liệu vẫn chỉ đến từ src/lib/ung-ho.ts (đã kiểm CRC VietQR, BIN, số tài khoản, SHA-256 ảnh QR
 // lúc build) - khối này chỉ TRÌNH BÀY, không giữ số tài khoản nào của riêng nó.
 // Nút Chép do public/theme.js gắn (script DUY NHẤT của site - scripts/check-dist.mjs canh); clipboard bị chặn thì
 // giá trị vẫn hiện nguyên văn để chép tay.
 import type { KenhUngHo } from '../lib/ung-ho';
+import { TEN_MIEN, TRANG_CHU } from '../lib/ten-mien.mjs';
 
 interface Props { kenh: KenhUngHo[]; ten: string }
 const { kenh, ten } = Astro.props;
@@ -22,7 +23,7 @@ const chep = (nhan: string) => /số tài khoản|chủ tài khoản/i.test(nhan
     <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z"/></svg>
     <p><strong>Trang này là nơi duy nhất công bố kênh ủng hộ của {ten}</strong> và chỉ có MỘT tài khoản nhận dưới đây.
       Ủng hộ là tự nguyện, 100% tới nhà phát triển, không mở khoá tính năng, không đổi lấy quyền lợi nào. Ai gửi bạn số
-      tài khoản hay mã QR khác nhân danh {ten} hoặc TsuDEV đều không phải chúng tôi.</p>
+      tài khoản hay mã QR khác nhân danh {ten} hoặc TsuMIND đều không phải chúng tôi.</p>
   </div>
 
   {kenh.map((k, i) => {
@@ -74,7 +75,7 @@ const chep = (nhan: string) => /số tài khoản|chủ tài khoản/i.test(nhan
       <h2>Làm sao biết đúng tài khoản?</h2>
       <p>Mã QR được kiểm tự động mỗi lần dựng trang: mã phải chuyển tới đúng số tài khoản in bằng chữ ở trên, và ảnh QR
         được ghim mã băm SHA-256 - ai tráo ảnh thì bản dựng dừng. Đối chiếu thêm với
-        <a href="https://tsudev.com/ung-ho" target="_blank" rel="noopener noreferrer">tsudev.com/ung-ho</a>.</p>
+        <a href={`${TRANG_CHU}/ung-ho`} target="_blank" rel="noopener noreferrer">{TEN_MIEN}/ung-ho</a>.</p>
     </div>
   </section>
 </div>

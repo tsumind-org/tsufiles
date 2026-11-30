@@ -1,4 +1,4 @@
-// TsuFiles: token giao diện chuẩn của hệ sinh thái (tsudev-standards v5, DESIGN_SYSTEM mục 1.2.1 và 7). Hai tệp JSON của
+// TsuFiles: token giao diện chuẩn của hệ sinh thái (tsumind-standards v5, DESIGN_SYSTEM mục 1.2.1 và 7). Hai tệp JSON của
 // bản sao chỉ-đọc `.standards/tokens/` được nhúng vào app lúc build (TsuFiles.App.csproj): lớp nền chung
 // `design-tokens.json` rồi lớp bản sắc `products/files.json` gộp đè vai trò nhấn. Đổi màu = đổi bộ quy ước rồi sync,
 // KHÔNG chép mã màu vào mã nguồn.

@@ -43,8 +43,8 @@ export function kiemVietQr(q: VietQr): void {
 }
 export interface NguoiUngHo { name: string; url?: string }
 
-// Tên/miền của dự án gốc và các kênh tài trợ cũ: không bao giờ được xuất hiện ở trang ủng hộ của tsudev.
-const CAM = /knifelemon|filee\.sh|fairy\.hada\.io|github\.com\/sponsors\/(?!tsudev)/i;
+// Tên/miền của dự án gốc và các kênh tài trợ cũ: không bao giờ được xuất hiện ở trang ủng hộ của TsuMIND.
+const CAM = /knifelemon|filee\.sh|fairy\.hada\.io|github\.com\/sponsors\/(?!tsumind)/i;
 const THU_MUC_QR = join(process.cwd(), 'public');
 
 /** Kênh hợp lệ: có tên, mô tả và ít nhất một trong url/chiTiet/anhQr. Sai thì dừng build (không lặng lẽ bỏ qua). */

@@ -69,6 +69,6 @@
 ## 4. Khi có chứng thư Authenticode
 
 - Điền `TsuFilesExpectedPublisher` / `TsuFilesExpectedIssuer` (của **chính** chứng thư đó) trong `Directory.Build.props`.
-- Đặt biến repo `TSUDEV_UNSIGNED_WINDOWS=false` và dùng `build/sign-release.ps1` của upstream (bỏ phần gương R2
+- Đặt biến repo `TSUFILES_UNSIGNED_WINDOWS=false` và dùng `build/sign-release.ps1` của upstream (bỏ phần gương R2
   bằng `-NoMirror`).
 - Lựa chọn 0 đồng cho dự án mã nguồn mở: SignPath Foundation (cần duyệt hồ sơ).

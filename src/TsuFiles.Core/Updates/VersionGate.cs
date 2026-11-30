@@ -1,4 +1,4 @@
-// TsuFiles: bắt buộc cập nhật theo chuẩn chung của hệ sinh thái tsudev (phiếu ~/projects/logs/handover/20261112-04, mẫu
+// TsuFiles: bắt buộc cập nhật theo chuẩn chung của hệ sinh thái tsumind (phiếu ~/projects/logs/handover/20261112-04, mẫu
 // tsumind-org/lotus-share#39). Tệp https://files.tsudev.com/phien-ban.json = {"schema":1,"phienBan":"x.y.z","moiNhat":n,
 // "toiThieu":m}; so bằng SỐ BUILD nguyên tăng dần (ForkDefaults.BuildNumber), không so chuỗi phiên bản. Quy trình phát
 // hành: docs/vi/CAP-NHAT-BAT-BUOC.md.

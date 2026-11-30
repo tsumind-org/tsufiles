@@ -144,7 +144,7 @@
       </StackPanel>
     </Border>
 
-    <!-- Passive entry only (tsudev AUTH_AND_ACCOUNT 14.4): a neutral status, nothing that asks to sign in. TsuFiles has
+    <!-- Passive entry only (tsumind AUTH_AND_ACCOUNT 14.4): a neutral status, nothing that asks to sign in. TsuFiles has
          no sign-in flow yet, so there is no button that would pretend to have one. -->
     <Border x:Name="AccountCard" Classes="card">
       <DockPanel>

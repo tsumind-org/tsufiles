@@ -22,8 +22,9 @@ Script còn sinh (cùng nguồn):
 | `website/public/brand/tsufiles-mark.{avif,webp,png}` | Logo đầu trang website (AVIF -> WebP -> PNG qua `<picture>`) |
 | `website/public/og-image.png` | Ảnh chia sẻ 1200x630 (màu theo token chế độ Tối) |
 
-`website/public/brand/logo-mark.png` là **con cú TsuDEV** (dây chuyền của repo `tsumind-org/tsumind`), chỉ dùng ở chân
-trang cho liên kết về hệ sinh thái tsudev.com - script này không đụng tới nó.
+`website/public/brand/tsumind-symbol-{32,64}.*` là **biểu tượng TsuMIND** chép nguyên từ
+`.standards/assets/brand/tsumind/dist/symbol/` (bộ quy ước, BRAND_ASSETS mục 16.2), chỉ dùng ở chân trang cho liên kết
+về trang chủ hệ sinh thái - script này không đụng tới nó.
 
 ## Đổi logo
 

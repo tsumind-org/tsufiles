@@ -1,4 +1,4 @@
-# STATE.md - Trạng thái project TsuFiles (repo tsudev-org/tsufiles)
+# STATE.md - Trạng thái project TsuFiles (repo tsumind-org/tsufiles)
 
 > **Phiên kế tiếp (phiếu toàn hệ 20261117-P2):** đọc `~/projects/logs/handover/20261117-P2_ke-hoach-phan-phoi-tin-cay-da-nen-tang.md` hàng 4 (`tsufiles`) ở mục 3
 > + `.standards/docs/DISTRIBUTION_TRUST.md` (chuẩn v3.7.0) + `.standards/docs/VERSIONING.md` mục 2. Khuôn thẻ/tên tệp mới chỉ áp
@@ -9,6 +9,10 @@
 
 ## Hàng đợi task (làm từ trên xuống)
 
+- [ ] ⚡⚡⚡⚡⚡⚡ TIẾP THEO (30/11/2026): **TM7 đổi tên TsuMIND** - `docs/PLAN.md` + phiếu
+      `logs/handover/20261130-TM7_doi-ten-tsudev-tsumind.md` mục 7. Xong: B11 (PR #147) + TM7a (PR TM7a). Kế: gộp #147
+      rồi PR TM7a khi CI xanh → **Phase TM7c** (B8 định danh app + di trú). TM7b chờ tên miền `*.tsumind.com` trả 200.
+      Máy mới: .NET SDK ở `~/.dotnet` (chưa vào PATH - chạy `export DOTNET_ROOT=$HOME/.dotnet PATH=$HOME/.dotnet:$PATH`).
 - [ ] 🔐 Phiếu **XK1 MỞ** `logs/handover/20261126-XK1_xoay-virustotal-api-key.md`: nhắc 👤 xoay `VT_API_KEY` đầu phiên.
 - [ ] ⚡⚡⚡⚡⚡ TIẾP THEO: phiếu **`logs/handover/20261127-01_ban-giao-mac0.md`** (prompt phiên kế ở mục 5): ưu tiên 👤
       **Windows 10/11 + Microsoft Office + tệp scan** (OCR mặc định `vie`, đo PowerPoint qua Office), rồi TG1 G3a.

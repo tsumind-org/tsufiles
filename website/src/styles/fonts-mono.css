@@ -1,5 +1,5 @@
 /* Chivo Mono tự host (SIL OFL 1.1, xem /fonts/OFL-ChivoMono.txt) - font mono có số 0 TRƠN (không chấm, không gạch)
-   và subset vietnamese; sao từ tsudev/apps/frontend-main/styles/fonts.css (phiên 55, 16/11/2026). */
+   và subset vietnamese; sao từ tsumind/apps/frontend-main/styles/fonts.css (phiên 55, 16/11/2026). */
 @font-face {
   font-family: 'Chivo Mono';
   font-style: normal;

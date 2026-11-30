@@ -3,6 +3,7 @@ using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 using TsuFiles.App.Services;
 using TsuFiles.App.ViewModels.Pages;
+using TsuFiles.Core;
 using TsuFiles.Core.Localization;
 
 namespace TsuFiles.App.Views.Pages;
@@ -11,7 +12,7 @@ public partial class GeneralPage : UserControl
 {
     private static readonly FilePickerFileType JsonType = new("TsuFiles presets") { Patterns = ["*.json"] };
 
-    internal static readonly Uri WhySignInUrl = new("https://tsudev.com/privacy#dang-nhap");
+    internal static readonly Uri WhySignInUrl = new(ForkDefaults.HomepageUrl + "/privacy#dang-nhap");
 
     public GeneralPage() => InitializeComponent();
 

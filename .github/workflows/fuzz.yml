@@ -28,5 +28,5 @@ jobs:
           global-json-file: global.json
       - name: Fuzz
         env:
-          TSUDEV_FUZZ_ITERATIONS: ${{ inputs.iterations || '20000' }}
+          TSUFILES_FUZZ_ITERATIONS: ${{ inputs.iterations || '20000' }}
         run: dotnet test tests/TsuFiles.Engines.Tests --filter "FullyQualifiedName~ForkFuzzTests" --logger "console;verbosity=normal"
