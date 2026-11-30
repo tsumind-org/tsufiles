@@ -1,5 +1,5 @@
 {
-  "uuid": "tsufiles-donut@tsudev.com",
+  "uuid": "tsufiles-donut@tsumind.com",
   "name": "TsuFiles donut at the cursor",
   "description": "Enables TsuFiles drag gestures on GNOME Wayland without input-device permissions, and places its conversion menu at the pointer.",
   "version": 4,

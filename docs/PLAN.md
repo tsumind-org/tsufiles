@@ -24,16 +24,20 @@ Nghiệm thu: build/format/test xanh; `check-naming` strict thoát 0; `check-sta
 
 Làm ngay được (không phụ thuộc hạ tầng); tách Phase vì chạm trình cài 3 nền tảng và cần test di trú.
 
-- [ ] macOS: `CFBundleIdentifier` `com.tsudev.tsufiles` → `com.tsumind.tsufiles` (`installer/macos/Info.plist`,
+- [x] macOS: `CFBundleIdentifier` `com.tsudev.tsufiles` → `com.tsumind.tsufiles` (`installer/macos/Info.plist`,
       `ForkDefaults.BundleIdentifier`, `installer/macos/uninstall.sh` nhận cả hai, dịch vụ Finder); ghi chú cấp lại quyền
-- [ ] Linux: tệp `com.tsumind.tsufiles.desktop` (install.sh xoá tệp cũ `com.tsudev.tsufiles.desktop`, uninstall xoá cả
+- [x] Linux: tệp `com.tsumind.tsufiles.desktop` (install.sh xoá tệp cũ `com.tsudev.tsufiles.desktop`, uninstall xoá cả
       hai) + test `LinuxInstallerTests` theo khuôn di trú `com.filee` → `com.tsudev`
-- [ ] GNOME: UUID tiện ích `tsufiles-donut@tsumind.com` (`git mv` thư mục; install tắt + gỡ UUID cũ; `tests/gnome`)
-- [ ] Lotus Share: mở bằng `com.tsumind.lotusshare`, lùi về `com.tsudev.lotusshare` khi chưa có (theo TM7 của repo lotus-share)
-- [ ] Windows: kiểm AppUserModelID/registry/mutex còn chuỗi `tsudev` không (đo 30/11: không thấy); giữ `TsuFiles`
-- [ ] Không đổi khoá ký/updater (`git diff` khoá công khai rỗng); xoá mục TẠM "B8" khỏi `allowlist-legacy.txt`
+- [x] GNOME: UUID tiện ích `tsufiles-donut@tsumind.com` (`git mv` thư mục; install tắt + gỡ UUID cũ; `tests/gnome`)
+- [x] Lotus Share: mở bằng `com.tsumind.lotusshare`, lùi về `com.tsudev.lotusshare` khi chưa có (theo TM7 của repo lotus-share)
+- [x] Windows: kiểm AppUserModelID/registry/mutex còn chuỗi `tsudev` không (đo 30/11: không thấy); giữ `TsuFiles`
+- [x] Không đổi khoá ký/updater (`git diff` khoá công khai rỗng); xoá mục TẠM "B8" khỏi `allowlist-legacy.txt`
 
 Nghiệm thu: test di trú Linux/macOS xanh; cài đè bản cũ không để lại lối tắt/tiện ích trùng; strict gate thoát 0.
+Kết quả 30/11/2026 (nhánh `chore/tm7c-dinh-danh-app`): 4 test mới (`LinuxInstallerTests` nâng cấp 2.4.1 + giữ tệp lạ +
+gỡ mọi tên, `MacOSIntegrationTests` LaunchAgent cũ, `LotusShareTests` mã gói cũ/mới/nhị phân); Platform 131 + Core 1302
+xanh; format, `check-naming` strict, `doi-ten-tsufiles --kiem`, `check-standards` đạt; khoá ký/updater không đổi.
+Windows: không có `tsudev` trong AppUserModelID/registry/mutex (`src/TsuFiles.Platform.Windows`, `src/TsuFiles.Setup`).
 
 ## Phase TM7b - Phần chờ (mở khoá bên ngoài)
 

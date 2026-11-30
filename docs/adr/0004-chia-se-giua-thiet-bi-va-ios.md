@@ -61,7 +61,7 @@ cửa sổ Lotus Share - rồi Lotus Share tìm máy và gửi (`TsuFiles.Core/S
   `{21D09887-EE8E-478B-B43F-BD492DE6EFE3}`, rồi `Program Files`/`%LOCALAPPDATA%\Programs`; Linux: `/opt/lotus-share/`,
   `/usr/bin/lotus-share`; macOS: `Lotus Share.app` trong `/Applications`, `~/Applications`). Không dò PATH.
 - Đường dẫn đi qua `ArgumentList` (không qua shell), luôn tuyệt đối nên Lotus Share không hiểu nhầm thành cờ. macOS
-  giao qua `open -b com.tsudev.lotusshare` (sự kiện mở tệp). Lotus Share đang chạy thì tiến trình mới chuyển danh sách tệp sang cửa sổ đang mở.
+  giao qua `open -b com.tsumind.lotusshare` (sự kiện mở tệp; TM7 B8: gói Lotus Share chưa đổi tên còn `com.tsudev.lotusshare` thì mở bằng mã đó). <!-- TMNC-EXCEPTION --> Lotus Share đang chạy thì tiến trình mới chuyển danh sách tệp sang cửa sổ đang mở.
 - Hợp đồng duy nhất giữa hai dự án: "mở tệp chạy của Lotus Share với đường dẫn tệp/thư mục ở dòng lệnh". Không chung
   cổng mạng, không có máy chủ thứ hai luôn nghe trong LAN, không buộc lịch phát hành của hai bên.
 

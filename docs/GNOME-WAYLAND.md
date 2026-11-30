@@ -16,7 +16,7 @@ Install TsuFiles normally:
 ./install.sh
 ```
 
-On a GNOME session, `install.sh` puts the extension in `~/.local/share/gnome-shell/extensions/tsufiles-donut@tsudev.com` and asks GNOME to enable it. Then:
+On a GNOME session, `install.sh` puts the extension in `~/.local/share/gnome-shell/extensions/tsufiles-donut@tsumind.com` and asks GNOME to enable it. Then:
 
 1. Open the **Extensions** application.
 2. Enable **TsuFiles donut at the cursor**.
@@ -24,6 +24,10 @@ On a GNOME session, `install.sh` puts the extension in `~/.local/share/gnome-she
 4. Start TsuFiles and make sure gesture detection is enabled under **Triggers**.
 
 Do not run TsuFiles with `sudo`.
+
+Earlier versions installed the extension under another id (`tsufiles-donut@tsudev.com` in 2.4.1-vn.*, `filee-donut@filee.sh` <!-- TMNC-EXCEPTION: UUID của bản cũ (B8) -->
+in 2.4.0-vn.*). `install.sh --upgrade` removes that copy, puts the new one in place and keeps it enabled if the old
+one was; log out and back in once so GNOME Shell loads it.
 
 ## Usage
 
@@ -71,7 +75,7 @@ If the wheel does not appear:
 To check the extension:
 
 ```sh
-gnome-extensions info tsufiles-donut@tsudev.com
+gnome-extensions info tsufiles-donut@tsumind.com
 ```
 
 To check the communication socket:
@@ -105,7 +109,7 @@ GNOME Shell 51.1 still reported the cached version 2 after the files were replac
 method returned `NotSupported`. **Sign out and sign in again**, then check the extension and TsuFiles:
 
 ```sh
-gnome-extensions info tsufiles-donut@tsudev.com
+gnome-extensions info tsufiles-donut@tsumind.com
 ls -l "$XDG_RUNTIME_DIR/tsufiles-gnome/pointer.sock"
 ```
 
@@ -147,7 +151,7 @@ filee_runtime_test=$(mktemp -d /tmp/filee-gjs-XXXXXX)
 XDG_RUNTIME_DIR="$filee_runtime_test" \
 GI_TYPELIB_PATH=/usr/lib64/mutter-51 \
 LD_LIBRARY_PATH=/usr/lib64/mutter-51 \
-gjs tests/gnome/extension-smoke.js "$PWD/installer/linux/gnome/tsufiles-donut@tsudev.com/extension.js"
+gjs tests/gnome/extension-smoke.js "$PWD/installer/linux/gnome/tsufiles-donut@tsumind.com/extension.js"
 ```
 
 Adjust the typelib and library paths for a different distribution or Mutter version.

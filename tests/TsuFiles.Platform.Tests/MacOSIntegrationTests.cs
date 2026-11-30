@@ -17,9 +17,22 @@ public sealed class MacOSIntegrationTests
     }
 
     [Fact]
+    public void StartupEntryRemovesTheAgentsOfEarlierBundleIds()
+    {
+        // TM7 B8: 2.4.1-vn.* wrote com.tsudev.tsufiles.plist, 2.4.0-vn.* com.filee.app.plist; left in place they would // TMNC-EXCEPTION: B8
+        // start TsuFiles twice (or start an app that is gone) at login.
+        const string library = "/Users/a/Library";
+        Assert.Equal(Path.Combine(library, "LaunchAgents", "com.tsumind.tsufiles.plist"), MacOSIntegrationFiles.LaunchAgentPath(library));
+        Assert.Equal(
+            [Path.Combine(library, "LaunchAgents", "com.tsudev.tsufiles.plist"), Path.Combine(library, "LaunchAgents", "com.filee.app.plist")], // TMNC-EXCEPTION: tên cũ cần dọn (B8)
+            MacOSIntegrationFiles.LegacyLaunchAgentPaths(library));
+        Assert.DoesNotContain(MacOSIntegrationFiles.LaunchAgentPath(library), MacOSIntegrationFiles.LegacyLaunchAgentPaths(library));
+    }
+
+    [Fact]
     public void ServiceSwitchWritesTheEntrySystemSettingsUses()
     {
-        Assert.Equal("\"com.tsudev.tsufiles - Convert with TsuFiles - convertFiles\"", MacOSIntegrationFiles.ServiceStatusKey);
+        Assert.Equal("\"com.tsumind.tsufiles - Convert with TsuFiles - convertFiles\"", MacOSIntegrationFiles.ServiceStatusKey);
         Assert.Contains("\"enabled_context_menu\" = 0;", MacOSIntegrationFiles.ServiceStatus(false));
         Assert.Contains("\"ContextMenu\" = 1;", MacOSIntegrationFiles.ServiceStatus(true));
     }
