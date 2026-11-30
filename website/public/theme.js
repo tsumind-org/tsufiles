@@ -1,10 +1,12 @@
 // Giao diện của files.tsudev.com, cùng hợp đồng với tsudev.com (phiếu logs/handover/20261110-05 mục 3):
-// localStorage "tsudev-theme" = light|dark|system; giá trị cũ "warm" đọc thành "light"; không có/không đọc được -> "system" (PRODUCT_POLICY mục 1.2: lần đầu theo hệ điều hành).
+// localStorage "tsumind-theme" = light|dark|system (khóa cũ "tsudev-theme" chỉ còn đọc khi khóa mới trống, TM7 B4); // TMNC-EXCEPTION: khóa cũ
+// giá trị cũ "warm" đọc thành "light"; không có/không đọc được -> "system" (PRODUCT_POLICY mục 1.2: lần đầu theo hệ điều hành).
 // Nạp CHẶN trong <head>, sau <meta name="theme-color"> và trước stylesheet (không defer/async/module): đặt data-theme
 // và màu thanh địa chỉ trước khung hình đầu, không nháy màu. Tệp tĩnh cùng nguồn nên CSP chỉ cần script-src 'self'.
 (function () {
   'use strict';
-  var KHOA = 'tsudev-theme';
+  var KHOA = 'tsumind-theme';
+  var KHOA_CU = 'tsudev-theme';   // TMNC-EXCEPTION: đọc cài đặt cũ tới TM11, không xoá
   var LUA_CHON = ['light', 'dark', 'system'];
   var MAC_DINH = 'system';
   var NEN = { light: '#eef1f5', dark: '#0a0a0a' };   // --bg-base của .standards/tokens/tokens.css
@@ -17,6 +19,7 @@
     if (trongPhien) return trongPhien;
     try {
       var v = window.localStorage.getItem(KHOA);
+      if (v === null) v = window.localStorage.getItem(KHOA_CU);
       if (v === 'warm') return 'light';   // chế độ Ấm đã bỏ: người từng chọn Ấm muốn nền sáng
       return LUA_CHON.indexOf(v) >= 0 ? v : MAC_DINH;
     } catch (e) {

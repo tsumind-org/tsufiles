@@ -22,7 +22,7 @@ hệ tsudev.com, cấu hình ở `wrangler.jsonc`).
 
 * Tài sản thương hiệu (`public/favicon*`, `android-chrome-*`, `apple-touch-icon.png`, `og-image.png`,
   `brand/tsufiles-mark.*`) sinh bằng `tools/thuong-hieu/tao-tai-san.py` ở gốc repo - xem `assets/brand/README.md`;
-  không sửa tay. Riêng `brand/logo-mark.png` (cú TsuDEV, chân trang) lấy từ dây chuyền của repo `tsumind-org/tsumind`.
+  không sửa tay. Riêng `brand/tsumind-symbol-*` (biểu tượng TsuMIND, chân trang) chép từ `assets/brand/tsumind/dist/symbol/` của bộ quy ước.
 * Kênh ủng hộ ở trang `/ung-ho/`: sửa `src/data/ung-ho.json` (build từ chối URL không https hoặc trỏ về dự án gốc).
 * Font Be Vietnam Pro tự host (SIL OFL 1.1), token màu sao nguyên văn từ `.standards/tokens/tokens.css`.
 * Header bảo mật (HSTS, CSP chặt, `X-Frame-Options: DENY`...) ở `public/_headers`; `security.txt` ở `public/.well-known/`.
@@ -36,7 +36,7 @@ npm run dev          # xem thử ở http://localhost:4321
 npm run build        # dựng vào dist/ và kiểm tra
 npm run check:a11y   # axe-core WCAG 2.2 AA mọi trang, Sáng + Tối (lần đầu: npx playwright install chromium)
 npm run check:theme  # nút đổi giao diện trong Chromium, với CSP của production
-npm run deploy       # build rồi `wrangler deploy` (cần `npx wrangler login` với tài khoản tsudev)
+npm run deploy       # build rồi `wrangler deploy` (cần `npx wrangler login` với tài khoản tsumind)
 ```
 
 Đổi tên Worker `tsudev-files` -> `tsufiles` (13/11/2026, ADR-0003 mục 7) - làm MỘT lần, theo thứ tự:

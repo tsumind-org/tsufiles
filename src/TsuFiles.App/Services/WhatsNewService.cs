@@ -1,5 +1,5 @@
 // "What's new" slides: shown only when the user asks for them (About → "What's new"), never by TsuFiles on its own
-// (tsudev PRODUCT_POLICY 3.8: no self-opening dialogs).
+// (tsumind PRODUCT_POLICY 3.8: no self-opening dialogs).
 
 using TsuFiles.App.Controls;
 

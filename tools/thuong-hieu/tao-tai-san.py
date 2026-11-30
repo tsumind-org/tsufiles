@@ -405,11 +405,11 @@ def og_image(tight, resize, Image, ImageDraw):
     reg.draw(d, (x, 312), "Chuyển đổi tệp ngoại tuyến, kéo thả là xong", TEXT2)
     reg.draw(d, (x, 356), "Hơn 260 định dạng - tiếng Việt, mã nguồn mở", TEXT2)
     semi = Font(600, 22)
-    label = "files.tsudev.com"
+    label = "files.tsudev.com"  # TMNC-EXCEPTION: đổi cùng ForkDefaults.EcosystemDomain (B9)
     bw = semi.width(label) + 56
     d.rounded_rectangle((x, 400, x + bw, 456), radius=28, fill=PRIMARY)
     semi.draw(d, (x + 28, 436), label, ON_PRIMARY)
-    Font(600, 30).draw(d, (W - 110 - Font(600, 30).width("TsuDEV"), H - 100), "TsuDEV", TEXT)
+    Font(600, 30).draw(d, (W - 110 - Font(600, 30).width("TsuMIND"), H - 100), "TsuMIND", TEXT)
     return og
 
 

@@ -1,4 +1,4 @@
-// TsuFiles: token chuẩn nhúng lúc build (tsudev-standards v5, phiếu 20261121-STD50) - đúng bản sắc `files`, gộp đè đúng
+// TsuFiles: token chuẩn nhúng lúc build (tsumind-standards v5, phiếu 20261121-STD50) - đúng bản sắc `files`, gộp đè đúng
 // lớp nền, và mọi cặp màu Cú đêm mà giao diện thật sinh ra đạt ngưỡng DESIGN_SYSTEM 1.1 ở cả Sáng và Tối.
 
 using System.Text.Json;

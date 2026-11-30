@@ -10,7 +10,7 @@
 
 **Trình chuyển đổi tệp ngoại tuyến, miễn phí, mã nguồn mở - tiếng Việt đầy đủ, gia cố bảo mật.**
 
-Một sản phẩm của [TsuDEV](https://tsudev.com).
+Một sản phẩm của [TsuMIND](https://tsudev.com).
 
 **Hạng sản phẩm: C - Ngoại tuyến** (theo `.standards/docs/AUTH_AND_ACCOUNT.md` mục 1): mọi chức năng chuyển đổi chạy
 trọn vẹn không cần internet và không cần tài khoản; kiểm tra cập nhật là tùy chọn.
@@ -25,10 +25,10 @@ máy của bạn**, không tải tệp lên bất kỳ máy chủ nào, không c
 
 | Hệ điều hành | Lệnh |
 | --- | --- |
-| Windows (Scoop) | `scoop bucket add tsudev https://github.com/tsumind-org/scoop-bucket; scoop install tsudev/tsudev-files` |
+| Windows (Scoop) | `scoop bucket add tsumind https://github.com/tsumind-org/scoop-bucket; scoop install tsudev/tsudev-files` |
 | Debian, Ubuntu, Fedora | `curl -fsSL https://tsudev.com/install.sh \| sh -s -- tsudev-files` |
 
-Lệnh một dòng chỉ thêm kho TsuDEV đã ký (APT/DNF, vân tay khóa `3883 10F4 7FA8 224D 76C0 A9C7 9745 B6AF 3EA3 3C74`)
+Lệnh một dòng chỉ thêm kho TsuMIND đã ký (APT/DNF, vân tay khóa `3883 10F4 7FA8 224D 76C0 A9C7 9745 B6AF 3EA3 3C74`)
 rồi để trình quản lý gói tự kiểm và cài; đọc script trước tại <https://tsudev.com/install.sh>. Tải
 tay (Windows Setup/Portable, Linux tar.gz) ở [trang Tải về](https://files.tsudev.com/tai-ve/) hoặc
 [GitHub Releases](https://github.com/tsumind-org/tsufiles/releases/latest), kèm `SHA256SUMS` đã ký và chứng thực nguồn
@@ -79,7 +79,7 @@ dotnet test tests/TsuFiles.Core.Tests    # các bộ test khác: tests/TsuFiles.
 # Bộ giao diện chạy riêng, có phát hiện treo (giống CI; khoảng 30-60 phút trên WSL):
 dotnet test tests/TsuFiles.App.Tests --no-build --blame-crash --blame-hang-timeout 5m
 python3 -I tools/check_i18n_vi.py         # kiểm tra bản dịch tiếng Việt
-bash scripts/check-standards.sh           # cổng kiểm quy ước tsudev
+bash scripts/check-standards.sh           # cổng kiểm quy ước tsumind
 ```
 
 Chạy dòng lệnh từ mã nguồn:
@@ -98,7 +98,7 @@ TsuFiles đã tách hẳn khỏi dự án gốc ([ADR-0002](docs/adr/0002-hard-f
 
 ```bash
 git format-patch -1 <commit> -o /tmp/va                       # từ remote upstream
-python3 -I tools/doi-ten-tsudev.py --tep /tmp/va/*.patch       # đổi tên TsuFiles.* -> TsuFiles.*
+python3 -I tools/doi-ten-tsufiles.py --tep /tmp/va/*.patch       # đổi tên TsuFiles.* -> TsuFiles.*
 git apply /tmp/va/*.patch                                      # ghi nguồn (commit upstream) trong thông điệp commit
 ```
 

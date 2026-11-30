@@ -1,4 +1,4 @@
-// "Sponsor" opens a window that only leads to tsudev: the support page of files.tsudev.com (the one place that lists
+// "Sponsor" opens a window that only leads to tsumind: the support page of files.tsudev.com (the one place that lists
 // the ways to support TsuFiles) and the repository on GitHub. Nothing may lead to the original project's channels.
 
 using Avalonia.Headless.XUnit;
@@ -18,7 +18,7 @@ public class SponsorTests
     [InlineData("vi")]
     [InlineData("en")]
     [InlineData("ko")]
-    public void Every_way_leads_to_tsudev_and_the_support_page_comes_first(string language)
+    public void Every_way_leads_to_tsumind_and_the_support_page_comes_first(string language)
     {
         var ways = SponsorLinks.For(language);
 

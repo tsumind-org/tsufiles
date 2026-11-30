@@ -1,5 +1,5 @@
 # TsuFiles: OpenSSF Scorecard - chấm điểm thực hành bảo mật chuỗi cung ứng (bảo vệ nhánh, ghim SHA, quyền token,
-# review...) và đẩy SARIF vào Security > Code scanning (category "scorecard"). Chép từ mẫu của repo tsudev
+# review...) và đẩy SARIF vào Security > Code scanning (category "scorecard"). Chép từ mẫu của repo tsumind
 # (phiếu 20261113-03, P1.3). KHÔNG phải cổng PR: chạy trên `main` và theo lịch để thấy điểm trôi theo thời gian;
 # không thêm vào ruleset. Chỉ tải SARIF lên - CodeQL chạy ở security.yml.
 name: OpenSSF Scorecard

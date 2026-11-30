@@ -4,7 +4,7 @@ import { banMoiNhat, REPO_URL } from '../lib/noi-dung';
 // Sinh lúc build bởi scripts/cai-bang-lenh.mjs (phiếu 20261114-02) - không sửa tay.
 import caiBangLenh from '../data/cai-bang-lenh.generated.json';
 
-// Bố cục chữ ký `cong-cu` (tsudev-standards DESIGN_SYSTEM mục 1.2.2): vùng thao tác chính - tải bộ cài cho Windows,
+// Bố cục chữ ký `cong-cu` (tsumind-standards DESIGN_SYSTEM mục 1.2.2): vùng thao tác chính - tải bộ cài cho Windows,
 // chọn hệ điều hành khác hoặc chép lệnh cài - nằm ngay màn đầu, căn giữa; ảnh ứng dụng và giới thiệu xếp phía dưới.
 const ban = await banMoiNhat();
 const mb = (b: number) => `${(b / 1024 / 1024).toFixed(0)} MB`;
@@ -121,7 +121,7 @@ const baoMat = [
   <section class="muc" aria-labelledby="tinh-nang">
     <div class="khung">
       <h2 id="tinh-nang">Tính năng</h2>
-      <p class="muc__dan">Đầy đủ tính năng chuyển đổi, giao diện tiếng Việt và các lớp bảo vệ riêng của TsuDEV.</p>
+      <p class="muc__dan">Đầy đủ tính năng chuyển đổi, giao diện tiếng Việt và các lớp bảo vệ riêng của TsuMIND.</p>
       <ul class="the-luoi">
         {tinhNang.map((x) => <li class="the"><h3>{x.t}</h3><p>{x.d}</p></li>)}
       </ul>
@@ -166,7 +166,7 @@ const baoMat = [
   <section class="muc" aria-labelledby="bao-mat">
     <div class="khung">
       <h2 id="bao-mat">Riêng tư và an toàn</h2>
-      <p class="muc__dan">Hạng sản phẩm C theo quy ước TsuDEV: chạy ngoại tuyến, không tài khoản. Chi tiết ở trang <a href="/bao-mat/">Bảo mật</a>.</p>
+      <p class="muc__dan">Hạng sản phẩm C theo quy ước TsuMIND: chạy ngoại tuyến, không tài khoản. Chi tiết ở trang <a href="/bao-mat/">Bảo mật</a>.</p>
       <ul class="the-luoi">
         {baoMat.map((x) => <li class="the"><h3>{x.t}</h3><p>{x.d}</p></li>)}
       </ul>
@@ -176,7 +176,7 @@ const baoMat = [
   <section class="muc" aria-labelledby="nguon-goc">
     <div class="khung">
       <h2 id="nguon-goc">Mã nguồn và ghi công</h2>
-      <p class="muc__dan">TsuFiles do TsuDEV xây dựng và phát triển độc lập tại Việt Nam, mã nguồn mở theo giấy phép MIT (thông báo bản quyền đầy đủ ở trang <a href="/ban-quyen/">Bản quyền</a>). Muốn ủng hộ TsuFiles, xem trang <a href="/ung-ho/">Ủng hộ</a>.</p>
+      <p class="muc__dan">TsuFiles do TsuMIND xây dựng và phát triển độc lập tại Việt Nam, mã nguồn mở theo giấy phép MIT (thông báo bản quyền đầy đủ ở trang <a href="/ban-quyen/">Bản quyền</a>). Muốn ủng hộ TsuFiles, xem trang <a href="/ung-ho/">Ủng hộ</a>.</p>
       <div class="mo-dau__nut">
         <a class="nut nut--phu" href={REPO_URL} target="_blank" rel="noopener noreferrer">Mã nguồn trên GitHub</a>
         <a class="nut nut--phu" href="/ban-quyen/">Bản quyền</a>

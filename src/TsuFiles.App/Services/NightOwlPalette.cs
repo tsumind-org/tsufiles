@@ -1,5 +1,5 @@
 // TsuFiles: kiểu giao diện "TsuFiles Cú đêm" (ADR-0003). Dùng chung khung điều khiển của Soft (Styles/Soft.axaml), chỉ thay
-// bề mặt và màu nhấn. Từ tsudev-standards v5 (phiếu 20261121-STD50) mọi màu lấy từ token chuẩn nhúng lúc build
+// bề mặt và màu nhấn. Từ tsumind-standards v5 (phiếu 20261121-STD50) mọi màu lấy từ token chuẩn nhúng lúc build
 // (StandardTokens): nền đen tuyền / trắng + chữ + trạng thái của lớp nền chung, tím logo cú của bản sắc `files`
 // (#A970FF Tối / #7C3AED Sáng, khoá theo ECOSYSTEM_IDENTITY 4.2.1). Màu nhấn cố định, không theo màu người dùng chọn.
 

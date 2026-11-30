@@ -1,6 +1,6 @@
 # Code signing policy
 
-TsuFiles is free, open-source software (MIT) by [TsuDEV](https://tsudev.com): a desktop file converter for Windows,
+TsuFiles is free, open-source software (MIT) by [TsuMIND](https://tsudev.com): a desktop file converter for Windows,
 macOS and Linux. This page describes how its Windows release files are built and signed.
 
 ## Signing provider

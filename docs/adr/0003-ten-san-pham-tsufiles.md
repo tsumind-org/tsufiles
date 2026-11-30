@@ -33,7 +33,7 @@ Giữ nguyên: thông báo bản quyền MIT của Myeonggu Kim (KnifeLemon) và
 ## 3. Thứ tự thực hiện (mỗi phase một PR)
 
 1. **T1 - logo**: con cú thay logo dải lụa trong dây chuyền `tools/thuong-hieu/tao-tai-san.py` (gộp cùng PR P6 #47).
-2. **T2 - mã nguồn + hiển thị**: `tools/doi-ten-tsudev.py` thêm bảng `Tsudev.Files` -> `TsuFiles`, chạy `dotnet format`;
+2. **T2 - mã nguồn + hiển thị**: `tools/doi-ten-tsufiles.py` thêm bảng `Tsudev.Files` -> `TsuFiles`, chạy `dotnet format`;
    chuỗi giao diện/tài liệu/website sang TsuFiles; kiểu giao diện Cú đêm.
 3. **T3 - định danh lúc chạy** (bản 2.4.1, thay P5b): exe, lệnh, biến môi trường, thư mục dữ liệu + di trú, Setup tiếp
    quản bản `2.4.0-vn.*` đã cài và thay lối tắt/icon cũ, ExplorerMenu/COM, GNOME, bundle macOS.

@@ -7,7 +7,7 @@
 //   - cấp phát quá AllocationBudget mỗi tệp      -> "bom" bộ nhớ
 //   - tràn ngăn xếp / lỗi truy cập vùng nhớ      -> sập tiến trình (test host chết, CI báo đỏ)
 //   - ném lỗi lập trình (NullReference, IndexOutOfRange, ...) -> dấu hiệu đọc ngoài biên chưa kiểm
-// Seed cố định: lỗi tái hiện được. Số vòng: biến môi trường TSUDEV_FUZZ_ITERATIONS (mặc định 200 mỗi mục tiêu;
+// Seed cố định: lỗi tái hiện được. Số vòng: biến môi trường TSUFILES_FUZZ_ITERATIONS (mặc định 200 mỗi mục tiêu;
 // workflow fuzz hằng tuần chạy nhiều hơn). ArchiveSafety được kiểm bằng thuộc tính: mọi đường dẫn trả về phải nằm
 // trong thư mục gốc.
 
@@ -25,9 +25,10 @@ public sealed class ForkFuzzTests : IDisposable
     private const long AllocationBudget = 512L * 1024 * 1024;
 
     private static int Iterations =>
-        int.TryParse(Environment.GetEnvironmentVariable("TSUDEV_FUZZ_ITERATIONS"), out var n) && n > 0 ? n : 200;
+        int.TryParse(Environment.GetEnvironmentVariable("TSUFILES_FUZZ_ITERATIONS")
+            ?? Environment.GetEnvironmentVariable("TSUDEV_FUZZ_ITERATIONS"), out var n) && n > 0 ? n : 200; // TMNC-EXCEPTION: tên cũ tới TM11
 
-    private readonly string _folder = Directory.CreateTempSubdirectory("tsudev-fuzz-").FullName;
+    private readonly string _folder = Directory.CreateTempSubdirectory("tsufiles-fuzz-").FullName;
 
     public void Dispose()
     {
@@ -39,7 +40,7 @@ public sealed class ForkFuzzTests : IDisposable
     [Fact]
     public void PalmDoc_decompression_survives_random_input()
     {
-        var seed = EbookBuilders.PalmDocCompress(Encoding.UTF8.GetBytes(string.Concat(Enumerable.Repeat("tsudev fuzz ", 400))));
+        var seed = EbookBuilders.PalmDocCompress(Encoding.UTF8.GetBytes(string.Concat(Enumerable.Repeat("tsufiles fuzz ", 400))));
         Fuzz(nameof(PalmDocCompression), seed, data => PalmDocCompression.Decompress(data));
     }
 
@@ -60,7 +61,7 @@ public sealed class ForkFuzzTests : IDisposable
     [InlineData(17480)]
     public void Mobi_reader_survives_mutations(int compression)
     {
-        var seed = EbookBuilders.Mobi("<html><body><p>tsudev <b>fuzz</b></p><mbp:pagebreak/><p>hai</p></body></html>", [],
+        var seed = EbookBuilders.Mobi("<html><body><p>tsufiles <b>fuzz</b></p><mbp:pagebreak/><p>hai</p></body></html>", [],
             new EbookBuilders.MobiOptions(Compression: compression));
         FuzzFile("mobi", seed, path => MobiReader.ReadBook(path, _folder));
     }

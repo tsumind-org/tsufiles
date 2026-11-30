@@ -57,7 +57,7 @@
                 <TextBlock Text="{Binding RepositoryUrl}" Foreground="{DynamicResource AccentBrush}" TextWrapping="Wrap" />
               </StackPanel>
             </Button>
-            <!-- TsuFiles: liên kết trang sản phẩm và trang chủ tsudev (ECOSYSTEM_IDENTITY mục 2.3). -->
+            <!-- TsuFiles: liên kết trang sản phẩm và trang chủ tsumind (ECOSYSTEM_IDENTITY mục 2.3). -->
             <Button Classes="ghost" Padding="0" Click="OnOpenLink" Tag="{x:Static fork:ForkDefaults.ProductPageUrl}"
                     AutomationProperties.Name="{x:Static fork:ForkDefaults.ProductPageUrl}">
               <StackPanel Orientation="Horizontal" Spacing="6">

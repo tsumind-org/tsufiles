@@ -42,13 +42,20 @@ public static class ForkDefaults
     public const string RepositoryUrl = "https://github.com/tsumind-org/tsufiles";
 
     /// <summary>Nhà phát hành (ECOSYSTEM_IDENTITY mục 2.3): thương hiệu luôn viết thường.</summary>
-    public const string PublisherName = "TsuDEV";
+    public const string PublisherName = "TsuMIND";
 
-    /// <summary>Trang chủ hệ sinh thái tsudev; hộp Giới thiệu phải có liên kết mở được tới đây (ECOSYSTEM_IDENTITY 2.3).</summary>
-    public const string HomepageUrl = "https://tsudev.com";
+    /// <summary>
+    /// Tên miền gốc của hệ sinh thái - CHỖ DUY NHẤT trong mã .NET (TM7 B9, D-15). Đổi sang "tsumind.com" khi
+    /// <c>curl -sI https://files.tsumind.com</c> và <c>https://tsumind.com</c> trả 200 (docs/PLAN.md Phase TM7b);
+    /// tên cũ giữ chuyển hướng 301 nên bản đã cài vẫn đọc được phien-ban.json.
+    /// </summary>
+    public const string EcosystemDomain = "tsudev.com"; // TMNC-EXCEPTION: tên miền cũ tới khi tsumind.com phục vụ (B9)
+
+    /// <summary>Trang chủ hệ sinh thái TsuMIND; hộp Giới thiệu phải có liên kết mở được tới đây (ECOSYSTEM_IDENTITY 2.3).</summary>
+    public const string HomepageUrl = "https://" + EcosystemDomain;
 
     /// <summary>Trang sản phẩm (thư mục website/ của repo).</summary>
-    public const string ProductPageUrl = "https://files.tsudev.com";
+    public const string ProductPageUrl = "https://files." + EcosystemDomain;
 
     /// <summary>Trang Ủng hộ: nơi duy nhất liệt kê cách ủng hộ (website/src/data/ung-ho.json); nút "Tài trợ" của ứng dụng trỏ về đây.</summary>
     public const string SupportPageUrl = ProductPageUrl + "/ung-ho/";

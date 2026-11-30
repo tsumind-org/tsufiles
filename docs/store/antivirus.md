@@ -2,7 +2,7 @@
 
 > Mẫu: `.standards/docs/templates/TRUST_TICKET.md` mục D; chuẩn `.standards/docs/DISTRIBUTION_TRUST.md` mục 3, 3.1.
 > Phiếu: `logs/handover/20261122-AV1_bao-nham-antivirus.md`. Đo bằng API VirusTotal v3 (`/api/v3/files/<sha256>`, khóa ở
-> `~/.config/tsudev/virustotal.env` - tệp khóa thô, KHÔNG `source`, xem AKB `ISS-20261125-0200-8ae9`).
+> `~/.config/tsumind/virustotal.env` (máy chưa chuyển: `~/.config/tsudev/`) <!-- TMNC-EXCEPTION: thư mục cũ --> - tệp khóa thô, KHÔNG `source`, xem AKB `ISS-20261125-0200-8ae9`).
 
 ## 1. Bản Latest `v2.4.1-vn.1`
 

@@ -1,0 +1,33 @@
+# allowlist-legacy.txt - dòng còn tên cũ "tsudev" được phép (TM7, .standards/scripts/check-naming.sh).
+# Mỗi dòng: biểu thức grep BRE (GNU: \| \( \) \+) khớp đầu "<tệp>:<số dòng>:<nội dung>". Ngoại lệ một dòng: TMNC-EXCEPTION.
+
+# --- Lịch sử, giữ nguyên văn ---
+^logs/
+^CHANGELOG\.md:
+^docs/adr/000[123]-
+# Bản sao script của bộ quy ước (đồng bộ ghi đè, đổi ở trung tâm)
+^scripts/\(sync\|check\)-standards\.sh:
+# Công cụ đổi tên Filee/Tsudev.Files -> TsuFiles: phải chứa tên cũ để nhận ra chúng
+^tools/\(doi-ten-tsufiles\|xoa-ten-cu\)\.py:
+# Kế hoạch Phase TM7 mô tả chính việc đổi tên cũ → mới
+^docs/PLAN\.md:
+
+# --- Tên do bên thứ ba quy định / bất khả xâm phạm ---
+# Tài khoản GitHub của chủ dự án
+^[^:]*:[0-9]*:.*tsudev-tsudev
+# Chứng thực build của bản tới 2.4.1-vn.1 mang danh tính tsudev-org/tsufiles
+^[^:]*:[0-9]*:.*tsudev-org/tsufiles
+# Liên kết tới tệp ADR lịch sử
+^[^:]*:[0-9]*:.*adr/000[12]-[a-z-]*tsudev
+# Hợp đồng updater đã cài: tên tệp phát hành tsudev-files-* và tên repo cũ tsudev-files (ADR-0003 mục 5-7)
+^[^:]*:[0-9]*:.*tsudev-files
+# Khoá cập nhật (MUST NOT đổi, phiếu TM7 mục 3-4)
+^[^:]*:[0-9]*:.*TSUDEV_FILES_UPDATE_KEY
+
+# --- TẠM - phần chờ của Phase TM7b (docs/PLAN.md); XOÁ dòng tương ứng khi mở khoá ---
+# B9 tên miền: *.tsudev.com còn là đích đang chạy (tsumind.com chưa trả 200); email @tsudev.com chờ TM10
+^[^:]*:[0-9]*:.*tsudev\.com
+# B8 định danh app: bundle id macOS/tệp .desktop Linux com.tsudev.tsufiles, Lotus Share com.tsudev.lotusshare
+^[^:]*:[0-9]*:.*com\.tsudev\.
+# B10 gói: winget tsudev.Files / tsudev.TsuFiles, Scoop bucket tsudev
+^[^:]*:[0-9]*:.*\(tsudev\.\(Files\|TsuFiles\)\|scoop install tsudev/\)

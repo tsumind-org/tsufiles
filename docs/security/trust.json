@@ -88,7 +88,7 @@
     {
       "ma": "E7",
       "ten": "HSTS preload",
-      "ly_do": "Website đã gửi header Strict-Transport-Security có preload; tên miền gốc tsudev.com chưa nộp vào danh sách preload của trình duyệt (việc chung của hệ TsuDEV).",
+      "ly_do": "Website đã gửi header Strict-Transport-Security có preload; tên miền gốc tsudev.com chưa nộp vào danh sách preload của trình duyệt (việc chung của hệ TsuMIND).",
       "lien_ket": "https://hstspreload.org/?domain=tsudev.com"
     },
     {

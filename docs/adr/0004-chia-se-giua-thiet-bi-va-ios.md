@@ -52,7 +52,7 @@ tăng kích thước gói tự chứa, cần kiểm cắt tỉa), (b) máy chủ
 
 ### 2.3. Gửi sang thiết bị khác (S3): giao cho Lotus Share
 
-Hệ TsuDEV đã có sản phẩm chia sẻ tệp riêng là **Lotus Share** (repo `tsumind-org/lotus-share`). TsuFiles KHÔNG tự nói
+Hệ TsuMIND đã có sản phẩm chia sẻ tệp riêng là **Lotus Share** (repo `tsumind-org/lotus-share`). TsuFiles KHÔNG tự nói
 giao thức mạng của Lotus Share hay của ứng dụng nào khác. Thẻ kết quả ở trang chủ có nút **"Gửi bằng Lotus Share"** (chỉ
 hiện khi máy đã cài Lotus Share): TsuFiles mở Lotus Share kèm đường dẫn các tệp kết quả - như người dùng kéo tệp vào
 cửa sổ Lotus Share - rồi Lotus Share tìm máy và gửi (`TsuFiles.Core/Share/LotusShare.cs`).

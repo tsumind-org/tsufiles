@@ -1,4 +1,4 @@
-// tsudev AUTH_AND_ACCOUNT 14.4 (case 17) and PRODUCT_POLICY 3.8: nothing invites the user on its own; the account
+// tsumind AUTH_AND_ACCOUNT 14.4 (case 17) and PRODUCT_POLICY 3.8: nothing invites the user on its own; the account
 // entry is passive.
 
 using Avalonia.Controls;

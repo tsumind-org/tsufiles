@@ -434,7 +434,7 @@ two). The pieces:
   current one visible, so the height is the tallest slide's and the window doesn't jump.
 - `WhatsNewWindow` adds the card, ✕, Previous / Next ("Get started" on the last slide), ←/→ and Esc.
 - `WhatsNewService` opens the newest deck up to the running version, only from About → "What's new in TsuFiles X".
-  TsuFiles never opens the slides on its own (tsudev PRODUCT_POLICY 3.8). The installer still starts an updated
+  TsuFiles never opens the slides on its own (tsumind PRODUCT_POLICY 3.8). The installer still starts an updated
   TsuFiles with `--background --whats-new`; the app accepts the switch and stays in the tray.
 
 The `<!-- update -->` lines of CHANGELOG.md are the other half: the update card shows them for a version that isn't

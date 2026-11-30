@@ -7,7 +7,7 @@ export const SAN_PHAM = 'TsuFiles';
 export const REPO = 'tsumind-org/tsufiles';
 export const REPO_URL = `https://github.com/${REPO}`;
 export const RELEASES_URL = `${REPO_URL}/releases/latest`;
-export const SITE = 'https://files.tsudev.com';
+export { SITE, TRANG_CHU, TEN_MIEN } from './ten-mien.mjs';
 
 // Gốc repo: build chạy trong thư mục website/ (npm run build), nên gốc là thư mục cha.
 const GOC = normalize(join(process.cwd(), '..'));

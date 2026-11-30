@@ -157,16 +157,16 @@ public sealed class ForkBrandingTests
 
     // ECOSYSTEM_IDENTITY 2.3: hộp Giới thiệu có liên kết mở được tới https://tsudev.com; siêu dữ liệu ghi nhà phát hành.
     [Fact]
-    public void About_page_links_to_tsudev_and_metadata_names_the_publisher()
+    public void About_page_links_to_tsumind_and_metadata_names_the_publisher()
     {
         Assert.Equal("https://tsudev.com", ForkDefaults.HomepageUrl);
-        Assert.Equal("TsuDEV", ForkDefaults.PublisherName);
+        Assert.Equal("TsuMIND", ForkDefaults.PublisherName);
         var about = File.ReadAllText(Path.Combine(RepoRoot(), "src", "TsuFiles.App", "Views", "Pages", "AboutPage.axaml"));
         Assert.Contains(@"Click=""OnOpenLink"" Tag=""{x:Static fork:ForkDefaults.HomepageUrl}""", about);
         Assert.Contains(@"Click=""OnOpenLink"" Tag=""{x:Static fork:ForkDefaults.ProductPageUrl}""", about);
         var props = File.ReadAllText(Path.Combine(RepoRoot(), "Directory.Build.props"));
-        Assert.Contains("<Company>TsuDEV</Company>", props);
-        Assert.Matches(@"<Copyright>Copyright \(c\) \d{4} TsuDEV", props);
+        Assert.Contains("<Company>TsuMIND</Company>", props);
+        Assert.Matches(@"<Copyright>Copyright \(c\) \d{4} TsuMIND", props);
     }
 
     private static string RepoRoot()
