@@ -141,6 +141,11 @@ Phân loại repo: **sản phẩm (fork Filee)**.
   `NAMING_LEGACY=full NAMING_STRICT=1 check-naming.sh` thoát 0 và đã vào CI (`security.yml`).
 - Ngoại lệ: lịch sử (`logs/`, CHANGELOG, ADR-0001..0003), script đồng bộ trung tâm, công cụ đổi tên, `@tsudev-tsudev`,
   tệp phát hành `tsudev-files-*` + repo cũ (updater 2.4.0-vn.1), `TSUDEV_FILES_UPDATE_KEY`, đọc biến/khoá cũ (TMNC).
+- **VƯỚNG 30/11 (👤)**: #147 CI 22/22 xanh nhưng không gộp được - ruleset "Bảo vệ main" (id 26937532) **mất
+  `bypass_actors`** sau đổi tên org (trước: RepositoryRole 5 = Admin, mode `pull_request`, phiếu 20261112-03 mục 2);
+  `gh pr merge --admin` báo "Waiting on code owner review from tsudev-tsudev". Agent KHÔNG tự sửa ruleset (thay đổi bảo
+  mật). Chủ dự án chọn: (a) Approve #147 rồi #148 bằng tài khoản `tsudev-tsudev` trên web; hoặc (b) khôi phục bypass
+  (lệnh ở `logs/STATE.md`). Đề nghị phiên điều phối kiểm `bypass_actors` của MỌI repo sau D-18.
 - **Phần chờ** (`docs/PLAN.md`): TM7c = B8 định danh app (làm ngay ở phiên kế); TM7b = B9 bật tên miền (đo 30/11:
   `files.tsumind.com`/`tsumind.com` chưa phân giải), email (TM10), B10 updater/gói.
 
