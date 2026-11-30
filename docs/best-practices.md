@@ -2,7 +2,7 @@
 
 Answers for the **passing** level of the [OpenSSF Best Practices badge](https://www.bestpractices.dev). The
 maintainer registers the project at <https://www.bestpractices.dev/en/projects/new> (sign in with GitHub, repository
-`https://github.com/tsudev-org/tsufiles`) and copies the answers below; each one links to the evidence. Prepared
+`https://github.com/tsumind-org/tsufiles`) and copies the answers below; each one links to the evidence. Prepared
 14/11/2026 (ticket `logs/handover/20261113-03`); keep it in step with the repository when a fact changes.
 
 **Granted: passing, 100% (15/11/2026), project id `16719`** - <https://www.bestpractices.dev/projects/16719>. Badge
@@ -35,7 +35,7 @@ The exact answers submitted (status + justification per criterion) are in
 
 | Criterion | Answer | Evidence |
 | --- | --- | --- |
-| `repo_public` | Met | <https://github.com/tsudev-org/tsufiles> |
+| `repo_public` | Met | <https://github.com/tsumind-org/tsufiles> |
 | `repo_track` | Met | Git |
 | `repo_interim` | Met | Every change lands through a pull request on `main` |
 | `repo_distributed` | Met | Git |

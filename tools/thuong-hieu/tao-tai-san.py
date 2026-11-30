@@ -364,7 +364,7 @@ def og_image(tight, resize, Image, ImageDraw):
                 d.text((x, y), ch, font=f, fill=fill, anchor="ls")
                 x += f.getlength(ch)
 
-    # Lớp bản sắc tsudev-standards (products/files.json, chế độ Tối vì ảnh chia sẻ nền tối): không chép tay mã màu.
+    # Lớp bản sắc tsumind-standards (products/files.json, chế độ Tối vì ảnh chia sẻ nền tối): không chép tay mã màu.
     import json
     product = json.loads((ROOT / ".standards/tokens/products/files.json").read_text(encoding="utf-8"))
     hexrgb = lambda h: tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))

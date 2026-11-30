@@ -17,7 +17,7 @@ const anh = arg.includes('--anh') ? arg[arg.indexOf('--anh') + 1] : 'signpath-do
 const thuMuc = dirname(fileURLToPath(import.meta.url));
 const don = JSON.parse(readFileSync(join(thuMuc, 'don.json'), 'utf8'));
 const nguoi = JSON.parse(readFileSync(join(homedir(), '.config/tsudev/signpath-applicant.json'), 'utf8'));
-const REPO = 'tsudev-org/tsufiles';
+const REPO = 'tsumind-org/tsufiles';
 
 // Số đo thật lúc chạy - không gõ tay.
 const gh = async (u) => (await fetch(`https://api.github.com/${u}`, { headers: { 'User-Agent': 'tsufiles-signpath' } })).json();

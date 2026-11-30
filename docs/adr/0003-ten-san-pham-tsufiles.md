@@ -22,7 +22,7 @@ Chủ dự án (12/11/2026) chốt tên sản phẩm mới **TsuFiles** cho th�
 | Biến môi trường | `FILEE_*` | `TSUFILES_*` |
 | Thư mục dữ liệu, khóa registry, AppGuid | `Filee` | `TsuFiles` + di trú một lần từ chỗ cũ |
 | Tệp phát hành | `tsudev-files-<ver>-...` | `tsufiles-<ver>-...` (trình cập nhật bản mới nhận cả hai tiền tố) |
-| Repo GitHub | `tsudev-org/tsufiles` | `tsudev-org/tsufiles` - đổi ở phase cuối |
+| Repo GitHub | `tsumind-org/tsufiles` | `tsumind-org/tsufiles` - đổi ở phase cuối |
 | Website | `files.tsudev.com` | giữ nguyên tên miền; Worker đổi tên `tsufiles` |
 | Giao diện | `Soft`, `Material You` | thêm kiểu **TsuFiles Cú đêm** (đen + tím theo logo), mặc định cho cài mới |
 
@@ -37,7 +37,7 @@ Giữ nguyên: thông báo bản quyền MIT của Myeonggu Kim (KnifeLemon) và
    chuỗi giao diện/tài liệu/website sang TsuFiles; kiểu giao diện Cú đêm.
 3. **T3 - định danh lúc chạy** (bản 2.4.1, thay P5b): exe, lệnh, biến môi trường, thư mục dữ liệu + di trú, Setup tiếp
    quản bản `2.4.0-vn.*` đã cài và thay lối tắt/icon cũ, ExplorerMenu/COM, GNOME, bundle macOS.
-4. **T4 - repo**: đổi tên repo `tsudev-org/tsufiles`, URL trong `ForkDefaults`/`Directory.Build.props`, `git remote`,
+4. **T4 - repo**: đổi tên repo `tsumind-org/tsufiles`, URL trong `ForkDefaults`/`Directory.Build.props`, `git remote`,
    thư mục cục bộ, Worker. Tên `tsudev-files` vào danh sách cấm tạo lại (chuyển hướng GitHub mất ngay khi tên cũ bị
    chiếm, bản 2.4.0-vn.1 đã cài sẽ không cập nhật được).
 
@@ -85,6 +85,10 @@ Hệ quả (thay dòng "Tệp phát hành" ở bảng mục 2): **tiền tố t�
   mất ngay và bản 2.4.0-vn.1 đã cài sẽ cập nhật từ repo sai. Đã ghi vào `~/.claude/CLAUDE.md` của máy phát triển.
 - Mã, tài liệu, website trỏ địa chỉ mới; nhật ký (`logs/`), CHANGELOG bản cũ, ADR cũ giữ nguyên (lịch sử).
 - Worker Cloudflare `tsudev-files` và thư mục cục bộ `~/projects/tsudev-files` đổi tên do chủ dự án làm (phiếu bàn giao).
+
+- 30/11/2026 (D-18, TM7 B11): tổ chức `tsudev-org` đổi tên thành **`tsumind-org`**; repo giữ tên `tsufiles`. Mã, tài
+  liệu, website, workflow trỏ `tsumind-org/tsufiles`; URL cũ còn chuyển hướng. Chứng thực build của bản tới 2.4.1-vn.1
+  mang danh tính `tsudev-org/tsufiles` - tài liệu kiểm bản cũ ghi đúng tên đó. Lệnh cấm trên áp cho cả `tsumind-org`.
 
 ## 8. Bổ sung 16/11/2026 - bỏ tên cũ khỏi chữ hiển thị, chú thích và tài liệu
 

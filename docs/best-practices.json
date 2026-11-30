@@ -6,11 +6,11 @@
  "criteria": {
   "repo_interim": [
    "Met",
-   "Every change, including work in progress, is pushed to branches and merged into main through pull requests in the public repository: https://github.com/tsudev-org/tsufiles/pulls?q=is%3Apr"
+   "Every change, including work in progress, is pushed to branches and merged into main through pull requests in the public repository: https://github.com/tsumind-org/tsufiles/pulls?q=is%3Apr"
   ],
   "version_unique": [
    "Met",
-   "Each release has a unique version identifier, e.g. 2.4.0-vn.1 and 2.4.1-vn.1: https://github.com/tsudev-org/tsufiles/releases"
+   "Each release has a unique version identifier, e.g. 2.4.0-vn.1 and 2.4.1-vn.1: https://github.com/tsumind-org/tsufiles/releases"
   ],
   "version_semver": [
    "Met",
@@ -18,7 +18,7 @@
   ],
   "version_tags": [
    "Met",
-   "Every release is tagged in git (v2.4.0-vn.1, v2.4.1-vn.1): https://github.com/tsudev-org/tsufiles/tags"
+   "Every release is tagged in git (v2.4.0-vn.1, v2.4.1-vn.1): https://github.com/tsumind-org/tsufiles/tags"
   ],
   "release_notes_vulns": [
    "N/A",
@@ -26,7 +26,7 @@
   ],
   "report_tracker": [
    "Met",
-   "GitHub Issues with bug, feature and format request templates: https://github.com/tsudev-org/tsufiles/issues"
+   "GitHub Issues with bug, feature and format request templates: https://github.com/tsumind-org/tsufiles/issues"
   ],
   "report_responses": [
    "Met",
@@ -38,15 +38,15 @@
   ],
   "report_archive": [
    "Met",
-   "GitHub Issues and Discussions are public and searchable: https://github.com/tsudev-org/tsufiles/issues?q=is%3Aissue"
+   "GitHub Issues and Discussions are public and searchable: https://github.com/tsumind-org/tsufiles/issues?q=is%3Aissue"
   ],
   "vulnerability_report_process": [
    "Met",
-   "SECURITY.md describes how to report vulnerabilities: https://github.com/tsudev-org/tsufiles/blob/main/SECURITY.md"
+   "SECURITY.md describes how to report vulnerabilities: https://github.com/tsumind-org/tsufiles/blob/main/SECURITY.md"
   ],
   "vulnerability_report_private": [
    "Met",
-   "GitHub private vulnerability reporting is enabled: https://github.com/tsudev-org/tsufiles/security/advisories/new"
+   "GitHub private vulnerability reporting is enabled: https://github.com/tsumind-org/tsufiles/security/advisories/new"
   ],
   "vulnerability_report_response": [
    "Met",
@@ -66,7 +66,7 @@
   ],
   "test": [
    "Met",
-   "xUnit test suites in tests/ (Core, Cli, App, Engines, Platform, Setup) are published with the source: https://github.com/tsudev-org/tsufiles/tree/main/tests"
+   "xUnit test suites in tests/ (Core, Cli, App, Engines, Platform, Setup) are published with the source: https://github.com/tsumind-org/tsufiles/tree/main/tests"
   ],
   "test_invocation": [
    "Met",
@@ -78,11 +78,11 @@
   ],
   "test_continuous_integration": [
    "Met",
-   "GitHub Actions runs the full test suites on every push and pull request: https://github.com/tsudev-org/tsufiles/actions/workflows/ci.yml"
+   "GitHub Actions runs the full test suites on every push and pull request: https://github.com/tsumind-org/tsufiles/actions/workflows/ci.yml"
   ],
   "test_policy": [
    "Met",
-   "CONTRIBUTING.md, Pull requests: 'make your change with tests'; the PR template asks how the change was tested: https://github.com/tsudev-org/tsufiles/blob/main/CONTRIBUTING.md"
+   "CONTRIBUTING.md, Pull requests: 'make your change with tests'; the PR template asks how the change was tested: https://github.com/tsumind-org/tsufiles/blob/main/CONTRIBUTING.md"
   ],
   "tests_are_added": [
    "Met",
@@ -106,7 +106,7 @@
   ],
   "know_secure_design": [
    "Met",
-   "The maintainer documented the threat model and defence layers (untrusted file parsing, isolation of external engines, signed updates): https://github.com/tsudev-org/tsufiles/blob/main/docs/vi/KIEN-TRUC-BAO-MAT.md"
+   "The maintainer documented the threat model and defence layers (untrusted file parsing, isolation of external engines, signed updates): https://github.com/tsumind-org/tsufiles/blob/main/docs/vi/KIEN-TRUC-BAO-MAT.md"
   ],
   "know_common_errors": [
    "Met",
@@ -166,7 +166,7 @@
   ],
   "static_analysis": [
    "Met",
-   "CodeQL (security-extended) on every push and pull request: https://github.com/tsudev-org/tsufiles/blob/main/.github/workflows/security.yml, plus OpenSSF Scorecard."
+   "CodeQL (security-extended) on every push and pull request: https://github.com/tsumind-org/tsufiles/blob/main/.github/workflows/security.yml, plus OpenSSF Scorecard."
   ],
   "static_analysis_common_vulnerabilities": [
    "Met",
@@ -182,7 +182,7 @@
   ],
   "dynamic_analysis": [
    "Met",
-   "Weekly fuzzing of the in-house file format readers: https://github.com/tsudev-org/tsufiles/blob/main/.github/workflows/fuzz.yml (tests/TsuFiles.Engines.Tests/ForkFuzzTests.cs)."
+   "Weekly fuzzing of the in-house file format readers: https://github.com/tsumind-org/tsufiles/blob/main/.github/workflows/fuzz.yml (tests/TsuFiles.Engines.Tests/ForkFuzzTests.cs)."
   ],
   "dynamic_analysis_unsafe": [
    "Unmet",

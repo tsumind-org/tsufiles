@@ -23,7 +23,7 @@ Gói `.tar.gz` (Linux, macOS) chưa từng được gửi lên VirusTotal (API t
 
 ## 3. Quy trình cho bản phát hành sau
 
-1. `release.yml` tạo Release NHÁP → job `virustotal` (workflow dùng chung `tsudev-org/.github`, ghim SHA) quét mọi gói,
+1. `release.yml` tạo Release NHÁP → job `virustotal` (workflow dùng chung `tsumind-org/.github`, ghim SHA) quét mọi gói,
    ghi bảng vào notes; có cờ ⇒ giữ nháp + đỏ. Cần secret `VT_API_KEY` ở repo (chưa có ⇒ job ghi "bỏ qua").
 2. Tệp Windows ký sau (`build/sign-release.ps1`) đổi SHA-256 ⇒ quét lại bằng tay (`vt` API hoặc tải lên giao diện web)
    trước khi công bố.

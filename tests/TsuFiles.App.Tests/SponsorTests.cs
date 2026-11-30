@@ -12,7 +12,7 @@ namespace TsuFiles.App.Tests;
 
 public class SponsorTests
 {
-    private static readonly string[] Allowed = ["https://files.tsudev.com/", "https://github.com/tsudev-org/"];
+    private static readonly string[] Allowed = ["https://files.tsudev.com/", "https://github.com/tsumind-org/"];
 
     [Theory]
     [InlineData("vi")]

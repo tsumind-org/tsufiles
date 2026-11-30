@@ -2,10 +2,10 @@
 
 # TsuFiles
 
-[![Latest release](https://img.shields.io/github/v/release/tsudev-org/tsufiles?label=release)](https://github.com/tsudev-org/tsufiles/releases/latest)
-[![CI](https://github.com/tsudev-org/tsufiles/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/tsudev-org/tsufiles/actions/workflows/ci.yml)
+[![Latest release](https://img.shields.io/github/v/release/tsumind-org/tsufiles?label=release)](https://github.com/tsumind-org/tsufiles/releases/latest)
+[![CI](https://github.com/tsumind-org/tsufiles/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/tsumind-org/tsufiles/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/tsudev-org/tsufiles/badge)](https://scorecard.dev/viewer/?uri=github.com/tsudev-org/tsufiles)
+[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/tsumind-org/tsufiles/badge)](https://scorecard.dev/viewer/?uri=github.com/tsumind-org/tsufiles)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/16719/badge)](https://www.bestpractices.dev/projects/16719)
 
 **An offline, free and open-source file converter - fully translated into Vietnamese and security-hardened.**
@@ -22,23 +22,24 @@ runs **on your computer**: no file is uploaded anywhere, and Microsoft Office is
 
 | System | Command |
 | --- | --- |
-| Windows (Scoop) | `scoop bucket add tsudev https://github.com/tsudev-org/scoop-bucket; scoop install tsudev/tsudev-files` |
+| Windows (Scoop) | `scoop bucket add tsudev https://github.com/tsumind-org/scoop-bucket; scoop install tsudev/tsudev-files` |
 | Debian, Ubuntu, Fedora | `curl -fsSL https://tsudev.com/install.sh \| sh -s -- tsudev-files` |
 
 The one-line installer only adds the signed TsuDEV repository (APT/DNF, key fingerprint
 `3883 10F4 7FA8 224D 76C0 A9C7 9745 B6AF 3EA3 3C74`) and lets the package manager verify and install
 the package; read it first at <https://tsudev.com/install.sh>. Manual downloads (Windows Setup/Portable, Linux tar.gz)
- are on [GitHub Releases](https://github.com/tsudev-org/tsufiles/releases/latest) with signed `SHA256SUMS`
-and build provenance: `gh attestation verify <file> -R tsudev-org/tsufiles`.
+ are on [GitHub Releases](https://github.com/tsumind-org/tsufiles/releases/latest) with signed `SHA256SUMS`
+and build provenance: `gh attestation verify <file> -R tsumind-org/tsufiles` (releases up to 2.4.1-vn.1 were attested
+before the organization rename: use `-R tsudev-org/tsufiles`).
 
 **macOS is paused until Q1 2027** ([ADR-0005](docs/adr/0005-tam-dung-phat-hanh-macos.md)): the last macOS release is
-[2.4.1-vn.1](https://github.com/tsudev-org/tsufiles/releases/tag/v2.4.1-vn.1) and it gets no updates during the pause.
+[2.4.1-vn.1](https://github.com/tsumind-org/tsufiles/releases/tag/v2.4.1-vn.1) and it gets no updates during the pause.
 Windows and Linux releases continue.
 
 ## Links
 
-- Download: <https://files.tsudev.com/tai-ve/> (or [GitHub Releases](https://github.com/tsudev-org/tsufiles/releases/latest))
-- Bugs and ideas: <https://github.com/tsudev-org/tsufiles/issues>
+- Download: <https://files.tsudev.com/tai-ve/> (or [GitHub Releases](https://github.com/tsumind-org/tsufiles/releases/latest))
+- Bugs and ideas: <https://github.com/tsumind-org/tsufiles/issues>
 - Security vulnerabilities: see [SECURITY.md](SECURITY.md) (do NOT open a public issue)
 - Support the project: <https://files.tsudev.com/ung-ho/>
 
@@ -48,7 +49,7 @@ Windows and Linux releases continue.
 | --- | --- |
 | Language | The first run **follows the operating system's language** (Vietnamese on a Vietnamese system, English otherwise - the only two languages) for the app, the installer and the CLI; change it in Settings, pick "System default" to follow the OS again |
 | `tsufiles` command line | Vietnamese on a Vietnamese system, English otherwise; `TSUFILES_LANG=vi` / `en` to choose; stable JSON keys for scripts |
-| Updates | Only releases of `tsudev-org/tsufiles` signed with **its own ECDSA P-256 key**; anything else is refused |
+| Updates | Only releases of `tsumind-org/tsufiles` signed with **its own ECDSA P-256 key**; anything else is refused |
 | Identity | Owl logo, Night Owl theme ([ADR-0003](docs/adr/0003-ten-san-pham-tsufiles.md)) |
 | GitHub Actions | **Pinned by commit SHA** |
 | Security gates | CodeQL (security-extended), gitleaks, NuGet vulnerability audit, SBOM and build provenance, Dependabot |

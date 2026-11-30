@@ -109,7 +109,7 @@ jobs:
           python-version: '3.12'
       - run: python3 -I tools/check_i18n_vi.py
 
-  # TsuFiles: cổng kiểm quy ước tsudev-standards (v3.3.0). Dòng em-dash kế thừa nguyên văn từ upstream được miễn
+  # TsuFiles: cổng kiểm quy ước tsumind-standards (v3.3.0). Dòng em-dash kế thừa nguyên văn từ upstream được miễn
   # theo .standards-upstream; STANDARDS_VERIFY_UPSTREAM=1 tải `ref` từ github.com/KnifeLemon/Filee để chống khai giả.
   # Cần toàn bộ lịch sử (fetch-depth: 0) để kiểm `ref` là tổ tiên của HEAD.
   standards:

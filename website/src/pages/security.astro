@@ -58,7 +58,7 @@ Get-FileHash .\\tsudev-files-<phiên bản>-win-Setup.exe -Algorithm SHA256
 # Linux, macOS (đặt tệp SHA256SUMS cùng thư mục)
 sha256sum -c --ignore-missing tsudev-files-*-SHA256SUMS.txt`}</code></pre>
       <p>Kiểm gói được build từ mã nguồn của repo tại đúng thẻ phát hành (chứng thực nguồn gốc build của GitHub Actions,
-        có từ bản 2.4.1-vn.1):</p>
+        có từ bản 2.4.1-vn.1; bản 2.4.1-vn.1 được chứng thực trước khi đổi tên tổ chức nên dùng <code>-R tsudev-org/tsufiles</code>):</p>
       <pre tabindex="0"><code>{`gh attestation verify tsudev-files-<phiên bản>-linux-x64.tar.gz -R ${REPO}`}</code></pre>
       <p>Trình cập nhật trong ứng dụng chỉ nhận bản phát hành có tệp SHA256SUMS ký bằng khóa ECDSA của TsuFiles (khóa
         công khai nằm trong mã nguồn); tệp tải từ nơi khác bị từ chối.</p>

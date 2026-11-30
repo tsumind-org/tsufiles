@@ -2,10 +2,10 @@
 
 # TsuFiles
 
-[![Latest release](https://img.shields.io/github/v/release/tsudev-org/tsufiles?label=b%E1%BA%A3n%20ph%C3%A1t%20h%C3%A0nh)](https://github.com/tsudev-org/tsufiles/releases/latest)
-[![CI](https://github.com/tsudev-org/tsufiles/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/tsudev-org/tsufiles/actions/workflows/ci.yml)
+[![Latest release](https://img.shields.io/github/v/release/tsumind-org/tsufiles?label=b%E1%BA%A3n%20ph%C3%A1t%20h%C3%A0nh)](https://github.com/tsumind-org/tsufiles/releases/latest)
+[![CI](https://github.com/tsumind-org/tsufiles/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/tsumind-org/tsufiles/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/tsudev-org/tsufiles/badge)](https://scorecard.dev/viewer/?uri=github.com/tsudev-org/tsufiles)
+[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/tsumind-org/tsufiles/badge)](https://scorecard.dev/viewer/?uri=github.com/tsumind-org/tsufiles)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/16719/badge)](https://www.bestpractices.dev/projects/16719)
 
 **Trình chuyển đổi tệp ngoại tuyến, miễn phí, mã nguồn mở - tiếng Việt đầy đủ, gia cố bảo mật.**
@@ -25,23 +25,24 @@ máy của bạn**, không tải tệp lên bất kỳ máy chủ nào, không c
 
 | Hệ điều hành | Lệnh |
 | --- | --- |
-| Windows (Scoop) | `scoop bucket add tsudev https://github.com/tsudev-org/scoop-bucket; scoop install tsudev/tsudev-files` |
+| Windows (Scoop) | `scoop bucket add tsudev https://github.com/tsumind-org/scoop-bucket; scoop install tsudev/tsudev-files` |
 | Debian, Ubuntu, Fedora | `curl -fsSL https://tsudev.com/install.sh \| sh -s -- tsudev-files` |
 
 Lệnh một dòng chỉ thêm kho TsuDEV đã ký (APT/DNF, vân tay khóa `3883 10F4 7FA8 224D 76C0 A9C7 9745 B6AF 3EA3 3C74`)
 rồi để trình quản lý gói tự kiểm và cài; đọc script trước tại <https://tsudev.com/install.sh>. Tải
 tay (Windows Setup/Portable, Linux tar.gz) ở [trang Tải về](https://files.tsudev.com/tai-ve/) hoặc
-[GitHub Releases](https://github.com/tsudev-org/tsufiles/releases/latest), kèm `SHA256SUMS` đã ký và chứng thực nguồn
-gốc build: `gh attestation verify <tệp> -R tsudev-org/tsufiles`.
+[GitHub Releases](https://github.com/tsumind-org/tsufiles/releases/latest), kèm `SHA256SUMS` đã ký và chứng thực nguồn
+gốc build: `gh attestation verify <tệp> -R tsumind-org/tsufiles` (bản tới 2.4.1-vn.1 được chứng thực trước khi
+đổi tên tổ chức: dùng `-R tsudev-org/tsufiles`).
 
 **macOS tạm dừng đến Q1/2027** ([ADR-0005](docs/adr/0005-tam-dung-phat-hanh-macos.md)): bản cuối cho macOS là
-[2.4.1-vn.1](https://github.com/tsudev-org/tsufiles/releases/tag/v2.4.1-vn.1), không nhận bản cập nhật mới trong thời
+[2.4.1-vn.1](https://github.com/tsumind-org/tsufiles/releases/tag/v2.4.1-vn.1), không nhận bản cập nhật mới trong thời
 gian này. Windows và Linux phát hành bình thường.
 
 ## Liên kết
 
-- Tải bản phát hành: <https://github.com/tsudev-org/tsufiles/releases/latest>
-- Báo lỗi / đề xuất: <https://github.com/tsudev-org/tsufiles/issues>
+- Tải bản phát hành: <https://github.com/tsumind-org/tsufiles/releases/latest>
+- Báo lỗi / đề xuất: <https://github.com/tsumind-org/tsufiles/issues>
 - Báo lỗ hổng bảo mật: xem [SECURITY.md](SECURITY.md) (KHÔNG mở issue công khai)
 - Ủng hộ dự án: <https://files.tsudev.com/ung-ho/>
 - English: [README.en.md](README.en.md)
@@ -52,7 +53,7 @@ gian này. Windows và Linux phát hành bình thường.
 | --- | --- |
 | Ngôn ngữ | Lần chạy đầu **theo ngôn ngữ hệ điều hành** (tiếng Việt nếu hệ điều hành dùng tiếng Việt, còn lại tiếng Anh - chỉ hai ngôn ngữ này) cho giao diện, trình cài đặt và dòng lệnh; đổi trong Cài đặt, chọn lại "Mặc định của hệ thống" để theo hệ điều hành |
 | Dòng lệnh `tsufiles` | Tiếng Việt khi hệ thống dùng tiếng Việt, ngoài ra tiếng Anh; `TSUFILES_LANG=vi` / `en` để chọn; khóa JSON ổn định cho script |
-| Cập nhật | Chỉ nhận bản phát hành của `tsudev-org/tsufiles` ký bằng **khóa ECDSA P-256 riêng**; tệp khác bị từ chối |
+| Cập nhật | Chỉ nhận bản phát hành của `tsumind-org/tsufiles` ký bằng **khóa ECDSA P-256 riêng**; tệp khác bị từ chối |
 | Nhận diện | Logo con cú, kiểu giao diện Cú đêm ([ADR-0003](docs/adr/0003-ten-san-pham-tsufiles.md)) |
 | GitHub Actions | **Ghim theo SHA commit** (chống tag bị sửa) |
 | Cổng kiểm bảo mật | CodeQL (security-extended), gitleaks, soát lỗ hổng NuGet, SBOM + chứng thực build, kiểm tra bản dịch, Dependabot |

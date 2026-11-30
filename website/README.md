@@ -22,7 +22,7 @@ hệ tsudev.com, cấu hình ở `wrangler.jsonc`).
 
 * Tài sản thương hiệu (`public/favicon*`, `android-chrome-*`, `apple-touch-icon.png`, `og-image.png`,
   `brand/tsufiles-mark.*`) sinh bằng `tools/thuong-hieu/tao-tai-san.py` ở gốc repo - xem `assets/brand/README.md`;
-  không sửa tay. Riêng `brand/logo-mark.png` (cú TsuDEV, chân trang) lấy từ dây chuyền của repo `tsudev-org/tsudev`.
+  không sửa tay. Riêng `brand/logo-mark.png` (cú TsuDEV, chân trang) lấy từ dây chuyền của repo `tsumind-org/tsumind`.
 * Kênh ủng hộ ở trang `/ung-ho/`: sửa `src/data/ung-ho.json` (build từ chối URL không https hoặc trỏ về dự án gốc).
 * Font Be Vietnam Pro tự host (SIL OFL 1.1), token màu sao nguyên văn từ `.standards/tokens/tokens.css`.
 * Header bảo mật (HSTS, CSP chặt, `X-Frame-Options: DENY`...) ở `public/_headers`; `security.txt` ở `public/.well-known/`.
@@ -54,7 +54,7 @@ Lần đầu chỉ cần `npm run deploy`: khối `routes` trong `wrangler.jsonc
 ghi DNS và chứng chỉ, khoảng 1 phút). Rồi đổi trang chủ của repo:
 
 ```bash
-gh repo edit tsudev-org/tsufiles --homepage https://files.tsudev.com
+gh repo edit tsumind-org/tsufiles --homepage https://files.tsudev.com
 ```
 
 Không dùng Cloudflare Pages: `wrangler pages project create` bản 4.158 tự chuyển sang Workers rồi lỗi, và tên miền riêng
@@ -69,7 +69,7 @@ Trang `/ung-ho/` dựng từ `src/data/ung-ho.json`. Mỗi kênh là một phầ
 | --- | --- | --- |
 | `ten` | có | `"Chuyển khoản ngân hàng"` |
 | `moTa` | có | `"Quét mã VietQR bằng ứng dụng ngân hàng bất kỳ"` |
-| `url` | một trong ba | `"https://github.com/sponsors/tsudev-org"` (chỉ `https://`) |
+| `url` | một trong ba | `"https://github.com/sponsors/tsumind-org"` (chỉ `https://`) |
 | `chiTiet` | một trong ba | `["Ngân hàng: ...", "Số tài khoản: ...", "Chủ tài khoản: ..."]` |
 | `anhQr` | một trong ba | `"/ung-ho/vietqr.png"` - đặt tệp ở `public/ung-ho/vietqr.png` (tên chữ thường, số, gạch ngang) |
 | `anhQrSha256` | khi có `anhQr` | `sha256sum public/ung-ho/<tệp>` - build dừng nếu ảnh bị tráo |
