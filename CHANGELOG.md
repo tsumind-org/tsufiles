@@ -56,8 +56,8 @@ en: Scanned PDF to Word: recognized text you can edit, in place on the page, wit
 
 ### English summary
 
-- **macOS is paused until Q1 2027** ([ADR-0005](https://github.com/tsudev-org/tsufiles/blob/main/docs/adr/0005-tam-dung-phat-hanh-macos.md)): this release has no `osx-*` files. The last macOS release is [2.4.1-vn.1](https://github.com/tsudev-org/tsufiles/releases/tag/v2.4.1-vn.1), which stays available; if it announces a newer version, there is nothing to install on a Mac yet. The Homebrew cask stays at 2.4.1. Windows and Linux are unaffected.
-- **Share with your phone** ([ADR-0004](https://github.com/tsudev-org/tsufiles/blob/main/docs/adr/0004-chia-se-giua-thiet-bi-va-ios.md)): turn on **Share with phone** in the sidebar and scan the QR code. The phone's browser sends files to the computer and downloads the files you drop in - iPhone 8 (Safari 16) and newer, Android, other computers. Nothing to install on the phone. Each new device must be allowed on the computer; only local network addresses are accepted, links carry a random 128-bit session code, sharing turns itself off after 15 minutes idle. The connection is plain HTTP inside the local network: use it on trusted Wi-Fi only.
+- **macOS is paused until Q1 2027** ([ADR-0005](https://github.com/tsumind-org/tsufiles/blob/main/docs/adr/0005-tam-dung-phat-hanh-macos.md)): this release has no `osx-*` files. The last macOS release is [2.4.1-vn.1](https://github.com/tsumind-org/tsufiles/releases/tag/v2.4.1-vn.1), which stays available; if it announces a newer version, there is nothing to install on a Mac yet. The Homebrew cask stays at 2.4.1. Windows and Linux are unaffected.
+- **Share with your phone** ([ADR-0004](https://github.com/tsumind-org/tsufiles/blob/main/docs/adr/0004-chia-se-giua-thiet-bi-va-ios.md)): turn on **Share with phone** in the sidebar and scan the QR code. The phone's browser sends files to the computer and downloads the files you drop in - iPhone 8 (Safari 16) and newer, Android, other computers. Nothing to install on the phone. Each new device must be allowed on the computer; only local network addresses are accepted, links carry a random 128-bit session code, sharing turns itself off after 15 minutes idle. The connection is plain HTTP inside the local network: use it on trusted Wi-Fi only.
 - **Headless:** `tsufiles share [files...] -o <folder>` serves the same page from the command line and asks before each device connects.
 - **PDF to Word, exact layout (new default):** every page of the DOCX looks like the PDF. The page's drawing (table rules, lines, boxes, fills, pictures) is a 200 dpi picture behind the text, rendered from a copy of the PDF whose text is drawn invisibly; the words sit in borderless text boxes at their place on the paper with the PDF's font, size, colour, bold and italic, each word fitted to its width with letter spacing measured on the font Word uses. Signatures, seals and the stamped number of signed documents float in front. Checked against Microsoft Word on 18 real administrative PDFs (133 pages): the same page count everywhere and 99.8% of the ink in place (the flowing layout reached 82% and moved page breaks). **Preset > PDF to Word layout > Flowing text** (or `--word-layout flowing` on the command line) gives the previous paragraphs, easier to rewrite. Rotated and right-to-left text and glyphs without a Unicode character stay in the picture.
 - **Microsoft Office on Windows:** where Word, Excel or PowerPoint is installed, DOCX·DOC·RTF·ODT, XLSX·XLS·ODS and PPTX·PPT·ODP go to PDF (and old DOC·XLS·PPT to DOCX·XLSX·PPTX) through Office itself, so the PDF is exactly what Office prints: fonts, page breaks, print areas and fit-to-page. Checked on 9 Word and 8 Excel administrative files: page for page the same as Word's and Excel's own export (the built-in/LibreOffice route reached 92% on Word files and lost pages on Excel ones: 96 pages became 4). Macros never run, links to other files are not updated, files are opened read-only and a password-protected file stops instead of waiting on a hidden dialog. A workbook Office cannot finish within 5 minutes (one whose print area spans thousands of pages) or a file it cannot open goes on through LibreOffice or the built-in engines. Without Office nothing changes. (This reverses "TsuFiles never uses software installed on the system" for Office only.)
@@ -75,7 +75,7 @@ en: Scanned PDF to Word: recognized text you can edit, in place on the page, wit
 ### Chi tiết (tiếng Việt)
 
 - **macOS tạm dừng đến quý 1/2027** ([ADR-0005](docs/adr/0005-tam-dung-phat-hanh-macos.md)): bản này không có tệp
-  `osx-*`. Bản cuối cho macOS là [2.4.1-vn.1](https://github.com/tsudev-org/tsufiles/releases/tag/v2.4.1-vn.1), vẫn tải
+  `osx-*`. Bản cuối cho macOS là [2.4.1-vn.1](https://github.com/tsumind-org/tsufiles/releases/tag/v2.4.1-vn.1), vẫn tải
   được; nếu bản đó báo có phiên bản mới thì trên Mac chưa có gì để cài. Cask Homebrew giữ ở 2.4.1. Windows và Linux
   không đổi.
 - **Chia sẻ với điện thoại** ([ADR-0004](docs/adr/0004-chia-se-giua-thiet-bi-va-ios.md), hướng dẫn
@@ -155,20 +155,20 @@ en: The command line is now tsufiles (filee is gone): update scripts that call f
 
 ### English summary
 
-Filee's Vietnamese fork is now **TsuFiles** ([ADR-0003](https://github.com/tsudev-org/tsufiles/blob/main/docs/adr/0003-ten-san-pham-tsufiles.md)): owl logo and a pitch-black **Night Owl** theme (default for new installs).
+Filee's Vietnamese fork is now **TsuFiles** ([ADR-0003](https://github.com/tsumind-org/tsufiles/blob/main/docs/adr/0003-ten-san-pham-tsufiles.md)): owl logo and a pitch-black **Night Owl** theme (default for new installs).
 
-- **Repository moved to [`tsudev-org/tsufiles`](https://github.com/tsudev-org/tsufiles).** Old links redirect; the in-app updater follows the new address.
+- **Repository moved to [`tsudev-org/tsufiles`](https://github.com/tsumind-org/tsufiles).** Old links redirect; the in-app updater follows the new address.
 - **New data folder** `%APPDATA%\TsuFiles` (macOS `~/Library/Application Support/TsuFiles`, Linux `~/.config/TsuFiles`); engines in `%LOCALAPPDATA%\TsuFiles\engines` (Linux `~/.local/share/TsuFiles/engines`). The first start moves your settings, presets, history and downloaded engines from the old `Filee` folder.
 - **Breaking:** environment variables are now `TSUFILES_*` (`TSUFILES_LANG=en`, `TSUFILES_DATA_DIR`, ...) and the command line is `tsufiles` (no `filee` alias). Options and JSON output keys are unchanged, so scripts only need the new command name.
 - **Executables:** `TsuFiles.exe` / `TsuFiles` / `TsuFiles.app` (`com.tsudev.tsufiles`); the GNOME extension is now `tsufiles-donut@tsudev.com`. macOS asks once again for Accessibility and Finder Automation permission.
 - **Verify downloads:** every package is listed with its SHA-256 in `tsudev-files-2.4.1-vn.1*-SHA256SUMS.txt` (ECDSA-signed `.sig` next to it), and has a build provenance attestation: `gh attestation verify <file> -R tsudev-org/tsufiles`. A CycloneDX SBOM is attached.
-- **Install with a package manager:** Scoop (`scoop bucket add tsudev https://github.com/tsudev-org/scoop-bucket; scoop install tsudev/tsudev-files`), Homebrew (`brew install --cask tsudev-org/tap/tsudev-files`), APT/DNF from `pkg.tsudev.com` - see <https://files.tsudev.com/tai-ve/#cai-bang-lenh>.
+- **Install with a package manager:** Scoop (`scoop bucket add tsudev https://github.com/tsumind-org/scoop-bucket; scoop install tsudev/tsudev-files`), Homebrew (`brew install --cask tsumind-org/tap/tsudev-files`), APT/DNF from `pkg.tsudev.com` - see <https://files.tsudev.com/tai-ve/#cai-bang-lenh>.
 
 ### Chi tiết (tiếng Việt)
 
 Sản phẩm đổi tên thành **TsuFiles** ([ADR-0003](docs/adr/0003-ten-san-pham-tsufiles.md)).
 
-- **Repo GitHub đổi thành [`tsudev-org/tsufiles`](https://github.com/tsudev-org/tsufiles)** (13/11/2026). Liên kết
+- **Repo GitHub đổi thành [`tsudev-org/tsufiles`](https://github.com/tsumind-org/tsufiles)** (13/11/2026). Liên kết
   `tsudev-org/tsudev-files` cũ vẫn chuyển hướng; trình cập nhật lấy bản mới từ địa chỉ mới.
 
 - **Thư mục dữ liệu mới:** cài đặt, preset, lịch sử và nhật ký ở `%APPDATA%\TsuFiles` (macOS:
