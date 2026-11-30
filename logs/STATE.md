@@ -9,12 +9,13 @@
 
 ## Hàng đợi task (làm từ trên xuống)
 
+- [ ] GH1 (30/11, phiếu `logs/handover/20261127-GH1_*.md` mục 4): CI `main` chập chờn đã sửa (#150), Dependabot #136/#137 gộp. Còn: **#138** xanh nhưng chờ duyệt code owner; **#152** CODEOWNERS → `@tsumind-org/chu-so-huu` (👤 duyệt, gộp trước rồi #138). B11 CHANGELOG #151 đã gộp.
 - [ ] ⚡⚡⚡⚡⚡⚡ TIẾP THEO (30/11/2026): **TM7 đổi tên TsuMIND** - `docs/PLAN.md` + phiếu
       `logs/handover/20261130-TM7_doi-ten-tsudev-tsumind.md` mục 7. Xong: B11 (#147 đã gộp), TM7a (#148 đã gộp), TM7c
       (B8 định danh app + di trú, PR nhánh `chore/tm7c-dinh-danh-app`). Kế: **Phase TM7b** khi
       `curl -sI https://files.tsumind.com` và `https://tsumind.com` trả 200 (đo 30/11 tối: chưa phân giải, mã 000).
       Máy mới: .NET SDK ở `~/.dotnet` (chưa vào PATH - chạy `export DOTNET_ROOT=$HOME/.dotnet PATH=$HOME/.dotnet:$PATH`).
-- [ ] 🔐 Phiếu **XK1 MỞ** `logs/handover/20261126-XK1_xoay-virustotal-api-key.md`: nhắc 👤 xoay `VT_API_KEY` đầu phiên.
+- [x] 🔐 Phiếu XK1 `logs/handover/20261126-XK1_xoay-virustotal-api-key.md` ĐÓNG 26/11 (chấp nhận rủi ro: VirusTotal gói miễn phí, không tạo lại khoá). KHÔNG nhắc nữa; mở phiếu mới chỉ khi đổi tài khoản hoặc thấy lạm dụng hạn mức.
 - [ ] ⚡⚡⚡⚡⚡ TIẾP THEO: phiếu **`logs/handover/20261127-01_ban-giao-mac0.md`** (prompt phiên kế ở mục 5): ưu tiên 👤
       **Windows 10/11 + Microsoft Office + tệp scan** (OCR mặc định `vie`, đo PowerPoint qua Office), rồi TG1 G3a.
       Trước bản phát hành kế: `homebrew-tap` phải đóng băng cask (phiếu `20261127-MAC0` ở repo đó).
