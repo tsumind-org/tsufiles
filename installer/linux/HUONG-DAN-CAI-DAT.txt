@@ -104,4 +104,4 @@ một số engine cần thêm thư viện hệ thống (ví dụ calibre có th�
 libxcb-xinerama0 và các phụ thuộc Qt/XCB khác).
 
 Cập nhật trong ứng dụng chỉ nhận bản phát hành của TsuFiles, có chữ ký riêng:
-https://github.com/tsudev-org/tsufiles/releases
+https://github.com/tsumind-org/tsufiles/releases

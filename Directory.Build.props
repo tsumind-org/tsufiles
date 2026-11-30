@@ -25,7 +25,7 @@
 
     <!-- Single source of truth for the GitHub repository (used by the updater and the About page). -->
     <!-- TsuFiles: bản fork Việt hóa; trình cập nhật chỉ hỏi repo này (không hỏi repo gốc). -->
-    <TsuFilesRepositoryUrl>https://github.com/tsudev-org/tsufiles</TsuFilesRepositoryUrl>
+    <TsuFilesRepositoryUrl>https://github.com/tsumind-org/tsufiles</TsuFilesRepositoryUrl>
     <RepositoryUrl>$(TsuFilesRepositoryUrl)</RepositoryUrl>
 
     <!-- What an official build (-p:TsuFilesRelease=true) checks before it installs an update (UpdateService).

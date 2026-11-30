@@ -8,10 +8,10 @@ public static class SetupInfo
     /// <summary>GitHub repository from Directory.Build.props (TsuFilesRepositoryUrl).</summary>
     public static string RepositoryUrl =>
         typeof(SetupInfo).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>()
-            .FirstOrDefault(a => a.Key == "RepositoryUrl")?.Value ?? "https://github.com/tsudev-org/tsufiles";
+            .FirstOrDefault(a => a.Key == "RepositoryUrl")?.Value ?? "https://github.com/tsumind-org/tsufiles";
 
     /// <summary>The website: one big download button.</summary>
-    public const string WebsiteUrl = "https://github.com/tsudev-org/tsufiles/releases/latest";
+    public const string WebsiteUrl = "https://github.com/tsumind-org/tsufiles/releases/latest";
 
     /// <summary>The version this Setup program was built as (the payload says which TsuFiles it installs).</summary>
     public static string Version =>

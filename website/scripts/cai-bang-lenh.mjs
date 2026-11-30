@@ -17,11 +17,11 @@ const OUT = join(goc, '../src/data/cai-bang-lenh.generated.json');
 const SITE = 'https://files.tsudev.com';
 const NGUON = {
   pkg: 'https://pkg.tsudev.com/catalog.json',
-  scoop: 'https://raw.githubusercontent.com/tsudev-org/scoop-bucket/main/catalog.json',
-  brew: 'https://raw.githubusercontent.com/tsudev-org/homebrew-tap/main/catalog.json',
+  scoop: 'https://raw.githubusercontent.com/tsumind-org/scoop-bucket/main/catalog.json',
+  brew: 'https://raw.githubusercontent.com/tsumind-org/homebrew-tap/main/catalog.json',
 };
 // Vân tay khóa ký kho APT/RPM: giá trị CỨNG, không tin vân tay tải về (khớp PKG_REPO của tsudev và keys/ của
-// tsudev-org/linux-packages).
+// tsumind-org/linux-packages).
 const VAN_TAY = '388310F47FA8224D76C0A9C79745B6AF3EA33C74';
 
 function dung(thongBao) {

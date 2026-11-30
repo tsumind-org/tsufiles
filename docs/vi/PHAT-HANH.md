@@ -42,24 +42,24 @@
 
    ```bash
    V=2.4.1-vn.1; D=$(mktemp -d)
-   gh release download "v$V" -R tsudev-org/tsufiles -p '*SHA256SUMS*.txt' -D "$D"
+   gh release download "v$V" -R tsumind-org/tsufiles -p '*SHA256SUMS*.txt' -D "$D"
    tools/sign-checksums-vn.sh "$D"/*SHA256SUMS*.txt
-   gh release upload "v$V" -R tsudev-org/tsufiles "$D"/*.sig
+   gh release upload "v$V" -R tsumind-org/tsufiles "$D"/*.sig
    ```
 
    Script từ chối nếu khóa không khớp `TsuFilesUpdatePublicKey`, nằm trong git working tree hoặc có quyền đọc rộng.
 5. Kiểm tra bản nháp: mỗi `*SHA256SUMS*.txt` đều có `.sig`; mỗi gói có chứng thực nguồn gốc build (từ 2.4.1,
    bước "Attest build provenance" của `release.yml`):
-   `gh release download "v$V" -R tsudev-org/tsufiles -p '*linux-x64.tar.gz' -D "$D" &&
-   gh attestation verify "$D"/*linux-x64.tar.gz -R tsudev-org/tsufiles`. Có thêm SBOM
+   `gh release download "v$V" -R tsumind-org/tsufiles -p '*linux-x64.tar.gz' -D "$D" &&
+   gh attestation verify "$D"/*linux-x64.tar.gz -R tsumind-org/tsufiles`. Có thêm SBOM
    `tsudev-files-<ver>-sbom.cdx.json` (CycloneDX 1.7, từ 2.4.1) được chứng thực cho mọi gói:
-   `gh attestation verify "$D"/*linux-x64.tar.gz -R tsudev-org/tsufiles --predicate-type https://cyclonedx.org/bom`.
+   `gh attestation verify "$D"/*linux-x64.tar.gz -R tsumind-org/tsufiles --predicate-type https://cyclonedx.org/bom`.
    Từ bản sau 2.4.1-vn.1, bản nháp có thêm hai bundle chứng thực `tsudev-files-<ver>-provenance.intoto.jsonl` và
    `tsudev-files-<ver>-sbom.intoto.jsonl` (bước "Attach attestation bundles"; OpenSSF Scorecard Signed-Releases cần
-   chúng) - kiểm ngoại tuyến được: `gh attestation verify <gói> -R tsudev-org/tsufiles --bundle <bundle>`. Không ký
+   chúng) - kiểm ngoại tuyến được: `gh attestation verify <gói> -R tsumind-org/tsufiles --bundle <bundle>`. Không ký
    ECDSA hai tệp này (đã ký Sigstore) và không đổi tên: tên tệp cố ý không trùng hậu tố trình cập nhật tìm.
    Rồi xuất bản:
-   `gh release edit "v$V" -R tsudev-org/tsufiles --draft=false --latest`.
+   `gh release edit "v$V" -R tsumind-org/tsufiles --draft=false --latest`.
 6. Bản cài cũ sẽ nhận cập nhật: tải SHA256SUMS -> kiểm chữ ký ECDSA -> kiểm số phiên bản mới hơn -> tải bộ cài ->
    kiểm SHA-256 -> cài. Sai bất kỳ bước nào thì từ chối và mở trang phát hành.
 7. **Sau khi** bản phát hành đã công khai: sửa `website/public/phien-ban.json` (`phienBan`, `moiNhat` = số build vừa

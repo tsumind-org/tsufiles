@@ -14,17 +14,17 @@ signed and this section will read:
 ## What is signed
 
 Only files built from this repository by the release workflow
-[`release.yml`](https://github.com/tsudev-org/tsufiles/blob/main/.github/workflows/release.yml) on GitHub Actions, from a
+[`release.yml`](https://github.com/tsumind-org/tsufiles/blob/main/.github/workflows/release.yml) on GitHub Actions, from a
 version tag `v<version>`:
 
 - `TsuFiles.exe` and the other .NET assemblies of the application, built from this repository's sources.
 - `tsudev-files-<version>-win-Setup.exe`: the installer, built from
-  [`src/TsuFiles.Setup`](https://github.com/tsudev-org/tsufiles/tree/main/src/TsuFiles.Setup) in this repository. The
+  [`src/TsuFiles.Setup`](https://github.com/tsumind-org/tsufiles/tree/main/src/TsuFiles.Setup) in this repository. The
   same program is the uninstaller (`uninstall.exe`).
 - `tsudev-files-<version>-win-Portable.zip`: the same application files, unpacked by the user.
 
 Third-party binaries bundled with the application (the .NET runtime, Avalonia, SkiaSharp, Magick.NET, PDFium and the
-other libraries listed in [THIRD-PARTY-NOTICES.md](https://github.com/tsudev-org/tsufiles/blob/main/THIRD-PARTY-NOTICES.md))
+other libraries listed in [THIRD-PARTY-NOTICES.md](https://github.com/tsumind-org/tsufiles/blob/main/THIRD-PARTY-NOTICES.md))
 are upstream files. They are listed in the CycloneDX SBOM attached to each release and are not signed as our own.
 Optional engines (LibreOffice, FFmpeg, Pandoc and others) are not part of the release: the application downloads them
 only when the user asks, from their official sources, and checks a pinned SHA-256 before use.
@@ -33,12 +33,12 @@ only when the user asks, from their official sources, and checks a pinned SHA-25
 
 | Role | Who |
 | --- | --- |
-| Authors (committers) | Members of the [tsudev-org](https://github.com/orgs/tsudev-org/people) GitHub organization with write access to this repository |
+| Authors (committers) | Members of the [tsumind-org](https://github.com/orgs/tsumind-org/people) GitHub organization with write access to this repository |
 | Reviewers | Repository maintainers. Every change reaches `main` through a pull request; the branch ruleset requires passing CI (build and tests on Windows, Linux and macOS, CodeQL, secret scanning, dependency review) |
-| Approvers | Owners of the tsudev-org organization. Each signing request is approved manually, one release at a time |
+| Approvers | Owners of the tsumind-org organization. Each signing request is approved manually, one release at a time |
 
 All team members use multi-factor authentication. Two-factor authentication is enforced for every member of the
-tsudev-org GitHub organization, and is required for SignPath accounts.
+tsumind-org GitHub organization, and is required for SignPath accounts.
 
 ## Privacy
 
@@ -69,12 +69,13 @@ changes nothing on the system is also published.
 
 - Every release has `*SHA256SUMS.txt` files listing the SHA-256 of each release file, each with a `.sig` ECDSA P-256
   signature made with the TsuFiles update key; the built-in updater refuses files whose signature does not verify.
-- Build provenance (SLSA) and the SBOM are attested: `gh attestation verify <file> --repo tsudev-org/tsufiles`.
+- Build provenance (SLSA) and the SBOM are attested: `gh attestation verify <file> --repo tsumind-org/tsufiles`
+  (releases up to 2.4.1-vn.1 were attested before the organization rename: use `--repo tsudev-org/tsufiles`).
 - Release files are scanned on VirusTotal before the release is published; report links are in the release notes.
 - Public evidence (OpenSSF Scorecard, Best Practices, scans): [files.tsudev.com/security/](https://files.tsudev.com/security/).
 
 ## Reporting a problem
 
 Report a security problem or a suspected mis-signed file privately as described in
-[SECURITY.md](https://github.com/tsudev-org/tsufiles/blob/main/SECURITY.md). The team will cooperate with any
+[SECURITY.md](https://github.com/tsumind-org/tsufiles/blob/main/SECURITY.md). The team will cooperate with any
 investigation by SignPath Foundation.

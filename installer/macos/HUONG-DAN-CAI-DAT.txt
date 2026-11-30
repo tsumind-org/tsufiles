@@ -39,4 +39,4 @@ bản có sẵn trên hệ thống. Phát hành công khai cần chữ ký Devel
 notarization; gói thử nghiệm này chưa có.
 
 Cập nhật trong ứng dụng chỉ nhận bản phát hành của TsuFiles, có chữ ký riêng:
-https://github.com/tsudev-org/tsufiles/releases
+https://github.com/tsumind-org/tsufiles/releases
