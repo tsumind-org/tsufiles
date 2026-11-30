@@ -166,7 +166,7 @@ exec ""$REAL_MV"" ""$@""
         Assert.True(File.Exists(launcherPath));
         Assert.Equal(Path.Combine(installDir, "tsufiles-cli"), File.ResolveLinkTarget(launcherPath, true)?.FullName);
 
-        var desktopPath = Path.Combine(env.DataDir, "applications", "com.tsudev.tsufiles.desktop");
+        var desktopPath = Path.Combine(env.DataDir, "applications", "com.tsumind.tsufiles.desktop");
         Assert.True(File.Exists(desktopPath));
         Assert.Contains("X-Filee-Managed=true", File.ReadAllText(desktopPath));
         Assert.Contains("StartupWMClass=TsuFiles", File.ReadAllText(desktopPath));
@@ -278,7 +278,7 @@ exec ""$REAL_MV"" ""$@""
         var old = Path.Combine(installDir, "Filee");
         File.WriteAllText(old, $"#!/bin/sh\nif [ \"$1\" = \"--quit\" ]; then echo quit >> \"{quitLog}\"; fi\nexit 0\n");
         var applications = Path.Combine(env.DataDir, "applications");
-        File.Move(Path.Combine(applications, "com.tsudev.tsufiles.desktop"), Path.Combine(applications, "com.filee.app.desktop"));
+        File.Move(Path.Combine(applications, "com.tsumind.tsufiles.desktop"), Path.Combine(applications, "com.filee.app.desktop"));
 
         var v2Source = Path.Combine(_root, "source-v2");
         CreateMockPayload(v2Source, "v2.0.0");
@@ -290,7 +290,7 @@ exec ""$REAL_MV"" ""$@""
         // The 2.4.0-vn.1 updater starts <install folder>/Filee after install.sh: the package's launcher is there.
         Assert.True(File.Exists(old));
         Assert.Contains($"Exec=\"{Path.Combine(installDir, "TsuFiles")}\" --convert %F",
-            File.ReadAllText(Path.Combine(env.DataDir, "applications", "com.tsudev.tsufiles.desktop")));
+            File.ReadAllText(Path.Combine(env.DataDir, "applications", "com.tsumind.tsufiles.desktop")));
         Assert.False(File.Exists(Path.Combine(env.DataDir, "applications", "com.filee.app.desktop")));
     }
 
@@ -312,17 +312,114 @@ exec ""$REAL_MV"" ""$@""
 
         var v2Source = Path.Combine(_root, "source-v2");
         CreateMockPayload(v2Source, "v2.0.0");
-        var extension = Path.Combine(v2Source, "gnome", "tsufiles-donut@tsudev.com");
-        Directory.CreateDirectory(extension);
-        File.WriteAllText(Path.Combine(extension, "metadata.json"), "{\"uuid\": \"tsufiles-donut@tsudev.com\"}");
+        AddGnomeExtension(v2Source);
         var (exitCode, output, error) = RunInstaller(v2Source, env.DataDir, env.HomeDir, "--upgrade");
 
         Assert.True(exitCode == 0, $"Upgrade failed with code {exitCode}. Output: {output}. Error: {error}");
         Assert.False(Directory.Exists(legacy));
         Assert.True(Directory.Exists(foreign));
-        var renamed = Path.Combine(extensions, "tsufiles-donut@tsudev.com");
+        var renamed = Path.Combine(extensions, NewGnomeExtension);
         Assert.True(File.Exists(Path.Combine(renamed, "metadata.json")));
         Assert.Equal("com.filee.app", File.ReadAllText(Path.Combine(renamed, ".filee-package")).Trim());
+    }
+
+    private const string NewGnomeExtension = "tsufiles-donut@tsumind.com";
+    private const string PreviousGnomeExtension = "tsufiles-donut@tsudev.com"; // TMNC-EXCEPTION: UUID của bản 2.4.1-vn.* (B8)
+    private const string PreviousDesktopFile = "com.tsudev.tsufiles.desktop"; // TMNC-EXCEPTION: lối tắt của bản 2.4.1-vn.* (B8)
+
+    private static void AddGnomeExtension(string source)
+    {
+        var extension = Path.Combine(source, "gnome", NewGnomeExtension);
+        Directory.CreateDirectory(extension);
+        File.WriteAllText(Path.Combine(extension, "metadata.json"), $"{{\"uuid\": \"{NewGnomeExtension}\"}}");
+    }
+
+    [Fact]
+    public void Upgrade_from_2_4_1_moves_the_launcher_and_gnome_extension_to_the_tsumind_ids()
+    {
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "Requires Linux.");
+        // TM7 B8: 2.4.1-vn.* named its launcher com.tsudev.tsufiles.desktop and its GNOME extension // TMNC-EXCEPTION: B8
+        // tsufiles-donut@tsudev.com. Upgrading must leave one launcher and one extension, under the new ids.
+        var env = CreateEnvironment();
+        CreateMockPayload(env.SourceDir, "v1.0.0");
+        Assert.Equal(0, RunInstaller(env.SourceDir, env.DataDir, env.HomeDir).ExitCode);
+        var applications = Path.Combine(env.DataDir, "applications");
+        File.Move(Path.Combine(applications, "com.tsumind.tsufiles.desktop"), Path.Combine(applications, PreviousDesktopFile));
+        var extensions = Path.Combine(env.DataDir, "gnome-shell", "extensions");
+        var previous = Path.Combine(extensions, PreviousGnomeExtension);
+        Directory.CreateDirectory(previous);
+        File.WriteAllText(Path.Combine(previous, "metadata.json"), $"{{\"uuid\": \"{PreviousGnomeExtension}\"}}");
+        File.WriteAllText(Path.Combine(previous, ".filee-package"), "com.filee.app\n");
+
+        var v2Source = Path.Combine(_root, "source-v2");
+        CreateMockPayload(v2Source, "v2.0.0");
+        AddGnomeExtension(v2Source);
+        var (exitCode, output, error) = RunInstaller(v2Source, env.DataDir, env.HomeDir, "--upgrade");
+
+        Assert.True(exitCode == 0, $"Upgrade failed with code {exitCode}. Output: {output}. Error: {error}");
+        Assert.False(File.Exists(Path.Combine(applications, PreviousDesktopFile)));
+        Assert.Equal(["com.tsumind.tsufiles.desktop"], Directory.GetFiles(applications, "*.desktop").Select(Path.GetFileName));
+        Assert.Contains("X-Filee-Managed=true", File.ReadAllText(Path.Combine(applications, "com.tsumind.tsufiles.desktop")));
+        Assert.False(Directory.Exists(previous));
+        Assert.Equal([NewGnomeExtension], Directory.GetDirectories(extensions).Select(Path.GetFileName));
+        Assert.Equal("com.filee.app", File.ReadAllText(Path.Combine(extensions, NewGnomeExtension, ".filee-package")).Trim());
+        Assert.Contains("added the \"TsuFiles donut at the cursor\" extension", output);
+    }
+
+    [Fact]
+    public void Upgrade_keeps_a_previous_launcher_and_extension_that_are_not_ours()
+    {
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "Requires Linux.");
+        var env = CreateEnvironment();
+        CreateMockPayload(env.SourceDir, "v1.0.0");
+        Assert.Equal(0, RunInstaller(env.SourceDir, env.DataDir, env.HomeDir).ExitCode);
+        var foreignLauncher = Path.Combine(env.DataDir, "applications", PreviousDesktopFile);
+        File.WriteAllText(foreignLauncher, "[Desktop Entry]\nName=Someone else's\n");
+        var foreignExtension = Path.Combine(env.DataDir, "gnome-shell", "extensions", PreviousGnomeExtension);
+        Directory.CreateDirectory(foreignExtension);
+        File.WriteAllText(Path.Combine(foreignExtension, "metadata.json"), "{}");
+
+        var v2Source = Path.Combine(_root, "source-v2");
+        CreateMockPayload(v2Source, "v2.0.0");
+        AddGnomeExtension(v2Source);
+        Assert.Equal(0, RunInstaller(v2Source, env.DataDir, env.HomeDir, "--upgrade").ExitCode);
+
+        Assert.Contains("Someone else's", File.ReadAllText(foreignLauncher));
+        Assert.True(File.Exists(Path.Combine(foreignExtension, "metadata.json")));
+    }
+
+    [Fact]
+    public void Uninstall_removes_the_launchers_and_extensions_of_every_id()
+    {
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "Requires Linux.");
+        var env = CreateEnvironment();
+        CreateMockPayload(env.SourceDir, "v1.0.0");
+        Assert.Equal(0, RunInstaller(env.SourceDir, env.DataDir, env.HomeDir).ExitCode);
+        var applications = Path.Combine(env.DataDir, "applications");
+        var managed = File.ReadAllText(Path.Combine(applications, "com.tsumind.tsufiles.desktop"));
+        File.WriteAllText(Path.Combine(applications, PreviousDesktopFile), managed);
+        var foreign = Path.Combine(applications, "com.filee.app.desktop");
+        File.WriteAllText(foreign, "[Desktop Entry]\nName=Someone else's\n");
+        var extensions = Path.Combine(env.DataDir, "gnome-shell", "extensions");
+        foreach (var id in new[] { NewGnomeExtension, PreviousGnomeExtension })
+        {
+            Directory.CreateDirectory(Path.Combine(extensions, id));
+            File.WriteAllText(Path.Combine(extensions, id, ".filee-package"), "com.filee.app");
+        }
+
+        var uninstall = Path.Combine(Path.GetDirectoryName(_installScriptPath)!, "uninstall.sh");
+        var psi = new ProcessStartInfo("/bin/sh", [uninstall]) { UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true };
+        psi.Environment["XDG_DATA_HOME"] = env.DataDir;
+        psi.Environment["HOME"] = env.HomeDir;
+        psi.Environment["TSUFILES_LANG"] = "en";
+        using var process = Process.Start(psi)!;
+        var output = process.StandardOutput.ReadToEnd() + process.StandardError.ReadToEnd();
+        process.WaitForExit(10000);
+
+        Assert.True(process.ExitCode == 0, output);
+        Assert.Equal([foreign], Directory.GetFiles(applications, "*.desktop"));
+        Assert.Empty(Directory.GetDirectories(extensions));
+        Assert.False(Directory.Exists(Path.Combine(env.DataDir, "filee", "application")));
     }
 
     [Fact]

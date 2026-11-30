@@ -45,14 +45,15 @@ source_dir=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd -P)
 data_dir=${XDG_DATA_HOME:-"$HOME/.local/share"}
 install_dir="$data_dir/filee/application"
 bin_dir="$HOME/.local/bin"
-desktop_file="$data_dir/applications/com.tsudev.tsufiles.desktop"
-# TsuFiles 2.4.0-vn.* named its launcher after Filee's bundle id.
-legacy_desktop_file="$data_dir/applications/com.filee.app.desktop"
-gnome_extension_id="tsufiles-donut@tsudev.com"
+desktop_file="$data_dir/applications/com.tsumind.tsufiles.desktop"
+# Launchers of earlier versions, named after their app id: 2.4.1-vn.* (com.tsudev.tsufiles, before TM7 B8) and # TMNC-EXCEPTION: B8
+# 2.4.0-vn.* (Filee's com.filee.app). Removed when they carry our X-Filee-Managed mark.
+legacy_desktop_files="com.tsudev.tsufiles.desktop com.filee.app.desktop" # TMNC-EXCEPTION: tệp của bản cũ (B8)
+gnome_extension_id="tsufiles-donut@tsumind.com"
 gnome_extension_dir="$data_dir/gnome-shell/extensions/$gnome_extension_id"
-# TsuFiles 2.4.0-vn.* installed the extension under the upstream's name (filee.sh is Filee's domain).
-legacy_gnome_extension_id="filee-donut@filee.sh"
-legacy_gnome_extension_dir="$data_dir/gnome-shell/extensions/$legacy_gnome_extension_id"
+# Extensions of earlier versions, newest first: 2.4.1-vn.* (tsufiles-donut@tsudev.com, before TM7 B8) and 2.4.0-vn.*
+# (the upstream's filee-donut@filee.sh). An upgrade replaces the one it finds with ours and keeps it on or off.
+legacy_gnome_extension_ids="tsufiles-donut@tsudev.com filee-donut@filee.sh" # TMNC-EXCEPTION: UUID của bản cũ (B8)
 is_gnome=false
 if printf '%s' "${XDG_CURRENT_DESKTOP:-}" | tr ':' '\n' | grep -qi '^GNOME$'; then
     is_gnome=true
@@ -120,11 +121,10 @@ PY
     fi
 }
 
-# True when the extension of TsuFiles 2.4.0-vn.* is in place: a real folder with our marker.
+# True when an extension folder of an earlier TsuFiles is in place: a real folder with our marker.
 legacy_gnome_extension_is_ours() {
-    [ -d "$legacy_gnome_extension_dir" ] && [ ! -L "$legacy_gnome_extension_dir" ] \
-        && [ -f "$legacy_gnome_extension_dir/.filee-package" ] \
-        && [ "$(tr -d '\r\n' < "$legacy_gnome_extension_dir/.filee-package" 2>/dev/null || true)" = 'com.filee.app' ]
+    [ -d "$1" ] && [ ! -L "$1" ] && [ -f "$1/.filee-package" ] \
+        && [ "$(tr -d '\r\n' < "$1/.filee-package" 2>/dev/null || true)" = 'com.filee.app' ]
 }
 
 # Validate required tools and incoming payload files before doing anything.
@@ -339,18 +339,21 @@ fi
 gnome_extension_note=''
 legacy_gnome_enabled=false
 legacy_gnome_replaced=false
-if [ -d "$install_dir/gnome/$gnome_extension_id" ] && legacy_gnome_extension_is_ours; then
-    if command -v gsettings >/dev/null 2>&1 \
-        && gsettings get org.gnome.shell enabled-extensions 2>/dev/null | grep -qF "'$legacy_gnome_extension_id'"; then
-        legacy_gnome_enabled=true
+for legacy_gnome_extension_id in $legacy_gnome_extension_ids; do
+    legacy_gnome_extension_dir="$data_dir/gnome-shell/extensions/$legacy_gnome_extension_id"
+    if [ -d "$install_dir/gnome/$gnome_extension_id" ] && legacy_gnome_extension_is_ours "$legacy_gnome_extension_dir"; then
+        if command -v gsettings >/dev/null 2>&1 \
+            && gsettings get org.gnome.shell enabled-extensions 2>/dev/null | grep -qF "'$legacy_gnome_extension_id'"; then
+            legacy_gnome_enabled=true
+        fi
+        if command -v gnome-extensions >/dev/null 2>&1; then
+            gnome-extensions disable "$legacy_gnome_extension_id" >/dev/null 2>&1 || true
+        fi
+        enable_gnome_extension "$legacy_gnome_extension_id" remove
+        rm -rf -- "$legacy_gnome_extension_dir"
+        legacy_gnome_replaced=true
     fi
-    if command -v gnome-extensions >/dev/null 2>&1; then
-        gnome-extensions disable "$legacy_gnome_extension_id" >/dev/null 2>&1 || true
-    fi
-    enable_gnome_extension "$legacy_gnome_extension_id" remove
-    rm -rf -- "$legacy_gnome_extension_dir"
-    legacy_gnome_replaced=true
-fi
+done
 if [ -d "$install_dir/gnome/$gnome_extension_id" ]; then
     if gnome_extension_is_ours; then
         gnome_extension_note=updated
@@ -373,9 +376,13 @@ if [ -d "$install_dir/gnome/$gnome_extension_id" ]; then
 fi
 
 # Update desktop launcher.
-if [ -f "$legacy_desktop_file" ] && grep -q '^X-Filee-Managed=true$' "$legacy_desktop_file"; then
-    rm -f -- "$legacy_desktop_file"
-fi
+for legacy_desktop_file in $legacy_desktop_files; do
+    legacy_desktop_file="$data_dir/applications/$legacy_desktop_file"
+    if [ -f "$legacy_desktop_file" ] && [ ! -L "$legacy_desktop_file" ] \
+        && grep -q '^X-Filee-Managed=true$' "$legacy_desktop_file"; then
+        rm -f -- "$legacy_desktop_file"
+    fi
+done
 python3 - "$install_dir" "$desktop_file" <<'PY'
 import pathlib
 import sys

@@ -10,10 +10,9 @@
 ## Hàng đợi task (làm từ trên xuống)
 
 - [ ] ⚡⚡⚡⚡⚡⚡ TIẾP THEO (30/11/2026): **TM7 đổi tên TsuMIND** - `docs/PLAN.md` + phiếu
-      `logs/handover/20261130-TM7_doi-ten-tsudev-tsumind.md` mục 7. Xong: B11 (PR #147) + TM7a (PR TM7a). Kế: gộp #147
-      rồi PR TM7a khi CI xanh → **Phase TM7c** (B8 định danh app + di trú). TM7b chờ tên miền `*.tsumind.com` trả 200.
-      👤 CHẶN GỘP: ruleset 26937532 mất `bypass_actors` sau D-18 ⇒ Approve #147/#148 bằng `tsudev-tsudev`, hoặc khôi phục:
-      `gh api -X PUT repos/tsumind-org/tsufiles/rulesets/26937532 --input <(gh api repos/tsumind-org/tsufiles/rulesets/26937532 | jq '{name,target,enforcement,conditions,rules,bypass_actors:[{actor_id:5,actor_type:"RepositoryRole",bypass_mode:"pull_request"}]}')`
+      `logs/handover/20261130-TM7_doi-ten-tsudev-tsumind.md` mục 7. Xong: B11 (#147 đã gộp), TM7a (#148 đã gộp), TM7c
+      (B8 định danh app + di trú, PR nhánh `chore/tm7c-dinh-danh-app`). Kế: **Phase TM7b** khi
+      `curl -sI https://files.tsumind.com` và `https://tsumind.com` trả 200 (đo 30/11 tối: chưa phân giải, mã 000).
       Máy mới: .NET SDK ở `~/.dotnet` (chưa vào PATH - chạy `export DOTNET_ROOT=$HOME/.dotnet PATH=$HOME/.dotnet:$PATH`).
 - [ ] 🔐 Phiếu **XK1 MỞ** `logs/handover/20261126-XK1_xoay-virustotal-api-key.md`: nhắc 👤 xoay `VT_API_KEY` đầu phiên.
 - [ ] ⚡⚡⚡⚡⚡ TIẾP THEO: phiếu **`logs/handover/20261127-01_ban-giao-mac0.md`** (prompt phiên kế ở mục 5): ưu tiên 👤

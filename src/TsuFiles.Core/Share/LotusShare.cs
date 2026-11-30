@@ -18,7 +18,10 @@ public static class LotusShare
 
     internal const string WindowsExe = "lotus_share.exe";
     internal const string MacBundle = "Lotus Share.app";
-    internal const string MacBundleId = "com.tsudev.lotusshare";
+    internal const string MacBundleId = "com.tsumind.lotusshare";
+
+    /// <summary>Mã gói của Lotus Share trước TM7 (bản đã cài chưa cập nhật): dùng khi Info.plist của gói còn mang mã này.</summary>
+    internal const string PreviousMacBundleId = "com.tsudev.lotusshare"; // TMNC-EXCEPTION: mã gói cũ của Lotus Share (B8)
 
     /// <summary>
     /// Những chỗ Lotus Share có thể nằm, theo thứ tự ưu tiên. Chỉ là đường dẫn cố định của bộ cài chính thức (không
@@ -76,11 +79,33 @@ public static class LotusShare
         if (mac)
         {
             start.ArgumentList.Add("-b");
-            start.ArgumentList.Add(MacBundleId);
+            start.ArgumentList.Add(MacBundleIdOf(app));
         }
         foreach (var path in paths)
             start.ArgumentList.Add(Path.GetFullPath(path));
         return start;
+    }
+
+    /// <summary>
+    /// Mã gói của Lotus Share ở <paramref name="app"/>: <see cref="MacBundleId"/>, trừ khi Contents/Info.plist của gói chỉ
+    /// mang <see cref="PreviousMacBundleId"/> (Lotus Share chưa cập nhật sau TM7). Tìm chuỗi ASCII trong tệp nên đọc được
+    /// cả plist XML lẫn nhị phân; không đọc được thì dùng mã mới.
+    /// </summary>
+    internal static string MacBundleIdOf(string app)
+    {
+        try
+        {
+            var plist = new FileInfo(Path.Combine(app, "Contents", "Info.plist"));
+            if (!plist.Exists || plist.Length > 1024 * 1024)
+                return MacBundleId;
+            var bytes = File.ReadAllBytes(plist.FullName);
+            static bool Has(byte[] data, string id) => data.AsSpan().IndexOf(System.Text.Encoding.ASCII.GetBytes(id)) >= 0;
+            return !Has(bytes, MacBundleId) && Has(bytes, PreviousMacBundleId) ? PreviousMacBundleId : MacBundleId;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return MacBundleId;
+        }
     }
 
     /// <summary>Mở Lotus Share ở <paramref name="app"/> kèm các tệp/thư mục còn trên đĩa. Trả về false nếu không còn gì để gửi.</summary>

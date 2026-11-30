@@ -146,6 +146,14 @@ Phân loại repo: **sản phẩm (fork Filee)**.
   `gh pr merge --admin` báo "Waiting on code owner review from tsudev-tsudev". Agent KHÔNG tự sửa ruleset (thay đổi bảo
   mật). Chủ dự án chọn: (a) Approve #147 rồi #148 bằng tài khoản `tsudev-tsudev` trên web; hoặc (b) khôi phục bypass
   (lệnh ở `logs/STATE.md`). Đề nghị phiên điều phối kiểm `bypass_actors` của MỌI repo sau D-18.
+- **TM7c (B8) - 30/11 tối**, nhánh `chore/tm7c-dinh-danh-app`: #147 + #148 đã gộp (`--admin`, bypass đã có lại).
+  `ForkDefaults.BundleIdentifier` = `com.tsumind.tsufiles` (+ `PreviousBundleIdentifier`, `LegacyBundleIdentifiers`);
+  LaunchAgent macOS của mọi mã cũ dọn ở lần chạy đầu (tránh khởi động đôi); `uninstall.sh` macOS nhận cả hai mã.
+  Linux: `com.tsumind.tsufiles.desktop`, tiện ích `tsufiles-donut@tsumind.com` (`git mv`); `install.sh --upgrade` gỡ
+  lối tắt/tiện ích tên cũ CÓ dấu của TsuFiles, giữ trạng thái bật; `uninstall.sh` gỡ mọi tên. Lotus Share: `open -b
+  com.tsumind.lotusshare`, gói còn Info.plist mã cũ thì dùng mã cũ. Windows: không có chuỗi cần đổi. Khoá ký/updater
+  không đổi. Mục TẠM "B8" đã xoá khỏi `allowlist-legacy.txt`; strict gate = 0. Repo gói (`linux-packages`,
+  `homebrew-tap`): đo 30/11 không có tệp nào đặt tên `.desktop`/UUID cũ (chỉ phiếu lịch sử) - không cần phiếu.
 - **Phần chờ** (`docs/PLAN.md`): TM7c = B8 định danh app (làm ngay ở phiên kế); TM7b = B9 bật tên miền (đo 30/11:
   `files.tsumind.com`/`tsumind.com` chưa phân giải), email (TM10), B10 updater/gói.
 

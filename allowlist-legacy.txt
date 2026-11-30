@@ -27,7 +27,5 @@
 # --- TẠM - phần chờ của Phase TM7b (docs/PLAN.md); XOÁ dòng tương ứng khi mở khoá ---
 # B9 tên miền: *.tsudev.com còn là đích đang chạy (tsumind.com chưa trả 200); email @tsudev.com chờ TM10
 ^[^:]*:[0-9]*:.*tsudev\.com
-# B8 định danh app: bundle id macOS/tệp .desktop Linux com.tsudev.tsufiles, Lotus Share com.tsudev.lotusshare
-^[^:]*:[0-9]*:.*com\.tsudev\.
 # B10 gói: winget tsudev.Files / tsudev.TsuFiles, Scoop bucket tsudev
 ^[^:]*:[0-9]*:.*\(tsudev\.\(Files\|TsuFiles\)\|scoop install tsudev/\)
