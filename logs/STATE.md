@@ -9,11 +9,16 @@
 
 ## Hàng đợi task (làm từ trên xuống)
 
+- [ ] 👤 **01/12 (phiên tsufiles-7b) - THỨ TỰ DUYỆT**: (1) **#152** CODEOWNERS → team (phải gộp TRƯỚC: `CODEOWNERS` trên
+      `main` vẫn trỏ `@tsudev-tsudev` = TÀI KHOẢN GIỮ TÊN, phiếu `20261201-ACC1R`; duyệt bằng `tsumind-tsudev`, không dùng
+      `nguyentrangtinhsu`); (2) agent kiểm CI rồi gộp **#138**; (3) **#145** TG1 G3b đã rebase lên `main` (`344c3e97`), CI
+      xanh hết (Engines 2704 test trên Windows + Linux), chỉ chờ duyệt code owner - quyết định ở phiếu `20261201-01` mục 2.
+      Sau #145: rebase nhánh cục bộ `feat/tg1-g3a2-bo-hwp` (worktree `../tsufiles-g3b`, schema 82, CHƯA đẩy).
 - [ ] GH1 (30/11, phiếu `logs/handover/20261127-GH1_*.md` mục 4): CI `main` chập chờn đã sửa (#150), Dependabot #136/#137 gộp. Còn: **#138** xanh nhưng chờ duyệt code owner; **#152** CODEOWNERS → `@tsumind-org/chu-so-huu` (👤 duyệt, gộp trước rồi #138). B11 CHANGELOG #151 đã gộp.
 - [ ] ⚡⚡⚡⚡⚡⚡ TIẾP THEO (30/11/2026): **TM7 đổi tên TsuMIND** - `docs/PLAN.md` + phiếu
       `logs/handover/20261130-TM7_doi-ten-tsudev-tsumind.md` mục 7. Xong: B11 (#147 đã gộp), TM7a (#148 đã gộp), TM7c
       (B8 định danh app + di trú, PR nhánh `chore/tm7c-dinh-danh-app`). Kế: **Phase TM7b** khi
-      `curl -sI https://files.tsumind.com` và `https://tsumind.com` trả 200 (đo 30/11 tối: chưa phân giải, mã 000).
+      `curl -sI https://files.tsumind.com` và `https://tsumind.com` trả 200 (đo 30/11 tối và 01/12 00:15: chưa phân giải DNS, mã 000 cả hai).
       Máy mới: .NET SDK ở `~/.dotnet` (chưa vào PATH - chạy `export DOTNET_ROOT=$HOME/.dotnet PATH=$HOME/.dotnet:$PATH`).
 - [x] 🔐 Phiếu XK1 `logs/handover/20261126-XK1_xoay-virustotal-api-key.md` ĐÓNG 26/11 (chấp nhận rủi ro: VirusTotal gói miễn phí, không tạo lại khoá). KHÔNG nhắc nữa; mở phiếu mới chỉ khi đổi tài khoản hoặc thấy lạm dụng hạn mức.
 - [ ] ⚡⚡⚡⚡⚡ TIẾP THEO: phiếu **`logs/handover/20261127-01_ban-giao-mac0.md`** (prompt phiên kế ở mục 5): ưu tiên 👤
@@ -27,8 +32,8 @@
 - [ ] ⚡⚡⚡ TIẾP THEO: phiếu `logs/handover/20261125-02_ban-giao-std50-pr2-ui2-signpath.md` mục 2: UI2 phần B khi
       tsudev-standards có bảng màu Sáng dịu; PRO1/PRO2 + QR4 khi có thư viện `TsuSync`; SignPath nộp khi đạt >= 4/6
       (đo 25/11: 1/6). 👤: secret `VT_API_KEY` (GitHub Actions, không phải Render - phiếu mục 3), ĐỔI khóa VirusTotal.
-- [ ] 📅 Từ 28/11/2026: đo lại ngưỡng SignPath theo phiếu `20261125-02` **mục 5** (bảng 6 ngưỡng + lệnh đo); ghi
-      kết quả vào phiếu SEC2; >= 4/6 thì chuẩn bị để 👤 nộp, < 4/6 thì hẹn đo đầu tháng sau.
+- [ ] 📅 **Đầu tháng 01/2027**: đo lại ngưỡng SignPath theo phiếu `20261125-02` **mục 5** (lệnh đo dùng `tsumind-org/tsufiles`).
+      Đo 01/12/2026: **1/6** (chỉ Scorecard 7.2 + Best Practices passing; 1.540 lượt tải) - KHÔNG nộp; đã ghi phiếu SEC2 + phiếu toàn hệ `20261113-02` mục 7.
 - [ ] ⚡⚡ TIẾP THEO: phiếu `logs/handover/20261119-02_ban-giao-tc1-ten-goi-rieng.md` mục 2. TC1 việc B (nút "Gửi bằng
       Lotus Share", #119) ĐÃ GỘP 19/11 → 👤 thử thật trên Windows (cài cả hai). T3 (ngôn ngữ + giao diện theo hệ thống):
       #121 ĐÃ GỘP (CI 22/22) + website ĐÃ DEPLOY 19/11 (version `53e4fbfd`, `/` và `/huong-dan/` khớp `dist/`).
@@ -88,6 +93,9 @@
 | --- | --- | --- |
 
 ## Đã hoàn thành (mới nhất trên cùng)
+
+- 01/12/2026 - Đo tên miền `*.tsumind.com` (000, bỏ qua B9); SignPath 1/6 (ghi SEC2); #145 rebase lên `main` + CI
+  xanh, chờ duyệt; phiếu ACC1R nhận (CODEOWNERS = #152). Bàn giao `20261201-01`.
 
 - 26/11/2026 - #135 gộp (`f9793724`, TG1 G2; GIỮ WIC vì là bộ đọc JPEG XR duy nhất). SEC3 tsufiles: 0 cảnh báo
   CodeQL/Dependabot/secret, 4 cảnh báo tư thế để mở, zizmor/actionlint sạch, 0 cảnh báo trình dịch. Bàn giao

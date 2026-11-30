@@ -41,7 +41,7 @@ xuất tại repo `tsumind-standards` theo `.standards/docs/SYNC.md` mục 1.
   từ `KnifeLemon/Filee` (MIT - giữ thông báo bản quyền gốc trong `LICENSE`). Kiến trúc: `docs/ARCHITECTURE.md`;
   bảo mật: `docs/vi/KIEN-TRUC-BAO-MAT.md`
 - **Mức phân loại dữ liệu cao nhất**: D3 (tệp người dùng xử lý cục bộ; khóa ký cập nhật)
-- **Người liên hệ khi có sự cố**: tsudev-tsudev
+- **Người liên hệ khi có sự cố**: `tsumind-tsudev` (tài khoản chủ dự án; `tsudev-tsudev` nay là tài khoản giữ tên - phiếu ACC1R)
 
 ### B.2. Chạy trong 5 phút
 
