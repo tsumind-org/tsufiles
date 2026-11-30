@@ -4,7 +4,7 @@
 <dict>
     <key>CFBundleDevelopmentRegion</key><string>en</string>
     <key>CFBundleLocalizations</key><array><string>en</string><string>vi</string></array>
-    <key>CFBundleIdentifier</key><string>com.tsudev.tsufiles</string>
+    <key>CFBundleIdentifier</key><string>com.tsumind.tsufiles</string>
     <key>CFBundleName</key><string>TsuFiles</string>
     <key>CFBundleDisplayName</key><string>TsuFiles</string>
     <key>CFBundleExecutable</key><string>TsuFiles</string>
@@ -14,8 +14,8 @@
     <key>CFBundleIconFile</key><string>tsufiles.icns</string>
     <key>LSMinimumSystemVersion</key><string>13.0</string>
     <key>NSHighResolutionCapable</key><true/>
-    <!-- TsuFiles 2.4.1 (ADR-0003 T3b-4): bundle TsuFiles.app, id com.tsudev.tsufiles (thay com.filee.app; macOS hỏi lại
-         quyền Accessibility/Automation một lần). -->
+    <!-- TsuFiles 2.4.1 (ADR-0003 T3b-4): bundle TsuFiles.app thay Filee.app (com.filee.app). TM7 B8: id com.tsumind.tsufiles
+         thay id của 2.4.1-vn.*; mỗi lần đổi id macOS hỏi lại quyền Accessibility/Automation một lần. -->
     <!-- "Convert with TsuFiles" in Finder's right-click menu, answered by the running TsuFiles (MacOSServicesProvider).
          ServicesMenu.strings in each .lproj folder translates the title. An empty NSRequiredContext keeps
          the service on by default. -->

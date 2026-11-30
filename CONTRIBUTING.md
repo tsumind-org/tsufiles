@@ -45,7 +45,7 @@ put TsuFiles' own next to each build after building, e.g.
 `pwsh build/fetch-magick-native.ps1 -Runtime osx-x64 -Destination src/TsuFiles.App/bin/Debug/net10.0`. Packaging runs on Linux/macOS so archives retain
 executable permissions. Each archive contains the app, CLI, rhwp, 7-Zip, installation instructions and per-user
 install/uninstall scripts. `tsudev-files-<version>-<rid>-SHA256SUMS.txt` verifies the archive. macOS bundles use
-`com.tsudev.tsufiles` and a development ad-hoc signature by default; public distribution still needs Developer ID signing
+`com.tsumind.tsufiles` and a development ad-hoc signature by default; public distribution still needs Developer ID signing
 and notarization. `-SigningIdentity` can supply a signing identity, but does not perform notarization.
 
 Linux release packages must run on Ubuntu 22.04 (glibc 2.35). CI builds rhwp from source on Ubuntu 22.04

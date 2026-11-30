@@ -65,6 +65,7 @@ en: Scanned PDF to Word: recognized text you can edit, in place on the page, wit
 - **Text recognition reads Vietnamese by default.** New presets, the built-in OCR presets and the preset editor start with Vietnamese (the accurate `tessdata_best` model) instead of English; your own presets with recognition on keep their language.
 - **PDF to DOCX** keeps signature and stamp annotations and turns side-by-side text blocks into borderless tables.
 - **Send with Lotus Share:** when Lotus Share is installed, each result card on Home has a share button that opens Lotus Share with the results ready to send. TsuFiles opens no extra network port for this.
+- **TsuMIND app ids (Linux):** the launcher is now `com.tsumind.tsufiles.desktop` and the GNOME extension `tsufiles-donut@tsumind.com`. `install.sh --upgrade` removes the launcher and extension TsuFiles installed under the old ids (the extension stays on if it was), so nothing shows twice; sign out and in once so GNOME Shell loads the new extension. The next macOS release uses the bundle id `com.tsumind.tsufiles`: macOS asks for the Accessibility and Finder Automation permissions once more, and the previous "start with the system" entry is removed on first launch.
 - **Tray:** closing the window now keeps TsuFiles running in the tray (change it in Settings). The GitHub and Donate buttons left the sidebar.
 - **Language and theme follow the system:** a new install starts in the operating system's language (English when TsuFiles has no translation for it) and in the Night Owl style following the system's light or dark mode. Existing installs keep their language and theme. The CLI and the Linux/macOS install scripts speak Vietnamese on a Vietnamese system and English otherwise; `TSUFILES_LANG=vi` or `en` still chooses.
 - **Vietnamese and English only** (plan TG1): the other 20 UI languages and the fonts embedded for them (Arabic, Indic, Thai, Japanese, Korean, Chinese; about 35 MB) are gone. An install set to one of them opens in Vietnamese on a Vietnamese system and English otherwise; file names in other scripts still show through the system's fonts.
@@ -114,6 +115,11 @@ en: Scanned PDF to Word: recognized text you can edit, in place on the page, wit
 - **Gửi bằng Lotus Share:** máy đã cài [Lotus Share](https://lotus.tsudev.com) thì mỗi thẻ kết quả ở trang chủ có nút
   chia sẻ, mở Lotus Share với sẵn các tệp kết quả để gửi sang điện thoại hay máy tính khác. TsuFiles không mở thêm cổng
   mạng nào cho việc này.
+- **Định danh TsuMIND (Linux):** lối tắt trong trình đơn ứng dụng nay là `com.tsumind.tsufiles.desktop` và tiện ích GNOME
+  là `tsufiles-donut@tsumind.com`. `install.sh --upgrade` xoá lối tắt và tiện ích tên cũ do TsuFiles cài (giữ nguyên
+  trạng thái bật của tiện ích), nên không còn mục trùng; đăng xuất, đăng nhập lại một lần để GNOME Shell nạp tiện ích mới.
+  Bản macOS kế tiếp dùng mã gói `com.tsumind.tsufiles`: macOS sẽ hỏi lại quyền Accessibility và Finder Automation một
+  lần, mục "Khởi động cùng hệ thống" của bản cũ được dọn ở lần chạy đầu.
 - **Khay hệ thống:** mặc định đóng cửa sổ thì TsuFiles chạy tiếp trong khay (đổi trong Cài đặt). Bỏ nút GitHub và
   Ủng hộ ở thanh bên; icon thanh tác vụ Windows hiện đúng.
 - **Ngôn ngữ và giao diện theo hệ thống:** bản cài mới mở bằng ngôn ngữ của hệ điều hành (chưa có bản dịch thì tiếng

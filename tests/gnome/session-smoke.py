@@ -19,7 +19,7 @@ import tempfile
 import time
 
 
-UUID = "tsufiles-donut@tsudev.com"
+UUID = "tsufiles-donut@tsumind.com"
 ROOT = Path(__file__).resolve().parents[2]
 
 

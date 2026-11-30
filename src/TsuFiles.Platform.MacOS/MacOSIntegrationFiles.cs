@@ -12,6 +12,14 @@ internal static class MacOSIntegrationFiles
         ("RunAtLoad", true),
         ("KeepAlive", false)));
 
+    /// <summary>~/Library/LaunchAgents/&lt;bundle id&gt;.plist: the "start with the system" entry.</summary>
+    internal static string LaunchAgentPath(string userLibrary) =>
+        Path.Combine(userLibrary, "LaunchAgents", TsuFiles.Core.ForkDefaults.BundleIdentifier + ".plist");
+
+    /// <summary>The agents earlier versions wrote under their bundle ids; removed when TsuFiles applies the setting.</summary>
+    internal static IEnumerable<string> LegacyLaunchAgentPaths(string userLibrary) =>
+        TsuFiles.Core.ForkDefaults.LegacyBundleIdentifiers.Select(id => Path.Combine(userLibrary, "LaunchAgents", id + ".plist"));
+
     /// <summary>
     /// The service's entry in the pbs NSServicesStatus preferences: "bundle id - menu title - message", quoted for
     /// defaults, which reads the key as a property list string.

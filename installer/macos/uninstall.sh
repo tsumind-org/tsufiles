@@ -30,10 +30,14 @@ if [ "$resolved_app" != "$resolved_parent/TsuFiles.app" ]; then
     exit 1
 fi
 bundle_id=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$install_dir/Contents/Info.plist")
-if [ "$bundle_id" != 'com.tsudev.tsufiles' ]; then
-    say 'Gói này không phải TsuFiles.' 'The bundle is not TsuFiles.'
-    exit 1
-fi
+# TM7 B8: com.tsumind.tsufiles; an installation of 2.4.1-vn.* still has its earlier id.
+case $bundle_id in
+    com.tsumind.tsufiles|com.tsudev.tsufiles) ;; # TMNC-EXCEPTION: id của bản 2.4.1-vn.* (B8)
+    *)
+        say 'Gói này không phải TsuFiles.' 'The bundle is not TsuFiles.'
+        exit 1
+        ;;
+esac
 "$install_dir/Contents/MacOS/TsuFiles" --uninstall-cleanup
 if [ -L "$HOME/.local/bin/tsufiles" ] && [ "$(readlink "$HOME/.local/bin/tsufiles")" = "$install_dir/Contents/MacOS/tsufiles-cli" ]; then
     rm -- "$HOME/.local/bin/tsufiles"

@@ -82,11 +82,14 @@ public sealed class MacOSPlatformServices : IPlatformServices
 
     public void SetStartWithSystem(bool enabled, string executablePath)
     {
-        var path = Path.Combine(UserLibrary, "LaunchAgents", TsuFiles.Core.ForkDefaults.BundleIdentifier + ".plist");
-        // TsuFiles 2.4.1: the agent of Filee.app (2.4.0-vn.*) starts an app that is gone after the update.
-        var legacy = Path.Combine(UserLibrary, "LaunchAgents", TsuFiles.Core.ForkDefaults.LegacyBundleIdentifier + ".plist");
-        if (File.Exists(legacy))
-            File.Delete(legacy);
+        var path = MacOSIntegrationFiles.LaunchAgentPath(UserLibrary);
+        // Agents under an earlier bundle id: Filee.app (2.4.0-vn.*) is gone after the update, and the one of 2.4.1-vn.*
+        // (com.tsudev.tsufiles, TM7 B8) would start TsuFiles a second time at login. TMNC-EXCEPTION: B8
+        foreach (var legacy in MacOSIntegrationFiles.LegacyLaunchAgentPaths(UserLibrary))
+        {
+            if (File.Exists(legacy))
+                File.Delete(legacy);
+        }
         if (!enabled)
         {
             File.Delete(path);

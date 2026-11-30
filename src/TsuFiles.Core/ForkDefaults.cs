@@ -89,8 +89,20 @@ public static class ForkDefaults
     /// <summary>Tên thư mục dữ liệu của bản 2.4.0-vn.* và Filee gốc.</summary>
     public const string LegacyDataFolderName = UpstreamName;
 
-    /// <summary>Định danh bundle macOS từ bản 2.4.1 (ADR-0003 T3b-4): TsuFiles.app, LaunchAgent, dịch vụ Finder.</summary>
-    public const string BundleIdentifier = "com.tsudev.tsufiles";
+    /// <summary>
+    /// Định danh ứng dụng (TM7 B8, D-18): bundle macOS (TsuFiles.app, LaunchAgent, dịch vụ Finder) và tên tệp lối tắt
+    /// Linux <c>com.tsumind.tsufiles.desktop</c>. Bản 2.4.1-vn.* dùng <see cref="PreviousBundleIdentifier"/>.
+    /// </summary>
+    public const string BundleIdentifier = "com.tsumind.tsufiles";
+
+    /// <summary>
+    /// Định danh của bản 2.4.1-vn.* (trước TM7): bộ cài gỡ bản đó, ứng dụng dọn LaunchAgent và trạng thái dịch vụ Finder
+    /// mang tên này ở lần chạy đầu (<see cref="LegacyBundleIdentifiers"/>).
+    /// </summary>
+    public const string PreviousBundleIdentifier = "com.tsudev.tsufiles"; // TMNC-EXCEPTION: định danh bản 2.4.1-vn.* (B8)
+
+    /// <summary>Mọi định danh cũ, mới nhất trước: dọn ở lần chạy đầu sau khi cập nhật.</summary>
+    public static readonly IReadOnlyList<string> LegacyBundleIdentifiers = [PreviousBundleIdentifier, LegacyBundleIdentifier];
 
     /// <summary>Định danh bundle của Filee.app (2.4.0-vn.* và Filee gốc): bộ cài macOS gỡ bản đó, ứng dụng dọn LaunchAgent cũ.</summary>
     public const string LegacyBundleIdentifier = "com.filee.app";

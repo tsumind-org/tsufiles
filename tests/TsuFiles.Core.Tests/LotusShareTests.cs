@@ -48,7 +48,31 @@ public class LotusShareTests
     {
         var start = LotusShare.StartInfo("/Applications/Lotus Share.app", ["/tmp/x.pdf"]);
         Assert.Equal("/usr/bin/open", start.FileName);
-        Assert.Equal(["-b", "com.tsudev.lotusshare", Path.GetFullPath("/tmp/x.pdf")], start.ArgumentList);
+        Assert.Equal(["-b", "com.tsumind.lotusshare", Path.GetFullPath("/tmp/x.pdf")], start.ArgumentList);
+    }
+
+    [Theory]
+    [InlineData("<key>CFBundleIdentifier</key><string>com.tsumind.lotusshare</string>", "com.tsumind.lotusshare")]
+    [InlineData("<key>CFBundleIdentifier</key><string>com.tsudev.lotusshare</string>", "com.tsudev.lotusshare")] // TMNC-EXCEPTION: B8
+    [InlineData("bplist00\u00d1\u0001\u0002_\u0010\u0012CFBundleIdentifier_\u0010\u0015com.tsudev.lotusshare", "com.tsudev.lotusshare")] // TMNC-EXCEPTION: B8
+    [InlineData("<key>CFBundleIdentifier</key><string>org.example.other</string>", "com.tsumind.lotusshare")]
+    [InlineData(null, "com.tsumind.lotusshare")]
+    public void On_macOS_a_Lotus_Share_not_yet_renamed_is_opened_by_its_previous_bundle_id(string? plist, string expected)
+    {
+        // TM7 B8: Lotus Share moves to com.tsumind.lotusshare; an installed copy that still has com.tsudev.lotusshare is // TMNC-EXCEPTION: B8
+        // opened under that id, since open -b would not find it otherwise.
+        var app = Path.Combine(Path.GetTempPath(), "lotus-" + Guid.NewGuid().ToString("N"), "Lotus Share.app");
+        try
+        {
+            Directory.CreateDirectory(Path.Combine(app, "Contents"));
+            if (plist is not null)
+                File.WriteAllText(Path.Combine(app, "Contents", "Info.plist"), plist, System.Text.Encoding.Latin1);
+            Assert.Equal(expected, LotusShare.StartInfo(app, ["/tmp/x.pdf"]).ArgumentList[1]);
+        }
+        finally
+        {
+            Directory.Delete(Path.GetDirectoryName(app)!, recursive: true);
+        }
     }
 
     [Fact]
