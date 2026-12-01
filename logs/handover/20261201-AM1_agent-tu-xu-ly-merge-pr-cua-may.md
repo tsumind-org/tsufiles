@@ -38,4 +38,8 @@ force-push nhánh mặc định; tắt/sửa check hay test cho xanh giả.
 
 ## 4. Kết quả (phiên repo điền)
 
--
+- 01/12/2026 - tsufiles-7b: áp dụng. Repo có thêm ADR-0007 (chủ dự án chọn + duyệt #155): code owner chỉ vùng nhạy cảm, nên
+  PR thường của máy gộp được khi CLEAN. Lưu ý: ruleset bật `require_extra_approval_for_unattributed_changes` - KHÔNG merge
+  `main` vào nhánh PR (commit merge kéo thay đổi người khác ⇒ đòi duyệt thêm); dùng `git rebase origin/main` + force-push
+  nhánh của máy. #138 (Dependabot) chủ dự án đã duyệt; agent đã sinh lại lock NuGet trên máy trước khi nhận phiếu này -
+  từ nay PR bot chỉ thống kê, không chạy mã trên máy.
