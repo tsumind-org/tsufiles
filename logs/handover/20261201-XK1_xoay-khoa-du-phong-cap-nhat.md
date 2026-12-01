@@ -3,7 +3,7 @@
 > Mẫu theo `SECURITY_BASELINE.md` mục 12.3. **KHÔNG ghi giá trị bí mật, kể cả một phần, vào phiếu này.**
 
 - **Mã phiếu**: 20261201-XK1
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐANG XOAY (chờ chủ dự án chép tệp mới + cất passphrase mới)
 - **Người phát hiện**: phiên tsufiles (Claude Code, agent) - **Thời điểm**: 01/12/2026, sau khi gộp #161
 - **Mức độ**: Trung bình (chưa có bản phát hành nào tin khoá này; nếu không xử lý trước bản phát hành kế tiếp thì thành Cao)
 
@@ -43,4 +43,8 @@ Chọn MỘT trong hai cách, **trước bản phát hành kế tiếp**:
 
 ## 4. Kết quả
 
-- (chưa)
+- 01/12/2026 - chủ dự án: đã xoá tệp passphrase khỏi OneDrive.
+- 01/12/2026 - agent: mã hoá lại khoá dự phòng (CÙNG khoá, khoá công khai không đổi) bằng passphrase MỚI; passphrase cũ không
+  mở được tệp mới; ký thử qua `sign-checksums-vn.sh` và .NET `ImportFromEncryptedPem` đạt; tệp cũ + passphrase cũ đã `shred -u`.
+- Còn 👤: chép tệp `.enc.pem` MỚI lên OneDrive (xoá bản `.enc.pem` cũ trên đó, cả Thùng rác), cất passphrase MỚI vào trình
+  quản lý mật khẩu (KHÔNG lên OneDrive), kiểm 2FA/thiết bị lạ của tài khoản Microsoft. Xong ⇒ đổi Trạng thái -> ĐÓNG.
