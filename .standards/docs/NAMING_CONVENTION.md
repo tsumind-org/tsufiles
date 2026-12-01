@@ -449,6 +449,15 @@ Mọi ngoại lệ **PHẢI** ghi chú ngay tại vị trí đó bằng comment 
 // TMNC-EXCEPTION: tên do Windows quy định, không đổi.
 ```
 
+Ngoại lệ theo **cả tệp/thư mục** (lịch sử bàn giao, changelog, chữ hợp đồng chờ bộ quy ước đổi) khai ở `allowlist-legacy.txt`
+gốc repo, mỗi dòng một mẫu đầu dòng khớp `<tệp>:<số dòng>:`:
+
+- Mẫu là **GNU grep BRE**: nhóm/lựa chọn viết `^\(lib\|test\)/`, lặp `\+`. Viết kiểu ERE `^(lib|test)/` là BRE hợp lệ nhưng
+  khớp chữ nguyên văn - miễn trừ không có tác dụng (cổng in cảnh báo).
+- Mẫu sai cú pháp BRE (vd. `\(` không đóng) làm `scripts/check-naming.sh` thoát **2** (fail-closed). Trước v10.10.0 cổng nuốt
+  lỗi này và báo `OK` giả (phiếu TM7X) - repo có cổng chép từ bản cũ PHẢI đồng bộ lại `scripts/check-naming.sh`.
+- Cổng quét cả tệp mới chưa commit (`git grep --untracked`, vẫn tôn trọng `.gitignore`).
+
 ---
 
 ## 14. Kiểm tra tự động

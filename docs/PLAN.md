@@ -78,7 +78,7 @@ CI xanh. PR chạm `build/` ⇒ 👤 duyệt.
       700); passphrase ngẫu nhiên ở tệp riêng `~/.config/tsumind/tsufiles-khoa-du-phong.env` (600). KHÔNG in giá trị
 - [x] Thêm khoá công khai dự phòng vào `TsuFilesUpdatePublicKey`; `sign-checksums-vn.sh` kiểm khoá thuộc vòng
 - [x] `docs/vi/PHAT-HANH.md` mục quy trình thay khoá; đóng #44 kèm liên kết
-- [ ] 👤 (CHỜ CHỦ DỰ ÁN) chép khoá dự phòng + passphrase ra nơi ngoại tuyến (USB mã hoá / trình quản lý mật khẩu) rồi xoá tệp passphrase
+- [x] 👤 (01/12 xong: `.enc.pem` trên OneDrive, passphrase trong trình quản lý mật khẩu, XK1/XK2 ĐÓNG #167) chép khoá dự phòng + passphrase ra nơi ngoại tuyến (USB mã hoá / trình quản lý mật khẩu) rồi xoá tệp passphrase
       khỏi máy; cân nhắc mã hoá khoá chính (`update-key.pem` đang ở dạng thô)
 
 Nghiệm thu: test xanh; bản đã cài (chỉ tin khoá chính) không đổi hành vi; khoá chính KHÔNG đổi/xoay. PR chạm vùng code

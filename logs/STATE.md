@@ -15,7 +15,8 @@
       915412ff khớp thẻ chính thức) theo uỷ quyền chủ dự án. Phiếu toàn hệ MH1 (mã hoá bí mật lúc lưu trữ) đã ghi vào
       `~/projects/tsudev/logs/handover/20261201-MH1_*.md` và nhắn phiên điều phối projects-40 để phát cho mọi repo.
 - [x] 01/12: mã hoá khoá chính (cùng khoá, khoá công khai không đổi; ký thử sh + .NET đạt; bản rõ đã `shred -u`).
-- [ ] Chờ ngoài: TM7XR (đồng bộ bộ quy ước v10.10.0 khi có tag). Sau đó: bước kế của `docs/PLAN.md` (TG1 G3b...).
+- [x] 01/12: TM7XR ĐÓNG - đồng bộ bộ quy ước v10.10.0 (check-naming hết fail-open: OK, không cảnh báo; không đổi chuỗi/tên job).
+- [ ] Chờ ngoài: phiên điều phối phát phiếu con MH1 (mã hoá bí mật lúc lưu trữ) - repo này đã làm mẫu (#165, #167).
 - [x] 01/12 (uỷ quyền làm tới hết): ĐÃ GỘP #157 (PLAN UQ), #159 (UQ2: repo `tsumind-org/tsufiles-assets` 3 Release bất biến,
       bỏ dl.filee.sh + bước gương R2 upstream), #158 (UQ1: bỏ HWP/HWPX, schema 82), #161 (UQ3: vòng khoá + khoá dự phòng
       mã hoá), #160 (B9: tsumind.com). Đóng #42, #44 (lỗi thời). Duyệt code owner bằng `nguyentrangtinhsu` (chủ dự án đăng nhập
@@ -23,7 +24,7 @@
 - [x] 01/12 (phiên tsufiles-7b): ĐÃ GỘP #152 (CODEOWNERS → team), #155 (ADR-0007: code owner chỉ vùng nhạy cảm; agent
       tự gộp PR của phiên khi check xanh, không `--admin`), #145 (TG1 G3b, schema 81), #156 (TMD1), #138 (Dependabot,
       lock NuGet sinh lại sau #145). PR tài khoản ngoài máy: thống kê + xin ý kiến chủ dự án (bộ nhớ agent).
-- [ ] ⚡ TIẾP THEO: rebase nhánh cục bộ `feat/tg1-g3a2-bo-hwp` (worktree `../tsufiles-g3b`, TG1 G3a, schema 82, CHƯA đẩy)
+- [x] (xong qua #158 UQ1) rebase nhánh cục bộ `feat/tg1-g3a2-bo-hwp` (worktree `../tsufiles-g3b`, TG1 G3a, schema 82, CHƯA đẩy)
       lên `main` sau #145, chạy cổng kiểm, mở PR.
 - [ ] **TMD1** (phiếu `20261201-TMD1`; chủ dự án chốt (a) 01/12): repo KHÔNG có token Cloudflare; phiên điều phối gắn
       `files.tsumind.com` + deploy hộ website bằng token điều phối (`TSUFILES_CF_ENV=... tools/deploy-website.sh`). Việc

@@ -1,7 +1,7 @@
 # PHIẾU - TM7XR: đồng bộ bộ quy ước v10.10.0 (cổng check-naming hết fail-open, chữ hợp đồng TsuMIND)
 
 - **Mã phiếu**: 20261201-TM7XR - **Từ**: phiên điều phối `tsumind-standards` (01/12/2026) - **Đến**: phiên repo `tsufiles`
-- **Trạng thái**: MỞ - **Gốc**: phiếu `20261201-TM7X` ở `tsumind-standards`; CHANGELOG 10.10.0
+- **Trạng thái**: ĐÓNG (01/12/2026) - **Gốc**: phiếu `20261201-TM7X` ở `tsumind-standards`; CHANGELOG 10.10.0
 - **Điều kiện bắt đầu**: PR v10.10.0 của `tsumind-standards` đã merge + có tag (trước đó chỉ đọc, không đồng bộ)
 
 ## 1. Việc chung
@@ -21,5 +21,7 @@
 Có cổng check-naming trong CI: đồng bộ để hết fail-open.
 
 ## 3. Kết quả (phiên repo điền)
-
--
+- 01/12/2026 (phiên tsufiles): `sync-standards.sh --ref v10.10.0` (xác minh MANIFEST.sha256). `NAMING_STRICT=1 NAMING_LEGACY=full`
+  check-naming: OK, không có cảnh báo mẫu; mẫu `allowlist-legacy.txt` vốn đã viết theo BRE. Mã nguồn/website không hiển thị
+  hay so chuỗi `TsuDEV`/`tsudev_ui`/`@tsudev/ui` ⇒ không đổi chuỗi. Job CI bắt buộc (`build`, gitleaks) tên trung tính ⇒
+  không đổi tên, không cần phiên điều phối sửa ruleset. check-standards đạt, i18n + `doi-ten-tsufiles.py --kiem` sạch.

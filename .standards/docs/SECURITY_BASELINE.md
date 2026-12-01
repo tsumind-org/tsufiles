@@ -255,6 +255,8 @@ Phần lớn mã chạy trong sản phẩm là mã của người khác. Đối 
 - `MUST` mặc định từ chối: endpoint mới không khai quyền thì không ai vào được.
 - `SHOULD` bật xác thực hai lớp (2FA/TOTP) cho tài khoản quản trị. Với GitHub,
   `MUST` bật 2FA cho mọi thành viên có quyền ghi.
+- `MUST` giao quyền duyệt/bỏ qua trên GitHub (`CODEOWNERS`, ruleset bypass) cho **team của org**, không cho tên người; tài khoản
+  chỉ dùng để giữ tên cũ `MUST NOT` có quyền ghi (D-19, `GIT_WORKFLOW.md` mục 7).
 
 ---
 
@@ -532,6 +534,19 @@ action (mục 5); ký và kiểm chữ ký bản phát hành (`DISTRIBUTION_TRUS
 suất và chống lạm dụng mọi API công khai; mã hoá khi truyền và khi lưu. Thay đổi làm **yếu** một lớp bảo vệ - kể cả tạm
 thời - `MUST` dừng, viết ADR nêu rủi ro và chờ chủ dự án duyệt. Phát hiện điểm yếu kiến trúc ngoài task: báo theo mục 12
 ý 7, không tự sửa ngoài phạm vi.
+
+### 12.5. Tài khoản phê duyệt tách khỏi máy agent (MUST - DUY1, 01/12/2026)
+
+- Tài khoản trong `nguoi_duyet` của cổng "Bảo vệ bản quyền" (`nguyentrangtinhsu`) `MUST NOT` đăng nhập ở `gh`, git credential,
+  trình duyệt hay công cụ nào mà agent điều khiển trên máy agent. Chủ dự án duyệt trên web/GitHub Mobile, tài khoản có 2FA.
+- Agent `MUST NOT` Approve, Request changes hay bấm duyệt thay chủ dự án bằng bất kỳ tài khoản nào trong `nguoi_duyet`, kể cả
+  khi PR "do agent/máy này tạo" - tác giả và người duyệt phải tách nhau (ADR-0001).
+- Agent thấy tài khoản duyệt trong `gh auth status` (chỉ xem tên tài khoản, không `-t`) hay token của nó trên máy ⇒ báo chủ dự án
+  theo mục 12.3 (đề nghị `gh auth logout --user <tk>` + Revoke "GitHub CLI" ở Authorized OAuth Apps); không tự dùng.
+- Giảm lượt duyệt chỉ bằng cơ chế TẤT ĐỊNH chạy trong CI với cấu hình ở nhánh gốc (`doi_ten_duoc_phep`, `templates/ban-quyen/`),
+  không bằng bypass ruleset hay tài khoản agent trong danh sách duyệt.
+- Ruleset không đòi review (0 lượt): agent được tự merge PR do chính tài khoản agent của máy tạo khi mọi check xanh, theo rào chắn
+  ADR-0002 (`AGENT_PROTOCOL.md` mục 6.3). Đó không phải "Approve thay": không tài khoản nào đóng vai người duyệt.
 
 ---
 

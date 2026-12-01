@@ -14,6 +14,10 @@
 # allowlist-legacy.txt (gốc repo): mỗi dòng một biểu thức đầu dòng khớp với "<tệp>:<số dòng>:", ví dụ
 #   ^logs/            lịch sử bàn giao giữ nguyên văn
 #   ^CHANGELOG.md:    mục phát hành cũ
+# Mẫu là **GNU grep BRE** (nhóm/lựa chọn viết `\(lib\|test\)/`, lặp `\+`), KHÔNG phải ERE `(a|b)`.
+# Mẫu sai cú pháp BRE (vd. `\(` không đóng) làm cổng thoát 2 (fail-closed) thay vì âm thầm bỏ qua vi phạm; mẫu
+# viết kiểu ERE `(a|b)` là BRE hợp lệ nhưng khớp chữ nguyên văn => cổng in cảnh báo (phiếu TM7X).
+# Quét cả tệp mới chưa commit (`git grep --untracked`, vẫn tôn trọng .gitignore).
 # Bản sao chỉ-đọc `.standards/` không bao giờ bị quét (nó chứa chính các biến thể để định nghĩa quy tắc).
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
@@ -37,12 +41,25 @@ allow=()
 [[ -f allowlist-legacy.txt ]] && mapfile -t allow < <(grep -vE '^\s*(#|$)' allowlist-legacy.txt)
 
 regex=$(IFS='|'; echo "${patterns[*]}")
-hits=$(git grep -nIP "$regex" -- . ':!*.lock' ':!package-lock.json' ':!MANIFEST.sha256' \
-  ':!docs/NAMING_CONVENTION.md' ':!scripts/check-naming.sh' ':!.standards/' ':!allowlist-legacy.txt' 2>/dev/null \
-  | grep -v 'TMNC-EXCEPTION' || true)
+rc=0
+hits=$(git grep --untracked -nIP "$regex" -- . ':!*.lock' ':!package-lock.json' ':!MANIFEST.sha256' \
+  ':!docs/NAMING_CONVENTION.md' ':!scripts/check-naming.sh' ':!.standards/' ':!allowlist-legacy.txt') || rc=$?
+if (( rc > 1 )); then
+  echo "check-naming: git grep lỗi (mã $rc) - không kết luận được, coi là thất bại." >&2
+  exit 2
+fi
+hits=$(printf '%s\n' "$hits" | grep -v 'TMNC-EXCEPTION' || true)
 for a in "${allow[@]:-}"; do
   [[ -z "$a" ]] && continue
   a=${a#^}
+  rc=0; printf 'x\n' | grep -q -- "^$a" || rc=$?
+  if (( rc > 1 )); then
+    echo "check-naming: mẫu allowlist lỗi cú pháp (GNU grep BRE): $a" >&2
+    exit 2
+  fi
+  if grep -qE '(^|[^\\])[(|)+?]' <<<"$a"; then
+    echo "check-naming: cảnh báo - mẫu '$a' có ( | ) + ? không thoát: BRE hiểu là ký tự thường (ERE thì viết \\( \\| \\) \\+)." >&2
+  fi
   hits=$(printf '%s\n' "$hits" | grep -v -- "^$a" || true)
 done
 hits=$(printf '%s\n' "$hits" | sed '/^$/d')
