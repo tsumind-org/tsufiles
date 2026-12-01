@@ -15,6 +15,7 @@
 # --- Tên do bên thứ ba quy định / bất khả xâm phạm ---
 # Tài khoản GitHub của chủ dự án
 ^[^:]*:[0-9]*:.*tsudev-tsudev
+^[^:]*:[0-9]*:.*tsumind-tsudev
 # Chứng thực build của bản tới 2.4.1-vn.1 mang danh tính tsudev-org/tsufiles
 ^[^:]*:[0-9]*:.*tsudev-org/tsufiles
 # Liên kết tới tệp ADR lịch sử
