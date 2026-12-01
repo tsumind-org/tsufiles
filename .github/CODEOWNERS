@@ -1,8 +1,8 @@
 # Mọi thay đổi vào main cần chủ dự án xem xét (ruleset "Bảo vệ main" hiện không bắt buộc duyệt của code owner).
-* @tsudev-tsudev
+* @tsumind-org/chu-so-huu
 # Kênh ủng hộ (số tài khoản, mã QR) và công cụ sinh mã: chỉ chủ dự án duyệt - chống tráo tài khoản nhận tiền.
-/website/src/data/ung-ho.json @tsudev-tsudev
-/website/src/lib/ung-ho.ts @tsudev-tsudev
-/website/public/ung-ho/ @tsudev-tsudev
-/tools/ung-ho/ @tsudev-tsudev
-/.github/FUNDING.yml @tsudev-tsudev
+/website/src/data/ung-ho.json @tsumind-org/chu-so-huu
+/website/src/lib/ung-ho.ts @tsumind-org/chu-so-huu
+/website/public/ung-ho/ @tsumind-org/chu-so-huu
+/tools/ung-ho/ @tsumind-org/chu-so-huu
+/.github/FUNDING.yml @tsumind-org/chu-so-huu
