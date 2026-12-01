@@ -9,9 +9,12 @@
 
 ## Hàng đợi task (làm từ trên xuống)
 
-- [ ] 👤 **CHỦ DỰ ÁN - cất khoá dự phòng (UQ3)**: chép `~/.config/tsufiles/keys/update-key-du-phong.enc.pem` và tệp passphrase
-      `~/.config/tsumind/tsufiles-khoa-du-phong.env` ra HAI nơi ngoại tuyến khác nhau, kiểm mở được, rồi `shred -u` tệp passphrase.
-      Khuyến nghị: mã hoá khoá chính `~/.config/tsudev-files/keys/update-key.pem` (đang PEM rõ, 600) - PHAT-HANH.md mục 1.
+- [ ] 👤 **PHIẾU XK1 MỞ** (`logs/handover/20261201-XK1_xoay-khoa-du-phong-cap-nhat.md`): khoá dự phòng + passphrase
+      (bản rõ) đang CÙNG nằm trên OneDrive ⇒ xoá khỏi OneDrive (cả Thùng rác + Lịch sử phiên bản) và chọn A (uỷ quyền agent
+      tạo khoá dự phòng mới - rẻ vì chưa phát hành) hoặc B. PHẢI xong trước bản phát hành kế tiếp.
+- [ ] 👤 Cất khoá CHÍNH đã mã hoá: `~/.config/tsudev-files/keys/update-key.enc.pem` và passphrase
+      `~/.config/tsumind/tsufiles-khoa-chinh.env` ở HAI nơi khác nhau (passphrase vào trình quản lý mật khẩu).
+- [x] 01/12: mã hoá khoá chính (cùng khoá, khoá công khai không đổi; ký thử sh + .NET đạt; bản rõ đã `shred -u`).
 - [ ] Chờ ngoài: TM7XR (đồng bộ bộ quy ước v10.10.0 khi có tag). Sau đó: bước kế của `docs/PLAN.md` (TG1 G3b...).
 - [x] 01/12 (uỷ quyền làm tới hết): ĐÃ GỘP #157 (PLAN UQ), #159 (UQ2: repo `tsumind-org/tsufiles-assets` 3 Release bất biến,
       bỏ dl.filee.sh + bước gương R2 upstream), #158 (UQ1: bỏ HWP/HWPX, schema 82), #161 (UQ3: vòng khoá + khoá dự phòng

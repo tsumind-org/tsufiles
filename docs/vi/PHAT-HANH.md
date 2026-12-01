@@ -7,13 +7,16 @@
 - Khóa công khai: `TsuFilesUpdatePublicKey` trong `Directory.Build.props` (được nhúng vào ứng dụng lúc build). Từ UQ3
   (01/12/2026) đây là **vòng khóa**: các khóa cách nhau `|`, tối đa 4, khóa chính đứng đầu; ứng dụng nhận chữ ký của
   bất kỳ khóa nào trong vòng (`UpdateSignature.Verify`). Bản <= 2.4.1 chỉ biết khóa chính.
-- Khóa bí mật: `~/.config/tsudev-files/keys/update-key.pem` (quyền 600, **ngoài mọi git working tree**).
+- Khóa bí mật: `~/.config/tsudev-files/keys/update-key.enc.pem` (PKCS#8 mã hóa AES-256, PBKDF2 200000 vòng, quyền 600,
+  **ngoài mọi git working tree**; mã hóa 01/12/2026, cùng khóa - khóa công khai không đổi; bản rõ đã `shred`).
+  Passphrase: `~/.config/tsumind/tsufiles-khoa-chinh.env` (`TSUFILES_KHOA_CHINH_MATKHAU`, 600). Ký:
+  `set -a; . ~/.config/tsumind/tsufiles-khoa-chinh.env; set +a; TSUFILES_KHOA_MATKHAU="$TSUFILES_KHOA_CHINH_MATKHAU" tools/sign-checksums-vn.sh <tệp>`.
   - `MUST` sao lưu khóa này ra nơi chỉ chủ dự án truy cập (ví dụ: trình quản lý mật khẩu, USB mã hóa). Mất khóa thì mọi
     bản đã cài không tự cập nhật được nữa; người dùng phải tải tay bản mới mang khóa mới.
   - `MUST NOT` commit, gửi qua chat/email, hoặc đưa vào GitHub Secrets trừ khi chuyển sang ký trong CI có môi trường
     được bảo vệ (environment + người duyệt).
-  - Nên mã hóa khóa bằng passphrase: `openssl pkey -in update-key.pem -aes256 -out update-key.enc.pem`
-    (script ký sẽ hỏi passphrase).
+  - Sao lưu: tệp `.enc.pem` và passphrase ở HAI nơi khác nhau (không để cùng một dịch vụ đám mây); lên đám mây thì
+    passphrase phải ở trình quản lý mật khẩu hoặc gói bằng `age -p` (SECURITY_BASELINE 12.2).
 - Khóa dự phòng (UQ3): `~/.config/tsufiles/keys/update-key-du-phong.enc.pem` (PKCS#8 mã hóa AES-256, PBKDF2
   200000 vòng; thư mục 700, tệp 600), khóa công khai `update-key-du-phong.pub.b64` cạnh nó và ở vị trí thứ hai của
   vòng khóa. Passphrase tạm ở `~/.config/tsumind/tsufiles-khoa-du-phong.env` (`TSUFILES_KHOA_DU_PHONG_MATKHAU`, 600).
