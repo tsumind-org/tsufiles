@@ -3,7 +3,7 @@
 > Mẫu theo `SECURITY_BASELINE.md` mục 12.3. **KHÔNG ghi giá trị bí mật, kể cả một phần, vào phiếu này.**
 
 - **Mã phiếu**: 20261201-XK2
-- **Trạng thái**: ĐANG XOAY (chờ chủ dự án chép tệp mới + cất passphrase mới)
+- **Trạng thái**: ĐÓNG (01/12/2026)
 - **Người phát hiện**: phiên tsufiles (Claude Code, agent) - **Thời điểm**: 01/12/2026, sau khi gộp #165
 - **Mức độ**: Cao (mọi bản TsuFiles đã cài tin khoá này; chưa có dấu hiệu bị truy cập)
 
@@ -40,3 +40,7 @@
   mở được tệp mới; ký thử qua `sign-checksums-vn.sh` và .NET `ImportFromEncryptedPem` đạt; tệp cũ + passphrase cũ đã `shred -u`.
 - Còn 👤: chép tệp `.enc.pem` MỚI lên OneDrive (xoá bản `.enc.pem` cũ trên đó, cả Thùng rác), cất passphrase MỚI vào trình
   quản lý mật khẩu (KHÔNG lên OneDrive), kiểm 2FA/thiết bị lạ của tài khoản Microsoft. Xong ⇒ đổi Trạng thái -> ĐÓNG.
+- 01/12/2026 - chủ dự án: đã chép tệp `.enc.pem` MỚI lên OneDrive (xoá bản cũ), cất passphrase MỚI vào trình quản lý mật
+  khẩu, tài khoản Microsoft bật 2FA, không có thiết bị/phiên lạ.
+- 01/12/2026 - quyết định: GIỮ tệp passphrase trên máy (600/700, ổ Linux, ngoài bản sao lưu tuần) để ký thuận tiện;
+  `tools/sign-checksums-vn.sh` tự nạp và từ chối tệp sai chủ/quyền/nằm trên /mnt. ĐÓNG phiếu.

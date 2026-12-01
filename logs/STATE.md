@@ -9,11 +9,8 @@
 
 ## Hàng đợi task (làm từ trên xuống)
 
-- [ ] 👤 **XK1 + XK2 ĐANG XOAY** (`logs/handover/20261201-XK{1,2}_*.md`): passphrase cũ đã xoá khỏi OneDrive; agent đã mã
-      hoá lại CẢ HAI khoá (cùng khoá, khoá công khai không đổi) bằng passphrase mới. Còn: chép 2 tệp `.enc.pem` MỚI lên
-      OneDrive (xoá bản cũ trên đó, cả Thùng rác), cất 2 passphrase mới (`~/.config/tsumind/tsufiles-khoa-{chinh,du-phong}.env`)
-      vào trình quản lý mật khẩu - KHÔNG lên OneDrive - rồi `shred -u` hai tệp `.env`; kiểm 2FA tài khoản Microsoft.
-      Xong ⇒ đóng XK1, XK2. PHẢI xong trước bản phát hành kế tiếp.
+- [x] 01/12: XK1 + XK2 ĐÓNG - hai khoá (cùng khoá) mã hoá lại bằng passphrase mới; `.enc.pem` trên OneDrive, passphrase
+      trong trình quản lý mật khẩu (hai nơi); tệp passphrase giữ trên máy 600/700, `sign-checksums-vn.sh` tự nạp + kiểm quyền.
 - [x] 01/12: gộp #165 (mã hoá khoá chính), #163 (Dependabot website, bản vá/minor), #164 (codeql-action 4.39.5, SHA
       915412ff khớp thẻ chính thức) theo uỷ quyền chủ dự án. Phiếu toàn hệ MH1 (mã hoá bí mật lúc lưu trữ) đã ghi vào
       `~/projects/tsudev/logs/handover/20261201-MH1_*.md` và nhắn phiên điều phối projects-40 để phát cho mọi repo.
