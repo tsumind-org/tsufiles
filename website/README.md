@@ -36,8 +36,16 @@ npm run dev          # xem thử ở http://localhost:4321
 npm run build        # dựng vào dist/ và kiểm tra
 npm run check:a11y   # axe-core WCAG 2.2 AA mọi trang, Sáng + Tối (lần đầu: npx playwright install chromium)
 npm run check:theme  # nút đổi giao diện trong Chromium, với CSP của production
-npm run deploy       # build rồi `wrangler deploy` (cần `npx wrangler login` với tài khoản tsumind)
+# deploy: phiên điều phối chạy tools/deploy-website.sh (mục "Triển khai qua phiên điều phối" bên dưới)
 ```
+
+### Triển khai qua phiên điều phối (chủ dự án chốt 01/12/2026, phiếu TMD1)
+
+Repo KHÔNG có token Cloudflare riêng. **Phiên điều phối deploy hộ** bằng token điều phối: phiên repo gộp PR rồi nhắn
+phiên điều phối (ListAgents → SendMessage) kèm commit cần deploy. Phiên điều phối chạy
+`TSUFILES_CF_ENV=<tệp token điều phối> tools/deploy-website.sh`: script kiểm `account_id` ghim trong `wrangler.jsonc`
+(token tài khoản khác bị từ chối), kiểm quyền chỉ đọc (`--kiem`), build, `wrangler deploy`, rồi `curl` mọi host trong
+`routes`. Không dùng `npm run deploy` hay phiên `wrangler login` chung.
 
 Đổi tên Worker `tsudev-files` -> `tsufiles` (13/11/2026, ADR-0003 mục 7) - làm MỘT lần, theo thứ tự:
 
@@ -46,12 +54,12 @@ npm run deploy                          # tạo Worker "tsufiles"; wrangler hỏ
 npx wrangler delete --name tsudev-files # xóa Worker cũ sau khi https://files.tsudev.com/ đã chạy bằng Worker mới
 ```
 
-Sau mỗi lần phát hành bản mới, chạy lại `npm run deploy` để trang Tải về cập nhật phiên bản và mã SHA-256.
+Sau mỗi lần phát hành bản mới, nhắn phiên điều phối deploy lại để trang Tải về cập nhật phiên bản và mã SHA-256.
 
 ## Thiết lập một lần
 
-Lần đầu chỉ cần `npm run deploy`: khối `routes` trong `wrangler.jsonc` tự gắn `files.tsudev.com` (Cloudflare tạo bản
-ghi DNS và chứng chỉ, khoảng 1 phút). Rồi đổi trang chủ của repo:
+Lần đầu chỉ cần deploy (qua phiên điều phối): khối `routes` trong `wrangler.jsonc` tự gắn `files.tsudev.com` và
+`files.tsumind.com` (TMD1; Cloudflare tạo bản ghi DNS và chứng chỉ, khoảng 1 phút). Rồi đổi trang chủ của repo:
 
 ```bash
 gh repo edit tsumind-org/tsufiles --homepage https://files.tsudev.com

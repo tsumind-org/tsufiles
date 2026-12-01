@@ -2,9 +2,13 @@
 // Worker nào chạy. Chọn Workers thay vì Pages vì Custom Domain của Workers tự tạo bản ghi DNS + chứng chỉ trong zone
 // tsudev.com cùng tài khoản (Pages cần thêm CNAME bằng tay, phiên `wrangler login` không có quyền ghi DNS).
 // public/_headers vẫn áp dụng như trên Pages. Cùng khung với swico.tsudev.com, trafficmonitor.tsudev.com.
+// account_id GHIM tài khoản Cloudflare (cùng tài khoản với zone tsumind.com - phiếu TMD1): token/phiên của tài khoản
+// khác bị từ chối thay vì deploy nhầm. Deploy: tools/deploy-website.sh (token dự án, không dùng wrangler login).
+// TMD1 (01/12/2026): gắn files.tsumind.com SONG SONG với files.tsudev.com; giữ tên cũ tới TM11 (TMNC-EXCEPTION).
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "tsufiles",
+  "account_id": "9541f44e84433a32b013ec31bae14848",
   "compatibility_date": "2026-11-01",
   "assets": {
     "directory": "./dist",
@@ -13,5 +17,8 @@
   },
   "workers_dev": false,
   "preview_urls": false,
-  "routes": [{ "pattern": "files.tsudev.com", "custom_domain": true }]
+  "routes": [
+    { "pattern": "files.tsudev.com", "custom_domain": true },
+    { "pattern": "files.tsumind.com", "custom_domain": true }
+  ]
 }
