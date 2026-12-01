@@ -36,20 +36,24 @@ fi
 perm="$(stat -c '%a' "$KEY")"
 [[ "$perm" =~ ^[0-7]00$ ]] || die "khóa có quyền $perm; cần 600 (chmod 600 '$KEY')."
 
-own_pub="$(openssl pkey -in "$KEY" -pubout -outform DER | base64 -w0)"
+# Khóa mã hóa (khóa dự phòng): đặt TSUFILES_KHOA_MATKHAU (nạp bằng set -a; . <tệp .env>; set +a), không thì openssl hỏi.
+passin=()
+[[ -n "${TSUFILES_KHOA_MATKHAU:-}" ]] && passin=(-passin env:TSUFILES_KHOA_MATKHAU)
+own_pub="$(openssl pkey -in "$KEY" "${passin[@]}" -pubout -outform DER | base64 -w0)"
 build_pub="$(sed -n 's:.*<TsuFilesUpdatePublicKey>\([^<]*\)</TsuFilesUpdatePublicKey>.*:\1:p' "$ROOT/Directory.Build.props" | head -1)"
 # TSUFILES_SKIP_PROPS_CHECK=1 bỏ kiểm khớp khóa công khai (tên cũ còn đọc tới TM11).
 if [[ "${TSUFILES_SKIP_PROPS_CHECK:-${TSUDEV_FILES_SKIP_PROPS_CHECK:-0}}" != 1 ]]; then # TMNC-EXCEPTION: tên biến cũ
   [[ -n "$build_pub" ]] || die "Directory.Build.props không có TsuFilesUpdatePublicKey."
-  [[ "$own_pub" == "$build_pub" ]] || die "khóa bí mật KHÔNG khớp TsuFilesUpdatePublicKey trong Directory.Build.props."
+  # Vòng khóa (UQ3): khóa bí mật phải khớp MỘT khóa trong danh sách "|".
+  [[ "|$build_pub|" == *"|$own_pub|"* ]] || die "khóa bí mật KHÔNG khớp khóa nào trong TsuFilesUpdatePublicKey (Directory.Build.props)."
 fi
 
 tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
-openssl pkey -in "$KEY" -pubout -out "$tmp/pub.pem"
+openssl pkey -in "$KEY" "${passin[@]}" -pubout -out "$tmp/pub.pem"
 
 for f in "$@"; do
   [[ -f "$f" ]] || die "không thấy $f"
-  openssl dgst -sha256 -sign "$KEY" -out "$tmp/sig.der" "$f"
+  openssl dgst -sha256 -sign "$KEY" "${passin[@]}" -out "$tmp/sig.der" "$f"
   # DER (SEQUENCE{INTEGER r, INTEGER s}) -> r||s 64 byte, base64.
   python3 -I - "$tmp/sig.der" "$f.sig" <<'PY'
 import base64, sys

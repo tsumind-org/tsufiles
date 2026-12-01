@@ -37,8 +37,10 @@
          from another authority, ship a release that lists both issuers ("|" between them).
          TsuFilesExpectedSignerKeys: optionally the SHA-256s of the certificate public keys allowed, "|" between them. -->
     <!-- TsuFiles: khóa công khai RIÊNG của bản fork (khóa bí mật nằm ngoài repo, xem docs/vi/PHAT-HANH.md).
-         Bản phát hành của repo gốc không được ký bằng khóa này nên sẽ bị từ chối - đúng chủ đích. -->
-    <TsuFilesUpdatePublicKey>MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEd6wff/VGVI01nwgKA80+DWbDGj9hj3sw2n6nBnj6UggzGd99dK7IMLX78y0T3bJHNaapYIw9n0BLcItu4DIKZQ==</TsuFilesUpdatePublicKey>
+         Bản phát hành của repo gốc không được ký bằng khóa này nên sẽ bị từ chối - đúng chủ đích.
+         Vòng khóa (UQ3, "|" giữa các khóa, tối đa 4): khóa CHÍNH trước, rồi khóa DỰ PHÒNG cất ngoại tuyến. Mất/lộ khóa
+         chính thì ký bằng khóa dự phòng và phát hành bản bỏ khóa chính (PHAT-HANH.md mục khóa cập nhật). -->
+    <TsuFilesUpdatePublicKey>MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEd6wff/VGVI01nwgKA80+DWbDGj9hj3sw2n6nBnj6UggzGd99dK7IMLX78y0T3bJHNaapYIw9n0BLcItu4DIKZQ==|MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEDIZVfR6jIH6mPS0rms+ItGa7XemToWxpGik9FXuCum0L4YvqSyU3+afzy2oLeB1X2wS3hQaJ4ynLzaA3Up0ewQ==</TsuFilesUpdatePublicKey>
     <!-- TsuFiles: chưa có chứng thư Authenticode riêng; để trống thì trình cập nhật dựa vào chữ ký ECDSA ở trên.
          Khi có chứng thư, điền subject/issuer của CHÍNH chứng thư đó (không dùng của tác giả gốc). -->
     <TsuFilesExpectedPublisher></TsuFilesExpectedPublisher>

@@ -186,6 +186,70 @@ public class UpdateServiceSignatureTests
         Assert.False(UpdateSignature.Verify(data, Sign(key, data), PublicKey(key)));
     }
 
+    // ───────── Key ring (UQ3): main key, then backup keys, "|" between them ─────────
+
+    [Fact]
+    public void Any_key_of_the_ring_verifies_and_no_other()
+    {
+        using var main = ECDsa.Create(ECCurve.NamedCurves.nistP256);
+        using var backup = ECDsa.Create(ECCurve.NamedCurves.nistP256);
+        using var stranger = ECDsa.Create(ECCurve.NamedCurves.nistP256);
+        var data = "a  b\n"u8.ToArray();
+        var ring = $"{PublicKey(main)}|{PublicKey(backup)}";
+
+        Assert.True(UpdateSignature.Verify(data, Sign(main, data), ring));
+        Assert.True(UpdateSignature.Verify(data, Sign(backup, data), ring));
+        Assert.True(UpdateSignature.Verify(data, Sign(backup, data), $" {PublicKey(main)} |\n {PublicKey(backup)} | "));
+        Assert.False(UpdateSignature.Verify(data, Sign(stranger, data), ring));
+        Assert.False(UpdateSignature.Verify("a  c\n"u8.ToArray(), Sign(backup, data), ring));
+    }
+
+    [Fact]
+    public void An_unreadable_key_in_the_ring_does_not_stop_the_others()
+    {
+        using var backup = ECDsa.Create(ECCurve.NamedCurves.nistP256);
+        var data = "a  b\n"u8.ToArray();
+
+        Assert.True(UpdateSignature.Verify(data, Sign(backup, data), $"not base64!|{PublicKey(backup)}"));
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData(" | ")]
+    public void An_empty_ring_verifies_nothing(string ring)
+    {
+        using var key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
+        var data = "a  b\n"u8.ToArray();
+
+        Assert.False(UpdateSignature.Verify(data, Sign(key, data), ring));
+    }
+
+    [Fact]
+    public void A_ring_of_more_than_four_keys_verifies_nothing()
+    {
+        var keys = Enumerable.Range(0, UpdateSignature.MaxKeys + 1).Select(_ => ECDsa.Create(ECCurve.NamedCurves.nistP256)).ToList();
+        var data = "a  b\n"u8.ToArray();
+        try
+        {
+            Assert.True(UpdateSignature.Verify(data, Sign(keys[0], data), string.Join('|', keys.Take(UpdateSignature.MaxKeys).Select(PublicKey))));
+            Assert.False(UpdateSignature.Verify(data, Sign(keys[0], data), string.Join('|', keys.Select(PublicKey))));
+        }
+        finally
+        {
+            keys.ForEach(k => k.Dispose());
+        }
+    }
+
+    [Fact]
+    public void A_key_with_bytes_after_its_SubjectPublicKeyInfo_is_not_valid()
+    {
+        using var key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
+        var data = "a  b\n"u8.ToArray();
+        var padded = Convert.ToBase64String([.. key.ExportSubjectPublicKeyInfo(), 0x00]);
+
+        Assert.False(UpdateSignature.Verify(data, Sign(key, data), padded));
+    }
+
     // ───────── The publisher an official build expects ─────────
 
     private static readonly AuthenticodeSigner Publisher = UpdateServiceTests.Publisher;

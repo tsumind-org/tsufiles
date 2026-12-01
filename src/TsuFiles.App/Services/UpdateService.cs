@@ -180,7 +180,7 @@ public sealed partial class UpdateService : ObservableObject
     internal string? OwnProgram { get; init; } = Environment.ProcessPath;
 
     /// <summary>
-    /// The public key that signs every release's SHA256SUMS files (TsuFilesUpdatePublicKey, see
+    /// The public keys that may sign a release's SHA256SUMS files (TsuFilesUpdatePublicKey, "|" between them, see
     /// <see cref="UpdateSignature"/>), or null in a build without one. With a key, an update whose checksum file has
     /// no valid signature is refused on every platform. Tests set it.
     /// </summary>

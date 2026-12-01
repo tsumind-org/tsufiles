@@ -4,7 +4,9 @@
 
 - Thuật toán: ECDSA P-256 / SHA-256, chữ ký dạng r||s 64 byte, base64, đặt trong `<tệp>.sig` cạnh mỗi tệp
   `*SHA256SUMS*.txt` của bản phát hành.
-- Khóa công khai: `TsuFilesUpdatePublicKey` trong `Directory.Build.props` (được nhúng vào ứng dụng lúc build).
+- Khóa công khai: `TsuFilesUpdatePublicKey` trong `Directory.Build.props` (được nhúng vào ứng dụng lúc build). Từ UQ3
+  (01/12/2026) đây là **vòng khóa**: các khóa cách nhau `|`, tối đa 4, khóa chính đứng đầu; ứng dụng nhận chữ ký của
+  bất kỳ khóa nào trong vòng (`UpdateSignature.Verify`). Bản <= 2.4.1 chỉ biết khóa chính.
 - Khóa bí mật: `~/.config/tsudev-files/keys/update-key.pem` (quyền 600, **ngoài mọi git working tree**).
   - `MUST` sao lưu khóa này ra nơi chỉ chủ dự án truy cập (ví dụ: trình quản lý mật khẩu, USB mã hóa). Mất khóa thì mọi
     bản đã cài không tự cập nhật được nữa; người dùng phải tải tay bản mới mang khóa mới.
@@ -12,8 +14,22 @@
     được bảo vệ (environment + người duyệt).
   - Nên mã hóa khóa bằng passphrase: `openssl pkey -in update-key.pem -aes256 -out update-key.enc.pem`
     (script ký sẽ hỏi passphrase).
-- Khóa bị lộ: tạo khóa mới, cập nhật `TsuFilesUpdatePublicKey`, phát hành bản mới ký bằng **khóa cũ** lần cuối (để bản
-  đã cài nhận được khóa mới), rồi hủy khóa cũ. Ghi sự cố vào `logs/STATE.md` mục "Sự cố bảo mật".
+- Khóa dự phòng (UQ3): `~/.config/tsufiles/keys/update-key-du-phong.enc.pem` (PKCS#8 mã hóa AES-256, PBKDF2
+  200000 vòng; thư mục 700, tệp 600), khóa công khai `update-key-du-phong.pub.b64` cạnh nó và ở vị trí thứ hai của
+  vòng khóa. Passphrase tạm ở `~/.config/tsumind/tsufiles-khoa-du-phong.env` (`TSUFILES_KHOA_DU_PHONG_MATKHAU`, 600).
+  - 👤 Chủ dự án `MUST`: chép tệp `.enc.pem` và passphrase ra hai nơi ngoại tuyến KHÁC nhau (vd. USB mã hóa + trình
+    quản lý mật khẩu), kiểm mở được, rồi xóa tệp passphrase trên máy (`shred -u`). Khóa dự phòng không dùng để ký
+    thường ngày.
+  - Ký bằng khóa dự phòng: `set -a; . <tệp passphrase>; set +a; TSUFILES_KHOA_MATKHAU="$TSUFILES_KHOA_DU_PHONG_MATKHAU"
+    tools/sign-checksums-vn.sh ~/.config/tsufiles/keys/update-key-du-phong.enc.pem <tệp>` (không đặt biến thì openssl hỏi).
+- Khóa chính bị lộ hoặc mất (bản đã cài mang vòng khóa có khóa dự phòng):
+  1. Tạo khóa dự phòng MỚI; sửa `TsuFilesUpdatePublicKey` = `<khóa dự phòng hiện tại>|<khóa dự phòng mới>` (bỏ khóa chính).
+  2. Phát hành bản mới, ký `SHA256SUMS` bằng **khóa dự phòng hiện tại** - bản đã cài tin nó nên tự cập nhật, và từ đó
+     không còn tin khóa chính.
+  3. Khóa dự phòng hiện tại thành khóa chính; cất khóa dự phòng mới ngoại tuyến. Ghi sự cố vào `logs/STATE.md` mục
+     "Sự cố bảo mật". Khóa chính bị lộ thì `MUST` làm ngay: cho tới bản mới, kẻ giữ khóa ký được bản cập nhật.
+- Bản đã cài chưa có khóa dự phòng (<= 2.4.1) mà khóa chính bị lộ: phát hành bản mới ký bằng **khóa cũ** lần cuối (để
+  bản đã cài nhận vòng khóa mới), rồi hủy khóa cũ. Mất khóa chính thì các bản đó phải tải tay.
 
 ## 2. Số phiên bản
 
@@ -47,7 +63,7 @@
    gh release upload "v$V" -R tsumind-org/tsufiles "$D"/*.sig
    ```
 
-   Script từ chối nếu khóa không khớp `TsuFilesUpdatePublicKey`, nằm trong git working tree hoặc có quyền đọc rộng.
+   Script từ chối nếu khóa không khớp khóa nào trong `TsuFilesUpdatePublicKey`, nằm trong git working tree hoặc có quyền đọc rộng.
 5. Kiểm tra bản nháp: mỗi `*SHA256SUMS*.txt` đều có `.sig`; mỗi gói có chứng thực nguồn gốc build (từ 2.4.1,
    bước "Attest build provenance" của `release.yml`):
    `gh release download "v$V" -R tsumind-org/tsufiles -p '*linux-x64.tar.gz' -D "$D" &&
