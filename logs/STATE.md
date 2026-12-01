@@ -15,9 +15,10 @@
       THIRD-PARTY-NOTICES; quyết định ở phiếu `20261201-01` mục 2), **#156** (TMD1, sửa `wrangler.jsonc`), **#138**
       (Dependabot - tài khoản ngoài máy, sửa `Directory.Packages.props`). Sau #145: rebase `feat/tg1-g3a2-bo-hwp`
       (worktree `../tsufiles-g3b`, schema 82, chưa đẩy).
-- [ ] 👤 **TMD1** (phiếu `20261201-TMD1`): tạo token `~/.config/tsumind/tsufiles-cloudflare.env` theo `website/README.md`
-      ("Triển khai bằng token của dự án"), gộp #156, chạy `tools/deploy-website.sh` ⇒ `files.tsumind.com` 200 ⇒ agent làm B9.
-      Miễn trừ 301 bắt buộc: `files.tsudev.com/phien-ban.json` (đã báo phiên điều phối).
+- [ ] **TMD1** (phiếu `20261201-TMD1`; chủ dự án quyết 01/12): KHÔNG tạo `tsufiles-cloudflare.env`. Phiên điều phối gắn hộ
+      `files.tsumind.com` bằng token điều phối SAU khi #156 gộp (phiếu tsudev-standards `20261201-TMD1b`). Token cho
+      `tools/deploy-website.sh` về sau: CHỜ chủ dự án chọn (a) điều phối deploy hộ / (b) token hẹp riêng - agent không tự
+      tạo token. Host mới trả 200 ⇒ agent làm B9. Miễn trừ 301 `files.tsudev.com/phien-ban.json` đã chuyển điều phối.
 - [ ] GH1 (30/11, phiếu `logs/handover/20261127-GH1_*.md` mục 4): CI `main` chập chờn đã sửa (#150), Dependabot #136/#137 gộp. Còn: **#138** xanh nhưng chờ duyệt code owner; **#152** CODEOWNERS → `@tsumind-org/chu-so-huu` (👤 duyệt, gộp trước rồi #138). B11 CHANGELOG #151 đã gộp.
 - [ ] ⚡⚡⚡⚡⚡⚡ TIẾP THEO (30/11/2026): **TM7 đổi tên TsuMIND** - `docs/PLAN.md` + phiếu
       `logs/handover/20261130-TM7_doi-ten-tsudev-tsumind.md` mục 7. Xong: B11 (#147 đã gộp), TM7a (#148 đã gộp), TM7c
