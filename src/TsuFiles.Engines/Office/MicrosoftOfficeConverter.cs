@@ -5,7 +5,8 @@
 // Decided by the project owner on 26/11/2026 (phiếu TG1): this reverses settings v5's "TsuFiles never uses software
 // installed on the system" for Office only. Safety: macros are never run (AutomationSecurity = force disable), links
 // to other files are not updated, a password-protected file fails at once instead of waiting on a hidden dialog, the
-// file is opened read-only, and each conversion runs its own Office process on an STA thread, ended afterwards; a
+// file is opened read-only, and each conversion runs its own Office process on an STA thread (with a COM message filter
+// that retries calls a busy Office rejects, see OfficeMessageFilter), ended afterwards; a
 // conversion that hangs is stopped after a timeout by ending only the Office processes it started. A file Office can't
 // do (a workbook whose print area spans thousands of pages, a damaged file) goes on through the next best route
 // (IGivesWay: LibreOffice or the built-in engines).
@@ -33,7 +34,8 @@ public sealed class MicrosoftOfficeConverter : IConverter, IGivesWay
     /// <summary>A password no real file has: a protected file then fails instead of asking for its password.</summary>
     private const string NoPassword = "\u0001tsufiles\u0001";
 
-    private static readonly TimeSpan Timeout = TimeSpan.FromMinutes(5);
+    /// <summary>How long one conversion may take before its Office processes are ended.</summary>
+    internal static readonly TimeSpan Timeout = TimeSpan.FromMinutes(5);
 
     private readonly Func<string, bool> _installed;
 
@@ -173,7 +175,9 @@ public sealed class MicrosoftOfficeConverter : IConverter, IGivesWay
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 Started.Value = started;
-                work();
+                // Office answers "busy, retry later" while it starts or lays out pages; COM retries instead of failing.
+                using (OfficeMessageFilter.Register())
+                    work();
                 done.TrySetResult();
             }
             catch (OperationCanceledException)

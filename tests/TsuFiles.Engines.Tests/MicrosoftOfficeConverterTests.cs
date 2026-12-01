@@ -47,4 +47,56 @@ public class MicrosoftOfficeConverterTests(EngineFixture fx) : IClassFixture<Eng
         foreach (var (from, to) in new[] { ("docx", "pdf"), ("xlsx", "pdf"), ("pptx", "pdf"), ("doc", "docx") })
             Assert.Equal("msoffice", Assert.Single(planner.Plan(from, to)!.Steps).Converter.Id);
     }
+
+    [Fact]
+    public void A_busy_office_is_retried_as_long_as_the_conversion_may_take_and_a_refusal_is_not()
+    {
+        const int rejected = 1, retryLater = 2;
+        // Excel busy (starting, recalculating, laying out pages): retry, as RPC_E_CALL_REJECTED failed 2 of 10 workbooks.
+        Assert.Equal(OfficeMessageFilter.RetryAfterMilliseconds, OfficeMessageFilter.RetryDelay(retryLater, 0));
+        // A workbook of 20,000 rows kept Excel busy for more than a minute.
+        Assert.Equal(OfficeMessageFilter.RetryAfterMilliseconds, OfficeMessageFilter.RetryDelay(retryLater, 90_000));
+        // Not past the conversion's timeout: the call fails then, and the conversion goes on through the next best route.
+        Assert.Equal(MicrosoftOfficeConverter.Timeout, OfficeMessageFilter.MaxWait);
+        Assert.Equal(-1, OfficeMessageFilter.RetryDelay(retryLater, (int)OfficeMessageFilter.MaxWait.TotalMilliseconds));
+        // The tick count wraps after 24.8 days of uptime: never retry for ever on a bogus elapsed time.
+        Assert.Equal(-1, OfficeMessageFilter.RetryDelay(retryLater, -5));
+        // A server that refuses outright will not change its mind.
+        Assert.Equal(-1, OfficeMessageFilter.RetryDelay(rejected, 0));
+    }
+
+    [Fact]
+    [System.Runtime.Versioning.SupportedOSPlatform("windows")]
+    public void The_message_filter_needs_an_sta_thread_and_puts_the_previous_one_back()
+    {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "COM message filters are a Windows thing.");
+        Exception? error = null;
+        var thread = new Thread(() =>
+        {
+            try
+            {
+                using (OfficeMessageFilter.Register())
+                {
+                }
+                // Registering again after disposing works: the first one was taken off the thread.
+                using (OfficeMessageFilter.Register())
+                {
+                }
+            }
+            catch (Exception ex)
+            {
+                error = ex;
+            }
+        });
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+        thread.Join();
+        Assert.Null(error);
+
+        var mta = new Thread(() => error = Record.Exception(() => OfficeMessageFilter.Register().Dispose()));
+        mta.SetApartmentState(ApartmentState.MTA);
+        mta.Start();
+        mta.Join();
+        Assert.IsType<InvalidOperationException>(error);
+    }
 }
