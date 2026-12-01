@@ -1,4 +1,4 @@
-// "Sponsor" opens a window that only leads to tsumind: the support page of files.tsudev.com (the one place that lists
+// "Sponsor" opens a window that only leads to tsumind: the support page of files.tsumind.com (the one place that lists
 // the ways to support TsuFiles) and the repository on GitHub. Nothing may lead to the original project's channels.
 
 using Avalonia.Headless.XUnit;
@@ -12,7 +12,7 @@ namespace TsuFiles.App.Tests;
 
 public class SponsorTests
 {
-    private static readonly string[] Allowed = ["https://files.tsudev.com/", "https://github.com/tsumind-org/"];
+    private static readonly string[] Allowed = ["https://files.tsumind.com/", "https://github.com/tsumind-org/"];
 
     [Theory]
     [InlineData("vi")]
@@ -23,7 +23,7 @@ public class SponsorTests
         var ways = SponsorLinks.For(language);
 
         Assert.Equal(ForkDefaults.SupportPageUrl, ways[0].Url);
-        Assert.Equal("https://files.tsudev.com/ung-ho/", ways[0].Url);
+        Assert.Equal("https://files.tsumind.com/ung-ho/", ways[0].Url);
         Assert.All(ways, w => Assert.Contains(Allowed, prefix => w.Url.StartsWith(prefix, StringComparison.Ordinal)));
         Assert.Equal(ways.Count, ways.Select(w => w.Url).Distinct().Count());
     }

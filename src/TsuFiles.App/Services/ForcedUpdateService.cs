@@ -1,5 +1,5 @@
 // TsuFiles: bắt buộc cập nhật khi mở ứng dụng (chuẩn hệ sinh thái, phiếu 20261112-04; lõi ở Core/Updates/VersionGate.cs).
-// Bản thấp hơn "toiThieu" của files.tsudev.com/phien-ban.json: dừng trình kích hoạt nền và thư mục theo dõi, hiện hộp
+// Bản thấp hơn "toiThieu" của files.tsumind.com/phien-ban.json: dừng trình kích hoạt nền và thư mục theo dõi, hiện hộp
 // thoại không đóng được với "Tải bản mới" (mở trang tải cố định) và "Thoát". Bản cũ hơn "moiNhat" nhưng còn dùng được:
 // không hiện thêm gì - thẻ cập nhật sẵn có (UpdateService, nhắc một lần mỗi phiên bản, có "Để sau") đã lo phần đó.
 

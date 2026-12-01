@@ -26,7 +26,8 @@
 ^[^:]*:[0-9]*:.*TSUDEV_FILES_UPDATE_KEY
 
 # --- TẠM - phần chờ của Phase TM7b (docs/PLAN.md); XOÁ dòng tương ứng khi mở khoá ---
-# B9 tên miền: *.tsudev.com còn là đích đang chạy (tsumind.com chưa trả 200); email @tsudev.com chờ TM10
+# B9 xong 01/12 (files./tsumind.com). Còn giữ: email @tsudev.com (TM10), pkg./lotus.tsudev.com (chưa có tên tsumind),
+# route + miễn 301 files.tsudev.com tới TM11, số đo cũ trong docs/security/trust.json, UUID GNOME bản cũ (B8)
 ^[^:]*:[0-9]*:.*tsudev\.com
 # B10 gói: winget tsudev.Files / tsudev.TsuFiles, Scoop bucket tsudev
 ^[^:]*:[0-9]*:.*\(tsudev\.\(Files\|TsuFiles\)\|scoop install tsudev/\)

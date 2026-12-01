@@ -72,8 +72,8 @@ public sealed class VersionGateTests
     [Fact]
     public void The_addresses_are_fixed_on_the_product_site()
     {
-        Assert.Equal("https://files.tsudev.com/phien-ban.json", VersionGate.Url.ToString());
-        Assert.Equal("https://files.tsudev.com/tai-ve/", VersionGate.DownloadPageUrl);
+        Assert.Equal("https://files.tsumind.com/phien-ban.json", VersionGate.Url.ToString());
+        Assert.Equal("https://files.tsumind.com/tai-ve/", VersionGate.DownloadPageUrl);
         Assert.True(ForkDefaults.BuildNumber >= 2);
     }
 

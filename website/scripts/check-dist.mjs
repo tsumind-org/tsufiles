@@ -88,7 +88,7 @@ for (const [ten, duong] of lienKet) {
 {
   const st = readFileSync(join(dist, '.well-known/security.txt'), 'utf8');
   if (!/^Contact: mailto:security@tsudev\.com$/m.test(st)) loi.push('security.txt: thiếu Contact: mailto:security@tsudev.com');
-  if (!/^Policy: https:\/\/files\.tsudev\.com\/security\/$/m.test(st)) loi.push('security.txt: Policy phải là https://files.tsudev.com/security/');
+  if (!/^Policy: https:\/\/files\.tsumind\.com\/security\/$/m.test(st)) loi.push('security.txt: Policy phải là https://files.tsumind.com/security/');
   const het = Date.parse(st.match(/^Expires: (\S+)$/m)?.[1] ?? '');
   const conNgay = (het - Date.now()) / 86_400_000;
   if (!(conNgay >= 30 && conNgay <= 366)) loi.push(`security.txt: Expires còn ${Math.round(conNgay)} ngày (cần 30-366)`);

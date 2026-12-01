@@ -6,7 +6,7 @@ mở bản quá cũ thì hiện hộp thoại yêu cầu cập nhật, không d�
 
 ## 1. Tệp phiên bản
 
-`https://files.tsudev.com/phien-ban.json` (nguồn: `website/public/phien-ban.json`, cache 5 phút qua `_headers`):
+`https://files.tsumind.com/phien-ban.json` (nguồn: `website/public/phien-ban.json`, cache 5 phút qua `_headers`):
 
 ```json
 {"schema":1,"phienBan":"2.4.1","moiNhat":2,"toiThieu":1}
@@ -30,7 +30,7 @@ Mã: `src/TsuFiles.Core/Updates/VersionGate.cs` (đọc, quyết định, tải)
 - Có bật "Kiểm tra cập nhật": tải tệp với URL cố định trong mã, không theo chuyển hướng, tối đa 16 KB, quá 8 giây thì
   bỏ. Mã khác 200, quá cỡ, sai khuôn: coi như không có tệp, ứng dụng chạy bình thường.
 - Bị chặn: dừng trình kích hoạt (cử chỉ kéo, phím tắt) và thư mục theo dõi; hộp thoại không đóng được bằng X/Alt+F4,
-  chỉ có "Tải bản mới" (mở `files.tsudev.com/tai-ve/`) và "Thoát".
+  chỉ có "Tải bản mới" (mở `files.tsumind.com/tai-ve/`) và "Thoát".
 - Cũ hơn `moiNhat` nhưng chưa dưới `toiThieu`: không thêm hộp thoại nào - thẻ cập nhật sẵn có (bản phát hành trên
   GitHub, nhắc một lần mỗi phiên bản, có "Để sau") đã nhắc.
 

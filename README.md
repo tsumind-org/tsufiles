@@ -10,7 +10,7 @@
 
 **Trình chuyển đổi tệp ngoại tuyến, miễn phí, mã nguồn mở - tiếng Việt đầy đủ, gia cố bảo mật.**
 
-Một sản phẩm của [TsuMIND](https://tsudev.com).
+Một sản phẩm của [TsuMIND](https://tsumind.com).
 
 **Hạng sản phẩm: C - Ngoại tuyến** (theo `.standards/docs/AUTH_AND_ACCOUNT.md` mục 1): mọi chức năng chuyển đổi chạy
 trọn vẹn không cần internet và không cần tài khoản; kiểm tra cập nhật là tùy chọn.
@@ -26,11 +26,11 @@ máy của bạn**, không tải tệp lên bất kỳ máy chủ nào, không c
 | Hệ điều hành | Lệnh |
 | --- | --- |
 | Windows (Scoop) | `scoop bucket add tsumind https://github.com/tsumind-org/scoop-bucket; scoop install tsudev/tsudev-files` |
-| Debian, Ubuntu, Fedora | `curl -fsSL https://tsudev.com/install.sh \| sh -s -- tsudev-files` |
+| Debian, Ubuntu, Fedora | `curl -fsSL https://tsumind.com/install.sh \| sh -s -- tsudev-files` |
 
 Lệnh một dòng chỉ thêm kho TsuMIND đã ký (APT/DNF, vân tay khóa `3883 10F4 7FA8 224D 76C0 A9C7 9745 B6AF 3EA3 3C74`)
-rồi để trình quản lý gói tự kiểm và cài; đọc script trước tại <https://tsudev.com/install.sh>. Tải
-tay (Windows Setup/Portable, Linux tar.gz) ở [trang Tải về](https://files.tsudev.com/tai-ve/) hoặc
+rồi để trình quản lý gói tự kiểm và cài; đọc script trước tại <https://tsumind.com/install.sh>. Tải
+tay (Windows Setup/Portable, Linux tar.gz) ở [trang Tải về](https://files.tsumind.com/tai-ve/) hoặc
 [GitHub Releases](https://github.com/tsumind-org/tsufiles/releases/latest), kèm `SHA256SUMS` đã ký và chứng thực nguồn
 gốc build: `gh attestation verify <tệp> -R tsumind-org/tsufiles` (bản tới 2.4.1-vn.1 được chứng thực trước khi
 đổi tên tổ chức: dùng `-R tsudev-org/tsufiles`).
@@ -44,7 +44,7 @@ gian này. Windows và Linux phát hành bình thường.
 - Tải bản phát hành: <https://github.com/tsumind-org/tsufiles/releases/latest>
 - Báo lỗi / đề xuất: <https://github.com/tsumind-org/tsufiles/issues>
 - Báo lỗ hổng bảo mật: xem [SECURITY.md](SECURITY.md) (KHÔNG mở issue công khai)
-- Ủng hộ dự án: <https://files.tsudev.com/ung-ho/>
+- Ủng hộ dự án: <https://files.tsumind.com/ung-ho/>
 - English: [README.en.md](README.en.md)
 
 ## Điểm nổi bật
@@ -107,7 +107,7 @@ Remote `upstream` đã bị khóa chiều đẩy (`DISABLED`) để không thể
 ## Ủng hộ
 
 TsuFiles miễn phí và sẽ luôn miễn phí. Mọi kênh ủng hộ chính thức chỉ được công bố tại
-**<https://files.tsudev.com/ung-ho/>** (dữ liệu: [`website/src/data/ung-ho.json`](website/src/data/ung-ho.json)); nút
+**<https://files.tsumind.com/ung-ho/>** (dữ liệu: [`website/src/data/ung-ho.json`](website/src/data/ung-ho.json)); nút
 "Ủng hộ" trong ứng dụng và nút "Sponsor" của GitHub đều trỏ về trang đó. Nhà tài trợ được liệt kê tại đây, trên trang
 Ủng hộ và trong trang "Giới thiệu" của ứng dụng.
 

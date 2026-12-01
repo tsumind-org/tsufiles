@@ -2,7 +2,7 @@
   "name": "tsufiles-website",
   "private": true,
   "type": "module",
-  "description": "Trang sản phẩm files.tsudev.com (Astro, trang tĩnh; JavaScript phía trình duyệt chỉ có public/theme.js)",
+  "description": "Trang sản phẩm files.tsumind.com (Astro, trang tĩnh; JavaScript phía trình duyệt chỉ có public/theme.js)",
   "scripts": {
     "dev": "node scripts/cai-bang-lenh.mjs && astro dev",
     "build": "node scripts/cai-bang-lenh.mjs && astro build && node scripts/check-dist.mjs",

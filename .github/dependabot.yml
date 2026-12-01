@@ -33,7 +33,7 @@ updates:
     groups:
       github-actions:
         patterns: ["*"]
-  # TsuFiles: phụ thuộc của trang files.tsudev.com (website/).
+  # TsuFiles: phụ thuộc của trang files.tsumind.com (website/).
   - package-ecosystem: npm
     directory: /website
     schedule: { interval: monthly, timezone: Asia/Ho_Chi_Minh }

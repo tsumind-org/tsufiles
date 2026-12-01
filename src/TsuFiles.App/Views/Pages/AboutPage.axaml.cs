@@ -39,7 +39,7 @@ public partial class AboutPage : UserControl
             await top.Launcher.LaunchUriAsync(new Uri(vm.RepositoryUrl));
     }
 
-    // TsuFiles: liên kết cố định (trang sản phẩm, tsudev.com) đặt ở Tag của nút; chỉ mở https.
+    // TsuFiles: liên kết cố định (trang sản phẩm, tsumind.com) đặt ở Tag của nút; chỉ mở https.
     private async void OnOpenLink(object? sender, RoutedEventArgs e)
     {
         if (sender is Control { Tag: string url } && Uri.TryCreate(url, UriKind.Absolute, out var uri)

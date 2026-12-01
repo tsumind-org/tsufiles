@@ -63,7 +63,7 @@ const vd = ban?.goi.find((g) => g.ten.endsWith('-win-Setup.exe'))?.ten ?? 'tsude
           </section>
         ))}
       </div>
-      {caiBangLenh.lenhLinux.length > 0 && <p>Sau khi cài trên Linux có lệnh {caiBangLenh.lenhLinux.map((c, i) => <>{i > 0 && ', '}<code>{c}</code></>)}. Kho APT/RPM ký bằng khóa có vân tay <code>{caiBangLenh.vanTay}</code> (đối chiếu tại <a href="https://tsudev.com/apps" target="_blank" rel="noopener noreferrer">tsudev.com/apps</a>).</p>}
+      {caiBangLenh.lenhLinux.length > 0 && <p>Sau khi cài trên Linux có lệnh {caiBangLenh.lenhLinux.map((c, i) => <>{i > 0 && ', '}<code>{c}</code></>)}. Kho APT/RPM ký bằng khóa có vân tay <code>{caiBangLenh.vanTay}</code> (đối chiếu tại <a href="https://tsumind.com/apps" target="_blank" rel="noopener noreferrer">tsudev.com/apps</a>).</p>}
 
       <h2 id="chon-goi">Chọn gói</h2>
       {theoNenTang.length > 0 ? (

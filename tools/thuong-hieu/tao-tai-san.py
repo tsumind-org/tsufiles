@@ -317,7 +317,7 @@ def build() -> None:
     save(icon(512), APP_ICONS / "tsufiles.png")
     save_ico(APP_ICONS / "tsufiles.ico")
 
-    # Website files.tsudev.com
+    # Website files.tsumind.com
     save_ico(WEB / "favicon.ico")
     for s in (16, 32, 96):
         save(icon(s), WEB / f"favicon-{s}x{s}.png")
@@ -405,7 +405,7 @@ def og_image(tight, resize, Image, ImageDraw):
     reg.draw(d, (x, 312), "Chuyển đổi tệp ngoại tuyến, kéo thả là xong", TEXT2)
     reg.draw(d, (x, 356), "Hơn 260 định dạng - tiếng Việt, mã nguồn mở", TEXT2)
     semi = Font(600, 22)
-    label = "files.tsudev.com"  # TMNC-EXCEPTION: đổi cùng ForkDefaults.EcosystemDomain (B9)
+    label = "files.tsumind.com"  # cùng ForkDefaults.EcosystemDomain
     bw = semi.width(label) + 56
     d.rounded_rectangle((x, 400, x + bw, 456), radius=28, fill=PRIMARY)
     semi.draw(d, (x + 28, 436), label, ON_PRIMARY)

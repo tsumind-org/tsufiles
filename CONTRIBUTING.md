@@ -1,6 +1,6 @@
 # Contributing to TsuFiles
 
-Thanks for helping! TsuFiles (a Vietnamese-first, offline file converter by [TsuMIND](https://tsudev.com)) is built to be easy to extend: most contributions touch one file plus a test.
+Thanks for helping! TsuFiles (a Vietnamese-first, offline file converter by [TsuMIND](https://tsumind.com)) is built to be easy to extend: most contributions touch one file plus a test.
 
 ## Setup
 
@@ -76,7 +76,7 @@ Before releasing a port's packages, verify the installed package, CLI conversion
 and spaced paths, drag and keyboard gestures, permissions denied/granted, Retina/scaling, tray, login startup,
 engine downloads, watch folders, and uninstall. CI GUI startup alone does not validate these interactions.
 
-The website lives in `website/` (files.tsudev.com). Its downloads must match real release assets and keep macOS
+The website lives in `website/` (files.tsumind.com). Its downloads must match real release assets and keep macOS
 marked as a preview until it is notarized.
 
 ## Where things live
