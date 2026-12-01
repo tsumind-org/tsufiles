@@ -1,8 +1,10 @@
 using ImageMagick;
 using TsuFiles.Core.Conversion;
+using TsuFiles.Core.Formats;
 using TsuFiles.Core.Presets;
 using TsuFiles.Core.Settings;
 using TsuFiles.Engines;
+using TsuFiles.Engines.Hwp.Hwpx;
 using TsuFiles.Engines.Infrastructure;
 
 namespace TsuFiles.Engines.Tests;
@@ -27,9 +29,21 @@ public sealed class EngineFixture : IDisposable
     {
         var txt = Path.Combine(folder, "sample.txt");
         await File.WriteAllTextAsync(txt, "Filee 한글 문서 테스트\n\n두 번째 문단입니다. 文件转换 Hello");
-        var job = await ConvertAsync([txt], new Preset { TargetFormat = "hwpx" });
-        Assert.True(job.State == JobState.Completed, string.Join("; ", job.Files.Select(f => $"{f.ErrorKey} {f.ErrorDetail}")));
-        return job.Outputs.Single();
+        return await WriteHwpxAsync(txt);
+    }
+
+    /// <summary>
+    /// The HWPX the built-in PDF renderer (rhwp) draws from <paramref name="source"/>. HWPX is no longer a format users
+    /// convert to (phiếu TG1 G3a-2): it is written inside the renderer's work folder, so tests check it here.
+    /// </summary>
+    public async Task<string> WriteHwpxAsync(string source, Preset? preset = null)
+    {
+        var format = FormatRegistry.Detect(source)?.Id ?? throw new ArgumentException($"Unknown format: {source}");
+        var document = await DocumentReaders.ReadAsync(source, format, NewFolder(), TestContext.Current.CancellationToken,
+            ocrLayer: preset?.Pdf.Ocr ?? false);
+        var output = Path.Combine(NewFolder(), Path.GetFileNameWithoutExtension(source) + ".hwpx");
+        HwpxWriter.Write(document, output);
+        return output;
     }
 
     /// <summary>Creates a fresh sub folder for one test.</summary>

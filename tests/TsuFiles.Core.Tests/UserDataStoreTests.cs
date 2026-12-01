@@ -680,7 +680,7 @@ public partial class UserDataStoreTests
         var store = new UserDataStore(dir.Path);
         store.Load();
 
-        Assert.Equal(["magick", "markdown", "spreadsheet", "ooxml", "hwpx-writer", "docx-writer", "pdf-text", "pdf-slides", "email", "data", "vector", "icns", "cad", "model3d", "geo", "archive", "ebook", "subtitle", "wic", "ffmpeg", "libreoffice"], store.Settings.EnginePriority);
+        Assert.Equal(["magick", "markdown", "spreadsheet", "ooxml", "docx-writer", "pdf-text", "pdf-slides", "email", "data", "vector", "icns", "cad", "model3d", "geo", "archive", "ebook", "subtitle", "wic", "ffmpeg", "libreoffice"], store.Settings.EnginePriority);
         Assert.Equal(AppSettings.CurrentSchemaVersion, store.Settings.SchemaVersion);
     }
 
@@ -702,7 +702,7 @@ public partial class UserDataStoreTests
         var ids = store.Profiles.Select(p => p.Id).ToList();
         Assert.Equal(ids.IndexOf("mixed") - 1, ids.IndexOf("text")); // right before the fallback
         Assert.Contains("md", store.Profiles.Single(p => p.Id == "text").Extensions);
-        Assert.Equal(store.Settings.EnginePriority.IndexOf("hwpx-writer") - 1, store.Settings.EnginePriority.IndexOf("markdown"));
+        Assert.Contains("markdown", store.Settings.EnginePriority);
 
         // Saved right away: the next start neither migrates again nor brings back a profile the user deleted.
         store.Profiles.RemoveAll(p => p.Id == "text");
@@ -732,7 +732,7 @@ public partial class UserDataStoreTests
         var store = new UserDataStore(dir.Path);
         store.Load();
 
-        Assert.Equal(["magick", "markdown", "spreadsheet", "ooxml", "hwpx-writer", "docx-writer", "pdf-text", "pdf-slides", "email", "data", "vector", "icns", "cad", "model3d", "geo", "archive", "ebook", "subtitle", "wic", "ffmpeg", "libreoffice"], store.Settings.EnginePriority);
+        Assert.Equal(["magick", "markdown", "spreadsheet", "ooxml", "docx-writer", "pdf-text", "pdf-slides", "email", "data", "vector", "icns", "cad", "model3d", "geo", "archive", "ebook", "subtitle", "wic", "ffmpeg", "libreoffice"], store.Settings.EnginePriority);
         var ids = store.Profiles.Select(p => p.Id).ToList();
         Assert.Equal(ids.IndexOf("office") + 1, ids.IndexOf("spreadsheets"));
         Assert.Equal(ids.IndexOf("office") + 2, ids.IndexOf("presentations"));
@@ -791,9 +791,9 @@ public partial class UserDataStoreTests
 
         Assert.True(SettingsMigrations.ApplyToLibrary(6, presets, profiles));
 
-        // The same donuts as a new install.
-        Assert.NotNull(presets.SingleOrDefault(p => p.Id == "to-hwp"));
-        foreach (var expected in BuiltInData.ProfilesSchema58())
+        // The same donuts as a new install, less HWP (schema 82 takes away what schema 7 added).
+        Assert.DoesNotContain(presets, p => p.Id == "to-hwp");
+        foreach (var expected in HwpRemovedTests.WithoutHwp(BuiltInData.ProfilesSchema58()))
             Assert.Equal(expected.PresetIds, profiles.Single(p => p.Id == expected.Id).PresetIds);
         Assert.False(SettingsMigrations.ApplyToLibrary(6, presets, profiles)); // once only
     }
@@ -993,7 +993,7 @@ public partial class UserDataStoreTests
         Assert.Contains("fods", profiles.Single(p => p.Id == "spreadsheets").Extensions);
         Assert.Contains("otp", profiles.Single(p => p.Id == "presentations").Extensions);
         Assert.Contains("fodg", profiles.Single(p => p.Id == "vector").Extensions);
-        foreach (var expected in BuiltInData.ProfilesSchema58())
+        foreach (var expected in HwpRemovedTests.WithoutHwp(BuiltInData.ProfilesSchema58()))
             Assert.Equal(expected.PresetIds, profiles.Single(p => p.Id == expected.Id).PresetIds);
         Assert.False(SettingsMigrations.ApplyToLibrary(10, presets, profiles)); // once only
     }
@@ -1047,7 +1047,7 @@ public partial class UserDataStoreTests
         Assert.False(SettingsMigrations.ApplyToLibrary(21, presets, profiles)); // once only
 
         // A donut of the user that already opens FBX files keeps them.
-        profiles = BuiltInData.ProfilesSchema58();
+        profiles = HwpRemovedTests.WithoutHwp(BuiltInData.ProfilesSchema58());
         profiles.Single(p => p.Id == "models").Extensions.Remove("fbx");
         profiles.Insert(0, new ToolbarProfile { Id = "games", Name = "Games", Extensions = ["fbx"] });
         Assert.False(SettingsMigrations.ApplyToLibrary(21, presets, profiles));
@@ -1094,7 +1094,7 @@ public partial class UserDataStoreTests
         Assert.False(SettingsMigrations.ApplyToLibrary(23, presets, profiles)); // once only
 
         // A donut of the user that already opens .potm files keeps them.
-        profiles = BuiltInData.ProfilesSchema58();
+        profiles = HwpRemovedTests.WithoutHwp(BuiltInData.ProfilesSchema58());
         profiles.Single(p => p.Id == "presentations").Extensions.Remove("potm");
         profiles.Insert(0, new ToolbarProfile { Id = "templates", Name = "Templates", Extensions = ["potm"] });
         Assert.False(SettingsMigrations.ApplyToLibrary(23, presets, profiles));
@@ -1456,7 +1456,7 @@ public partial class UserDataStoreTests
         Assert.Equal(("pptx", "preset.pdf_slides"), (slides.TargetFormat, slides.NameKey));
         Assert.Equal("pdf-split", presets[presets.IndexOf(slides) - 1].Id); // where a new library has it
         var pdf = profiles.Single(p => p.Id == "pdf").PresetIds;
-        Assert.Equal(BuiltInData.ProfilesSchema58().Single(p => p.Id == "pdf").PresetIds, pdf);
+        Assert.Equal(HwpRemovedTests.WithoutHwp(BuiltInData.ProfilesSchema58()).Single(p => p.Id == "pdf").PresetIds, pdf);
         Assert.Equal(pdf.IndexOf("to-docx") + 1, pdf.IndexOf("pdf-slides"));
         Assert.DoesNotContain("to-tiff", pdf);
         Assert.NotNull(presets.SingleOrDefault(p => p.Id == "to-tiff")); // still a preset to add again
@@ -1510,7 +1510,7 @@ public partial class UserDataStoreTests
         store.Load();
 
         // Not near the top: the HWPX writer stays among the ranks that win ties (see EbookTests).
-        Assert.Equal(["magick", "pdfium", "hwpx-writer", "subtitle", "wic", "ffmpeg", "geo", "libreoffice"], store.Settings.EnginePriority);
+        Assert.Equal(["magick", "pdfium", "subtitle", "wic", "ffmpeg", "geo", "libreoffice"], store.Settings.EnginePriority);
         Assert.Equal(AppSettings.CurrentSchemaVersion, store.Settings.SchemaVersion);
     }
 
@@ -1636,7 +1636,7 @@ public partial class UserDataStoreTests
         Assert.Equal(("pdf", PdfCompression.Ebook), (compress.TargetFormat, compress.Pdf.Compression));
         Assert.Equal("pdf-split", presets[presets.IndexOf(compress) - 1].Id); // where a new library has it
         Assert.DoesNotContain(profiles, p => p.PresetIds.Contains("compress-pdf"));
-        Assert.Equal(BuiltInData.ProfilesSchema58().Single(p => p.Id == "pdf").PresetIds, profiles.Single(p => p.Id == "pdf").PresetIds);
+        Assert.Equal(HwpRemovedTests.WithoutHwp(BuiltInData.ProfilesSchema58()).Single(p => p.Id == "pdf").PresetIds, profiles.Single(p => p.Id == "pdf").PresetIds);
         Assert.False(SettingsMigrations.ApplyToLibrary(17, presets, profiles)); // once only
     }
 

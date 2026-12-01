@@ -1,6 +1,6 @@
 > [!TIP]
 > Start the title with a prefix so the PR is labeled automatically: `feat:` `fix:` `docs:` `ci:` `build:` `i18n:`
-> Example: `fix(hwp): keep tables when converting to DOCX`
+> Example: `fix(docx): keep tables when converting to PDF`
 
 ## What does this change?
 

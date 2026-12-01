@@ -1,6 +1,6 @@
 // Built-in e-book conversions, no external program: EPUB, MOBI / AZW / AZW3 / PRC, FB2, HTMLZ and TXTZ are read into
-// the HWPX document model and written as EPUB, HWPX (→ PDF / images through rhwp and PDFium), TXT, HTML, Markdown,
-// FB2, HTMLZ or TXTZ; HTML, Markdown, TXT and DOCX become e-books too. Comics (CBZ / CBR / CB7 / CBT / CBC) become
+// the document model and written as EPUB, TXT, HTML, Markdown, FB2, HTMLZ or TXTZ (PDF and images go through the
+// built-in PDF renderer, RhwpConverter); HTML, Markdown, TXT and DOCX become e-books too. Comics (CBZ / CBR / CB7 / CBT / CBC) become
 // PDF, fixed-layout EPUB or CBZ, PDF becomes CBZ, and AZW4 (Print Replica) gives back its PDF. EPUB ↔ KEPUB (Kobo)
 // adds or removes Kobo's sentence markup and keeps the rest of the book as it is.
 // Formats only calibre read or wrote (LIT, LRF, PDB, MOBI / AZW3 output, ...) are no longer converted (phiếu TG1 G2).
@@ -21,7 +21,7 @@ public sealed class EbookConverter : IConverter
     private static readonly string[] BookReaders = ["epub", "kepub", "mobi", "azw3", "azw", "prc", "fb2", "htmlz", "txtz"];
 
     /// <summary>Formats written from the document model.</summary>
-    private static readonly string[] BookWriters = ["epub", "hwpx", "txt", "html", "md", "fb2", "htmlz", "txtz"];
+    private static readonly string[] BookWriters = ["epub", "txt", "html", "md", "fb2", "htmlz", "txtz"];
 
     /// <summary>Documents that become e-books (their other conversions belong to the document engines).</summary>
     private static readonly string[] DocumentReaders = ["html", "md", "txt", "docx"];
@@ -122,11 +122,11 @@ public sealed class EbookConverter : IConverter
                 }
             case "md":
                 {
-                    var document = MarkdownReader.Read(HwpxConverter.DecodeText(File.ReadAllBytes(input)), Path.GetDirectoryName(Path.GetFullPath(input))!);
+                    var document = MarkdownReader.Read(Hwp.Hwpx.DocumentReaders.DecodeText(File.ReadAllBytes(input)), Path.GetDirectoryName(Path.GetFullPath(input))!);
                     return new Book(document, new BookMetadata { Title = document.Title });
                 }
             case "txt":
-                return new Book(PlainText.ToDocument(HwpxConverter.DecodeText(File.ReadAllBytes(input))), new BookMetadata());
+                return new Book(PlainText.ToDocument(Hwp.Hwpx.DocumentReaders.DecodeText(File.ReadAllBytes(input))), new BookMetadata());
             case "docx":
                 {
                     var document = DocxReader.Read(input, media);
@@ -143,10 +143,6 @@ public sealed class EbookConverter : IConverter
         {
             case "epub":
                 EpubWriter.Write(book, output, step.InputPath, work);
-                break;
-            case "hwpx":
-                book.Document.Title = book.DisplayTitle(step.InputPath);
-                HwpxWriter.Write(book.Document, output);
                 break;
             case "txt":
                 File.WriteAllText(output, PlainTextWriter.Write(book.Document), new UTF8Encoding(encoderShouldEmitUTF8Identifier: true));

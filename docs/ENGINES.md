@@ -11,29 +11,27 @@ TsuFiles chooses engines automatically. Settings → *Engines* shows their statu
 | ICNS | built in | images → ICNS (16–1024 px), ICNS → images |
 | PDFsharp | built in (library) | images → PDF (CMYK pictures stay CMYK), merge, split, page ranges, page organising, lossless rotate and crop-box edits, pages per sheet (N-up), spreadsheet print-studio assembly, **compression** (smaller PDFs, see below), PDFs without their metadata |
 | PDFium | built in (library) | PDF → images (multi-page TIFF/GIF supported) |
-| Unhwp | built in (library) | HWP/HWPX → TXT, Markdown, HTML (pictures in a `<name>_files` folder next to the Markdown, embedded in the HTML) |
-| Text & Markdown (Markdig) | built in (library) | **Markdown → HTML, TXT**; **TXT, LOG, PY, PAC, BAT, CMD, COMMAND, LUA, CSS, PS1, SQL, AHK, INI, RSC, C, H, CPP, CC, CXX, HPP, HH, HXX, CS, DART, HQL, DBML, JAVA → UTF-8 TXT**, preserving source text without running scripts (and → PDF / DOCX through the HWPX writer, rhwp or LibreOffice) |
+| Text & Markdown (Markdig) | built in (library) | **Markdown → HTML, TXT**; **TXT, LOG, PY, PAC, BAT, CMD, COMMAND, LUA, CSS, PS1, SQL, AHK, INI, RSC, C, H, CPP, CC, CXX, HPP, HH, HXX, CS, DART, HQL, DBML, JAVA → UTF-8 TXT**, preserving source text without running scripts (and → PDF / DOCX through the built-in PDF renderer or LibreOffice) |
 | Spreadsheets (ExcelDataReader for XLS) | built in (library) | **XLSX, XLS, ODS, CSV, TSV → XLSX, ODS, CSV, TSV** (one CSV / TSV per sheet) |
 | Office Open XML | built in | **DOCM / DOTX / DOTM ↔ DOCX, XLSM / XLTX ↔ XLSX, PPTM / POTX / POTM / PPSX ↔ PPTX** (macros removed for macro-free types) |
-| **HWPX writer** | built in | **DOCX (+ DOCM/DOTX/DOTM), XLSX (+ XLSM/XLTX), XLS, ODS, CSV, TSV, PPTX (+ PPTM/POTX/POTM/PPSX), PDF, HTML, MHTML, EPUB, MOBI/AZW3, FB2, HWPX, TXT, Markdown → HWPX** (and with rhwp → PDF and images); ODT, RTF, reStructuredText, LaTeX → HWPX with Pandoc |
-| **DOCX writer** | built in | **HWPX (and HWP through rhwp), PDF, HTML, MHTML, EPUB, MOBI/AZW3, FB2, Markdown, TXT, XLSX, XLS, ODS, CSV, PPTX (+ variants) → DOCX** |
+| **Built-in PDF renderer** (engine id `rhwp`: HWPX writer + rhwp) | built in + rhwp bundled with the installer (`engines/rhwp`, with the Microsoft C++ runtime, see below) | **DOCX (+ DOCM/DOTX/DOTM), XLSX (+ XLSM/XLTX), XLS, ODS, CSV, TSV, PPTX (+ PPTM/POTX/POTM/PPSX), PDF, HTML, MHTML, EPUB, MOBI/AZW3, FB2, TXT, Markdown → PDF** (and through PDF → images); the HWPX it draws from stays in the job folder |
+| **DOCX writer** | built in | **PDF, HTML, MHTML, EPUB, MOBI/AZW3, FB2, Markdown, TXT, XLSX, XLS, ODS, CSV, PPTX (+ variants) → DOCX** |
 | PDF text | built in (PdfPig) | **PDF → TXT, Markdown** (reading order, also two columns; Markdown keeps headings, emphasis, links and the pictures; no OCR) |
 | PDF slides | built in (PDFium, PdfPig) | **PDF → PPTX**: a picture of each page on its own slide (looks like the PDF, not editable), the page's text in the speaker notes |
 | PDF tables | built in (PdfPig) | **PDF → XLSX, ODS, CSV** (#267): each table drawn with lines on its own sheet, numbers and dates as real values, merged cells and column widths kept |
-| E-mail | built in (MimeKit, MsgReader) | **EML, Outlook MSG → HTML** (headers + body, inline pictures), **TXT**, **ZIP** (the attachments); **MSG → EML**; **MHTML → HTML** (the saved page in one file, pictures inlined; on to PDF, DOCX, HWPX, TXT, Markdown, EPUB from there) |
+| E-mail | built in (MimeKit, MsgReader) | **EML, Outlook MSG → HTML** (headers + body, inline pictures), **TXT**, **ZIP** (the attachments); **MSG → EML**; **MHTML → HTML** (the saved page in one file, pictures inlined; on to PDF, DOCX, TXT, Markdown, EPUB from there) |
 | Signed files | built in (System.Security.Cryptography.Pkcs) | **P7M → the signed file inside** (CMS / PKCS #7, CAdES: Italian e-invoices `*.xml.p7m`, signed PDFs `*.pdf.p7m`), then on from its format (P7M → PDF → JPG); the signature isn't checked |
 | Data | built in (System.Text.Json, YamlDotNet, Tomlyn, System.Xml) | **JSON, JSON Lines, YAML, TOML, XML, CSV ↔ each other** (CSV for tables); **vCard, iCalendar ↔ CSV**; FreeMASTER oscilloscope TXT → CSV; spreadsheets, contacts and events reach JSON / YAML / TOML / XML through CSV |
-| **E-books** | built in | **EPUB, MOBI/AZW/AZW3/PRC, FB2, HTMLZ, TXTZ → EPUB, HWPX (→ PDF), TXT, HTML, Markdown, FB2, HTMLZ, TXTZ**; HTML, Markdown, TXT, DOCX → EPUB/FB2/HTMLZ/TXTZ; HTML → TXT; comics CBZ/CBR/CB7/CBT/CBC → PDF, EPUB, CBZ; PDF → CBZ; AZW4 → PDF; **EPUB ↔ KEPUB** (Kobo) |
+| **E-books** | built in | **EPUB, MOBI/AZW/AZW3/PRC, FB2, HTMLZ, TXTZ → EPUB, PDF, TXT, HTML, Markdown, FB2, HTMLZ, TXTZ**; HTML, Markdown, TXT, DOCX → EPUB/FB2/HTMLZ/TXTZ; HTML → TXT; comics CBZ/CBR/CB7/CBT/CBC → PDF, EPUB, CBZ; PDF → CBZ; AZW4 → PDF; **EPUB ↔ KEPUB** (Kobo) |
 | CAD (ACadSharp + built-in renderer) | built in (library) | **DWG ↔ DXF**; DWG/DXF → **PDF** (vector), **SVG**, PNG, JPG, WEBP, TIFF, BMP, GIF, ICO, AVIF |
 | **Subtitles** | built in | **SRT, ASS/SSA, WebVTT, SAMI (SMI), LRC, TTML, MicroDVD, SCC → SRT, ASS, WebVTT, SAMI, LRC, TTML, MicroDVD**, always UTF-8 (Korean CP949 / EUC-KR files read correctly) |
 | 3D models (SharpGLTF for glTF) | built in (library) | **GLB, glTF, STL, OBJ (+ MTL), 3MF, PLY ↔ each other**; FBX → each of them; → PNG, JPG, … (an isometric preview) |
 | Pictures to 3D relief | built in | **PNG, JPG, WEBP, … (every picture ImageMagick reads) → GLB, glTF, STL, OBJ, 3MF, PLY**: a relief, brighter areas higher |
 | **Geospatial vector data** | built in | **GeoJSON, KML, KMZ, GPX, Shapefile ↔ each other and CSV** (longitude / latitude or WKT); Garmin FIT (activities, read only) → each of them and CSV; projected Shapefiles (UTM, Web Mercator, Lambert, Albers) are converted to WGS 84; through CSV to XLSX, JSON, … (see below) |
-| rhwp | bundled with the installer (`engines/rhwp`, with the Microsoft C++ runtime, see below) | HWP/HWPX → PDF, **HWP → HWPX, HWPX → HWP** |
 | Archives (7-Zip) | bundled with the installer (`engines/7zip`, ~2.5 MB) + built-in readers | ZIP (including ANSYS Workbench WBPZ), 7Z, RAR, TAR (+ GZ/BZ2/XZ/Z/7Z/LZ), CAB, ISO, DMG, split (.001), Minecraft and Modrinth packs, … **→ folder, ZIP, 7Z, TAR, TAR.GZ/BZ2/XZ, the packs**; ALZ, EGG, lzip read in-process; "Compress into one archive" for any files |
-| LibreOffice + H2Orestart + Java | **optional download** (~420 MB, 1.3 GB on disk) | older and rare formats only: DOC, XLS, PPT, RTF and OpenDocument → PDF and to each other, output as DOCX/ODT/ODS/ODP; HWP/HWPX → DOCX/ODT; read-only formats (see below) → PDF and their kind's editable formats; FODT, OpenDocument templates (OTT, OTS, OTP) and XLT out; SVG → EMF/WMF/ODG, a PDF page → SVG |
+| LibreOffice | **optional download** (~350 MB, 1.2 GB on disk) | older and rare formats only: DOC, XLS, PPT, RTF and OpenDocument → PDF and to each other, output as DOCX/ODT/ODS/ODP; read-only formats (see below) → PDF and their kind's editable formats; FODT, OpenDocument templates (OTT, OTS, OTP) and XLT out; SVG → EMF/WMF/ODG, a PDF page → SVG |
 | Pandoc | **optional download** (~42 MB, 240 MB on disk) | Markdown ↔ DOCX/ODT/RTF, DOCX/ODT/HTML/RTF → Markdown, HTML ↔ DOCX/ODT, markup languages (reStructuredText, LaTeX, Org, AsciiDoc, Typst, MediaWiki, DocBook, Jupyter, Textile, man, OPML) ↔ Markdown/HTML/DOCX/ODT and each other (and → RTF, EPUB, TXT), Markdown and markup → PPTX slides |
-| Tesseract | **optional download** (~50 MB, 160 MB on disk; each language 0.4–10 MB when first used) | **text recognition (OCR)**: scans and pictures → searchable PDF, and their text into DOCX, TXT, Markdown and HWPX ("Recognize text" in the preset, see below) |
+| Tesseract | **optional download** (~50 MB, 160 MB on disk; each language 0.4–10 MB when first used) | **text recognition (OCR)**: scans and pictures → searchable PDF, and their text into DOCX, TXT and Markdown ("Recognize text" in the preset, see below) |
 | FFmpeg | **optional download** (~100 MB, 272 MB on disk) | **all video and audio**: video ↔ video (H.264, HEVC, AV1), video → animated GIF / APNG, a still frame or every frame, audio and subtitle extraction, audio ↔ audio (also APE, WavPack, TTA, DSD, DTS, ALAC, …), GIF, APNG and photos → MP4/WEBM/MOV, Live / Motion Photos → their video, a clip of a video → an iPhone Live Photo or Android Motion Photo (experimental), images → HEIC, clips or audio files joined into one, pictures → a slideshow MP4, copies without metadata (see "Media tools") |
 | ExifTool | **optional download** (~11 MB on Windows, ~8 MB elsewhere; 30 MB on disk) | **the Metadata tool**: reads every metadata field of pictures, PDFs, video and sound, and writes changes into a copy in the file's own format without re-encoding it (JPG, PNG, TIFF, WEBP, HEIC, AVIF, JPEG XL, GIF, PSD, camera RAW, PDF, MP4, MOV, M4A, 3GP, …; not MP3, FLAC, WAV, MKV, AVI or BMP, which it shows read-only). Without it the Metadata tool shows nothing and offers it |
 
@@ -61,7 +59,7 @@ they don't overlap. Combining marks keep the half-em. Only letters inside words
 count (an extended Latin letter next to any letter, a letter of another script next to one of its own script), so a
 symbol or unit on its own (α, Ω, μm in a Korean report) keeps rhwp, and an HWPX stays with rhwp for this (only text
 that needs shaping sends it elsewhere). Documents in French, German or Spanish (Latin-1 letters only), Chinese,
-Japanese and Korean keep the built-in route; a binary HWP is not scanned and stays with rhwp.
+Japanese and Korean keep the built-in route.
 
 All built-in document readers are registered in one place, `Hwp/Hwpx/DocumentReaders.cs` (format id → reader, and
 which formats need Pandoc). The HWPX writer and the DOCX writer take their input formats from it: adding a reader
@@ -395,10 +393,13 @@ nested `<svg>`, CSS and text are resolved the same way.
   clipping, masks, images and filters are not represented; a shape both filled and stroked is written once. An SVG
   with nothing to outline fails with a message.
 
-## HWPX writer
+## Built-in PDF renderer (HWPX writer + rhwp)
 
-TsuFiles writes OWPML (HWPX) itself, so saving as HWPX needs no Hancom Office and shows no approval dialog.
-Readers turn the source into a small document model (`Hwp/Hwpx/HwpxModel.cs`) and `HwpxWriter` writes the package:
+HWP and HWPX are no formats of TsuFiles since settings schema 82 (phiếu TG1 G3a-2): nothing is read from or saved as
+them. The HWPX writer stays as the first half of the built-in PDF renderer: `RhwpConverter` (engine id `rhwp`) reads
+the source into a small document model (`Hwp/Hwpx/HwpxModel.cs`), `HwpxWriter` writes it as OWPML (HWPX) into the job
+folder, and rhwp draws that file as the PDF. One edge per readable format → PDF, cost 20 (the two steps it replaced).
+What the readers keep:
 
 - **DOCX** is read directly (`Hwp/Hwpx/Docx/DocxReader*.cs`) so the layout survives:
   - page size, orientation and margins per section; columns, also when they change mid-page;
@@ -470,9 +471,8 @@ Element order and attribute values follow files saved by 한글 where the schema
 - object offsets are unsigned: objects reaching into the margin are anchored to the paper instead;
 - layout caches (table row heights, inline tab widths) are estimated, because simpler readers use them as-is.
 
-Every generated file is checked in the tests with three independent readers: rhwp (renders it), Unhwp (reads the
-text) and LibreOffice + H2Orestart (opens it), see `tests/TsuFiles.Engines.Tests/DocxToHwpxTests.cs` and
-`OfficeTests.cs`.
+Every written HWPX is checked in the tests against the package rules and drawn by rhwp, see
+`tests/TsuFiles.Engines.Tests/DocxToHwpxTests.cs` and `OfficeTests.cs`.
 
 Not converted: Word charts, SmartArt, free-form shapes, tracked changes and comments.
 
@@ -480,7 +480,7 @@ Not converted: Word charts, SmartArt, free-form shapes, tracked changes and comm
 
 Word equations (`m:oMath`, `m:oMathPara`) become 한글 equation objects (`hp:equation`) with an equation script
 (`Hwp/Hwpx/Docx/OmmlReader.cs` reads them into a small math tree, `Hwp/Hwpx/EquationScript.cs` writes the script),
-so DOCX → HWPX and HWP keep editable equations and DOCX → PDF draws them with rhwp (#143):
+so DOCX → PDF draws them with rhwp (#143):
 
 - fractions (`{a} over {b}`, also without bar or written linear `a/b`), sub- and superscripts and scripts before the
   base, square roots and roots with an index, sums, products, unions and integrals with their limits, brackets that
@@ -630,8 +630,7 @@ them into a folder next to it, reserved through the output allocator like any ou
 show them and the pair can be moved together; JPEGs are the PDF's own, a scanned page is the picture of the page.
 The preset option *Leave out pictures* (`DocumentOptions.LeaveOutPictures`, Documents card, shown for Markdown)
 writes the text only, read like PDF → TXT (the invisible OCR layer of scans included) and without a folder. The same
-option applies to every Markdown writer: e-books (`EbookConverter`), HWP / HWPX (`UnhwpConverter`) and Pandoc (a
-Lua filter drops the pictures, figures keep their captions).
+option applies to every Markdown writer: e-books (`EbookConverter`) and the built-in Markdown writer.
 
 ## PDF → XLSX
 
@@ -1188,37 +1187,6 @@ process, took minutes or used gigabytes.
 
 Not here yet: raster data (GeoTIFF, bands), GeoPackage, zipped Shapefiles as input, datum shifts, more projections.
 
-## HWPX reader
-
-`Hwp/Hwpx/HwpxReader*.cs` is the inverse of the writer: it reads an HWPX package into the same document model, so
-HWPX (and HWP, which rhwp turns into HWPX first) can be written as DOCX, HTML or EPUB without Hancom Office or
-LibreOffice. It reads files saved by 한글, by rhwp's `export-hwpx` and by TsuFiles itself:
-
-- elements are matched by local name (any prefix or namespace version); `hp:switch` takes the `hp:case` for
-  HwpUnitChar / 2016 paragraphs, else `hp:default`, whose lengths 한글 doubles (as are margins and tab stops
-  outside a switch in older files); every `…IDRef` is resolved through `header.xml`;
-- sections in spine order with page size (`landscape="NARROWLY"` turns the portrait sheet), margins, gutter,
-  columns (also changing mid-section), hidden first header/footer, start page (`startNum`, `hp:newNum`);
-- headers and footers (both / odd / even pages) with page numbers and counts; an automatic page number
-  (`hp:pageNum`, e.g. "- 1 -" at the bottom centre) becomes a footer or header paragraph;
-- paragraph shapes (alignment, indents with 한글's hanging-indent convention, spacing, line spacing kinds, tab stops,
-  keep options, page break before) and complete character shapes (fonts per language, size, bold/italic,
-  underline, strikeout, colour, shade, highlighter `hp:markpen`, super/subscript, letter spacing);
-- outline paragraphs (개요) as headings, numbered with the section's outline numbering when it shows numbers;
-  numberings and bullets as lists; tabs, line breaks, non-breaking/fixed-width spaces, soft hyphens; tracked
-  deletions are left out;
-- hyperlinks (HYPERLINK fields, also across paragraphs; `?name` = bookmark), bookmarks, other fields as their
-  text, footnotes and endnotes (without 한글's number), equations as their script text;
-- tables with spans, column widths, row heights, header rows, borders and fills (`borderFill`), cell padding,
-  vertical alignment, captions and nested tables; a table splits the paragraph that holds it;
-- pictures from `BinData` (inline, or floating with `hp:pos` offsets, alignment and wrapping), rectangles,
-  ellipses and lines with outline and solid / gradient fill, text boxes (`hp:drawText`), groups.
-
-Not kept (the model has no place for them; skipped and counted by the `Read(path, media, skipped)` overload):
-OLE objects, charts, video, form controls, text art (its text is kept), arcs / polygons / curves without text,
-master pages, memos, character ratio, relative size and offset, paragraph borders, picture cropping and rotation.
-Password-protected (encrypted) HWPX and DRM-wrapped files stop with a clear error.
-
 ## E-books
 
 The built-in e-book engine (`src/TsuFiles.Engines/Ebooks`) reads books into the same document model as the HWPX
@@ -1282,26 +1250,19 @@ never switches engines by itself.
   (`CALIBRE_CONFIG_DIRECTORY`, ...), so a calibre the user installed is never read or changed; messages are
   English (`CALIBRE_OVERRIDE_LANG`) and progress comes from its "34% ..." lines.
 
-## HWP ↔ HWPX
+## rhwp (drawing the PDF)
 
-rhwp converts between the two 한글 formats without Hancom Office (`export-hwpx` and `convert`). Anything → HWP goes
-through the HWPX writer and then rhwp.
-
-For HWP / HWPX → PDF, rhwp renders a copy of the HWPX (an HWP is exported with `export-hwpx` first) when TsuFiles has to
-change something for it (`Hwp/RhwpInput.cs`): fonts that are installed, the laid-out size of boxes sized relative to
-the column, spaced equation commands, and, in an HWPX exported from an HWP (rhwp's `META-INF/rhwp-hwp5-origin`
-marker), the stored line of a cell paragraph that holds only a floating table moved up to the paragraph's top, so the
-table is not drawn over the paragraphs below it (#49). Paragraphs without stored lines (Word equations written by the
-HWPX writer) get room for their equations: rhwp puts a line's baseline at 85 % of its tallest equation and the
+rhwp draws a copy of the written HWPX when TsuFiles has to change something for it (`Hwp/RhwpInput.cs`): fonts that
+are installed, the laid-out size of boxes sized relative to the column and spaced equation commands. Paragraphs
+without stored lines (Word equations written by the HWPX writer) get room for their equations: rhwp puts a line's baseline at 85 % of its tallest equation and the
 equation's own baseline on it, so a fraction, matrix or sum hangs below the line; that overhang is added as space
 after the paragraph (#143).
 
-An HWPX with text that needs shaping (Arabic, Hindi, Thai, ...) goes to LibreOffice with H2Orestart instead, like the
-documents above; an HWP is not scanned and stays with rhwp.
+A document with text that needs shaping (Arabic, Hindi, Thai, ...) goes to LibreOffice instead, see above.
 
 rhwp renders text slowly: about 1 s per KB of section XML, some 4 s per page of a novel (rhwp 0.8.7 on an
 i7-1185G7, pictures cost little). So each rhwp run's time limit follows the document's text: 2 minutes + 30 minutes
-per MB of unpacked `Contents/section*.xml` (an HWP counts three times its file size, its text being deflated), at most
+per MB of unpacked `Contents/section*.xml`, at most
 60 minutes, after which a rhwp that hangs is stopped. The progress estimate assumes 15 minutes per MB. Cancelling
 stops rhwp at once. A time-out fails with "rhwp couldn't finish this long document in time" (with calibre installed,
 it suggests ranking calibre above the HWPX writer for e-books). The other engines keep fixed limits: LibreOffice 3
@@ -1384,8 +1345,6 @@ bundled with the installer), never a 7-Zip installed on the PC. It runs as a sep
   files (DOC, XLS, PPT) are left to the profile. Later changes to the copy (`DocxNoteMarks`) start from this copy.
   Every copy of a package is written by `PackageRepacker`, which refuses one that unpacks to over 2 GB, or to over
   twice its own size when that is more (`error.document_too_large`).
-- HWP/HWPX import comes from the H2Orestart extension, which is written in Java; TsuFiles points LibreOffice at the
-  downloaded JRE (`-env:UNO_JAVA_JFW_JREHOME`).
 - When LibreOffice can't load an Office Open XML or OpenDocument file ("source file could not be loaded"), TsuFiles
   converts once more from a copy in the job folder with the same parts in a plainly written ZIP (`PackageRepacker`):
   LibreOffice 26.2 refuses some valid containers, e.g. uncompressed entries with data descriptors (Tencent Docs, #141).

@@ -467,14 +467,6 @@ public sealed class EngineInstaller
                     TrimTesseract(staging);
                     Replace(component.Id, staging);
                     break;
-                case "oxt":
-                    // LibreOffice registers bundled extensions (plain folders under share/extensions) on start-up.
-                    var extensions = Path.Combine(FolderOf("libreoffice"), "share", "extensions");
-                    if (!Directory.Exists(extensions))
-                        throw new InvalidOperationException($"{component.Id} needs LibreOffice, which is not installed.");
-                    ZipFile.ExtractToDirectory(file, staging);
-                    Replace(component.Id, staging);
-                    break;
                 default:
                     throw new NotSupportedException($"Unknown engine package kind '{component.Kind}'.");
             }
@@ -771,16 +763,8 @@ public sealed class EngineInstaller
 
     // ───────────────────────── Layout ─────────────────────────
 
-    /// <summary>Folder of a component; the LibreOffice extension lives inside LibreOffice.</summary>
-    private string FolderOf(string id) => _components.TryGetValue(id, out var component) && component.Kind == "oxt"
-        ? Path.Combine(_root, "libreoffice", "share", "extensions", ExtensionFolder(id))
-        : Path.Combine(_root, id);
-
-    private static string ExtensionFolder(string id) => id switch
-    {
-        "h2orestart" => "H2Orestart",
-        _ => id,
-    };
+    /// <summary>Folder of a component.</summary>
+    private string FolderOf(string id) => Path.Combine(_root, id);
 
     /// <summary>Hash of the installed version, or null when not installed.</summary>
     private string? Marker(string id)

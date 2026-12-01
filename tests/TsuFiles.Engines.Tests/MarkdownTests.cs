@@ -56,6 +56,8 @@ public class MarkdownTests(EngineFixture fx) : IClassFixture<EngineFixture>
 
     private async Task<string> ConvertAsync(string input, string target)
     {
+        if (target == "hwpx")
+            return await fx.WriteHwpxAsync(input);
         var job = await fx.ConvertAsync([input], new Preset { TargetFormat = target });
         Assert.True(job.State == JobState.Completed, string.Join("; ", job.Files.Select(f => $"{f.ErrorKey} {f.ErrorDetail}")));
         return job.Outputs.Single();
@@ -68,9 +70,8 @@ public class MarkdownTests(EngineFixture fx) : IClassFixture<EngineFixture>
 
         Assert.Equal("markdown", Assert.Single(planner.Plan("md", "html")!.Steps).Converter.Id);
         Assert.Equal("markdown", Assert.Single(planner.Plan("md", "txt")!.Steps).Converter.Id);
-        Assert.Equal("hwpx-writer", Assert.Single(planner.Plan("md", "hwpx")!.Steps).Converter.Id);
-        // PDF: the built-in HWPX writer, then rhwp (bundled with the installer).
-        Assert.Equal(["hwpx-writer", "rhwp"], BuiltInPlanner("rhwp").Plan("md", "pdf")!.Steps.Select(s => s.Converter.Id));
+        // PDF: the built-in renderer (rhwp, bundled with the installer).
+        Assert.Equal(["rhwp"], BuiltInPlanner("rhwp").Plan("md", "pdf")!.Steps.Select(s => s.Converter.Id));
     }
 
     [Fact]

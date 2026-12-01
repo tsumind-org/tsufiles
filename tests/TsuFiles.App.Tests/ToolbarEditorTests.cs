@@ -1218,7 +1218,6 @@ public class ToolbarPaletteModelTests
             [FormatCategory.Document] = PaletteTab.Document,
             [FormatCategory.Spreadsheet] = PaletteTab.Document,
             [FormatCategory.Presentation] = PaletteTab.Document,
-            [FormatCategory.Hwp] = PaletteTab.Document,
             [FormatCategory.Text] = PaletteTab.Document,
             [FormatCategory.Ebook] = PaletteTab.Document,
             [FormatCategory.Data] = PaletteTab.Document,

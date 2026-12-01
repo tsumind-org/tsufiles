@@ -59,7 +59,7 @@ public static class FormatFields
     [
         (FormatGrade.Everyday,
         [
-            "png", "jpg", "webp", "gif", "heic", "pdf", "docx", "hwpx", "hwp", "xlsx", "csv", "pptx", "txt", "mp4",
+            "png", "jpg", "webp", "gif", "heic", "pdf", "docx", "xlsx", "csv", "pptx", "txt", "mp4",
             "mov", "mp3", "m4a", "wav", "zip"
         ]),
         (FormatGrade.General,

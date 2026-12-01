@@ -1,7 +1,7 @@
 name: Label pull requests
 
 # Labels a new pull request by the files it changes (.github/labeler.yml) and by a Conventional Commits title
-# ("feat: ...", "fix(hwp): ..."). Only when it is opened, and labels are only added: labels changed by hand later stay.
+# ("feat: ...", "fix(docx): ..."). Only when it is opened, and labels are only added: labels changed by hand later stay.
 #
 # pull_request_target runs in this repository with a token that can add labels, also for pull requests from forks. It
 # must never check out or run the pull request's code: labeler reads .github/labeler.yml from the base branch and the

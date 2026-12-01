@@ -432,8 +432,7 @@ public class HtmlReaderTests(EngineFixture fx) : IClassFixture<EngineFixture>
     {
         var planner = new ConverterCatalog(fx.Converters.Where(c => !OptionalEngines.Contains(c.Id))) { Priority = fx.Catalog.Priority }.CreatePlanner(["rhwp"]);
 
-        Assert.Equal("hwpx-writer", Assert.Single(planner.Plan("html", "hwpx")!.Steps).Converter.Id);
-        Assert.Equal(["hwpx-writer", "rhwp"], planner.Plan("html", "pdf")!.Steps.Select(s => s.Converter.Id));
+        Assert.Equal("rhwp", Assert.Single(planner.Plan("html", "pdf")!.Steps).Converter.Id);
         Assert.Equal("ebook", Assert.Single(planner.Plan("html", "txt")!.Steps).Converter.Id);
         Assert.Equal("ebook", Assert.Single(planner.Plan("html", "epub")!.Steps).Converter.Id);
     }
@@ -455,9 +454,7 @@ public class HtmlReaderTests(EngineFixture fx) : IClassFixture<EngineFixture>
             </body></html>
             """, TestContext.Current.CancellationToken);
 
-        var job = await fx.ConvertAsync([html], new Preset { TargetFormat = "hwpx" });
-        Assert.True(job.State == JobState.Completed, string.Join("; ", job.Files.Select(f => $"{f.ErrorKey} {f.ErrorDetail}")));
-        var hwpx = job.Outputs.Single();
+        var hwpx = await fx.WriteHwpxAsync(html);
         ValidPackage(hwpx, expectImages: 1);
         {
             var text = HwpxAssert.ReadBackText(hwpx);

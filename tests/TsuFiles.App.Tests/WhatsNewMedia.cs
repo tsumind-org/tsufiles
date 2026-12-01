@@ -886,7 +886,7 @@ public class WhatsNewMedia
         // Pages per sheet is in the palette, on no donut: put on the PDF donut's front for the clip.
         var pdf = AppHost.Get<UserDataStore>().Profiles.Single(p => p.Id == "pdf");
         var front = pdf.PresetIds.ToList();
-        pdf.PresetIds[pdf.PresetIds.IndexOf("to-hwp")] = "pdf-nup";
+        pdf.PresetIds.Add("pdf-nup");
         var pages = new List<MagickImage>();
         var sheets = new List<MagickImage>();
         try

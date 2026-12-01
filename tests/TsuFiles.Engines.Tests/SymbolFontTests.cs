@@ -30,6 +30,8 @@ public class SymbolFontTests(EngineFixture fx) : IClassFixture<EngineFixture>
     private async Task<string> ConvertAsync(DocxBuilder docx, string target = "hwpx")
     {
         var source = docx.Save(Path.Combine(fx.NewFolder(), "symbols.docx"));
+        if (target == "hwpx")
+            return await fx.WriteHwpxAsync(source);
         var job = await fx.ConvertAsync([source], new Preset { TargetFormat = target });
         Assert.True(job.State == JobState.Completed, string.Join("; ", job.Files.Select(f => f.ErrorDetail)));
         return job.Outputs.Single();
@@ -113,9 +115,8 @@ public class SymbolFontTests(EngineFixture fx) : IClassFixture<EngineFixture>
             "<a:p><a:r><a:rPr lang=\"en-US\"><a:latin typeface=\"Wingdings 2\"/></a:rPr><a:t>R</a:t></a:r><a:r><a:rPr lang=\"en-US\"/><a:t> agreed</a:t></a:r></a:p>" +
             "</p:txBody></p:sp>");
         var source = pptx.Save(Path.Combine(fx.NewFolder(), "symbols.pptx"));
-        var job = await fx.ConvertAsync([source], new Preset { TargetFormat = "hwpx" });
-        Assert.True(job.State == JobState.Completed, string.Join("; ", job.Files.Select(f => f.ErrorDetail)));
-        var text = Xml(job.Outputs.Single()).Value;
+        var hwpx = await fx.WriteHwpxAsync(source);
+        var text = Xml(hwpx).Value;
         Assert.Contains("▪ square item", text);
         Assert.Contains("✓ checked item", text);
         Assert.Contains("☑ agreed", text);

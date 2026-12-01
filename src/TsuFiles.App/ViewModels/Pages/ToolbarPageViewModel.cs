@@ -72,7 +72,7 @@ public sealed partial class ToolbarPageViewModel : ObservableObject, IDisposable
         (PaletteTab.All, "toolbar.tab.all", []),
         (PaletteTab.Image, "format.category.Image", [FormatCategory.Image, FormatCategory.Vector]),
         (PaletteTab.Document, "format.category.Document", [FormatCategory.Pdf, FormatCategory.Document,
-            FormatCategory.Spreadsheet, FormatCategory.Presentation, FormatCategory.Hwp, FormatCategory.Text,
+            FormatCategory.Spreadsheet, FormatCategory.Presentation, FormatCategory.Text,
             FormatCategory.Ebook, FormatCategory.Data]),
         (PaletteTab.Media, "toolbar.tab.media", [FormatCategory.Video, FormatCategory.Audio, FormatCategory.Subtitle]),
         (PaletteTab.Edit, "toolbar.tab.edit", []),

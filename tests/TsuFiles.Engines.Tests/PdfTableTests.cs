@@ -15,6 +15,8 @@ public class PdfTableTests(EngineFixture fx) : IClassFixture<EngineFixture>
 {
     private async Task<string> ConvertAsync(string input, string target)
     {
+        if (target == "hwpx")
+            return await fx.WriteHwpxAsync(input);
         var job = await fx.ConvertAsync([input], new Preset { TargetFormat = target, Pdf = { WordLayout = PdfWordLayout.Flowing } });
         Assert.True(job.State == JobState.Completed, string.Join("; ", job.Files.Select(f => $"{f.ErrorKey} {f.ErrorDetail}")));
         return job.Outputs.Single();
@@ -92,9 +94,10 @@ public class PdfTableTests(EngineFixture fx) : IClassFixture<EngineFixture>
 
         var hwpx = await ConvertAsync(path, "hwpx");
         HwpxAssert.ValidPackage(hwpx);
-        var model = HwpxReader.Read(hwpx, Path.Combine(Path.GetDirectoryName(hwpx)!, "readback-media"));
-        var table = Assert.Single(model.Sections.SelectMany(s => s.Blocks).OfType<HTable>());
-        Assert.Equal([["Name", "Format", "Size"], ["Report", "PDF", "120 KB"], ["Photo", "JPEG", "2.4 MB"]], Texts(table));
+        var table = Assert.Single(HwpxAssert.Xml(hwpx).Descendants(HwpxAssert.Hp + "tbl"));
+        Assert.Equal([["Name", "Format", "Size"], ["Report", "PDF", "120 KB"], ["Photo", "JPEG", "2.4 MB"]],
+            table.Elements(HwpxAssert.Hp + "tr").Select(r => r.Elements(HwpxAssert.Hp + "tc")
+                .Select(c => string.Concat(c.Descendants(HwpxAssert.Hp + "t").Select(t => t.Value)).Trim()).ToArray()).ToArray());
         HwpxAssert.RenderWithRhwp(fx, hwpx, "pdf-table");
 
         // PDF → TXT has no tables: the cells stay text in reading order.
@@ -273,7 +276,10 @@ public class PdfTableTests(EngineFixture fx) : IClassFixture<EngineFixture>
 
         var hwpx = await ConvertAsync(path, "hwpx");
         HwpxAssert.ValidPackage(hwpx, expectImages: 4);
-        AssertPicturesInCells(HwpxReader.Read(hwpx, Path.Combine(Path.GetDirectoryName(hwpx)!, "readback-media")));
+        // The bottle and the two side-by-side pictures sit in the table; the shop picture under it does not.
+        var xml = HwpxAssert.Xml(hwpx);
+        Assert.Equal(3, Assert.Single(xml.Descendants(HwpxAssert.Hp + "tbl")).Descendants(HwpxAssert.Hp + "pic").Count());
+        Assert.Equal(4, xml.Descendants(HwpxAssert.Hp + "pic").Count());
         HwpxAssert.RenderWithRhwp(fx, hwpx, "pdf-table-pictures");
     }
 

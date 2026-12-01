@@ -558,12 +558,9 @@ public class SpreadsheetFormatTests(EngineFixture fx) : IClassFixture<EngineFixt
     [InlineData("csv", "tsv", "spreadsheet")]
     [InlineData("tsv", "xlsx", "spreadsheet")]
     [InlineData("tsv", "ods", "spreadsheet")]
-    [InlineData("xls", "hwpx", "hwpx-writer")]
-    [InlineData("ods", "hwpx", "hwpx-writer")]
-    [InlineData("tsv", "hwpx", "hwpx-writer")]
-    [InlineData("xls", "pdf", "hwpx-writer,rhwp")]
-    [InlineData("ods", "pdf", "hwpx-writer,rhwp")]
-    [InlineData("tsv", "pdf", "hwpx-writer,rhwp")]
+    [InlineData("xls", "pdf", "rhwp")]
+    [InlineData("ods", "pdf", "rhwp")]
+    [InlineData("tsv", "pdf", "rhwp")]
     public void Spreadsheets_convert_without_libreoffice(string from, string to, string engines)
     {
         Assert.Equal(engines.Split(','), BuiltInPlanner("rhwp").Plan(from, to)!.Steps.Select(s => s.Converter.Id));

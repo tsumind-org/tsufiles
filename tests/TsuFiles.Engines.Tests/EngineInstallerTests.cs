@@ -306,25 +306,6 @@ public sealed class EngineInstallerTests : IDisposable
     }
 
     [Fact]
-    public async Task A_LibreOffice_extension_update_replaces_read_only_files()
-    {
-        var extensions = Path.Combine(_root, "libreoffice", "share", "extensions");
-        var old = Directory.CreateDirectory(Path.Combine(extensions, "H2Orestart")).FullName;
-        var jar = Path.Combine(old, "old.jar");
-        File.WriteAllText(jar, "old");
-        File.SetAttributes(jar, FileAttributes.ReadOnly);
-        var oxt = Zip(("new.jar", "new"));
-        var extension = Component("h2orestart", "oxt", oxt);
-        var installer = Installer(new FakeServer(new() { [extension.Url] = oxt }), extension);
-
-        await installer.InstallAsync(new EnginePackage("filter", ["h2orestart"], 1, []), null, TestContext.Current.CancellationToken);
-
-        Assert.True(File.Exists(Path.Combine(old, "new.jar")));
-        Assert.False(File.Exists(jar));
-        Assert.Empty(Directory.GetDirectories(_root, "~*"));
-    }
-
-    [Fact]
     public async Task Removing_a_package_with_read_only_files_leaves_nothing_aside()
     {
         var (package, _) = await InstallReadOnly("tool");
@@ -600,27 +581,10 @@ public sealed class EngineInstallerTests : IDisposable
     }
 
     [Fact]
-    public async Task LibreOffice_extensions_go_into_the_installed_LibreOffice_and_need_it()
-    {
-        var oxt = Zip(("description.xml", "<description/>"), ("H2Orestart.jar", "jar"));
-        var extension = Component("h2orestart", "oxt", oxt);
-        var server = new FakeServer(new() { [extension.Url] = oxt });
-        var installer = Installer(server, extension);
-        var package = new EnginePackage("filter", ["h2orestart"], 1, []);
-
-        await Assert.ThrowsAsync<InvalidOperationException>(() => installer.InstallAsync(package, null, TestContext.Current.CancellationToken));
-
-        Directory.CreateDirectory(Path.Combine(_root, "libreoffice", "share", "extensions"));
-        await installer.InstallAsync(package, null, TestContext.Current.CancellationToken);
-        Assert.True(File.Exists(Path.Combine(_root, "libreoffice", "share", "extensions", "H2Orestart", "H2Orestart.jar")));
-        Assert.True(installer.IsInstalled(package));
-    }
-
-    [Fact]
     public void LibreOffice_is_trimmed_to_what_headless_conversion_needs()
     {
         var root = Path.Combine(_root, "lo");
-        foreach (var folder in new[] { "help", "readmes", "program", "share/gallery", "share/extensions/dict-en", "share/extensions/dict-ko", "share/extensions/dict-fr", "share/extensions/H2Orestart" })
+        foreach (var folder in new[] { "help", "readmes", "program", "share/gallery", "share/extensions/dict-en", "share/extensions/dict-ko", "share/extensions/dict-fr", "share/extensions/wiki-publisher" })
             Directory.CreateDirectory(Path.Combine(root, folder));
         File.WriteAllText(Path.Combine(root, "LibreOffice.msi"), "");
 
@@ -628,7 +592,7 @@ public sealed class EngineInstallerTests : IDisposable
 
         var remaining = Directory.EnumerateDirectories(root, "*", SearchOption.AllDirectories)
             .Select(d => Path.GetRelativePath(root, d).Replace('\\', '/')).Order(StringComparer.Ordinal).ToList();
-        Assert.Equal(["program", "share", "share/extensions", "share/extensions/H2Orestart", "share/extensions/dict-en", "share/extensions/dict-ko"], remaining);
+        Assert.Equal(["program", "share", "share/extensions", "share/extensions/dict-en", "share/extensions/dict-ko", "share/extensions/wiki-publisher"], remaining);
         Assert.Empty(Directory.GetFiles(root));
     }
 

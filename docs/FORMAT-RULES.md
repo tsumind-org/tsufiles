@@ -20,7 +20,7 @@ so the everyday conversions stay easy to find as more arrive.
 
 ### 2. Which fields can be turned off
 
-The 14 everyday fields can't be turned off: image, pdf, document, spreadsheet, presentation, hwp, text, video, audio,
+The 13 everyday fields can't be turned off: image, pdf, document, spreadsheet, presentation, text, video, audio,
 ebook, archive, vector, subtitle and data.
 
 These 12 can. Only **Developer** is on in a new install:

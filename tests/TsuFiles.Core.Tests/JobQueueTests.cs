@@ -440,9 +440,9 @@ public class JobQueueTests
     public async Task Multi_step_route_keeps_intermediates_out_of_the_output_folder()
     {
         using var dir = new TempDir();
-        var source = dir.File("doc.hwpx");
+        var source = dir.File("doc.docx");
         var catalog = new ConverterCatalog([
-            new FakeConverter("rhwp", new ConversionEdge("hwpx", "pdf")),
+            new FakeConverter("rhwp", new ConversionEdge("docx", "pdf")),
             new FakeConverter("pdfium", new ConversionEdge("pdf", "png")) { OutputsPerInput = 2 },
         ]);
         await using var queue = new JobQueue(catalog);
@@ -450,7 +450,7 @@ public class JobQueueTests
         var job = await Run(queue, [source], new Preset { TargetFormat = "png" });
 
         Assert.Equal(JobState.Completed, job.State);
-        Assert.Equal(["doc.hwpx", "doc_p1.png", "doc_p2.png"], Directory.GetFiles(dir.Path).Select(Path.GetFileName).Order(StringComparer.Ordinal));
+        Assert.Equal(["doc.docx", "doc_p1.png", "doc_p2.png"], Directory.GetFiles(dir.Path).Select(Path.GetFileName).Order(StringComparer.Ordinal));
     }
 
     [Fact]
@@ -538,7 +538,7 @@ public class JobQueueTests
         using var dir = new TempDir();
         await using var queue = new JobQueue(new ConverterCatalog([]));
 
-        var job = await Run(queue, [dir.File("a.docx")], new Preset { TargetFormat = "hwpx" });
+        var job = await Run(queue, [dir.File("a.docx")], new Preset { TargetFormat = "pdf" });
 
         Assert.Equal(JobState.Failed, job.State);
         Assert.Equal("error.no_route", job.Files[0].ErrorKey);

@@ -1,5 +1,7 @@
-// HWP / HWPX → PDF, HWP → HWPX and HWPX → HWP with the rhwp command line tool (MIT, https://github.com/edwardkim/rhwp).
-// Bundled under engines/rhwp. Works without Hancom Office, so there is no automation approval dialog.
+// The built-in document → PDF renderer: a file of any format DocumentReaders reads (DOCX, XLSX, PPTX, TXT, Markdown,
+// HTML, EPUB, ...) is read into the document model, written as a temporary HWPX package (HwpxWriter) and drawn to PDF
+// by the rhwp command line tool (MIT, https://github.com/edwardkim/rhwp), bundled under engines/rhwp. HWP and HWPX are
+// no formats of TsuFiles any more (phiếu TG1 G3a): the HWPX file never leaves the job's work folder.
 //
 // rhwp draws text one character after the other, left to right, without OpenType shaping: Arabic letters don't join
 // and run the wrong way, Indic vowel signs and conjuncts come out as separate glyphs with dotted circles (issues #185,
@@ -21,7 +23,7 @@ using UglyToad.PdfPig;
 
 namespace TsuFiles.Engines.Hwp;
 
-/// <summary>Renders HWP and HWPX documents to PDF and converts between the two 한글 formats.</summary>
+/// <summary>Renders documents to PDF through the document model, a temporary HWPX package and rhwp.</summary>
 public sealed class RhwpConverter : IConverter, ITextShapingCheck
 {
     // rhwp renders text slowly: about 1 s per KB of section XML (some 4 s per page of a novel) with rhwp 0.8.7 on an
@@ -38,7 +40,7 @@ public sealed class RhwpConverter : IConverter, ITextShapingCheck
     private static readonly TimeSpan TimeLimitPerMegabyte = TimeSpan.FromMinutes(30);
     private static readonly TimeSpan MaxTimeLimit = TimeSpan.FromMinutes(60);
 
-    /// <summary>Usual rendering time per MB of section XML, for an HWP (whose characters aren't counted).</summary>
+    /// <summary>Usual rendering time per MB of section XML, when the characters can't be counted.</summary>
     private static readonly TimeSpan TypicalPerMegabyte = TimeSpan.FromMinutes(15);
 
     /// <summary>
@@ -59,26 +61,27 @@ public sealed class RhwpConverter : IConverter, ITextShapingCheck
     public string DisplayName => "rhwp";
     public int MaxParallelism => 2;
 
+    /// <summary>
+    /// What reading the source and writing the HWPX cost before rhwp draws it (the former HWPX writer's edge): with
+    /// rhwp's own 10 the route costs 20, so Microsoft Office (0), a LibreOffice chosen for the format (10) and the
+    /// DOCX writer still win, and LibreOffice as the fallback (25) doesn't. A PDF isn't redrawn through its text.
+    /// </summary>
+    private const int Cost = 20;
+
     public IReadOnlyList<ConversionEdge> Edges { get; } =
-    [
-        new("hwp", "pdf", Unshaped: true),
-        new("hwpx", "pdf", Unshaped: true),
-        // Lossless within the 한글 document model; anything → HWP goes through the HWPX writer first.
-        new("hwp", "hwpx"),
-        new("hwpx", "hwp"),
-    ];
+        DocumentReaders.BuiltInFormats
+            .Where(from => from != "pdf")
+            .Select(from => new ConversionEdge(from, "pdf", Cost, Unshaped: true)).ToList();
 
     /// <summary>
     /// The scripts in the source's text that rhwp can't draw: one that needs shaping, and one it draws but has no
     /// widths for — letters outside ASCII and Latin-1 other than the full-width CJK it estimates at an em
-    /// (rhwp#8143). Both answers come from one pass. Every format that reaches rhwp through the HWPX writer is
-    /// scanned (DOCX, TXT, Markdown, HTML, PPTX, XLSX, EPUB, HWPX, ...); a binary HWP is not.
+    /// (rhwp#8143). Both answers come from one pass over the source (DOCX, TXT, Markdown, HTML, PPTX, XLSX, EPUB, ...).
     /// </summary>
     public TextScripts ScanScripts(string sourcePath, string sourceFormat)
     {
         var (shaping, unmeasured) = ComplexScripts.FindBothInFile(sourcePath, sourceFormat);
-        // An HWPX stays with rhwp, the most faithful renderer for it; only shaping sends it elsewhere.
-        return new TextScripts(shaping, sourceFormat == "hwpx" ? null : unmeasured);
+        return new TextScripts(shaping, unmeasured);
     }
 
     public EngineStatus GetStatus()
@@ -90,18 +93,18 @@ public sealed class RhwpConverter : IConverter, ITextShapingCheck
     public async Task<IReadOnlyList<string>> ConvertAsync(ConversionStep step, IProgress<double>? progress, CancellationToken cancellationToken)
     {
         var exe = _exe ?? Locate() ?? throw new InvalidOperationException("rhwp was not found.");
-        var temp = Path.Combine(step.WorkDirectory, $"rhwp-{Guid.NewGuid():N}.{step.To}");
+        var temp = Path.Combine(step.WorkDirectory, $"rhwp-{Guid.NewGuid():N}.pdf");
         try
         {
-            // Intermediate HWPX files include template fonts the user's original document never requested.
-            if (step.To == "pdf" && DocumentFonts.Missing(step.OriginalSourcePath ?? step.InputPath) is [_, ..] missing)
+            // The HWPX holds template fonts the user's document never asked for: the source's own fonts are checked.
+            if (DocumentFonts.Missing(step.OriginalSourcePath ?? step.InputPath) is [_, ..] missing)
                 step.MissingFonts?.Invoke(missing);
-            var input = step.To == "pdf" ? await PrepareAsync(exe, step, cancellationToken) : step.InputPath;
+            var input = await PrepareAsync(step, cancellationToken);
             var text = TextSize(input);
-            var characters = step.To == "pdf" ? Characters(input) : null;
+            var characters = Characters(input);
             progress?.Report(0.1);
 
-            if (step.To == "pdf" && UsesDirectBackend(step.OriginalSourcePath ?? step.InputPath))
+            if (UsesDirectBackend(step.OriginalSourcePath ?? step.InputPath))
             {
                 ProcessResult direct;
                 using (ProgressEstimate.Start(progress, Typical(characters, text, direct: true)))
@@ -111,15 +114,9 @@ public sealed class RhwpConverter : IConverter, ITextShapingCheck
                 File.Delete(temp); // the SVG backend draws what the direct one refused or left out
             }
 
-            string[] arguments = step.To switch
-            {
-                "pdf" => ["export-pdf", input, "-o", temp, .. RhwpInput.PdfOptions()],
-                "hwpx" => ["export-hwpx", step.InputPath, temp],
-                "hwp" => ["convert", step.InputPath, temp],
-                _ => throw new NotSupportedException(step.To),
-            };
+            string[] arguments = ["export-pdf", input, "-o", temp, .. RhwpInput.PdfOptions()];
             ProcessResult result;
-            using (ProgressEstimate.Start(progress, step.To == "pdf" ? Typical(characters, text, direct: false) : TypicalDuration))
+            using (ProgressEstimate.Start(progress, Typical(characters, text, direct: false)))
                 result = await ProcessRunner.RunAsync(exe, arguments, TimeLimit(text), cancellationToken);
             if (!Written(temp))
                 throw new InvalidOperationException($"rhwp failed (exit {result.ExitCode}). {result.StandardError.Trim()}");
@@ -180,21 +177,20 @@ public sealed class RhwpConverter : IConverter, ITextShapingCheck
         FormatRegistry.Detect(sourcePath) is { } format && SheetDocument.SourceFormats.Contains(format.Id);
 
     /// <summary>
-    /// The document rhwp renders: a copy with the fixes of <see cref="RhwpInput"/> (fonts, shape sizes, equation
-    /// scripts, tables floating in cells) when it needs any, else the original. An HWP is read through an HWPX copy for
-    /// that, and used as it is when nothing needs fixing or the HWPX copy fails.
+    /// The document rhwp renders: the source read into the document model and written as an HWPX package in the work
+    /// folder, then a copy with the fixes of <see cref="RhwpInput"/> (fonts, shape sizes, equation scripts, tables
+    /// floating in cells) when it needs any.
     /// </summary>
-    private static async Task<string> PrepareAsync(string exe, ConversionStep step, CancellationToken cancellationToken)
+    private static async Task<string> PrepareAsync(ConversionStep step, CancellationToken cancellationToken)
     {
-        var hwpx = step.InputPath;
-        if (step.From == "hwp")
-        {
-            hwpx = Path.Combine(step.WorkDirectory, $"rhwp-{Guid.NewGuid():N}.hwpx");
-            await ProcessRunner.RunAsync(exe, ["export-hwpx", step.InputPath, hwpx], TimeLimit(TextSize(step.InputPath)), cancellationToken);
-            if (!File.Exists(hwpx) || new FileInfo(hwpx).Length == 0)
-                return step.InputPath;
-        }
-        return RhwpInput.Prepare(hwpx, step.WorkDirectory) ?? step.InputPath;
+        // An HWPX this renderer wrote earlier (kept for a support case, or by the tests): drawn as it is.
+        if (step.From == "hwpx")
+            return RhwpInput.Prepare(step.InputPath, step.WorkDirectory) ?? step.InputPath;
+        var document = await DocumentReaders.ReadAsync(step.InputPath, step.From, step.WorkDirectory, cancellationToken,
+            ocrLayer: step.Preset.Pdf.Ocr);
+        var hwpx = Path.Combine(step.WorkDirectory, $"rhwp-{Guid.NewGuid():N}.hwpx");
+        HwpxWriter.Write(document, hwpx);
+        return RhwpInput.Prepare(hwpx, step.WorkDirectory) ?? hwpx;
     }
 
     /// <summary>How long one rhwp run on a document with <paramref name="textBytes"/> of text may take.</summary>
@@ -204,7 +200,7 @@ public sealed class RhwpConverter : IConverter, ITextShapingCheck
         return limit < MaxTimeLimit ? limit : MaxTimeLimit;
     }
 
-    /// <summary>The usual time of an <c>export-pdf</c> run: by its characters, else (an HWP) by its text size.</summary>
+    /// <summary>The usual time of an <c>export-pdf</c> run: by its characters, else by its text size.</summary>
     internal static TimeSpan Typical(long? characters, long textBytes, bool direct)
     {
         var typical = characters is { } count
@@ -249,13 +245,13 @@ public sealed class RhwpConverter : IConverter, ITextShapingCheck
         }
         catch (Exception ex) when (ex is InvalidDataException or IOException or UnauthorizedAccessException or XmlException)
         {
-            return null; // not a ZIP (an HWP) or not readable XML: the text size stands in
+            return null; // not a readable package: the text size stands in
         }
     }
 
     /// <summary>
     /// The size of a document's text, which rendering time follows: the unpacked section XML of an HWPX (pictures left
-    /// out), else three times the file (an HWP deflates its body text to about a third).
+    /// out), else three times the file (body text deflates to about a third).
     /// </summary>
     internal static long TextSize(string path)
     {
@@ -269,7 +265,7 @@ public sealed class RhwpConverter : IConverter, ITextShapingCheck
             if (sections > 0)
                 return sections;
         }
-        catch (InvalidDataException) { } // not a ZIP: an HWP
+        catch (InvalidDataException) { } // not a ZIP
         catch (IOException) { }
         catch (UnauthorizedAccessException) { }
         return new FileInfo(path).Length * 3;

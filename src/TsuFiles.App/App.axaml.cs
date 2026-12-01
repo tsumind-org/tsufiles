@@ -341,11 +341,9 @@ public partial class App : Application
         if (ownCopiesChanged)
             EngineEnvironment.OwnCopies = new Dictionary<string, string>(settings.EngineOwnCopies);
         var routesChanged = EngineEnvironment.LibreOfficeForSlides != settings.LibreOfficeForSlides
-                            || EngineEnvironment.LibreOfficeForHwp != settings.LibreOfficeForHwp
                             || EngineEnvironment.LibreOfficeForDocuments != settings.LibreOfficeForDocuments
                             || EngineEnvironment.LibreOfficeForSheets != settings.LibreOfficeForSheets;
         EngineEnvironment.LibreOfficeForSlides = settings.LibreOfficeForSlides;
-        EngineEnvironment.LibreOfficeForHwp = settings.LibreOfficeForHwp;
         EngineEnvironment.LibreOfficeForDocuments = settings.LibreOfficeForDocuments;
         EngineEnvironment.LibreOfficeForSheets = settings.LibreOfficeForSheets;
 

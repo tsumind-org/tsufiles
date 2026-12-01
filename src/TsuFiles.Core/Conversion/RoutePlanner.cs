@@ -1,7 +1,7 @@
 // Finds the cheapest chain of converters from a source format to a target format.
 //
 // Why a graph search: engines only know direct conversions (edges). Many useful conversions need
-// two hops, e.g. HWPX → PDF (rhwp) → PNG (PDFium). Treating formats as nodes and converter edges as
+// two hops, e.g. DOCX → PDF (rhwp) → PNG (PDFium). Treating formats as nodes and converter edges as
 // weighted arcs lets new engines automatically unlock new routes without touching any other code.
 
 using TsuFiles.Core.Formats;

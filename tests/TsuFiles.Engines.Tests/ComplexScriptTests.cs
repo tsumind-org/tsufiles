@@ -53,7 +53,6 @@ public class ComplexScriptTests(EngineFixture fx) : IClassFixture<EngineFixture>
         Assert.Equal("Hebrew", ComplexScripts.FindInFile(Text("hebrew.html", "<p>&#x5E9;&#x5DC;&#x5D5;&#x5DD;</p>"), "html"));
         Assert.Equal("Thai", ComplexScripts.FindInFile(Text("thai.rtf", @"{\rtf1 \u3585?\u3634?}"), "rtf"));
         Assert.Null(ComplexScripts.FindInFile(Text("plain.md", "# Title\n\nC:\\users\\me and &#169; 2026"), "md"));
-        Assert.Null(ComplexScripts.FindInFile(Text("binary.hwp", "ignored"), "hwp"));
 
         // Web archives: the HTML part, quoted-printable here, as Chrome saves it.
         const string Mhtml = "MIME-Version: 1.0\r\nContent-Type: multipart/related; boundary=\"b\"\r\n\r\n--b\r\n" +
@@ -136,20 +135,6 @@ public class ComplexScriptTests(EngineFixture fx) : IClassFixture<EngineFixture>
     }
 
     [Fact]
-    public void An_hwpx_stays_with_rhwp_for_unmeasured_letters()
-    {
-        // rhwp is the most faithful renderer for HWPX: Cyrillic in one only goes elsewhere when it needs shaping.
-        var path = Path.Combine(fx.NewFolder(), "report.hwpx");
-        using (var zip = System.IO.Compression.ZipFile.Open(path, System.IO.Compression.ZipArchiveMode.Create))
-        {
-            using var writer = new StreamWriter(zip.CreateEntry("Contents/section0.xml").Open());
-            writer.Write("<hs:sec xmlns:hs=\"http://www.hancom.co.kr/hwpml/2011/section\"><hp:t xmlns:hp=\"x\">보고서 Отчёт</hp:t></hs:sec>");
-        }
-        Assert.Equal("Cyrillic", ComplexScripts.FindUnmeasuredInFile(path, "hwpx"));
-        Assert.Null(new RhwpConverter().ScanScripts(path, "hwpx").WithoutWidths);
-    }
-
-    [Fact]
     public void A_character_reference_outside_unicode_is_skipped()
     {
         // &#1114112; (0x110000) and RTF \u-99999 (still negative past +0x10000) name no code point: a malformed
@@ -204,10 +189,9 @@ public class ComplexScriptTests(EngineFixture fx) : IClassFixture<EngineFixture>
         var folder = fx.NewFolder();
         var txt = Path.Combine(folder, "tamil.txt");
         await File.WriteAllTextAsync(txt, "தமிழ் மொழி\n한글 문단", TestContext.Current.CancellationToken);
-        var job = await fx.ConvertAsync([txt], new Preset { TargetFormat = "hwpx" });
-        Assert.Equal(JobState.Completed, job.State);
+        var hwpx = await fx.WriteHwpxAsync(txt);
 
-        Assert.Equal("Tamil", ComplexScripts.FindInFile(job.Outputs.Single(), "hwpx"));
+        Assert.Equal("Tamil", ComplexScripts.FindInFile(hwpx, "hwpx"));
         Assert.Null(ComplexScripts.FindInFile(await fx.MakeHwpxAsync(fx.NewFolder()), "hwpx"));
     }
 

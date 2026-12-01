@@ -141,7 +141,7 @@ public class FormatFieldsTests
         Assert.Equal(
             new Dictionary<FormatGrade, int>
             {
-                [FormatGrade.Everyday] = 19,
+                [FormatGrade.Everyday] = 17,
                 [FormatGrade.General] = 94,
                 [FormatGrade.Specialist] = 107,
                 [FormatGrade.Legacy] = 49,
@@ -189,8 +189,6 @@ public class FormatFieldsTests
     [InlineData("heic")]
     [InlineData("pdf")]
     [InlineData("docx")]
-    [InlineData("hwpx")]
-    [InlineData("hwp")]
     [InlineData("xlsx")]
     [InlineData("csv")]
     [InlineData("pptx")]

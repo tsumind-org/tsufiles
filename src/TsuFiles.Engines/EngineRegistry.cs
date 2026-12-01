@@ -49,7 +49,6 @@ public static class EngineRegistry
         new MarkdownConverter(),
         new SpreadsheetConverter(),
         new OoxmlConverter(),
-        new HwpxConverter(),
         new ArchiveConverter(),
         new VectorConverter(),
         new IcnsConverter(),

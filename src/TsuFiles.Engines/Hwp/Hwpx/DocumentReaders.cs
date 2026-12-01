@@ -1,6 +1,7 @@
-// The one place that knows how to read a file of some format into the document model (HDocument). The HWPX writer
-// (HwpxConverter) and the DOCX writer (DocxWriterConverter) take their input formats from here, so a new reader is one
-// line in BuiltIn and both writers (and every route through them) pick it up.
+// The one place that knows how to read a file of some format into the document model (HDocument). The built-in PDF
+// renderer (RhwpConverter: the model through the HWPX writer and rhwp) and the DOCX writer (DocxWriterConverter) take
+// their input formats from here, so a new reader is one line in BuiltIn and both (and every route through them) pick
+// it up.
 
 using System.Globalization;
 using System.Text;
@@ -44,8 +45,6 @@ internal static class DocumentReaders
         ["potm"] = PptxReader.Read,
         ["ppsx"] = PptxReader.Read,
         ["pdf"] = PdfDocumentReader.ReadLayout,
-        // HWP comes here as HWPX, converted by rhwp first (the route planner adds that step).
-        ["hwpx"] = HwpxReader.Read,
         ["html"] = HtmlReader.Read,
         ["mhtml"] = MhtmlArchive.ReadDocument, // the saved page with its pictures, sanitized like an e-mail
         ["epub"] = EpubReader.Read,
@@ -64,7 +63,7 @@ internal static class DocumentReaders
 
     /// <summary>
     /// Extra cost of reading a PDF: its text is rebuilt from positioned words, so a route that keeps the source's own
-    /// structure wins (HWP → HWPX → DOCX rather than HWP → PDF → DOCX), while PDF files themselves still convert.
+    /// structure wins (DOCX → DOCX writer rather than DOCX → PDF → DOCX), while PDF files themselves still convert.
     /// </summary>
     public const int PdfPenalty = 6;
 

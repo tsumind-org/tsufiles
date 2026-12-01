@@ -22,7 +22,7 @@ internal static class CsvFormat
 
     private static Workbook Read(string path, char? delimiter)
     {
-        var text = HwpxConverter.DecodeText(File.ReadAllBytes(path));
+        var text = DocumentReaders.DecodeText(File.ReadAllBytes(path));
         var sheet = new Worksheet(Path.GetFileNameWithoutExtension(path));
         var rows = Parse(text, delimiter ?? DetectDelimiter(text));
         var widths = new Dictionary<int, double>();

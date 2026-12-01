@@ -155,7 +155,7 @@ jobs:
           path: build/.cache/zig-x86_64-windows-0.16.0
           key: zig-0.16.0-x86_64-windows
 
-      # rhwp, 7-Zip and ExifTool are small; with them the HWP/HWPX, archive and metadata engine tests run too
+      # rhwp, 7-Zip and ExifTool are small; with them the PDF renderer, archive and metadata engine tests run too
       # (LibreOffice is skipped to save time).
       - name: Fetch rhwp, 7-Zip and ExifTool for engine tests
         shell: pwsh

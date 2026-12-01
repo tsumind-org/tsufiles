@@ -1,4 +1,4 @@
-// Describes a file format TsuFiles understands (e.g. "png", "hwpx") and groups formats into categories.
+// Describes a file format TsuFiles understands (e.g. "png", "docx") and groups formats into categories.
 
 namespace TsuFiles.Core.Formats;
 
@@ -10,7 +10,6 @@ public enum FormatCategory
     Document,
     Spreadsheet,
     Presentation,
-    Hwp,
     Text,
     Video,
     Audio,

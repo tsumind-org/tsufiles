@@ -25,6 +25,8 @@ public class OfficeTests(EngineFixture fx) : IClassFixture<EngineFixture>
 
     private async Task<IReadOnlyList<string>> ConvertAsync(string input, string target)
     {
+        if (target == "hwpx")
+            return [await fx.WriteHwpxAsync(input)];
         var job = await fx.ConvertAsync([input], new Preset { TargetFormat = target });
         Assert.True(job.State == JobState.Completed, string.Join("; ", job.Files.Select(f => $"{f.ErrorKey} {f.ErrorDetail}")));
         return [.. job.Outputs];
@@ -369,13 +371,10 @@ public class OfficeTests(EngineFixture fx) : IClassFixture<EngineFixture>
     [Theory]
     [InlineData("xlsx", "csv", "spreadsheet")]
     [InlineData("csv", "xlsx", "spreadsheet")]
-    [InlineData("xlsx", "hwpx", "hwpx-writer")]
-    [InlineData("csv", "hwpx", "hwpx-writer")]
-    [InlineData("pptx", "hwpx", "hwpx-writer")]
-    [InlineData("xlsx", "pdf", "hwpx-writer,rhwp")]
-    [InlineData("csv", "pdf", "hwpx-writer,rhwp")]
-    [InlineData("pptx", "pdf", "hwpx-writer,rhwp")]
-    [InlineData("docx", "pdf", "hwpx-writer,rhwp")]
+    [InlineData("xlsx", "pdf", "rhwp")]
+    [InlineData("csv", "pdf", "rhwp")]
+    [InlineData("pptx", "pdf", "rhwp")]
+    [InlineData("docx", "pdf", "rhwp")]
     public void Office_files_convert_without_optional_engines(string from, string to, string engines)
     {
         Assert.Equal(engines.Split(','), BuiltInPlanner("rhwp").Plan(from, to)!.Steps.Select(s => s.Converter.Id));

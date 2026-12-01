@@ -6,6 +6,7 @@ using System.IO.Compression;
 using System.Text;
 using ImageMagick;
 using TsuFiles.Core.Conversion;
+using TsuFiles.Core.Formats;
 using TsuFiles.Core.Presets;
 using TsuFiles.Core.Settings;
 using TsuFiles.Engines.Hwp.Hwpx;
@@ -51,6 +52,8 @@ public class HwpxWriterTests(EngineFixture fx) : IClassFixture<EngineFixture>
 
     private async Task<string> ConvertAsync(string input, string target = "hwpx")
     {
+        if (target == "hwpx")
+            return await fx.WriteHwpxAsync(input);
         var job = await fx.ConvertAsync([input], new Preset { TargetFormat = target });
         var errors = string.Join("; ", job.Files.Select(f => $"{f.ErrorKey} {f.ErrorDetail}"));
         Assert.True(job.State == JobState.Completed, errors);
@@ -165,9 +168,9 @@ public class HwpxWriterTests(EngineFixture fx) : IClassFixture<EngineFixture>
     {
         Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
         const string Text = "한글 텍스트 파일";
-        Assert.Equal(Text, HwpxConverter.DecodeText(Encoding.GetEncoding(949).GetBytes(Text)));
-        Assert.Equal(Text, HwpxConverter.DecodeText([0xEF, 0xBB, 0xBF, .. Encoding.UTF8.GetBytes(Text)]));
-        Assert.Equal(Text, HwpxConverter.DecodeText(Encoding.Unicode.GetPreamble().Concat(Encoding.Unicode.GetBytes(Text)).ToArray()));
+        Assert.Equal(Text, DocumentReaders.DecodeText(Encoding.GetEncoding(949).GetBytes(Text)));
+        Assert.Equal(Text, DocumentReaders.DecodeText([0xEF, 0xBB, 0xBF, .. Encoding.UTF8.GetBytes(Text)]));
+        Assert.Equal(Text, DocumentReaders.DecodeText(Encoding.Unicode.GetPreamble().Concat(Encoding.Unicode.GetBytes(Text)).ToArray()));
     }
 
     [Theory]
@@ -201,11 +204,14 @@ public class HwpxWriterTests(EngineFixture fx) : IClassFixture<EngineFixture>
     }
 
     [Fact]
-    public void Docx_is_written_by_the_built_in_writer_in_one_step()
+    public void Hwp_and_hwpx_are_no_longer_formats_users_convert()
     {
+        // Phiếu TG1 G3a-2: the HWPX writer only feeds the built-in PDF renderer.
+        Assert.Null(FormatRegistry.FindById("hwpx"));
+        Assert.Null(FormatRegistry.FindById("hwp"));
+        Assert.DoesNotContain(fx.Converters, c => c.Edges.Any(e => e.From is "hwp" or "hwpx" || e.To is "hwp" or "hwpx"));
         var catalog = new ConverterCatalog(fx.Converters) { Priority = new AppSettings().EnginePriority };
-        var route = catalog.CreatePlanner().Plan("docx", "hwpx");
-        Assert.Equal("hwpx-writer", Assert.Single(route!.Steps).Converter.Id);
+        Assert.Equal("rhwp", Assert.Single(catalog.CreatePlanner(["rhwp"]).Plan("docx", "pdf")!.Steps).Converter.Id);
     }
 
     [Theory]

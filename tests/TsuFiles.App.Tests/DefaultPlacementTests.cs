@@ -309,9 +309,7 @@ public class DefaultPlacementTests(ITestOutputHelper output)
             + $"GITHUB_WORKFLOW={Ci("GITHUB_WORKFLOW")}; GITHUB_JOB={Ci("GITHUB_JOB")}; "
             + $"RUNNER_OS={Ci("RUNNER_OS")}; RUNNER_ARCH={Ci("RUNNER_ARCH")}; "
             + $"LibreOffice={catalog.StatusOf(libreOffice).IsAvailable}; "
-            + $"H2Orestart={libreOffice.Edges.Any(e => e.From == "hwp")}; "
             + $"LibreOfficeForSlides={EngineEnvironment.LibreOfficeForSlides}; "
-            + $"LibreOfficeForHwp={EngineEnvironment.LibreOfficeForHwp}; "
             + $"LibreOfficeForDocuments={EngineEnvironment.LibreOfficeForDocuments}; "
             + $"LibreOfficeForSheets={EngineEnvironment.LibreOfficeForSheets}";
     }
