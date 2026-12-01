@@ -55,7 +55,8 @@ en: macOS is paused until Q1 2027: 2.4.1 is the last macOS release; Windows and 
 vi: Bỏ các bộ xử lý trùng lặp (Pandoc, Calibre, Apple Vision, Unhwp): mỗi loại tệp chỉ một cách chuyển, kết quả như nhau trên mọi máy; nhận dạng chữ dùng Tesseract
 en: Duplicate engines are gone (Pandoc, calibre, Apple Vision, Unhwp): one way to convert each file type, the same result on every computer; text recognition uses Tesseract
 vi: PDF scan/ảnh chụp sang Word: chữ nhận dạng sửa được, nằm đúng chỗ trên trang, giữ đường kẻ, bảng, con dấu, chữ ký; nhận chữ đậm, nghiêng, màu chữ
-en: Scanned PDF to Word: recognized text you can edit, in place on the page, with the scan's rules, tables, seals and signatures; bold, italic and text colour detected
+en: Scanned PDF to Word: recognized text you can edit, in place on the page, with the scan's rules, tables, seals and signatures; bold, italic and text colour detectedvi: PDF do Excel/Word xuất (phông không nhúng) sang Excel nhận đúng bảng; sang Word chữ không đè lên đường kẻ bảng
+en: PDFs printed from Excel or Word (fonts not embedded) convert to Excel with their tables; to Word, text no longer runs over table rules
 -->
 
 ### English summary
@@ -67,6 +68,7 @@ en: Scanned PDF to Word: recognized text you can edit, in place on the page, wit
 - **Microsoft Office on Windows:** where Word, Excel or PowerPoint is installed, DOCX·DOC·RTF·ODT, XLSX·XLS·ODS and PPTX·PPT·ODP go to PDF (and old DOC·XLS·PPT to DOCX·XLSX·PPTX) through Office itself, so the PDF is exactly what Office prints: fonts, page breaks, print areas and fit-to-page. Checked on 9 Word and 8 Excel administrative files: page for page the same as Word's and Excel's own export (the built-in/LibreOffice route reached 92% on Word files and lost pages on Excel ones: 96 pages became 4). Macros never run, links to other files are not updated, files are opened read-only and a password-protected file stops instead of waiting on a hidden dialog. A workbook Office cannot finish within 5 minutes (one whose print area spans thousands of pages) or a file it cannot open goes on through LibreOffice or the built-in engines. Without Office nothing changes. (This reverses "TsuFiles never uses software installed on the system" for Office only.)
 - **Scanned PDF to Word, editable and in place:** with text recognition on (**Preset > Recognize text (OCR)**, language Vietnamese, or `--ocr vie` on the command line) and the exact layout, each recognized word becomes text at its place on the page, in Times New Roman at the size its width on the scan gives; the scan stays behind the text with the recognized words' strokes painted out in the paper's colour, so table rules, seals, signatures and pictures are kept and nothing shows twice. Lines with thick strokes become bold, leaning ones italic, and each word takes the colour of its print. Vietnamese recognition uses Tesseract's accurate `tessdata_best` model (12 MB, downloaded on first use). Checked with Microsoft Word on 5 scanned administrative documents (92 pages): the same page count everywhere and 93-99.5% of the ink in place. Recognition is not perfect: proofread names and numbers.
 - **Text recognition reads Vietnamese by default.** New presets, the built-in OCR presets and the preset editor start with Vietnamese (the accurate `tessdata_best` model) instead of English; your own presets with recognition on keep their language.
+- **PDFs printed from Excel or Word** (fonts not embedded, as Office does with Times New Roman): PDF to XLSX, ODS and CSV now find their ruled tables (it used to say the PDF had no tables) and keep a date and the name in the next cell apart; in PDF to Word, text on either side of a table's vertical rule goes in separate text boxes, so a wider font in Word no longer pushes it over the rule.
 - **PDF to DOCX** keeps signature and stamp annotations and turns side-by-side text blocks into borderless tables.
 - **Send with Lotus Share:** when Lotus Share is installed, each result card on Home has a share button that opens Lotus Share with the results ready to send. TsuFiles opens no extra network port for this.
 - **TsuMIND app ids (Linux):** the launcher is now `com.tsumind.tsufiles.desktop` and the GNOME extension `tsufiles-donut@tsumind.com`. `install.sh --upgrade` removes the launcher and extension TsuFiles installed under the old ids (the extension stays on if it was), so nothing shows twice; sign out and in once so GNOME Shell loads the new extension. The next macOS release uses the bundle id `com.tsumind.tsufiles`: macOS asks for the Accessibility and Finder Automation permissions once more, and the previous "start with the system" entry is removed on first launch.
@@ -78,6 +80,9 @@ en: Scanned PDF to Word: recognized text you can edit, in place on the page, wit
 
 ### Chi tiết (tiếng Việt)
 
+- **PDF do Excel/Word xuất (phông không nhúng vào tệp)**: PDF sang XLSX/ODS/CSV nay nhận đúng bảng có đường kẻ (trước
+  đây báo "PDF không có bảng") và không dính ngày tháng với họ tên ở ô bên cạnh thành một chữ; PDF sang Word đặt chữ hai
+  bên đường kẻ dọc của bảng vào hai hộp chữ riêng, phông trong Word rộng hơn cũng không đẩy chữ đè lên đường kẻ.
 - **Bảo mật dữ liệu cài đặt (Linux/macOS)**: `settings.json`, `presets.json`, `profiles.json`, `history.json` chứa đường
   dẫn riêng (thư mục theo dõi, lịch sử) nay chỉ chủ tài khoản đọc được (quyền 600, thư mục 700); tệp của bản cũ tự về
   600 ở lần lưu kế tiếp.

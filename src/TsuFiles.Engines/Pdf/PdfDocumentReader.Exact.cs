@@ -122,7 +122,9 @@ internal sealed partial class PdfDocumentReader
                             Anchor = new HAnchor("PAPER", "LEFT", 0, "PAPER", "TOP", 0, "BEHIND_TEXT", AllowOverlap: true),
                         });
                     }
-                    foreach (var line in ExactLines(words))
+                    // Đường kẻ dọc (ranh giới ô bảng, cột): chữ hai bên không chung một hộp, kẻo lệch font đẩy chữ đè lên đường kẻ.
+                    var columnRules = PageRules(page.Paths).Rules.Where(r => !r.Horizontal).ToList();
+                    foreach (var line in ExactLines(words, columnRules))
                         holder.Inlines.Add(LineBox(line, page.Height, fonts));
                     // The annotation layer (signatures, seals, the stamped number) in front, as the PDF shows it.
                     if (words.Count > 0)
@@ -241,10 +243,27 @@ internal sealed partial class PdfDocumentReader
 
     /// <summary>
     /// The words as runs on a line: words on the same baseline, left to right, split where the gap is wider than two
-    /// ems (columns, table cells, a date far to the right), so each run sits where the PDF has it.
+    /// ems (columns, table cells, a date far to the right) or a vertical rule of the page runs between two words (table
+    /// cells close together), so each run sits where the PDF has it.
     /// </summary>
-    private static List<ExactLine> ExactLines(List<TextWord> words)
+    private static List<ExactLine> ExactLines(List<TextWord> words, IReadOnlyList<Rule>? verticalRules = null)
     {
+        bool RuleBetween(TextWord left, TextWord right)
+        {
+            if (verticalRules is null)
+                return false;
+            var top = Math.Max(left.Top, right.Top);
+            var bottom = Math.Min(left.Bottom, right.Bottom);
+            foreach (var rule in verticalRules)
+            {
+                var reach = rule.Thickness / 2 + 0.5;
+                if (rule.Position >= left.Right - reach && rule.Position <= right.Left + reach
+                    && rule.Start <= top && rule.End >= bottom)
+                    return true;
+            }
+            return false;
+        }
+
         var lines = new List<ExactLine>();
         var rows = new List<List<TextWord>>();
         foreach (var word in words.OrderByDescending(w => w.Baseline).ThenBy(w => w.Left))
@@ -263,7 +282,7 @@ internal sealed partial class PdfDocumentReader
             for (var i = 1; i < row.Count; i++)
             {
                 var gap = row[i].Left - current[^1].Right;
-                if (gap > 2 * Math.Max(row[i].Size, current[^1].Size) || gap < -0.5 * row[i].Size)
+                if (gap > 2 * Math.Max(row[i].Size, current[^1].Size) || gap < -0.5 * row[i].Size || RuleBetween(current[^1], row[i]))
                 {
                     lines.Add(new ExactLine(current));
                     current = [];

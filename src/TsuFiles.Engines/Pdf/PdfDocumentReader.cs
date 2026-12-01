@@ -363,6 +363,65 @@ internal sealed partial class PdfDocumentReader
     }
 
     /// <summary>
+    /// PdfPig's word extractor with its usual gap (a fifth of the wider of the letters, or of their size), measured with
+    /// a letter's advance where its glyph box is a missing font's whole bounding box (see <see cref="HorizontalBox"/>):
+    /// with that box a date and the signer's name in the next cell, 4 pt apart, made one word.
+    /// </summary>
+    private static readonly NearestNeighbourWordExtractor WordExtractor = new(new NearestNeighbourWordExtractor.NearestNeighbourWordExtractorOptions
+    {
+        MaximumDistance = (a, b) =>
+        {
+            var gap = 0.2 * Math.Max(Math.Max(LetterWidth(a), a.PointSize), Math.Max(LetterWidth(b), b.PointSize));
+            return a.TextOrientation == TextOrientation.Other || b.TextOrientation == TextOrientation.Other ? 2 * gap : gap;
+        },
+    });
+
+    /// <summary>A letter's glyph width, or its advance when the glyph box is far wider than the advance.</summary>
+    private static double LetterWidth(Letter letter)
+    {
+        var advance = Math.Abs(letter.EndBaseLine.X - letter.StartBaseLine.X);
+        var glyph = letter.BoundingBox.Width;
+        return advance > 0 && glyph > 2 * advance + 0.5 * Math.Max(1, letter.PointSize) ? advance : glyph;
+    }
+
+    /// <summary>
+    /// A word's box from where its letters are drawn. A font left out of the PDF (Office's "Times New Roman" without the
+    /// file, as Excel and Word print it) has no glyph outlines here, and PdfPig gives every letter the font's whole
+    /// bounding box: 33 pt wide for a 13 pt digit, so a word in a table cell reaches over the next column's rule. Such a
+    /// letter takes its advance on the baseline instead, between the font's usual ascent and descent.
+    /// </summary>
+    private static PdfRectangle HorizontalBox(PdfRectangle box, IReadOnlyList<Letter> letters)
+    {
+        double? left = null, right = null, top = null, bottom = null;
+        var bogus = false;
+        foreach (var letter in letters)
+        {
+            if (string.IsNullOrWhiteSpace(letter.Value))
+                continue;
+            var glyph = letter.BoundingBox;
+            var start = Math.Min(letter.StartBaseLine.X, letter.EndBaseLine.X);
+            var end = Math.Max(letter.StartBaseLine.X, letter.EndBaseLine.X);
+            var size = Math.Max(1, letter.PointSize);
+            double l, r, tp, bt;
+            if (LetterWidth(letter) != glyph.Width)
+            {
+                bogus = true;
+                (l, r) = (start, end);
+                (tp, bt) = (letter.StartBaseLine.Y + 0.75 * size, letter.StartBaseLine.Y - 0.22 * size);
+            }
+            else
+            {
+                (l, r, tp, bt) = (glyph.Left, glyph.Right, glyph.Top, glyph.Bottom);
+            }
+            left = Math.Min(left ?? l, l);
+            right = Math.Max(right ?? r, r);
+            top = Math.Max(top ?? tp, tp);
+            bottom = Math.Min(bottom ?? bt, bt);
+        }
+        return bogus && left is { } a && right is { } b && top is { } c && bottom is { } d ? new PdfRectangle(a, d, b, c) : box;
+    }
+
+    /// <summary>
     /// The visible words of <paramref name="page"/> (and its invisible OCR words when the text is read or OCR was asked
     /// for), with their places and formatting. Words that do not run left to right on the page are left out; when
     /// <paramref name="skipped"/> is given, their boxes are added to it (the exact layout keeps them as pixels).
@@ -383,11 +442,11 @@ internal sealed partial class PdfDocumentReader
         }
         else
         {
-            var found = NearestNeighbourWordExtractor.Instance.GetWords(pageLetters.Where(l => l.Value.Length > 0).ToList())
+            var found = WordExtractor.GetWords(pageLetters.Where(l => l.Value.Length > 0).ToList())
                 .Where(w => w.Letters.Count > 0).ToList();
             skipped?.AddRange(found.Where(w => w.TextOrientation != TextOrientation.Horizontal).Select(w => w.BoundingBox));
             pageWords = found.Where(w => w.TextOrientation == TextOrientation.Horizontal)
-                .Select(w => new PageWord(w.Text, w.BoundingBox, w.Letters, w.Letters[0]));
+                .Select(w => new PageWord(w.Text, HorizontalBox(w.BoundingBox, w.Letters), w.Letters, w.Letters[0]));
         }
 
         var words = new List<TextWord>();
