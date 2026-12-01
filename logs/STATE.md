@@ -21,7 +21,7 @@
 - [x] 01/12: ĐÃ GỘP #167 (XK1/XK2, script ký tự nạp passphrase), #168 (bộ quy ước v10.10.0, TM7XR), #169 (MH1).
 - [x] 01/12: Phase VP1 (PLAN) - rà định dạng PDF↔Word/Excel bằng Word thật: đường kẻ PDF→Word đã giữ trên `main` (2.4.1 mất,
       cần phát hành); sửa PDF phông không nhúng (sang Excel nhận bảng) + chữ hai bên đường kẻ dọc tách hộp (nhánh
-      `fix/pdf-word-tach-o-bang`); làm sạch worktree/nhánh cục bộ. Còn 👤: xoá nhánh xa đã gộp, Excel COM trên máy thử.
+      `fix/pdf-word-tach-o-bang`); làm sạch worktree/nhánh cục bộ. Chủ dự án đã xoá 77 nhánh xa đã gộp + bật tự xoá nhánh khi gộp (01/12). Còn 👤: Excel COM trên máy thử.
 - [ ] Lỗi môi trường đã biết (không do mã): `AnnotationTests.A_pen_line_text...` đỏ cục bộ cả trên `main` (thiếu phông Hàn
       trên WSL sau TG1); `ArchiveTests.Combine...` đỏ khi /tmp (tmpfs) còn < 100 MB.
 - [ ] ⚡ TIẾP THEO: bước kế của `docs/PLAN.md` (TG1 G3b ...); chưa có phiếu ngoài nào chờ repo này.
