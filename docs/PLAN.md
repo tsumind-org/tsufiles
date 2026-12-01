@@ -48,3 +48,43 @@ Windows: không có `tsudev` trong AppUserModelID/registry/mutex (`src/TsuFiles.
 | B10 updater + gói | B8 xong + kênh `*.tsumind.com` phục vụ | `phien-ban.json` trên tên mới; winget `tsumind.TsuFiles` (`packaging/package.json`), Scoop/Homebrew/APT-RPM theo phiếu repo gói; giữ tệp `tsudev-files-*` cho updater 2.4.0-vn.1; xoá mục TẠM "B10" |
 | Bước 5 org trống `tsudev-org` | Mọi repo về 0 dòng `tsudev-org/` | Việc của phiên điều phối - repo này đã về 0 (trừ lịch sử + chứng thực bản cũ) |
 | TM11 dọn song song | Phiếu TM11 | Bỏ đọc tên biến/khoá cũ (`TMNC-EXCEPTION`) |
+
+## Phase UQ1 - TG1 G3a2: bỏ HWP/HWPX (nhánh cục bộ có sẵn)
+
+Chủ dự án uỷ quyền 01/12/2026 làm tiếp tới hết (kể cả repo tệp build + khoá dự phòng).
+
+- [x] Rebase `feat/tg1-g3a2-bo-hwp` (worktree `../tsufiles-g3b`, schema 82) lên `main`, giải xung đột với #145 (schema 81)
+- [x] Build 0 cảnh báo, `dotnet format --severity warn`, Core/Cli/Engines lọc vùng sửa, i18n, `doi-ten --kiem`, lock NuGet
+- [x] Mở PR **#158**; chạm vùng code owner (workflow, `build/`, SECURITY, THIRD-PARTY-NOTICES) ⇒ 👤 duyệt
+
+Nghiệm thu: CI xanh. (Sửa 01/12: rhwp VẪN giữ - G3a2 chỉ bỏ định dạng HWP; rhwp ARM64 chuyển sang UQ2.)
+
+## Phase UQ2 - Repo tệp build `tsumind-org/tsufiles-assets` (làm lại P1 #42)
+
+- [x] Kiểm tên `tsufiles-assets` không thuộc danh sách tên cũ cấm; tạo repo công khai trong `tsumind-org` (README, LICENSE
+      ghi nguồn + giấy phép từng tệp), bật immutable releases, secret scanning + push protection
+- [x] Tải tệp đang ghim từ `dl.filee.sh` (phông Noto, Magick.Native macOS 2026.1010.1943, rhwp ARM64), đối chiếu SHA-256 ghim, đăng lên
+      Release bất biến; đo lại SHA-256 từ URL mới
+- [x] Đổi URL trong `build/fetch-*.ps1`, tài liệu, bỏ bước gương R2 upstream ở `sign-release.ps1` - PR **#159** (👤 duyệt); #42 đã đóng
+
+Nghiệm thu: `git grep dl.filee.sh` chỉ còn trích dẫn lịch sử (`sign-release.ps1` gương R2 upstream ghi rõ không dùng);
+CI xanh. PR chạm `build/` ⇒ 👤 duyệt.
+
+## Phase UQ3 - Vòng khoá cập nhật + khoá dự phòng (làm lại P3 #44)
+
+- [ ] `UpdateSignature.Verify` nhận vòng khoá `<chính>|<dự phòng>` (2-4 khoá), từ chối SPKI có byte thừa; test vòng khoá +
+      test âm (khoá ngoài vòng, chữ ký sai)
+- [ ] Tạo khoá dự phòng P-256 ngoài git: `~/.config/tsufiles/keys/update-key-du-phong.enc.pem` (PKCS#8 mã hoá, 600, thư mục
+      700); passphrase ngẫu nhiên ở tệp riêng `~/.config/tsumind/tsufiles-khoa-du-phong.env` (600). KHÔNG in giá trị
+- [ ] Thêm khoá công khai dự phòng vào `TsuFilesUpdatePublicKey`; `sign-checksums-vn.sh` kiểm khoá thuộc vòng
+- [ ] `docs/vi/PHAT-HANH.md` mục quy trình thay khoá; đóng #44 kèm liên kết
+- [ ] 👤 chép khoá dự phòng + passphrase ra nơi ngoại tuyến (USB mã hoá / trình quản lý mật khẩu) rồi xoá tệp passphrase
+      khỏi máy; cân nhắc mã hoá khoá chính (`update-key.pem` đang ở dạng thô)
+
+Nghiệm thu: test xanh; bản đã cài (chỉ tin khoá chính) không đổi hành vi; khoá chính KHÔNG đổi/xoay. PR chạm vùng code
+owner ⇒ 👤 duyệt.
+
+## Phase chờ bên ngoài (giữ ở TM7b)
+
+- TM7XR: đồng bộ bộ quy ước v10.10.0 khi `tsumind-standards` có tag.
+- B9: **MỞ KHOÁ 01/12** - `files.tsumind.com`, `tsumind.com` đều 200 (điều phối deploy Worker `215e7d44`). Làm theo bảng TM7b.

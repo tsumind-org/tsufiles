@@ -9,6 +9,10 @@
 
 ## Hàng đợi task (làm từ trên xuống)
 
+- [ ] ⚡⚡⚡ **TIẾP THEO (uỷ quyền 01/12: làm tới hết)** - `docs/PLAN.md` Phase UQ1-UQ3 + B9:
+      UQ1 #158 (G3a2) và UQ2 #159 (repo `tsumind-org/tsufiles-assets` đã tạo, 3 Release bất biến) chờ 👤 duyệt rồi agent gộp.
+      Kế: **B9** (đã mở khoá: hai tên miền 200; deploy website nhờ phiên điều phối) rồi **UQ3** khoá dự phòng (#44 lỗi thời,
+      đóng khi xong). Chờ ngoài: TM7XR khi bộ quy ước có tag v10.10.0.
 - [x] 01/12 (phiên tsufiles-7b): ĐÃ GỘP #152 (CODEOWNERS → team), #155 (ADR-0007: code owner chỉ vùng nhạy cảm; agent
       tự gộp PR của phiên khi check xanh, không `--admin`), #145 (TG1 G3b, schema 81), #156 (TMD1), #138 (Dependabot,
       lock NuGet sinh lại sau #145). PR tài khoản ngoài máy: thống kê + xin ý kiến chủ dự án (bộ nhớ agent).

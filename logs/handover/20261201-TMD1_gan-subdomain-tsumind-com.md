@@ -80,3 +80,8 @@ Lưu ý riêng:
   - B9 (phiếu TM7): CHỜ host mới trả 200 sau deploy.
 - 01/12/2026 - chủ dự án chốt phương án (a): KHÔNG có token dự án; phiên điều phối gắn domain + deploy hộ bằng token
   điều phối (phiếu tsudev-standards `20261201-TMD1b`). Script nhận tệp token qua `TSUFILES_CF_ENV`, không còn đường cứng.
+
+## Ghi chú phiên điều phối (01/12/2026, TMD1)
+
+- ĐÃ DEPLOY HỘ (TMD1b, phương án a): `tools/deploy-website.sh` từ `origin/main` (gồm #156, f1b6deab) trong worktree sạch; Worker `tsufiles` version `215e7d44`, routes `files.tsudev.com` + `files.tsumind.com`. ĐẠT P1-T40; `/phien-ban.json` 200 ở cả hai host.
+- ĐÃ đưa `files.tsudev.com` + `/phien-ban.json` vào `exempt_host_paths` (`tsumind-infra/iac/zone-tsudev/zone.json`) - miễn trừ theo host+đường dẫn, áp TRƯỚC khi host vào `redirect_ready_hosts`. B9 làm được ngay.
