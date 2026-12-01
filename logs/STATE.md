@@ -9,11 +9,15 @@
 
 ## Hàng đợi task (làm từ trên xuống)
 
-- [ ] 👤 **01/12 (phiên tsufiles-7b) - THỨ TỰ DUYỆT**: (1) **#152** CODEOWNERS → team (phải gộp TRƯỚC: `CODEOWNERS` trên
-      `main` vẫn trỏ `@tsudev-tsudev` = TÀI KHOẢN GIỮ TÊN, phiếu `20261201-ACC1R`; duyệt bằng `tsumind-tsudev`, không dùng
-      `nguyentrangtinhsu`); (2) agent kiểm CI rồi gộp **#138**; (3) **#145** TG1 G3b đã rebase lên `main` (`344c3e97`), CI
-      xanh hết (Engines 2704 test trên Windows + Linux), chỉ chờ duyệt code owner - quyết định ở phiếu `20261201-01` mục 2.
-      Sau #145: rebase nhánh cục bộ `feat/tg1-g3a2-bo-hwp` (worktree `../tsufiles-g3b`, schema 82, CHƯA đẩy).
+- [ ] 👤 **01/12 (phiên tsufiles-7b)**: #152 ĐÃ GỘP (`b0dcfb64`, codeowners/errors = 0). Code owner nay là team
+      `chu-so-huu` = chỉ `nguyentrangtinhsu`. Chủ dự án uỷ quyền agent tự gộp PR của phiên (ADR-0007, **#155** - 👤 duyệt
+      1 lần bằng `nguyentrangtinhsu`). Sau #155: agent tự gộp #154 (tài liệu). Vẫn cần 👤 duyệt: **#145** (TG1 G3b, sửa
+      THIRD-PARTY-NOTICES; quyết định ở phiếu `20261201-01` mục 2), **#156** (TMD1, sửa `wrangler.jsonc`), **#138**
+      (Dependabot - tài khoản ngoài máy, sửa `Directory.Packages.props`). Sau #145: rebase `feat/tg1-g3a2-bo-hwp`
+      (worktree `../tsufiles-g3b`, schema 82, chưa đẩy).
+- [ ] 👤 **TMD1** (phiếu `20261201-TMD1`): tạo token `~/.config/tsumind/tsufiles-cloudflare.env` theo `website/README.md`
+      ("Triển khai bằng token của dự án"), gộp #156, chạy `tools/deploy-website.sh` ⇒ `files.tsumind.com` 200 ⇒ agent làm B9.
+      Miễn trừ 301 bắt buộc: `files.tsudev.com/phien-ban.json` (đã báo phiên điều phối).
 - [ ] GH1 (30/11, phiếu `logs/handover/20261127-GH1_*.md` mục 4): CI `main` chập chờn đã sửa (#150), Dependabot #136/#137 gộp. Còn: **#138** xanh nhưng chờ duyệt code owner; **#152** CODEOWNERS → `@tsumind-org/chu-so-huu` (👤 duyệt, gộp trước rồi #138). B11 CHANGELOG #151 đã gộp.
 - [ ] ⚡⚡⚡⚡⚡⚡ TIẾP THEO (30/11/2026): **TM7 đổi tên TsuMIND** - `docs/PLAN.md` + phiếu
       `logs/handover/20261130-TM7_doi-ten-tsudev-tsumind.md` mục 7. Xong: B11 (#147 đã gộp), TM7a (#148 đã gộp), TM7c
