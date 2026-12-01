@@ -14,6 +14,9 @@
       tạo khoá dự phòng mới - rẻ vì chưa phát hành) hoặc B. PHẢI xong trước bản phát hành kế tiếp.
 - [ ] 👤 Cất khoá CHÍNH đã mã hoá: `~/.config/tsudev-files/keys/update-key.enc.pem` và passphrase
       `~/.config/tsumind/tsufiles-khoa-chinh.env` ở HAI nơi khác nhau (passphrase vào trình quản lý mật khẩu).
+- [x] 01/12: gộp #165 (mã hoá khoá chính), #163 (Dependabot website, bản vá/minor), #164 (codeql-action 4.39.5, SHA
+      915412ff khớp thẻ chính thức) theo uỷ quyền chủ dự án. Phiếu toàn hệ MH1 (mã hoá bí mật lúc lưu trữ) đã ghi vào
+      `~/projects/tsudev/logs/handover/20261201-MH1_*.md` và nhắn phiên điều phối projects-40 để phát cho mọi repo.
 - [x] 01/12: mã hoá khoá chính (cùng khoá, khoá công khai không đổi; ký thử sh + .NET đạt; bản rõ đã `shred -u`).
 - [ ] Chờ ngoài: TM7XR (đồng bộ bộ quy ước v10.10.0 khi có tag). Sau đó: bước kế của `docs/PLAN.md` (TG1 G3b...).
 - [x] 01/12 (uỷ quyền làm tới hết): ĐÃ GỘP #157 (PLAN UQ), #159 (UQ2: repo `tsumind-org/tsufiles-assets` 3 Release bất biến,
