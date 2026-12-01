@@ -32,3 +32,8 @@ E4 security.txt (Contact security@tsudev.com, test Expires) · E5 SSL Labs · E6
   bật nên không dùng nguyên câu quyền riêng tư mẫu), `tools/signpath/don.json` + `nop-don.mjs` (chép tsucontact; chưa
   chạy thử vì sẽ gõ họ tên/email thật vào HubSpot), `trust.json` E8 nhắc tới trang chính sách (không gắn liên kết: cổng build chỉ cho liên kết bên thứ ba). 👤 khi đạt >= 4/6:
   `cd website && node ../tools/signpath/nop-don.mjs --headed` (xem ảnh) rồi `--submit`, xác nhận email.
+- 01/12/2026 - tsufiles-f45d: E8 SignPath - đo lại ngưỡng (phiếu `20261125-02` mục 5): **1/6**, KHÔNG nộp.
+  1 sao/fork: 0/0 - CHƯA; 2 người đóng góp ngoài: 0 (chỉ `tsudev-tsudev`, `tsumind-tsudev`, dependabot) - CHƯA; 3 bài
+  độc lập: 0 (tìm web "TsuFiles" không có kết quả liên quan) - CHƯA; 4 phát hành đều: 2 bản (10/11, 14/11), chưa có bản
+  tháng 12 - CHƯA; 5 Scorecard 7.2 (27/11 và 30/11) + Best Practices 16719 passing 113% - ĐẠT; 6 lượt tải 1.540 (25/11:
+  1.160) - tăng nhưng mới 2 điểm đo - CHƯA. Hẹn đo lại đầu tháng 01/2027.
