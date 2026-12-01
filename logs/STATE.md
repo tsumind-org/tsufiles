@@ -16,7 +16,10 @@
       `~/projects/tsudev/logs/handover/20261201-MH1_*.md` và nhắn phiên điều phối projects-40 để phát cho mọi repo.
 - [x] 01/12: mã hoá khoá chính (cùng khoá, khoá công khai không đổi; ký thử sh + .NET đạt; bản rõ đã `shred -u`).
 - [x] 01/12: TM7XR ĐÓNG - đồng bộ bộ quy ước v10.10.0 (check-naming hết fail-open: OK, không cảnh báo; không đổi chuỗi/tên job).
-- [ ] Chờ ngoài: phiên điều phối phát phiếu con MH1 (mã hoá bí mật lúc lưu trữ) - repo này đã làm mẫu (#165, #167).
+- [x] 01/12: MH1 ĐÓNG - phiếu con (phiên điều phối đặt) xong qua #169: settings/presets/profiles/history.json quyền 600,
+      thư mục dữ liệu 700 trên Linux/macOS (tệp 644 bản cũ về 600 ở lần lưu kế), có test; đã báo projects-40 đánh tracker.
+- [x] 01/12: ĐÃ GỘP #167 (XK1/XK2, script ký tự nạp passphrase), #168 (bộ quy ước v10.10.0, TM7XR), #169 (MH1).
+- [ ] ⚡ TIẾP THEO: bước kế của `docs/PLAN.md` (TG1 G3b ...); chưa có phiếu ngoài nào chờ repo này.
 - [x] 01/12 (uỷ quyền làm tới hết): ĐÃ GỘP #157 (PLAN UQ), #159 (UQ2: repo `tsumind-org/tsufiles-assets` 3 Release bất biến,
       bỏ dl.filee.sh + bước gương R2 upstream), #158 (UQ1: bỏ HWP/HWPX, schema 82), #161 (UQ3: vòng khoá + khoá dự phòng
       mã hoá), #160 (B9: tsumind.com). Đóng #42, #44 (lỗi thời). Duyệt code owner bằng `nguyentrangtinhsu` (chủ dự án đăng nhập
