@@ -17,17 +17,15 @@
      update key (build/sign-checksums.ps1, -UpdateKey), which writes a .sig file next to each;
   5. uploads Filee-<version>-win-Setup.exe, the portable zip, Filee-<version>-SHA256SUMS.txt and the .sig files to
      the draft;
-  6. copies the Windows files and their checksum signature to the download mirror, Cloudflare R2 behind
-     https://dl.filee.sh/<version>/, and checks that each one is served there as is (no redirect, the same size). The
-     Microsoft Store takes Setup.exe from that address, because GitHub's download links redirect;
+  6. (TsuFiles has no download mirror: the upstream copy to its own R2 bucket was removed; the Microsoft Store needs a
+     non-redirecting URL for Setup.exe, which is to be decided when a Store listing is made);
   7. with -Publish, publishes the release.
 
   When the tag's Directory.Build.props carries an update key (TsuFilesUpdatePublicKey), its builds refuse an update
   without signed checksums: the script then stops early without -UpdateKey, checks that the private key belongs to
   that public key, and doesn't publish while a SHA256SUMS file on the draft has no .sig next to it.
 
-  Needs gh (signed in), git, the .NET SDK, and Node.js with Wrangler signed in to TsuFiles's Cloudflare account
-  (npx wrangler login, once) unless -NoMirror. Output: build/.cache/release-<version>/out.
+  Needs gh (signed in), git and the .NET SDK. Output: build/.cache/release-<version>/out.
 
 .EXAMPLE
   pwsh build/sign-release.ps1 -Version 2.1.0 -CertificateThumbprint <sha1> -UpdateKey D:\keys\filee-update.pem
@@ -42,7 +40,7 @@ param(
     # The private update key (build/new-update-key.ps1). Defaults to $env:TSUFILES_UPDATE_KEY (the path, not the key).
     [string]$UpdateKey = $env:TSUFILES_UPDATE_KEY,
     [switch]$Publish,
-    # Skips the copy to the download mirror (dl.filee.sh).
+    # No effect, kept so that older release commands still run: TsuFiles has no download mirror.
     [switch]$NoMirror
 )
 
@@ -130,28 +128,6 @@ if ($UpdateKey) {
 Write-Host "upload to the draft of $tag"
 Invoke-Checked 'gh release upload' { gh release upload $tag @files @signatures --clobber }
 
-# The download mirror: R2 bucket filee-downloads, served at dl.filee.sh. Wrangler is pinned like the engines.
-if (-not $NoMirror) {
-    $bucket = 'filee-downloads'
-    $mirror = "https://dl.filee.sh/$Version"
-    $types = @{ '.exe' = 'application/vnd.microsoft.portable-executable'; '.zip' = 'application/zip'; '.txt' = 'text/plain; charset=utf-8'
-        '.sig' = 'text/plain; charset=utf-8' }
-    $mirrored = $files + @($signatures | Where-Object { (Split-Path $_ -Leaf) -eq "tsudev-files-$Version-SHA256SUMS.txt.sig" })
-    foreach ($file in $mirrored) {
-        $name = Split-Path $file -Leaf
-        Write-Host "copy $name to $mirror"
-        Invoke-Checked 'wrangler r2 object put' {
-            npx --yes wrangler@4.143.1 r2 object put "$bucket/$Version/$name" --file $file --remote `
-                --content-type $types[[IO.Path]::GetExtension($name)]
-        }
-        # One byte is enough: Content-Range says the whole size (a HEAD of a text file has no Content-Length there).
-        $response = Invoke-WebRequest "$mirror/$name" -Headers @{ Range = 'bytes=0-0' } -MaximumRedirection 0 -SkipHttpErrorCheck
-        $served = "$($response.Headers['Content-Range'])" -replace '^.*/'
-        if ($response.StatusCode -ne 206 -or $served -ne "$((Get-Item $file).Length)") {
-            throw "$mirror/$name answers $($response.StatusCode) with $served bytes, not the $((Get-Item $file).Length) uploaded."
-        }
-    }
-}
 # A build with an update key installs nothing whose checksum file isn't signed: don't publish one without.
 if ($publicKey) {
     $assets = @((gh release view $tag --json assets | ConvertFrom-Json).assets.name)

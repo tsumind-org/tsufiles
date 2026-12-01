@@ -23,10 +23,9 @@ $ErrorActionPreference = 'Stop'
 $noto = 'https://raw.githubusercontent.com/notofonts/notofonts.github.io/28b15b4b43b7bed62b5cf6e6b0b5ff5846270535/fonts'
 $latin = "$noto/NotoSans/hinted/ttf"
 
-# The same files on TsuFiles's download mirror (R2 bucket filee-downloads), kept under their SHA-256 so that a new version
-# never replaces one an older branch pins. Copy a new or bumped file there too:
-#   npx wrangler r2 object put filee-downloads/fonts/<SHA-256>/<name> --file <file> --remote
-$mirror = 'https://dl.filee.sh/fonts'
+# The same files on an immutable release of tsumind-org/tsufiles-assets, so that a new version never replaces one an
+# older branch pins. A new or bumped file goes into a NEW release there (new tag), then update the tag below.
+$mirror = 'https://github.com/tsumind-org/tsufiles-assets/releases/download/fonts-noto-28b15b4'
 
 # File name => (URL, SHA-256). Update both together when bumping a version.
 $fonts = [ordered]@{
@@ -55,7 +54,7 @@ foreach ($name in $fonts.Keys) {
     Write-Host "get  $name"
     # A source can fail for a moment (a 503 has stopped whole CI jobs): once more, then the mirror. The checksum decides.
     $actual = $null
-    foreach ($source in $url, $url, "$mirror/$expected/$name") {
+    foreach ($source in $url, $url, "$mirror/$name") {
         try {
             Invoke-WebRequest -Uri $source -OutFile $target -UseBasicParsing
             $actual = (Get-FileHash $target -Algorithm SHA256).Hash

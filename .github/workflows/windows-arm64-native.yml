@@ -5,7 +5,8 @@ name: Windows ARM64 native
 # C++ Redistributable, and uploads it with its SHA-256.
 #
 # Run it once per rhwp version (Actions > Windows ARM64 native > Run workflow; a pull request that changes the build
-# runs it too). Then host the file of the artifact at the URL in build/fetch-engines.ps1 ($arm64Pins) and fill in its
+# runs it too). Then publish the file of the artifact as a new release of tsumind-org/tsufiles-assets, put
+# its URL into build/fetch-engines.ps1 ($arm64Pins) and fill in its
 # sha256 from SHA256SUMS.txt: build/build-installer.ps1 -Runtime win-arm64 and CI's win-arm64 job use it from then on.
 
 on:

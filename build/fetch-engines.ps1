@@ -28,7 +28,7 @@
 
   Windows on ARM64 (-Runtime win-arm64): rhwp and 7-Zip are ARM64 builds. rhwp has no ARM64 release:
   .github/workflows/windows-arm64-native.yml builds it from the pinned source (build/build-native.py), the file is
-  hosted on dl.filee.sh and pinned below ($arm64Pins). It links the C runtime statically, so it gets no Microsoft C++
+  published on an immutable release of tsumind-org/tsufiles-assets and pinned below ($arm64Pins). It links the C runtime statically, so it gets no Microsoft C++
   runtime DLLs. Every other engine is the x64 download, which Windows 11
   on ARM runs under emulation.
 
@@ -79,7 +79,7 @@ foreach ($component in $manifest.components.PSObject.Properties) {
 $arm64Pins = [ordered]@{
     rhwp = @{
         Version = '0.8.7'
-        Url = 'https://dl.filee.sh/engines/rhwp/0.8.7/rhwp-v0.8.7-windows-aarch64.zip'
+        Url = 'https://github.com/tsumind-org/tsufiles-assets/releases/download/rhwp-0.8.7-win-arm64/rhwp-v0.8.7-windows-aarch64.zip'
         Sha256 = 'EAC4F747115AA061208FB20E2727E67C8A8AE6AAA60D74F139A9DD6BCBA83172'
     }
     # The official ARM64 installer, a 7z self-extracting archive; it is unpacked, never run.
