@@ -176,7 +176,8 @@ Setup's engine list is made when it is packed (`build/tools/make-setup.cs`), so 
 - **rhwp** and **Unhwp's library** have no ARM64 release. `.github/workflows/windows-arm64-native.yml` (run it from the
   Actions tab once per version) builds them on a Windows ARM64 runner with `build/build-native.py`, from the same
   pinned commits as above, with the C runtime linked statically (`+crt-static`): they import no Visual C++ runtime DLL,
-  so the ARM64 build ships none. Its artifact is hosted on dl.filee.sh and pinned by SHA-256 in `$arm64Pins` of
+  so the ARM64 build ships none. Its artifact is published on an immutable release of
+  [tsumind-org/tsufiles-assets](https://github.com/tsumind-org/tsufiles-assets) and pinned by SHA-256 in `$arm64Pins` of
   `build/fetch-engines.ps1`; until a pin is filled in, a win-arm64 build stops and says so. `unhwp.dll` goes next to
   `TsuFiles.exe` through the build (`-p:UnhwpNativeLibrary`).
 
