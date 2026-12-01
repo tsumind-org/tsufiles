@@ -655,7 +655,11 @@ public sealed class AnnotateWindowTests : IDisposable
                 typed.Grayscale();
                 drawn.Grayscale();
                 var (difference, dx, dy) = Aligned(typed, drawn);
-                if (difference >= 5.5)
+                // The fonts themselves must be the same, run by run: that is what this test guards, the pixels only show it.
+                Assert.Equal(BoxFamilies(window.Editor, text), LabelFamilies(text));
+                // Dense Han and Hangul strokes are smoothed further apart than Latin: on the Windows ARM64 runner "東京 OK"
+                // came out 7.05 in the same face (Microsoft JhengHei UI Bold both sides, CI 26-27/11/2026) on some images.
+                if (difference >= (DenseStrokes(text) ? 8.5 : 5.5))
                 {
                     // What each side drew with, and the two pictures with the screenshots, for a platform this can't be
                     // run on by hand (a CI runner).
@@ -768,6 +772,37 @@ public sealed class AnnotateWindowTests : IDisposable
     }
 
     private static string Fonts(IEnumerable<(string Text, string Font)> runs) => string.Join(" | ", runs.Select(r => $"\"{r.Text}\" {r.Font}"));
+
+    /// <summary>
+    /// The families the box lays the text out in, in order, a family that runs on counted once (the two sides may split a
+    /// run where the other does not).
+    /// </summary>
+    private static string[] BoxFamilies(TextBox box, string text)
+    {
+        using var layout = new Avalonia.Media.TextFormatting.TextLayout(text,
+            new Avalonia.Media.Typeface(box.FontFamily, box.FontStyle, box.FontWeight), box.FontSize, Avalonia.Media.Brushes.Black);
+        return Collapsed(layout.TextLines.SelectMany(l => l.TextRuns).OfType<Avalonia.Media.TextFormatting.ShapedTextRun>()
+            .Select(r => r.ShapedBuffer.GlyphTypeface.FamilyName));
+    }
+
+    /// <summary>The families the painter draws the label in, in order, the same way.</summary>
+    private static string[] LabelFamilies(string text) =>
+        Collapsed(TsuFiles.Engines.Annotations.LabelText.Runs(text).Select(r => r.Face.FamilyName));
+
+    private static string[] Collapsed(IEnumerable<string> families)
+    {
+        var list = new List<string>();
+        foreach (var family in families)
+        {
+            if (list.Count == 0 || list[^1] != family)
+                list.Add(family);
+        }
+        return [.. list];
+    }
+
+    /// <summary>Whether the text has Han ideographs or Hangul, whose many thin strokes antialiasing varies most on.</summary>
+    private static bool DenseStrokes(string text) =>
+        text.Any(c => c is >= '一' and <= '鿿' or >= '㐀' and <= '䶿' or >= '가' and <= '힯');
 
     /// <summary>The fonts Avalonia lays the box's text out in, with the simulations it applies.</summary>
     private static IEnumerable<(string Text, string Font)> BoxRuns(TextBox box, string text)
