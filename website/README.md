@@ -36,27 +36,16 @@ npm run dev          # xem thử ở http://localhost:4321
 npm run build        # dựng vào dist/ và kiểm tra
 npm run check:a11y   # axe-core WCAG 2.2 AA mọi trang, Sáng + Tối (lần đầu: npx playwright install chromium)
 npm run check:theme  # nút đổi giao diện trong Chromium, với CSP của production
-../tools/deploy-website.sh --kiem  # chỉ kiểm token dự án đủ quyền (chỉ đọc)
-../tools/deploy-website.sh         # kiểm token + build + wrangler deploy + curl mọi host
+# deploy: phiên điều phối chạy tools/deploy-website.sh (mục "Triển khai qua phiên điều phối" bên dưới)
 ```
 
-### Triển khai bằng token của dự án (từ 01/12/2026)
+### Triển khai qua phiên điều phối (chủ dự án chốt 01/12/2026, phiếu TMD1)
 
-`tools/deploy-website.sh` nạp token RIÊNG của dự án, không dùng phiên `wrangler login` chung trên máy (có thể ở tài
-khoản khác). `account_id` ghim trong `wrangler.jsonc`: token của tài khoản khác bị từ chối thay vì deploy nhầm. Không
-gọi thẳng `npm run deploy` nữa.
-
-**Tạo token** (👤 chủ dự án, ~2 phút; agent không tự tạo token):
-
-1. <https://dash.cloudflare.com/profile/api-tokens> → **Create Token** → **Create Custom Token**, tên
-   `tsufiles-deploy-<YYYYMMDD>`. Quyền (chỉ chừng này): Account · **Workers Scripts** · Edit; Account · **Account
-   Settings** · Read; Zone · **Workers Routes** · Edit; Zone · **Zone** · Read.
-2. **Account Resources**: chỉ tài khoản có `account_id` trong `wrangler.jsonc`. **Zone Resources**: Specific zone →
-   `tsudev.com` và `tsumind.com`. **TTL**: 30-90 ngày.
-3. Ghi vào máy (không dán vào chat hay tệp trong repo), trong terminal WSL:
-   `install -m 600 /dev/null ~/.config/tsumind/tsufiles-cloudflare.env` rồi mở tệp bằng trình soạn thảo, ghi hai dòng
-   `CLOUDFLARE_API_TOKEN=...` và `CLOUDFLARE_ACCOUNT_ID=...`.
-4. Kiểm: `tools/deploy-website.sh --kiem` (mọi dòng ĐẠT).
+Repo KHÔNG có token Cloudflare riêng. **Phiên điều phối deploy hộ** bằng token điều phối: phiên repo gộp PR rồi nhắn
+phiên điều phối (ListAgents → SendMessage) kèm commit cần deploy. Phiên điều phối chạy
+`TSUFILES_CF_ENV=<tệp token điều phối> tools/deploy-website.sh`: script kiểm `account_id` ghim trong `wrangler.jsonc`
+(token tài khoản khác bị từ chối), kiểm quyền chỉ đọc (`--kiem`), build, `wrangler deploy`, rồi `curl` mọi host trong
+`routes`. Không dùng `npm run deploy` hay phiên `wrangler login` chung.
 
 Đổi tên Worker `tsudev-files` -> `tsufiles` (13/11/2026, ADR-0003 mục 7) - làm MỘT lần, theo thứ tự:
 
@@ -65,11 +54,11 @@ npm run deploy                          # tạo Worker "tsufiles"; wrangler hỏ
 npx wrangler delete --name tsudev-files # xóa Worker cũ sau khi https://files.tsudev.com/ đã chạy bằng Worker mới
 ```
 
-Sau mỗi lần phát hành bản mới, chạy lại `tools/deploy-website.sh` để trang Tải về cập nhật phiên bản và mã SHA-256.
+Sau mỗi lần phát hành bản mới, nhắn phiên điều phối deploy lại để trang Tải về cập nhật phiên bản và mã SHA-256.
 
 ## Thiết lập một lần
 
-Lần đầu chỉ cần `tools/deploy-website.sh`: khối `routes` trong `wrangler.jsonc` tự gắn `files.tsudev.com` và
+Lần đầu chỉ cần deploy (qua phiên điều phối): khối `routes` trong `wrangler.jsonc` tự gắn `files.tsudev.com` và
 `files.tsumind.com` (TMD1; Cloudflare tạo bản ghi DNS và chứng chỉ, khoảng 1 phút). Rồi đổi trang chủ của repo:
 
 ```bash

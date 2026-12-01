@@ -1,13 +1,15 @@
 #!/usr/bin/env bash
-# deploy-website.sh - triển khai website TsuFiles (Worker "tsufiles", tệp tĩnh) bằng token CỦA DỰ ÁN, không dựa vào
-# phiên `wrangler login` chung trên máy (có thể đang ở tài khoản Cloudflare khác).
+# deploy-website.sh - triển khai website TsuFiles (Worker "tsufiles", tệp tĩnh) bằng tệp token do NGƯỜI CHẠY chỉ định,
+# không dựa vào phiên `wrangler login` chung trên máy (có thể đang ở tài khoản Cloudflare khác).
 #
-#   tools/deploy-website.sh            # kiểm token + npm run build + wrangler deploy + kiểm curl mọi host
-#   tools/deploy-website.sh --kiem     # chỉ kiểm token đủ quyền (lệnh chỉ đọc, không đổi gì)
+# Chủ dự án chốt 01/12/2026 (phiếu TMD1, phương án a): PHIÊN ĐIỀU PHỐI deploy hộ bằng token điều phối. Phiên repo
+# tsufiles KHÔNG tự deploy: nhắn phiên điều phối kèm commit cần deploy. Repo không có tệp token riêng.
 #
-# Token: tệp KEY=VALUE (quyền 600) có CLOUDFLARE_API_TOKEN + CLOUDFLARE_ACCOUNT_ID, tìm theo thứ tự:
-#   $TSUFILES_CF_ENV, ~/.config/tsumind/tsufiles-cloudflare.env
-# Quyền tối thiểu + cách tạo: website/README.md mục "Triển khai". Script KHÔNG in giá trị token (SECURITY_BASELINE 12.1).
+#   TSUFILES_CF_ENV=<tệp token> tools/deploy-website.sh         # kiểm token + build + wrangler deploy + curl mọi host
+#   TSUFILES_CF_ENV=<tệp token> tools/deploy-website.sh --kiem  # chỉ kiểm token đủ quyền (lệnh chỉ đọc)
+#
+# Tệp token: KEY=VALUE, quyền 600, có CLOUDFLARE_API_TOKEN + CLOUDFLARE_ACCOUNT_ID. Script KHÔNG in giá trị token
+# (SECURITY_BASELINE 12.1).
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 
@@ -19,11 +21,9 @@ for a in "$@"; do
   esac
 done
 
-TEP=""
-for t in "${TSUFILES_CF_ENV:-}" "$HOME/.config/tsumind/tsufiles-cloudflare.env"; do
-  [[ -n "$t" && -f "$t" ]] && { TEP="$t"; break; }
-done
-[[ -n "$TEP" ]] || { echo "Không thấy tệp token ~/.config/tsumind/tsufiles-cloudflare.env (xem website/README.md)." >&2; exit 1; }
+TEP="${TSUFILES_CF_ENV:-}"
+[[ -n "$TEP" && -f "$TEP" ]] \
+  || { echo "Đặt TSUFILES_CF_ENV=<tệp token>. Phiên repo tsufiles không tự deploy - nhắn phiên điều phối (website/README.md)." >&2; exit 1; }
 quyen=$(stat -c %a "$TEP")
 [[ "$quyen" == 600 ]] || { echo "Tệp token $TEP có quyền $quyen, cần 600 (chmod 600)." >&2; exit 1; }
 set -a; # shellcheck disable=SC1090
@@ -51,7 +51,7 @@ for h in $HOSTS; do
   zone="${h#*.}"
   kiem "Zone $zone (Zone Read + Workers Routes Edit)" bash -c "$(declare -f api); api '/zones?name=$zone' | grep -q '\"id\"'"
 done
-[[ "$THIEU" == 0 ]] || { echo "Token thiếu quyền - sửa token theo website/README.md rồi chạy lại." >&2; exit 1; }
+[[ "$THIEU" == 0 ]] || { echo "Token thiếu quyền (cần Workers Scripts Edit + Workers Routes Edit trên tsudev.com, tsumind.com)." >&2; exit 1; }
 [[ "$CHI_KIEM" == 1 ]] && exit 0
 
 npm run deploy

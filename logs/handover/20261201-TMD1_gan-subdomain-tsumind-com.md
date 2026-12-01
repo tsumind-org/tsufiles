@@ -78,3 +78,5 @@ Lưu ý riêng:
     - `tsudev.com` (trang chủ hệ sinh thái): mở trình duyệt - 301 được.
     - Tệp cài/cập nhật tải từ GitHub Releases, không qua `*.tsudev.com`.
   - B9 (phiếu TM7): CHỜ host mới trả 200 sau deploy.
+- 01/12/2026 - chủ dự án chốt phương án (a): KHÔNG có token dự án; phiên điều phối gắn domain + deploy hộ bằng token
+  điều phối (phiếu tsudev-standards `20261201-TMD1b`). Script nhận tệp token qua `TSUFILES_CF_ENV`, không còn đường cứng.
