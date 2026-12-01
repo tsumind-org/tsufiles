@@ -29,6 +29,26 @@ public partial class UserDataStoreTests
     }
 
     [Fact]
+    public void Saved_files_are_readable_by_the_owner_only()
+    {
+        if (OperatingSystem.IsWindows())
+            return;
+        using var dir = new TempDir();
+        var folder = Path.Combine(dir.Path, "TsuFiles");
+        var path = Path.Combine(folder, "settings.json");
+        var store = new UserDataStore(folder);
+        store.Load();
+        Assert.Equal(UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute, File.GetUnixFileMode(folder));
+        // Tệp của bản cũ (644) về 600 ở lần lưu kế tiếp.
+        File.WriteAllText(path, "{}");
+        File.SetUnixFileMode(path, File.GetUnixFileMode(path) | UnixFileMode.GroupRead | UnixFileMode.OtherRead);
+        store.SaveSettings();
+        store.SaveHistory(notify: false);
+        Assert.Equal(UnixFileMode.UserRead | UnixFileMode.UserWrite, File.GetUnixFileMode(path));
+        Assert.Equal(UnixFileMode.UserRead | UnixFileMode.UserWrite, File.GetUnixFileMode(Path.Combine(folder, "history.json")));
+    }
+
+    [Fact]
     public void Links_to_the_local_network_stay_refused_until_allowed_and_the_choice_is_kept()
     {
         using var dir = new TempDir();

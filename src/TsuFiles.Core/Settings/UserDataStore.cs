@@ -70,7 +70,7 @@ public sealed class UserDataStore
     /// <summary>Loads everything from disk, falling back to defaults for missing or corrupt files.</summary>
     public void Load()
     {
-        System.IO.Directory.CreateDirectory(Directory);
+        CreateOwnerOnlyDirectory(Directory);
         // A new install is told by the file missing, not by Read returning null: a settings file that can't be read is an
         // existing user's, who keeps every field on. Only a new install gets the fields that are off by default.
         var fresh = !File.Exists(SettingsPath);
@@ -352,14 +352,31 @@ public sealed class UserDataStore
         }
     }
 
+    private const UnixFileMode OwnerOnlyFile = UnixFileMode.UserRead | UnixFileMode.UserWrite;
+
+    private const UnixFileMode OwnerOnlyFolder = OwnerOnlyFile | UnixFileMode.UserExecute;
+
+    /// <summary>Creates a missing folder as owner-only (700); an existing folder's mode is left as it is.</summary>
+    private static void CreateOwnerOnlyDirectory(string folder)
+    {
+        if (OperatingSystem.IsWindows())
+            System.IO.Directory.CreateDirectory(folder);
+        else
+            System.IO.Directory.CreateDirectory(folder, OwnerOnlyFolder);
+    }
+
     private void Write<T>(string path, T value, JsonTypeInfo<T> type)
     {
         lock (_saveLock)
         {
-            System.IO.Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            CreateOwnerOnlyDirectory(Path.GetDirectoryName(path)!);
             var temp = path + ".tmp";
             using (var stream = File.Create(temp))
                 JsonSerializer.Serialize(stream, value, type);
+            // MH1: các tệp này mang đường dẫn riêng của người dùng (thư mục theo dõi, lịch sử) - chỉ chủ đọc được (600),
+            // kể cả tệp cũ 644 (đổi tên đè bằng tệp tạm 600 ở lần lưu kế tiếp). Windows dùng ACL của hồ sơ người dùng.
+            if (!OperatingSystem.IsWindows())
+                File.SetUnixFileMode(temp, OwnerOnlyFile);
             File.Move(temp, path, overwrite: true);
         }
     }
