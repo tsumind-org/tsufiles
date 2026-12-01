@@ -84,6 +84,23 @@ CI xanh. PR chạm `build/` ⇒ 👤 duyệt.
 Nghiệm thu: test xanh; bản đã cài (chỉ tin khoá chính) không đổi hành vi; khoá chính KHÔNG đổi/xoay. PR chạm vùng code
 owner ⇒ 👤 duyệt.
 
+## Phase VP1 - Rà định dạng chuyển đổi tệp văn phòng + làm sạch codebase (01/12/2026)
+
+- [x] Đối chiếu bằng Microsoft Word (COM) 8 PDF hành chính thật: bản 2.4.1-vn.1 PDF sang DOCX MẤT hết đường kẻ (lỗi chủ dự
+      án báo); `main` giữ mọi đường kẻ thấy được (ảnh nền sau chữ) ở cả .docx lẫn .doc - cần bản phát hành mới để tới người dùng
+- [x] Sửa: PDF phông không nhúng (Excel/Word xuất) - PdfPig cho mỗi chữ cả hộp bao của phông ⇒ PDF sang XLSX báo "không có
+      bảng", ngày dính họ tên ô bên; đo chữ theo bước tiến (`LetterWidth`, `HorizontalBox`) + ngưỡng tách chữ tương ứng
+- [x] Sửa: bố cục chính xác gộp chữ hai ô cạnh nhau vào một hộp chữ ⇒ phông Word rộng hơn đẩy chữ đè đường kẻ; tách tại
+      đường kẻ dọc (`ExactLines`)
+- [x] 3 test hồi quy `PdfMissingFontTests` (đỏ khi chưa sửa, xanh khi sửa)
+- [x] Làm sạch: gỡ 3 worktree đã gộp + 1 worktree tạm, xoá 65 nhánh cục bộ đã gộp/lỗi thời, chuyển 3 tệp thật của chủ dự
+      án ra khỏi gốc repo (về thư mục thử `Downloads/test-tsufiles`, không commit)
+- [ ] 👤 xoá 76 nhánh xa đã gộp (lệnh `!` trong báo cáo phiên) + bật "Automatically delete head branches"
+- [ ] 👤 Excel trên máy thử từ chối COM (`RPC_E_CALL_REJECTED`): mở Excel một lần, đóng hộp thoại lần đầu/kích hoạt; sau
+      đó đo lại XLSX sang PDF qua Office. Cân nhắc thêm bộ lọc COM bận (IMessageFilter) cho `MicrosoftOfficeConverter`
+
+Nghiệm thu: test Engines xanh (trừ lỗi môi trường đã biết), cổng format/đổi tên/đặt tên/i18n đạt, PR gộp khi CI xanh.
+
 ## Phase chờ bên ngoài (giữ ở TM7b)
 
 - TM7XR: đồng bộ bộ quy ước v10.10.0 khi `tsumind-standards` có tag.
