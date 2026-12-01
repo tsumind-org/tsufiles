@@ -10,7 +10,7 @@
 
 **An offline, free and open-source file converter - fully translated into Vietnamese and security-hardened.**
 
-A [TsuMIND](https://tsudev.com) product. Vietnamese version: [README.md](README.md). Website: <https://files.tsudev.com>.
+A [TsuMIND](https://tsumind.com) product. Vietnamese version: [README.md](README.md). Website: <https://files.tsumind.com>.
 
 Drag a file and drop it on a format in the "donut" ring that opens under the pointer - that's it. More than 260
 formats: images, PDF, Word, Excel, PowerPoint, video, audio, e-books, archives, CAD, maps, 3D... Everything
@@ -23,11 +23,11 @@ runs **on your computer**: no file is uploaded anywhere, and Microsoft Office is
 | System | Command |
 | --- | --- |
 | Windows (Scoop) | `scoop bucket add tsumind https://github.com/tsumind-org/scoop-bucket; scoop install tsudev/tsudev-files` |
-| Debian, Ubuntu, Fedora | `curl -fsSL https://tsudev.com/install.sh \| sh -s -- tsudev-files` |
+| Debian, Ubuntu, Fedora | `curl -fsSL https://tsumind.com/install.sh \| sh -s -- tsudev-files` |
 
 The one-line installer only adds the signed TsuMIND repository (APT/DNF, key fingerprint
 `3883 10F4 7FA8 224D 76C0 A9C7 9745 B6AF 3EA3 3C74`) and lets the package manager verify and install
-the package; read it first at <https://tsudev.com/install.sh>. Manual downloads (Windows Setup/Portable, Linux tar.gz)
+the package; read it first at <https://tsumind.com/install.sh>. Manual downloads (Windows Setup/Portable, Linux tar.gz)
  are on [GitHub Releases](https://github.com/tsumind-org/tsufiles/releases/latest) with signed `SHA256SUMS`
 and build provenance: `gh attestation verify <file> -R tsumind-org/tsufiles` (releases up to 2.4.1-vn.1 were attested
 before the organization rename: use `-R tsudev-org/tsufiles`).
@@ -38,10 +38,10 @@ Windows and Linux releases continue.
 
 ## Links
 
-- Download: <https://files.tsudev.com/tai-ve/> (or [GitHub Releases](https://github.com/tsumind-org/tsufiles/releases/latest))
+- Download: <https://files.tsumind.com/tai-ve/> (or [GitHub Releases](https://github.com/tsumind-org/tsufiles/releases/latest))
 - Bugs and ideas: <https://github.com/tsumind-org/tsufiles/issues>
 - Security vulnerabilities: see [SECURITY.md](SECURITY.md) (do NOT open a public issue)
-- Support the project: <https://files.tsudev.com/ung-ho/>
+- Support the project: <https://files.tsumind.com/ung-ho/>
 
 ## Highlights
 
@@ -73,7 +73,7 @@ Working conventions (for people and AI agents): read [AGENTS.md](AGENTS.md) firs
 ## Support
 
 TsuFiles is free and will stay free. Every official way to support it is published only at
-**<https://files.tsudev.com/ung-ho/>**; the app's "Sponsor" button and GitHub's "Sponsor" button both lead there.
+**<https://files.tsumind.com/ung-ho/>**; the app's "Sponsor" button and GitHub's "Sponsor" button both lead there.
 Sponsors are listed here, on that page and on the app's About page.
 
 <!-- sponsors: src/TsuFiles.App/Assets/Sponsors/sponsors.json -->

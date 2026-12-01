@@ -24,9 +24,9 @@ The exact answers submitted (status + justification per criterion) are in
 | `floss_license` | Met | MIT, [LICENSE](../LICENSE) (keeps the original copyright notice, as MIT requires) |
 | `floss_license_osi` | Met | MIT is OSI-approved |
 | `license_location` | Met | `LICENSE` at the repository root |
-| `documentation_basics` | Met | README.en.md, <https://files.tsudev.com/huong-dan/>, `docs/` |
-| `documentation_interface` | Met | Command line reference <https://files.tsudev.com/dong-lenh/>, `tsufiles help` |
-| `sites_https` | Met | github.com and files.tsudev.com are HTTPS only |
+| `documentation_basics` | Met | README.en.md, <https://files.tsumind.com/huong-dan/>, `docs/` |
+| `documentation_interface` | Met | Command line reference <https://files.tsumind.com/dong-lenh/>, `tsufiles help` |
+| `sites_https` | Met | github.com and files.tsumind.com are HTTPS only |
 | `discussion` | Met | GitHub Issues + Discussions (searchable, URL-addressable, no proprietary client) |
 | `english` | Met | README.en.md, code comments and issues accepted in English |
 | `maintained` | Met | Releases 2.4.0-vn.1 (11/11/2026), 2.4.1-vn.1 (14/11/2026); Dependabot PRs merged |

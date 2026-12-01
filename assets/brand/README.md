@@ -16,7 +16,7 @@ Script còn sinh (cùng nguồn):
 | --- | --- |
 | `src/TsuFiles.App/Assets/Icons/tsufiles.png` (512) | Trang Giới thiệu, đầu cửa sổ chính, hộp thoại, logo động của Setup (`AppLogo`), icon gói Linux, icon macOS (`build/build-portable.ps1` dựng `.icns`), logo gói menu Explorer |
 | `src/TsuFiles.App/Assets/Icons/tsufiles.ico` | Icon cửa sổ, thanh tác vụ, khay hệ thống; icon `.exe` của ứng dụng, Setup, CLI |
-| `website/public/favicon.ico`, `favicon-{16,32,96}.png` | Favicon files.tsudev.com |
+| `website/public/favicon.ico`, `favicon-{16,32,96}.png` | Favicon files.tsumind.com |
 | `website/public/apple-touch-icon.png` | iOS (180, nền `#0A0A0A`) |
 | `website/public/android-chrome-*.png` | PWA 192/512, bản `maskable` có nền và vùng an toàn |
 | `website/public/brand/tsufiles-mark.{avif,webp,png}` | Logo đầu trang website (AVIF -> WebP -> PNG qua `<picture>`) |

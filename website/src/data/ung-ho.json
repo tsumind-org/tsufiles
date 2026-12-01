@@ -1,5 +1,5 @@
 {
-  "ghiChu": "Nguồn DUY NHẤT của các kênh ủng hộ TsuFiles, hiển thị ở https://files.tsudev.com/ung-ho/ (ứng dụng, README, nút Sponsor GitHub chỉ trỏ tới trang đó). Mỗi kênh: ten + moTa (bắt buộc) và ít nhất một trong url (https), chiTiet, anhQr (kèm anhQrSha256). Mã VietQR sinh bằng tools/ung-ho/tao-vietqr.py; build kiểm CRC, BIN, số tài khoản và chuỗi băm ảnh. Hướng dẫn: website/README.md mục Ủng hộ.",
+  "ghiChu": "Nguồn DUY NHẤT của các kênh ủng hộ TsuFiles, hiển thị ở https://files.tsumind.com/ung-ho/ (ứng dụng, README, nút Sponsor GitHub chỉ trỏ tới trang đó). Mỗi kênh: ten + moTa (bắt buộc) và ít nhất một trong url (https), chiTiet, anhQr (kèm anhQrSha256). Mã VietQR sinh bằng tools/ung-ho/tao-vietqr.py; build kiểm CRC, BIN, số tài khoản và chuỗi băm ảnh. Hướng dẫn: website/README.md mục Ủng hộ.",
   "kenh": [
     {
       "ten": "Chuyển khoản ngân hàng (VietQR)",

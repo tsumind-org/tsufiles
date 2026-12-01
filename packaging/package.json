@@ -2,7 +2,7 @@
   "schema": 1,
   "name": "tsudev-files",
   "winget": "tsudev.Files",
-  "homepage": "https://files.tsudev.com",
+  "homepage": "https://files.tsumind.com",
   "license": "MIT",
   "description": {
     "vi": "Chuyển đổi tệp ngoại tuyến 260+ định dạng - bản Việt hóa, gia cố bảo mật của TsuFiles",

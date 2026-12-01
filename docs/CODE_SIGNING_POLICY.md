@@ -1,6 +1,6 @@
 # Code signing policy
 
-TsuFiles is free, open-source software (MIT) by [TsuMIND](https://tsudev.com): a desktop file converter for Windows,
+TsuFiles is free, open-source software (MIT) by [TsuMIND](https://tsumind.com): a desktop file converter for Windows,
 macOS and Linux. This page describes how its Windows release files are built and signed.
 
 ## Signing provider
@@ -46,14 +46,14 @@ TsuFiles converts files on the user's computer. Files are never uploaded; there 
 account. The program connects to other networked systems only in these cases:
 
 - **Update check** (on by default, can be turned off in Settings): reads the latest release from the GitHub API and
-  `https://files.tsudev.com/phien-ban.json`. No user data is sent; the request carries only what any HTTPS request
+  `https://files.tsumind.com/phien-ban.json`. No user data is sent; the request carries only what any HTTPS request
   carries (IP address, user agent).
 - **Optional engines**: downloaded from their official sources only when the user installs one.
 - **Share with phone / LAN send**: off by default; started by the user, local network only.
 
 With the update check turned off, the program does not transfer any information to other networked systems unless
-specifically requested by the user. Privacy policy: [tsudev.com/privacy](https://tsudev.com/privacy). Security
-architecture: [files.tsudev.com/bao-mat/kien-truc/](https://files.tsudev.com/bao-mat/kien-truc/).
+specifically requested by the user. Privacy policy: [tsumind.com/privacy](https://tsumind.com/privacy). Security
+architecture: [files.tsumind.com/bao-mat/kien-truc/](https://files.tsumind.com/bao-mat/kien-truc/).
 
 ## System changes and uninstall
 
@@ -72,7 +72,7 @@ changes nothing on the system is also published.
 - Build provenance (SLSA) and the SBOM are attested: `gh attestation verify <file> --repo tsumind-org/tsufiles`
   (releases up to 2.4.1-vn.1 were attested before the organization rename: use `--repo tsudev-org/tsufiles`).
 - Release files are scanned on VirusTotal before the release is published; report links are in the release notes.
-- Public evidence (OpenSSF Scorecard, Best Practices, scans): [files.tsudev.com/security/](https://files.tsudev.com/security/).
+- Public evidence (OpenSSF Scorecard, Best Practices, scans): [files.tsumind.com/security/](https://files.tsumind.com/security/).
 
 ## Reporting a problem
 

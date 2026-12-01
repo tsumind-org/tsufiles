@@ -1,5 +1,5 @@
 // Where "Sponsor" leads: the sidebar button and the About page open a window with these. The ways to support
-// TsuFiles are listed in one place only, the support page of files.tsudev.com (website/src/data/ung-ho.json), so
+// TsuFiles are listed in one place only, the support page of files.tsumind.com (website/src/data/ung-ho.json), so
 // new ways are added there without a new release of the app.
 
 using TsuFiles.Core;

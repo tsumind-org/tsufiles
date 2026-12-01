@@ -48,7 +48,7 @@ function viTriLienKet(href: string, tepMd: string): string {
   return `${REPO_URL}/${loai}/main/${encodeURI(tuyetDoi)}${neo ? '#' + neo : ''}`;
 }
 
-/** Liên kết ngoài = http(s) tới host khác trang này (so hostname, không so chuỗi đầu: "files.tsudev.com.evil.example" là ngoài). */
+/** Liên kết ngoài = http(s) tới host khác trang này (so hostname, không so chuỗi đầu: "files.tsumind.com.evil.example" là ngoài). */
 export function laNgoai(href: string): boolean {
   if (!/^https?:/i.test(href)) return false;
   try {

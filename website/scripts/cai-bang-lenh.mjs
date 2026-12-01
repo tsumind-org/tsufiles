@@ -14,7 +14,9 @@ import { fileURLToPath } from 'node:url';
 
 const goc = dirname(fileURLToPath(import.meta.url));
 const OUT = join(goc, '../src/data/cai-bang-lenh.generated.json');
-const SITE = 'https://files.tsudev.com';
+const SITE = 'https://files.tsumind.com';
+// Catalog các kho gói còn ghi homepage tên cũ tới khi gói phát hành lại (TM7 B9): nhận cả hai.
+const SITES = [SITE, 'https://files.tsudev.com']; // TMNC-EXCEPTION: homepage cũ trong catalog tới TM11
 const NGUON = {
   pkg: 'https://pkg.tsudev.com/catalog.json',
   scoop: 'https://raw.githubusercontent.com/tsumind-org/scoop-bucket/main/catalog.json',
@@ -57,7 +59,7 @@ async function tai(loai, url) {
   if (cat.schema !== 1) dung(`${loai}: schema ${cat.schema} - script chỉ hiểu schema 1`);
   if (loai === 'pkg' && cat.key?.fingerprint !== VAN_TAY) dung(`vân tay khóa kho ${cat.key?.fingerprint} KHÁC giá trị cứng ${VAN_TAY}`);
   if (!Array.isArray(cat.packages)) dung(`${loai}: thiếu mảng packages`);
-  const cua = cat.packages.filter((p) => !p.replacedBy && String(p.homepage ?? '').replace(/\/$/, '') === SITE);
+  const cua = cat.packages.filter((p) => !p.replacedBy && SITES.includes(String(p.homepage ?? '').replace(/\/$/, '')));
   if (cua.length > 1) dung(`${loai}: ${cua.length} gói cùng homepage ${SITE} (${cua.map((p) => p.name).join(', ')})`);
   const p = cua[0];
   if (p && !/^[a-z][a-z0-9-]+$/.test(p.name ?? '')) dung(`${loai}: tên gói không hợp lệ: ${p.name}`);

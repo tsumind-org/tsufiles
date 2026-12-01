@@ -45,11 +45,11 @@ public static class ForkDefaults
     public const string PublisherName = "TsuMIND";
 
     /// <summary>
-    /// Tên miền gốc của hệ sinh thái - CHỖ DUY NHẤT trong mã .NET (TM7 B9, D-15). Đổi sang "tsumind.com" khi
-    /// <c>curl -sI https://files.tsumind.com</c> và <c>https://tsumind.com</c> trả 200 (docs/PLAN.md Phase TM7b);
-    /// tên cũ giữ chuyển hướng 301 nên bản đã cài vẫn đọc được phien-ban.json.
+    /// Tên miền gốc của hệ sinh thái - CHỖ DUY NHẤT trong mã .NET (TM7 B9, D-15; đổi sang tsumind.com 01/12/2026).
+    /// Bản đã cài đọc https://files.tsumind.com/phien-ban.json không theo chuyển hướng: đường dẫn đó được miễn 301
+    /// (phiếu TMD1, exempt_host_paths của zone tsudev.com) và Worker vẫn phục vụ cả hai tên tới TM11.
     /// </summary>
-    public const string EcosystemDomain = "tsudev.com"; // TMNC-EXCEPTION: tên miền cũ tới khi tsumind.com phục vụ (B9)
+    public const string EcosystemDomain = "tsumind.com";
 
     /// <summary>Trang chủ hệ sinh thái TsuMIND; hộp Giới thiệu phải có liên kết mở được tới đây (ECOSYSTEM_IDENTITY 2.3).</summary>
     public const string HomepageUrl = "https://" + EcosystemDomain;
@@ -71,7 +71,7 @@ public static class ForkDefaults
 
     /// <summary>
     /// Số build nguyên, tăng 1 ở MỖI bản phát hành (bắt buộc cập nhật so số này với "moiNhat"/"toiThieu" trong
-    /// files.tsudev.com/phien-ban.json, xem Updates/VersionGate.cs và docs/vi/CAP-NHAT-BAT-BUOC.md).
+    /// files.tsumind.com/phien-ban.json, xem Updates/VersionGate.cs và docs/vi/CAP-NHAT-BAT-BUOC.md).
     /// 1 = 2.4.0-vn.1 (bản đầu, chưa có cơ chế), 2 = bản phát hành kế tiếp (2.4.1).
     /// </summary>
     public const int BuildNumber = 2;

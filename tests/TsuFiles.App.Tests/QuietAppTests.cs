@@ -33,7 +33,7 @@ public class QuietAppTests
             Assert.Contains(card.GetVisualDescendants().OfType<TextBlock>(), t => t.Text == status);
             var button = Assert.Single(card.GetVisualDescendants().OfType<Button>());
             Assert.DoesNotContain("accent", button.Classes);
-            Assert.Equal("https://tsudev.com/privacy#dang-nhap", GeneralPage.WhySignInUrl.AbsoluteUri);
+            Assert.Equal("https://tsumind.com/privacy#dang-nhap", GeneralPage.WhySignInUrl.AbsoluteUri);
         }
         finally
         {

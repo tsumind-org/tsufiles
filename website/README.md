@@ -1,10 +1,10 @@
-# Website files.tsudev.com
+# Website files.tsumind.com
 
 Trang sản phẩm của TsuFiles: [Astro](https://astro.build) dựng trang tĩnh; JavaScript phía trình duyệt chỉ có
 `public/theme.js` (bộ chọn giao diện Sáng/Tối/Hệ thống ở chân trang, mặc định Tối, khóa `tsudev-theme` như tsudev.com; nạp chặn trong `<head>`
 để không nháy màu, CSP `script-src 'self'`, không script nội tuyến),
-host trên Cloudflare Workers Static Assets (Worker `TsuFiles`, không có mã chạy; tên miền con `files.tsudev.com` của
-hệ tsudev.com, cấu hình ở `wrangler.jsonc`).
+host trên Cloudflare Workers Static Assets (Worker `TsuFiles`, không có mã chạy; tên miền con `files.tsumind.com` (và tên cũ
+`files.tsudev.com` tới TM11), cấu hình ở `wrangler.jsonc`).
 
 * Tài liệu lấy trực tiếp từ tệp của repo (`SECURITY.md`, `docs/vi/KIEN-TRUC-BAO-MAT.md`, `CHANGELOG.md`, `LICENSE`,
   `THIRD-PARTY-NOTICES.md`) - sửa ở đó, không sửa trong `website/`. Trang Hướng dẫn, Định dạng, Dòng lệnh viết tay
@@ -62,7 +62,7 @@ Lần đầu chỉ cần deploy (qua phiên điều phối): khối `routes` tro
 `files.tsumind.com` (TMD1; Cloudflare tạo bản ghi DNS và chứng chỉ, khoảng 1 phút). Rồi đổi trang chủ của repo:
 
 ```bash
-gh repo edit tsumind-org/tsufiles --homepage https://files.tsudev.com
+gh repo edit tsumind-org/tsufiles --homepage https://files.tsumind.com
 ```
 
 Không dùng Cloudflare Pages: `wrangler pages project create` bản 4.158 tự chuyển sang Workers rồi lỗi, và tên miền riêng
