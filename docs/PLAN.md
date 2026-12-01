@@ -95,7 +95,7 @@ owner ⇒ 👤 duyệt.
 - [x] 3 test hồi quy `PdfMissingFontTests` (đỏ khi chưa sửa, xanh khi sửa)
 - [x] Làm sạch: gỡ 3 worktree đã gộp + 1 worktree tạm, xoá 65 nhánh cục bộ đã gộp/lỗi thời, chuyển 3 tệp thật của chủ dự
       án ra khỏi gốc repo (về thư mục thử `Downloads/test-tsufiles`, không commit)
-- [ ] 👤 xoá 76 nhánh xa đã gộp (lệnh `!` trong báo cáo phiên) + bật "Automatically delete head branches"
+- [x] 👤 xoá 77 nhánh xa đã gộp + bật "Automatically delete head branches" (`delete_branch_on_merge=true`, 01/12)
 - [ ] 👤 Excel trên máy thử từ chối COM (`RPC_E_CALL_REJECTED`): mở Excel một lần, đóng hộp thoại lần đầu/kích hoạt; sau
       đó đo lại XLSX sang PDF qua Office. Cân nhắc thêm bộ lọc COM bận (IMessageFilter) cho `MicrosoftOfficeConverter`
 
