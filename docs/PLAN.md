@@ -53,19 +53,19 @@ Windows: không có `tsudev` trong AppUserModelID/registry/mutex (`src/TsuFiles.
 
 Chủ dự án uỷ quyền 01/12/2026 làm tiếp tới hết (kể cả repo tệp build + khoá dự phòng).
 
-- [ ] Rebase `feat/tg1-g3a2-bo-hwp` (worktree `../tsufiles-g3b`, schema 82) lên `main`, giải xung đột với #145 (schema 81)
-- [ ] Build 0 cảnh báo, `dotnet format --severity warn`, Core/Cli/Engines lọc vùng sửa, i18n, `doi-ten --kiem`, lock NuGet
-- [ ] Mở PR; chạm vùng code owner (THIRD-PARTY-NOTICES, `build/`) ⇒ 👤 duyệt; còn lại tự gộp (ADR-0007)
+- [x] Rebase `feat/tg1-g3a2-bo-hwp` (worktree `../tsufiles-g3b`, schema 82) lên `main`, giải xung đột với #145 (schema 81)
+- [x] Build 0 cảnh báo, `dotnet format --severity warn`, Core/Cli/Engines lọc vùng sửa, i18n, `doi-ten --kiem`, lock NuGet
+- [x] Mở PR **#158**; chạm vùng code owner (workflow, `build/`, SECURITY, THIRD-PARTY-NOTICES) ⇒ 👤 duyệt
 
-Nghiệm thu: CI xanh; rhwp không còn trong `build/fetch-engines.ps1` (bớt một phụ thuộc `dl.filee.sh`).
+Nghiệm thu: CI xanh. (Sửa 01/12: rhwp VẪN giữ - G3a2 chỉ bỏ định dạng HWP; rhwp ARM64 chuyển sang UQ2.)
 
 ## Phase UQ2 - Repo tệp build `tsumind-org/tsufiles-assets` (làm lại P1 #42)
 
-- [ ] Kiểm tên `tsufiles-assets` không thuộc danh sách tên cũ cấm; tạo repo công khai trong `tsumind-org` (README, LICENSE
+- [x] Kiểm tên `tsufiles-assets` không thuộc danh sách tên cũ cấm; tạo repo công khai trong `tsumind-org` (README, LICENSE
       ghi nguồn + giấy phép từng tệp), bật immutable releases, secret scanning + push protection
-- [ ] Tải tệp đang ghim từ `dl.filee.sh` (phông Noto, Magick.Native macOS 2026.1010.1943), đối chiếu SHA-256 ghim, đăng lên
+- [x] Tải tệp đang ghim từ `dl.filee.sh` (phông Noto, Magick.Native macOS 2026.1010.1943, rhwp ARM64), đối chiếu SHA-256 ghim, đăng lên
       Release bất biến; đo lại SHA-256 từ URL mới
-- [ ] Đổi URL trong `build/fetch-fonts.ps1`, `build/fetch-magick-native.ps1`, tài liệu; đóng #42 (đã lỗi thời) kèm liên kết
+- [x] Đổi URL trong `build/fetch-*.ps1`, tài liệu, bỏ bước gương R2 upstream ở `sign-release.ps1` - PR **#159** (👤 duyệt); #42 đã đóng
 
 Nghiệm thu: `git grep dl.filee.sh` chỉ còn trích dẫn lịch sử (`sign-release.ps1` gương R2 upstream ghi rõ không dùng);
 CI xanh. PR chạm `build/` ⇒ 👤 duyệt.
@@ -87,4 +87,4 @@ owner ⇒ 👤 duyệt.
 ## Phase chờ bên ngoài (giữ ở TM7b)
 
 - TM7XR: đồng bộ bộ quy ước v10.10.0 khi `tsumind-standards` có tag.
-- B9: khi `files.tsumind.com` trả 200 (phiên điều phối gắn domain sau #156).
+- B9: **MỞ KHOÁ 01/12** - `files.tsumind.com`, `tsumind.com` đều 200 (điều phối deploy Worker `215e7d44`). Làm theo bảng TM7b.
