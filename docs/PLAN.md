@@ -96,8 +96,14 @@ owner ⇒ 👤 duyệt.
 - [x] Làm sạch: gỡ 3 worktree đã gộp + 1 worktree tạm, xoá 65 nhánh cục bộ đã gộp/lỗi thời, chuyển 3 tệp thật của chủ dự
       án ra khỏi gốc repo (về thư mục thử `Downloads/test-tsufiles`, không commit)
 - [x] 👤 xoá 77 nhánh xa đã gộp + bật "Automatically delete head branches" (`delete_branch_on_merge=true`, 01/12)
-- [ ] 👤 Excel trên máy thử từ chối COM (`RPC_E_CALL_REJECTED`): mở Excel một lần, đóng hộp thoại lần đầu/kích hoạt; sau
-      đó đo lại XLSX sang PDF qua Office. Cân nhắc thêm bộ lọc COM bận (IMessageFilter) cho `MicrosoftOfficeConverter`
+- [x] Excel COM (02/12, Excel 16 đã kích hoạt): đo 10 XLSX thật qua CLI bản Windows - 6 đạt, 2 `RPC_E_CALL_REJECTED`, 2 quá
+      5 phút. Thêm bộ lọc COM bận `OfficeMessageFilter` (IMessageFilter, thử lại "retry later" mỗi 250 ms trong thời hạn lần
+      chuyển) ⇒ 2 tệp bị từ chối nay đạt (8/10). Hai tệp còn lại chậm thật, không phải lỗi COM: một trang tính 19.800 dòng dàn
+      4.485 trang (Excel tự chạy cần 8,3 phút, PDF 20 MB), một tệp 34 MB hình vẽ - Office nhường đường như thiết kế.
+- [x] Sửa: Office nhường đường mà không còn đường nào ⇒ sự kiện `file` của `convert --json` báo `error.no_route` trước khi
+      ghi đè lỗi gốc; nay báo ngay lỗi của engine (test `GivesWayTests`, đỏ khi chưa sửa)
+- Đề xuất Phase sau (chưa làm): thời hạn Office theo số trang (`PageSetup.Pages.Count` đo trong ~1 giây) thay vì cố định
+  5 phút, hoặc báo người dùng "tệp quá lớn cho Office" kèm gợi ý cài LibreOffice khi máy chưa có đường dự phòng.
 
 Nghiệm thu: test Engines xanh (trừ lỗi môi trường đã biết), cổng format/đổi tên/đặt tên/i18n đạt, PR gộp khi CI xanh.
 

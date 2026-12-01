@@ -9,6 +9,11 @@
 
 ## Hàng đợi task (làm từ trên xuống)
 
+- [x] 02/12: Phase VP1 ĐÓNG - bộ lọc COM bận cho Microsoft Office (Excel 8/10 tệp thật, 2 tệp còn lại chậm thật: nhường
+      đường), sự kiện JSON báo đúng lỗi engine khi không còn đường. Đề xuất Phase sau ghi cuối Phase VP1 trong PLAN.
+- [ ] 02/12: phiếu MỚI từ phiên điều phối chờ repo này: `logs/handover/20261202-DL1_*` (bẫy thư mục dữ liệu khi đổi định
+      danh - đối chiếu TM7c) và `logs/handover/20261202-TK1-ADR3_*` (token theo ADR-0003 + sổ hạn HT1; cần sync bộ quy ước
+      >= v10.11.0). Bộ quy ước v11.0.0 (NN1) đã phát hành 02/12 - sync theo "Hướng dẫn nâng cấp" trong CHANGELOG, phiếu con NN1 sẽ tới.
 - [x] 01/12: XK1 + XK2 ĐÓNG - hai khoá (cùng khoá) mã hoá lại bằng passphrase mới; `.enc.pem` trên OneDrive, passphrase
       trong trình quản lý mật khẩu (hai nơi); tệp passphrase giữ trên máy 600/700, `sign-checksums-vn.sh` tự nạp + kiểm quyền.
 - [x] 01/12: gộp #165 (mã hoá khoá chính), #163 (Dependabot website, bản vá/minor), #164 (codeql-action 4.39.5, SHA

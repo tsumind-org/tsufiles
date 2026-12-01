@@ -760,10 +760,12 @@ public sealed partial class JobQueue : IAsyncDisposable
     /// files (PDF for merging, TIFF pages for a multi-page TIFF). <paramref name="ceiling"/> is the file's progress once
     /// the route is done (a slideshow's pictures leave the rest to the video). <paramref name="options"/> is the preset
     /// the route runs with, the job's unless given (the pictures of a merge become plain PNGs first).
+    /// <paramref name="gaveWay"/> is the error of an engine that gave way (<see cref="IGivesWay"/>): with no other route,
+    /// the file fails for that reason, reported once, not as "no route" first.
     /// </summary>
     private async Task<IReadOnlyList<string>> RunFileAsync(
         ConversionJob job, FileResult file, int index, RoutePlanner planner, string workDir, bool finalOutput,
-        string intermediate = "pdf", double ceiling = 1, Preset? options = null)
+        string intermediate = "pdf", double ceiling = 1, Preset? options = null, Exception? gaveWay = null)
     {
         var ct = job.CancellationToken;
         var runWith = options ?? job.Preset;
@@ -814,6 +816,8 @@ public sealed partial class JobQueue : IAsyncDisposable
         var route = opener is null || metadata
             ? planner.Plan(source.Id, target, frames, motionPhoto: motionPhoto, livePhoto: livePhoto, ocr: ocr, metadata: metadata)
             : planner.PlanThrough(source.Id, from.Id, target, frames, motionPhoto: motionPhoto, livePhoto: livePhoto, ocr: ocr);
+        if (route is null && gaveWay is not null)
+            return Fail(file, "error.conversion_failed", gaveWay.Message);
         if (route is null)
             return Fail(file, "error.no_route", $"{from.Id} → {target}",
                 new RouteRequest(from.Id, target, Frames: frames, MotionPhoto: motionPhoto, LivePhoto: livePhoto, Ocr: ocr, Metadata: metadata));
@@ -988,16 +992,8 @@ public sealed partial class JobQueue : IAsyncDisposable
             final?.Discard();
             _log.LogWarning(ex, "{Engine} failed on {File}; trying the next best route", givingWay.Id, file.SourcePath);
             file.Progress = floor;
-            var outputs = await RunFileAsync(job, file, index, planner.Without(givingWay), workDir, finalOutput, intermediate, ceiling, options);
-            if (file.State == FileState.Failed && file.ErrorKey == "error.no_route")
-            {
-                // No other route: the file failed for the reason the engine gave.
-                file.ErrorKey = "error.conversion_failed";
-                file.ErrorDetail = ex.Message;
-                file.FailedRoute = null;
-                Notify(job);
-            }
-            return outputs;
+            // No other route: the file fails for the reason the engine gave.
+            return await RunFileAsync(job, file, index, planner.Without(givingWay), workDir, finalOutput, intermediate, ceiling, options, ex);
         }
         catch (Exception ex)
         {

@@ -49,8 +49,18 @@ public class GivesWayTests
         await using var queue = new JobQueue(new ConverterCatalog([new Office(new ConversionEdge("xlsx", "pdf", 0))]));
 
         var job = new ConversionJob([xlsx], new Preset { TargetFormat = "pdf", Output = { Location = OutputLocation.SameFolder } }, "PDF");
+        // What a listener sees while the job runs ('convert --json' prints a file's first final state as its "file"
+        // event): the engine's reason at once, never "no route" first (measured 02/12/2026 with Excel on Windows).
+        var seen = new List<string?>();
+        queue.JobUpdated += (_, updated) =>
+        {
+            lock (seen)
+                seen.AddRange(updated.Files.Where(f => f.State == FileState.Failed).Select(f => f.ErrorKey));
+        };
         await queue.RunAsync(job);
 
+        Assert.NotEmpty(seen);
+        Assert.All(seen, key => Assert.Equal("error.conversion_failed", key));
         var file = Assert.Single(job.Files);
         Assert.Equal(FileState.Failed, file.State);
         Assert.Equal("error.conversion_failed", file.ErrorKey);
