@@ -9,8 +9,13 @@
   bất kỳ khóa nào trong vòng (`UpdateSignature.Verify`). Bản <= 2.4.1 chỉ biết khóa chính.
 - Khóa bí mật: `~/.config/tsudev-files/keys/update-key.enc.pem` (PKCS#8 mã hóa AES-256, PBKDF2 200000 vòng, quyền 600,
   **ngoài mọi git working tree**; mã hóa 01/12/2026, cùng khóa - khóa công khai không đổi; bản rõ đã `shred`).
-  Passphrase: `~/.config/tsumind/tsufiles-khoa-chinh.env` (`TSUFILES_KHOA_CHINH_MATKHAU`, 600). Ký:
-  `set -a; . ~/.config/tsumind/tsufiles-khoa-chinh.env; set +a; TSUFILES_KHOA_MATKHAU="$TSUFILES_KHOA_CHINH_MATKHAU" tools/sign-checksums-vn.sh <tệp>`.
+  Passphrase: `~/.config/tsumind/tsufiles-khoa-chinh.env` (`TSUFILES_KHOA_CHINH_MATKHAU`). Ký: `tools/sign-checksums-vn.sh <tệp>`
+  - script tự nạp passphrase (không in, chỉ qua `-passin env:`) và TỪ CHỐI nếu tệp không phải của người chạy, khác quyền
+  600, thư mục khác 700, hoặc nằm trên `/mnt` (ổ Windows).
+  - Bảo vệ tệp passphrase trên máy (quyết định 01/12/2026, phiếu XK2): giữ trên máy để ký thuận tiện; bản gốc ở trình
+    quản lý mật khẩu của chủ dự án; KHÔNG chép lên đám mây/ổ Windows; `~/.config` không nằm trong bản sao lưu tuần
+    (`sao-luu-tuan` chỉ gói `~/projects`, mã hoá GPG); hook noleak chặn agent đọc giá trị. Máy bị chiếm quyền người dùng
+    ⇒ coi như lộ cả khoá lẫn passphrase ⇒ xoay theo mục "Khóa chính bị lộ" bên dưới.
   - `MUST` sao lưu khóa này ra nơi chỉ chủ dự án truy cập (ví dụ: trình quản lý mật khẩu, USB mã hóa). Mất khóa thì mọi
     bản đã cài không tự cập nhật được nữa; người dùng phải tải tay bản mới mang khóa mới.
   - `MUST NOT` commit, gửi qua chat/email, hoặc đưa vào GitHub Secrets trừ khi chuyển sang ký trong CI có môi trường
@@ -19,12 +24,11 @@
     passphrase phải ở trình quản lý mật khẩu hoặc gói bằng `age -p` (SECURITY_BASELINE 12.2).
 - Khóa dự phòng (UQ3): `~/.config/tsufiles/keys/update-key-du-phong.enc.pem` (PKCS#8 mã hóa AES-256, PBKDF2
   200000 vòng; thư mục 700, tệp 600), khóa công khai `update-key-du-phong.pub.b64` cạnh nó và ở vị trí thứ hai của
-  vòng khóa. Passphrase tạm ở `~/.config/tsumind/tsufiles-khoa-du-phong.env` (`TSUFILES_KHOA_DU_PHONG_MATKHAU`, 600).
-  - 👤 Chủ dự án `MUST`: chép tệp `.enc.pem` và passphrase ra hai nơi ngoại tuyến KHÁC nhau (vd. USB mã hóa + trình
-    quản lý mật khẩu), kiểm mở được, rồi xóa tệp passphrase trên máy (`shred -u`). Khóa dự phòng không dùng để ký
-    thường ngày.
-  - Ký bằng khóa dự phòng: `set -a; . <tệp passphrase>; set +a; TSUFILES_KHOA_MATKHAU="$TSUFILES_KHOA_DU_PHONG_MATKHAU"
-    tools/sign-checksums-vn.sh ~/.config/tsufiles/keys/update-key-du-phong.enc.pem <tệp>` (không đặt biến thì openssl hỏi).
+  vòng khóa. Passphrase ở `~/.config/tsumind/tsufiles-khoa-du-phong.env` (`TSUFILES_KHOA_DU_PHONG_MATKHAU`, 600; bảo vệ như khoá chính).
+  - Đã cất (01/12/2026): tệp `.enc.pem` trên OneDrive, passphrase trong trình quản lý mật khẩu - HAI nơi khác nhau.
+    Khóa dự phòng không dùng để ký thường ngày.
+  - Ký bằng khóa dự phòng: `tools/sign-checksums-vn.sh ~/.config/tsufiles/keys/update-key-du-phong.enc.pem <tệp>`
+    (tự nạp passphrase như khoá chính; không có tệp thì openssl hỏi).
 - Khóa chính bị lộ hoặc mất (bản đã cài mang vòng khóa có khóa dự phòng):
   1. Tạo khóa dự phòng MỚI; sửa `TsuFilesUpdatePublicKey` = `<khóa dự phòng hiện tại>|<khóa dự phòng mới>` (bỏ khóa chính).
   2. Phát hành bản mới, ký `SHA256SUMS` bằng **khóa dự phòng hiện tại** - bản đã cài tin nó nên tự cập nhật, và từ đó

@@ -36,7 +36,29 @@ fi
 perm="$(stat -c '%a' "$KEY")"
 [[ "$perm" =~ ^[0-7]00$ ]] || die "khóa có quyền $perm; cần 600 (chmod 600 '$KEY')."
 
-# Khóa mã hóa (khóa dự phòng): đặt TSUFILES_KHOA_MATKHAU (nạp bằng set -a; . <tệp .env>; set +a), không thì openssl hỏi.
+# Khóa mã hóa: passphrase lấy theo thứ tự (1) biến TSUFILES_KHOA_MATKHAU; (2) tự nạp tệp passphrase đi kèm khoá
+# (~/.config/tsumind/tsufiles-khoa-chinh.env cho update-key.enc.pem, tsufiles-khoa-du-phong.env cho khoá dự phòng; đổi
+# bằng TSUFILES_KHOA_ENV); (3) openssl hỏi. Giá trị chỉ đi qua môi trường của openssl (-passin env:), không qua argv,
+# không in ra. Tệp passphrase phải: KEY=VALUE một dòng, của chính người chạy, quyền 600, thư mục 700, trên ổ Linux.
+nap_matkhau() {
+  local tep="$1" bien="$2" thu_muc
+  [[ -f "$tep" ]] || return 1
+  thu_muc="$(dirname "$tep")"
+  [[ "$(realpath "$tep")" != /mnt/* ]] || die "tệp passphrase $tep nằm trên ổ Windows (/mnt): chuyển về ~/.config/tsumind."
+  [[ "$(stat -c '%u %a' "$tep")" == "$(id -u) 600" ]] || die "tệp passphrase $tep phải của $(id -un), quyền 600."
+  [[ "$(stat -c '%u %a' "$thu_muc")" == "$(id -u) 700" ]] || die "thư mục $thu_muc phải của $(id -un), quyền 700."
+  grep -qE "^${bien}=" "$tep" 2>/dev/null || die "tệp passphrase $tep không có khoá ${bien}=."
+  TSUFILES_KHOA_MATKHAU="$(set -a; . "$tep"; printf '%s' "${!bien}")"
+  [[ -n "$TSUFILES_KHOA_MATKHAU" ]] || die "${bien} rỗng trong $tep."
+  export TSUFILES_KHOA_MATKHAU
+}
+if [[ -z "${TSUFILES_KHOA_MATKHAU:-}" ]] && head -1 "$KEY" | grep -q "BEGIN ENCRYPTED PRIVATE KEY"; then
+  case "$(basename "$KEY")" in
+    update-key-du-phong.enc.pem) mac_dinh="$HOME/.config/tsumind/tsufiles-khoa-du-phong.env"; bien=TSUFILES_KHOA_DU_PHONG_MATKHAU ;;
+    *) mac_dinh="$HOME/.config/tsumind/tsufiles-khoa-chinh.env"; bien=TSUFILES_KHOA_CHINH_MATKHAU ;;
+  esac
+  nap_matkhau "${TSUFILES_KHOA_ENV:-$mac_dinh}" "$bien" && echo "passphrase: nạp từ ${TSUFILES_KHOA_ENV:-$mac_dinh} (không in)" >&2 || true
+fi
 passin=()
 [[ -n "${TSUFILES_KHOA_MATKHAU:-}" ]] && passin=(-passin env:TSUFILES_KHOA_MATKHAU)
 own_pub="$(openssl pkey -in "$KEY" "${passin[@]}" -pubout -outform DER | base64 -w0)"
