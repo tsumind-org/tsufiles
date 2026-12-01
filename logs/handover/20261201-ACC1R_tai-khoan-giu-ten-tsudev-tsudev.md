@@ -3,7 +3,7 @@
 - **Mã phiếu**: 20261201-ACC1R
 - **Từ**: phiên điều phối `tsumind-standards` (projects-40) - **Đến**: phiên repo `tsufiles`
 - **Thời điểm**: 01/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: XONG 01/12/2026
 - **Nguồn**: bộ quy ước `v10.8.0` - `TSUMIND_MIGRATION.md` mục 0.6.2 (D-19), `GIT_WORKFLOW.md` mục 7; phiếu gốc ACC1 ở repo standards
 
 ## 1. Bối cảnh (đo 30/11-01/12/2026)
@@ -39,3 +39,4 @@
   sang `@tsumind-org/chu-so-huu`) - 👤 chủ dự án duyệt rồi gộp; sau gộp kiểm `codeowners/errors` = 0. Mục 2 dòng 3: chỉ
   còn `AGENTS.md` B.1 "Người liên hệ" ghi `tsudev-tsudev` ⇒ đổi sang `tsumind-tsudev` (PR `chore/sec2-acc1r-do-01-12`);
   `allowlist-legacy.txt` giữ (miễn trừ cho lịch sử). Phiếu còn MỞ tới khi #152 gộp.
+- 01/12/2026 - tsufiles-7b: #152 gộp (`b0dcfb64`), `codeowners/errors` = 0; #155 (ADR-0007) thu hẹp code owner về vùng nhạy cảm. XONG.

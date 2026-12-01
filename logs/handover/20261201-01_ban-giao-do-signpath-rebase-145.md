@@ -1,7 +1,7 @@
 # PHIẾU BÀN GIAO - 01/12/2026: đo tên miền, SignPath, rebase #145, phiếu ACC1R
 
 - **Từ**: phiên `tsufiles-7b` (AKB `SES-20261201-0012-f45d`) - **Đến**: chủ dự án + phiên tsufiles kế tiếp
-- **Trạng thái**: MỞ (chờ 👤 duyệt #152 rồi #145)
+- **Trạng thái**: ĐÓNG 01/12/2026 - chủ dự án duyệt; #152, #155, #145, #156, #138 đã gộp
 
 ## 1. Kết quả theo yêu cầu
 
