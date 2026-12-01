@@ -124,7 +124,7 @@ chỉ thêm việc chuyển đổi: `AGENTS.md`, `SECURITY_BASELINE.md` (Zero Se
 
 ---
 
-### 0.4. Quyết định chủ dự án 30/11/2026 (D-14 đến D-17) - THẮNG mục 0.3 khi mâu thuẫn
+### 0.4. Quyết định chủ dự án 30/11/2026 (D-14 đến D-19) - THẮNG mục 0.3 khi mâu thuẫn
 
 | Mã | Quyết định |
 |---|---|
@@ -133,6 +133,7 @@ chỉ thêm việc chuyển đổi: `AGENTS.md`, `SECURITY_BASELINE.md` (Zero Se
 | D-16 | **Đổi định danh app/gói đã phát hành** (thay phần định danh ở D-11). Reverse-DNS chỉ thay đoạn `tsudev` bằng `tsumind`, giữ phần sau: `com.tsudev.tsuscan` → `com.tsumind.tsuscan`, `com.tsudev.cwico` → `com.tsumind.cwico`. Winget `tsudev.<X>` → `tsumind.<TênChuẩn>` (`tsumind.TsuCwico`, `tsumind.TsuTramon`); Scoop/APT/RPM/Homebrew `tsudev-*` → slug sản phẩm (`tsucontact`, `tsutramon`); npm `@tsudev/*` → `@tsumind/*`; Dart `tsudev_ui` → `tsumind_ui`; thư mục dữ liệu, registry, mutex, URL scheme, launchd label `TsuDEV`/`tsudev` → `TsuMIND`/`tsumind`. Cách chuyển ở mục 0.5. **Khoá không đổi**: keystore Android, khoá ký mã, khoá Ed25519 updater, khoá GPG kho gói giữ nguyên (khoá không mang tên thương hiệu; agent không bao giờ tự xoay khoá ký phát hành) |
 | D-17 | (**Thay bằng D-18**, cùng ngày) GitHub: chuyển từng repo, giữ `tsudev-org` |
 | D-18 | **Mọi tên `tsudev` đổi thành `tsumind`, kể cả org GitHub.** Org `tsudev-org` **đổi tên** thành `tsumind-org` (giữ nguyên repo, thành viên, secret, ruleset, lịch sử - tốt hơn chuyển từng repo vì chuyển làm mất cấu hình bảo mật). Repo đổi tên: `tsudev` → `tsumind`, `tsudev-standards` → `tsumind-standards`, `tsudev-ui-flutter` → `tsumind-ui-flutter`, `TsuGameLabs/tsudev-<x>` → `TsuGameLabs/tsumind-<x>`; repo dưới tài khoản cá nhân `tsudev-tsudev` thuộc hệ (`app-la-ban`) chuyển vào `tsumind-org`. Thư mục máy `~/projects/*`, `~/.config/tsudev` → `~/.config/tsumind`, slug AKB, hook: đổi theo (TM-L). Quy trình an toàn ở mục 0.6 |
+| D-19 | **Tài khoản cá nhân và tên người trên GitHub** (phiếu ACC1, 30/11/2026). Tài khoản cá nhân của chủ dự án (id `291851597`) đã mang tên `tsumind-tsudev`; tên `tsudev-tsudev` được **giữ bằng tài khoản thứ hai** (id `245447864`, trước là `b4djl1h`) và là tên **bất khả xâm phạm cấp TÀI KHOẢN**: tài khoản giữ tên `MUST NOT` chứa repo trùng tên cũ, `MUST NOT` đổi tên đi. Hệ `MUST NOT` phụ thuộc tên người: `CODEOWNERS`, ruleset bypass, URL updater/manifest/tài liệu chỉ dùng team/org (`@tsumind-org/chu-so-huu`, `github.com/tsumind-org/...`). Đổi tên tài khoản/org chỉ sau danh mục kiểm kê và giữ tên cũ cùng lúc. Lộ trình ở mục 0.6.2 |
 
 ### 0.5. Cách chuyển định danh theo nền tảng (D-16)
 
@@ -165,6 +166,88 @@ chiếm được thì mọi URL cũ (updater, `sync-standards.sh`, winget, `git 
 Tên repo cũ trong `tsumind-org` (`tsudev-files`, `tsudev-contact`, `tsudev-swico`, `tsudev-cwico`, `tsudev-trafficmonitor` và mọi
 tên `tsudev*` vừa đổi) **vẫn không bao giờ được tạo lại** - chuyển hướng cấp repo vẫn sống trong org mới.
 
+#### 0.6.1. B11 thực tế (đo 30/11/2026, 15 repo)
+
+Công cụ: `scripts/b11/` (`b11-prep.sh <repo>` tạo worktree `~/projects/.wt-b11/<repo>` từ `origin/main`, thay URL, mồi
+`sync-standards.sh`; `b11att.py <repo>` xử lý dòng xác minh chữ ký; `b11-pr.sh`, `b11-ci.sh`). Sau script **luôn soát `git diff`
+từng dòng mã/test**. Bẫy đã gặp:
+
+1. `sync-standards.sh` trước `v10.6.0` tìm thư mục `tsudev-standards-*` nên **gãy** sau đổi tên repo: chép bản mới
+   (`git show v10.7.0:scripts/sync-standards.sh`) rồi mới chạy.
+2. B11 chỉ đổi URL: **giữ `--ref` đang ghim**. Repo ghim major cũ (v4-v9) nhảy lên `v10.7.0` kéo PRODUCT_POLICY 7.5/7.6 mới
+   (Pro chỉ còn huy hiệu/giao diện), token màu mới, tệp sinh lệch - đó là việc B0 của phiên repo, có thể cần quyết định sản phẩm.
+3. Thay chuỗi bỏ sót dạng regex `tsudev-org\/`, `${REPO:-tsudev-org/...}`; hằng kiểm owner trong mã/test
+   (`RELEASE_REPO_RE`, `pathSegments.first == 'tsudev-org'`) phải đổi cùng.
+4. Không đổi URL git dependency (`pubspec.yaml`, `package.json`) khi lock chưa đổi cùng.
+5. Danh tính ký: workflow chỉ tên mới; tài liệu thêm đoạn bản cũ dùng tên cũ, neo thẻ, **không** regexp gộp hai org (LES
+   qulythuchi 380e). Đã kiểm: bản ký trước đổi tên chỉ đạt với `--repo tsudev-org/<repo>`; cách không cần API tên cũ:
+   `gh attestation download <tệp> -R tsumind-org/<repo>` rồi `gh attestation verify <tệp> --bundle sha256:<d>.jsonl -R tsudev-org/<repo>`.
+6. Updater có danh sách tiền tố tin cậy (tsutramon `ForkConfig.h`): kiểm manifest ký đang ghi tiền tố nào trước khi đổi, thêm test âm.
+7. `NOTICE`/`LICENSE` và chính `scripts/bao-ve-ban-quyen.mjs` bị cổng bảo vệ bản quyền chặn (cần [OWNER] duyệt): `b11.py` bỏ qua, tách PR riêng.
+
+**Danh mục trước bước 5** (tạo org trống `tsudev-org` cắt MỌI chuyển hướng `tsudev-org/*`): (a) [OWNER] cài lại bản mới mọi
+app trên máy mình - updater bản cũ gọi tên cũ (tsucwico `tsudev-org/tsudev-cwico/.../latest.json`, tsutramon
+`.../version_signed.xml`, AppImage lotus-share `gh-releases-zsync|tsudev-org|...`); (b) manifest Scoop/winget/Homebrew đang
+phát hành không còn URL `tsudev-org`; (c) tài liệu kiểm bản cũ dùng cách `--bundle` ở điểm 5.
+
+#### 0.6.2. Tài khoản cá nhân `tsudev-tsudev` (D-19, phiếu ACC1)
+
+**Hiện trạng đo 30/11/2026** (AKB `ISS-20261130-2201-5fe0`):
+
+| Tài khoản | id | Tên trước | Tên nay | Vai trò |
+|---|---|---|---|---|
+| Chủ dự án (admin org) | `291851597` | `tsudev-tsudev` | `tsumind-tsudev` (14:09 UTC, ngoài kế hoạch D-18) | Tài khoản làm việc; giữ `app-la-ban` tới khi chuyển vào org |
+| Giữ tên | `245447864` | `b4djl1h` | `tsudev-tsudev` (22:55) | Giữ tên; chỉ còn repo riêng `b4djl1h-cmdb` (private, ngoài hệ) |
+
+Điểm phải biết (phiên `projects-ae` kiểm):
+
+- (a) Chuyển hướng `github.com/tsudev-tsudev/swico`, `.../tsudev-trafficmonitor`, `.../app-la-ban` vẫn **301** sau khi tài khoản giữ tên
+  chiếm `tsudev-tsudev`: GitHub chỉ cắt chuyển hướng cấp repo khi có repo **cùng tên** dưới chủ mới. ⇒ `MUST NOT` tạo/fork/đổi tên repo
+  nào dưới `tsudev-tsudev` thành tên repo cũ (`swico`, `tsudev-*`, `app-la-ban`...). An toàn nhất: tài khoản giữ tên không chứa repo nào.
+- (b) Tên `b4djl1h` nay **trống**. Repo riêng `b4djl1h-cmdb` (private, ngoài hệ TsuMIND) nay ở `tsudev-tsudev/b4djl1h-cmdb`; `git remote`
+  trên máy còn `b4djl1h/b4djl1h-cmdb` (chạy nhờ chuyển hướng, đo 01/12/2026) - phiên repo đó `SHOULD` `git remote set-url` sang tên mới.
+  Không có updater/URL công khai nào của hệ trỏ `b4djl1h` (kiểm bằng `gh-url-audit.sh --owner b4djl1h`).
+- (c) Nhãn `gh` trên máy **lệch tên thật**: `gh auth token --user tsudev-tsudev` trả token tài khoản `tsumind-tsudev` (admin org);
+  nhãn `b4djl1h` = tài khoản giữ tên `tsudev-tsudev`. Lệnh mẫu trong `CLAUDE.md` vẫn đúng (chọn theo nhãn). Kiểm tên thật:
+  `GH_TOKEN=$(gh auth token --user <nhãn>) gh api user -q .login`. `MUST NOT` `gh auth switch`/đăng nhập lại để "sửa" nhãn.
+- (d) `CODEOWNERS` ghi `@tsudev-tsudev` hết lỗi `codeowners/errors` nhưng nay trỏ **tài khoản giữ tên** (có quyền ghi) - sai chủ thể.
+  Sửa bằng team org: tsutramon#113 (đã merge), tsumind#431, lotus-share#119, tsumind-standards#112 (chờ [OWNER] duyệt), tsufiles (phiên repo).
+  Sau khi cả 5 repo merge: [OWNER] gỡ quyền ghi của tài khoản giữ tên ở mọi repo (tối thiểu quyền).
+
+**Lộ trình** (thay phương án "đổi ngược" của phiếu ACC1 vì chủ dự án đã chọn giữ tên bằng tài khoản thứ hai):
+
+| Bước | Việc | Ai | Trạng thái |
+|---|---|---|---|
+| 1 | Giữ tên `tsudev-tsudev` bằng tài khoản thứ hai, 2FA bật | [OWNER] | XONG 30/11 22:55 |
+| 2 | Gỡ phụ thuộc tên người: `CODEOWNERS` → `@tsumind-org/chu-so-huu`; ruleset bypass chỉ team/app; `app-la-ban` chuyển vào `tsumind-org` (bật lại bảo mật theo mục 0.6 bước 4); URL updater/manifest/tài liệu chỉ `tsumind-org` | điều phối + phiên repo, [OWNER] duyệt | đang làm |
+| 3 | Bản mới tsuswico/tsutramon có updater chỉ gọi `tsumind-org`; đo `gh-url-audit.sh --owner tsudev-tsudev` = 0 (trừ lịch sử, tài liệu bản cũ neo thẻ) | phiên repo | chờ |
+| 4 | Tài khoản giữ tên giữ VĨNH VIỄN (không đổi tên, không xoá, không thêm repo). Muốn bỏ tài khoản thứ hai: chỉ được chuyển nó thành org trống cùng tên (Settings › Organizations › Turn into organization), không bao giờ để tên trống | [OWNER] | khi cần |
+
+**Nguyên tắc chung cho mọi tên tài khoản/org GitHub** (áp mọi repo, `GIT_WORKFLOW.md` mục 7):
+
+1. `MUST NOT` đổi tên tài khoản/org khi còn URL công khai, updater đã cài, manifest gói, `git remote` phụ thuộc tên đó - chỉ sau danh
+   mục kiểm kê (`gh-url-audit.sh --owner <tên>` = 0 hoặc chấp nhận bằng ADR).
+2. `CODEOWNERS`, ruleset bypass, link updater `MUST NOT` dùng tên người; chỉ team/org. Cổng `check-standards.sh` mục 5c cảnh báo.
+3. Đổi tên xong `MUST` giữ tên cũ **cùng lúc** (tài khoản/org trống giữ tên) và thêm tên cũ vào danh sách bất khả xâm phạm.
+
+#### 0.6.3. Đổi tên check CI bắt buộc (phiếu TM7X, v10.10.0)
+
+Ruleset đòi check theo **tên job** (`context`). Đổi tên job trước ruleset ⇒ PR treo chờ check không tồn tại; đổi ruleset
+trước ⇒ MỌI PR đang mở của repo treo. Vì vậy **không đổi một lượt toàn hệ**, mà đổi từng repo, đúng thời điểm:
+
+1. Phiên repo mở PR đổi tên job (`Quy ước tsudev` → `Quy ước TsuMIND`...), chờ mọi job khác xanh; check tên mới chạy xanh
+   nhưng PR còn chờ tên cũ. Ghi phiếu sang phiên điều phối: repo, PR, cặp tên cũ/mới.
+2. Phiên điều phối (admin org) chạy thử rồi ghi:
+   `GH_TOKEN=$(gh auth token --user <admin org>) scripts/b11/ruleset-check-rename.sh [--ap] <owner/repo> "<cũ>" "<mới>"`.
+   Script chỉ thay đúng `context`, dừng nếu không đọc được `bypass_actors`, đọc lại và đối chiếu sau khi ghi.
+3. Merge PR đổi tên job ngay; các PR khác của repo rebase lên `main` để chạy job tên mới.
+4. Tên job mới `SHOULD` là chữ trung tính, không chứa tên thương hiệu/gói (`Quy ước`, `Gói Flutter`) để lần đổi tên sau
+   không phải lặp quy trình này.
+
+Đo 01/12/2026 (`--kiem`): 8 check tên cũ ở 6 repo - `tsumind-ui-flutter` (`Quy ước tsudev`, `Gói Flutter (tsudev_ui)`),
+`lotus-share` (`Cổng kiểm quy ước tsudev`, `Website lotus.tsudev.com (build + kiểm tra)`), `qulythuchi`, `tsuscan`,
+`tsulink`, `sound-db` (`Quy ước tsudev`). TsuGameLabs: không có. Ruleset cấp org chưa đo (token thiếu `admin:org`).
+
 ### 0.7. Token chủ dự án cấp cho phiên điều phối
 
 Đặt trong `~/.config/tsumind/` (thư mục `700`, tệp `600`, ổ Linux, dạng `KEY=VALUE`). Agent chỉ nạp bằng `set -a; . <tệp>; set +a`,
@@ -172,8 +255,9 @@ không bao giờ in giá trị (`SECURITY_BASELINE.md` mục 12). Hết việc: 
 
 | Tệp | Khoá | Quyền tối thiểu | Dùng cho |
 |---|---|---|---|
-| `cloudflare.env` | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | Zone `tsumind.com` + `tsudev.com`: Zone Settings, DNS, SSL and Certificates, Firewall Services, Zone WAF, Transform Rules, Single Redirect (Dynamic Redirect), Config Rules, Email Routing Rules = Edit; Bot Management = Edit (tuỳ chọn); Zone Read. Account: Email Routing Addresses Edit, Workers Scripts Edit, Workers Routes Edit, Account Settings Read. Hạn 30 ngày | TM4, TM6, TM10 |
+| `cloudflare.env` | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | Zone `tsumind.com` + `tsudev.com`: Zone Settings, DNS, SSL and Certificates, Firewall Services, Zone WAF, Transform Rules, Single Redirect (Dynamic Redirect), Config Rules, Email Routing Rules = Edit; Bot Management = Edit (tuỳ chọn); Zone Read. Account: Email Routing Addresses Edit, Workers Scripts Edit, Workers Routes Edit, Account Settings Read, Notifications Edit, Registrar Domains Edit. Hạn 30 ngày | TM4, TM6, TM10 |
 | `github.env` | `GH_TOKEN` | Fine-grained, chủ sở hữu org: tất cả repo của org; Administration, Contents, Workflows, Pages = Read/Write; Metadata Read. Quyền org: Administration Read/Write. Hạn 30 ngày | TM8 bước 3-4 (đổi tên repo, bật lại bảo mật) |
+| `render.env` | `RENDER_API_KEY` | API key Render (chưa có phạm vi hẹp - thu hồi khi xong việc) | TM8 kiểm deploy sau đổi tên |
 | `resend.env` | `RESEND_API_KEY` | Sending + Domains cho `tsumind.com` | TM10 email |
 
 ---

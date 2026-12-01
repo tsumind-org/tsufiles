@@ -61,20 +61,24 @@ Ký hiệu: **[OWNER]** chỉ chủ dự án làm được (đăng nhập, 2FA, 
 - [x] [OWNER] Tạo API token Cloudflare có hạn, lưu `~/.config/tsudev/cloudflare-tsumind.env` (`KEY=VALUE`, 600, khoá
       `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `TSUMIND_CF_ZONE_ID`) - kiểm 28/11/2026: `active`, hết hạn
       27/12/2026, đọc được zone `tsumind.com` (active, đúng account, 0 bản ghi DNS). Đầu TM4 dò quyền ghi thật
-- [ ] [OWNER] **Cấp token Cloudflare mới** ở `~/.config/tsumind/cloudflare.env`, quyền theo `TSUMIND_MIGRATION.md` mục 0.7
-      (tệp cũ `~/.config/tsudev/cloudflare-tsumind.env` bị thu hồi trong đợt xoay 29/11, kiểm 30/11: `Invalid API Token`).
-      **Chặn mọi việc Cloudflare của TM4/TM6/TM10**
-- [ ] [OWNER] 2FA passkey; auto-renew + transfer lock; xác minh email ICANN
+- [x] [OWNER] Token Cloudflare mới `~/.config/tsumind/cloudflare.env` (30/11/2026, 600, hạn 30 ngày); bổ sung Zone WAF, Transform Rules,
+      Notifications Edit, Registrar Domains, SSL Edit `tsudev.com` (mục 0.7 `v10.7.1`). Nhập ẩn bằng `tsumind-infra/scripts/nhap-cloudflare-token.sh`
+- [x] Registrar `tsumind.com` (Cloudflare): auto-renew, transfer lock, privacy đều bật, hết hạn 27/11/2027 (kiểm API 30/11/2026).
+      `tsudev.com` ở Spaceship: `clientTransferProhibited`, hết hạn 15/08/2027 - chủ dự án CHỌN không auto-renew (30/11/2026); nhắc gia hạn tay trước 15/07/2027 nếu TM11 còn cần 301
+- [x] [OWNER] 2FA tài khoản Cloudflare (30/11/2026)
+- [ ] [OWNER] Xác minh email ICANN `tsumind.com` (nếu Registrar yêu cầu)
 - [x] Repo `tsumind-infra` dựng xong trên máy (commit `ada13dd`, 30/11/2026): `iac/zone-tsumind`, `iac/zone-tsudev`,
       `scripts/` (apply-zone kế hoạch/áp, inventory che IP gốc, verify-public, gh-snapshot/url-audit/rename-repos), test API
       giả, CI, runbook `zone-tsumind`/`org-rename`, ADR-0001 (IaC JSON + script, không xoá, gộp rule theo `ref`)
 - [x] Đẩy `tsumind-infra` lên GitHub bằng tài khoản admin org `tsudev-tsudev` đã đăng nhập trên máy (30/11/2026, CI xanh, PR #1 ảnh chụp admin).
   Repo private gói Free không tạo được ruleset (403 "Upgrade to GitHub Pro") - giống `agent-kb`; chấp nhận, chỉ admin org ghi được
-- [ ] `inventory/` P0-T02..T06 sinh bằng API (`scripts/inventory.sh`) - chờ token
-- [ ] Phần A: DNSSEC, Full (strict), TLS 1.2+/1.3, Always HTTPS, CT monitoring, WAF free + custom rules (Log trước),
-      rate limit `id.`, Bot Fight, header bảo mật, `security.txt`, Email Routing + SPF/DMARC (`p=reject` ngay vì chưa có nguồn
-      gửi - giống `tsudev.com`; khai ở `iac/zone-tsumind/zone.json`), Resend gửi đi,
-      `v=spf1 -all` cho subdomain không gửi thư, Web Analytics, Notifications, CAA sau khi đối chiếu CA
+- [x] `inventory/` P0-T02..T06 sinh bằng API trước và sau khi áp (`tsumind-infra` PR #5)
+- [x] Phần A đã áp (30/11/2026, `apply-zone.sh` chạy lại 0 thay đổi): Full (strict), TLS 1.2+/1.3, Always HTTPS, DNSSEC (Cloudflare
+      ký; DS chờ Registrar đẩy lên `.com`), CT monitoring (cả `tsudev.com`), WAF custom rule dò quét (managed_challenge), Bot Fight
+      (gói Free cần `enable_js`), 4 header bảo mật, Email Routing 7 địa chỉ + SPF + DMARC `p=reject`, 11 CAA, Notifications
+      (SSL, DDoS L7, Security Insights, sự cố Cloudflare - `iac/account/notifications.json`), DMARC Management + `rua=` trong `zone.json`
+- [ ] Phần A còn lại: DS lên vùng cha (kiểm `verify-public.sh`); 
+      rate limit `id.` + `security.txt` + Web Analytics (khi có trang/Worker - TM6); Resend gửi đi (TM10); `v=spf1 -all` subdomain
 - [x] IaC: chọn JSON khai báo + script đối chiếu thay OpenTofu (ADR-0001 của `tsumind-infra`: không state, không phụ thuộc mới)
 - [ ] Workflow lệch định kỳ (`apply-zone.sh` mã thoát 2) + sao lưu DNS tuần - sau khi có secret `CLOUDFLARE_API_TOKEN` chỉ-đọc ở repo
 - [ ] Trang giữ chỗ `tsumind.com` (Worker tĩnh, header bảo mật đủ) cho tới TM6
@@ -132,6 +136,9 @@ Ký hiệu: **[OWNER]** chỉ chủ dự án làm được (đăng nhập, 2FA, 
       TsuGameLabs; mẫu `docs/templates/TM7_PHIEU_REPO.md`). Dự án riêng/khách hàng: không đổi (chủ dự án 30/11/2026)
 - [x] `check-naming.sh`: `NAMING_LEGACY=full` quét mọi dạng tên cũ, bỏ qua `.standards/`, sửa lỗi dừng sớm khi > 50 dòng (`v10.5.0`)
 - [x] Bảng theo dõi: [`logs/TM7_TRACKER.md`](../logs/TM7_TRACKER.md)
+- [x] Phiếu `20261201-TM7X` (`v10.10.0`): cổng `check-naming.sh` hết fail-open + test CI; chữ hợp đồng TsuDEV → TsuMIND, tên gói
+      `tsumind_ui`/`@tsumind/ui`; tiền tố QR hai tên miền (`CROSS_DEVICE_LOGIN` 4.0); quy trình + script đổi tên check CI theo từng repo
+      (`TSUMIND_MIGRATION` 0.6.3). Phiếu `TM7XR` báo các repo đồng bộ
 - [ ] Mỗi repo: PR TM7 merge, `NAMING_LEGACY=full NAMING_STRICT=1` xanh trong CI (đo lại vào tracker)
 - [ ] Phần chờ của mỗi repo (URL `tsumind.com`, `id.`, updater cầu nối, gói) mở khoá theo TM4/TM5/TM6/TM9
 
@@ -153,10 +160,47 @@ Ký hiệu: **[OWNER]** chỉ chủ dự án làm được (đăng nhập, 2FA, 
 - [x] Bước 3d: đổi `git remote` trên máy cho 28 repo trong `~/projects` + `~/agent-kb`, `ls-remote` từng repo đạt
 - [x] Bước 3c: ghi mục 8 "THÔNG BÁO B11" vào phiếu TM7 của 26 repo (số dòng + dòng GÃY thật: 86 dòng `certificate-identity-regexp`, `uses: tsudev-org/.github`, `--repo` ở 13 repo); không có phiên repo con đang chạy
 - [x] Bước 4: `gh-snapshot.sh --diff` trước/sau: tsumind-org (20 repo) và TsuGameLabs đều "Không lệch"; không thấy OIDC subject ghi cứng tên org
-- [ ] [OWNER] Render: mở dịch vụ › Settings kiểm repo nối đúng, deploy thử (tích hợp gắn theo ID cài đặt nên dự kiến chạy tiếp)
+- [x] Render: `tsudev-backend` tự nối `tsumind-org/tsumind`; deploy thử qua API live, `/health` 200 (30/11/2026)
 - [ ] [OWNER] Bước 5: khi `grep github.com/tsudev-org` = 0 và CI xanh - tạo lại org trống `tsudev-org` chặn chiếm tên
 - [ ] ADR gộp D-11: đổi tên repo `tsudev-standards` → `tsumind-standards` cùng org (kế hoạch nâng tag script đồng bộ,
       giữ chuyển hướng, thêm tên cũ vào danh sách bất khả xâm phạm). Làm ở phiên C; thực thi sau khi chủ dự án chốt org
+
+## Phase ACC1 - Tài khoản cá nhân và tên người trên GitHub (D-19, `v10.8.0`)
+
+Phiếu [`20261130-ACC1`](../logs/handover/20261130-ACC1_tai-khoan-ca-nhan-tsudev-tsudev-lo-trinh-doi-ten.md). Hiện trạng + lộ trình:
+`TSUMIND_MIGRATION.md` mục 0.6.2.
+
+- [x] D-19 vào `TSUMIND_MIGRATION.md` mục 0.4 + mục 0.6.2 (hiện trạng hai tài khoản, điểm (a)-(d) phiên `projects-ae`, lộ trình 4 bước)
+- [x] Nguyên tắc: `GIT_WORKFLOW.md` mục 7, `AGENTS.md` mục 4 (bất khả xâm phạm cấp tài khoản), `SECURITY_BASELINE.md` mục 6.3
+- [x] Cổng kiểm `check-standards.sh` mục 5c (tên người/email/org cũ trong `CODEOWNERS` + `codeowners/errors`), test
+      `test-check-codeowners.sh`, CI truyền `GH_TOKEN` chỉ đọc
+- [x] `scripts/b11/gh-url-audit.sh --owner <tên>` (đo `tsudev-tsudev`: 95 dòng / 10 repo, 01/12/2026)
+- [x] `make-manifest.sh` bỏ `__pycache__`/`*.pyc`
+- [x] Phiếu ACC1R sang tsuswico, tsutramon, tsufiles, lotus-share, app-la-ban, tsucwico, tsumind (đã nhắn tsuswico-30, tsufiles-7b, tsudev-6d)
+- [ ] [OWNER] Duyệt PR CODEOWNERS: tsumind#431, lotus-share#119, tsumind-standards#112 (tsutramon#113 đã merge; tsufiles phiên repo)
+- [ ] [OWNER] Sau khi 5 repo dùng team org: gỡ quyền ghi của tài khoản giữ tên `tsudev-tsudev` ở mọi repo
+- [ ] [OWNER] Chuyển `app-la-ban` vào `tsumind-org` (hoặc ủy quyền phiên điều phối làm bằng tài khoản admin) + bật lại bảo mật
+- [ ] [OWNER] Duyệt nội dung cập nhật `~/.claude/CLAUDE.md` mục tên cũ (cấp tài khoản) - agent không tự sửa
+- [ ] Bước 3 D-19: đo lại `gh-url-audit.sh --owner tsudev-tsudev` sau bản mới tsuswico/tsutramon
+- [ ] TM-L (đồng bộ tên `tsumind-standards` trên máy) - Phase riêng, sau khi hết worktree `.wt-b11`
+
+Nghiệm thu: `check-standards.sh` + `test-check-codeowners.sh` đạt; MANIFEST khớp; PR `v10.8.0` merge.
+
+## Phase DUY1 - Cổng bản quyền: miễn trừ đổi tên + hàng đợi phê duyệt (`v10.9.0`)
+
+Phiếu [`20261130-DUY1`](../logs/handover/20261130-DUY1_cong-ban-quyen-tu-nhan-doi-ten-va-hang-doi-phe-duyet.md); quyết định ADR-0001.
+
+- [x] ADR-0001 `docs/adr/0001-cong-ban-quyen-mien-tru-doi-ten.md` (bác bỏ agent tự Approve; chọn miễn trừ tất định trong CI)
+- [x] `templates/ban-quyen/`: cổng chuẩn + `doi_ten_duoc_phep` + 25 test (dương/âm theo phiếu, vá lỗ `-- Copyright`), workflow, cấu hình mẫu
+- [x] Đo trên PR thật: `tsumind#431`, `tsumind-standards#112` (CODEOWNERS) tự đạt với bảng mẫu; PR B11 vẫn đạt
+- [x] `scripts/hang-doi-phe-duyet.mjs` (chỉ đọc) - lần chạy đầu 01/12/2026: 6 PR
+- [x] `check-standards.sh` 5d; `SECURITY_BASELINE.md` 12.5; `AGENT_PROTOCOL.md` 6.2; CI chạy test cổng chuẩn
+- [x] Phiếu DUY1R: tsumind, homebrew-tap, scoop-bucket, linux-packages
+- [x] Kiểm `gh auth status`: `nguyentrangtinhsu` không còn đăng nhập trên máy (01/12/2026)
+- [ ] [OWNER] Revoke "GitHub CLI" ở Authorized OAuth Apps của `nguyentrangtinhsu` (logout chỉ xoá token ở máy)
+- [ ] [OWNER] Duyệt PR `v10.9.0`, rồi 4 PR nâng cổng (DUY1R) - mỗi repo MỘT lần
+
+Nghiệm thu: `node --test templates/ban-quyen/bao-ve-ban-quyen.test.mjs` 25/25; `check-standards.sh` đạt; MANIFEST khớp.
 
 ## Phase TM9 - Khoá ký liên tục + phân phối gói
 
