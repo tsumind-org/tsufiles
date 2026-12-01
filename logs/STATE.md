@@ -9,6 +9,9 @@
 
 ## Hàng đợi task (làm từ trên xuống)
 
+- [ ] 👤 ⚠️ **PHIẾU XK2 MỞ - CAO** (`logs/handover/20261201-XK2_khoa-chinh-va-mat-khau-tren-onedrive.md`): khoá CHÍNH
+      + passphrase bản rõ cùng trên OneDrive ⇒ xoá 2 tệp `.env` passphrase khỏi OneDrive (cả Thùng rác/Lịch sử phiên bản),
+      cất passphrase vào trình quản lý mật khẩu, báo agent để mã hoá lại cùng khoá bằng passphrase mới.
 - [ ] 👤 **PHIẾU XK1 MỞ** (`logs/handover/20261201-XK1_xoay-khoa-du-phong-cap-nhat.md`): khoá dự phòng + passphrase
       (bản rõ) đang CÙNG nằm trên OneDrive ⇒ xoá khỏi OneDrive (cả Thùng rác + Lịch sử phiên bản) và chọn A (uỷ quyền agent
       tạo khoá dự phòng mới - rẻ vì chưa phát hành) hoặc B. PHẢI xong trước bản phát hành kế tiếp.
