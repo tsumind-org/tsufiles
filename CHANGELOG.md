@@ -78,6 +78,9 @@ en: Scanned PDF to Word: recognized text you can edit, in place on the page, wit
 
 ### Chi tiết (tiếng Việt)
 
+- **Bảo mật dữ liệu cài đặt (Linux/macOS)**: `settings.json`, `presets.json`, `profiles.json`, `history.json` chứa đường
+  dẫn riêng (thư mục theo dõi, lịch sử) nay chỉ chủ tài khoản đọc được (quyền 600, thư mục 700); tệp của bản cũ tự về
+  600 ở lần lưu kế tiếp.
 - **macOS tạm dừng đến quý 1/2027** ([ADR-0005](docs/adr/0005-tam-dung-phat-hanh-macos.md)): bản này không có tệp
   `osx-*`. Bản cuối cho macOS là [2.4.1-vn.1](https://github.com/tsumind-org/tsufiles/releases/tag/v2.4.1-vn.1), vẫn tải
   được; nếu bản đó báo có phiên bản mới thì trên Mac chưa có gì để cài. Cask Homebrew giữ ở 2.4.1. Windows và Linux
