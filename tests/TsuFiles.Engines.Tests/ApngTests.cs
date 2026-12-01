@@ -73,7 +73,7 @@ public class ApngTests(EngineFixture fx) : IClassFixture<EngineFixture>
         using (var frames = new MagickImageCollection(webp.Outputs.Single()))
         {
             Assert.Equal(3, frames.Count);
-            Assert.Equal([20u, 30u, 40u], frames.Select(f => f.AnimationDelay));
+            Assert.Equal([200.0, 300.0, 400.0], FrameTiming.Milliseconds(frames));
         }
         AssertDone(jpg);
         using var first = new MagickImage(jpg.Outputs.Single());

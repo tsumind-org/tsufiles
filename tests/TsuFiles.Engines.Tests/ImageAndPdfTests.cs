@@ -134,7 +134,7 @@ public class ImageAndPdfTests(EngineFixture fx) : IClassFixture<EngineFixture>
         {
             Assert.Equal(3, frames.Count);
             Assert.All(frames, f => Assert.Equal(MagickFormat.WebP, f.Format));
-            Assert.Equal([20u, 30u, 40u], frames.Select(f => f.AnimationDelay));
+            Assert.Equal([200.0, 300.0, 400.0], FrameTiming.Milliseconds(frames));
             Assert.True(frames[1].GetPixels().GetPixel(32, 24).ToColor()!.G > 200, "second frame should be green");
         }
 
@@ -168,7 +168,7 @@ public class ImageAndPdfTests(EngineFixture fx) : IClassFixture<EngineFixture>
         using (var frames = new MagickImageCollection(jxl))
         {
             Assert.Equal(3, frames.Count);
-            Assert.Equal([20u, 30u, 40u], frames.Select(f => f.AnimationDelay));
+            Assert.Equal([200.0, 300.0, 400.0], FrameTiming.Milliseconds(frames));
             Assert.True(frames[2].GetPixels().GetPixel(32, 24).ToColor()!.B > 200, "third frame should be blue");
         }
 
