@@ -6,7 +6,7 @@
 #
 # Cách dùng:
 #   tools/sign-checksums-vn.sh <khóa-bí-mật.pem> <tệp-SHA256SUMS>...
-#   (mặc định khóa: $TSUDEV_FILES_UPDATE_KEY hoặc ~/.config/tsudev-files/keys/update-key.pem)
+#   (mặc định khóa: $TSUDEV_FILES_UPDATE_KEY hoặc ~/.config/tsudev-files/keys/update-key.enc.pem - mã hoá từ 01/12/2026)
 #
 # An toàn:
 #   - Từ chối khóa nằm trong bất kỳ git working tree nào (một commit là lộ khóa).
@@ -20,7 +20,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 KEY="${1:-}"
 if [[ -z "$KEY" || "$KEY" != *.pem ]]; then
-  KEY="${TSUDEV_FILES_UPDATE_KEY:-$HOME/.config/tsudev-files/keys/update-key.pem}"
+  KEY="${TSUDEV_FILES_UPDATE_KEY:-$HOME/.config/tsudev-files/keys/update-key.enc.pem}"
 else
   shift
 fi
