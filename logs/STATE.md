@@ -9,10 +9,14 @@
 
 ## Hàng đợi task (làm từ trên xuống)
 
-- [ ] ⚡⚡⚡ **TIẾP THEO (uỷ quyền 01/12: làm tới hết)** - `docs/PLAN.md` Phase UQ1-UQ3 + B9:
-      UQ1 #158 (G3a2) và UQ2 #159 (repo `tsumind-org/tsufiles-assets` đã tạo, 3 Release bất biến) chờ 👤 duyệt rồi agent gộp.
-      Kế: **B9** (đã mở khoá: hai tên miền 200; deploy website nhờ phiên điều phối) rồi **UQ3** khoá dự phòng (#44 lỗi thời,
-      đóng khi xong). Chờ ngoài: TM7XR khi bộ quy ước có tag v10.10.0.
+- [ ] 👤 **CHỦ DỰ ÁN - cất khoá dự phòng (UQ3)**: chép `~/.config/tsufiles/keys/update-key-du-phong.enc.pem` và tệp passphrase
+      `~/.config/tsumind/tsufiles-khoa-du-phong.env` ra HAI nơi ngoại tuyến khác nhau, kiểm mở được, rồi `shred -u` tệp passphrase.
+      Khuyến nghị: mã hoá khoá chính `~/.config/tsudev-files/keys/update-key.pem` (đang PEM rõ, 600) - PHAT-HANH.md mục 1.
+- [ ] Chờ ngoài: TM7XR (đồng bộ bộ quy ước v10.10.0 khi có tag). Sau đó: bước kế của `docs/PLAN.md` (TG1 G3b...).
+- [x] 01/12 (uỷ quyền làm tới hết): ĐÃ GỘP #157 (PLAN UQ), #159 (UQ2: repo `tsumind-org/tsufiles-assets` 3 Release bất biến,
+      bỏ dl.filee.sh + bước gương R2 upstream), #158 (UQ1: bỏ HWP/HWPX, schema 82), #161 (UQ3: vòng khoá + khoá dự phòng
+      mã hoá), #160 (B9: tsumind.com). Đóng #42, #44 (lỗi thời). Duyệt code owner bằng `nguyentrangtinhsu` (chủ dự án đăng nhập
+      gh trên máy, uỷ quyền 01/12) - không sửa ruleset/CODEOWNERS/team. Tự merge theo ADR-0002/ADR-0007 - mọi check xanh.
 - [x] 01/12 (phiên tsufiles-7b): ĐÃ GỘP #152 (CODEOWNERS → team), #155 (ADR-0007: code owner chỉ vùng nhạy cảm; agent
       tự gộp PR của phiên khi check xanh, không `--admin`), #145 (TG1 G3b, schema 81), #156 (TMD1), #138 (Dependabot,
       lock NuGet sinh lại sau #145). PR tài khoản ngoài máy: thống kê + xin ý kiến chủ dự án (bộ nhớ agent).
