@@ -47,8 +47,9 @@ try {
         throw "$PrivateKeyPath is not an ECDSA P-256 key."
     }
     $own = [Convert]::ToBase64String($key.ExportSubjectPublicKeyInfo())
-    if ($PublicKey -and $PublicKey.Trim() -ne $own) {
-        throw "$PrivateKeyPath does not belong to the public key the build carries (TsuFilesUpdatePublicKey)."
+    # TsuFiles: the build may carry a key ring ("|" between keys): the private key must belong to one of them.
+    if ($PublicKey -and (@($PublicKey -split '\|' | ForEach-Object { $_.Trim() }) -notcontains $own)) {
+        throw "$PrivateKeyPath does not belong to any public key the build carries (TsuFilesUpdatePublicKey)."
     }
     $verifier.ImportSubjectPublicKeyInfo([Convert]::FromBase64String($own), [ref]$null)
 
