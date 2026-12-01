@@ -9,15 +9,14 @@
 
 ## Hàng đợi task (làm từ trên xuống)
 
-- [ ] 👤 **01/12 (phiên tsufiles-7b)**: #152 ĐÃ GỘP (`b0dcfb64`, codeowners/errors = 0). Code owner nay là team
-      `chu-so-huu` = chỉ `nguyentrangtinhsu`. Chủ dự án uỷ quyền agent tự gộp PR của phiên (ADR-0007, **#155** - 👤 duyệt
-      1 lần bằng `nguyentrangtinhsu`). Sau #155: agent tự gộp #154 (tài liệu). Vẫn cần 👤 duyệt: **#145** (TG1 G3b, sửa
-      THIRD-PARTY-NOTICES; quyết định ở phiếu `20261201-01` mục 2), **#156** (TMD1, sửa `wrangler.jsonc`), **#138**
-      (Dependabot - tài khoản ngoài máy, sửa `Directory.Packages.props`). Sau #145: rebase `feat/tg1-g3a2-bo-hwp`
-      (worktree `../tsufiles-g3b`, schema 82, chưa đẩy).
+- [x] 01/12 (phiên tsufiles-7b): ĐÃ GỘP #152 (CODEOWNERS → team), #155 (ADR-0007: code owner chỉ vùng nhạy cảm; agent
+      tự gộp PR của phiên khi check xanh, không `--admin`), #145 (TG1 G3b, schema 81), #156 (TMD1), #138 (Dependabot,
+      lock NuGet sinh lại sau #145). PR tài khoản ngoài máy: thống kê + xin ý kiến chủ dự án (bộ nhớ agent).
+- [ ] ⚡ TIẾP THEO: rebase nhánh cục bộ `feat/tg1-g3a2-bo-hwp` (worktree `../tsufiles-g3b`, TG1 G3a, schema 82, CHƯA đẩy)
+      lên `main` sau #145, chạy cổng kiểm, mở PR.
 - [ ] **TMD1** (phiếu `20261201-TMD1`; chủ dự án chốt (a) 01/12): repo KHÔNG có token Cloudflare; phiên điều phối gắn
       `files.tsumind.com` + deploy hộ website bằng token điều phối (`TSUFILES_CF_ENV=... tools/deploy-website.sh`). Việc
-      agent: #156 gộp ⇒ nhắn phiên điều phối; host mới 200 ⇒ làm B9. Mỗi lần cần deploy website: nhắn phiên điều phối.
+      agent: #156 ĐÃ GỘP + đã nhắn điều phối (tsuswico-30); host mới 200 ⇒ làm B9. Mỗi lần cần deploy website: nhắn phiên điều phối.
 - [ ] GH1 (30/11, phiếu `logs/handover/20261127-GH1_*.md` mục 4): CI `main` chập chờn đã sửa (#150), Dependabot #136/#137 gộp. Còn: **#138** xanh nhưng chờ duyệt code owner; **#152** CODEOWNERS → `@tsumind-org/chu-so-huu` (👤 duyệt, gộp trước rồi #138). B11 CHANGELOG #151 đã gộp.
 - [ ] ⚡⚡⚡⚡⚡⚡ TIẾP THEO (30/11/2026): **TM7 đổi tên TsuMIND** - `docs/PLAN.md` + phiếu
       `logs/handover/20261130-TM7_doi-ten-tsudev-tsumind.md` mục 7. Xong: B11 (#147 đã gộp), TM7a (#148 đã gộp), TM7c
@@ -97,6 +96,9 @@
 | --- | --- | --- |
 
 ## Đã hoàn thành (mới nhất trên cùng)
+
+- 01/12/2026 (tiếp) - Gộp #152, #155 (ADR-0007), #145, #156 (TMD1), #138; chủ dự án uỷ quyền agent tự gộp PR của
+  phiên. TMD1 chốt (a): phiên điều phối gắn domain + deploy hộ.
 
 - 01/12/2026 - Đo tên miền `*.tsumind.com` (000, bỏ qua B9); SignPath 1/6 (ghi SEC2); #145 rebase lên `main` + CI
   xanh, chờ duyệt; phiếu ACC1R nhận (CODEOWNERS = #152). Bàn giao `20261201-01`.
