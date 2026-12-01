@@ -44,7 +44,7 @@ public class FieldsPageTests
             // The fields that can't be turned off are named at the end, by their category names.
             var alwaysShown = FormatFields.All.Where(f => !f.CanTurnOff)
                 .Select(f => loc[$"format.category.{Enum.Parse<FormatCategory>(f.Id, true)}"]).ToList();
-            Assert.Equal(14, alwaysShown.Count);
+            Assert.Equal(13, alwaysShown.Count); // TG1 G3a: bỏ nhóm HWP
             Assert.Contains(loc["format.category.Image"], alwaysShown);
             var sentence = Assert.Single(window.GetVisualDescendants().OfType<TextBlock>(),
                 t => t.Text == loc.Format("fields.always_shown", string.Join(", ", alwaysShown)));
