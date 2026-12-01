@@ -1,8 +1,37 @@
-# Mọi thay đổi vào main cần chủ dự án xem xét (ruleset "Bảo vệ main" hiện không bắt buộc duyệt của code owner).
-* @tsumind-org/chu-so-huu
-# Kênh ủng hộ (số tài khoản, mã QR) và công cụ sinh mã: chỉ chủ dự án duyệt - chống tráo tài khoản nhận tiền.
+# Code owner CHỈ cho vùng nhạy cảm (ADR-0007). Phần còn lại: PR gộp khi check bắt buộc xanh - agent được chủ dự án
+# uỷ quyền tự gộp PR do chính phiên agent mở (01/12/2026), không dùng --admin. Mọi thay đổi tệp này cần chủ dự án duyệt.
+
+# Chính tệp này, quy trình CI/phát hành, cấu hình GitHub (workflow có quyền ghi Release, ký, OIDC).
+/.github/ @tsumind-org/chu-so-huu
+# Định danh fork, URL cập nhật, khoá công khai, cổng phiên bản, kiểm chữ ký cập nhật và Authenticode.
+/Directory.Build.props @tsumind-org/chu-so-huu
+/Directory.Build.targets @tsumind-org/chu-so-huu
+/src/TsuFiles.Core/ForkDefaults.cs @tsumind-org/chu-so-huu
+/src/TsuFiles.Core/Updates/ @tsumind-org/chu-so-huu
+/src/TsuFiles.App/Services/UpdateService.cs @tsumind-org/chu-so-huu
+/src/TsuFiles.App/Services/UpdateSignature.cs @tsumind-org/chu-so-huu
+/src/TsuFiles.Platform.Windows/Authenticode.cs @tsumind-org/chu-so-huu
+/website/public/phien-ban.json @tsumind-org/chu-so-huu
+# Chuỗi cung ứng: phụ thuộc NuGet, SDK, script build/ký/tải engine, bộ cài, gói phân phối.
+/Directory.Packages.props @tsumind-org/chu-so-huu
+/global.json @tsumind-org/chu-so-huu
+/build/ @tsumind-org/chu-so-huu
+/installer/ @tsumind-org/chu-so-huu
+/packaging/ @tsumind-org/chu-so-huu
+/engines/ @tsumind-org/chu-so-huu
+/tools/signpath/ @tsumind-org/chu-so-huu
+/tools/sign-checksums-vn.sh @tsumind-org/chu-so-huu
+/tools/fetch-engines-linux.sh @tsumind-org/chu-so-huu
+# Bản quyền, giấy phép, chính sách bảo mật.
+/LICENSE @tsumind-org/chu-so-huu
+/THIRD-PARTY-NOTICES.md @tsumind-org/chu-so-huu
+/SECURITY.md @tsumind-org/chu-so-huu
+/docs/CODE_SIGNING_POLICY.md @tsumind-org/chu-so-huu
+/docs/adr/ @tsumind-org/chu-so-huu
+# Kênh ủng hộ (số tài khoản, mã QR) và công cụ sinh mã - chống tráo tài khoản nhận tiền.
 /website/src/data/ung-ho.json @tsumind-org/chu-so-huu
 /website/src/lib/ung-ho.ts @tsumind-org/chu-so-huu
 /website/public/ung-ho/ @tsumind-org/chu-so-huu
 /tools/ung-ho/ @tsumind-org/chu-so-huu
-/.github/FUNDING.yml @tsumind-org/chu-so-huu
+# Cấu hình triển khai website (tài khoản Cloudflare, route tên miền).
+/website/wrangler.jsonc @tsumind-org/chu-so-huu
