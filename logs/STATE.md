@@ -15,12 +15,15 @@
       phẩm", AGENTS B.1), DL1 (không định danh thư mục dữ liệu nào đổi so với 2.4.1-vn.1), TK1-ADR3 (tầng token, script deploy
       đọc tầng 1, job deploy tầng 0) đã điền kết quả. Khoảng trống thành Phase NN1-B (5.2) và NN1-W (website 5.1).
 - [x] 02/12: TK1 tầng 1 - token `cloudflare-tsumind-workers.env` (chủ dự án tạo): `--kiem` đạt, deploy thật Worker `d021ce64`,
-      hai host 200. Environment `production` (chỉ `main`) đã tạo.
+      hai host 200. Environment `production` (chỉ `main`) đã tạo; secret `CLOUDFLARE_ACCOUNT_ID` đã đặt (phiên điều phối).
 - [ ] 👤 TK1 tầng 0: token CI RIÊNG nhóm `workers` (hạn <= 30 ngày, ghi sổ hạn) → secret `CLOUDFLARE_API_TOKEN` +
       `CLOUDFLARE_ACCOUNT_ID` của Environment `production` (Settings > Environments > production).
-- [ ] 👤 Duyệt code owner PR #175 (job "Deploy production" trong `website.yml` - tách khỏi #174 vì `.github/` là vùng code
-      owner; ADR-0004 2.4: agent không Approve bằng tài khoản thứ hai, `nguyentrangtinhsu` là `nguoi-duyet`, không đăng nhập
-      trên máy). #174 không còn tệp code owner ⇒ agent tự gộp theo ADR-0002/0004.
+- [x] 02/12: ĐÃ GỘP #174 (Phase NN1: bộ quy ước v11.1.1, NN1/DL1/TK1-ADR3) và #176 (job "Deploy production" tầng 0;
+      #175 tạo nhầm bằng tài khoản người duyệt khi nó đang active - đã đóng). Nhật ký duyệt (ADR-0005): #176 Approve bằng
+      `nguyentrangtinhsu` theo uỷ quyền trực tiếp chủ dự án, TRƯỚC rào chắn ADR-0005 - ngoại lệ đã ghi trong phiếu AM3
+      (`~/projects/logs/handover/20261202-AM3_*`); từ nay PR chạm workflow deploy chờ chủ dự án.
+- [x] 02/12: TMP1 - dọn scratchpad các phiên tsufiles đã đóng + `/tmp/filee-engine-tests` (~580 MB). Bộ quy ước v11.3.0
+      (ADR-0005; `kiem-tai-khoan-may.sh` ở repo bộ quy ước, không nằm trong `.standards/`).
 - [ ] ⚡ TIẾP THEO: Phase NN1-B (bắt đầu bằng đo cảnh báo .NET / THREAT_MODEL) hoặc NN1-W, theo `docs/PLAN.md`.
 - [x] 01/12: XK1 + XK2 ĐÓNG - hai khoá (cùng khoá) mã hoá lại bằng passphrase mới; `.enc.pem` trên OneDrive, passphrase
       trong trình quản lý mật khẩu (hai nơi); tệp passphrase giữ trên máy 600/700, `sign-checksums-vn.sh` tự nạp + kiểm quyền.

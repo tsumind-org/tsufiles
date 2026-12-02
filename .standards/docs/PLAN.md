@@ -258,3 +258,27 @@ Phiếu [`20261201-TM7U`](../logs/handover/20261201-TM7U_check-naming-bo-qua-tep
 - [x] `NAMING_CONVENTION.md` 14.2, `TSUMIND_MIGRATION.md` 0.6.4; CHANGELOG 11.1.1 (`v11.0.1` dự kiến cũ - đã qua `v11.1.0`)
 
 Nghiệm thu: test cổng đạt cả ca UTF-16; `check-standards.sh` đạt.
+
+## Phase AM2 - Mở rộng ủy quyền agent tự duyệt/gộp bằng tài khoản của máy (ADR mới / sửa ADR-0002)
+
+Phiếu `~/projects/logs/handover/20261202-AM2_mo-rong-uy-quyen-agent-tu-duyet-gop.md` (từ lotus-share-aa, chủ dự án yêu cầu; mức CAO).
+Chạm bảo mật ⇒ làm bằng Opus, ADR + chủ dự án duyệt (`SECURITY_BASELINE.md` 12.4).
+
+- [x] ADR-0004: danh sách tài khoản máy `~/.local/share/tsumind/tai-khoan-may.tsv` (siêu dữ liệu ⇒ cạnh sổ hạn, không trong thư mục
+  bí mật) + `scripts/kiem-tai-khoan-may.sh` + test 8 ca CI; `nguyentrangtinhsu` đăng xuất khỏi máy (chủ dự án chọn)
+- [x] `AGENT_PROTOCOL.md` 6.3/7.1 (v2.7.0); `AGENTS.downstream.md` không nhắc quy tắc gộp ⇒ không cần sửa; `SECURITY_BASELINE.md` 12.5
+- [x] Chủ dự án chốt ngoại lệ Dependabot vá/minor: "Cho, có rào chắn" (02/12)
+- [x] Phiếu con toàn hệ: KHÔNG cần - áp ngay qua `~/.claude/CLAUDE.md` + sync; CHANGELOG 11.2.0 + release
+
+Nghiệm thu: ADR được chủ dự án chấp nhận; `check-standards.sh` đạt; CI xanh; release.
+
+## Phase AM3 - Người duyệt đăng nhập trên máy, agent Approve code owner có rào chắn (ADR-0005, `v11.3.0`)
+
+Phiếu `~/projects/logs/handover/20261202-AM3_*` (chủ dự án xác nhận "Đổi ADR, có rào chắn" 02/12).
+
+- [x] ADR-0005 thay ADR-0004 mục 2.1 (vai trò `nguoi-duyet`) + 2.4
+- [x] `kiem-tai-khoan-may.sh`: `nguoi-duyet` được đăng nhập, lỗi nếu active; active phải là `agent`; test (37 ca, thêm `--tep-nhay-cam`)
+- [x] `AGENT_PROTOCOL` 6.3, `SECURITY_BASELINE` 12.5, mẫu + bản máy `tai-khoan-may.tsv`, dòng `~/.claude/CLAUDE.md`
+- [x] Khôi phục active = agent (`gh auth switch`, 02/12 13:00)
+
+Nghiệm thu: test đạt, `kiem-tai-khoan-may.sh` OK trên máy, CI xanh, release `v11.3.0`.
