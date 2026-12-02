@@ -24,4 +24,8 @@
   <ItemGroup>
     <Using Include="Xunit" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- TsuFiles: bộ máy fuzz dùng chung (docs/THREAT_MODEL.md mục 4). -->
+    <Compile Include="..\Shared\FuzzHarness.cs" Link="Shared\FuzzHarness.cs" />
+  </ItemGroup>
 </Project>

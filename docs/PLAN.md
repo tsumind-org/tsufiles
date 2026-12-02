@@ -168,8 +168,9 @@ Không viết lại stack (.NET giữ theo hàng "Fork có sẵn" bảng 5.2, m�
       định dạng tự viết
 - [x] Quy tắc 6: chữ ký cập nhật (ECDSA P-256 trên `SHA256SUMS`, `.sig` rời) chưa mang tên thuật toán - định dạng có sẵn
       được giữ; khi đổi định dạng ký/`phien-ban.json` schema 2 thì thêm `alg` + phiên bản (ghi vào `docs/vi/PHAT-HANH.md`)
-- [ ] Fuzz còn thiếu (THREAT_MODEL mục 4): Shapefile + DBF, XLS (`XlsLayout`), `BrowserDragFormats`, `SetupPayload` -
-      cần bộ dựng tệp mẫu dùng chung
+- [x] Fuzz còn thiếu (THREAT_MODEL mục 4): Shapefile + DBF, XLS (`XlsLayout`), `BrowserDragFormats`, `SetupPayload` -
+      bộ máy dùng chung `tests/Shared/FuzzHarness.cs`; lượt đầu 20.000 vòng không lỗi. `fuzz.yml` thêm
+      `TsuFiles.Setup.Tests` ở PR riêng (workflow, chờ code owner)
 
 Tiến độ 02/12/2026: đo 0 cảnh báo (Linux Debug/Release, CI Windows ARM64) ⇒ bật thẳng ở **#185** (👤 `Directory.Build.props`);
 website strictest + `astro check` trong `npm run build` ở **#184** (👤 `ung-ho.ts`; sửa lỗi thật `laNgoai` ReferenceError);

@@ -32,7 +32,8 @@ internal static class XlsLayout
 
     // ───────────────────────── BIFF records ─────────────────────────
 
-    private static List<Sheet>? Parse(byte[] stream)
+    // internal (cùng WorkbookStream): ForkFuzzTests gọi thẳng, vì Read nuốt cả lỗi lập trình (IndexOutOfRange).
+    internal static List<Sheet>? Parse(byte[] stream)
     {
         var offsets = new List<int>();
         foreach (var (id, data) in Records(stream, 0))
@@ -98,7 +99,7 @@ internal static class XlsLayout
     private const uint LastSector = 0xFFFFFFFA; // sector numbers at and above are markers (end of chain, free, ...)
 
     /// <summary>The "Workbook" (Excel 97+) or "Book" (Excel 5/95) stream of a compound file; null if there is none.</summary>
-    private static byte[]? WorkbookStream(byte[] file)
+    internal static byte[]? WorkbookStream(byte[] file)
     {
         if (file.Length < 512 || BinaryPrimitives.ReadUInt64LittleEndian(file) != 0xE11AB1A1E011CFD0)
             return null;

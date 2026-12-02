@@ -32,4 +32,8 @@
     <!-- Small Shapefiles written by GDAL for the geospatial tests (synthetic data; Geo/make-test-geo.py recreates them). -->
     <None Update="Geo\*" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- TsuFiles: bộ máy fuzz dùng chung (docs/THREAT_MODEL.md mục 4). -->
+    <Compile Include="..\Shared\FuzzHarness.cs" Link="Shared\FuzzHarness.cs" />
+  </ItemGroup>
 </Project>

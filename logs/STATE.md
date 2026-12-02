@@ -11,8 +11,11 @@
       KHÔNG thêm mới tài khoản/đăng nhập, báo lỗi qua mạng, gửi chứng thực (TsuFiles: tải engine, kéo thả URL, chia sẻ LAN
       sẽ cần rà theo phiếu con); (2) cập nhật một chạm, Windows cài theo người dùng `%LOCALAPPDATA%\Programs\TsuMIND\<Sp>`;
       (3) Phase TM-L đổi thư mục `~/projects/tsudev-*` → `tsumind-*` (symlink tên cũ). Chờ phiếu con trước khi sửa mã.
-- [ ] ⚡ TIẾP THEO: fuzz còn thiếu (mục cuối Phase NN1-B: Shapefile/DBF, XLS, `BrowserDragFormats`, `SetupPayload` -
-      THREAT_MODEL mục 4, cần bộ dựng tệp mẫu dùng chung), rồi INT1 đợt 2.
+- [ ] ⚡ TIẾP THEO: INT1 đợt 2 (sync bộ quy ước v11.6.0 trước). Phase NN1-B XONG 02/12: fuzz Shapefile/DBF, XLS,
+      `BrowserDragFormats`, `SetupPayload` (nhánh `feat/nn1b-fuzz-con-lai`, bộ máy chung `tests/Shared/FuzzHarness.cs`,
+      20.000 vòng không lỗi).
+- [ ] 👤 Duyệt PR `ci/fuzz-setup-tests`: `fuzz.yml` chạy thêm `ForkFuzzTests` của `TsuFiles.Setup.Tests` (workflow, tệp
+      nhạy cảm - chờ code owner).
 - [ ] 👤 NN1-W: duyệt PR #189 (bước `check:perf` trong `website.yml`, tệp nhạy cảm); rà câu chữ `/privacy/`, `/terms/`
       (LEGAL_COMPLIANCE mục 7 O7).
 - [ ] Phase TM7b (`docs/PLAN.md`): phần chờ mở khoá bên ngoài - email `security@tsumind.com` (TM10), B10 updater + gói
