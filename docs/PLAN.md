@@ -170,7 +170,7 @@ Không viết lại stack (.NET giữ theo hàng "Fork có sẵn" bảng 5.2, m�
       được giữ; khi đổi định dạng ký/`phien-ban.json` schema 2 thì thêm `alg` + phiên bản (ghi vào `docs/vi/PHAT-HANH.md`)
 - [x] Fuzz còn thiếu (THREAT_MODEL mục 4): Shapefile + DBF, XLS (`XlsLayout`), `BrowserDragFormats`, `SetupPayload` -
       bộ máy dùng chung `tests/Shared/FuzzHarness.cs`; lượt đầu 20.000 vòng không lỗi. `fuzz.yml` thêm
-      `TsuFiles.Setup.Tests` ở PR riêng (workflow, chờ code owner)
+      `TsuFiles.Setup.Tests` (#192)
 
 Tiến độ 02/12/2026: đo 0 cảnh báo (Linux Debug/Release, CI Windows ARM64) ⇒ bật thẳng ở **#185** (👤 `Directory.Build.props`);
 website strictest + `astro check` trong `npm run build` ở **#184** (👤 `ung-ho.ts`; sửa lỗi thật `laNgoai` ReferenceError);
@@ -199,7 +199,7 @@ Nghiệm thu: build `-warnaserror` xanh trên CI; `astro check` 0 lỗi; THREAT_
 
 Nghiệm thu: `npm run build` + `check:a11y` + `check:theme` xanh; ngân sách đạt; deploy (tầng 0/1) và kiểm trên production.
 
-## Phase UT1 - Dừng Linux theo ADR-0009 bộ quy ước (02/12/2026, chủ dự án chốt) - PR `feat/ut1-dung-linux`
+## Phase UT1 - Dừng Linux theo ADR-0009 bộ quy ước (02/12/2026, chủ dự án chốt) - XONG #193
 
 Phiếu `logs/handover/20261202-UT1_*.md`, [ADR-0008](adr/0008-tam-dung-linux.md).
 
@@ -207,7 +207,7 @@ Phiếu `logs/handover/20261202-UT1_*.md`, [ADR-0008](adr/0008-tam-dung-linux.md
 - [x] `packaging/package.json` bỏ asset `linux-*`, kênh `apt`/`rpm`; tệp Linux 2.4.x giữ trên Releases
 - [x] `phien-ban.json` `platforms.{linux,macos}.paused: true` (bản đã cài bỏ qua - test `VersionGateTests`; `check-dist.mjs` kiểm)
 - [x] Website (trang chủ, Tải về, FAQ), README vi/en, CHANGELOG, ARCHITECTURE, AGENTS B.1, PHAT-HANH, CAP-NHAT-BAT-BUOC
-- [ ] 👤 Duyệt + gộp PR (workflow - tệp nhạy cảm); deploy website (`phien-ban.json` mới, trang Tải về)
+- [x] Chủ dự án duyệt + gộp #193; job "Deploy production" (run 46923638202) đưa website lên, `phien-ban.json` production có `paused`
 - [ ] Sync bộ quy ước `v12.0.0` khi tsumind-standards#190 có thẻ; cổng 5g đạt
 
 Nghiệm thu: CI không còn job Linux đóng gói; Windows xanh; website build + `check-dist` đạt.

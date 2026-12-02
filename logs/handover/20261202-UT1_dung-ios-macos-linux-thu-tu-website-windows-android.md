@@ -1,7 +1,7 @@
 # PHIẾU - UT1: thứ tự nền tảng TUYỆT ĐỐI Website → Windows → Android; DỪNG ngay iOS/macOS/Linux
 
 - **Mã phiếu**: 20261202-UT1 - **Từ**: phiên điều phối `tsudev-standards` - **Đến**: phiên của repo `tsufiles`
-- **Trạng thái**: CHỜ GỘP PR (chủ dự án duyệt workflow) - **Mức**: CAO (chủ dự án yêu cầu trực tiếp 02/12/2026, áp NGAY) - **Chuẩn**: bộ quy ước `v12.0.0`,
+- **Trạng thái**: HOÀN THÀNH (02/12/2026, #193 gộp + website production; còn sync `v12.0.0` khi có thẻ) - **Mức**: CAO (chủ dự án yêu cầu trực tiếp 02/12/2026, áp NGAY) - **Chuẩn**: bộ quy ước `v12.0.0`,
   `docs/adr/0009-thu-tu-nen-tang-website-windows-android.md`, `LANGUAGE_SELECTION.md` v4.0.0 mục 5.3, `PRODUCT_POLICY.md` v5.0.0 mục 2
 
 ## 1. Yêu cầu chủ dự án (nguyên ý)
@@ -57,4 +57,6 @@ Riêng **Lotus Share** làm song song Linux.
   macOS: mốc "quý 1/2027" của ADR-0005 thay bởi ADR-0009 (chờ chủ dự án ấn định, phiên điều phối đã hỏi); ADR-0005 giữ
   làm lịch sử. Trang công khai (website, README, CHANGELOG) ghi "tạm dừng phát triển", không hứa ngày (PRODUCT_POLICY
   5.1 điểm 4).
-- Còn mở: 👤 gộp PR + deploy website; sync `v12.0.0` khi có thẻ.
+- 02/12: chủ dự án gộp #193 (và #192); run 46923638202 "Deploy production" đạt; `files.tsumind.com/phien-ban.json` có
+  `platforms.{linux,macos}.paused`. Chủ dự án chốt macOS cũng DỪNG, chưa có ngày (ADR-0009 mục 4) - #193 đã khớp.
+- Còn: sync `v12.0.0` khi tsumind-standards#190 có thẻ (ghi ở STATE).
