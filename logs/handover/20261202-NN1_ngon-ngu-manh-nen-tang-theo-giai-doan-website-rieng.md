@@ -50,4 +50,4 @@
   crypto-agility cho định dạng ký mới). Khoảng trống 5.1 → Phase **NN1-W** (`/privacy`, `/terms` riêng, FAQ, khối giai đoạn,
   JSON-LD, `/og.png`, header tài khoản, ngân sách tốc độ trong CI). Đã có: CSP không `unsafe-inline`, HSTS, nosniff,
   frame-ancestors, Permissions-Policy, canonical, OG, sitemap, axe WCAG 2.2 AA.
-- PR: (điền khi mở) nhánh `chore/nn1-dl1-tk1`
+- PR: #174 (nhánh `chore/nn1-dl1-tk1`, gộp chung DL1 + TK1-ADR3)

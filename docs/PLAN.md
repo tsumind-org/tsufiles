@@ -109,7 +109,7 @@ Nghiệm thu: test Engines xanh (trừ lỗi môi trường đã biết), cổng
 
 ## Phase NN1 - Bộ quy ước v11.1.0: nền tảng theo giai đoạn, website, token ADR-0003, thư mục dữ liệu (02/12/2026)
 
-Phiếu: `logs/handover/20261202-NN1_*`, `20261202-DL1_*`, `20261202-TK1-ADR3_*`. Một PR (`chore/nn1-dl1-tk1`).
+Phiếu: `logs/handover/20261202-NN1_*`, `20261202-DL1_*`, `20261202-TK1-ADR3_*`. Một PR #174 (`chore/nn1-dl1-tk1`).
 
 - [x] Commit phiếu NN1; đồng bộ `.standards/` v10.10.0 → v11.1.0 (hai lượt, `check-standards` đạt)
 - [x] NN1: `docs/ARCHITECTURE.md` mục "Nền tảng theo giai đoạn" (GĐ1 Windows → GĐ2 Linux → GĐ3 macOS, cổng chuyển) +
