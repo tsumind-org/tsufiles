@@ -3,7 +3,7 @@
 - **Mã phiếu**: 20261202-TK1-ADR3 (kèm HT1)
 - **Từ**: phiên điều phối (theo ADR-0003 tsumind-standards, đã chấp nhận 02/12/2026, bộ quy ước v10.11.0) - **Đến**: phiên repo `tsufiles`
 - **Thời điểm**: 02/12/2026
-- **Trạng thái**: ĐÃ XỬ LÝ 02/12/2026 (tầng 1 deploy thật đạt); CHỜ 👤 secret token CI tầng 0 (mục 5)
+- **Trạng thái**: ĐÃ ĐÓNG 02/12/2026 (tầng 1 và tầng 0 deploy thật đạt; còn 👤 ghi sổ hạn token CI - `logs/STATE.md`)
 - **Nhánh git**: `chore/nn1-dl1-tk1` (gộp chung NN1/DL1)
 
 ## 1. Bối cảnh
@@ -86,3 +86,11 @@ Repo này đang dùng: Cloudflare (`TSUFILES_CF_ENV`), `virustotal.env` (kiểm 
   `workers`, khác token máy) và nhập secret `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` vào Environment này; job
   "Deploy production" tự chạy ở lần gộp `main` kế có đổi `website/**`.
 - Token cũ hết chỗ dùng ở repo này: không tệp nào (repo không còn đọc `cloudflare.env`).
+
+### Đóng phiếu 02/12/2026 (tầng 0)
+
+- Chủ dự án tạo token CI riêng `tsufiles-ci-20261202` (nhóm `workers`, khác token máy) và nhập secret `CLOUDFLARE_API_TOKEN`
+  vào Environment `production`; `CLOUDFLARE_ACCOUNT_ID` đã có.
+- Lần chạy Website 46836193779 (workflow_dispatch trên `main`): "Build website" và "Deploy production" đạt; `wrangler deploy`
+  phiên bản `3da71c75`; bước kiểm host: `https://files.tsumind.com/` và `https://files.tsudev.com/` trả 200 ⇒ đạt mục 3.
+- Còn 👤: ghi sổ hạn token CI (cần ngày hết hạn; agent bị luật quyền chặn `so-han.py them`).

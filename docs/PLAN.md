@@ -120,7 +120,8 @@ Phiếu: `logs/handover/20261202-NN1_*`, `20261202-DL1_*`, `20261202-TK1-ADR3_*`
       `cloudflare.env`; job "Deploy production" (tầng 0) trong `website.yml` (#176, đã gộp; chạy trên `main` đạt), bỏ qua khi chưa có secret; sổ hạn HT1 đã kiểm
 - [x] Token tầng 1 `cloudflare-tsumind-workers.env` (chủ dự án tạo 02/12): `--kiem` đạt, deploy thật (Worker `d021ce64`),
       `files.tsumind.com` + `files.tsudev.com` trả 200; Environment `production` (chỉ `main`) đã tạo
-- [ ] 👤 Secret token CI tầng 0 (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`) vào Environment `production`
+- [x] Secret token CI tầng 0 (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`) vào Environment `production` (02/12: lần chạy
+      46836193779 trên `main` deploy thật Worker `3da71c75`, hai host 200)
 
 Nghiệm thu: `check-standards` + `sync-standards --check` đạt; cổng format/đổi tên/đặt tên; workflow YAML hợp lệ; PR gộp khi
 CI xanh. Phần 👤 không chặn đóng Phase - mở lại khi có token.
