@@ -49,7 +49,7 @@
       lock NuGet sinh lại sau #145). PR tài khoản ngoài máy: thống kê + xin ý kiến chủ dự án (bộ nhớ agent).
 - [x] (xong qua #158 UQ1) rebase nhánh cục bộ `feat/tg1-g3a2-bo-hwp` (worktree `../tsufiles-g3b`, TG1 G3a, schema 82, CHƯA đẩy)
       lên `main` sau #145, chạy cổng kiểm, mở PR.
-- [ ] **TMD1** (phiếu `20261201-TMD1`; chủ dự án chốt (a) 01/12): repo KHÔNG có token Cloudflare; phiên điều phối gắn
+- [x] (THAY BỞI TK1-ADR3 02/12: deploy tầng 1 `tools/deploy-website.sh` + tầng 0 CI; không nhắn điều phối deploy hộ nữa) **TMD1** (phiếu `20261201-TMD1`; chủ dự án chốt (a) 01/12): repo KHÔNG có token Cloudflare; phiên điều phối gắn
       `files.tsumind.com` + deploy hộ website bằng token điều phối (`TSUFILES_CF_ENV=... tools/deploy-website.sh`). Việc
       agent: #156 ĐÃ GỘP + đã nhắn điều phối (tsuswico-30); host mới 200 ⇒ làm B9. Mỗi lần cần deploy website: nhắn phiên điều phối.
 - [ ] GH1 (30/11, phiếu `logs/handover/20261127-GH1_*.md` mục 4): CI `main` chập chờn đã sửa (#150), Dependabot #136/#137 gộp. Còn: **#138** xanh nhưng chờ duyệt code owner; **#152** CODEOWNERS → `@tsumind-org/chu-so-huu` (👤 duyệt, gộp trước rồi #138). B11 CHANGELOG #151 đã gộp.
