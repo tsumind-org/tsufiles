@@ -3,7 +3,7 @@
 - **Mã phiếu**: 20261202-TK1-ADR3 (kèm HT1)
 - **Từ**: phiên điều phối (theo ADR-0003 tsumind-standards, đã chấp nhận 02/12/2026, bộ quy ước v10.11.0) - **Đến**: phiên repo `tsufiles`
 - **Thời điểm**: 02/12/2026
-- **Trạng thái**: ĐÃ ĐÓNG 02/12/2026 (tầng 1 và tầng 0 deploy thật đạt; còn 👤 ghi sổ hạn token CI - `logs/STATE.md`)
+- **Trạng thái**: ĐÃ ĐÓNG 02/12/2026 (tầng 1 và tầng 0 deploy thật đạt; sổ hạn token CI đã ghi, hết 01/01/2027)
 - **Nhánh git**: `chore/nn1-dl1-tk1` (gộp chung NN1/DL1)
 
 ## 1. Bối cảnh
@@ -93,4 +93,4 @@ Repo này đang dùng: Cloudflare (`TSUFILES_CF_ENV`), `virustotal.env` (kiểm 
   vào Environment `production`; `CLOUDFLARE_ACCOUNT_ID` đã có.
 - Lần chạy Website 46836193779 (workflow_dispatch trên `main`): "Build website" và "Deploy production" đạt; `wrangler deploy`
   phiên bản `3da71c75`; bước kiểm host: `https://files.tsumind.com/` và `https://files.tsudev.com/` trả 200 ⇒ đạt mục 3.
-- Còn 👤: ghi sổ hạn token CI (cần ngày hết hạn; agent bị luật quyền chặn `so-han.py them`).
+- Sổ hạn: chủ dự án ghi `tsufiles-ci-20261202` hết 01/01/2027 (nhắc 18/12/2026); agent bị `noleak-guard` chặn nhầm lệnh `so-han.py them`.

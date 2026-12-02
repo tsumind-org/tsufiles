@@ -19,8 +19,8 @@
 - [x] 02/12: TK1 tầng 0 - chủ dự án nhập token CI `tsufiles-ci-20261202` vào Environment `production`; lần chạy Website
       46836193779 (workflow_dispatch trên `main`): job "Deploy production" deploy thật Worker `3da71c75`, `files.tsumind.com`
       và `files.tsudev.com` trả 200. Phase NN1 XONG, phiếu TK1-ADR3 đóng.
-- [ ] 👤 Ghi sổ hạn token CI `tsufiles-ci-20261202` (cần ngày hết hạn; lệnh `so-han.py them` bị luật quyền chặn với agent ⇒
-      chủ dự án tự chạy `! python3 ~/.claude/hooks/so-han.py them ...` rồi `so-han.py ics <tệp>`).
+- [x] 02/12: sổ hạn token CI `tsufiles-ci-20261202` (chủ dự án ghi `so-han.py them`): hết 01/01/2027, nhắc 18/12/2026;
+      lịch `~/so-han-tsumind.ics` đã sinh lại.
 - [x] 02/12: ĐÃ GỘP #174 (Phase NN1: bộ quy ước v11.1.1, NN1/DL1/TK1-ADR3) và #176 (job "Deploy production" tầng 0;
       #175 tạo nhầm bằng tài khoản người duyệt khi nó đang active - đã đóng). Nhật ký duyệt (ADR-0005): #176 Approve bằng
       `nguyentrangtinhsu` theo uỷ quyền trực tiếp chủ dự án, TRƯỚC rào chắn ADR-0005 - ngoại lệ đã ghi trong phiếu AM3
