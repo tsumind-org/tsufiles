@@ -2,7 +2,7 @@
 
 | Mục | Giá trị |
 |---|---|
-| Phiên bản | 1.1 (bộ quy ước `v10.0.0`) |
+| Phiên bản | 1.3 (bộ quy ước `v11.1.1`: mục 0.6.4 TM7U). 1.2 (bộ quy ước `v10.11.0`: mục 0.5.1 DL1). 1.1 - bộ quy ước `v10.0.0` |
 | Ngày lập | 2026-11-27 |
 | Chủ sở hữu | Nguyễn Trang Tình Sử (An Giang, Việt Nam) |
 | Phạm vi | Tên miền `tsumind.com` (Cloudflare) + chuyển đổi toàn bộ hệ sinh thái TsuDEV → TsuMIND |
@@ -149,6 +149,25 @@ chỉ thêm việc chuyển đổi: `AGENTS.md`, `SECURITY_BASELINE.md` (Zero Se
 | npm/Dart nội bộ | Đổi tên gói; gói cũ chưa từng công khai thì đổi thẳng | - |
 | Web (localStorage, cookie) | Khoá `tsumind.*`; đọc khoá `tsudev.*` nếu khoá mới trống rồi ghi khoá mới. Cookie `__Host-` theo tên miền mới (TM5) | Đăng nhập lại một lần ở tên miền mới |
 
+#### 0.5.1. Định danh ngầm quyết định thư mục dữ liệu (phiếu DL1, v10.11.0)
+
+Sự cố qulythuchi PR #100 (01/12/2026): đổi `CompanyName` trong `Runner.rc` tưởng là chữ hiển thị nhưng `path_provider_windows` lấy
+`%APPDATA%\<CompanyName>\<ProductName>` làm thư mục dữ liệu ⇒ bản kế tiếp mất khoá `flutter_secure_storage` + CSDL. Không cổng CI
+nào bắt (test chạy trên thư mục tạm); bắt được trước phát hành, sửa bằng bước chép lần chạy đầu (qulythuchi PR #111).
+
+| Nền tảng | Định danh ngầm quyết định nơi lưu | Đổi được không |
+|---|---|---|
+| Flutter Windows | `CompanyName` + `ProductName` trong `Runner.rc` (path_provider, shared_preferences, flutter_secure_storage_windows) | Được, `MUST` kèm bước chép lần chạy đầu có test (mẫu qulythuchi `legacy_dir_native.dart`) |
+| Flutter Linux | `APPLICATION_ID` (CMake): `~/.local/share/<id>` + libsecret `account=<id>.secureStorage` biên dịch cứng | `SHOULD` GIỮ (chuyển khoá cần mã native) |
+| macOS (sandbox) | Bundle ID ⇒ container riêng | GIỮ, trừ khi có đường khôi phục (đồng bộ/xuất-nhập `.tsubak`) |
+| Android | `applicationId` | = app mới, không chuyển dữ liệu trên máy (theo bảng trên) |
+| Tauri | `identifier` ⇒ `appDataDir` (vd. tsucwico còn `com.tsudev.cwico`: đổi là mất dữ liệu) | Chỉ đổi kèm bước chép + test như Flutter Windows |
+| .NET (WPF/WinForms/MAUI) | `Application.CompanyName`/`ProductName`, `LocalApplicationData\<Company>\<Product>`, khoá registry | Như Flutter Windows |
+
+- PR đổi bất kỳ định danh nào trong bảng `MUST` có test nâng cấp từ bản phát hành cuối (hoặc test bước chuyển dữ liệu) và phiếu rà
+  soát khi dữ liệu >= D2; `MUST NOT` gộp vào PR "đổi chữ thương hiệu" (`brand-rename`).
+- Repo app tự kiểm theo bảng trước khi làm TM7/D-16 (phiếu con DL1).
+
 ### 0.6. Quy trình đổi tên org và repo GitHub (D-18)
 
 Rủi ro chính: sau khi đổi tên, tên cũ `tsudev-org` **trống** - GitHub chỉ chuyển hướng URL cũ khi tên cũ chưa ai chiếm; kẻ khác
@@ -247,6 +266,14 @@ trước ⇒ MỌI PR đang mở của repo treo. Vì vậy **không đổi mộ
 Đo 01/12/2026 (`--kiem`): 8 check tên cũ ở 6 repo - `tsumind-ui-flutter` (`Quy ước tsudev`, `Gói Flutter (tsudev_ui)`),
 `lotus-share` (`Cổng kiểm quy ước tsudev`, `Website lotus.tsudev.com (build + kiểm tra)`), `qulythuchi`, `tsuscan`,
 `tsulink`, `sound-db` (`Quy ước tsudev`). TsuGameLabs: không có. Ruleset cấp org chưa đo (token thiếu `admin:org`).
+
+#### 0.6.4. Nghiệm thu tên trong tệp UTF-16 (phiếu TM7U, v11.1.1)
+
+`git grep -I` coi tệp UTF-16 là nhị phân nên trước `v11.1.1` `check-naming.sh` bỏ qua `.rc`/`.reg`/`.ini` Windows UTF-16 ⇒ cổng
+xanh giả (tsutramon: `.rc` còn tên cũ, build MSVC gãy). Từ `v11.1.1` cổng tự chuyển mã tệp UTF-16 có BOM (`FF FE`/`FE FF`) sang
+UTF-8 rồi quét cùng mẫu, in `<tệp>:<số dòng>:` để allowlist/`TMNC-EXCEPTION` áp như tệp thường; chuyển mã lỗi ⇒ thoát 2.
+Repo có `.rc` (C++/MFC/Win32) `MUST` nghiệm thu TM7 bằng `check-naming.sh` từ `v11.1.1` trở lên; bước CI quét `.rc` riêng (mẫu
+tsutramon) gỡ được sau khi đồng bộ. Tệp UTF-16 **không** BOM không được nhận ra - `SHOULD` lưu `.rc` kèm BOM (mặc định Visual Studio).
 
 ### 0.7. Token chủ dự án cấp cho phiên điều phối
 

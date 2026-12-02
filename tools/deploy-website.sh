@@ -2,14 +2,22 @@
 # deploy-website.sh - triển khai website TsuFiles (Worker "tsufiles", tệp tĩnh) bằng tệp token do NGƯỜI CHẠY chỉ định,
 # không dựa vào phiên `wrangler login` chung trên máy (có thể đang ở tài khoản Cloudflare khác).
 #
-# Chủ dự án chốt 01/12/2026 (phiếu TMD1, phương án a): PHIÊN ĐIỀU PHỐI deploy hộ bằng token điều phối. Phiên repo
-# tsufiles KHÔNG tự deploy: nhắn phiên điều phối kèm commit cần deploy. Repo không có tệp token riêng.
+# Token theo ADR-0003 bộ quy ước (SECURITY_BASELINE 12.6, phiếu TK1-ADR3 02/12/2026):
+#   - Tầng 0 (đích): job "Deploy production" trong .github/workflows/website.yml khi gộp vào main, secret của Environment
+#     `production` (token CI KHÁC token máy).
+#   - Tầng 1 (máy agent, mặc định): ~/.config/tsumind/cloudflare-tsumind-workers.env - Account API token nhóm `workers`
+#     (Workers Scripts Edit + Workers Routes Edit, Zone Read trên tsumind.com, tsudev.com). Website là Worker có tên miền
+#     riêng nên token nhóm `pages` (chỉ Pages Edit) KHÔNG đủ.
+#   - Tầng 2: không có - Workers/route không cô lập được theo dự án, repo không ở tài khoản khách, website không giữ dữ
+#     liệu cá nhân.
+#   - CẤM ~/.config/tsumind/cloudflare.env (token hạ tầng của tsumind-infra: DNS, WAF...) - script từ chối.
 #
-#   TSUFILES_CF_ENV=<tệp token> tools/deploy-website.sh         # kiểm token + build + wrangler deploy + curl mọi host
-#   TSUFILES_CF_ENV=<tệp token> tools/deploy-website.sh --kiem  # chỉ kiểm token đủ quyền (lệnh chỉ đọc)
+#   tools/deploy-website.sh --kiem                       # chỉ kiểm token tầng 1 đủ quyền (lệnh chỉ đọc)
+#   tools/deploy-website.sh                              # kiểm + build + wrangler deploy + curl mọi host
+#   TSUFILES_CF_ENV=<tệp token> tools/deploy-website.sh  # chỉ định tệp khác (vẫn phải đúng account_id ghim)
 #
 # Tệp token: KEY=VALUE, quyền 600, có CLOUDFLARE_API_TOKEN + CLOUDFLARE_ACCOUNT_ID. Script KHÔNG in giá trị token
-# (SECURITY_BASELINE 12.1).
+# (SECURITY_BASELINE 12.1). account_id ghim ở website/wrangler.jsonc - token tài khoản khác bị từ chối.
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 
@@ -21,9 +29,13 @@ for a in "$@"; do
   esac
 done
 
-TEP="${TSUFILES_CF_ENV:-}"
-[[ -n "$TEP" && -f "$TEP" ]] \
-  || { echo "Đặt TSUFILES_CF_ENV=<tệp token>. Phiên repo tsufiles không tự deploy - nhắn phiên điều phối (website/README.md)." >&2; exit 1; }
+TANG1="$HOME/.config/tsumind/cloudflare-tsumind-workers.env"
+TEP="${TSUFILES_CF_ENV:-$TANG1}"
+case "$(basename "$(readlink -f "$TEP")")" in
+  cloudflare.env) echo "Từ chối $TEP: token hạ tầng của tsumind-infra, không dùng để deploy (ADR-0003)." >&2; exit 1 ;;
+esac
+[[ -f "$TEP" ]] \
+  || { echo "Không có $TEP. Cần token tầng 1 nhóm workers (chủ dự án tạo theo ADR-0003, xem logs/STATE.md)." >&2; exit 1; }
 quyen=$(stat -c %a "$TEP")
 [[ "$quyen" == 600 ]] || { echo "Tệp token $TEP có quyền $quyen, cần 600 (chmod 600)." >&2; exit 1; }
 set -a; # shellcheck disable=SC1090
