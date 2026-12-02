@@ -56,7 +56,7 @@ ngoài chạy tiến trình riêng.
 | T, E | Tải về tệp chạy được/trang web giả dạng tài liệu | Đặt tên theo loại thật, không ghi đè, từ chối chương trình và trang web |
 | D | Tệp khổng lồ, máy chủ chậm | Giới hạn 2 GiB, hết thời gian chờ, hủy được |
 | I | Lộ phiên đăng nhập | GET thuần, không cookie/đăng nhập của trình duyệt |
-| T | Dữ liệu kéo thả dị dạng (FileGroupDescriptorW, `text/x-moz-url`...) | Bộ phân tích thuần, có test; mục tiêu fuzz đề xuất ở mục 4 |
+| T | Dữ liệu kéo thả dị dạng (FileGroupDescriptorW, `text/x-moz-url`...) | Bộ phân tích thuần, có test + fuzz (mục 4) |
 
 ### 2.4. Tích hợp Explorer / Finder / Nautilus
 
@@ -107,9 +107,11 @@ ngoài chạy tiến trình riêng.
 
 ## 4. Fuzz bộ đọc định dạng tự viết
 
-Bộ máy: `tests/TsuFiles.Engines.Tests/ForkFuzzTests*.cs` (đột biến từ tệp hợp lệ, kiểm treo, cấp phát, lỗi lập
-trình). 200 vòng mỗi mục tiêu ở mỗi lần CI, 20.000 vòng hằng tuần (`fuzz.yml`, lọc theo tên lớp nên mục tiêu mới tự
-vào workflow).
+Bộ máy dùng chung: `tests/Shared/FuzzHarness.cs` (đột biến từ đầu vào hợp lệ, kiểm treo, cấp phát, lỗi lập trình),
+liên kết vào từng dự án test; mục tiêu ở lớp `ForkFuzzTests` của `tests/TsuFiles.Engines.Tests` và
+`tests/TsuFiles.Setup.Tests`. Tệp gốc dựng bằng bộ dựng có sẵn (`GeoBuilders`, `SpreadsheetBuilders`, `MinimalPe`), không
+cần tệp mẫu. 200 vòng mỗi mục tiêu ở mỗi lần CI, 20.000 vòng hằng tuần (`fuzz.yml` chạy lớp `ForkFuzzTests` của cả hai
+dự án, lọc theo tên lớp nên mục tiêu mới tự vào workflow).
 
 | Bộ đọc | Mục tiêu fuzz |
 | --- | --- |
@@ -121,7 +123,10 @@ vào workflow).
 | ALZ, EGG | Có (02/12/2026) |
 | DICOM, FITS, APNG | Có (02/12/2026). Lượt đầu 5.000 vòng tìm ra 2 lỗi đã sửa: APNG khung khổng lồ/quá cao làm treo (trần 64 MP, cạnh 16.384), EGG độ dài tên 32 bit cấp phát 1,8 GiB (trần 64 KB); giữ làm test hồi quy |
 | Hộp MP4/MOV (`MovieBoxes`, Motion/Live Photo) | Có (02/12/2026) |
-| Shapefile + DBF, XLS (`XlsLayout`), kéo thả trình duyệt (`BrowserDragFormats`), gói Setup (`SetupPayload`) | **Chưa** - mục tiêu kế tiếp (cần bộ dựng tệp mẫu dùng chung) |
+| Shapefile (PolyLine, Polygon, MultiPoint, PointZ) + DBF | Có (02/12/2026) |
+| Bố cục XLS (`XlsLayout`: tệp compound + bản ghi BIFF) | Có (02/12/2026). `XlsLayout.Read` nuốt cả `IndexOutOfRange`, nên fuzz gọi thẳng `WorkbookStream`/`Parse` |
+| Kéo thả trình duyệt (`BrowserDragFormats`: FileGroupDescriptorW, moz-url, uri-list, DownloadURL, `.url`, HTML, data: URL) | Có (02/12/2026) |
+| Gói Setup (`SetupPayload`: trailer, PE, giải nén) + bản kê (`PayloadManifest`, kiểm thuộc tính: đường dẫn luôn trong thư mục cài) | Có (02/12/2026). Lượt đầu 20.000 vòng mọi mục tiêu đợt này: không lỗi |
 
 Định dạng chỉ đi qua engine/thư viện bên thứ ba (ảnh qua ImageMagick, văn phòng qua LibreOffice/Microsoft Office, PDF)
 do dự án upstream của chúng fuzz (nhiều dự án ở OSS-Fuzz); TsuFiles chỉ ghim phiên bản + băm.
