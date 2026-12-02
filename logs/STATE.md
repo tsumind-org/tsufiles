@@ -19,6 +19,9 @@
       (600, `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID`) + ghi sổ hạn `so-han.py them`; token `pages` có sẵn KHÔNG đủ (đo --kiem
       02/12). (2) tầng 0 - token CI riêng cùng quyền vào Environment `production` của repo (giới hạn nhánh `main`), secret
       `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`. Có token ⇒ `tools/deploy-website.sh --kiem`, deploy thật, kiểm trang.
+- [ ] 👤 Duyệt code owner PR #174 (Phase NN1; mọi check xanh, đã chạy lại 1 ca test đo thời gian đỏ ngẫu nhiên trên runner
+      Windows `ProcessRunnerOutputTests.A_program_over_its_memory_limit...`). Tài khoản `nguyentrangtinhsu` không còn đăng nhập
+      gh trên máy (02/12) nên agent không tự duyệt; repo tắt auto-merge. Duyệt xong thì gộp (agent hoặc chủ dự án).
 - [ ] ⚡ TIẾP THEO: Phase NN1-B (bắt đầu bằng đo cảnh báo .NET / THREAT_MODEL) hoặc NN1-W, theo `docs/PLAN.md`.
 - [x] 01/12: XK1 + XK2 ĐÓNG - hai khoá (cùng khoá) mã hoá lại bằng passphrase mới; `.enc.pem` trên OneDrive, passphrase
       trong trình quản lý mật khẩu (hai nơi); tệp passphrase giữ trên máy 600/700, `sign-checksums-vn.sh` tự nạp + kiểm quyền.
