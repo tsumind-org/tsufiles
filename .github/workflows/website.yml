@@ -50,6 +50,10 @@ jobs:
         run: npm run check:a11y
       - name: Kiểm tra nút đổi giao diện (3 lựa chọn, mặc định Tối, không nháy màu, bàn phím, CSP production)
         run: npm run check:theme
+      # PRODUCT_POLICY 5.1 điểm 5 + LANGUAGE_SELECTION 5.1: LCP <= 2,5 giây, JS ban đầu <= 170 KB gzip, CLS <= 0,1
+      # (giả lập 4G chậm + CPU chậm 4 lần, bộ đệm trống; scripts/check-perf.mjs).
+      - name: Kiểm ngân sách tốc độ (LCP, JS, CLS)
+        run: npm run check:perf
 
   # Tầng 0 ADR-0003 (SECURITY_BASELINE 12.6): deploy production khi gộp vào main. Token CI là secret của Environment
   # `production` (KHÔNG org secret, KHÔNG phải token máy agent); chủ dự án giới hạn Environment chỉ nhánh main.
