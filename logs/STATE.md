@@ -11,16 +11,10 @@
       KHÔNG thêm mới tài khoản/đăng nhập, báo lỗi qua mạng, gửi chứng thực (TsuFiles: tải engine, kéo thả URL, chia sẻ LAN
       sẽ cần rà theo phiếu con); (2) cập nhật một chạm, Windows cài theo người dùng `%LOCALAPPDATA%\Programs\TsuMIND\<Sp>`;
       (3) Phase TM-L đổi thư mục `~/projects/tsudev-*` → `tsumind-*` (symlink tên cũ). Chờ phiếu con trước khi sửa mã.
-- [ ] ⚡ TIẾP THEO: INT1 đợt 2 (sync bộ quy ước v11.6.0 trước). Phase NN1-B XONG 02/12: fuzz Shapefile/DBF, XLS,
-      `BrowserDragFormats`, `SetupPayload` (nhánh `feat/nn1b-fuzz-con-lai`, bộ máy chung `tests/Shared/FuzzHarness.cs`,
-      20.000 vòng không lỗi).
-- [ ] 👤 Duyệt PR `ci/fuzz-setup-tests`: `fuzz.yml` chạy thêm `ForkFuzzTests` của `TsuFiles.Setup.Tests` (workflow, tệp
-      nhạy cảm - chờ code owner).
+- [ ] ⚡ TIẾP THEO: Phase NB1R (`docs/PLAN.md`, phiếu `20261202-NB1R`, trước bản phát hành kế), rồi INT1 đợt 2 (sync bộ
+      quy ước v12.0.0 trước, khi tsumind-standards#190 có thẻ). 02/12 đã xong: NN1-B fuzz (#191, #192), UT1 dừng Linux (#193).
 - [ ] 👤 NN1-W: duyệt PR #189 (bước `check:perf` trong `website.yml`, tệp nhạy cảm); rà câu chữ `/privacy/`, `/terms/`
       (LEGAL_COMPLIANCE mục 7 O7).
-- [ ] 👤 UT1 (02/12, chủ dự án chốt DỪNG Linux, ADR-0008): duyệt + gộp PR `feat/ut1-dung-linux` (workflow), rồi deploy
-      website (`cd website && npm run deploy`: `phien-ban.json` có `platforms.*.paused`, trang Tải về). Phase kế: NB1R
-      (`docs/PLAN.md`, trước bản phát hành kế).
 - [ ] Phase TM7b (`docs/PLAN.md`): phần chờ mở khoá bên ngoài - email `security@tsumind.com` (TM10), B10 updater + gói
       trên tên mới, TM11 bỏ đọc tên cũ. B9 đã xong (#160).
 - [ ] Đo PowerPoint qua Microsoft Office bằng `pptx-1.pptx` (phiếu `20261127-01` mục 5; OCR mặc định `vie` đã có). Cần máy
@@ -43,7 +37,8 @@
     `VERSIONING.md` mục 2 - khuôn thẻ/tên tệp mới chỉ áp cho bản phát hành KẾ TIẾP (đọc mục 2.4 updater đã cài trước).
   - UI2 phần B: khi bộ quy ước có bảng màu Sáng dịu. PRO1/PRO2 + QR4: chờ thư viện `TsuSync`. TC1/T7 (Pro/Ủng hộ), T8
     (ảnh/video website), M4 theo phiếu toàn hệ `20261119-01`.
-- [ ] Trước bản phát hành kế: `homebrew-tap` đóng băng cask (phiếu `20261127-MAC0` ở repo đó); macOS tạm dừng - ngày làm lại chờ chủ dự án ấn định (ADR-0009 bộ quy ước thay mốc Q1/2027 của ADR-0005; phiên điều phối đã hỏi 02/12)
+- [ ] Trước bản phát hành kế: `homebrew-tap` đóng băng cask (phiếu `20261127-MAC0` ở repo đó). Linux, macOS DỪNG, chưa ấn
+      định ngày (chủ dự án chốt 02/12, ADR-0009 bộ quy ước mục 4; repo ADR-0008, ADR-0005)
       (ADR-0005).
 - [ ] 📅 **Đầu 01/2027**: đo lại ngưỡng SignPath (phiếu `20261125-02` mục 5, repo `tsumind-org/tsufiles`). Đo 01/12/2026:
       1/6 - KHÔNG nộp. Đạt >= 4/6 ⇒ 👤 nộp, rồi điền `FileeExpectedPublisher`/`FileeExpectedIssuer` (Authenticode).
