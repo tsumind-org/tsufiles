@@ -9,13 +9,13 @@ const mb = (b: number) => `${(b / 1024 / 1024).toFixed(1).replace('.', ',')} MB`
 const theoNenTang = NEN_TANG.map((nt) => ({ ...nt, goi: ban?.goi.filter((g) => g.nenTang === nt.ma) ?? [] })).filter((nt) => nt.goi.length > 0);
 const HE = [
   { ma: 'windows', ten: 'Windows' },
-  { ma: 'macos', ten: 'macOS' },
-  { ma: 'linux', ten: 'Linux' },
+  { ma: 'macos', ten: 'macOS (tạm dừng, bản 2.4.1)' },
+  { ma: 'linux', ten: 'Linux (tạm dừng, bản 2.4.1)' },
 ] as const;
 const nhomLenh = HE.map((h) => ({ ...h, kenh: caiBangLenh.kenh.filter((k) => k.he === h.ma) })).filter((h) => h.kenh.length > 0);
 const vd = ban?.goi.find((g) => g.ten.endsWith('-win-Setup.exe'))?.ten ?? 'tsudev-files-<phiên bản>-win-Setup.exe';
 ---
-<Trang tieuDe="Tải về" moTa="Tải TsuFiles cho Windows và Linux (macOS tạm dừng ở bản 2.4.1); mã SHA-256 của từng gói, cách kiểm tra tệp và hướng dẫn cài đặt từng hệ điều hành." duongDan="/tai-ve/">
+<Trang tieuDe="Tải về" moTa="Tải TsuFiles cho Windows (Linux, macOS tạm dừng ở bản 2.4.1); mã SHA-256 của từng gói, cách kiểm tra tệp và hướng dẫn cài đặt từng hệ điều hành." duongDan="/tai-ve/">
   <div class="khung tai-lieu">
     <nav class="tai-lieu__menu" aria-label="Tải về">
       <p>Tải về</p>
@@ -92,7 +92,7 @@ const vd = ban?.goi.find((g) => g.ten.endsWith('-win-Setup.exe'))?.ten ?? 'tsude
               <tr><td>Windows 10/11 x64</td><td><code>-win-Setup.exe</code> (bộ cài) hoặc <code>-win-Portable.zip</code> (di động)</td></tr>
               <tr><td>Windows 11 ARM64</td><td><code>-win-arm64-Setup.exe</code>, <code>-win-arm64-Portable.zip</code></td></tr>
               <tr><td>macOS 13+ (Apple, Intel)</td><td>Tạm dừng, bản cuối 2.4.1 (<a href="#macos">chi tiết</a>)</td></tr>
-              <tr><td>Linux x64, ARM64</td><td><code>-linux-x64.tar.gz</code>, <code>-linux-arm64.tar.gz</code></td></tr>
+              <tr><td>Linux x64, ARM64</td><td>Tạm dừng, bản cuối 2.4.1 (<a href="#linux">chi tiết</a>)</td></tr>
             </tbody>
           </table>
         </div>
@@ -121,14 +121,17 @@ const vd = ban?.goi.find((g) => g.ten.endsWith('-win-Setup.exe'))?.ten ?? 'tsude
 
       <h2 id="macos">Cài trên macOS 13 trở lên (bản xem trước, tạm dừng)</h2>
       <div class="chu-y">
-        <p><strong>Bản cho macOS tạm dừng đến quý 1/2027.</strong> Bản cuối là <a href={`${REPO_URL}/releases/tag/v2.4.1-vn.1`} target="_blank" rel="noopener noreferrer">TsuFiles 2.4.1</a> (<code>-osx-arm64</code> cho chip Apple, <code>-osx-x64</code> cho chip Intel); bản này không nhận cập nhật mới trong thời gian tạm dừng. Windows và Linux phát hành bình thường.</p>
+        <p><strong>Bản cho macOS tạm dừng đến quý 1/2027.</strong> Bản cuối là <a href={`${REPO_URL}/releases/tag/v2.4.1-vn.1`} target="_blank" rel="noopener noreferrer">TsuFiles 2.4.1</a> (<code>-osx-arm64</code> cho chip Apple, <code>-osx-x64</code> cho chip Intel); bản này không nhận cập nhật mới trong thời gian tạm dừng. Hiện chỉ bản Windows được phát hành.</p>
       </div>
       <ol>
         <li>Mở tệp <code>.dmg</code> rồi kéo ứng dụng vào thư mục Applications; hoặc giải nén gói <code>.tar.gz</code> và chạy <code>./install.sh</code> (cách này cài cả lệnh <code>tsufiles</code>).</li>
         <li>Bản build chưa được Apple công chứng (notarize). Lần mở đầu tiên, vào <strong>Cài đặt hệ thống, Quyền riêng tư và bảo mật</strong>, chọn <strong>Vẫn mở</strong>.</li>
       </ol>
 
-      <h2 id="linux">Cài trên Linux x64, ARM64 (Ubuntu 22.04 trở lên)</h2>
+      <h2 id="linux">Cài trên Linux x64, ARM64 (Ubuntu 22.04 trở lên, tạm dừng)</h2>
+      <div class="chu-y">
+        <p><strong>Bản cho Linux tạm dừng phát triển</strong> để tập trung hoàn thiện bản Windows. Bản cuối là <a href={`${REPO_URL}/releases/tag/v2.4.1-vn.1`} target="_blank" rel="noopener noreferrer">TsuFiles 2.4.1</a> (<code>-linux-x64</code>, <code>-linux-arm64</code>), vẫn cài và dùng được nhưng không nhận bản mới. Thời điểm làm lại chưa ấn định.</p>
+      </div>
       <p>Cách khuyên dùng: gói <code>.deb</code>/<code>.rpm</code> ký GPG trong kho <code>pkg.tsudev.com</code>, lệnh ở mục <a href="#cai-bang-lenh">Cài bằng lệnh</a>; cập nhật cùng hệ thống bằng <code>apt upgrade</code> hoặc <code>dnf upgrade</code>.</p>
       <h3 id="cai-tu-goi-nen">Cài từ gói nén (không cần quyền root)</h3>
       <pre tabindex="0"><code>tar -xzf tsudev-files-&lt;phiên bản&gt;-linux-x64.tar.gz

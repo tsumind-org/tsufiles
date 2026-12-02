@@ -3,11 +3,11 @@
 #
 # Output (build/build-installer.ps1): tsudev-files-<version>-win-Setup.exe (TsuFiles' own installer, src/TsuFiles.Setup),
 # tsudev-files-<version>-win-Portable.zip and tsudev-files-<version>-SHA256SUMS.txt.
-# The release is a draft with the Linux packages (macOS is paused, ADR-0005): the Windows files are signed on a PC signed in to Certum's
+# The release is a draft (Windows only: macOS paused by ADR-0005, Linux by ADR-0008): the Windows files are signed on a PC signed in to Certum's
 # SimplySign cloud (its key needs a phone token), so this run keeps the tested, unsigned build as the artifact
 # windows-unsigned, and build/sign-release.ps1 signs it, packs Setup again, uploads the Windows files and publishes.
 # The SHA256SUMS files are signed there too, with the update key that never leaves that PC: it uploads a .sig next to
-# every SHA256SUMS file of the release (the Linux ones drafted here as well), and official builds refuse an
+# every SHA256SUMS file of the release, and official builds refuse an
 # update without one.
 # Release notes: the version's section of CHANGELOG.md (what changed, for people using TsuFiles), then the list GitHub
 # generates from the pull requests merged since the previous release, grouped by label (.github/release.yml), with
@@ -21,18 +21,12 @@ on:
     tags: ['v*']
 
 # TsuFiles: quyền tối thiểu ở cấp workflow (OpenSSF Scorecard Token-Permissions); chỉ job windows (tạo bản nháp,
-# tải tệp lên) và job virustotal (sửa notes bản nháp) xin contents: write. portable.yml chỉ đọc.
+# tải tệp lên) và job virustotal (sửa notes bản nháp) xin contents: write.
 permissions:
   contents: read
 
 jobs:
-  portable:
-    uses: ./.github/workflows/portable.yml
-    with:
-      version: ${{ github.ref_name }}
-
   windows:
-    needs: portable
     runs-on: windows-latest
     # TsuFiles: chứng thực nguồn gốc build (PACKAGING.md mục 4) cần id-token + attestations.
     permissions:
@@ -122,13 +116,6 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-      - name: Download Linux packages
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
-        with:
-          pattern: portable-*
-          merge-multiple: true
-          path: Releases
-
       # TsuFiles: SBOM CycloneDX 1.7 (mọi gói NuGet kể cả bắc cầu, có SHA-512; bỏ dự án test). Công cụ ghim
       # phiên bản, dotnet tool kiểm chữ ký gói NuGet khi cài.
       - name: Generate SBOM (CycloneDX)
@@ -178,7 +165,7 @@ jobs:
           TSUFILES_UNSIGNED_WINDOWS: ${{ vars.TSUFILES_UNSIGNED_WINDOWS || vars.TSUDEV_UNSIGNED_WINDOWS }} # TMNC-EXCEPTION: đọc tên biến cũ tới TM11
         run: |
           $version = '${{ steps.version.outputs.value }}'
-          # Linux only: build/sign-release.ps1 adds the signed Windows files.
+          # Windows files are added by build/sign-release.ps1 once signed (see TSUFILES_UNSIGNED_WINDOWS below).
           # TsuFiles: tệp phát hành mang tên hiển thị.
           $windows = "tsudev-files-$version-win-Setup.exe", "tsudev-files-$version-win-Portable.zip", "tsudev-files-$version-SHA256SUMS.txt"
           # TsuFiles: chưa có chứng thư Authenticode nên đưa luôn bản Windows (chưa ký Authenticode) lên bản nháp;

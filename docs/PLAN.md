@@ -198,6 +198,30 @@ Nghiệm thu: build `-warnaserror` xanh trên CI; `astro check` 0 lỗi; THREAT_
 
 Nghiệm thu: `npm run build` + `check:a11y` + `check:theme` xanh; ngân sách đạt; deploy (tầng 0/1) và kiểm trên production.
 
+## Phase UT1 - Dừng Linux theo ADR-0009 bộ quy ước (02/12/2026, chủ dự án chốt) - PR `feat/ut1-dung-linux`
+
+Phiếu `logs/handover/20261202-UT1_*.md`, [ADR-0008](adr/0008-tam-dung-linux.md).
+
+- [x] `ci.yml`, `release.yml` thôi gọi `portable.yml` (chỉ còn chạy tay); job test trên runner Linux giữ
+- [x] `packaging/package.json` bỏ asset `linux-*`, kênh `apt`/`rpm`; tệp Linux 2.4.x giữ trên Releases
+- [x] `phien-ban.json` `platforms.{linux,macos}.paused: true` (bản đã cài bỏ qua - test `VersionGateTests`; `check-dist.mjs` kiểm)
+- [x] Website (trang chủ, Tải về, FAQ), README vi/en, CHANGELOG, ARCHITECTURE, AGENTS B.1, PHAT-HANH, CAP-NHAT-BAT-BUOC
+- [ ] 👤 Duyệt + gộp PR (workflow - tệp nhạy cảm); deploy website (`phien-ban.json` mới, trang Tải về)
+- [ ] Sync bộ quy ước `v12.0.0` khi tsumind-standards#190 có thẻ; cổng 5g đạt
+
+Nghiệm thu: CI không còn job Linux đóng gói; Windows xanh; website build + `check-dist` đạt.
+
+## Phase NB1R - Dữ liệu tuyệt đối ở thiết bị: kiểm kê đường mạng, `network-egress.json` (trước bản phát hành kế)
+
+Phiếu `logs/handover/20261202-NB1R_*.md`, bộ quy ước ADR-0008 (`v12.0.0`).
+
+- [ ] Kiểm kê mọi đường mạng (URL, HttpClient, SDK), báo lỗi/telemetry, phông/CDN, vị trí dữ liệu - bảng vào phiếu
+- [ ] Xếp loại: kiểm/tải cập nhật = E1/E2; tải engine `tsufiles-assets` = E2 (SHA-256 ghim trong app đã ký, phiên điều
+      phối xác nhận 02/12); chia sẻ LAN = E4; kéo thả URL = E5 ⇒ ADR repo + chủ dự án duyệt; VirusTotal chỉ CI ⇒ `scan_exclude`
+- [ ] `network-egress.json` ở gốc repo (`neutral_hosts` cho không gian tên định dạng hancom/idpf/ns.google/...); cổng
+      `check-network-egress.sh` đạt
+- [ ] Test chế độ máy bay + đo proxy trước phát hành: 0 yêu cầu ngoài E1-E5; `/privacy/` đúng câu chữ ADR-0008
+
 ## Phase chờ bên ngoài (giữ ở TM7b)
 
 - TM7XR: đồng bộ bộ quy ước v10.10.0 khi `tsumind-standards` có tag.

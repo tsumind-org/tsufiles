@@ -15,6 +15,9 @@
       THREAT_MODEL mục 4, cần bộ dựng tệp mẫu dùng chung), rồi INT1 đợt 2.
 - [ ] 👤 NN1-W: duyệt PR #189 (bước `check:perf` trong `website.yml`, tệp nhạy cảm); rà câu chữ `/privacy/`, `/terms/`
       (LEGAL_COMPLIANCE mục 7 O7).
+- [ ] 👤 UT1 (02/12, chủ dự án chốt DỪNG Linux, ADR-0008): duyệt + gộp PR `feat/ut1-dung-linux` (workflow), rồi deploy
+      website (`cd website && npm run deploy`: `phien-ban.json` có `platforms.*.paused`, trang Tải về). Phase kế: NB1R
+      (`docs/PLAN.md`, trước bản phát hành kế).
 - [ ] Phase TM7b (`docs/PLAN.md`): phần chờ mở khoá bên ngoài - email `security@tsumind.com` (TM10), B10 updater + gói
       trên tên mới, TM11 bỏ đọc tên cũ. B9 đã xong (#160).
 - [ ] Đo PowerPoint qua Microsoft Office bằng `pptx-1.pptx` (phiếu `20261127-01` mục 5; OCR mặc định `vie` đã có). Cần máy

@@ -41,8 +41,8 @@ xuất tại repo `tsumind-standards` theo `.standards/docs/SYNC.md` mục 1.
 - **Stack**: C# / .NET 10, Avalonia 12; tách hẳn (hard fork, [ADR-0002](docs/adr/0002-hard-fork-doi-ten-toan-bo-tsudev.md))
   từ `KnifeLemon/Filee` (MIT - giữ thông báo bản quyền gốc trong `LICENSE`). Kiến trúc: `docs/ARCHITECTURE.md`;
   bảo mật: `docs/vi/KIEN-TRUC-BAO-MAT.md`
-- **Nền tảng theo giai đoạn** (`LANGUAGE_SELECTION.md` 5.3): GĐ1 Windows (+ dòng lệnh Windows/Linux) → GĐ2 Linux → GĐ3 macOS;
-  đang ở GĐ1 (Linux đã phát hành - giữ; macOS tạm dừng ở 2.4.1 tới quý 1/2027). Chi tiết + cổng: `docs/ARCHITECTURE.md`
+- **Thứ tự nền tảng** (bộ quy ước ADR-0009, repo [ADR-0008](docs/adr/0008-tam-dung-linux.md)): Website → Windows; Linux, macOS
+  TẠM DỪNG ở 2.4.1 (không dựng/phát hành, `portable.yml` chỉ chạy tay), ngày làm lại chờ chủ dự án. Chi tiết: `docs/ARCHITECTURE.md`
 - **Website sản phẩm** (`PRODUCT_POLICY.md` 5.1): `files.tsumind.com` (`website/`); bố cục khai ở `docs/ARCHITECTURE.md`
 - **Token nền tảng** (`SECURITY_BASELINE.md` 12.6, ADR-0003, phiếu TK1-ADR3): tầng 0 job "Deploy production" của
   `.github/workflows/website.yml` (PR riêng chờ code owner) + secret Environment `production` (👤 chưa có); tầng 1 Cloudflare

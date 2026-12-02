@@ -12,8 +12,6 @@ const setupWin = ban?.goi.find((g) => g.ten.endsWith('-win-Setup.exe'));
 const heKhac = [
   { ten: 'macOS (chip Apple)', neo: 'goi-osx-arm64' },
   { ten: 'macOS (Intel)', neo: 'goi-osx-x64' },
-  { ten: 'Linux x64', neo: 'goi-linux-x64' },
-  { ten: 'Linux ARM64', neo: 'goi-linux-arm64' },
 ].filter((h) => !ban || ban.goi.some((g) => `goi-${g.nenTang}` === h.neo));
 const lenhScoop = caiBangLenh.kenh.find((k) => k.he === 'windows')?.lenh.join('\n');
 // Ví dụ đường chuyển đổi (minh hoạ, không phải vùng thả thật: website không nhận tệp)
@@ -47,13 +45,13 @@ const baoMat = [
   { t: 'Tệp không rời khỏi máy', d: 'Không tải tệp lên máy chủ nào, không thu thập dữ liệu, không cần tài khoản. Chuyển đổi chạy được khi không có mạng.' },
   { t: 'Bản cập nhật có chữ ký riêng', d: 'Danh sách SHA-256 của mỗi bản phát hành được ký ECDSA P-256 bằng khóa riêng của TsuFiles; sai chữ ký thì từ chối.' },
   { t: 'Chống tệp độc hại', d: 'Chặn giải nén thoát thư mục ("zip slip"), tệp "bom", tài liệu tự tải nội dung từ mạng hay đọc tệp khác trên máy.' },
-  { t: 'Kiểm tra liên tục', d: 'Mỗi thay đổi đi qua CodeQL, gitleaks, soát lỗ hổng thư viện và hàng nghìn bài kiểm thử trên Windows, Linux, macOS.' },
+  { t: 'Kiểm tra liên tục', d: 'Mỗi thay đổi đi qua CodeQL, gitleaks, soát lỗ hổng thư viện và hàng nghìn bài kiểm thử trên Windows.' },
 ];
 // Nền tảng theo giai đoạn (PRODUCT_POLICY 5.1 điểm 4, LANGUAGE_SELECTION 5.3; docs/ARCHITECTURE.md): ghi đúng trạng
 // thái, KHÔNG thu email chờ.
 const nenTang = [
   { ten: 'Windows 10, 11', trangThai: 'Có ngay', d: 'Bộ cài .exe, bản di động, cài bằng Scoop. Menu chuột phải trong Explorer.', neo: '/tai-ve/#windows' },
-  { ten: 'Linux x64, ARM64', trangThai: 'Có ngay', d: 'Gói nén không cần root, gói .deb và .rpm qua APT, DNF. Dòng lệnh tsufiles chạy cả trên máy chủ.', neo: '/tai-ve/#linux' },
+  { ten: 'Linux x64, ARM64', trangThai: 'Tạm dừng phát triển', d: 'Bản cuối 2.4.1 vẫn tải được nhưng không nhận bản mới. Thời điểm làm lại chưa ấn định.', neo: '/tai-ve/#linux' },
   { ten: 'macOS', trangThai: 'Tạm dừng, sắp có lại', d: 'Bản cuối 2.4.1 vẫn tải được. Phát hành lại dự kiến quý 1/2027.', neo: '/tai-ve/#macos' },
 ];
 // Câu hỏi thường gặp: <details> thuần HTML (không JS, đọc được bằng bàn phím và trình đọc màn hình).
@@ -63,6 +61,7 @@ const hoiDap = [
   { h: 'Có cần cài Microsoft Office không?', d: 'Không. Phần lớn chuyển đổi Word, Excel, PowerPoint, PDF chạy bằng bộ đọc, bộ ghi có sẵn. Định dạng khó hơn dùng LibreOffice, tải về khi bạn cần; có Office thì TsuFiles dùng được Office.' },
   { h: 'Windows cảnh báo SmartScreen khi chạy bộ cài?', d: 'Bản Windows chưa có chứng thư ký mã Authenticode nên SmartScreen có thể cảnh báo ở lần chạy đầu. Kiểm SHA-256 của tệp theo trang Tải về, rồi chọn Thông tin thêm, Vẫn chạy.' },
   { h: 'Cập nhật thế nào?', d: 'Ứng dụng tự báo khi có bản mới và chỉ cài bản có chữ ký đúng của TsuFiles. Cài qua Scoop, APT hay DNF thì cập nhật bằng công cụ đó.' },
+  { h: 'Còn bản cho Linux không?', d: 'Bản Linux tạm dừng phát triển ở 2.4.1 để tập trung hoàn thiện bản Windows. Bản 2.4.1 vẫn tải được ở trang Tải về nhưng không nhận bản mới; thời điểm làm lại chưa ấn định.' },
   { h: 'Khi nào có bản cho macOS?', d: 'Bản macOS tạm dừng ở 2.4.1 và dự kiến phát hành lại trong quý 1/2027. Không cần để lại email: bản mới sẽ có ở trang Tải về và Nhật ký thay đổi.' },
   { h: 'Gặp lỗi chuyển đổi thì báo ở đâu?', d: 'Mở báo lỗi trên GitHub Issues, đính kèm tệp nhật ký tsufiles-<ngày>.log nếu được. Nhật ký chỉ nằm trên máy bạn cho tới khi chính bạn gửi đi.' },
 ];
@@ -75,7 +74,7 @@ const jsonLd = {
   description: 'Trình chuyển đổi tệp ngoại tuyến bằng kéo thả, hơn 260 định dạng, giao diện tiếng Việt.',
   url: `${SITE}/`,
   applicationCategory: 'UtilitiesApplication',
-  operatingSystem: 'Windows 10, Windows 11, Linux',
+  operatingSystem: 'Windows 10, Windows 11',
   inLanguage: 'vi',
   license: 'https://opensource.org/licenses/MIT',
   isAccessibleForFree: true,
@@ -131,7 +130,7 @@ const jsonLd = {
             <pre tabindex="0"><code id="lenh-nhanh">{lenhScoop}</code></pre>
           </div>
         )}
-        <p class="thao-tac__ghi-chu">Windows 10/11 · Linux · macOS <a class="khong-ngat" href="/tai-ve/#macos">tạm dừng</a> · giấy phép MIT · <a class="khong-ngat" href="/tai-ve/#kiem-tra">kiểm tra SHA-256</a></p>
+        <p class="thao-tac__ghi-chu">Windows 10/11 · Linux, macOS <a class="khong-ngat" href="#nen-tang">tạm dừng</a> · giấy phép MIT · <a class="khong-ngat" href="/tai-ve/#kiem-tra">kiểm tra SHA-256</a></p>
       </div>
     </div>
   </section>
@@ -212,8 +211,8 @@ const jsonLd = {
 
   <section class="muc" aria-labelledby="nen-tang">
     <div class="khung">
-      <h2 id="nen-tang">Có trên Windows, Linux</h2>
-      <p class="muc__dan">Phát hành theo giai đoạn: Windows trước, Linux đã có, macOS tạm dừng và sắp có lại.</p>
+      <h2 id="nen-tang">Có trên Windows</h2>
+      <p class="muc__dan">Tập trung hoàn thiện bản Windows. Linux và macOS tạm dừng phát triển; bản cũ vẫn tải được.</p>
       <ul class="nen-tang">
         {nenTang.map((n) => (
           <li class="the">

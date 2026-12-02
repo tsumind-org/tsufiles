@@ -1,7 +1,9 @@
 # ADR-0005: Tạm dừng phát hành macOS đến quý 1/2027
 
 - **Trạng thái**: Chấp nhận - chủ dự án quyết định 26/11/2026.
-- **Phạm vi**: CHỈ macOS. Windows và Linux (x64, ARM64) vẫn build, kiểm thử và phát hành song song.
+- **Phạm vi**: CHỈ macOS. Windows và Linux (x64, ARM64) vẫn build, kiểm thử và phát hành song song. **Cập nhật
+  02/12/2026**: Linux cũng tạm dừng theo [ADR-0008](0008-tam-dung-linux.md); điều kiện bật lại macOS ở mục 5 thêm bước
+  chủ dự án ấn định ngày (bộ quy ước ADR-0009).
 
 ## 1. Bối cảnh
 

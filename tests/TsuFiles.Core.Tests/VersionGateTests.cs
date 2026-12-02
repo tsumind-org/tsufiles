@@ -19,6 +19,22 @@ public sealed class VersionGateTests
         Assert.Equal(new VersionFile("2.4.1", 2, 1), file);
     }
 
+    /// <summary>
+    /// Tệp đang phát hành (có `platforms` đánh dấu nền tảng tạm dừng, ADR-0005/ADR-0008) vẫn đọc được bằng bộ đọc
+    /// schema 1 của bản đã cài: khóa lạ bị bỏ qua, không làm tệp "sai khuôn".
+    /// </summary>
+    [Fact]
+    public void The_published_file_with_paused_platforms_is_read_by_installed_builds()
+    {
+        var root = new DirectoryInfo(AppContext.BaseDirectory);
+        while (root is not null && !File.Exists(Path.Combine(root.FullName, "TsuFiles.slnx")))
+            root = root.Parent;
+        Assert.NotNull(root);
+        var path = Path.Combine(root.FullName, "website", "public", "phien-ban.json");
+        Assert.NotNull(VersionGate.Parse(File.ReadAllBytes(path)));
+        Assert.Contains("\"paused\":true", File.ReadAllText(path), StringComparison.Ordinal);
+    }
+
     [Theory]
     [InlineData("")]
     [InlineData("không phải JSON")]

@@ -1,4 +1,7 @@
-name: Linux packages
+name: Linux packages (tạm dừng)
+
+# TẠM DỪNG (ADR-0008 của repo, bộ quy ước ADR-0009, chủ dự án chốt 02/12/2026): ci.yml và release.yml không gọi
+# workflow này nữa; chỉ chạy tay để giữ khả năng dựng lại. Bản Linux 2.4.x đã phát hành giữ trên Releases.
 
 # Linux packages are built on Ubuntu 24.04 but must run on Ubuntu 22.04 (glibc 2.35). The rhwp CLI release needs a
 # newer glibc, so it is built from pinned source on Ubuntu 22.04 first (linux-native, build/build-native.py) and
@@ -8,12 +11,6 @@ name: Linux packages
 # requirement again.
 
 on:
-  workflow_call:
-    inputs:
-      version:
-        type: string
-        default: ''
-        required: false
   workflow_dispatch:
     inputs:
       version:

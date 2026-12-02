@@ -32,9 +32,10 @@ the package; read it first at <https://tsumind.com/install.sh>. Manual downloads
 and build provenance: `gh attestation verify <file> -R tsumind-org/tsufiles` (releases up to 2.4.1-vn.1 were attested
 before the organization rename: use `-R tsudev-org/tsufiles`).
 
-**macOS is paused until Q1 2027** ([ADR-0005](docs/adr/0005-tam-dung-phat-hanh-macos.md)): the last macOS release is
-[2.4.1-vn.1](https://github.com/tsumind-org/tsufiles/releases/tag/v2.4.1-vn.1) and it gets no updates during the pause.
-Windows and Linux releases continue.
+**Only Windows releases continue.** Linux development is paused ([ADR-0008](docs/adr/0008-tam-dung-linux.md)) and
+macOS is paused until Q1 2027 ([ADR-0005](docs/adr/0005-tam-dung-phat-hanh-macos.md)): the last release for both is
+[2.4.1-vn.1](https://github.com/tsumind-org/tsufiles/releases/tag/v2.4.1-vn.1), which keeps working but gets no new
+versions; the Debian/Ubuntu/Fedora command above installs that 2.4.1 release.
 
 ## Links
 
