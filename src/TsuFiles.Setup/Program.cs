@@ -1,4 +1,4 @@
-// Entry point of Setup (Filee-<version>-win-Setup.exe, which carries a payload) and of the uninstaller (uninstall.exe,
+// Entry point of Setup (tsudev-files-<version>-win-Setup.exe, which carries a payload) and of the uninstaller (uninstall.exe,
 // the same program without one). SetupStart tells them apart, and from a Setup.exe whose download didn't finish.
 //
 // Rights: the program starts without administrator rights (asInvoker). An install for all users starts itself again
@@ -46,7 +46,7 @@ internal static class Program
         var start = SetupStart.Of(exe, options.Uninstall);
         var payload = start.Payload;
         var uninstall = start.Mode == StartMode.Uninstall;
-        var log = new SetupLog(options.LogFile ?? SetupLog.DefaultFile(paths.Temp, uninstall ? "Filee-Uninstall" : "Filee-Setup"));
+        var log = new SetupLog(options.LogFile ?? SetupLog.DefaultFile(paths.Temp, uninstall ? "TsuFiles-Uninstall" : "TsuFiles-Setup"));
         log.Info($"{(uninstall ? "Uninstaller" : "Setup")} {SetupInfo.Version}{(payload is null ? "" : $" with TsuFiles {payload.Manifest.Version}")}: " +
                  $"{exe} {SetupOptions.Join(args)}; administrator: {NativeMethods.IsElevated()}; Windows {Environment.OSVersion.Version} " +
                  $"{RuntimeInformation.OSArchitecture}{(sandbox is null ? "" : $"; sandbox {sandbox}")}");
@@ -107,7 +107,7 @@ internal static class Program
         if (!options.Portable && sandbox is null && scope == InstallScope.Machine && !NativeMethods.IsElevated())
         {
             payload.Dispose();
-            return RunElevated(exe, args, log, launchFile: Path.Combine(Path.GetTempPath(), $"Filee-Setup-{Guid.NewGuid():N}.launch"));
+            return RunElevated(exe, args, log, launchFile: Path.Combine(Path.GetTempPath(), $"TsuFiles-Setup-{Guid.NewGuid():N}.launch"));
         }
 
         var context = CreateContext(sandbox, paths, log);
@@ -174,7 +174,7 @@ internal static class Program
             if (options.NoLaunch || sandbox is not null)
                 log.Info($"Not starting TsuFiles ({(sandbox is null ? "/NOLAUNCH" : "sandbox")}): {launch.Executable} {launch.Arguments}");
             else
-                StartFilee(launch, options.LaunchFile, log);
+                StartApp(launch, options.LaunchFile, log);
         }
         log.Info($"Exit code {exitCode}");
         return exitCode;
@@ -217,7 +217,7 @@ internal static class Program
         var exeFolder = Path.TrimEndingDirectorySeparator(Path.GetDirectoryName(exe)!);
         if (exeFolder.Equals(folder, StringComparison.OrdinalIgnoreCase))
         {
-            var temp = Path.Combine(paths.Temp, $"Filee-Uninstall-{Guid.NewGuid():N}");
+            var temp = Path.Combine(paths.Temp, $"TsuFiles-Uninstall-{Guid.NewGuid():N}");
             Directory.CreateDirectory(temp);
             var copy = Path.Combine(temp, SetupNames.UninstallerExe);
             File.Copy(exe, copy);
@@ -235,8 +235,8 @@ internal static class Program
             return RunElevated(exe, args, log, launchFile: null);
 
         // Phase 2: from a copy in %TEMP%.
-        var fromTemp = Path.GetFileName(exeFolder).StartsWith("Filee-Uninstall-", StringComparison.OrdinalIgnoreCase);
-        var trash = fromTemp ? Path.Combine(exeFolder, "trash") : Path.Combine(paths.Temp, $"Filee-Uninstall-{Guid.NewGuid():N}");
+        var fromTemp = Path.GetFileName(exeFolder).StartsWith("TsuFiles-Uninstall-", StringComparison.OrdinalIgnoreCase);
+        var trash = fromTemp ? Path.Combine(exeFolder, "trash") : Path.Combine(paths.Temp, $"TsuFiles-Uninstall-{Guid.NewGuid():N}");
         var runner = new SetupRunner(context, null, null, folder, record, trash)
         {
             ReleaseFirstPhase = options.FirstPhase is { } first && fromTemp ? () => ReleaseFirstPhase(exeFolder, first, log) : null,
@@ -394,7 +394,7 @@ internal static class Program
     /// Starts TsuFiles as the signed-in user: through the unelevated Setup that started this one (the launch file), else
     /// with Explorer's token when this Setup is elevated, else directly.
     /// </summary>
-    private static void StartFilee(LaunchRequest launch, string? launchFile, SetupLog log)
+    private static void StartApp(LaunchRequest launch, string? launchFile, SetupLog log)
     {
         if (launchFile is not null)
         {

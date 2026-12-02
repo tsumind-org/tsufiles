@@ -354,7 +354,7 @@ public class ICalendarTests(EngineFixture fx) : IClassFixture<EngineFixture>
         var after = DateTime.UtcNow.AddSeconds(1);
         Assert.False(bytes is [0xEF, 0xBB, 0xBF, ..]);
         var text = Encoding.UTF8.GetString(bytes);
-        Assert.StartsWith("BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Filee//Filee//EN\r\n", text);
+        Assert.StartsWith("BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//TsuMIND//TsuFiles//EN\r\n", text);
         Assert.Contains("BEGIN:VTIMEZONE\r\nTZID:Asia/Seoul\r\n", text);
         Assert.Contains("TZOFFSETFROM:+0900\r\nTZOFFSETTO:+0900", text);
         Assert.Contains("SUMMARY:제목\\, 쉼표\\; 역슬래시\\\\ 줄\\n둘", text);

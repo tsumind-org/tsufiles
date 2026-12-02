@@ -1,10 +1,10 @@
-// Installs or updates Filee, in this order (installer/Filee.iss did the same in 1.x):
+// Installs or updates TsuFiles, in this order (installer/Filee.iss did the same in 1.x):
 //  1. checks free space and the payload's checksum: nothing has changed yet;
-//  2. closes a running Filee ("Filee.exe --quit", which saves and exits), then ends what still runs from the folder;
+//  2. closes a running TsuFiles ("TsuFiles.exe --quit", which saves and exits), then ends what still runs from the folder;
 //  3. removes TsuFiles 1.1's per-user Velopack copy (settings and engines stay);
 //  4. unpacks into a work folder inside the install folder, checking every file, with the uninstaller and its list;
 //  5. swaps the files in (FileSwap: replaced and obsolete files go to a backup, Inno Setup's unins000.* too);
-//  6. writes the uninstall entry (the same key Inno Setup used, so Apps & Features keeps one Filee), the shortcuts and
+//  6. writes the uninstall entry (the same key Inno Setup used, so Apps & Features keeps one TsuFiles), the shortcuts and
 //     PATH; on Windows 11 registers the top-level Explorer menu package;
 //  7. deletes the backup, or on any failure in 4-6 puts everything back.
 // TsuFiles's own settings (Explorer menu entry, start at sign-in, engines, language) are handed to TsuFiles when Setup

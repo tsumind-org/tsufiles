@@ -1,6 +1,6 @@
 <!--
-  TsuFiles.Cli: the "filee" command line. Converts files and watches folders without the tray app, with the same
-  engines, presets and settings. Published next to Filee.exe as tsufiles-cli.exe (one runtime for both); the installer
+  TsuFiles.Cli: the "tsufiles" command line. Converts files and watches folders without the tray app, with the same
+  engines, presets and settings. Published next to TsuFiles.exe as tsufiles-cli.exe (one runtime for both); the installer
   puts a "tsufiles" shim on PATH (cli\tsufiles.cmd).
 -->
 <Project Sdk="Microsoft.NET.Sdk">

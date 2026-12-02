@@ -294,7 +294,7 @@ public sealed partial class HomePageViewModel : ObservableObject, IDisposable
     /// Windows: TsuFiles runs as administrator while Explorer doesn't, so drops, the Explorer menu and the shortcut can't
     /// reach it (the warning above the drop zone).
     /// </summary>
-    public bool IsElevated => _elevation?.ShellCannotReachFilee == true;
+    public bool IsElevated => _elevation?.ShellCannotReachApp == true;
 
     /// <summary>The restart button didn't work: the warning says what to do instead.</summary>
     public bool ElevationRestartFailed => _elevation?.RestartFailed == true;

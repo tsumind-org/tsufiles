@@ -117,7 +117,7 @@ public partial class App : Application
                 else if (files.Count == 0 && Throttle.TryEnter("empty-selection", out var held))
                     log.LogInformation("The selection shortcut found no selected files in {Window}{Elevation}{Held}",
                         platform.DescribeForegroundWindow() is { Length: > 0 } window ? window : "the foreground window",
-                        Program.Elevation.ShellCannotReachFilee ? " (TsuFiles runs as administrator and can't read Explorer)" : "",
+                        Program.Elevation.ShellCannotReachApp ? " (TsuFiles runs as administrator and can't read Explorer)" : "",
                         LogThrottle.HeldText(held));
             }
             catch (Exception ex) when (ex is not OutOfMemoryException)
@@ -212,7 +212,7 @@ public partial class App : Application
             AppHost.Get<MemoryTrimmer>().Request();
         // TsuFiles runs as administrator while Explorer doesn't (an installer started "as administrator" started it):
         // say so once, next to the tray, and on the Home page for as long as it lasts.
-        if (AppHost.Get<ElevationService>().ShellCannotReachFilee)
+        if (AppHost.Get<ElevationService>().ShellCannotReachApp)
             DispatcherTimer.RunOnce(() => AppHost.Get<WindowService>().ShowElevationNotice(), TimeSpan.FromSeconds(2));
     }
 

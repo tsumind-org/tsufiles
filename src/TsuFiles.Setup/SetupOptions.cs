@@ -17,7 +17,7 @@
 //   /CURRENTUSER            install for this user only into %LocalAppData%\Programs (no administrator rights; the
 //                           Windows 11 top-level menu needs them and is left out)
 //   /PORTABLE=1             only unpack TsuFiles into /DIR (no uninstaller, registry, shortcuts or PATH)
-//   /LOG, /LOG="file"       Setup always logs (%TEMP%\Filee-Setup-*.log); /LOG= names the file
+//   /LOG, /LOG="file"       Setup always logs (%TEMP%\TsuFiles-Setup-*.log); /LOG= names the file
 //   /COMPONENTS= /TYPE= /GROUP= /PASSWORD= /LOADINF= /SAVEINF=   accepted and ignored (TsuFiles has none of these)
 //
 // TsuFiles's own:

@@ -40,7 +40,7 @@ public interface ISetupRegistry
     void DeleteKey(Hive hive, string key);
 }
 
-/// <summary>The real registry, 64-bit view (Filee is a 64-bit program; Inno Setup wrote its entry there too).</summary>
+/// <summary>The real registry, 64-bit view (TsuFiles is a 64-bit program; Inno Setup wrote its entry there too).</summary>
 [SupportedOSPlatform("windows")]
 public sealed class WindowsRegistry : ISetupRegistry
 {

@@ -21,7 +21,7 @@ internal static class SoftPalette
     /// The one embedded font (Noto Sans, see build/fetch-fonts.ps1): it draws Vietnamese and English, the UI languages.
     /// A missing file falls back to system fonts.
     /// </summary>
-    private const string Latin = "fonts:Filee#Noto Sans";
+    private const string Latin = "fonts:TsuFiles#Noto Sans";
 
     /// <summary>
     /// System fonts for the other scripts a file name or a label can hold (Han, Hangul, kana, Arabic, Indic, Thai):

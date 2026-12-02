@@ -40,7 +40,7 @@ public static class ExplorerMenuRegistration
     /// <summary>The title file the DLL reads (see <see cref="ExplorerMenuPackage.TitleFileName"/>).</summary>
     public static string TitleFilePath => Path.Combine(UserDataStore.DefaultDirectory, ExplorerMenuPackage.TitleFileName);
 
-    /// <summary>True when the DLL and the package were shipped next to Filee.exe (installed builds).</summary>
+    /// <summary>True when the DLL and the package were shipped next to TsuFiles.exe (installed builds).</summary>
     public static bool HasFiles(string installFolder) =>
         File.Exists(Path.Combine(installFolder, ExplorerMenuPackage.DllFileName))
         && File.Exists(Path.Combine(installFolder, ExplorerMenuPackage.PackageFileName));
@@ -119,7 +119,7 @@ public static class ExplorerMenuRegistration
         }
     }
 
-    /// <summary>Registers the package that ships next to Filee.exe, with the install folder as external location.</summary>
+    /// <summary>Registers the package that ships next to TsuFiles.exe, with the install folder as external location.</summary>
     public static async Task<ModernContextMenuResult> AddAsync(string installFolder)
     {
         if (!IsSupportedOs)
@@ -233,7 +233,7 @@ public static class ExplorerMenuRegistration
 
     private static async Task<ModernContextMenuResult> RunPowerShellAsync(Func<string, string> buildScript, bool elevated)
     {
-        var errorFile = Path.Combine(Path.GetTempPath(), $"Filee-explorer-menu-{Guid.NewGuid():N}.txt");
+        var errorFile = Path.Combine(Path.GetTempPath(), $"TsuFiles-explorer-menu-{Guid.NewGuid():N}.txt");
         try
         {
             using var process = Process.Start(CreateStartInfo(buildScript(errorFile), elevated));

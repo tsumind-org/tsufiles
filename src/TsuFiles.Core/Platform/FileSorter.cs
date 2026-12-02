@@ -1,4 +1,4 @@
-// Sorts files by name or date, for the order they merge in: the merge order window and "filee convert --sort".
+// Sorts files by name or date, for the order they merge in: the merge order window and "tsufiles convert --sort".
 
 namespace TsuFiles.Core.Platform;
 

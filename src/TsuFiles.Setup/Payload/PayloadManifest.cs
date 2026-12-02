@@ -15,7 +15,7 @@ public sealed record PayloadFile(string Path, long Size, string Sha256, int Segm
 }
 
 /// <summary>An engine package of Settings → Engines, as Setup offers it on a fresh install.</summary>
-/// <param name="MarkerFolders">Folders under %LocalAppData%\Filee\engines that are all marked when it is installed.</param>
+/// <param name="MarkerFolders">Folders under %LocalAppData%\TsuFiles\engines that are all marked when it is installed.</param>
 public sealed record EngineOffer(string Id, IReadOnlyList<string> MarkerFolders, long DownloadSize, long InstalledSize, bool Suggested);
 
 /// <summary>

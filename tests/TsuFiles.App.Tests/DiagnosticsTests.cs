@@ -264,7 +264,7 @@ public class ElevationServiceTests
     public void The_restart_lets_go_of_the_lock_before_starting_the_new_filee_then_quits()
     {
         var elevation = Create(relaunchError: null);
-        Assert.True(elevation.ShellCannotReachFilee);
+        Assert.True(elevation.ShellCannotReachApp);
 
         Assert.True(elevation.RestartWithoutAdministratorRights("/apps/Filee"));
 
@@ -291,7 +291,7 @@ public class ElevationServiceTests
     {
         var elevation = new ElevationService(NullLogger<ElevationService>.Instance,
             new ElevationState(IntegrityLevel.Medium, IntegrityLevel.Medium, false), _ => null, () => { }, () => { }, () => { });
-        Assert.False(elevation.ShellCannotReachFilee);
+        Assert.False(elevation.ShellCannotReachApp);
     }
 
     [AvaloniaFact]

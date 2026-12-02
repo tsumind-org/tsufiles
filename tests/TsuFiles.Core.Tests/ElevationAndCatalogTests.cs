@@ -17,10 +17,10 @@ public class ElevationStateTests
     [InlineData(IntegrityLevel.Unknown, IntegrityLevel.Medium, false)]
     [InlineData(IntegrityLevel.MediumPlus, IntegrityLevel.Medium, false)]
     public void Only_an_administrator_Filee_above_Explorer_is_cut_off(IntegrityLevel process, IntegrityLevel shell, bool cutOff) =>
-        Assert.Equal(cutOff, new ElevationState(process, shell, Elevated: process >= IntegrityLevel.High).ShellCannotReachFilee);
+        Assert.Equal(cutOff, new ElevationState(process, shell, Elevated: process >= IntegrityLevel.High).ShellCannotReachApp);
 
     [Fact]
-    public void Unknown_state_is_never_cut_off() => Assert.False(ElevationState.Unknown.ShellCannotReachFilee);
+    public void Unknown_state_is_never_cut_off() => Assert.False(ElevationState.Unknown.ShellCannotReachApp);
 
     [Theory]
     [InlineData(0x0000u, IntegrityLevel.Untrusted)]

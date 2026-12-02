@@ -65,9 +65,9 @@
   <!-- Native debug symbols from NuGet packages (SkiaSharp, HarfBuzz: ~100 MB) are useless to users. -->
   <Target Name="TsuFilesRemoveNativeSymbols" AfterTargets="Publish" Condition="'$(Configuration)' == 'Release'">
     <ItemGroup>
-      <_FileeNativePdb Include="$(PublishDir)lib*.pdb" />
+      <_TsuFilesNativePdb Include="$(PublishDir)lib*.pdb" />
     </ItemGroup>
-    <Delete Files="@(_FileeNativePdb)" />
+    <Delete Files="@(_TsuFilesNativePdb)" />
   </Target>
 
   <!-- Repository URL for the updater / About page, taken from Directory.Build.props. -->

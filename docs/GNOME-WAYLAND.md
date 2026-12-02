@@ -147,8 +147,8 @@ asserting a particular JSON entry in a unit test.
 On Fedora 45, the existing GJS test uses the installed Mutter 51 paths:
 
 ```sh
-filee_runtime_test=$(mktemp -d /tmp/filee-gjs-XXXXXX)
-XDG_RUNTIME_DIR="$filee_runtime_test" \
+tsufiles_runtime_test=$(mktemp -d /tmp/tsufiles-gjs-XXXXXX)
+XDG_RUNTIME_DIR="$tsufiles_runtime_test" \
 GI_TYPELIB_PATH=/usr/lib64/mutter-51 \
 LD_LIBRARY_PATH=/usr/lib64/mutter-51 \
 gjs tests/gnome/extension-smoke.js "$PWD/installer/linux/gnome/tsufiles-donut@tsumind.com/extension.js"

@@ -1,4 +1,4 @@
-// uninstall.json next to Filee.exe: the version, who it was installed for and every file Setup put there. The
+// uninstall.json next to TsuFiles.exe: the version, who it was installed for and every file Setup put there. The
 // uninstaller removes exactly these files (a folder chosen by the user may hold other things); an update replaces them
 // and removes the ones the new version no longer has.
 

@@ -43,7 +43,7 @@ public enum EngineCopyStatus
     OwnCopy,
 }
 
-/// <summary>The copy of a package the engines use, as Settings → Engines and 'filee engines' show it.</summary>
+/// <summary>The copy of a package the engines use, as Settings → Engines and 'tsufiles engines' show it.</summary>
 /// <param name="Folder">Folder of the copy in use while the status is <see cref="EngineCopyStatus.OwnCopy"/>.</param>
 /// <param name="FromSystem">That copy was found on the PC (PATH, Program Files), not chosen by the user.</param>
 /// <param name="Outdated">TsuFiles's download is older than the version engines.json pins.</param>
