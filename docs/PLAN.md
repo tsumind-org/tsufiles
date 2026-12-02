@@ -178,7 +178,7 @@ THREAT_MODEL + miễn C + crypto-agility (THREAT_MODEL mục 3, 5) + 13 mục ti
 
 Nghiệm thu: build `-warnaserror` xanh trên CI; `astro check` 0 lỗi; THREAT_MODEL có bảng STRIDE cho mỗi bề mặt.
 
-## Phase NN1-W - Khối bắt buộc website (`PRODUCT_POLICY.md` 5.1)
+## Phase NN1-W - Khối bắt buộc website (`PRODUCT_POLICY.md` 5.1) - XONG #188 (còn #189 chờ duyệt)
 
 - [x] `/privacy/`, `/terms/` trên `files.tsumind.com` - phần RIÊNG của TsuFiles, bổ sung trang chung `tsumind.com/privacy`,
       `/terms` (bên kiểm soát, đầu mối, luật áp dụng ở đó; không chép thông tin chủ sở hữu); `/privacy/` liệt kê đủ kết nối
@@ -191,8 +191,9 @@ Nghiệm thu: build `-warnaserror` xanh trên CI; `astro check` 0 lỗi; THREAT_
 - [x] Header tài khoản `ECOSYSTEM_IDENTITY.md` 4.3: KHÔNG áp - chỉ cho site có đăng nhập, TsuFiles hạng C không tài khoản
 - [x] Ngân sách tốc độ: `npm run check:perf` (Playwright, 4G chậm + CPU 4x): 15 trang LCP 1,2-1,7 giây, JS 2,5 KB gzip,
       CLS <= 0,05
-- [ ] Bước `check:perf` trong `website.yml` - PR riêng (workflow = tệp nhạy cảm, chờ chủ dự án duyệt)
-- [ ] Deploy (tầng 0 khi gộp `main`) + kiểm `/privacy/`, `/terms/`, JSON-LD trên production
+- [ ] Bước `check:perf` trong `website.yml` - PR #189 (workflow = tệp nhạy cảm, 👤 chờ chủ dự án duyệt)
+- [x] Deploy tầng 0 (run 46905537879 trên `main`, hai host 200) + kiểm production: `/privacy/`, `/terms/`, sitemap 200;
+      JSON-LD, FAQ, khối nền tảng, hreflang có mặt; CSP không đổi. Lệch `og.png` + header tài khoản đã nhắn phiên bộ quy ước
 - [ ] 👤 Rà câu chữ `/privacy/`, `/terms/` (LEGAL_COMPLIANCE mục 7 O7: luật sư rà lần cuối)
 
 Nghiệm thu: `npm run build` + `check:a11y` + `check:theme` xanh; ngân sách đạt; deploy (tầng 0/1) và kiểm trên production.

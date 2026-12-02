@@ -11,8 +11,10 @@
       KHÔNG thêm mới tài khoản/đăng nhập, báo lỗi qua mạng, gửi chứng thực (TsuFiles: tải engine, kéo thả URL, chia sẻ LAN
       sẽ cần rà theo phiếu con); (2) cập nhật một chạm, Windows cài theo người dùng `%LOCALAPPDATA%\Programs\TsuMIND\<Sp>`;
       (3) Phase TM-L đổi thư mục `~/projects/tsudev-*` → `tsumind-*` (symlink tên cũ). Chờ phiếu con trước khi sửa mã.
-- [ ] ⚡ TIẾP THEO: **Phase NN1-W** (khối bắt buộc website, `docs/PLAN.md`). Sau đó: fuzz còn thiếu (Shapefile/DBF, XLS,
-      `BrowserDragFormats`, `SetupPayload` - THREAT_MODEL mục 4), INT1 đợt 2.
+- [ ] ⚡ TIẾP THEO: fuzz còn thiếu (mục cuối Phase NN1-B: Shapefile/DBF, XLS, `BrowserDragFormats`, `SetupPayload` -
+      THREAT_MODEL mục 4, cần bộ dựng tệp mẫu dùng chung), rồi INT1 đợt 2.
+- [ ] 👤 NN1-W: duyệt PR #189 (bước `check:perf` trong `website.yml`, tệp nhạy cảm); rà câu chữ `/privacy/`, `/terms/`
+      (LEGAL_COMPLIANCE mục 7 O7).
 - [ ] Phase TM7b (`docs/PLAN.md`): phần chờ mở khoá bên ngoài - email `security@tsumind.com` (TM10), B10 updater + gói
       trên tên mới, TM11 bỏ đọc tên cũ. B9 đã xong (#160).
 - [ ] Đo PowerPoint qua Microsoft Office bằng `pptx-1.pptx` (phiếu `20261127-01` mục 5; OCR mặc định `vie` đã có). Cần máy
@@ -58,6 +60,10 @@
 | --- | --- | --- |
 
 ## Đã hoàn thành (mới nhất trên cùng)
+
+- 02/12/2026 Phase NN1-W (#188 gộp + deploy tầng 0): `/privacy/`, `/terms/` riêng TsuFiles, FAQ + khối nền tảng ở trang
+  chủ, JSON-LD, hreflang vi, `check:perf` (15 trang LCP <= 1,7 s, JS 2,5 KB); `check-dist` kiểm sitemap/JSON-LD/hreflang.
+  Lệch `og.png` ↔ `og-image.png` và header tài khoản 4.3 đã nhắn phiên `tsudev-standards`.
 
 - 02/12/2026 - Phase NN1-B XONG + DT1 XONG (gộp #182, #184, #185, #186; chủ dự án tự Approve bằng `nguyentrangtinhsu` theo
   uỷ quyền trong phiên - agent bị bộ phân loại chặn khi Approve thay): đo 0 cảnh báo .NET ⇒ #185 bật `TreatWarningsAsErrors` (NU1901/NU1902 giữ
