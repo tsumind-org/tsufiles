@@ -1,8 +1,11 @@
-# GIAO THỨC LÀM VIỆC CỦA AGENT (v2.12.0)
+# GIAO THỨC LÀM VIỆC CỦA AGENT (v2.13.0)
 
 > Tài liệu này mô tả **cách vận hành một phiên làm việc** cho cả lập trình viên
 > và agent AI: mở phiên, khóa file, bàn giao, đóng phiên. Quy ước nội dung nằm ở
 > các tài liệu khác; đây là quy trình.
+>
+> **v2.13.0** (03/12/2026, bộ quy ước v12.3.0, phiếu KN2/KN3 03/12): mục 4.3.2 chờ CI theo SHA bằng `scripts/ci-cho.sh`, githubstatus
+> trước khi nghi workflow, `gh workflow run --ref` khi Actions sự cố; cấm commit rỗng/đóng-mở PR lặp/`--admin`/nới ruleset.
 >
 > **v2.12.0** (02/12/2026, bộ quy ước v12.1.0, phiếu `PH3`): mục 6.4 tiếng Việt là ngôn ngữ làm việc với chủ dự án (tuyệt đối);
 > mục 7.2 phiếu trao đổi liên dự án bắt buộc (WEB cho website chính `tsumind.com`, KN kinh nghiệm, XD xung đột, HD hợp đồng, LO lỗi);
@@ -165,9 +168,28 @@ token/hạn mức. Agent đo bằng `ctx %` (status line, khối nhắc của ho
 - Việc dở thuộc repo khác ⇒ phiếu vào `logs/handover/` của repo đó + nhắn phiên đang giữ nó (mục 7.1), không mang sang
   ngữ cảnh mới của mình.
 - Chờ tác vụ dài (CI, build, deploy) `MUST` dùng tiến trình nền tự báo khi xong hoặc một lệnh `--watch` duy nhất;
-  `MUST NOT` vòng `echo`/`sleep`/kiểm lặp chỉ để chờ (mỗi vòng là một lượt mô hình tốn token).
+  `MUST NOT` vòng `echo`/`sleep`/kiểm lặp chỉ để chờ (mỗi vòng là một lượt mô hình tốn token). Chờ CI: mục 4.3.2.
 - Ngưỡng này **không** cho phép cắt phạm vi (gạch đầu dòng "Tiết kiệm chỉ cắt lãng phí" ở trên): phần chưa làm nằm
   nguyên trong PLAN/phiếu cho phiên sau.
+
+#### 4.3.2. Chờ CI và sự cố GitHub (MUST - v2.13.0, phiếu KN2/KN3 03/12/2026)
+
+- Chờ CI `MUST` theo **SHA**: `.standards/scripts/ci-cho.sh <PR|SHA>` (hoặc `--tat-ca` cho mọi PR mở của agent) chạy MỘT lần bằng
+  tiến trình nền. Không dùng `gh pr checks --watch`: nó đọc bảng check của PR qua webhook, báo `no checks reported` và thoát ngay khi
+  GitHub sự cố dù workflow vẫn chạy. "Không thấy check" khác "CI không chạy".
+- Không có run sau 10 phút ⇒ xem `https://www.githubstatus.com/api/v2/components.json` **trước** khi nghi workflow. Actions/Webhooks
+  sự cố ⇒ `gh workflow run <wf> --ref <nhánh>` (`ci-cho.sh` tự làm một lần) - đi qua API, tạo run ngay cả lúc `major_outage`, gắn SHA
+  đầu nhánh nên ruleset tính. Workflow PR phải có `workflow_dispatch:` (`GIT_WORKFLOW.md` 4.6).
+- `MUST NOT`: commit rỗng, đóng/mở PR lặp lại (cũng đi qua hàng đợi sự kiện đang nghẽn), `gh pr merge --admin`, thêm `bypass_actors`,
+  tắt/nới check bắt buộc, nhờ phiên khác duyệt/gộp hộ. Hết trần mà GitHub vẫn sự cố (`ci-cho.sh` thoát 3) ⇒ ghi một dòng STATE, làm
+  việc khác, kích lại sau khi githubstatus hết sự cố.
+- Mã thoát `ci-cho.sh`: 0 xanh · 1 đỏ (in tên job + dòng lỗi/test hỏng) · 2 hết trần · 3 hết trần + GitHub sự cố · 4 lỗi dùng ·
+  5 xanh nhưng thiếu check bắt buộc của ruleset (workflow tạo check đó không chạy/không kích được).
+- `ci-cho.sh` thoát 0 sau khi đã tự dispatch là kết luận **tin được**: script kết luận theo check-run mới nhất theo tên (như ruleset) và
+  đã chờ thêm `CI_CHO_SAU_KICH` (mặc định 300s) cho run trễ của sự kiện PR (đo 03/12/2026: trễ 8 phút 29 giây - phiếu KN4,
+  `GIT_WORKFLOW.md` 4.6) - về **CI**. Gộp được hay chưa là chuyện khác: đích là PR mà GitHub vẫn `blocked` thì script in `LƯU Ý`
+  (thiếu duyệt, hoặc bảng check phía PR chưa cập nhật lúc sự cố - đo ở #192 03/12: 4 check bắt buộc xanh, check suite gắn đúng PR, vẫn
+  `BLOCKED`) ⇒ chờ GitHub tính lại, KHÔNG `--admin`.
 
 ### 4.4. Nhiều tài khoản Claude trên một máy: lệnh `cc` (MUST - chủ dự án 27/11/2026)
 

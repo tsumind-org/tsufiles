@@ -219,6 +219,8 @@ Nghiệm thu: `node --test templates/ban-quyen/bao-ve-ban-quyen.test.mjs` 25/25;
 
 ## Phase TM-L - Làm phẳng thư mục bộ quy ước (D-11)
 
+> 03/12/2026 (ADR-0010): đích đổi thành `~/projects/tsumind/std-standards`; Phase này làm như **CT5 lô B** theo `docs/PROJECTS_MIGRATION.md` mục 4.
+
 > 02/12/2026 (D-NB4, phiếu NB1 mục 3.4): chủ dự án chốt làm theo lịch - đã nhắn các phiên; đổi 5 thư mục `~/projects/tsudev*` + symlink tên cũ.
 > 02/12/2026 21:30: tsuguard-a6, tsutmylink-7b, tsufiles-c8 đã báo "sẵn sàng TM-L" (thư mục của họ không đổi tên). Chỉ còn phiên điều phối
 > chạy trong `~/projects/tsudev-standards` ⇒ làm TM-L từ một phiên MỚI mở ở `~/projects` (không mở trong thư mục sắp đổi tên).
@@ -406,3 +408,72 @@ Phiếu NB1 mục 3.3. Đo 02/12: 116 tệp / 804 dòng, ~245 dòng sót thật.
 - [ ] Release
 
 Nghiệm thu: số dòng sót = 0 theo script; CI xanh.
+
+## Phase CT1 - Chuẩn bố cục `~/projects/<org>/<kind>-<slug>` + tầng điều hướng agent (ADR-0010, `v12.2.0`) - Opus
+
+Chủ dự án yêu cầu 03/12/2026 (hai bản nháp `TSUMIND-PROJECTS-RESTRUCTURE-SPEC.md`, `TSU-STD-001_*` ở thư mục vỏ); chọn phương án "Lai"
+và phân loại org; ủy quyền chọn cách thống nhất tên remote.
+
+- [x] Kiểm kê chỉ đọc (54 mục, 0/54 đúng quy ước; 10 worktree trông như dự án; 2 clone trùng)
+- [x] ADR-0010, `PROJECTS_LAYOUT.md` v1.0.0, `PROJECTS_MIGRATION.md` v1.0.0, `templates/projects/` (schema, mẫu, settings, L1/L1b)
+- [x] `scripts/projects-inventory.sh` + `scripts/test-projects-inventory.sh` (33 ca); bản đồ máy `~/.local/share/tsumind/projects-map.tsv` (66 dòng, `de-xuat`)
+- [x] NAMING_CONVENTION 1.2.0 mục 6.2, `00-INDEX`, `AGENTS.md`; phát hành `v12.2.0`
+- [ ] Nối `test-projects-inventory.sh` vào `standards.yml` (PR workflow ⇒ chủ dự án duyệt; gộp cùng PR cổng CT2)
+- [ ] **G1 👤**: chủ dự án duyệt bản đồ máy (các dòng `?`: slug `app-compass`/`app-la-ban`, `kind` repo UBND, clone trùng `ban-do-3d`, `ubnd-app-tong`)
+
+Nghiệm thu: test đạt; `check-standards.sh` đạt; CI xanh.
+
+## Phase CT0 - Kiểm kê sâu + sao lưu (chỉ đọc, `PROJECTS_MIGRATION.md` mục 2)
+
+- [ ] `inventory-<ngày>.tsv`, `agent-config-audit.tsv`, `path-refs.tsv` vào `~/.local/state/tsumind/migration/`
+- [ ] `git bundle --all` mọi repo + bản `age -p` ra ổ ngoài; khôi phục thử 2 bundle và build
+- [ ] G0: mọi repo sạch hoặc phiên chủ ghi lý do (03/12: 30/32 repo có thay đổi chưa commit - gửi phiếu `CT` cho từng phiên)
+
+## Phase CT2 - Công cụ `tsu` (Rust, repo mới `tsumind-org/cli-tsu`)
+
+- [ ] `inventory`, `doctor [--agents]`, `find`, `mv --dry-run` (mặc định), `registry`, `new`, `export --sanitize`; test cây giả; clippy/deny xanh
+- [ ] Cổng 5h `check-standards.sh` (`.tsu/project.json` hợp schema) + nối test vào CI (PR cổng ⇒ 👤)
+- [ ] `akb` nhận bí danh slug (repo agent-kb)
+
+## Phase CT3 - Tầng L1/L1b (`~/projects/CLAUDE.md`, `~/projects/<org>/AGENTS.md`)
+
+- [ ] Tạo tệp theo `templates/projects/AGENTS.workspace.md`, `AGENTS.org.md`; TsuMIND nhận BẢN SAO khối ⛔ 🔑 🏗️ 🤝 từ L0
+- [ ] Kiểm `/memory` trong phiên thử: L0 → L1 → L1b → L2, không trùng
+
+## Phase CT4 - Thí điểm: `tsusync` → `tsumind/arc-sync`, `tsumind-infra` → `tsumind/infra-core`
+
+- [ ] Mục 4 checklist 11 bước; G3: build/test, phiên Claude cũ mở lại được; ghi bài học vào chuẩn
+
+## Phase CT5 - Chuyển theo lô A-G (mỗi lô 3-5 mục, phiếu `CT` + "sẵn sàng" của từng phiên)
+
+- [ ] A worktree + rác · B `std-standards` (TM-L) · C lib/dist/org/web-main · D game · E-F app · G xanuicam/personal/external
+
+## Phase CT6 - Khoá chuẩn
+
+- [ ] Gỡ symlink sau 30 ngày; L0 `~/.claude/CLAUDE.md` <= 120 dòng; `tsu doctor` vào SessionStart + pre-commit; `--tom-tat` thoát 0
+
+## Phase CT7 - (tuỳ chọn) Đổi tên remote repo không có người dùng ngoài
+
+- [ ] Mỗi repo một phiếu; tên cũ vào khối ⛔ bất khả xâm phạm
+
+## Phase CI1 - Sự cố GitHub Actions + lối thư viện cho cổng egress (phiếu 03/12 KN1, KN2 x2, KN3, LO2) - XONG `v12.3.0`
+
+- [x] `AGENT_PROTOCOL.md` mục chờ CI: chờ theo SHA/tên check, 10 phút không run ⇒ `githubstatus.com` trước; `gh workflow run --ref` tạo run kể cả
+      lúc Actions `major_outage` (đã kiểm ở #192 03/12); CẤM commit rỗng/đóng-mở PR lặp/`--admin`/nới ruleset
+- [x] Script chung `scripts/ci-cho.sh` (gộp tsulink `ci-cho.sh` + tsufiles `kich-lai-ci.sh`) qua `sync-scripts.list`; cổng LƯU Ý workflow có
+      `pull_request` thiếu `workflow_dispatch`
+- [x] `GIT_WORKFLOW.md`: test theo đồ thị phụ thuộc trước khi đẩy (KN2 tsumind); nhắc chạy đủ test sau sync đổi nguyên văn (KN1)
+- [x] LO2: `network-egress.json` `"kind": "library"` cho phép `update_hosts` rỗng + test; ADR-0008 2.6
+- [x] KN1: cập nhật `NN1_TRACKER.md` dòng website chính; quyết định cổng `og-image.png`
+
+
+
+## Phase CI1b - Sửa `ci-cho.sh` theo lần chạy thật lúc sự cố (phiếu `20261203-KN4`) - làm TRƯỚC khi tag `v12.3.0` - mã XONG (test 20 ca, cổng đạt; thoát 5 khi thiếu check bắt buộc)
+
+- [x] Kết luận theo check-run MỚI NHẤT theo tên (`group_by(.name) | map(max_by(.started_at))`) + 2 ca test (đỏ cũ/xanh mới, xanh cũ/đỏ mới)
+- [x] Đã dispatch ⇒ sau khi xanh chờ thêm `CI_CHO_SAU_KICH` (mặc định 300s) cho run trễ của sự kiện PR + ca test
+- [x] (Tuỳ chọn) đối chiếu `required_status_checks` của ruleset trong kết luận
+- [x] `GIT_WORKFLOW` 4.6 + `AGENT_PROTOCOL` 4.3.2 + `CHANGELOG` 12.3.0: bằng chứng đo 03/12 (bảng thời gian phiếu KN4 mục 3)
+- [x] Nhắn tsulink/tsufiles/tsumind; điền mục 7 phiếu KN4
+
+Tiêu chí nghiệm thu: `test-ci-cho.sh` đạt mọi ca (cũ + mới), `check-standards.sh` đạt, CI #194 xanh (dùng `ci-cho.sh` để chờ).

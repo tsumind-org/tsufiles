@@ -1,4 +1,4 @@
-# CHUẨN BẢO MẬT BẮT BUỘC - mọi project/tool/phần mềm tsudev (v3.7.0)
+# CHUẨN BẢO MẬT BẮT BUỘC - mọi project/tool/phần mềm tsudev (v3.7.1)
 
 > **Bất khả xâm phạm.** File này là chuẩn tối thiểu, không phải danh sách gợi ý.
 >
@@ -536,6 +536,9 @@ action (mục 5); ký và kiểm chữ ký bản phát hành (`DISTRIBUTION_TRUS
 suất và chống lạm dụng mọi API công khai; mã hoá khi truyền và khi lưu. Thay đổi làm **yếu** một lớp bảo vệ - kể cả tạm
 thời - `MUST` dừng, viết ADR nêu rủi ro và chờ chủ dự án duyệt. Phát hiện điểm yếu kiến trúc ngoài task: báo theo mục 12
 ý 7, không tự sửa ngoài phạm vi.
+
+Sự cố CI/GitHub (Actions, Webhooks) **không** phải lý do nới lớp bảo vệ: `MUST NOT` `gh pr merge --admin`, thêm `bypass_actors`, tắt
+check bắt buộc hay nhờ phiên khác duyệt/gộp hộ - kích lại bằng `workflow_dispatch` (`GIT_WORKFLOW.md` 4.6) hoặc chờ khôi phục (v3.7.1).
 
 ### 12.5. Tài khoản phê duyệt trên máy agent (MUST - DUY1 01/12/2026, sửa bởi ADR-0005 02/12/2026)
 
