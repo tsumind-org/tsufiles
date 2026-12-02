@@ -1,7 +1,11 @@
-# CHÍNH SÁCH SẢN PHẨM TOÀN HỆ TSUMIND (v3.1.0)
+# CHÍNH SÁCH SẢN PHẨM TOÀN HỆ TSUMIND (v4.0.0)
 
 > Áp dụng cho MỌI phần mềm / tool / app / trò chơi / website sản phẩm của hệ sinh thái TsuMIND, ở mọi giai đoạn xây
 > dựng và phát triển. Quyết định của chủ dự án ngày **19/11/2026**. Tài liệu này nói **sản phẩm phải như thế nào**;
+> **v4.0.0** (02/12/2026, bộ quy ước v11.0.0, phiếu `NN1`): mục 2 - nền tảng đi theo giai đoạn (Web/Windows/Android →
+> Linux → macOS/iOS, `LANGUAGE_SELECTION.md` mục 5.3); mục 2.1 - iOS sang GĐ3, bỏ yêu cầu dựng iOS song song Android;
+> mục 5.1 MỚI - mọi sản phẩm có website riêng, bố cục không trùng lặp.
+>
 > **v3.1.0** (01/12/2026, bộ quy ước v10.10.0, phiếu `20261201-TM7X`): đổi chữ thương hiệu TsuDEV → TsuMIND trong chuỗi hợp đồng hiển thị, gói `tsudev_ui`/`@tsudev/ui` → `tsumind_ui`/`@tsumind/ui` (D-16); tên miền giữ `tsudev.com` tới khi đích mới trả `200` (D-15). Ứng dụng đã phát hành chuỗi cũ đổi ở bản kế tiếp, không cần ân hạn.
 >
 > **v3.0.0 (26/11/2026, phiếu `20261126-LG4`)**: mục 3.8 MỚI - không thông báo làm phiền; mục 7.7 bỏ nhắc đăng nhập
@@ -49,8 +53,12 @@
 
 ## 2. Nền tảng: thứ tự ưu tiên và kế hoạch iOS
 
-Mục tiêu: **cài được trên mọi hệ điều hành máy tính (Windows, Linux, macOS) và mọi điện thoại (Android, iOS) mà
+Mục tiêu cuối: **cài được trên mọi hệ điều hành máy tính (Windows, Linux, macOS) và mọi điện thoại (Android, iOS) mà
 không bị cảnh báo, cách ly hay tự xoá tệp.** Cách đạt từng nền tảng: `DISTRIBUTION_TRUST.md`.
+
+**Đi theo giai đoạn, không làm đại trà (v4.0.0):** Web / Windows / Android (GĐ1) → Linux (GĐ2) → macOS / iOS (GĐ3),
+chọn theo loại sản phẩm và qua cổng chuyển giai đoạn ở [`LANGUAGE_SELECTION.md`](LANGUAGE_SELECTION.md) mục 5.3. App
+điện thoại: Android trước, iOS sau; phần mềm máy tính: Windows trước, rồi Linux, macOS sau cùng.
 
 | Nền tảng | Trạng thái 19/11/2026 | Việc trong giai đoạn hiện tại |
 | --- | --- | --- |
@@ -59,10 +67,11 @@ không bị cảnh báo, cách ly hay tự xoá tệp.** Cách đạt từng n�
 | Linux | Có kho APT/RPM ký GPG | Gói `.deb`/`.rpm`, Flathub cho app có giao diện |
 | macOS, iOS | **Chưa có máy Mac, chưa có Apple Developer Program** - dự kiến **đầu 2027** | Phát triển và kiểm thử đầy đủ ngay bây giờ (mục 2.1); nộp App Store/notarize khi có Mac + tài khoản |
 
-### 2.1. iOS: phát triển ngay, nộp đầu 2027
+### 2.1. iOS: giai đoạn 3, sẵn sàng chuyển từ đầu, nộp sớm nhất đầu 2027
 
-Điều cấp bách nhất là **sản phẩm hoàn chỉnh**. Mọi app có bản di động `MUST` được phát triển cho iOS song song với
-Android, không đợi có Mac:
+**v4.0.0:** iOS là **GĐ3** - KHÔNG còn bắt buộc dựng/kiểm iOS song song Android. Từ đầu chỉ bắt buộc **khả năng chuyển**:
+lõi không phụ thuộc nền tảng, bundle id chốt sẵn, không API riêng của Apple ở lõi. App **đã** có `ios/` và job CI iOS
+giữ nguyên (không gỡ). Khi sản phẩm qua cổng sang GĐ3 (`LANGUAGE_SELECTION.md` mục 5.3 điểm 2), làm theo các bước dưới:
 
 - Mã đa nền tảng (Flutter/Rust/Kotlin Multiplatform/React Native) có thư mục `ios/` dựng được; bundle id
   `com.tsudev.<ten>` cố định; `PrivacyInfo.xcprivacy` khai đủ; không dùng API riêng của Apple.
@@ -320,6 +329,28 @@ Kỹ thuật bắt buộc:
   Store 2027) - lưu nguồn ở `docs/store/` hoặc `assets/store/` của repo.
 - Trang tsudev.com/apps lấy ảnh đại diện sản phẩm từ website sản phẩm (đường dẫn cố định, ví dụ `/og.png`).
 
+### 5.1. Mỗi sản phẩm một website riêng, bố cục không trùng lặp (v4.0.0)
+
+Chủ dự án chốt 02/12/2026 (phiếu `NN1`). Áp mọi phần mềm / công cụ / app / trò chơi phát hành cho người dùng; thư viện
+nội bộ và repo hạ tầng không bắt buộc (giới thiệu trên trang danh bạ của trang chủ hệ sinh thái).
+
+1. `MUST` có website riêng `<ten>.tsumind.com` **từ GĐ1**, trước bản phát hành công khai đầu tiên (tên miền
+   `<ten>.tsudev.com` cũ giữ chuyển hướng theo `TSUMIND_MIGRATION.md`).
+2. **Dùng chung lớp nền, riêng phần bản sắc.** Chung: token nền + lớp bản sắc `tokens/products/<ten>`, header tài khoản
+   (`ECOSYSTEM_IDENTITY.md` 4.3), khối "Thuộc hệ sinh thái TsuMIND" (4.4), chân trang pháp lý, header bảo mật. Riêng:
+   bố cục trang chủ - kiểu hero (ảnh lớn / thiết bị đặt nghiêng / bản chạy thử tương tác / video nền...), thứ tự và hình
+   thức các khối, ảnh minh hoạ, chuyển động đặc trưng.
+3. `MUST NOT` sao chép trang chủ của sản phẩm khác rồi đổi chữ/ảnh. Hai website `MUST` khác nhau ít nhất ở kiểu hero
+   **và** bố cục khối tính năng. Mỗi repo khai bố cục trong `docs/ARCHITECTURE.md` mục "Website sản phẩm" (kiểu hero,
+   thứ tự khối, điểm nhấn); phiên điều phối đối chiếu toàn hệ ở `logs/NN1_TRACKER.md` của bộ quy ước.
+4. Khối bắt buộc: hero có hình (mục 5) · tính năng · nền tảng + tải về (ghi rõ giai đoạn: "Có trên Windows, Android" /
+   "Sắp có trên Linux", không thu email chờ) · bảo mật và quyền riêng tư (dữ liệu chỉ ở thiết bị, mục 7) · câu hỏi
+   thường gặp · nhật ký phiên bản · `/privacy`, `/terms` (`LEGAL_COMPLIANCE.md`) · khối hệ sinh thái.
+5. Kỹ thuật: tĩnh trước (Astro hoặc tương đương) trên Cloudflare Pages/Workers 0 đồng; ngân sách tốc độ
+   `LANGUAGE_SELECTION.md` 5.1 (LCP ≤ 2,5 giây, JS ≤ 170 KB); CSP không `unsafe-inline` cho script, HSTS, `nosniff`,
+   `frame-ancestors 'none'`, `Permissions-Policy` tối thiểu; SEO: `canonical`, Open Graph `/og.png`, `sitemap.xml`,
+   `hreflang` vi/en, JSON-LD `SoftwareApplication`; tiếp cận theo `ACCESSIBILITY.md`; không SDK theo dõi bên thứ ba.
+
 ## 6. Kiến trúc và bảo mật - mức tối thiểu cho mọi sản phẩm
 
 Không thay thế [`SECURITY_BASELINE.md`](SECURITY_BASELINE.md) và `DISTRIBUTION_TRUST.md` mục 4; nhắc lại các điểm mọi
@@ -327,6 +358,8 @@ sản phẩm `MUST` có từ phiên bản đầu, không để "làm sau":
 
 - Kiến trúc tách lớp: giao diện ↔ lõi nghiệp vụ (thuần, có test) ↔ hạ tầng (mạng, lưu trữ, nền tảng). Lõi không phụ
   thuộc nền tảng để dùng lại cho Android/iOS/desktop/web.
+- Ngôn ngữ mạnh theo định hướng sản phẩm + kiến trúc bảo mật từ bản đầu (`THREAT_MODEL.md` trước mã, an toàn bộ nhớ cho
+  mã đọc dữ liệu không tin cậy, cảnh báo = lỗi, crypto-agility): [`LANGUAGE_SELECTION.md`](LANGUAGE_SELECTION.md) mục 5.2.
 - Dữ liệu nhạy cảm mã hoá khi lưu (Keystore/Keychain/DPAPI); đồng bộ chỉ trực tiếp giữa thiết bị (`LOCAL_SYNC.md`);
   chỉ TLS; ghim khoá ký cập nhật; chống can thiệp và bắt buộc cập nhật theo [`APP_INTEGRITY.md`](APP_INTEGRITY.md).
 - Đăng nhập dùng OIDC của tsudev.com (PKCE, không client secret trong app); quyền lợi theo mục 3.4.
@@ -508,8 +541,10 @@ và đăng nhập theo ngữ cảnh chỉ khi người dùng bấm - `AUTH_AND_A
 - [ ] Pro đúng mục 3.7: chỉ quyền lợi Q1-Q2 đang chạy thật; tiếp cận/Sáng-Tối/xuất tệp vẫn miễn phí; lối vào Pro chỉ ở
   chỗ cho phép, không thao túng; màn mua có câu định vị + điều khoản + ô xác nhận (vi/en); website sản phẩm không tự
   nhận tiền; không hiện logo BCT trên tên miền chưa được duyệt; không chữ "phi lợi nhuận/non-profit".
-- [ ] Có thư mục `ios/` dựng được trên CI macOS (app di động); kết quả thử trên iPhone thật ghi ở `logs/`.
+- [ ] Nền tảng theo giai đoạn (mục 2, `LANGUAGE_SELECTION.md` 5.3): `docs/ARCHITECTURE.md` khai GĐ1/GĐ2/GĐ3 + cổng chuyển;
+  CI không dựng nền tảng chưa tới GĐ; lõi chuyển được nền tảng. Khi tới GĐ3: `ios/` dựng được trên CI macOS, thử iPhone thật ghi ở `logs/`.
 - [ ] Website sản phẩm có hero có hình, ảnh từng tính năng, video giới thiệu, ảnh theo nền tảng (mục 5).
+- [ ] Website sản phẩm riêng `<ten>.tsumind.com` từ GĐ1, đủ khối bắt buộc, bố cục đã khai và không trùng sản phẩm khác (mục 5.1).
 - [ ] Ngắt mạng vẫn đủ tính năng cốt lõi; **0 byte dữ liệu người dùng rời máy** ra internet ở mọi gói (đo bằng proxy)
   - chỉ có lượt gọi tài khoản (7.7) và bản kê phiên bản/chứng thực (`APP_INTEGRITY.md`).
 - [ ] Không còn mã đồng bộ/sao lưu đám mây, không thư viện `tsusync`, không thông báo "nhiều thiết bị" (mục 7.3).

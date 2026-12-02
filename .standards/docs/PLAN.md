@@ -224,3 +224,35 @@ Nghiệm thu: `node --test templates/ban-quyen/bao-ve-ban-quyen.test.mjs` 25/25;
 - [ ] Chuyển tệp lạc ở thư mục vỏ (`.claude`, logo, zip, spec AKB) vào `~/projects/_archive/tsudev-standards-vo/`, đưa repo
       lên `~/projects/tsumind-standards/` (hoặc tên theo ADR TM8), cập nhật mọi đường dẫn cứng, `akb` slug, memory phiên
 - [ ] Nghiệm thu: `check-standards.sh` + `sync-standards.sh --check` ở một repo con chạy đạt từ đường dẫn mới
+
+## Phase NN1 - Ngôn ngữ mạnh, kiến trúc bảo mật, nền tảng theo giai đoạn, website riêng (`v11.0.0`)
+
+Chủ dự án yêu cầu 02/12/2026; phiếu [`20261202-NN1`](../logs/handover/20261202-NN1_ngon-ngu-manh-nen-tang-theo-giai-doan-website-rieng.md).
+
+- [x] `LANGUAGE_SELECTION.md` v3.0.0: mục 5.2 (bảng ngôn ngữ theo định hướng + 6 quy tắc: strict, an toàn bộ nhớ + fuzz, Rust `forbid(unsafe_code)`,
+      cảnh báo = lỗi, kiến trúc bảo mật từ bản đầu, crypto-agility/hậu lượng tử), mục 5.3 (GĐ1 Web/Windows/Android → GĐ2 Linux → GĐ3 macOS/iOS, cổng chuyển GĐ)
+- [x] `PRODUCT_POLICY.md` v4.0.0: mục 2/2.1 (iOS sang GĐ3), mục 5.1 (website riêng, bố cục không trùng lặp), checklist
+- [x] `KNOWLEDGE_BASE.md` v1.1.0: nâng cái hay từ AKB thành quy ước qua phiếu cho phiên điều phối
+- [x] `templates/AGENTS.downstream.md` (GĐ nền tảng + website), `00-INDEX.md`, CHANGELOG 11.0.0 + hướng dẫn nâng cấp
+- [x] `~/.claude/CLAUDE.md` khối ngắn (chủ dự án yêu cầu trực tiếp) - áp cho mọi phiên ngay
+- [ ] Phiếu con `NN1` cho repo sản phẩm (khai GĐ + bố cục website vào `docs/ARCHITECTURE.md`) + `logs/NN1_TRACKER.md` - ngữ cảnh riêng, sau khi phát hành v11.0.0
+
+Nghiệm thu: `check-standards.sh` đạt; MANIFEST khớp; CI PR xanh; release `v11.0.0`.
+
+## Phase PH1 - Ủy quyền trao đổi giữa các phiên + ngưỡng ngữ cảnh bàn giao (`v11.1.0`)
+
+Chủ dự án yêu cầu 02/12/2026; phiếu [`20261202-PH1`](../logs/handover/20261202-PH1_uy-quyen-trao-doi-giua-phien-nguong-ban-giao.md).
+
+- [x] `AGENT_PROTOCOL.md` v2.6.0 mục 4.3.1 (ngưỡng 60/75/85%) + mục 7.1 (ủy quyền phối hợp giữa phiên)
+- [x] `~/.claude/CLAUDE.md` khối ngắn; CHANGELOG 11.1.0
+
+Nghiệm thu: `check-standards.sh` đạt; CI xanh; release `v11.1.0`.
+
+## Phase TM7U - `check-naming.sh` quét cả tệp UTF-16 (`v11.0.1`)
+
+Phiếu [`20261201-TM7U`](../logs/handover/20261201-TM7U_check-naming-bo-qua-tep-utf16.md) (từ tsutramon).
+
+- [ ] `check-naming.sh`: `git grep -I` bỏ qua tệp UTF-16 (.rc) ⇒ xanh giả - chuyển mã UTF-16 → UTF-8 rồi quét (mẫu: bước CI tsutramon)
+- [ ] Test ca UTF-16 LE có BOM trong `test-check-naming` chạy ở CI
+
+Nghiệm thu: test cổng đạt cả ca UTF-16; `check-standards.sh` đạt.

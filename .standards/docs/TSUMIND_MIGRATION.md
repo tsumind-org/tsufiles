@@ -2,7 +2,7 @@
 
 | Mục | Giá trị |
 |---|---|
-| Phiên bản | 1.1 (bộ quy ước `v10.0.0`) |
+| Phiên bản | 1.2 (bộ quy ước `v10.11.0`: mục 0.5.1 DL1). 1.1 - bộ quy ước `v10.0.0` |
 | Ngày lập | 2026-11-27 |
 | Chủ sở hữu | Nguyễn Trang Tình Sử (An Giang, Việt Nam) |
 | Phạm vi | Tên miền `tsumind.com` (Cloudflare) + chuyển đổi toàn bộ hệ sinh thái TsuDEV → TsuMIND |
@@ -148,6 +148,25 @@ chỉ thêm việc chuyển đổi: `AGENTS.md`, `SECURITY_BASELINE.md` (Zero Se
 | APT/RPM | Gói mới theo slug; gói cũ thành gói chuyển tiếp (transitional, `Depends`/`Obsoletes` gói mới). Tệp nguồn `tsumind.list`/`tsumind.repo`, khoá `tsumind.gpg` (cùng khoá); giữ tệp cũ tới TM11 | `apt upgrade` tự theo |
 | npm/Dart nội bộ | Đổi tên gói; gói cũ chưa từng công khai thì đổi thẳng | - |
 | Web (localStorage, cookie) | Khoá `tsumind.*`; đọc khoá `tsudev.*` nếu khoá mới trống rồi ghi khoá mới. Cookie `__Host-` theo tên miền mới (TM5) | Đăng nhập lại một lần ở tên miền mới |
+
+#### 0.5.1. Định danh ngầm quyết định thư mục dữ liệu (phiếu DL1, v10.11.0)
+
+Sự cố qulythuchi PR #100 (01/12/2026): đổi `CompanyName` trong `Runner.rc` tưởng là chữ hiển thị nhưng `path_provider_windows` lấy
+`%APPDATA%\<CompanyName>\<ProductName>` làm thư mục dữ liệu ⇒ bản kế tiếp mất khoá `flutter_secure_storage` + CSDL. Không cổng CI
+nào bắt (test chạy trên thư mục tạm); bắt được trước phát hành, sửa bằng bước chép lần chạy đầu (qulythuchi PR #111).
+
+| Nền tảng | Định danh ngầm quyết định nơi lưu | Đổi được không |
+|---|---|---|
+| Flutter Windows | `CompanyName` + `ProductName` trong `Runner.rc` (path_provider, shared_preferences, flutter_secure_storage_windows) | Được, `MUST` kèm bước chép lần chạy đầu có test (mẫu qulythuchi `legacy_dir_native.dart`) |
+| Flutter Linux | `APPLICATION_ID` (CMake): `~/.local/share/<id>` + libsecret `account=<id>.secureStorage` biên dịch cứng | `SHOULD` GIỮ (chuyển khoá cần mã native) |
+| macOS (sandbox) | Bundle ID ⇒ container riêng | GIỮ, trừ khi có đường khôi phục (đồng bộ/xuất-nhập `.tsubak`) |
+| Android | `applicationId` | = app mới, không chuyển dữ liệu trên máy (theo bảng trên) |
+| Tauri | `identifier` ⇒ `appDataDir` (vd. tsucwico còn `com.tsudev.cwico`: đổi là mất dữ liệu) | Chỉ đổi kèm bước chép + test như Flutter Windows |
+| .NET (WPF/WinForms/MAUI) | `Application.CompanyName`/`ProductName`, `LocalApplicationData\<Company>\<Product>`, khoá registry | Như Flutter Windows |
+
+- PR đổi bất kỳ định danh nào trong bảng `MUST` có test nâng cấp từ bản phát hành cuối (hoặc test bước chuyển dữ liệu) và phiếu rà
+  soát khi dữ liệu >= D2; `MUST NOT` gộp vào PR "đổi chữ thương hiệu" (`brand-rename`).
+- Repo app tự kiểm theo bảng trước khi làm TM7/D-16 (phiếu con DL1).
 
 ### 0.6. Quy trình đổi tên org và repo GitHub (D-18)
 
