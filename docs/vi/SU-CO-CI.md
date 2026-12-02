@@ -17,8 +17,9 @@ check xanh nên không gộp được.
 ## 2. PR không có run (sự kiện bị rơi)
 
 1. Kiểm: `tools/kich-lai-ci.sh` (chế độ chỉ báo). Script đọc `githubstatus.com` (Actions/Webhooks/Pull Requests/Git
-   Operations/API) và liệt kê PR của tài khoản agent đứng yên quá 10 phút mà commit đầu 0 run Actions. Ghi một dòng vào
-   `logs/STATE.md` (PR nào, vì sao).
+   Operations/API) và liệt kê PR của tài khoản agent đứng yên quá 10 phút mà commit đầu thiếu check của một workflow bắt
+   buộc (kiểm theo TÊN check: `changes` cho `ci.yml`, `Quét lộ bí mật (gitleaks)` cho `security.yml`; không dựa vào bộ lọc
+   `head_sha` của API runs - nó trễ đúng lúc sự cố). Ghi một dòng vào `logs/STATE.md` (PR nào, vì sao).
 2. Kích lại: `tools/kich-lai-ci.sh --lam` (hoặc `--lam <số PR>`), rồi kiểm trong 3 phút phải thấy run.
    - GitHub còn sự cố: script chạy tay `ci.yml` + `security.yml` (hai workflow tạo check bắt buộc `build`, `Quét lộ bí mật
      (gitleaks)`) bằng `gh workflow run --ref <nhánh>`. Lệnh đi qua API, không qua hàng đợi webhook, nên vẫn tạo run trong

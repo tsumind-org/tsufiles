@@ -9,7 +9,7 @@
 #
 # Cách kích lại (--lam):
 #   - GitHub ổn: đóng rồi mở lại PR => sự kiện pull_request phát lại (run mang ngữ cảnh PR).
-#   - GitHub còn sự cố Webhooks/Actions: chạy tay các workflow tạo check bắt buộc (WORKFLOWS, mặc định ci.yml +
+#   - GitHub còn sự cố Webhooks/Actions: chạy tay các workflow tạo check bắt buộc còn thiếu (CHECKS, mặc định ci.yml +
 #     security.yml) bằng `gh workflow run --ref <nhánh>`: đi qua API, không qua hàng đợi webhook, run gắn SHA đầu nhánh
 #     nên ruleset tính (tsulink KN3, 03/12/2026). Cần workflow của nhánh có `workflow_dispatch:`.
 #
@@ -23,7 +23,13 @@ set -euo pipefail
 REPO="${REPO:-tsumind-org/tsufiles}"
 GH_USER="${GH_USER:-tsudev-tsudev}"
 CHO_PHUT="${CHO_PHUT:-10}"
-WORKFLOWS="${WORKFLOWS:-ci.yml security.yml}"
+# workflow=tên check đánh dấu workflow đó đã chạy cho commit (job đầu, có ngay khi run bắt đầu). Kiểm qua check-runs
+# theo tên vì bộ lọc head_sha của API runs trễ đúng lúc GitHub sự cố. "build" của ci.yml chỉ có sau các job nó cần, nên
+# dùng "changes". Ruleset bắt buộc: "build" (ci.yml), "Quét lộ bí mật (gitleaks)" (security.yml).
+CHECKS="${CHECKS:-ci.yml=changes;security.yml=Quét lộ bí mật (gitleaks)}"
+co_check() { # $1 sha, $2 tên check => in số check-run cùng tên
+  gh api -X GET "repos/$REPO/commits/$1/check-runs" -f check_name="$2" -q '.total_count' 2>/dev/null || echo 0
+}
 LAM=0
 CHI_PR=""
 for a in "$@"; do
@@ -73,17 +79,23 @@ for dong in "${prs[@]}"; do
   IFS=$'\t' read -r so sha cap_nhat nhanh <<<"$dong"
   [[ -n "$CHI_PR" && "$so" != "$CHI_PR" ]] && continue
   tuoi=$(( (bay_gio - $(date -u -d "$cap_nhat" +%s)) / 60 ))
-  runs=$(gh api "repos/$REPO/actions/runs?head_sha=$sha&per_page=1" -q '.total_count')
+  # Kẹt khi BẤT KỲ workflow tạo check bắt buộc nào chưa có run cho commit đầu (một workflow chạy tay được, workflow kia
+  # chưa có workflow_dispatch thì PR vẫn thiếu check).
+  thieu=""
+  IFS=';' read -ra cap <<<"$CHECKS"
+  for c in "${cap[@]}"; do
+    [[ "$(co_check "$sha" "${c#*=}")" == 0 ]] && thieu+="${c%%=*} "
+  done
   checks=$(gh api "repos/$REPO/commits/$sha/check-runs?per_page=1" -q '.total_count')
-  if [[ "$runs" == 0 ]]; then
+  if [[ -n "$thieu" ]]; then
     if (( tuoi >= CHO_PHUT )); then
-      echo "KẸT  #$so (${sha:0:8}): 0 run Actions ($checks check ứng dụng ngoài) sau $tuoi phút"
+      echo "KẸT  #$so (${sha:0:8}): chưa có run của ${thieu% } ($checks check) sau $tuoi phút"
       ket+=("$so:$sha:$nhanh")
     else
-      echo "chờ  #$so (${sha:0:8}): chưa có run, mới $tuoi phút (< $CHO_PHUT)"
+      echo "chờ  #$so (${sha:0:8}): chưa có run của ${thieu% }, mới $tuoi phút (< $CHO_PHUT)"
     fi
   else
-    echo "ổn   #$so (${sha:0:8}): $runs run, $checks check"
+    echo "ổn   #$so (${sha:0:8}): đủ workflow bắt buộc, $checks check"
   fi
 done
 
@@ -99,9 +111,12 @@ fi
 
 # 3. Kích lại (không đổi mã, không tạo commit, không chạy lại CI của PR khác).
 for muc in "${ket[@]}"; do
-  IFS=: read -r so _ nhanh <<<"$muc"
+  IFS=: read -r so sha nhanh <<<"$muc"
   if (( su_co )); then
-    for wf in $WORKFLOWS; do
+    IFS=';' read -ra cap <<<"$CHECKS"
+    for c in "${cap[@]}"; do
+      wf="${c%%=*}"
+      [[ "$(co_check "$sha" "${c#*=}")" != 0 ]] && continue
       if gh workflow run "$wf" -R "$REPO" --ref "$nhanh" >/dev/null 2>&1; then
         echo "đã chạy tay $wf cho #$so (nhánh $nhanh)"
       else
@@ -122,10 +137,15 @@ for muc in "${ket[@]}"; do
   thay=0
   for _ in 1 2 3 4 5 6; do
     sleep 30
-    if [[ "$(gh api "repos/$REPO/actions/runs?head_sha=$sha&per_page=1" -q '.total_count')" != 0 ]]; then thay=1; break; fi
+    du=1
+    IFS=';' read -ra cap <<<"$CHECKS"
+    for c in "${cap[@]}"; do
+      [[ "$(co_check "$sha" "${c#*=}")" == 0 ]] && du=0
+    done
+    if (( du )); then thay=1; break; fi
   done
   if (( thay )); then
-    echo "ĐẠT  #$so: đã có run."
+    echo "ĐẠT  #$so: mọi workflow bắt buộc đã có run."
   else
     echo "VẪN KẸT #$so sau 3 phút - xem docs/vi/SU-CO-CI.md mục 2 bước 3 (commit rỗng, rồi báo chủ dự án)."
     con_ket=1
