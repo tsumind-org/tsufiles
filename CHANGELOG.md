@@ -55,8 +55,11 @@ en: macOS is paused until Q1 2027: 2.4.1 is the last macOS release; Windows and 
 vi: Bỏ các bộ xử lý trùng lặp (Pandoc, Calibre, Apple Vision, Unhwp): mỗi loại tệp chỉ một cách chuyển, kết quả như nhau trên mọi máy; nhận dạng chữ dùng Tesseract
 en: Duplicate engines are gone (Pandoc, calibre, Apple Vision, Unhwp): one way to convert each file type, the same result on every computer; text recognition uses Tesseract
 vi: PDF scan/ảnh chụp sang Word: chữ nhận dạng sửa được, nằm đúng chỗ trên trang, giữ đường kẻ, bảng, con dấu, chữ ký; nhận chữ đậm, nghiêng, màu chữ
-en: Scanned PDF to Word: recognized text you can edit, in place on the page, with the scan's rules, tables, seals and signatures; bold, italic and text colour detectedvi: PDF do Excel/Word xuất (phông không nhúng) sang Excel nhận đúng bảng; sang Word chữ không đè lên đường kẻ bảng
+en: Scanned PDF to Word: recognized text you can edit, in place on the page, with the scan's rules, tables, seals and signatures; bold, italic and text colour detected
+vi: PDF do Excel/Word xuất (phông không nhúng) sang Excel nhận đúng bảng; sang Word chữ không đè lên đường kẻ bảng
 en: PDFs printed from Excel or Word (fonts not embedded) convert to Excel with their tables; to Word, text no longer runs over table rules
+vi: Tệp APNG, EGG hỏng hoặc dựng sẵn để phá không còn làm TsuFiles treo hay chiếm hết bộ nhớ
+en: Damaged or hostile APNG and EGG files no longer hang TsuFiles or use up its memory
 -->
 
 ### English summary

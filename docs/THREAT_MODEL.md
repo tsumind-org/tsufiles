@@ -1,0 +1,144 @@
+# Mô hình mối đe dọa TsuFiles (STRIDE)
+
+> Theo `LANGUAGE_SELECTION.md` mục 5.2 quy tắc 5 (bộ quy ước v11.x). Lập 02/12/2026 (Phase NN1-B), gom từ
+> [`docs/vi/KIEN-TRUC-BAO-MAT.md`](vi/KIEN-TRUC-BAO-MAT.md) mục 2 và sắp lại theo từng bề mặt tấn công.
+> **Cập nhật tệp này TRƯỚC khi viết mã** của tính năng mới chạm dữ liệu, mạng hay quyền; rà lại khi thêm nền tảng
+> (GĐ2 Linux, GĐ3 macOS - `docs/ARCHITECTURE.md`).
+
+## 1. Phạm vi và giả định
+
+- Ứng dụng máy tính chuyển đổi tệp **ngoại tuyến** (Windows, Linux; macOS tạm dừng ở 2.4.1), dòng lệnh `tsufiles`,
+  trình cài đặt, trình cập nhật. Không máy chủ, không tài khoản người dùng, không telemetry.
+- Dữ liệu cao nhất **D3**: tệp người dùng (có thể chứa CCCD, hợp đồng, tài chính) và khoá bí mật ký cập nhật (ngoài
+  repo, `docs/vi/PHAT-HANH.md`). Phân loại đầy đủ: `docs/vi/KIEN-TRUC-BAO-MAT.md` mục 1.
+- Ranh giới tin cậy: (1) nội dung tệp đầu vào, (2) mạng (GitHub Releases, nguồn tải engine, URL trong thao tác kéo
+  thả, mạng nội bộ khi chia sẻ), (3) tiến trình khác trên cùng máy (Explorer, trình duyệt, Lotus Share, engine ngoài),
+  (4) chuỗi cung ứng dựng/phát hành.
+- Ngoài phạm vi: kẻ tấn công đã có quyền quản trị/root trên máy người dùng; lỗi bên trong engine bên thứ ba (FFmpeg,
+  LibreOffice, ImageMagick, Tesseract...) ngoài việc cô lập và ghim băm chúng.
+
+Ký hiệu STRIDE: **S** giả mạo, **T** sửa đổi, **R** chối bỏ, **I** lộ thông tin, **D** từ chối dịch vụ, **E** nâng quyền.
+
+## 2. Bề mặt và bảng STRIDE
+
+### 2.1. Tệp đầu vào + engine ngoài
+
+Bề mặt chính: mọi định dạng người dùng mở. Bộ đọc thuần .NET (managed, an toàn bộ nhớ) cho phần lớn định dạng; engine
+ngoài chạy tiến trình riêng.
+
+| STRIDE | Mối đe dọa | Lớp phòng thủ (vị trí) |
+| --- | --- | --- |
+| T, E | Tệp dựng sẵn khai thác lỗi bộ đọc để chạy mã | Bộ đọc C# managed; fuzz đột biến (mục 4); engine ngoài là tiến trình riêng, không chạy trong tiến trình app |
+| T | Ghi tệp ra ngoài thư mục đích (zip slip, symlink) | `Engines/Archives/ArchiveSafety.cs` (chặn `..`, đường dẫn tuyệt đối, symlink, mục mã hoá, kiểm thuộc tính bằng fuzz) |
+| I | Tài liệu nhúng liên kết tới URL/tệp ngoài (SSRF, đọc tệp cục bộ) | `Office/LinkedContent.cs`, `Web/LocalNetwork.cs`; XML tắt DTD/resolver, giới hạn thực thể; MsgReader không theo tham chiếu đính kèm |
+| D | Bom giải nén, ảnh/mesh khổng lồ, vòng lặp vô hạn | Giới hạn số mục, dung lượng, số bản ghi (`FitFormat.MaxRecords`, `LimitedStream`), kiểm dung lượng trống; mọi tác vụ hủy được; fuzz đo thời gian + cấp phát |
+| T, E | Engine tải về bị tráo (chiếm nguồn tải) | SHA-256 ghim trong mã (`EngineDownloads`/`EngineInstaller`); tệp build ở repo `tsumind-org/tsufiles-assets` |
+| I | Lộ nội dung tệp | Không lệnh gọi mạng nào trong luồng chuyển đổi (`KIEN-TRUC-BAO-MAT.md` mục 4.2); tệp tạm trong thư mục tạm riêng, dọn khi xong |
+| R | - | Không áp dụng (ứng dụng một người dùng, cục bộ); lịch sử chuyển đổi chỉ để người dùng xem |
+
+### 2.2. Trình cập nhật + trình cài đặt
+
+| STRIDE | Mối đe dọa | Lớp phòng thủ |
+| --- | --- | --- |
+| S, T | Bản cập nhật giả (chiếm repo/CDN, MITM) | HTTPS + SHA-256 + chữ ký ECDSA P-256 riêng của TsuFiles trên `SHA256SUMS` (`.sig` rời), vòng khoá chính + dự phòng (`Directory.Build.props` `TsuFilesUpdatePublicKey`); Authenticode ghim nhà phát hành khi có chứng thư |
+| T | Hạ cấp về bản có lỗ hổng | Chỉ nhận số phiên bản lớn hơn bản đang chạy |
+| I, T | Lộ/mất khoá ký | Khoá ngoài repo, mã hoá bằng passphrase (`.enc.pem`), dự phòng ngoại tuyến; quy trình xoay khoá `docs/vi/PHAT-HANH.md` |
+| E | Trình cài đặt bị chiếm tệp tạm (planting) | Tệp tạm mang tên ngẫu nhiên (GUID); chỉ xin quyền quản trị khi người dùng chọn cài cho cả máy |
+| D | Máy chủ phát hành không phản hồi | Hết thời gian chờ, không chặn app; lỗi chỉ báo, không thử lại vô hạn |
+
+### 2.3. Kéo thả từ trình duyệt (tải theo URL)
+
+`Core/Web/BrowserDragFormats.cs` (phân tích định dạng kéo thả), `WebDrop.cs`, `WebDownloader.cs`.
+
+| STRIDE | Mối đe dọa | Lớp phòng thủ |
+| --- | --- | --- |
+| I | SSRF: URL trỏ tới máy này hoặc mạng nội bộ | Chỉ http/https; tự xử lý chuyển hướng (tối đa 5), kiểm từng địa chỉ IP với `LocalNetwork.IsLocal` (mặc định cấm, chỉ mở trong Cài đặt) |
+| T, E | Tải về tệp chạy được/trang web giả dạng tài liệu | Đặt tên theo loại thật, không ghi đè, từ chối chương trình và trang web |
+| D | Tệp khổng lồ, máy chủ chậm | Giới hạn 2 GiB, hết thời gian chờ, hủy được |
+| I | Lộ phiên đăng nhập | GET thuần, không cookie/đăng nhập của trình duyệt |
+| T | Dữ liệu kéo thả dị dạng (FileGroupDescriptorW, `text/x-moz-url`...) | Bộ phân tích thuần, có test; mục tiêu fuzz đề xuất ở mục 4 |
+
+### 2.4. Tích hợp Explorer / Finder / Nautilus
+
+| STRIDE | Mối đe dọa | Lớp phòng thủ |
+| --- | --- | --- |
+| E, T | DLL menu Explorer (C, chạy trong `explorer.exe`) bị khai thác | Mô-đun nhỏ, không C runtime, không đọc nội dung tệp người dùng, không mạng; chỉ đọc một tệp tiêu đề của app và khởi chạy TsuFiles bên cạnh DLL. Miễn quy tắc 2: mục 3 |
+| S | Tiến trình khác giả gói MSIX/CLSID | Gói ký, CLSID cố định khớp manifest; đường dẫn tệp chạy lấy từ vị trí DLL, không từ registry ghi được |
+| T | Danh sách tệp dài truyền qua tệp tạm (`--convert-list`) bị sửa | Tệp trong thư mục tạm của người dùng, app xoá sau khi đọc (`CommandLine.DeleteListFile`); mỗi đường dẫn xử lý như đầu vào thường |
+| E | Mục menu Nautilus/Nemo/Dolphin (Linux), Finder Services (macOS) bị lợi dụng chạy lệnh | Tệp tích hợp do app ghi vào thư mục của người dùng (`LinuxDesktopIntegration`), dòng `Exec` của tệp `.desktop` truyền đường dẫn làm đối số |
+
+### 2.5. Chia sẻ sang điện thoại (Lotus Share) + chia sẻ trong mạng nội bộ
+
+| STRIDE | Mối đe dọa | Lớp phòng thủ |
+| --- | --- | --- |
+| S | Máy lạ trong cùng Wi-Fi giả thiết bị nhận/gửi | `Core/Share/`: tắt mặc định, chỉ địa chỉ nội bộ, mã phiên 128 bit so sánh thời gian hằng, mỗi thiết bị mới phải được duyệt, tự tắt sau 15 phút |
+| T | Tệp độc gửi vào máy | Làm sạch tên, không ghi đè, chặn đuôi chạy được, gắn Mark-of-the-Web |
+| T, D | HTTP smuggling, yêu cầu khổng lồ | HTTP tối giản: 8 KB đầu yêu cầu, bắt buộc Content-Length, chặn tiêu đề trùng, chặn `..`; CSP `script-src 'self'` |
+| I | Đọc trộm đường truyền | **Giới hạn chấp nhận**: HTTP trong LAN chưa mã hoá; trang ghi rõ chỉ dùng mạng tin cậy |
+| E | "Gửi bằng Lotus Share" chạy chương trình giả | TsuFiles không nói giao thức của Lotus Share: chỉ mở app đã cài (tìm theo AppId bộ cài/mã gói) kèm đường dẫn tệp làm đối số |
+
+### 2.6. Dòng lệnh, thư mục theo dõi, một phiên bản
+
+| STRIDE | Mối đe dọa | Lớp phòng thủ |
+| --- | --- | --- |
+| T | Biến môi trường/đối số lạ (`TSUFILES_LANG`...) | Danh sách trắng, giá trị lạ về mặc định; khoá JSON đầu ra ổn định (script ngoài phụ thuộc) |
+| D | Vòng lặp chuyển đổi trong thư mục theo dõi | `Watching/FolderWatcher.cs`: chỉ nhận tệp đã ổn định, bỏ thư mục kết quả/bản gốc và tệp tạm |
+| T | Tệp được ghi dở/tráo giữa chừng | Chờ kích thước + thời gian ổn định và mở không chia sẻ (Windows) trước khi đọc |
+| S | Tiến trình khác giả phiên bản đang chạy (mutex + named pipe) | `App/Services/SingleInstance.cs`: tên theo người dùng (Windows `Local\`, theo phiên); tin nhắn chỉ là danh sách đường dẫn, xử lý như đầu vào thường |
+
+### 2.7. Chuỗi cung ứng dựng + website
+
+| STRIDE | Mối đe dọa | Lớp phòng thủ |
+| --- | --- | --- |
+| T | Action/gói bị sửa | Action ghim SHA, lock file NuGet (`--locked-mode`) + npm, Dependabot, Scorecard |
+| T, E | Workflow bị lạm dụng | `permissions` tối thiểu, `persist-credentials: false`, `pull_request_target` không checkout mã PR; CODEOWNERS cho vùng nhạy cảm |
+| I | Lộ bí mật | gitleaks trong CI, Environment `production` chỉ nhánh `main`, token theo ADR-0003 bộ quy ước (tầng 0/1) |
+| R | Không chứng minh được nguồn gốc bản phát hành | SBOM CycloneDX + GitHub artifact attestation mỗi bản phát hành |
+| T | Website bị chèn script | Site tĩnh (Cloudflare Worker), CSP không `unsafe-inline`, `check-dist.mjs`; TypeScript strictest + `astro check` khi dựng |
+
+## 3. Miễn trừ quy tắc 2 (C/C++)
+
+- **Mô-đun C menu Explorer** (`src/*.ExplorerMenu/`, dựng bằng `build/build-explorer-menu.ps1`): kế thừa từ upstream,
+  một tệp nguồn nhỏ, không phân tích dữ liệu không tin cậy (chỉ đọc tệp tiêu đề do chính app ghi và thuộc tính shell),
+  không mạng. Giữ bằng C vì DLL nạp trong `explorer.exe` phải nhỏ, không phụ thuộc runtime. **Không thêm mã C/C++
+  mới**; thay đổi lớn ở mô-đun này phải viết lại bằng Rust (`windows-rs`) hoặc C# AOT trước.
+- Engine bên thứ ba bằng C/C++ (FFmpeg, ImageMagick, LibreOffice, Tesseract...): không phải mã của dự án; cô lập
+  bằng tiến trình riêng/ghim băm (mục 2.1).
+
+## 4. Fuzz bộ đọc định dạng tự viết
+
+Bộ máy: `tests/TsuFiles.Engines.Tests/ForkFuzzTests*.cs` (đột biến từ tệp hợp lệ, kiểm treo, cấp phát, lỗi lập
+trình). 200 vòng mỗi mục tiêu ở mỗi lần CI, 20.000 vòng hằng tuần (`fuzz.yml`, lọc theo tên lớp nên mục tiêu mới tự
+vào workflow).
+
+| Bộ đọc | Mục tiêu fuzz |
+| --- | --- |
+| MOBI/PalmDOC/HUFF-CDIC, Palm database | Có (11/11/2026) |
+| ICNS | Có (11/11/2026) |
+| Đường dẫn mục tệp nén (`ArchiveSafety`) | Kiểm thuộc tính (11/11/2026) |
+| STL, PLY, OBJ, GLB, 3MF, FBX | Có (02/12/2026) |
+| FIT (GPS) | Có (02/12/2026) |
+| ALZ, EGG | Có (02/12/2026) |
+| DICOM, FITS, APNG | Có (02/12/2026). Lượt đầu 5.000 vòng tìm ra 2 lỗi đã sửa: APNG khung khổng lồ/quá cao làm treo (trần 64 MP, cạnh 16.384), EGG độ dài tên 32 bit cấp phát 1,8 GiB (trần 64 KB); giữ làm test hồi quy |
+| Hộp MP4/MOV (`MovieBoxes`, Motion/Live Photo) | Có (02/12/2026) |
+| Shapefile + DBF, XLS (`XlsLayout`), kéo thả trình duyệt (`BrowserDragFormats`), gói Setup (`SetupPayload`) | **Chưa** - mục tiêu kế tiếp (cần bộ dựng tệp mẫu dùng chung) |
+
+Định dạng chỉ đi qua engine/thư viện bên thứ ba (ảnh qua ImageMagick, văn phòng qua LibreOffice/Microsoft Office, PDF)
+do dự án upstream của chúng fuzz (nhiều dự án ở OSS-Fuzz); TsuFiles chỉ ghim phiên bản + băm.
+
+## 5. Crypto-agility (quy tắc 6)
+
+- Chữ ký cập nhật hiện tại: ECDSA P-256 / SHA-256 trên `*SHA256SUMS.txt`, chữ ký `.sig` rời, **không mang tên thuật
+  toán**. Định dạng này là hợp đồng với trình cập nhật đã cài (2.4.0-vn.1 trở đi) - GIỮ nguyên.
+- Khi đổi định dạng ký hoặc `phien-ban.json` lên schema 2 (cùng bản kê chung `APP_INTEGRITY.md` mục 2.1.1): thêm trường
+  `alg` (vd. `ecdsa-p256-sha256`) + số phiên bản định dạng, trình cập nhật bản mới đọc cả định dạng cũ trong một chu kỳ
+  phát hành. Ghi quy trình vào `docs/vi/PHAT-HANH.md` lúc làm. Theo dõi ML-DSA (FIPS 204) để chuyển sang chữ ký lai khi
+  .NET hỗ trợ ổn định trên mọi nền tảng phát hành.
+
+## 6. Rủi ro còn lại (chấp nhận có ghi lại)
+
+| Rủi ro | Lý do chấp nhận | Khi nào xử lý |
+| --- | --- | --- |
+| HTTP chưa mã hoá khi chia sẻ trong LAN | Phiên ngắn, duyệt từng thiết bị, chỉ mạng nội bộ | Khi bỏ chia sẻ HTTP để chỉ dùng Lotus Share (ADR-0004) |
+| Chưa có chứng thư Authenticode | Đã có chữ ký ECDSA riêng cho cập nhật; SignPath chưa đạt ngưỡng | Đo lại 01/2027 (STATE) |
+| Cài song song với bản gốc dùng chung khoá registry/thư mục | Hard fork, bản gốc hiếm khi cùng máy | `docs/vi/KIEN-TRUC-BAO-MAT.md` mục 6 |

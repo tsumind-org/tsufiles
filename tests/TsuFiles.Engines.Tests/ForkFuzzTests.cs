@@ -19,7 +19,7 @@ using TsuFiles.Engines.Icns;
 
 namespace TsuFiles.Engines.Tests;
 
-public sealed class ForkFuzzTests : IDisposable
+public sealed partial class ForkFuzzTests : IDisposable
 {
     private static readonly TimeSpan TimeBudget = TimeSpan.FromSeconds(10);
     private const long AllocationBudget = 512L * 1024 * 1024;

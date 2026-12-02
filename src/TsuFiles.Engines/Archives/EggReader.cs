@@ -29,6 +29,8 @@ internal static class EggReader
     private const uint EncryptMagic = 0x08D1470F;
     private const uint SplitMagic = 0x24F5A262;
     private const uint SolidMagic = 0x24E5A060;
+    /// <summary>Tên mục dài nhất nhận (byte): đường dẫn đầy đủ trên mọi hệ điều hành ngắn hơn nhiều.</summary>
+    private const int MaxNameBytes = 64 * 1024;
 
     /// <summary>One compressed block of an entry's data.</summary>
     private sealed record Block(int Method, long Size, long PackedSize, uint Crc, long DataOffset);
@@ -262,6 +264,9 @@ internal static class EggReader
                     }
                     if ((flags & 0x10) != 0)
                         reader.ReadUInt32(); // parent path id; names already hold the full path
+                    // Độ dài tên đọc từ tệp (tới 4 GB): kiểm trước khi cấp phát, không thì một trường hỏng đòi cả GB bộ nhớ (fuzz NN1-B).
+                    if (nameLength is < 0 or > MaxNameBytes || reader.BaseStream.Position + nameLength > reader.BaseStream.Length)
+                        throw ArchiveSafety.Damaged(archiveName, "EGG file name");
                     entry.Name = encoding.GetString(reader.ReadBytes(nameLength));
                     break;
                 case WindowsInfoMagic when entry is not null:
