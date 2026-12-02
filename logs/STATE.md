@@ -16,8 +16,11 @@
       đọc tầng 1, job deploy tầng 0) đã điền kết quả. Khoảng trống thành Phase NN1-B (5.2) và NN1-W (website 5.1).
 - [x] 02/12: TK1 tầng 1 - token `cloudflare-tsumind-workers.env` (chủ dự án tạo): `--kiem` đạt, deploy thật Worker `d021ce64`,
       hai host 200. Environment `production` (chỉ `main`) đã tạo; secret `CLOUDFLARE_ACCOUNT_ID` đã đặt (phiên điều phối).
-- [ ] 👤 TK1 tầng 0: token CI RIÊNG nhóm `workers` (hạn <= 30 ngày, ghi sổ hạn) → secret `CLOUDFLARE_API_TOKEN` +
-      `CLOUDFLARE_ACCOUNT_ID` của Environment `production` (Settings > Environments > production).
+- [x] 02/12: TK1 tầng 0 - chủ dự án nhập token CI `tsufiles-ci-20261202` vào Environment `production`; lần chạy Website
+      46836193779 (workflow_dispatch trên `main`): job "Deploy production" deploy thật Worker `3da71c75`, `files.tsumind.com`
+      và `files.tsudev.com` trả 200. Phase NN1 XONG, phiếu TK1-ADR3 đóng.
+- [x] 02/12: sổ hạn token CI `tsufiles-ci-20261202` (chủ dự án ghi `so-han.py them`): hết 01/01/2027, nhắc 18/12/2026;
+      lịch `~/so-han-tsumind.ics` đã sinh lại.
 - [x] 02/12: ĐÃ GỘP #174 (Phase NN1: bộ quy ước v11.1.1, NN1/DL1/TK1-ADR3) và #176 (job "Deploy production" tầng 0;
       #175 tạo nhầm bằng tài khoản người duyệt khi nó đang active - đã đóng). Nhật ký duyệt (ADR-0005): #176 Approve bằng
       `nguyentrangtinhsu` theo uỷ quyền trực tiếp chủ dự án, TRƯỚC rào chắn ADR-0005 - ngoại lệ đã ghi trong phiếu AM3
