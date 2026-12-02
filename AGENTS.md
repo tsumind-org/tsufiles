@@ -17,6 +17,7 @@ Bản quy ước repo này đang dùng: xem [`.standards-version`](.standards-ve
 | Quy tắc `.gitignore` | `.standards/docs/GITIGNORE_POLICY.md` |
 | Nhánh, commit, PR, phát hành | `.standards/docs/GIT_WORKFLOW.md` |
 | Đăng nhập, đăng ký, xác minh tài khoản | `.standards/docs/AUTH_AND_ACCOUNT.md` |
+| Token nền tảng, deploy production (tầng 0-3) | `.standards/docs/SECURITY_BASELINE.md` mục 12.6, `.standards/docs/adr/0003-*.md` |
 | Giao diện và token | `.standards/docs/DESIGN_SYSTEM.md` |
 | Bảng bản ghi, bộ chọn số bản ghi | `.standards/docs/DATA_TABLE.md` |
 | Logo, favicon, icon ứng dụng | `.standards/docs/BRAND_ASSETS.md` |
@@ -40,6 +41,16 @@ xuất tại repo `tsumind-standards` theo `.standards/docs/SYNC.md` mục 1.
 - **Stack**: C# / .NET 10, Avalonia 12; tách hẳn (hard fork, [ADR-0002](docs/adr/0002-hard-fork-doi-ten-toan-bo-tsudev.md))
   từ `KnifeLemon/Filee` (MIT - giữ thông báo bản quyền gốc trong `LICENSE`). Kiến trúc: `docs/ARCHITECTURE.md`;
   bảo mật: `docs/vi/KIEN-TRUC-BAO-MAT.md`
+- **Nền tảng theo giai đoạn** (`LANGUAGE_SELECTION.md` 5.3): GĐ1 Windows (+ dòng lệnh Windows/Linux) → GĐ2 Linux → GĐ3 macOS;
+  đang ở GĐ1 (Linux đã phát hành - giữ; macOS tạm dừng ở 2.4.1 tới quý 1/2027). Chi tiết + cổng: `docs/ARCHITECTURE.md`
+- **Website sản phẩm** (`PRODUCT_POLICY.md` 5.1): `files.tsumind.com` (`website/`); bố cục khai ở `docs/ARCHITECTURE.md`
+- **Token nền tảng** (`SECURITY_BASELINE.md` 12.6, ADR-0003, phiếu TK1-ADR3): tầng 0 job "Deploy production" của
+  `.github/workflows/website.yml` + secret Environment `production` (👤 chưa có); tầng 1 Cloudflare
+  `~/.config/tsumind/cloudflare-tsumind-workers.env` (Workers Scripts/Routes Edit - website là Worker, nhóm `pages` không đủ;
+  👤 chưa có) qua `tools/deploy-website.sh`; VirusTotal `virustotal.env` tầng 1 (một khoá theo tài khoản, chỉ quét) - CI
+  dùng secret repo `VT_API_KEY`. Không tầng 2 (Worker/route không cô lập theo dự án, không tài khoản khách, website không
+  giữ dữ liệu cá nhân). CẤM `cloudflare.env` (hạ tầng). `account_id` ghim ở `website/wrangler.jsonc`. Khoá ký
+  `tsufiles-khoa-*.env` ngoài phạm vi ADR-0003
 - **Mức phân loại dữ liệu cao nhất**: D3 (tệp người dùng xử lý cục bộ; khóa ký cập nhật)
 - **Người liên hệ khi có sự cố**: `tsumind-tsudev` (tài khoản chủ dự án; `tsudev-tsudev` nay là tài khoản giữ tên - phiếu ACC1R)
 

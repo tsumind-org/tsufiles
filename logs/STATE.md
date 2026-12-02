@@ -11,9 +11,15 @@
 
 - [x] 02/12: Phase VP1 ĐÓNG - bộ lọc COM bận cho Microsoft Office (Excel 8/10 tệp thật, 2 tệp còn lại chậm thật: nhường
       đường), sự kiện JSON báo đúng lỗi engine khi không còn đường. Đề xuất Phase sau ghi cuối Phase VP1 trong PLAN.
-- [ ] 02/12: phiếu MỚI từ phiên điều phối chờ repo này: `logs/handover/20261202-DL1_*` (bẫy thư mục dữ liệu khi đổi định
-      danh - đối chiếu TM7c) và `logs/handover/20261202-TK1-ADR3_*` (token theo ADR-0003 + sổ hạn HT1; cần sync bộ quy ước
-      >= v10.11.0). Bộ quy ước v11.0.0 (NN1) đã phát hành 02/12 - sync theo "Hướng dẫn nâng cấp" trong CHANGELOG, phiếu con NN1 sẽ tới.
+- [x] 02/12: Phase NN1 (PLAN) - bộ quy ước v11.1.0; phiếu NN1 (ARCHITECTURE "Nền tảng theo giai đoạn" + "Website sản
+      phẩm", AGENTS B.1), DL1 (không định danh thư mục dữ liệu nào đổi so với 2.4.1-vn.1), TK1-ADR3 (tầng token, script deploy
+      đọc tầng 1, job deploy tầng 0) đã điền kết quả. Khoảng trống thành Phase NN1-B (5.2) và NN1-W (website 5.1).
+- [ ] 👤 TK1 (ADR-0003): (1) tầng 1 - Account API token Cloudflare nhóm `workers` (account 9541f44e: Workers Scripts Edit,
+      Workers Routes Edit, Zone Read `tsumind.com` + `tsudev.com`; hạn <= 30 ngày), lưu `~/.config/tsumind/cloudflare-tsumind-workers.env`
+      (600, `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID`) + ghi sổ hạn `so-han.py them`; token `pages` có sẵn KHÔNG đủ (đo --kiem
+      02/12). (2) tầng 0 - token CI riêng cùng quyền vào Environment `production` của repo (giới hạn nhánh `main`), secret
+      `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`. Có token ⇒ `tools/deploy-website.sh --kiem`, deploy thật, kiểm trang.
+- [ ] ⚡ TIẾP THEO: Phase NN1-B (bắt đầu bằng đo cảnh báo .NET / THREAT_MODEL) hoặc NN1-W, theo `docs/PLAN.md`.
 - [x] 01/12: XK1 + XK2 ĐÓNG - hai khoá (cùng khoá) mã hoá lại bằng passphrase mới; `.enc.pem` trên OneDrive, passphrase
       trong trình quản lý mật khẩu (hai nơi); tệp passphrase giữ trên máy 600/700, `sign-checksums-vn.sh` tự nạp + kiểm quyền.
 - [x] 01/12: gộp #165 (mã hoá khoá chính), #163 (Dependabot website, bản vá/minor), #164 (codeql-action 4.39.5, SHA
@@ -29,7 +35,6 @@
       `fix/pdf-word-tach-o-bang`); làm sạch worktree/nhánh cục bộ. Chủ dự án đã xoá 77 nhánh xa đã gộp + bật tự xoá nhánh khi gộp (01/12). Còn 👤: Excel COM trên máy thử.
 - [ ] Lỗi môi trường đã biết (không do mã): `AnnotationTests.A_pen_line_text...` đỏ cục bộ cả trên `main` (thiếu phông Hàn
       trên WSL sau TG1); `ArchiveTests.Combine...` đỏ khi /tmp (tmpfs) còn < 100 MB.
-- [ ] ⚡ TIẾP THEO: bước kế của `docs/PLAN.md` (TG1 G3b ...); chưa có phiếu ngoài nào chờ repo này.
 - [x] 01/12 (uỷ quyền làm tới hết): ĐÃ GỘP #157 (PLAN UQ), #159 (UQ2: repo `tsumind-org/tsufiles-assets` 3 Release bất biến,
       bỏ dl.filee.sh + bước gương R2 upstream), #158 (UQ1: bỏ HWP/HWPX, schema 82), #161 (UQ3: vòng khoá + khoá dự phòng
       mã hoá), #160 (B9: tsumind.com). Đóng #42, #44 (lỗi thời). Duyệt code owner bằng `nguyentrangtinhsu` (chủ dự án đăng nhập

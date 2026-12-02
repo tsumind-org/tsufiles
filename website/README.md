@@ -36,16 +36,19 @@ npm run dev          # xem thử ở http://localhost:4321
 npm run build        # dựng vào dist/ và kiểm tra
 npm run check:a11y   # axe-core WCAG 2.2 AA mọi trang, Sáng + Tối (lần đầu: npx playwright install chromium)
 npm run check:theme  # nút đổi giao diện trong Chromium, với CSP của production
-# deploy: phiên điều phối chạy tools/deploy-website.sh (mục "Triển khai qua phiên điều phối" bên dưới)
+# deploy: CI khi gộp main (tầng 0) hoặc tools/deploy-website.sh (tầng 1) - mục "Triển khai" bên dưới
 ```
 
-### Triển khai qua phiên điều phối (chủ dự án chốt 01/12/2026, phiếu TMD1)
+### Triển khai (token theo ADR-0003 bộ quy ước, phiếu TK1-ADR3 02/12/2026)
 
-Repo KHÔNG có token Cloudflare riêng. **Phiên điều phối deploy hộ** bằng token điều phối: phiên repo gộp PR rồi nhắn
-phiên điều phối (ListAgents → SendMessage) kèm commit cần deploy. Phiên điều phối chạy
-`TSUFILES_CF_ENV=<tệp token điều phối> tools/deploy-website.sh`: script kiểm `account_id` ghim trong `wrangler.jsonc`
-(token tài khoản khác bị từ chối), kiểm quyền chỉ đọc (`--kiem`), build, `wrangler deploy`, rồi `curl` mọi host trong
-`routes`. Không dùng `npm run deploy` hay phiên `wrangler login` chung.
+- **Tầng 0 - CI (đích)**: job "Deploy production" của `.github/workflows/website.yml` chạy khi gộp vào `main`, dùng secret
+  `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID` của Environment `production` (chủ dự án tạo token CI riêng, giới hạn
+  Environment chỉ nhánh `main`). Chưa có secret thì job bỏ qua, không đỏ.
+- **Tầng 1 - máy agent**: `tools/deploy-website.sh` đọc `~/.config/tsumind/cloudflare-tsumind-workers.env` (Account API token
+  nhóm `workers`: Workers Scripts Edit + Workers Routes Edit, Zone Read trên `tsumind.com`, `tsudev.com`). Script kiểm
+  `account_id` ghim trong `wrangler.jsonc`, kiểm quyền bằng lệnh chỉ đọc (`--kiem`), build, `wrangler deploy`, rồi `curl`
+  mọi host trong `routes`. Từ chối `~/.config/tsumind/cloudflare.env` (token hạ tầng). Token nhóm `pages` không đủ (Worker).
+- Không dùng `npm run deploy` trực tiếp hay phiên `wrangler login` chung.
 
 Đổi tên Worker `tsudev-files` -> `tsufiles` (13/11/2026, ADR-0003 mục 7) - làm MỘT lần, theo thứ tự:
 
@@ -54,7 +57,7 @@ npm run deploy                          # tạo Worker "tsufiles"; wrangler hỏ
 npx wrangler delete --name tsudev-files # xóa Worker cũ sau khi https://files.tsudev.com/ đã chạy bằng Worker mới
 ```
 
-Sau mỗi lần phát hành bản mới, nhắn phiên điều phối deploy lại để trang Tải về cập nhật phiên bản và mã SHA-256.
+Sau mỗi lần phát hành bản mới, deploy lại (chạy lại workflow Website hoặc `tools/deploy-website.sh`) để trang Tải về cập nhật phiên bản và mã SHA-256.
 
 ## Thiết lập một lần
 

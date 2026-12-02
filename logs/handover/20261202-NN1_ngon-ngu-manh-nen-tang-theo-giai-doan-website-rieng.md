@@ -1,7 +1,7 @@
 # PHIẾU - NN1: ngôn ngữ mạnh, nền tảng theo giai đoạn, website sản phẩm riêng (bộ quy ước v11.0.0 + v11.1.0)
 
 - **Mã phiếu**: 20261202-NN1 - **Từ**: phiên điều phối (tsumind-standards) - **Đến**: phiên repo `tsufiles`
-- **Trạng thái**: MỞ - **Gốc**: chủ dự án yêu cầu 02/12/2026; bộ quy ước phiếu `20261202-NN1`, `20261202-PH1`
+- **Trạng thái**: ĐÃ XỬ LÝ 02/12/2026 (phần khai báo); khoảng trống thành Phase NN1-B, NN1-W - **Gốc**: chủ dự án yêu cầu 02/12/2026; bộ quy ước phiếu `20261202-NN1`, `20261202-PH1`
 - **Ưu tiên**: thường - làm sau việc đang dở; khai báo (mục 2) là PR nhỏ, phần thiếu thành Phase riêng trong `docs/PLAN.md`
 
 ## 1. Đồng bộ
@@ -38,7 +38,16 @@
 
 ## 7. Kết quả (phiên repo điền)
 
-- GĐ hiện tại / GĐ1-2-3: 
-- Website (host, kiểu hero, thứ tự khối): 
-- Khoảng trống 5.2 → Phase: 
-- PR: 
+- GĐ hiện tại / GĐ1-2-3: phần mềm máy tính + CLI. GĐ1 Windows (+ CLI Windows/Linux) → GĐ2 Linux → GĐ3 macOS; đang GĐ1, Linux
+  đã phát hành (giữ), macOS tạm dừng ở 2.4.1 tới quý 1/2027 (giữ mã + `magick-native-macos.yml` chạy tay; không thêm job CI
+  macOS). Không đảo thứ tự. `docs/ARCHITECTURE.md` mục "Nền tảng theo giai đoạn" (kèm cổng sang GĐ kế).
+- Website (host, kiểu hero, thứ tự khối): `files.tsumind.com` (Astro tĩnh, Worker `tsufiles`). Hero "bảng thao tác": chữ
+  lớn trái + bảng tải về thao tác được (ví dụ chuyển đổi, nút tải Windows, lệnh Scoop, SHA-256), nền hoạ tiết `quy-dao`.
+  Khối: hero → ảnh app lớn → "Ba bước" → Tính năng → bảng định dạng → lưới ảnh chụp → Riêng tư và an toàn → Mã nguồn và ghi
+  công → ủng hộ + hệ sinh thái. Điểm nhấn: "hơn 260 định dạng", trang dòng lệnh, trang tin cậy/chữ ký.
+- Khoảng trống 5.2 → Phase: `docs/PLAN.md` Phase **NN1-B** (`TreatWarningsAsErrors` - PR riêng sau khi sửa hết cảnh báo;
+  website `tsconfig` strictest + `astro check`; `docs/THREAT_MODEL.md` STRIDE; miễn mô-đun C kế thừa `Filee.ExplorerMenu`;
+  crypto-agility cho định dạng ký mới). Khoảng trống 5.1 → Phase **NN1-W** (`/privacy`, `/terms` riêng, FAQ, khối giai đoạn,
+  JSON-LD, `/og.png`, header tài khoản, ngân sách tốc độ trong CI). Đã có: CSP không `unsafe-inline`, HSTS, nosniff,
+  frame-ancestors, Permissions-Policy, canonical, OG, sitemap, axe WCAG 2.2 AA.
+- PR: (điền khi mở) nhánh `chore/nn1-dl1-tk1`

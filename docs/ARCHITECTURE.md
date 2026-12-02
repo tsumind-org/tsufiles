@@ -652,3 +652,48 @@ and standalone shell scripts (`install.sh`, `uninstall.sh`).
   (`~/.local/share/TsuFiles/engines`) and user settings (`~/.config/TsuFiles`) remain untouched.
 - **Uninstallation**: `uninstall.sh` removes the application directory, desktop launcher, and `~/.local/bin/tsufiles` symlink
   after verifying the `.filee-package` marker. User settings and converted files are kept.
+
+## Nền tảng theo giai đoạn
+
+Theo `.standards/docs/LANGUAGE_SELECTION.md` mục 5.3 (bộ quy ước v11.0.0, phiếu NN1 02/12/2026).
+
+- **Loại sản phẩm**: phần mềm máy tính + công cụ dòng lệnh (`tsufiles-cli`) đi kèm.
+- **Giai đoạn**: GĐ1 **Windows** (+ dòng lệnh trên Windows và Linux) → GĐ2 **Linux** (giao diện) → GĐ3 **macOS**.
+- **Đang ở**: GĐ1, đồng thời giữ GĐ2 vì Linux đã phát hành.
+- **Đã phát hành, giữ nguyên, không gỡ** (điểm 4): Windows x64/ARM64 (bộ cài, portable, winget, Scoop), Linux
+  (`.tar.gz` + `install.sh`, kho APT/RPM ký GPG), macOS 13+ (`.dmg`, Homebrew cask; bản xem trước). macOS **tạm dừng** đến quý
+  1/2027: bản cuối `v2.4.1-vn.1`, không nhận cập nhật mới (ghi rõ trên trang Tải về). Mã `src/TsuFiles.Platform.MacOS`,
+  `installer/macos`, `magick-native-macos.yml` (chạy tay mỗi lần nâng Magick.NET) giữ để GĐ3 không phải dựng lại.
+- **CI**: Linux (`ubuntu-24.04`) + Windows x64/ARM64. Không thêm job dựng/kiểm macOS cho tới GĐ3 (điểm 3).
+- **Khả năng chuyển nền tảng** (điểm 1): lõi `TsuFiles.Core`/`TsuFiles.Engines` không gọi API riêng của hệ điều hành
+  (phần riêng ở `TsuFiles.Platform.{Windows,Linux,MacOS}`); định danh đã chốt cho mọi nền tảng: thư mục dữ liệu
+  `TsuFiles`, macOS `com.tsumind.tsufiles`, Linux `com.tsumind.tsufiles.desktop` (TM7c, có bước chuyển + test nâng cấp).
+- **Cổng sang GĐ kế** (điểm 2): GĐ hiện tại phát hành ổn định trên kênh chính (winget + Scoop cho Windows; APT/RPM cho
+  Linux), 0 lỗi mức cao đang mở, đạt ngân sách khởi động mục 5.1 (ngoại lệ .NET ghi ở bảng mục 5.1) và cổng
+  `APP_INTEGRITY.md`, `docs/THREAT_MODEL.md` đã rà cho nền tảng mới. GĐ3 macOS thêm điều kiện: có máy Mac + Apple
+  Developer Program để công chứng (notarize) - `PRODUCT_POLICY.md` mục 2.1.
+- Thứ tự không đảo so với bảng 5.3 (không cần AKB `decision`).
+
+## Website sản phẩm
+
+Theo `.standards/docs/PRODUCT_POLICY.md` mục 5.1 (v4.0.0). Mã ở `website/` (Astro tĩnh, Cloudflare Workers Static Assets,
+Worker `tsufiles`; deploy và token: `website/README.md`).
+
+- **Host**: `files.tsumind.com` (giữ `files.tsudev.com` trong `routes` tới TM11). Tên miền gom một chỗ:
+  `website/src/lib/ten-mien.mjs` = `ForkDefaults.EcosystemDomain`.
+- **Kiểu hero - "bảng thao tác"**: chữ lớn bên trái, bên phải là bảng tải về thao tác được ngay (ví dụ chuyển đổi
+  `HEIC → JPG`..., nút "Tải cho Windows" kèm dung lượng bộ cài, liên kết hệ khác, lệnh Scoop chép một chạm, liên kết SHA-256). Nền là hoạ
+  tiết chữ ký `quy-dao` (vòng quỹ đạo tĩnh nghiêng quanh vùng thao tác, màu `--accent`/`--glow`). Không ảnh thiết bị,
+  không video: trang chủ là công cụ để tải, không phải trang giới thiệu.
+- **Thứ tự khối**: hero bảng thao tác → ảnh ứng dụng lớn (Trang chủ, một hình) → "Ba bước, không cần mở ứng dụng"
+  (kéo thả trong trình quản lý tệp) → Tính năng → "Định dạng nào cũng có đường" (bảng định dạng, liên kết `/dinh-dang/`)
+  → Ảnh chụp (lưới) → Riêng tư và an toàn → Mã nguồn và ghi công → ủng hộ, khối hệ sinh thái TsuMIND (chân trang).
+- **Điểm nhấn riêng**: đếm "hơn 260 định dạng" + trang tra định dạng; trang dòng lệnh (`/dong-lenh/`); trang tin cậy
+  (`/bao-mat/`, chính sách ký mã `/code-signing-policy/`, SHA-256 + chữ ký từng tệp tải).
+- **Kỹ thuật đã có**: tĩnh, 0 JS bên thứ ba; `_headers` có CSP không `unsafe-inline`, HSTS preload, `nosniff`,
+  `frame-ancestors 'none'`, `Permissions-Policy` tối thiểu; `canonical`, Open Graph, `sitemap.xml`; kiểm axe-core WCAG 2.2
+  AA + nút đổi giao diện trong CI (`.github/workflows/website.yml`).
+- **Khoảng trống so với mục 5.1** (Phase NN1-W trong `docs/PLAN.md`): `/privacy`, `/terms` trên chính site (nay liên kết
+  sang `tsumind.com`); khối câu hỏi thường gặp ở trang chủ; JSON-LD `SoftwareApplication`; `hreflang` vi/en (site chỉ
+  tiếng Việt); ảnh OG ở `/og.png` (nay `/og-image.png`); khối nền tảng ghi rõ giai đoạn theo mẫu "Sắp có trên ...";
+  đo ngân sách tốc độ (LCP, JS) trong CI; header tài khoản `ECOSYSTEM_IDENTITY.md` 4.3.

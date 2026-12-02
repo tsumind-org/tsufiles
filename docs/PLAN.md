@@ -107,6 +107,54 @@ owner ⇒ 👤 duyệt.
 
 Nghiệm thu: test Engines xanh (trừ lỗi môi trường đã biết), cổng format/đổi tên/đặt tên/i18n đạt, PR gộp khi CI xanh.
 
+## Phase NN1 - Bộ quy ước v11.1.0: nền tảng theo giai đoạn, website, token ADR-0003, thư mục dữ liệu (02/12/2026)
+
+Phiếu: `logs/handover/20261202-NN1_*`, `20261202-DL1_*`, `20261202-TK1-ADR3_*`. Một PR (`chore/nn1-dl1-tk1`).
+
+- [x] Commit phiếu NN1; đồng bộ `.standards/` v10.10.0 → v11.1.0 (hai lượt, `check-standards` đạt)
+- [x] NN1: `docs/ARCHITECTURE.md` mục "Nền tảng theo giai đoạn" (GĐ1 Windows → GĐ2 Linux → GĐ3 macOS, cổng chuyển) +
+      "Website sản phẩm" (hero "bảng thao tác", thứ tự khối, điểm nhấn); 3 dòng `AGENTS.md` B.1 (giai đoạn, website, token)
+- [x] NN1: đối chiếu 6 quy tắc `LANGUAGE_SELECTION.md` 5.2 + khối bắt buộc `PRODUCT_POLICY.md` 5.1 ⇒ Phase NN1-B, NN1-W
+- [x] DL1: so mọi định danh quyết định nơi lưu dữ liệu với `v2.4.1-vn.1` (kết quả ở phiếu DL1 mục 3)
+- [x] TK1: xếp tầng token (`AGENTS.md` B.1); `tools/deploy-website.sh` đọc tầng 1 `cloudflare-tsumind-workers.env`, từ chối
+      `cloudflare.env`; job "Deploy production" (tầng 0) trong `website.yml`, bỏ qua khi chưa có secret; sổ hạn HT1 đã kiểm
+- [ ] 👤 Token tầng 1 nhóm `workers` + token CI tầng 0 (Environment `production`) - xem `logs/STATE.md`; có token thì chạy
+      `tools/deploy-website.sh --kiem`, deploy thật, kiểm `https://files.tsumind.com/` (tiêu chí xong TK1)
+
+Nghiệm thu: `check-standards` + `sync-standards --check` đạt; cổng format/đổi tên/đặt tên; workflow YAML hợp lệ; PR gộp khi
+CI xanh. Phần 👤 không chặn đóng Phase - mở lại khi có token.
+
+## Phase NN1-B - Khoảng trống ngôn ngữ mạnh + kiến trúc bảo mật (`LANGUAGE_SELECTION.md` 5.2)
+
+Không viết lại stack (.NET giữ theo hàng "Fork có sẵn" bảng 5.2, mục 8 điểm 5).
+
+- [ ] Quy tắc 4: bật `TreatWarningsAsErrors` cho mọi dự án .NET - đo số cảnh báo hiện có (`dotnet build -warnaserror`
+      thử), sửa hết, rồi bật ở **PR riêng**; tắt cảnh báo nào phải có chú thích lý do tại chỗ (`NoWarn` CS1591/CS1573 có sẵn)
+- [ ] Quy tắc 1 + 4: website - `tsconfig.json` kế thừa `astro/tsconfigs/strictest` (`strict` + `noUncheckedIndexedAccess`)
+      cho `website/src/lib/*.ts`, chạy `astro check` trong `website.yml`
+- [ ] Quy tắc 5: `docs/THREAT_MODEL.md` (STRIDE) - gom từ `docs/vi/KIEN-TRUC-BAO-MAT.md` mục 2 theo từng bề mặt: tệp đầu vào
+      + engine ngoài, updater, kéo thả từ trình duyệt, Explorer/Finder/Nautilus, chia sẻ điện thoại (Lotus Share), CLI/watch folder
+- [ ] Quy tắc 2: mô-đun C cũ `src/Filee.ExplorerMenu/` (kế thừa, không đọc nội dung tệp) - ghi miễn trong THREAT_MODEL;
+      không thêm mã C/C++ mới. Fuzz bộ đọc định dạng có sẵn (`fuzz.yml`, hằng tuần) - rà danh sách mục tiêu đủ bộ phân tích
+      định dạng tự viết
+- [ ] Quy tắc 6: chữ ký cập nhật (ECDSA P-256 trên `SHA256SUMS`, `.sig` rời) chưa mang tên thuật toán - định dạng có sẵn
+      được giữ; khi đổi định dạng ký/`phien-ban.json` schema 2 thì thêm `alg` + phiên bản (ghi vào `docs/vi/PHAT-HANH.md`)
+
+Nghiệm thu: build `-warnaserror` xanh trên CI; `astro check` 0 lỗi; THREAT_MODEL có bảng STRIDE cho mỗi bề mặt.
+
+## Phase NN1-W - Khối bắt buộc website (`PRODUCT_POLICY.md` 5.1)
+
+- [ ] `/privacy`, `/terms` trên `files.tsumind.com` (nội dung riêng TsuFiles: xử lý cục bộ, updater, thống kê không có),
+      theo `LEGAL_COMPLIANCE.md`; sitemap
+- [ ] Khối "Câu hỏi thường gặp" ở trang chủ (giữ bố cục riêng, không chép trang sản phẩm khác)
+- [ ] Khối nền tảng ghi rõ giai đoạn ("Có trên Windows, Linux" / "macOS tạm dừng, sắp có lại"), không thu email chờ
+- [ ] JSON-LD `SoftwareApplication` (CSP không `unsafe-inline`: `<script type="application/ld+json">` là dữ liệu, kiểm lại
+      với `check-dist.mjs`); ảnh OG `/og.png`; `hreflang` khi có bản tiếng Anh (hiện chỉ tiếng Việt - ghi lý do)
+- [ ] Header tài khoản `ECOSYSTEM_IDENTITY.md` 4.3 (đối chiếu với trang chủ TsuMIND)
+- [ ] Ngân sách tốc độ trong CI: LCP ≤ 2,5 giây, JS ban đầu ≤ 170 KB (Playwright/Lighthouse trên `dist`)
+
+Nghiệm thu: `npm run build` + `check:a11y` + `check:theme` xanh; ngân sách đạt; deploy (tầng 0/1) và kiểm trên production.
+
 ## Phase chờ bên ngoài (giữ ở TM7b)
 
 - TM7XR: đồng bộ bộ quy ước v10.10.0 khi `tsumind-standards` có tag.
