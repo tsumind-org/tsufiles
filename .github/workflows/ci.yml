@@ -6,6 +6,9 @@ on:
   push:
     branches: [main]
   pull_request:
+  # TsuFiles: chạy tay cho một nhánh khi GitHub rơi sự kiện pull_request (sự cố Webhooks/Actions): run đi qua API, gắn
+  # SHA đầu nhánh nên check bắt buộc "build" vẫn được ruleset tính. tools/kich-lai-ci.sh, docs/vi/SU-CO-CI.md.
+  workflow_dispatch:
 
 permissions:
   contents: read

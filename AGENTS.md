@@ -79,6 +79,8 @@ dotnet run --project src/TsuFiles.Cli -- help # TSUFILES_LANG=en để xem tiế
   `git format-patch` -> `python3 -I tools/doi-ten-tsufiles.py --tep <tệp>` -> `git apply`, ghi nguồn trong commit.
 - Mã mới dùng tên TsuFiles (`TsuFiles.*`, `TsuFiles*`, ADR-0003); `python3 -I tools/doi-ten-tsufiles.py --kiem` phải sạch.
 - Không đổi khóa JSON đầu ra của dòng lệnh (script bên ngoài phụ thuộc).
+- CI không chạy/kẹt (PR 0 run, run `queued` lâu, `cancelled`, job đỏ do runner): làm theo `docs/vi/SU-CO-CI.md` +
+  `tools/kich-lai-ci.sh`; GitHub đang sự cố thì ghi STATE và làm việc khác. Không `--admin`, không bypass ruleset.
 - Không bao giờ đưa khóa bí mật ký cập nhật vào repo; quy trình ở `docs/vi/PHAT-HANH.md`.
 - Em-dash trong mã kế thừa: còn miễn theo dòng (`.standards-upstream`) cho tới khi sửa hết; dòng đã sửa thì phải tuân
   thủ mục 7.1.
