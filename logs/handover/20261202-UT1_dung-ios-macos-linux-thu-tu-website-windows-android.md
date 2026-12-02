@@ -55,5 +55,6 @@ Riêng **Lotus Share** làm song song Linux.
   `winget` chưa hiện vì winget chưa ở `channels` (👤 `WINGET_TOKEN`); Scoop có nút chép.
 - ARCHITECTURE "Nền tảng": Website → Windows, ngày đạt cổng Windows chưa có; Linux/macOS "chờ chủ dự án ấn định".
   macOS: mốc "quý 1/2027" của ADR-0005 thay bởi ADR-0009 (chờ chủ dự án ấn định, phiên điều phối đã hỏi); ADR-0005 giữ
-  làm lịch sử. Trang công khai (website, README) còn ghi quý 1/2027 tới khi chủ dự án trả lời.
+  làm lịch sử. Trang công khai (website, README, CHANGELOG) ghi "tạm dừng phát triển", không hứa ngày (PRODUCT_POLICY
+  5.1 điểm 4).
 - Còn mở: 👤 gộp PR + deploy website; sync `v12.0.0` khi có thẻ.

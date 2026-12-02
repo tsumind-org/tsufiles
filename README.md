@@ -36,7 +36,7 @@ gốc build: `gh attestation verify <tệp> -R tsumind-org/tsufiles` (bản tớ
 đổi tên tổ chức: dùng `-R tsudev-org/tsufiles`).
 
 **Chỉ bản Windows được phát hành.** Linux tạm dừng phát triển ([ADR-0008](docs/adr/0008-tam-dung-linux.md)), macOS
-tạm dừng đến Q1/2027 ([ADR-0005](docs/adr/0005-tam-dung-phat-hanh-macos.md)): bản cuối cho hai hệ này là
+tạm dừng ([ADR-0005](docs/adr/0005-tam-dung-phat-hanh-macos.md)): bản cuối cho hai hệ này là
 [2.4.1-vn.1](https://github.com/tsumind-org/tsufiles/releases/tag/v2.4.1-vn.1), vẫn dùng được nhưng không nhận bản mới;
 lệnh cài Debian/Ubuntu/Fedora ở trên cài bản 2.4.1 đó.
 

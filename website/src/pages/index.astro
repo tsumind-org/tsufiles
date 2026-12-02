@@ -52,7 +52,7 @@ const baoMat = [
 const nenTang = [
   { ten: 'Windows 10, 11', trangThai: 'Có ngay', d: 'Bộ cài .exe, bản di động, cài bằng Scoop. Menu chuột phải trong Explorer.', neo: '/tai-ve/#windows' },
   { ten: 'Linux x64, ARM64', trangThai: 'Tạm dừng phát triển', d: 'Bản cuối 2.4.1 vẫn tải được nhưng không nhận bản mới. Thời điểm làm lại chưa ấn định.', neo: '/tai-ve/#linux' },
-  { ten: 'macOS', trangThai: 'Tạm dừng, sắp có lại', d: 'Bản cuối 2.4.1 vẫn tải được. Phát hành lại dự kiến quý 1/2027.', neo: '/tai-ve/#macos' },
+  { ten: 'macOS', trangThai: 'Tạm dừng phát triển', d: 'Bản cuối 2.4.1 vẫn tải được nhưng không nhận bản mới. Thời điểm làm lại chưa ấn định.', neo: '/tai-ve/#macos' },
 ];
 // Câu hỏi thường gặp: <details> thuần HTML (không JS, đọc được bằng bàn phím và trình đọc màn hình).
 const hoiDap = [
@@ -62,7 +62,7 @@ const hoiDap = [
   { h: 'Windows cảnh báo SmartScreen khi chạy bộ cài?', d: 'Bản Windows chưa có chứng thư ký mã Authenticode nên SmartScreen có thể cảnh báo ở lần chạy đầu. Kiểm SHA-256 của tệp theo trang Tải về, rồi chọn Thông tin thêm, Vẫn chạy.' },
   { h: 'Cập nhật thế nào?', d: 'Ứng dụng tự báo khi có bản mới và chỉ cài bản có chữ ký đúng của TsuFiles. Cài qua Scoop, APT hay DNF thì cập nhật bằng công cụ đó.' },
   { h: 'Còn bản cho Linux không?', d: 'Bản Linux tạm dừng phát triển ở 2.4.1 để tập trung hoàn thiện bản Windows. Bản 2.4.1 vẫn tải được ở trang Tải về nhưng không nhận bản mới; thời điểm làm lại chưa ấn định.' },
-  { h: 'Khi nào có bản cho macOS?', d: 'Bản macOS tạm dừng ở 2.4.1 và dự kiến phát hành lại trong quý 1/2027. Không cần để lại email: bản mới sẽ có ở trang Tải về và Nhật ký thay đổi.' },
+  { h: 'Khi nào có bản cho macOS?', d: 'Bản macOS tạm dừng phát triển ở 2.4.1; thời điểm làm lại chưa ấn định. Không cần để lại email: bản mới sẽ có ở trang Tải về và Nhật ký thay đổi.' },
   { h: 'Gặp lỗi chuyển đổi thì báo ở đâu?', d: 'Mở báo lỗi trên GitHub Issues, đính kèm tệp nhật ký tsufiles-<ngày>.log nếu được. Nhật ký chỉ nằm trên máy bạn cho tới khi chính bạn gửi đi.' },
 ];
 // JSON-LD SoftwareApplication (PRODUCT_POLICY 5.1 điểm 5): <script type="application/ld+json"> là dữ liệu, trình duyệt

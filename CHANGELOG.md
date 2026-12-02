@@ -64,7 +64,7 @@ en: Damaged or hostile APNG and EGG files no longer hang TsuFiles or use up its 
 
 ### English summary
 
-- **macOS is paused until Q1 2027** ([ADR-0005](https://github.com/tsumind-org/tsufiles/blob/main/docs/adr/0005-tam-dung-phat-hanh-macos.md)): this release has no `osx-*` files. The last macOS release is [2.4.1-vn.1](https://github.com/tsumind-org/tsufiles/releases/tag/v2.4.1-vn.1), which stays available; if it announces a newer version, there is nothing to install on a Mac yet. The Homebrew cask stays at 2.4.1.
+- **macOS development is paused** ([ADR-0005](https://github.com/tsumind-org/tsufiles/blob/main/docs/adr/0005-tam-dung-phat-hanh-macos.md)): this release has no `osx-*` files. The last macOS release is [2.4.1-vn.1](https://github.com/tsumind-org/tsufiles/releases/tag/v2.4.1-vn.1), which stays available; if it announces a newer version, there is nothing to install on a Mac yet. The Homebrew cask stays at 2.4.1.
 - **Linux development is paused** ([ADR-0008](https://github.com/tsumind-org/tsufiles/blob/main/docs/adr/0008-tam-dung-linux.md)): this release has no `linux-*` files, and the APT/RPM repository keeps 2.4.1. The last Linux release is [2.4.1-vn.1](https://github.com/tsumind-org/tsufiles/releases/tag/v2.4.1-vn.1), which stays available and keeps working; if it announces a newer version, there is nothing to install on Linux yet. When Linux resumes has not been set.
 - **Share with your phone** ([ADR-0004](https://github.com/tsumind-org/tsufiles/blob/main/docs/adr/0004-chia-se-giua-thiet-bi-va-ios.md)): turn on **Share with phone** in the sidebar and scan the QR code. The phone's browser sends files to the computer and downloads the files you drop in - iPhone 8 (Safari 16) and newer, Android, other computers. Nothing to install on the phone. Each new device must be allowed on the computer; only local network addresses are accepted, links carry a random 128-bit session code, sharing turns itself off after 15 minutes idle. The connection is plain HTTP inside the local network: use it on trusted Wi-Fi only.
 - **Headless:** `tsufiles share [files...] -o <folder>` serves the same page from the command line and asks before each device connects.
@@ -90,7 +90,7 @@ en: Damaged or hostile APNG and EGG files no longer hang TsuFiles or use up its 
 - **Bảo mật dữ liệu cài đặt (Linux/macOS)**: `settings.json`, `presets.json`, `profiles.json`, `history.json` chứa đường
   dẫn riêng (thư mục theo dõi, lịch sử) nay chỉ chủ tài khoản đọc được (quyền 600, thư mục 700); tệp của bản cũ tự về
   600 ở lần lưu kế tiếp.
-- **macOS tạm dừng đến quý 1/2027** ([ADR-0005](docs/adr/0005-tam-dung-phat-hanh-macos.md)): bản này không có tệp
+- **macOS tạm dừng phát triển** ([ADR-0005](docs/adr/0005-tam-dung-phat-hanh-macos.md)): bản này không có tệp
   `osx-*`. Bản cuối cho macOS là [2.4.1-vn.1](https://github.com/tsumind-org/tsufiles/releases/tag/v2.4.1-vn.1), vẫn tải
   được; nếu bản đó báo có phiên bản mới thì trên Mac chưa có gì để cài. Cask Homebrew giữ ở 2.4.1.
 - **Linux tạm dừng phát triển** ([ADR-0008](docs/adr/0008-tam-dung-linux.md)): bản này không có tệp `linux-*`, kho
