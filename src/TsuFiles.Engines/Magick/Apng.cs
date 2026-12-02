@@ -72,6 +72,12 @@ internal static class Apng
         }
     }
 
+    /// <summary>Largest animation canvas read (each frame is a full copy of it).</summary>
+    internal const long MaxCanvasPixels = 64_000_000;
+
+    /// <summary>Longest canvas side read.</summary>
+    internal const uint MaxCanvasSide = 16_384;
+
     /// <summary>
     /// Reads every frame of an APNG, each composed onto the canvas as a player shows it (dispose and blend operations
     /// applied), with its delay and the loop count. A PNG without animation comes back as its one image; the default
@@ -85,6 +91,12 @@ internal static class Apng
         var header = chunks[0].Data;
         var canvasWidth = BinaryPrimitives.ReadUInt32BigEndian(header);
         var canvasHeight = BinaryPrimitives.ReadUInt32BigEndian(header.AsSpan(4));
+        // Kích thước khung đọc từ tệp: kiểm trước khi ImageMagick cấp phát (4 x 2 tỉ điểm ảnh làm treo, fuzz NN1-B).
+        // Cạnh dài cũng có trần: ImageMagick tốn theo từng hàng, khung 4 x 524 292 điểm ảnh mất vài phút.
+        if (canvasWidth == 0 || canvasHeight == 0 || canvasWidth > MaxCanvasSide || canvasHeight > MaxCanvasSide
+            || (ulong)canvasWidth * canvasHeight > MaxCanvasPixels)
+            throw new InvalidDataException(
+                $"The APNG picture is empty, wider or taller than {MaxCanvasSide} pixels, or larger than {MaxCanvasPixels / 1_000_000} megapixels.");
 
         var animation = chunks.FirstOrDefault(c => c.Type == "acTL");
         if (animation is null || animation.Data.Length != 8)

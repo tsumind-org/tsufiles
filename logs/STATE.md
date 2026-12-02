@@ -8,8 +8,10 @@
 
 - [ ] 👤 Duyệt + gộp **#182** (DT1b: vùng code owner - chữ ký Authenticode, mã menu Explorer, CI, ADR-0003 mục 9).
       Sau khi gộp: `git grep -i filee` ngoài lịch sử chỉ còn tên ở bảng ADR-0003 mục 9.
-- [ ] ⚡ TIẾP THEO: **Phase NN1-B** (`docs/PLAN.md`; bắt đầu bằng đo cảnh báo .NET `-warnaserror`, rồi `THREAT_MODEL.md`),
-      sau đó **Phase NN1-W** (khối bắt buộc website).
+- [ ] 👤 Duyệt + gộp **#184** (website TypeScript strictest + `astro check`; chạm `website/src/lib/ung-ho.ts`) và **#185**
+      (`TreatWarningsAsErrors` trong `Directory.Build.props`) - Phase NN1-B.
+- [ ] ⚡ TIẾP THEO: **Phase NN1-W** (khối bắt buộc website, `docs/PLAN.md`). Sau đó: fuzz còn thiếu (Shapefile/DBF, XLS,
+      `BrowserDragFormats`, `SetupPayload` - THREAT_MODEL mục 4), INT1 đợt 2.
 - [ ] Phase TM7b (`docs/PLAN.md`): phần chờ mở khoá bên ngoài - email `security@tsumind.com` (TM10), B10 updater + gói
       trên tên mới, TM11 bỏ đọc tên cũ. B9 đã xong (#160).
 - [ ] Đo PowerPoint qua Microsoft Office bằng `pptx-1.pptx` (phiếu `20261127-01` mục 5; OCR mặc định `vie` đã có). Cần máy
@@ -20,8 +22,9 @@
     dạng tệp hiện có (trình cập nhật đọc chúng); ghi vào `docs/vi/PHAT-HANH.md`.
   - `tools/thuong-hieu/tao-tai-san.py` có thể ghi `tsufiles.ico` không tất định (phiếu `20261125-02` mục 2.4) - kiểm.
 - [ ] Chờ phiếu toàn hệ / repo khác:
-  - INT1 đợt 2: cổng phiên bản theo bản kê chung + modal khoá - CHỜ `20261127-CN1` mục 3.3 tách nền tảng (không thì khoá
-    macOS 2.4.1).
+  - INT1 đợt 2: cổng phiên bản theo bản kê chung + modal khoá - HẾT CHỜ (02/12/2026): CN1 xử lý ở bộ quy ước v11.6.0,
+    `APP_INTEGRITY.md` v1.2.0 mục 2.1.1 (`platforms` + `paused`, macOS tạm dừng không bị khoá oan), 2.5 chuyển tiếp
+    `phien-ban.json`, 8.1 cổng phát hành + `app-integrity.json`. Cần sync bộ quy ước v11.6.0 trước.
   - V1 (thống nhất phiên bản, `20261117-V1`): tsufiles là bước 5, chờ bước 2-4 (tsucwico, tsuswico, tsutramon). Giữ bộ tệp
     tên cũ `tsudev-files-*` cho updater 2.4.0-vn.1.
   - P2 phân phối tin cậy: `~/projects/logs/handover/20261117-P2_*.md` hàng 4 + `.standards/docs/DISTRIBUTION_TRUST.md`,
@@ -54,6 +57,11 @@
 | --- | --- | --- |
 
 ## Đã hoàn thành (mới nhất trên cùng)
+
+- 02/12/2026 - Phase NN1-B (chờ 👤 #184, #185): đo 0 cảnh báo .NET ⇒ #185 bật `TreatWarningsAsErrors` (NU1901/NU1902 giữ
+  cảnh báo); #184 website strictest + `astro check` (sửa lỗi thật `laNgoai` ném ReferenceError ⇒ liên kết cùng trang mở tab
+  mới); `docs/THREAT_MODEL.md` STRIDE 7 bề mặt + miễn C + crypto-agility; fuzz thêm 13 mục tiêu (3D, FBX, FIT, ALZ, EGG,
+  DICOM, FITS, APNG, hộp MP4) - lượt 5.000 vòng tìm + sửa APNG treo (trần 64 MP, cạnh 16.384) và EGG cấp phát 1,8 GiB.
 
 - 02/12/2026 - Phase DT1 (uỷ quyền chủ dự án: bỏ tên cũ không cần thiết): #181 ĐÃ GỘP (PRODID iCalendar TsuMIND, tệp
   tạm, khoá phông, mutex, định danh, chú thích, dữ liệu test); #182 mở chờ 👤 (vùng code owner). Tên bản đã cài còn

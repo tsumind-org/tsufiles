@@ -157,17 +157,24 @@ mục ở ADR-0003 mục 9; CI xanh.
 
 Không viết lại stack (.NET giữ theo hàng "Fork có sẵn" bảng 5.2, mục 8 điểm 5).
 
-- [ ] Quy tắc 4: bật `TreatWarningsAsErrors` cho mọi dự án .NET - đo số cảnh báo hiện có (`dotnet build -warnaserror`
+- [x] Quy tắc 4: bật `TreatWarningsAsErrors` cho mọi dự án .NET - đo số cảnh báo hiện có (`dotnet build -warnaserror`
       thử), sửa hết, rồi bật ở **PR riêng**; tắt cảnh báo nào phải có chú thích lý do tại chỗ (`NoWarn` CS1591/CS1573 có sẵn)
-- [ ] Quy tắc 1 + 4: website - `tsconfig.json` kế thừa `astro/tsconfigs/strictest` (`strict` + `noUncheckedIndexedAccess`)
+- [x] Quy tắc 1 + 4: website - `tsconfig.json` kế thừa `astro/tsconfigs/strictest` (`strict` + `noUncheckedIndexedAccess`)
       cho `website/src/lib/*.ts`, chạy `astro check` trong `website.yml`
-- [ ] Quy tắc 5: `docs/THREAT_MODEL.md` (STRIDE) - gom từ `docs/vi/KIEN-TRUC-BAO-MAT.md` mục 2 theo từng bề mặt: tệp đầu vào
+- [x] Quy tắc 5: `docs/THREAT_MODEL.md` (STRIDE) - gom từ `docs/vi/KIEN-TRUC-BAO-MAT.md` mục 2 theo từng bề mặt: tệp đầu vào
       + engine ngoài, updater, kéo thả từ trình duyệt, Explorer/Finder/Nautilus, chia sẻ điện thoại (Lotus Share), CLI/watch folder
-- [ ] Quy tắc 2: mô-đun C cũ `src/Filee.ExplorerMenu/` (kế thừa, không đọc nội dung tệp) - ghi miễn trong THREAT_MODEL;
+- [x] Quy tắc 2: mô-đun C cũ `src/Filee.ExplorerMenu/` (kế thừa, không đọc nội dung tệp) - ghi miễn trong THREAT_MODEL;
       không thêm mã C/C++ mới. Fuzz bộ đọc định dạng có sẵn (`fuzz.yml`, hằng tuần) - rà danh sách mục tiêu đủ bộ phân tích
       định dạng tự viết
-- [ ] Quy tắc 6: chữ ký cập nhật (ECDSA P-256 trên `SHA256SUMS`, `.sig` rời) chưa mang tên thuật toán - định dạng có sẵn
+- [x] Quy tắc 6: chữ ký cập nhật (ECDSA P-256 trên `SHA256SUMS`, `.sig` rời) chưa mang tên thuật toán - định dạng có sẵn
       được giữ; khi đổi định dạng ký/`phien-ban.json` schema 2 thì thêm `alg` + phiên bản (ghi vào `docs/vi/PHAT-HANH.md`)
+- [ ] Fuzz còn thiếu (THREAT_MODEL mục 4): Shapefile + DBF, XLS (`XlsLayout`), `BrowserDragFormats`, `SetupPayload` -
+      cần bộ dựng tệp mẫu dùng chung
+
+Tiến độ 02/12/2026: đo 0 cảnh báo (Linux Debug/Release, CI Windows ARM64) ⇒ bật thẳng ở **#185** (👤 `Directory.Build.props`);
+website strictest + `astro check` trong `npm run build` ở **#184** (👤 `ung-ho.ts`; sửa lỗi thật `laNgoai` ReferenceError);
+THREAT_MODEL + miễn C + crypto-agility (THREAT_MODEL mục 3, 5) + 13 mục tiêu fuzz mới ở PR `docs/nn1b-threat-model` - lượt
+5.000 vòng tìm ra và sửa 2 lỗi (APNG treo, EGG cấp phát 1,8 GiB).
 
 Nghiệm thu: build `-warnaserror` xanh trên CI; `astro check` 0 lỗi; THREAT_MODEL có bảng STRIDE cho mỗi bề mặt.
 
