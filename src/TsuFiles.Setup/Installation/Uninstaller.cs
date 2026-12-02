@@ -1,12 +1,12 @@
 // Removes TsuFiles:
-//  1. "Filee.exe --uninstall-cleanup", as the signed-in user: Filee quits and removes what it registered for that user
+//  1. "TsuFiles.exe --uninstall-cleanup", as the signed-in user: TsuFiles quits and removes what it registered for that user
 //     (Explorer menu entries, the Send To shortcut, the startup entry, the Windows 11 package) and the engines it
 //     downloaded;
 //  2. ends the programs of uninstall.json that still run (never anything else: a folder chosen by the user may hold
 //     other programs), removes the Explorer menu package if it is still there; a TsuFiles that can't be ended stops the
 //     uninstall here, before anything is deleted;
 //  3. removes the shortcuts, the PATH entry, the files of uninstall.json, the install folder and the uninstall entry;
-//  4. deletes the settings (%APPDATA%\Filee) only when the user asked for it: by default they stay for a reinstall.
+//  4. deletes the settings (%APPDATA%\TsuFiles) only when the user asked for it: by default they stay for a reinstall.
 // A file Windows keeps in use (FileeExplorerMenu.dll loaded by Explorer, the running uninstall.exe) is moved out of
 // the folder into the trash folder and deleted at the next restart, so the folder itself goes now. With the trash on
 // another volume it is renamed in place; without administrator rights Windows won't delete that one at the restart, so
@@ -192,7 +192,7 @@ public sealed class Uninstaller(SetupContext context)
     /// <summary>
     /// Whether TsuFiles still runs after it was ended: it can't be ended, or an elevated uninstaller may not look at another
     /// account's TsuFiles. Without administrator rights every other account's is out of sight, but a per-user folder
-    /// isn't theirs to run from. Looks at processes, not at whether Filee.exe is in use: Explorer showing its icon, or
+    /// isn't theirs to run from. Looks at processes, not at whether TsuFiles.exe is in use: Explorer showing its icon, or
     /// Apps in Settings, holds it just the same.
     /// </summary>
     private bool StaysRunning(string folder, InstallRecord record)

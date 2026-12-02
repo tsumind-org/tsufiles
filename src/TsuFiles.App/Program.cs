@@ -97,7 +97,7 @@ internal static class Program
         }
 
         Log.LogInformation("{Startup}", startup);
-        if (Elevation.ShellCannotReachFilee)
+        if (Elevation.ShellCannotReachApp)
             Log.LogWarning("TsuFiles runs as administrator ({Elevation}) while Explorer doesn't: Explorer can't drop files on it, " +
                            "use its menu or have its selection read", Elevation);
 
@@ -202,7 +202,7 @@ internal static class Program
                 if (!instance.WaitForFirstToExit(left > TimeSpan.FromSeconds(5) ? left : TimeSpan.FromSeconds(5)))
                     return 1;
             }
-            // The mutex is released just before the process ends: wait for the end, so Filee.exe is no longer in use.
+            // The mutex is released just before the process ends: wait for the end, so TsuFiles.exe is no longer in use.
             if (!WaitForOtherProcessesOfThisExe(deadline))
                 return 1;
             if (Options.UninstallCleanup)

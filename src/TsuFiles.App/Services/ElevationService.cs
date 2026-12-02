@@ -42,7 +42,7 @@ public sealed partial class ElevationService : ObservableObject
     public ElevationState State { get; }
 
     /// <summary>Explorer can't drop files on TsuFiles, use its menu, or have its selection read: show the warning.</summary>
-    public bool ShellCannotReachFilee => State.ShellCannotReachFilee;
+    public bool ShellCannotReachApp => State.ShellCannotReachApp;
 
     /// <summary>The last restart attempt failed (the Home page says so).</summary>
     [ObservableProperty] private bool _restartFailed;
@@ -56,7 +56,7 @@ public sealed partial class ElevationService : ObservableObject
         executable ??= Environment.ProcessPath;
         if (string.IsNullOrEmpty(executable))
         {
-            _log.LogWarning("Restart without administrator rights: the path of Filee.exe is unknown");
+            _log.LogWarning("Restart without administrator rights: the path of TsuFiles.exe is unknown");
             RestartFailed = true;
             return false;
         }

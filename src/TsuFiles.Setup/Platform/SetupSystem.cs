@@ -25,7 +25,7 @@ public interface ISetupSystem
     /// </summary>
     bool IsExplorerMenuCurrent(string installFolder);
 
-    /// <summary>Registers the sparse package next to Filee.exe; returns why not, or null when it worked.</summary>
+    /// <summary>Registers the sparse package next to TsuFiles.exe; returns why not, or null when it worked.</summary>
     string? RegisterExplorerMenu(string installFolder, bool removeFirst);
 
     void UnregisterExplorerMenu();
@@ -118,7 +118,7 @@ public class WindowsSetupSystem(SetupLog log, bool seeOtherAccounts = false) : I
     /// <summary>Windows PowerShell with Setup's rights (the Appx cmdlets); the error message, or null.</summary>
     private string? RunPowerShell(Func<string, string> buildScript)
     {
-        var errorFile = Path.Combine(Path.GetTempPath(), $"Filee-Setup-powershell-{Guid.NewGuid():N}.txt");
+        var errorFile = Path.Combine(Path.GetTempPath(), $"TsuFiles-Setup-powershell-{Guid.NewGuid():N}.txt");
         try
         {
             using var process = Process.Start(ExplorerMenuRegistration.CreateStartInfo(buildScript(errorFile), elevated: false));
@@ -151,7 +151,7 @@ public class WindowsSetupSystem(SetupLog log, bool seeOtherAccounts = false) : I
 
     public virtual int RunAndWait(string executable, string arguments, TimeSpan timeout)
     {
-        // Something that isn't a program (a damaged or half-written Filee.exe) makes Windows show "This app can't run
+        // Something that isn't a program (a damaged or half-written TsuFiles.exe) makes Windows show "This app can't run
         // on your PC" and wait for an answer, even with Setup's error mode: never start one.
         if (!IsProgram(executable))
         {

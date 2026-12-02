@@ -1,5 +1,5 @@
 // What this program is when it starts. With a payload it is Setup. Without one it is the uninstaller only under the
-// uninstaller's name (uninstall.exe: what Setup writes next to Filee.exe, and the copy it runs from %TEMP%), under the
+// uninstaller's name (uninstall.exe: what Setup writes next to TsuFiles.exe, and the copy it runs from %TEMP%), under the
 // build output's name (TsuFiles.Setup.exe, a development build) or with /UNINSTALL. Any other program without a payload is
 // a Setup.exe whose download didn't finish: the payload's trailer is the last part of the file (only the signature
 // comes after it), so a cut file has none. Run as the uninstaller, it said TsuFiles isn't installed in the Downloads
@@ -25,7 +25,7 @@ internal enum StartMode
 /// <param name="Problem">What is wrong, for the log (<see cref="StartMode.Damaged"/>, <see cref="StartMode.Incomplete"/>).</param>
 internal sealed record SetupStart(StartMode Mode, SetupPayload? Payload = null, string? Problem = null)
 {
-    /// <summary>The build output's name. Releases rename it (Filee-&lt;version&gt;-win-Setup.exe, uninstall.exe).</summary>
+    /// <summary>The build output's name. Releases rename it (tsudev-files-&lt;version&gt;-win-Setup.exe, uninstall.exe).</summary>
     public const string DevelopmentExe = "TsuFiles.Setup.exe";
 
     /// <param name="uninstall">/UNINSTALL: uninstall whatever the program carries.</param>

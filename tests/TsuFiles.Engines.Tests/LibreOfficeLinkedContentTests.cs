@@ -28,7 +28,7 @@ public class LibreOfficeLinkedContentTests(EngineFixture fx) : IClassFixture<Eng
                 <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="file:///C:/Users/someone/Pictures/id-card.jpg" TargetMode="External"/>
                 <Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="\\127.0.0.1\nonexistent\x.png" TargetMode="External"/>
                 <Relationship Id="rId4" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/oleObject" Target="../outside/sheet.xlsx" TargetMode="external"/>
-                <Relationship Id="rId5" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="https://filee.sh/" TargetMode="External"/>
+                <Relationship Id="rId5" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="https://example.com/" TargetMode="External"/>
                 </Relationships>
                 """,
             ["word/_rels/settings.xml.rels"] = """
@@ -48,7 +48,7 @@ public class LibreOfficeLinkedContentTests(EngineFixture fx) : IClassFixture<Eng
         Assert.Equal(original, Hash(docx));
         var parts = Read(copy);
         Assert.Contains("rId1", parts["word/_rels/document.xml.rels"]);
-        Assert.Contains("https://filee.sh/", parts["word/_rels/document.xml.rels"]);
+        Assert.Contains("https://example.com/", parts["word/_rels/document.xml.rels"]);
         Assert.DoesNotContain("id-card", parts["word/_rels/document.xml.rels"]);
         Assert.DoesNotContain("127.0.0.1", parts["word/_rels/document.xml.rels"]);
         Assert.DoesNotContain("outside", parts["word/_rels/document.xml.rels"]);
@@ -67,7 +67,7 @@ public class LibreOfficeLinkedContentTests(EngineFixture fx) : IClassFixture<Eng
             ["[Content_Types].xml"] = "<Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\"/>",
             ["word/_rels/document.xml.rels"] = """
                 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
-                <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="https://filee.sh/" TargetMode="External"/>
+                <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="https://example.com/" TargetMode="External"/>
                 </Relationships>
                 """,
         });
@@ -105,7 +105,7 @@ public class LibreOfficeLinkedContentTests(EngineFixture fx) : IClassFixture<Eng
                 <text:p><draw:frame><draw:image xlink:href="file:///C:/Users/someone/secret.png"/></draw:frame></text:p>
                 <text:p><draw:frame><draw:image xlink:href="\\127.0.0.1\share\x.png"/></draw:frame></text:p>
                 <text:section text:name="S"><text:section-source xlink:href="http://127.0.0.1:9/s.odt"/></text:section>
-                <text:p><text:a xlink:href="https://filee.sh/">site</text:a></text:p>
+                <text:p><text:a xlink:href="https://example.com/">site</text:a></text:p>
                 </office:text></office:body></office:document-content>
                 """,
             ["styles.xml"] = $"""<office:document-styles {OdfNamespaces}><office:styles><draw:fill-image draw:name="F" xlink:href="https://example.test/fill.png"/></office:styles></office:document-styles>""",
@@ -121,7 +121,7 @@ public class LibreOfficeLinkedContentTests(EngineFixture fx) : IClassFixture<Eng
         Assert.Contains("Pictures/inside.png", content);
         Assert.Contains("./Object 1", content);
         Assert.Contains("vnd.sun.star.script:Standard.Module1.Run", content);
-        Assert.Contains("https://filee.sh/", content);
+        Assert.Contains("https://example.com/", content);
         foreach (var gone in new[] { "secret.png", "next-to-it.png", "127.0.0.1" })
             Assert.DoesNotContain(gone, content);
         Assert.DoesNotContain("example.test", parts["styles.xml"]);
@@ -162,7 +162,7 @@ public class LibreOfficeLinkedContentTests(EngineFixture fx) : IClassFixture<Eng
             <img src="../outside/secret.png" alt="a"><img SRC='http://127.0.0.1:9/x.png'><img src=&#x66;ile:///C:/x.png>
             <img src="data:image/png;base64,AAAA" srcset="big.png 2x"><iframe src="other.html"></iframe>
             <p style="background-image: url(&quot;http://127.0.0.1:9/p.png&quot;)">text</p>
-            <a href="https://filee.sh/">site</a></body></html>
+            <a href="https://example.com/">site</a></body></html>
             """);
 
         var copy = LinkedContent.Strip(html, "html", folder);
@@ -173,7 +173,7 @@ public class LibreOfficeLinkedContentTests(EngineFixture fx) : IClassFixture<Eng
             Assert.DoesNotContain(gone, text);
         Assert.Contains("src=\"data:image/png;base64,AAAA\"", text);
         Assert.Contains("url(data:image/png;base64,AAAA)", text);
-        Assert.Contains("<a href=\"https://filee.sh/\">site</a>", text);
+        Assert.Contains("<a href=\"https://example.com/\">site</a>", text);
         Assert.Contains("alt=\"a\"", text);
     }
 

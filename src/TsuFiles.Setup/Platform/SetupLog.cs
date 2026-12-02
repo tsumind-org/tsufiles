@@ -1,4 +1,4 @@
-// Setup's log: one line per step in %TEMP%\Filee-Setup-<time>.log (or the /LOG= file). The elevated Setup and the
+// Setup's log: one line per step in %TEMP%\TsuFiles-Setup-<time>.log (or the /LOG= file). The elevated Setup and the
 // one that started it write into the same file.
 
 using System.Globalization;

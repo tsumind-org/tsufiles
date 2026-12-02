@@ -125,7 +125,7 @@ public sealed class EngineEnvironment(string dataDirectory)
     }
 
     /// <summary>True when package <paramref name="id"/> runs from TsuFiles's own copy (not the user's or the PC's).</summary>
-    public static bool UsesFileesCopy(string id) => OwnCopyFolder(id) is null
+    public static bool UsesOwnCopy(string id) => OwnCopyFolder(id) is null
         && FindBundled(id) is { } folder && FolderWithPrograms(id, folder) is not null;
 
     /// <summary>Searching the PC for engines; tests turn it off so the machine's tools don't change results.</summary>

@@ -100,7 +100,7 @@ public sealed class LibreOfficeConverter : IConverter
         Edges = BuildEdges(EngineEnvironment.LibreOfficeForSlides, EngineEnvironment.LibreOfficeForDocuments, EngineEnvironment.LibreOfficeForSheets);
         return _soffice is null
             ? EngineStatus.Unavailable("engine.reason.not_installed")
-            : !EngineEnvironment.UsesFileesCopy("libreoffice")
+            : !EngineEnvironment.UsesOwnCopy("libreoffice")
                 ? EngineStatus.Available(_soffice)
                 : EngineStatus.Available(_soffice, EngineVersions.Component("libreoffice"));
     }
@@ -292,12 +292,12 @@ public sealed class LibreOfficeConverter : IConverter
                 if (IsPrepared(slot))
                     continue;
 
-                var folder = Path.Combine(Path.GetTempPath(), "filee-warmup-" + Guid.NewGuid().ToString("N")[..8]);
+                var folder = Path.Combine(Path.GetTempPath(), "tsufiles-warmup-" + Guid.NewGuid().ToString("N")[..8]);
                 try
                 {
                     Directory.CreateDirectory(folder);
                     var input = Path.Combine(folder, "warmup.txt");
-                    await File.WriteAllTextAsync(input, "Filee", cancellationToken);
+                    await File.WriteAllTextAsync(input, "TsuFiles", cancellationToken);
                     await RunAsync(soffice, slot, FilterFor("txt", "pdf", pdfA: false), folder, input, cancellationToken, probe: false);
                     prepared++;
                 }

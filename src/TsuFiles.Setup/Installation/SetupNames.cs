@@ -44,10 +44,10 @@ public static class SetupNames
         return !File.Exists(exe) && File.Exists(legacy) ? legacy : exe;
     }
 
-    /// <summary>The uninstaller next to Filee.exe (UpdateService.IsInstalled looks for it).</summary>
+    /// <summary>The uninstaller next to TsuFiles.exe (UpdateService.IsInstalled looks for it).</summary>
     public const string UninstallerExe = "uninstall.exe";
 
-    /// <summary>The list of installed files next to Filee.exe: what the uninstaller removes and an update replaces.</summary>
+    /// <summary>The list of installed files next to TsuFiles.exe: what the uninstaller removes and an update replaces.</summary>
     public const string InstallRecordFile = "uninstall.json";
 
     /// <summary>The "tsufiles" command (cli\tsufiles.cmd; 2.4.0-vn.*: "filee", cli\filee.cmd), the folder Setup puts on PATH.</summary>
@@ -76,7 +76,7 @@ public static class SetupNames
     public const string InnoVersionValue = "Inno Setup: Setup Version";
     public const string InnoLanguageValue = "Inno Setup: Language";
 
-    /// <summary>Windows 10 1809: the oldest Windows Filee runs on (Inno Setup's MinVersion).</summary>
+    /// <summary>Windows 10 1809: the oldest Windows TsuFiles runs on (Inno Setup's MinVersion).</summary>
     public const int MinimumBuild = 17763;
 
     /// <summary>Where Microsoft offers the Visual C++ Redistributable (x64).</summary>

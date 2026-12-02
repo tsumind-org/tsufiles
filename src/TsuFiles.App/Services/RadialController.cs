@@ -182,7 +182,7 @@ public sealed class RadialController(
         // Explorer's drag out (TsuFiles runs as administrator). Tells "the donut didn't react" reports apart.
         if (!_dragReachedDonut && Throttle.TryEnter("no-drag-enter", out var held))
             log.LogInformation("Drag gesture ended without a drag entering the donut{Elevation}{Held}",
-                Program.Elevation.ShellCannotReachFilee ? " (TsuFiles runs as administrator: Windows blocks drops from Explorer)" : "",
+                Program.Elevation.ShellCannotReachApp ? " (TsuFiles runs as administrator: Windows blocks drops from Explorer)" : "",
                 LogThrottle.HeldText(held));
         // Nothing was brought to the donut: the window is invisible but catches clicks, so go right away.
         if (!viewModel.HasFiles && !_window!.DonutControl.IsInProgressMode)

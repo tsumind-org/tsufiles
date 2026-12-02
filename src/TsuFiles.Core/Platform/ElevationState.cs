@@ -32,7 +32,7 @@ public sealed record ElevationState(IntegrityLevel Process, IntegrityLevel Shell
     /// over through its menu. Unknown levels never count, and neither does a PC where Explorer runs elevated too
     /// (UAC switched off).
     /// </summary>
-    public bool ShellCannotReachFilee =>
+    public bool ShellCannotReachApp =>
         Process >= IntegrityLevel.High && Shell != IntegrityLevel.Unknown && Shell < Process;
 
     /// <summary>

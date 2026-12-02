@@ -216,7 +216,7 @@ public partial class LocalizationTests
     public void The_ui_font_is_noto_sans_then_the_system_fonts()
     {
         var families = ThemeService.FontFamilies("vi").Split(", ").ToList();
-        Assert.Equal("fonts:Filee#Noto Sans", families[0]);
+        Assert.Equal("fonts:TsuFiles#Noto Sans", families[0]);
         Assert.Single(families, f => f.StartsWith("fonts:", StringComparison.Ordinal));
         Assert.Contains("Malgun Gothic", families);
         Assert.Contains("Microsoft YaHei", families);

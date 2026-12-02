@@ -82,7 +82,7 @@ public class SetupWindowTests
         var model = new SetupViewModel(texts, runner, "2.0.0", choices, previous, engines, modernMenuSupported: true,
             neededSpace: 420_000_000, uninstall: uninstall)
         {
-            LogFile = @"C:\Users\me\AppData\Local\Temp\Filee-Setup-20261020-101500.log",
+            LogFile = @"C:\Users\me\AppData\Local\Temp\TsuFiles-Setup-20261020-101500.log",
             SettingsFolder = @"C:\Users\me\AppData\Roaming\Filee",
         };
         return (model, texts, runner);

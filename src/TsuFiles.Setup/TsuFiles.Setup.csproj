@@ -1,8 +1,8 @@
 <!--
-  TsuFiles.Setup: Filee's own Windows installer and uninstaller (Filee-<version>-win-Setup.exe, uninstall.exe).
+  TsuFiles.Setup: TsuFiles' own Windows installer and uninstaller (tsudev-files-<version>-win-Setup.exe, uninstall.exe).
   build/build-installer.ps1 publishes it as one self-contained, trimmed file (no .NET needed on the PC) and appends
   the published app to it as a compressed payload (build/tools/make-setup.cs). The same program without a payload,
-  copied next to Filee.exe as uninstall.exe, is the uninstaller.
+  copied next to TsuFiles.exe as uninstall.exe, is the uninstaller.
   It shares the app's look (Styles/Soft.axaml, SoftPalette) and translations (Assets/i18n). It uses Windows' own UI
   fonts instead of the app's embedded Noto fonts (37 MB): Setup is downloaded on every update.
 -->

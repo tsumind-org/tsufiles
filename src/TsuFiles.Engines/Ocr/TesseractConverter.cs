@@ -73,7 +73,7 @@ public sealed class TesseractConverter : IConverter
     {
         _executable = Locate();
         return _executable is null ? EngineStatus.Unavailable("engine.reason.not_installed")
-            : EngineStatus.Available(_executable, EngineEnvironment.UsesFileesCopy("tesseract") ? EngineVersions.Component("tesseract") : null);
+            : EngineStatus.Available(_executable, EngineEnvironment.UsesOwnCopy("tesseract") ? EngineVersions.Component("tesseract") : null);
     }
 
     /// <summary>The user's chosen copy, TsuFiles's download, then one installed on the system.</summary>

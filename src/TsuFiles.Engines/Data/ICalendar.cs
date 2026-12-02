@@ -481,7 +481,7 @@ internal static partial class ICalendar
         var output = new StringBuilder();
         Line(output, "BEGIN:VCALENDAR");
         Line(output, "VERSION:2.0");
-        Line(output, "PRODID:-//Filee//Filee//EN");
+        Line(output, "PRODID:-//TsuMIND//TsuFiles//EN");
         var zones = new Dictionary<string, (TimeZoneInfo Zone, DateTimeOffset Instant, bool HasStart)>(StringComparer.OrdinalIgnoreCase);
         foreach (var component in components)
         {
