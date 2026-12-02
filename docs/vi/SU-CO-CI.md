@@ -16,13 +16,15 @@ check xanh nên không gộp được.
 
 ## 2. PR không có run (sự kiện bị rơi)
 
-1. Kiểm trạng thái GitHub: `tools/kich-lai-ci.sh` (chế độ chỉ báo). Script đọc `githubstatus.com`; còn sự cố ở
-   Actions/Webhooks/Pull Requests/Git Operations/API thì thoát mã 2 và **không làm gì**: kích lại lúc đó vô ích.
-   Agent ghi một dòng vào `logs/STATE.md` (PR nào, chờ GitHub khôi phục) rồi làm việc khác - không dừng phiên, không
-   vòng `sleep` chỉ để chờ.
-2. GitHub hết sự cố: `tools/kich-lai-ci.sh --lam` (hoặc `--lam <số PR>`). Script chỉ xét PR của tài khoản agent đứng yên
-   quá 10 phút mà commit đầu không có run Actions, đóng rồi mở lại PR (không đổi mã, không commit) để GitHub phát lại
-   sự kiện, rồi kiểm trong 3 phút phải thấy run.
+1. Kiểm: `tools/kich-lai-ci.sh` (chế độ chỉ báo). Script đọc `githubstatus.com` (Actions/Webhooks/Pull Requests/Git
+   Operations/API) và liệt kê PR của tài khoản agent đứng yên quá 10 phút mà commit đầu 0 run Actions. Ghi một dòng vào
+   `logs/STATE.md` (PR nào, vì sao).
+2. Kích lại: `tools/kich-lai-ci.sh --lam` (hoặc `--lam <số PR>`), rồi kiểm trong 3 phút phải thấy run.
+   - GitHub còn sự cố: script chạy tay `ci.yml` + `security.yml` (hai workflow tạo check bắt buộc `build`, `Quét lộ bí mật
+     (gitleaks)`) bằng `gh workflow run --ref <nhánh>`. Lệnh đi qua API, không qua hàng đợi webhook, nên vẫn tạo run trong
+     lúc sự cố; run gắn SHA đầu nhánh nên ruleset tính (tsulink, phiếu KN3 bộ quy ước). Điều kiện: workflow ở nhánh đó có
+     `workflow_dispatch:` (có từ #196). Actions sập hẳn thì run có thể nằm `queued`: chờ, không chạy tay lặp lại.
+   - GitHub ổn: đóng rồi mở lại PR (không đổi mã, không commit) để GitHub phát lại sự kiện `pull_request`.
 3. Vẫn không có run (mã thoát 3): đẩy một commit rỗng lên nhánh PR (`git commit --allow-empty -m "ci: kích lại CI sau
    sự cố GitHub"` rồi `git push`) - tạo sự kiện mới (`synchronize`), nhưng chạy lại cả CI. Vẫn không được: báo chủ dự án kèm
    link PR và mục trạng thái GitHub; không thử thêm cách khác.

@@ -228,7 +228,8 @@ Phiếu `logs/handover/20261202-NB1R_*.md`, bộ quy ước ADR-0008 (`v12.0.0`)
 Bối cảnh: #194, #195 không có run suốt sự cố Webhooks/Actions của GitHub; CI đầy đủ khoảng 80 phút nên hàng đợi sau sự cố
 tan chậm. Quy trình: `docs/vi/SU-CO-CI.md`.
 
-- [x] `tools/kich-lai-ci.sh`: kiểm `githubstatus.com`, liệt kê PR agent 0 run Actions, `--lam` đóng/mở lại + kiểm chứng
+- [x] `tools/kich-lai-ci.sh`: kiểm `githubstatus.com`, liệt kê PR agent 0 run Actions, `--lam` chạy tay workflow (GitHub
+      sự cố) hoặc đóng/mở lại PR (GitHub ổn) + kiểm chứng; `ci.yml` thêm `workflow_dispatch` (security.yml đã có)
 - [x] `docs/vi/SU-CO-CI.md` (nhận dạng, xử lý, không làm), `AGENTS.md` B.4; phiếu KN gửi bộ quy ước để thành quy tắc chung
 - [ ] Đường nhanh: PR chỉ sửa `docs/`, `logs/`, `.standards/`, `*.md` chạy job nhẹ (lint + check-standards) mà vẫn thoả
       check bắt buộc `build` (sửa job `changes` trong `ci.yml` - workflow, chủ dự án duyệt)
