@@ -25,6 +25,9 @@
       trên tên mới, TM11 bỏ đọc tên cũ. B9 đã xong (#160).
 - [ ] Đo PowerPoint qua Microsoft Office bằng `pptx-1.pptx` (phiếu `20261127-01` mục 5; OCR mặc định `vie` đã có). Cần máy
       Windows thử (bộ nhớ agent "Windows test files").
+- [ ] ⏳ 03/12: #194 (STATE/PLAN) và #195 (sync bộ quy ước v12.1.0, chủ dự án đã duyệt) 0 run Actions do sự cố GitHub
+      "Incident with Webhooks and Actions". GitHub khôi phục ⇒ `tools/kich-lai-ci.sh --lam`, xanh thì gộp
+      (`docs/vi/SU-CO-CI.md`). Phase CI1 (`docs/PLAN.md`) còn 2 mục: đường nhanh PR tài liệu, rút ngắn CI.
 - [ ] Tồn kỹ thuật:
   - Gói Windows ARM64 chưa có trong `release.yml` (chỉ win-x64); engine ARM64 đã ở `tsumind-org/tsufiles-assets` (UQ2).
   - `PACKAGING.md` 4.1 muốn một `SHA256SUMS` gộp mọi tệp: chỉ THÊM tệp gộp mới ở bản phát hành kế, không đổi tên/định

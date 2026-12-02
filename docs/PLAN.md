@@ -223,6 +223,20 @@ Phiếu `logs/handover/20261202-NB1R_*.md`, bộ quy ước ADR-0008 (`v12.0.0`)
       `check-network-egress.sh` đạt
 - [ ] Test chế độ máy bay + đo proxy trước phát hành: 0 yêu cầu ngoài E1-E5; `/privacy/` đúng câu chữ ADR-0008
 
+## Phase CI1 - CI ngắn và bền khi GitHub sự cố (03/12/2026, chủ dự án uỷ quyền)
+
+Bối cảnh: #194, #195 không có run suốt sự cố Webhooks/Actions của GitHub; CI đầy đủ khoảng 80 phút nên hàng đợi sau sự cố
+tan chậm. Quy trình: `docs/vi/SU-CO-CI.md`.
+
+- [x] `tools/kich-lai-ci.sh`: kiểm `githubstatus.com`, liệt kê PR agent 0 run Actions, `--lam` đóng/mở lại + kiểm chứng
+- [x] `docs/vi/SU-CO-CI.md` (nhận dạng, xử lý, không làm), `AGENTS.md` B.4; phiếu KN gửi bộ quy ước để thành quy tắc chung
+- [ ] Đường nhanh: PR chỉ sửa `docs/`, `logs/`, `.standards/`, `*.md` chạy job nhẹ (lint + check-standards) mà vẫn thoả
+      check bắt buộc `build` (sửa job `changes` trong `ci.yml` - workflow, chủ dự án duyệt)
+- [ ] Đo và rút ngắn CI đầy đủ: thời gian từng job, chia/thu gọn test giao diện Windows, cache build; mục tiêu < 40 phút
+
+Nghiệm thu: PR chỉ tài liệu xanh < 10 phút; CI đầy đủ < 40 phút; script chạy đúng cả lúc GitHub sự cố (thoát 2) và sau
+khôi phục (kích lại + có run).
+
 ## Phase chờ bên ngoài (giữ ở TM7b)
 
 - TM7XR: đồng bộ bộ quy ước v10.10.0 khi `tsumind-standards` có tag.
