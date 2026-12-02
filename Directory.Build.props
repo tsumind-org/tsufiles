@@ -13,6 +13,12 @@
     <!-- Missing XML docs are reported by review, not by the compiler; documenting only the non-obvious
          parameters of a member is fine (CS1573). -->
     <NoWarn>$(NoWarn);CS1591;CS1573</NoWarn>
+    <!-- TsuFiles: cảnh báo = lỗi (LANGUAGE_SELECTION.md 5.2 quy tắc 4, Phase NN1-B; đo 02/12/2026: 0 cảnh báo trên
+         Linux Debug/Release và CI Windows). Tắt một cảnh báo phải có chú thích lý do ngay tại chỗ, như NoWarn ở trên. -->
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- Lỗ hổng gói NuGet mức thấp/trung bình (NU1901/NU1902) giữ là cảnh báo: tin báo mới xuất hiện không được chặn
+         restore của bản vá khẩn; mức cao/nghiêm trọng (NU1903/NU1904) là lỗi. Dependabot + Scorecard theo dõi cả hai. -->
+    <WarningsNotAsErrors>$(WarningsNotAsErrors);NU1901;NU1902</WarningsNotAsErrors>
 
     <Version>2.4.1</Version>
     <!-- TsuFiles: tên hiển thị trong thuộc tính tệp (ProductName); tệp chạy ứng dụng là TsuFiles từ bản 2.4.1 (ADR-0003 T3b). -->
