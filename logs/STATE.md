@@ -6,6 +6,8 @@
 
 ## Hàng đợi task (làm từ trên xuống)
 
+- [ ] 👤 Duyệt + gộp **#182** (DT1b: vùng code owner - chữ ký Authenticode, mã menu Explorer, CI, ADR-0003 mục 9).
+      Sau khi gộp: `git grep -i filee` ngoài lịch sử chỉ còn tên ở bảng ADR-0003 mục 9.
 - [ ] ⚡ TIẾP THEO: **Phase NN1-B** (`docs/PLAN.md`; bắt đầu bằng đo cảnh báo .NET `-warnaserror`, rồi `THREAT_MODEL.md`),
       sau đó **Phase NN1-W** (khối bắt buộc website).
 - [ ] Phase TM7b (`docs/PLAN.md`): phần chờ mở khoá bên ngoài - email `security@tsumind.com` (TM10), B10 updater + gói
@@ -52,6 +54,10 @@
 | --- | --- | --- |
 
 ## Đã hoàn thành (mới nhất trên cùng)
+
+- 02/12/2026 - Phase DT1 (uỷ quyền chủ dự án: bỏ tên cũ không cần thiết): #181 ĐÃ GỘP (PRODID iCalendar TsuMIND, tệp
+  tạm, khoá phông, mutex, định danh, chú thích, dữ liệu test); #182 mở chờ 👤 (vùng code owner). Tên bản đã cài còn
+  đọc giữ - bảng ở ADR-0003 mục 9. `dl.filee.sh` đã hết từ UQ2. AKB `LES-20261202-1614-feef`.
 
 - 02/12/2026 - Dọn STATE: hàng đợi chỉ còn việc mở; lịch sử <= 19/11 + quyết định đã thay sang `logs/STATE-luu-tru.md`.
 
