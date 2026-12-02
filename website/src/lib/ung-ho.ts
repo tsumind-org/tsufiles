@@ -82,7 +82,11 @@ export function kiemKenh(kenh: unknown[]): KenhUngHo[] {
       href = u.href;
     }
     if (CAM.test(JSON.stringify(k))) throw loi('còn trỏ tới dự án gốc/kênh cũ');
-    return { ten: ten.trim(), moTa: moTa.trim(), url: href, chiTiet: (chiTiet as string[] | undefined) ?? [], anhQr: anhQr as string | undefined, vietqr: vietqr as VietQr | undefined };
+    const kq: KenhUngHo = { ten: ten.trim(), moTa: moTa.trim(), chiTiet: (chiTiet as string[] | undefined) ?? [] };
+    if (href) kq.url = href;
+    if (anhQr) kq.anhQr = anhQr as string;
+    if (vietqr !== undefined) kq.vietqr = vietqr as VietQr;
+    return kq;
   });
 }
 

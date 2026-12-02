@@ -102,7 +102,7 @@ const vd = ban?.goi.find((g) => g.ten.endsWith('-win-Setup.exe'))?.ten ?? 'tsude
       <h2 id="kiem-tra">Kiểm tra tệp trước khi chạy</h2>
       <p>Mỗi bản phát hành có tệp <code>*SHA256SUMS.txt</code> chứa mã SHA-256 của từng gói, kèm chữ ký <code>.sig</code>. So mã của tệp bạn tải với mã ở trên hoặc trong tệp đó.</p>
       <p>Windows (PowerShell):</p>
-      <pre tabindex="0"><code>Get-FileHash .\{vd} -Algorithm SHA256</code></pre>
+      <pre tabindex="0"><code>{`Get-FileHash .\\${vd} -Algorithm SHA256`}</code></pre>
       <p>macOS, Linux (đặt tệp SHA256SUMS cùng thư mục):</p>
       <pre tabindex="0"><code>sha256sum -c --ignore-missing tsudev-files-*-SHA256SUMS.txt     # macOS: shasum -a 256 -c</code></pre>
       <div class="chu-y">

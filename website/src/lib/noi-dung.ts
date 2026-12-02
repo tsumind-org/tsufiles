@@ -7,6 +7,7 @@ export const SAN_PHAM = 'TsuFiles';
 export const REPO = 'tsumind-org/tsufiles';
 export const REPO_URL = `https://github.com/${REPO}`;
 export const RELEASES_URL = `${REPO_URL}/releases/latest`;
+import { SITE } from './ten-mien.mjs';
 export { SITE, TRANG_CHU, TEN_MIEN } from './ten-mien.mjs';
 
 // Gốc repo: build chạy trong thư mục website/ (npm run build), nên gốc là thư mục cha.
@@ -40,7 +41,7 @@ export function slug(text: string): string {
 
 function viTriLienKet(href: string, tepMd: string): string {
   if (/^(https?:|mailto:|#)/.test(href)) return href;
-  const [duong, neo] = href.split('#', 2);
+  const [duong = '', neo] = href.split('#', 2);
   const tuyetDoi = normalize(join(dirname(tepMd), decodeURI(duong))).replace(/\\/g, '/').replace(/\/$/, '');
   const trang = TRANG_MD[tuyetDoi];
   if (trang) return neo ? `${trang.split('#')[0]}#${neo}` : trang;
@@ -158,7 +159,7 @@ export function banMoiNhat(): Promise<BanPhatHanh | null> {
       if (!res2.ok) throw new Error(`Tải ${s.name}: ${res2.status}`);
       for (const dong of (await res2.text()).split('\n')) {
         const m = dong.trim().match(/^([0-9a-fA-F]{64})\s+\*?(.+)$/);
-        if (m) bang.set(m[2].trim(), m[1].toLowerCase());
+        if (m?.[1] && m[2]) bang.set(m[2].trim(), m[1].toLowerCase());
       }
     }
     const goi: GoiTai[] = [];
