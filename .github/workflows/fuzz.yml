@@ -1,4 +1,5 @@
-# TsuFiles: fuzz sâu hằng tuần cho các bộ đọc định dạng tự viết (tests/TsuFiles.Engines.Tests/ForkFuzzTests.cs).
+# TsuFiles: fuzz sâu hằng tuần cho các bộ đọc định dạng tự viết (lớp ForkFuzzTests của Engines.Tests + Setup.Tests,
+# bộ máy chung tests/Shared/FuzzHarness.cs).
 # CI thường chạy 200 vòng mỗi mục tiêu; ở đây 20.000. Seed cố định: lỗi tái hiện được bằng cùng số vòng.
 name: Fuzz
 
@@ -29,4 +30,6 @@ jobs:
       - name: Fuzz
         env:
           TSUFILES_FUZZ_ITERATIONS: ${{ inputs.iterations || '20000' }}
-        run: dotnet test tests/TsuFiles.Engines.Tests --filter "FullyQualifiedName~ForkFuzzTests" --logger "console;verbosity=normal"
+        run: |
+          dotnet test tests/TsuFiles.Engines.Tests --filter "FullyQualifiedName~ForkFuzzTests" --logger "console;verbosity=normal"
+          dotnet test tests/TsuFiles.Setup.Tests --filter "FullyQualifiedName~ForkFuzzTests" --logger "console;verbosity=normal"
