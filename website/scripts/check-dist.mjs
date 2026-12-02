@@ -90,8 +90,23 @@ for (const [ten, duong] of lienKet) {
   let pb = null;
   try { pb = JSON.parse(readFileSync(tep, 'utf8')); } catch (e) { loi.push(`phien-ban.json: không đọc được (${e.message})`); }
   if (pb) {
-    const khoa = Object.keys(pb).sort().join(',');
+    const khoa = Object.keys(pb).filter((k) => k !== 'platforms').sort().join(',');
     if (khoa !== 'moiNhat,phienBan,schema,toiThieu') loi.push(`phien-ban.json: khóa sai: ${khoa}`);
+    // `platforms` (tuỳ chọn, APP_INTEGRITY 2.1.1; bản đã cài bỏ qua): nền tảng tạm dừng (ADR-0005 macOS, ADR-0008
+    // Linux) ghi `paused: true`. Ở schema 1, khóa CHẶN là `toiThieu` (`moiNhat` chỉ để báo có bản mới), nên quy tắc
+    // "nhỏ nhất" của APP_INTEGRITY 2.1.1 là: toiThieu <= moiNhat của MỌI nền tảng (kể cả paused) - bản Linux/macOS cũ
+    // không bị khoá vì Windows ra bản.
+    if (pb.platforms !== undefined) {
+      const tenHopLe = ['windows', 'linux', 'macos', 'android', 'ios', 'web'];
+      for (const [ten, nt] of Object.entries(pb.platforms ?? {})) {
+        if (!tenHopLe.includes(ten)) loi.push(`phien-ban.json: nền tảng lạ: ${ten}`);
+        const khoaNt = Object.keys(nt ?? {}).sort().join(',');
+        if (!['moiNhat,phienBan', 'moiNhat,paused,phienBan'].includes(khoaNt)) loi.push(`phien-ban.json: platforms.${ten} khóa sai: ${khoaNt}`);
+        if (!/^\d+\.\d+\.\d+$/.test(String(nt?.phienBan))) loi.push(`phien-ban.json: platforms.${ten}.phienBan sai`);
+        if (!Number.isInteger(nt?.moiNhat) || nt.moiNhat < pb.toiThieu) loi.push(`phien-ban.json: platforms.${ten}.moiNhat phải là số nguyên >= toiThieu (nâng toiThieu sẽ khoá bản ${ten} không có bản để cập nhật)`);
+        if ('paused' in (nt ?? {}) && nt.paused !== true) loi.push(`phien-ban.json: platforms.${ten}.paused chỉ được là true`);
+      }
+    }
     if (pb.schema !== 1) loi.push('phien-ban.json: schema phải là 1');
     if (!/^\d+\.\d+\.\d+$/.test(String(pb.phienBan))) loi.push(`phien-ban.json: phienBan sai: ${pb.phienBan}`);
     if (!Number.isInteger(pb.moiNhat) || !Number.isInteger(pb.toiThieu)) loi.push('phien-ban.json: moiNhat/toiThieu phải là số nguyên');

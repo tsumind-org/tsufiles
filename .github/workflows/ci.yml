@@ -83,10 +83,8 @@ jobs:
 
           echo "code=$code" >> "$GITHUB_OUTPUT"
 
-  portable:
-    needs: changes
-    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
-    uses: ./.github/workflows/portable.yml
+  # Linux tạm dừng (ADR-0008, bộ quy ước ADR-0009): không gọi portable.yml nữa. Job test chạy trên runner Linux
+  # (metadata-linux) giữ - đó là môi trường test, không phải nền tảng phát hành.
 
   # The required check: passes when the Windows build and every UI test shard passed. Skipped (as on a
   # docs-only change) like the jobs it waits for, so the changes job above never takes a docs-only run for a build.

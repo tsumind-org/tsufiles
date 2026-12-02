@@ -23,20 +23,6 @@
     "windows-x64-installer": {
       "file": "tsudev-files-{tagVersion}-win-Setup.exe",
       "kind": "installer"
-    },
-    "linux-x64": {
-      "file": "tsudev-files-{tagVersion}-linux-x64.tar.gz",
-      "kind": "tar",
-      "root": "tsudev-files-{tagVersion}-linux-x64",
-      "sums": "tsudev-files-{tagVersion}-linux-x64-SHA256SUMS.txt",
-      "bin": "tsufiles-cli"
-    },
-    "linux-arm64": {
-      "file": "tsudev-files-{tagVersion}-linux-arm64.tar.gz",
-      "kind": "tar",
-      "root": "tsudev-files-{tagVersion}-linux-arm64",
-      "sums": "tsudev-files-{tagVersion}-linux-arm64-SHA256SUMS.txt",
-      "bin": "tsufiles-cli"
     }
   },
   "linux": {
@@ -104,9 +90,7 @@
     }
   },
   "channels": [
-    "scoop",
-    "apt",
-    "rpm"
+    "scoop"
   ],
   "planned": [
     "winget"

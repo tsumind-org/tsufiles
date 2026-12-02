@@ -655,16 +655,20 @@ and standalone shell scripts (`install.sh`, `uninstall.sh`).
 
 ## Nền tảng theo giai đoạn
 
-Theo `.standards/docs/LANGUAGE_SELECTION.md` mục 5.3 (bộ quy ước v11.0.0, phiếu NN1 02/12/2026).
+Theo bộ quy ước ADR-0009 (thứ tự nền tảng TUYỆT ĐỐI Website → Windows → Android, `v12.0.0`; phiếu UT1 02/12/2026) và
+[ADR-0008](adr/0008-tam-dung-linux.md) của repo. Thay thứ tự GĐ cũ của `LANGUAGE_SELECTION.md` 5.3 (v11.0.0).
 
 - **Loại sản phẩm**: phần mềm máy tính + công cụ dòng lệnh (`tsufiles-cli`) đi kèm.
-- **Giai đoạn**: GĐ1 **Windows** (+ dòng lệnh trên Windows và Linux) → GĐ2 **Linux** (giao diện) → GĐ3 **macOS**.
-- **Đang ở**: GĐ1, đồng thời giữ GĐ2 vì Linux đã phát hành.
+- **Thứ tự**: **Website** (`files.tsumind.com`) → **Windows** (`.exe` + lệnh cài Scoop/winget). Không có kế hoạch Android.
+  Linux, macOS: **tạm dừng**, thời điểm làm lại chờ chủ dự án ấn định (chưa có dòng `Lịch nền tảng (ADR-0009)`).
+- **Đang ở**: Windows. Ngày đạt cổng Windows (ADR-0009 2.3): chưa đạt (chờ winget + Authenticode, `logs/STATE.md`).
 - **Đã phát hành, giữ nguyên, không gỡ** (điểm 4): Windows x64/ARM64 (bộ cài, portable, winget, Scoop), Linux
-  (`.tar.gz` + `install.sh`, kho APT/RPM ký GPG), macOS 13+ (`.dmg`, Homebrew cask; bản xem trước). macOS **tạm dừng** đến quý
-  1/2027: bản cuối `v2.4.1-vn.1`, không nhận cập nhật mới (ghi rõ trên trang Tải về). Mã `src/TsuFiles.Platform.MacOS`,
-  `installer/macos`, `magick-native-macos.yml` (chạy tay mỗi lần nâng Magick.NET) giữ để GĐ3 không phải dựng lại.
-- **CI**: Linux (`ubuntu-24.04`) + Windows x64/ARM64. Không thêm job dựng/kiểm macOS cho tới GĐ3 (điểm 3).
+  (`.tar.gz` + `install.sh`, kho APT/RPM ký GPG), macOS 13+ (`.dmg`, Homebrew cask; bản xem trước). Linux và macOS **tạm
+  dừng**: bản cuối `v2.4.1-vn.1`, không nhận cập nhật mới (ghi rõ trên trang Tải về; `phien-ban.json` `platforms.*.paused`).
+  Mã `src/TsuFiles.Platform.{Linux,MacOS}`, `installer/macos`, `portable.yml` (chỉ chạy tay), `magick-native-macos.yml`
+  giữ để khỏi dựng lại khi bật lại.
+- **CI**: dựng + test Windows x64/ARM64; runner Linux chỉ chạy test (`metadata-linux`, `fuzz.yml`), không dựng gói. Không
+  job dựng Linux/macOS cho tới khi chủ dự án ấn định ngày.
 - **Khả năng chuyển nền tảng** (điểm 1): lõi `TsuFiles.Core`/`TsuFiles.Engines` không gọi API riêng của hệ điều hành
   (phần riêng ở `TsuFiles.Platform.{Windows,Linux,MacOS}`); định danh đã chốt cho mọi nền tảng: thư mục dữ liệu
   `TsuFiles`, macOS `com.tsumind.tsufiles`, Linux `com.tsumind.tsufiles.desktop` (TM7c, có bước chuyển + test nâng cấp).
@@ -687,8 +691,8 @@ Worker `tsufiles`; deploy và token: `website/README.md`).
   không video: trang chủ là công cụ để tải, không phải trang giới thiệu.
 - **Thứ tự khối**: hero bảng thao tác → ảnh ứng dụng lớn (Trang chủ, một hình) → "Ba bước, không cần mở ứng dụng"
   (kéo thả trong trình quản lý tệp) → Tính năng → "Định dạng nào cũng có đường" (bảng định dạng, liên kết `/dinh-dang/`)
-  → Ảnh chụp (lưới) → Riêng tư và an toàn → "Có trên Windows, Linux" (thẻ nền tảng ghi giai đoạn, macOS "Tạm dừng, sắp có
-  lại", không thu email) → Câu hỏi thường gặp (`<details>`, không JS) → Mã nguồn và ghi công → ủng hộ, khối hệ sinh thái
+  → Ảnh chụp (lưới) → Riêng tư và an toàn → "Có trên Windows" (thẻ nền tảng: Linux, macOS "Tạm dừng", không thu
+  email) → Câu hỏi thường gặp (`<details>`, không JS) → Mã nguồn và ghi công → ủng hộ, khối hệ sinh thái
   TsuMIND (chân trang, kèm `/privacy/`, `/terms/` riêng của TsuFiles).
 - **Điểm nhấn riêng**: đếm "hơn 260 định dạng" + trang tra định dạng; trang dòng lệnh (`/dong-lenh/`); trang tin cậy
   (`/bao-mat/`, chính sách ký mã `/code-signing-policy/`, SHA-256 + chữ ký từng tệp tải).
