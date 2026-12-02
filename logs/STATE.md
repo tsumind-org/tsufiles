@@ -14,11 +14,10 @@
 - [x] 02/12: Phase NN1 (PLAN) - bộ quy ước v11.1.0; phiếu NN1 (ARCHITECTURE "Nền tảng theo giai đoạn" + "Website sản
       phẩm", AGENTS B.1), DL1 (không định danh thư mục dữ liệu nào đổi so với 2.4.1-vn.1), TK1-ADR3 (tầng token, script deploy
       đọc tầng 1, job deploy tầng 0) đã điền kết quả. Khoảng trống thành Phase NN1-B (5.2) và NN1-W (website 5.1).
-- [ ] 👤 TK1 (ADR-0003): (1) tầng 1 - Account API token Cloudflare nhóm `workers` (account 9541f44e: Workers Scripts Edit,
-      Workers Routes Edit, Zone Read `tsumind.com` + `tsudev.com`; hạn <= 30 ngày), lưu `~/.config/tsumind/cloudflare-tsumind-workers.env`
-      (600, `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID`) + ghi sổ hạn `so-han.py them`; token `pages` có sẵn KHÔNG đủ (đo --kiem
-      02/12). (2) tầng 0 - token CI riêng cùng quyền vào Environment `production` của repo (giới hạn nhánh `main`), secret
-      `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`. Có token ⇒ `tools/deploy-website.sh --kiem`, deploy thật, kiểm trang.
+- [x] 02/12: TK1 tầng 1 - token `cloudflare-tsumind-workers.env` (chủ dự án tạo): `--kiem` đạt, deploy thật Worker `d021ce64`,
+      hai host 200. Environment `production` (chỉ `main`) đã tạo.
+- [ ] 👤 TK1 tầng 0: token CI RIÊNG nhóm `workers` (hạn <= 30 ngày, ghi sổ hạn) → secret `CLOUDFLARE_API_TOKEN` +
+      `CLOUDFLARE_ACCOUNT_ID` của Environment `production` (Settings > Environments > production).
 - [ ] 👤 Duyệt code owner PR #174 (Phase NN1; mọi check xanh, đã chạy lại 1 ca test đo thời gian đỏ ngẫu nhiên trên runner
       Windows `ProcessRunnerOutputTests.A_program_over_its_memory_limit...`). Tài khoản `nguyentrangtinhsu` không còn đăng nhập
       gh trên máy (02/12) nên agent không tự duyệt; repo tắt auto-merge. Duyệt xong thì gộp (agent hoặc chủ dự án).

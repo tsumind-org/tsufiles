@@ -118,8 +118,9 @@ Phiếu: `logs/handover/20261202-NN1_*`, `20261202-DL1_*`, `20261202-TK1-ADR3_*`
 - [x] DL1: so mọi định danh quyết định nơi lưu dữ liệu với `v2.4.1-vn.1` (kết quả ở phiếu DL1 mục 3)
 - [x] TK1: xếp tầng token (`AGENTS.md` B.1); `tools/deploy-website.sh` đọc tầng 1 `cloudflare-tsumind-workers.env`, từ chối
       `cloudflare.env`; job "Deploy production" (tầng 0) trong `website.yml`, bỏ qua khi chưa có secret; sổ hạn HT1 đã kiểm
-- [ ] 👤 Token tầng 1 nhóm `workers` + token CI tầng 0 (Environment `production`) - xem `logs/STATE.md`; có token thì chạy
-      `tools/deploy-website.sh --kiem`, deploy thật, kiểm `https://files.tsumind.com/` (tiêu chí xong TK1)
+- [x] Token tầng 1 `cloudflare-tsumind-workers.env` (chủ dự án tạo 02/12): `--kiem` đạt, deploy thật (Worker `d021ce64`),
+      `files.tsumind.com` + `files.tsudev.com` trả 200; Environment `production` (chỉ `main`) đã tạo
+- [ ] 👤 Secret token CI tầng 0 (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`) vào Environment `production`
 
 Nghiệm thu: `check-standards` + `sync-standards --check` đạt; cổng format/đổi tên/đặt tên; workflow YAML hợp lệ; PR gộp khi
 CI xanh. Phần 👤 không chặn đóng Phase - mở lại khi có token.

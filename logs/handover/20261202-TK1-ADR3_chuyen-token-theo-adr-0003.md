@@ -3,7 +3,7 @@
 - **Mã phiếu**: 20261202-TK1-ADR3 (kèm HT1)
 - **Từ**: phiên điều phối (theo ADR-0003 tsumind-standards, đã chấp nhận 02/12/2026, bộ quy ước v10.11.0) - **Đến**: phiên repo `tsufiles`
 - **Thời điểm**: 02/12/2026
-- **Trạng thái**: ĐÃ XỬ LÝ phần repo 02/12/2026; CHỜ 👤 token tầng 1 `workers` + token CI tầng 0 (mục 5)
+- **Trạng thái**: ĐÃ XỬ LÝ 02/12/2026 (tầng 1 deploy thật đạt); CHỜ 👤 secret token CI tầng 0 (mục 5)
 - **Nhánh git**: `chore/nn1-dl1-tk1` (gộp chung NN1/DL1)
 
 ## 1. Bối cảnh
@@ -75,3 +75,14 @@ Repo này đang dùng: Cloudflare (`TSUFILES_CF_ENV`), `virustotal.env` (kiểm 
   lưu `~/.config/tsumind/cloudflare-tsumind-workers.env` (600, `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID`), ghi sổ hạn;
   (2) token CI riêng cùng quyền → Environment `production` của repo (giới hạn nhánh `main`), secret `CLOUDFLARE_API_TOKEN`,
   `CLOUDFLARE_ACCOUNT_ID`. Có token ⇒ phiên repo chạy `--kiem` + deploy thật + kiểm trang (tiêu chí xong mục 3).
+
+### Cập nhật 02/12/2026 (sau khi chủ dự án tạo token `workers`)
+
+- `cloudflare-tsumind-workers.env` có (600, `KEY=VALUE`, đã có dòng sổ hạn). `tools/deploy-website.sh --kiem`: ĐẠT Workers
+  Scripts, Zone `tsudev.com`, Zone `tsumind.com`.
+- Deploy thật bằng tầng 1: Worker `tsufiles` phiên bản `d021ce64`, `https://files.tsumind.com/` và `https://files.tsudev.com/`
+  trả 200, header CSP/HSTS có mặt ⇒ đạt tiêu chí xong mục 3 (deploy thật + kiểm trang).
+- Tạo Environment `production` của repo (chính sách nhánh: chỉ `main`). Còn 👤: tạo token CI RIÊNG (cùng quyền nhóm
+  `workers`, khác token máy) và nhập secret `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` vào Environment này; job
+  "Deploy production" tự chạy ở lần gộp `main` kế có đổi `website/**`.
+- Token cũ hết chỗ dùng ở repo này: không tệp nào (repo không còn đọc `cloudflare.env`).
