@@ -109,7 +109,7 @@ Nghiệm thu: test Engines xanh (trừ lỗi môi trường đã biết), cổng
 
 ## Phase NN1 - Bộ quy ước v11.1.0: nền tảng theo giai đoạn, website, token ADR-0003, thư mục dữ liệu (02/12/2026)
 
-Phiếu: `logs/handover/20261202-NN1_*`, `20261202-DL1_*`, `20261202-TK1-ADR3_*`. Một PR #174 (`chore/nn1-dl1-tk1`).
+Phiếu: `logs/handover/20261202-NN1_*`, `20261202-DL1_*`, `20261202-TK1-ADR3_*`. PR #174 (`chore/nn1-dl1-tk1`), #176 (job deploy tầng 0), #177 (bộ quy ước v11.3.0, TMP1).
 
 - [x] Commit phiếu NN1; đồng bộ `.standards/` v10.10.0 → v11.1.0, rồi v11.1.1 (check-naming quét UTF-16 BOM) (hai lượt, `check-standards` đạt)
 - [x] NN1: `docs/ARCHITECTURE.md` mục "Nền tảng theo giai đoạn" (GĐ1 Windows → GĐ2 Linux → GĐ3 macOS, cổng chuyển) +
@@ -117,7 +117,7 @@ Phiếu: `logs/handover/20261202-NN1_*`, `20261202-DL1_*`, `20261202-TK1-ADR3_*`
 - [x] NN1: đối chiếu 6 quy tắc `LANGUAGE_SELECTION.md` 5.2 + khối bắt buộc `PRODUCT_POLICY.md` 5.1 ⇒ Phase NN1-B, NN1-W
 - [x] DL1: so mọi định danh quyết định nơi lưu dữ liệu với `v2.4.1-vn.1` (kết quả ở phiếu DL1 mục 3)
 - [x] TK1: xếp tầng token (`AGENTS.md` B.1); `tools/deploy-website.sh` đọc tầng 1 `cloudflare-tsumind-workers.env`, từ chối
-      `cloudflare.env`; job "Deploy production" (tầng 0) trong `website.yml` ở PR #175 (vùng code owner), bỏ qua khi chưa có secret; sổ hạn HT1 đã kiểm
+      `cloudflare.env`; job "Deploy production" (tầng 0) trong `website.yml` (#176, đã gộp; chạy trên `main` đạt), bỏ qua khi chưa có secret; sổ hạn HT1 đã kiểm
 - [x] Token tầng 1 `cloudflare-tsumind-workers.env` (chủ dự án tạo 02/12): `--kiem` đạt, deploy thật (Worker `d021ce64`),
       `files.tsumind.com` + `files.tsudev.com` trả 200; Environment `production` (chỉ `main`) đã tạo
 - [ ] 👤 Secret token CI tầng 0 (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`) vào Environment `production`
