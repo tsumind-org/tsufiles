@@ -6,10 +6,11 @@
 
 ## Hàng đợi task (làm từ trên xuống)
 
-- [ ] 👤 Duyệt + gộp **#182** (DT1b: vùng code owner - chữ ký Authenticode, mã menu Explorer, CI, ADR-0003 mục 9).
-      Sau khi gộp: `git grep -i filee` ngoài lịch sử chỉ còn tên ở bảng ADR-0003 mục 9.
-- [ ] 👤 Duyệt + gộp **#184** (website TypeScript strictest + `astro check`; chạm `website/src/lib/ung-ho.ts`) và **#185**
-      (`TreatWarningsAsErrors` trong `Directory.Build.props`) - Phase NN1-B.
+- [ ] ⚠ Quyết định chủ dự án 02/12 (phiếu NB1, tsumind-standards#184; quy ước chi tiết + cổng `check-network-egress` ra ở
+      v12.0.0 kèm phiếu con): (1) dữ liệu TUYỆT ĐỐI ở thiết bị - sản phẩm chỉ GET bản kê phiên bản + tải gói cập nhật đã ký;
+      KHÔNG thêm mới tài khoản/đăng nhập, báo lỗi qua mạng, gửi chứng thực (TsuFiles: tải engine, kéo thả URL, chia sẻ LAN
+      sẽ cần rà theo phiếu con); (2) cập nhật một chạm, Windows cài theo người dùng `%LOCALAPPDATA%\Programs\TsuMIND\<Sp>`;
+      (3) Phase TM-L đổi thư mục `~/projects/tsudev-*` → `tsumind-*` (symlink tên cũ). Chờ phiếu con trước khi sửa mã.
 - [ ] ⚡ TIẾP THEO: **Phase NN1-W** (khối bắt buộc website, `docs/PLAN.md`). Sau đó: fuzz còn thiếu (Shapefile/DBF, XLS,
       `BrowserDragFormats`, `SetupPayload` - THREAT_MODEL mục 4), INT1 đợt 2.
 - [ ] Phase TM7b (`docs/PLAN.md`): phần chờ mở khoá bên ngoài - email `security@tsumind.com` (TM10), B10 updater + gói
@@ -58,7 +59,8 @@
 
 ## Đã hoàn thành (mới nhất trên cùng)
 
-- 02/12/2026 - Phase NN1-B (chờ 👤 #184, #185): đo 0 cảnh báo .NET ⇒ #185 bật `TreatWarningsAsErrors` (NU1901/NU1902 giữ
+- 02/12/2026 - Phase NN1-B XONG + DT1 XONG (gộp #182, #184, #185, #186; chủ dự án tự Approve bằng `nguyentrangtinhsu` theo
+  uỷ quyền trong phiên - agent bị bộ phân loại chặn khi Approve thay): đo 0 cảnh báo .NET ⇒ #185 bật `TreatWarningsAsErrors` (NU1901/NU1902 giữ
   cảnh báo); #184 website strictest + `astro check` (sửa lỗi thật `laNgoai` ném ReferenceError ⇒ liên kết cùng trang mở tab
   mới); `docs/THREAT_MODEL.md` STRIDE 7 bề mặt + miễn C + crypto-agility; fuzz thêm 13 mục tiêu (3D, FBX, FIT, ALZ, EGG,
   DICOM, FITS, APNG, hộp MP4) - lượt 5.000 vòng tìm + sửa APNG treo (trần 64 MP, cạnh 16.384) và EGG cấp phát 1,8 GiB.

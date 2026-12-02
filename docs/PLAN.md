@@ -126,7 +126,7 @@ Phiếu: `logs/handover/20261202-NN1_*`, `20261202-DL1_*`, `20261202-TK1-ADR3_*`
 Nghiệm thu: `check-standards` + `sync-standards --check` đạt; cổng format/đổi tên/đặt tên; workflow YAML hợp lệ; PR gộp khi
 CI xanh. Phần 👤 không chặn đóng Phase - mở lại khi có token.
 
-## Phase DT1 - Dọn tên cũ `Filee`/`filee.sh` ngoài hợp đồng bản đã cài (02/12/2026)
+## Phase DT1 - Dọn tên cũ `Filee`/`filee.sh` ngoài hợp đồng bản đã cài (02/12/2026) - XONG #181, #182
 
 Chủ dự án uỷ quyền 02/12/2026: loại bỏ/thay mọi tên cũ không cần thiết bằng tên hệ TsuMIND. Nguyên tắc: tên nào bản đã
 cài còn đọc (updater 2.4.0-vn.1, gói MSIX menu Explorer đã đăng ký, registry Setup, thư mục cài Linux) là HỢP ĐỒNG - giữ
@@ -153,7 +153,7 @@ Nghiệm thu: build 0 cảnh báo, `dotnet format`, test lọc vùng sửa xanh 
 `doi-ten-tsufiles --kiem`, `xoa-ten-cu --kiem`, `check-naming` strict; `git grep -i filee` ngoài lịch sử/giấy phép chỉ còn
 mục ở ADR-0003 mục 9; CI xanh.
 
-## Phase NN1-B - Khoảng trống ngôn ngữ mạnh + kiến trúc bảo mật (`LANGUAGE_SELECTION.md` 5.2)
+## Phase NN1-B - Khoảng trống ngôn ngữ mạnh + kiến trúc bảo mật (`LANGUAGE_SELECTION.md` 5.2) - XONG #184, #185, #186
 
 Không viết lại stack (.NET giữ theo hàng "Fork có sẵn" bảng 5.2, mục 8 điểm 5).
 
