@@ -20,7 +20,7 @@ mở bản quá cũ thì hiện hộp thoại yêu cầu cập nhật, không d�
 
 Build website kiểm `1 <= toiThieu <= moiNhat <= ForkDefaults.BuildNumber` (`website/scripts/check-dist.mjs`). Khóa tuỳ
 chọn `platforms` (`APP_INTEGRITY.md` 2.1.1) ghi nền tảng tạm dừng: `{"linux":{"phienBan":"2.4.1","moiNhat":2,"paused":true}}`;
-bản đã cài bỏ qua khóa này; build kiểm `moiNhat` cấp kênh không vượt `moiNhat` của nền tảng nào.
+bản đã cài bỏ qua khóa này; build kiểm `toiThieu` không vượt `moiNhat` của nền tảng nào (nền tảng tạm dừng không bị khoá).
 
 ## 2. Hành vi của ứng dụng
 

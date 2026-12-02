@@ -3,7 +3,8 @@
 - **Trạng thái**: Chấp nhận - chủ dự án quyết định 26/11/2026.
 - **Phạm vi**: CHỈ macOS. Windows và Linux (x64, ARM64) vẫn build, kiểm thử và phát hành song song. **Cập nhật
   02/12/2026**: Linux cũng tạm dừng theo [ADR-0008](0008-tam-dung-linux.md); điều kiện bật lại macOS ở mục 5 thêm bước
-  chủ dự án ấn định ngày (bộ quy ước ADR-0009).
+  chủ dự án ấn định ngày. Mốc "quý 1/2027" ở tiêu đề và mục 5 **thay bởi ADR-0009 bộ quy ước** (chưa ấn định,
+  chờ chủ dự án); giữ nguyên văn dưới đây làm lịch sử.
 
 ## 1. Bối cảnh
 

@@ -37,7 +37,7 @@
     `VERSIONING.md` mục 2 - khuôn thẻ/tên tệp mới chỉ áp cho bản phát hành KẾ TIẾP (đọc mục 2.4 updater đã cài trước).
   - UI2 phần B: khi bộ quy ước có bảng màu Sáng dịu. PRO1/PRO2 + QR4: chờ thư viện `TsuSync`. TC1/T7 (Pro/Ủng hộ), T8
     (ảnh/video website), M4 theo phiếu toàn hệ `20261119-01`.
-- [ ] Trước bản phát hành kế: `homebrew-tap` đóng băng cask (phiếu `20261127-MAC0` ở repo đó); macOS tạm dừng tới Q1/2027
+- [ ] Trước bản phát hành kế: `homebrew-tap` đóng băng cask (phiếu `20261127-MAC0` ở repo đó); macOS tạm dừng - ngày làm lại chờ chủ dự án ấn định (ADR-0009 bộ quy ước thay mốc Q1/2027 của ADR-0005; phiên điều phối đã hỏi 02/12)
       (ADR-0005).
 - [ ] 📅 **Đầu 01/2027**: đo lại ngưỡng SignPath (phiếu `20261125-02` mục 5, repo `tsumind-org/tsufiles`). Đo 01/12/2026:
       1/6 - KHÔNG nộp. Đạt >= 4/6 ⇒ 👤 nộp, rồi điền `FileeExpectedPublisher`/`FileeExpectedIssuer` (Authenticode).

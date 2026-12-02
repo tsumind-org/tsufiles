@@ -48,10 +48,12 @@ Riêng **Lotus Share** làm song song Linux.
 - Linux: `ci.yml`/`release.yml` thôi gọi `portable.yml` (chỉ còn `workflow_dispatch`); job test trên runner Linux
   (`metadata-linux`, `fuzz.yml`) giữ. `packaging/package.json` bỏ asset `linux-*` + kênh `apt`/`rpm`. Release 2.4.x giữ.
 - Bản kê: `website/public/phien-ban.json` thêm `platforms.linux`/`platforms.macos` `{"phienBan":"2.4.1","moiNhat":2,"paused":true}`
-  (schema 1 của bản đã cài bỏ qua khóa lạ - test `VersionGateTests`; `check-dist.mjs` kiểm `moiNhat` kênh <= mọi nền tảng).
+  (schema 1 của bản đã cài bỏ qua khóa lạ - test `VersionGateTests`). Schema 1 chặn bằng `toiThieu`, không bằng `moiNhat`,
+  nên `check-dist.mjs` kiểm `toiThieu` <= `moiNhat` của mọi nền tảng (quy tắc "nhỏ nhất" APP_INTEGRITY 2.1.1).
   Nâng `toiThieu` > 2 vẫn khóa bản Linux/macOS đã cài cho tới INT1 đợt 2 - ghi ở ADR-0008 mục 3.
 - Website: "Có trên Windows"; thẻ Linux "Tạm dừng phát triển", FAQ Linux; trang Tải về ghi Linux/macOS tạm dừng. Lệnh
   `winget` chưa hiện vì winget chưa ở `channels` (👤 `WINGET_TOKEN`); Scoop có nút chép.
 - ARCHITECTURE "Nền tảng": Website → Windows, ngày đạt cổng Windows chưa có; Linux/macOS "chờ chủ dự án ấn định".
-  macOS giữ mốc "quý 1/2027" của ADR-0005 (chủ dự án đặt 26/11) - phiên điều phối xem có cần hỏi lại theo ADR-0009.
+  macOS: mốc "quý 1/2027" của ADR-0005 thay bởi ADR-0009 (chờ chủ dự án ấn định, phiên điều phối đã hỏi); ADR-0005 giữ
+  làm lịch sử. Trang công khai (website, README) còn ghi quý 1/2027 tới khi chủ dự án trả lời.
 - Còn mở: 👤 gộp PR + deploy website; sync `v12.0.0` khi có thẻ.

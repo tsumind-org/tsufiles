@@ -25,7 +25,8 @@
    liệu khi bật lại).
 5. `website/public/phien-ban.json` ghi `platforms.linux` và `platforms.macos` với `paused: true`, `moiNhat` = 2 (bản
    2.4.1). Bản đã cài đọc schema 1 bỏ qua khóa này (test `VersionGateTests`); `website/scripts/check-dist.mjs` kiểm
-   `moiNhat` cấp kênh không vượt `moiNhat` của nền tảng nào.
+   `toiThieu` (khóa chặn của schema 1) không vượt `moiNhat` của nền tảng nào - quy tắc "nhỏ nhất" của
+   `APP_INTEGRITY.md` 2.1.1; `moiNhat` cấp kênh vẫn tăng theo bản Windows.
 6. README, trang chủ, trang Tải về và CHANGELOG ghi "Linux: tạm dừng phát triển".
 
 ## 3. Hệ quả
