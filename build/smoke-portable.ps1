@@ -9,7 +9,7 @@
 param(
     [Parameter(Mandatory)][ValidateSet('linux-x64', 'linux-arm64', 'osx-x64', 'osx-arm64')][string]$Runtime,
     [string]$Packages = (Join-Path $PSScriptRoot '../Releases'),
-    [string]$WorkDir = (Join-Path ($env:RUNNER_TEMP ?? [IO.Path]::GetTempPath()) 'filee-smoke')
+    [string]$WorkDir = (Join-Path ($env:RUNNER_TEMP ?? [IO.Path]::GetTempPath()) 'tsufiles-smoke')
 )
 
 $ErrorActionPreference = 'Stop'

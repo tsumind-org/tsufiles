@@ -15,7 +15,7 @@
   uninstall.exe next to TsuFiles.exe, TsuFiles knows it is a portable copy.
 
 .PARAMETER Runtime
-  win-x64 (default) or win-arm64. The ARM64 build (Filee-<version>-win-arm64-Setup.exe and -Portable.zip) has an ARM64
+  win-x64 (default) or win-arm64. The ARM64 build (tsudev-files-<version>-win-arm64-Setup.exe and -Portable.zip) has an ARM64
   Setup, Explorer menu DLL, rhwp and 7-Zip (fetch-engines.ps1 -Runtime win-arm64, which fails while the ARM64 rhwp
   build is not pinned yet). They link the C runtime statically: no Microsoft C++ runtime
   DLLs are copied.

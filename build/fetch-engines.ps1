@@ -4,7 +4,7 @@
   only; the app downloads the large engines on demand, see src/TsuFiles.Engines/Infrastructure/EngineInstaller.cs).
 
 .DESCRIPTION
-  Produces this layout (next to Filee.exe in a published build, or in the repo root for development):
+  Produces this layout (next to TsuFiles.exe in a published build, or in the repo root for development):
 
     engines/
       libreoffice/   LibreOffice (MPL-2.0), extracted from the official MSI via an administrative install
@@ -132,7 +132,7 @@ function Get-Engine([string]$name, [switch]$X64) {
     }
     Write-Host "get  $name  $($info.Url)"
     # GitHub's release downloads answer 504 for minutes at a time, which stopped whole CI runs: try again a few times.
-    Invoke-WebRequest -Uri $info.Url -OutFile $file -UseBasicParsing -UserAgent 'Filee-build' -MaximumRetryCount 5 -RetryIntervalSec 20
+    Invoke-WebRequest -Uri $info.Url -OutFile $file -UseBasicParsing -UserAgent 'TsuFiles-build' -MaximumRetryCount 5 -RetryIntervalSec 20
     $hash = (Get-FileHash $file -Algorithm SHA256).Hash
     if ($hash -ne $info.Sha256) {
         Remove-Item $file

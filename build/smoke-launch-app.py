@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Starts the packaged desktop app (TSUFILES_SMOKE_APP, set by build/smoke-portable.ps1), checks that it stays up, that a
-second start hands over to it (macOS) and that `filee --quit` ends it cleanly. On Linux it runs under Xvfb in an X11
+second start hands over to it (macOS) and that `tsufiles --quit` ends it cleanly. On Linux it runs under Xvfb in an X11
 session and fails when the app logged that the X11 input hook back end could not be loaded.
 
 Used by .github/workflows/portable.yml. Screenshots and the startup log go to $RUNNER_TEMP.
@@ -15,17 +15,17 @@ import time
 
 app = os.environ['TSUFILES_SMOKE_APP']
 temp = pathlib.Path(os.environ.get('RUNNER_TEMP', '/tmp'))
-shots = temp / 'filee-screens'
+shots = temp / 'tsufiles-screens'
 shots.mkdir(exist_ok=True)
 is_linux = sys.platform.startswith('linux')
 is_macos = sys.platform == 'darwin'
 command = [app, '--settings', '--install-engines=', '--context-menu=off', '--start-with-system=off']
 if is_linux:
     command = ['xvfb-run', '-a', 'env', '-u', 'WAYLAND_DISPLAY', 'XDG_SESSION_TYPE=x11', *command]
-log_path = temp / 'filee-startup.log'
+log_path = temp / 'tsufiles-startup.log'
 
 
-def filee_logs():
+def app_logs():
     for folder in (pathlib.Path.home() / '.config/TsuFiles/logs', pathlib.Path.home() / 'Library/Application Support/TsuFiles/logs'):
         if folder.is_dir():
             yield from sorted(folder.glob('*.log'))
@@ -33,7 +33,7 @@ def filee_logs():
 
 def check_input_hook():
     """The SharpHook loader reports ErrorLinuxLoadBackend when dlopen of libuiohook-xrecord.so fails."""
-    lines = [line for path in filee_logs() for line in path.read_text(errors='replace').splitlines()]
+    lines = [line for path in app_logs() for line in path.read_text(errors='replace').splitlines()]
     for line in lines:
         if 'input hook' in line:
             print(line)
@@ -68,10 +68,10 @@ with log_path.open('w') as log:
             process.poll()
             if time.monotonic() > quit_deadline:
                 quitter.kill()
-                raise RuntimeError('filee --quit did not finish.')
+                raise RuntimeError('tsufiles --quit did not finish.')
             time.sleep(0.05)
         if quitter.returncode != 0:
-            raise RuntimeError(f'filee --quit exited with {quitter.returncode}.')
+            raise RuntimeError(f'tsufiles --quit exited with {quitter.returncode}.')
         # --quit came back, so TsuFiles has ended. On Linux this waits for xvfb-run to take Xvfb down too, which now and
         # then takes longer than 15 s on the arm64 runners.
         if process.wait(timeout=60) != 0:

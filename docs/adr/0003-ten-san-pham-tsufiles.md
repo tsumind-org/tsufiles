@@ -104,3 +104,30 @@ GIỮ NGUYÊN (không phải sót):
   Setup, `Filee.ExplorerMenu`... Gói Linux chép thêm `filee.png` vì lối tắt menu của bản cài trước 2.4.2 trỏ vào tên đó
   và trình cập nhật trong app không chạy lại `install.sh`.
 - `ForkDefaults.Brand()` vẫn đổi tên lúc chạy (lưới an toàn cho chuỗi còn sót), test của nó cố ý dùng chữ "Filee".
+
+## 9. Bổ sung 02/12/2026 - dọn tên cũ còn lại (Phase DT1), danh sách tên giữ vì hợp đồng
+
+Chủ dự án uỷ quyền 02/12/2026 bỏ mọi tên cũ không cần thiết. Đã đổi (không bản cài nào đọc các tên này):
+
+- Hiện ra ngoài: mô tả chữ ký Authenticode `/d TsuFiles /du https://files.tsumind.com` (trước là trang của dự án gốc);
+  PRODID iCalendar `-//TsuMIND//TsuFiles//EN`; thông tin phiên bản của DLL menu Explorer (Company, Product, Copyright).
+- Nội bộ lúc chạy: tệp/thư mục tạm `TsuFiles-update`, `TsuFiles-Setup-*`, `TsuFiles-Uninstall-*`, `tsufiles-thumb-*`,
+  `tsufiles-warmup-*`, `tsufiles-msix-*`; khoá phông `fonts:TsuFiles`; tên mutex/pipe `TsuFiles-<băm>`;
+  `assemblyIdentity` `TsuFiles.Desktop`; tiền tố danh sách tệp `TsuFiles-convert-` (app nhận cả `Filee-convert-` vì
+  Explorer có thể giữ DLL bản cũ qua lần cập nhật).
+- Mã nguồn: thư mục `src/TsuFiles.ExplorerMenu/` (`TsuFilesExplorerMenu.c/.rc/.def`), tên định danh
+  (`ShellCannotReachApp`, `UsesOwnCopy`...), chú thích còn ghi `Filee.exe`/lệnh `filee`, dữ liệu test.
+
+GIỮ (hợp đồng với bản đã cài; đổi là gãy im lặng):
+
+| Tên | Ai đọc | Bỏ được khi |
+| --- | --- | --- |
+| Gói menu Explorer `Filee.ExplorerMenu`, `CN=Filee, OID...`, FamilyName, `Application Id="Filee"`, verb `ConvertWithFilee`, `FileeExplorerMenu.dll/.msix`, CLSID | Gói thưa đã đăng ký trên máy (đăng ký lại cần quyền quản trị) | Có lý do đổi manifest (tăng `ManifestVersion`) - khi đó đổi luôn tên + gỡ gói cũ |
+| Tiền tố tệp phát hành `tsudev-files-`, regex `^(?:Filee\|tsudev-files\|tsufiles)-` | Trình cập nhật 2.4.0-vn.1 / 2.4.1-vn.1 (mục 5) | Mọi bản đã cài qua cổng bắt buộc cập nhật (V1, phiếu `20261117-V1`) |
+| Launcher `Filee` trong gói Linux, thư mục cài `~/.local/share/filee/application`, `.filee-package`, `com.filee.app`, `X-Filee-Managed` | Updater + `install.sh --upgrade` của bản đã cài (mục 5-6) | Như trên |
+| Registry Setup `Software\...\Uninstall\Filee`, giá trị `Filee Setup: *`, AppId Inno Setup, `%LocalAppData%\Filee` cũ | Setup khi cập nhật bản cài cũ | Không (giữ để tiếp quản bản 1.x/2.4.0) |
+| Dọn `Filee.exe`, `Filee.lnk`, `Filee.app`, `Filee.workflow`, `filee-donut@filee.sh`, log `filee-*.log`, `filee-cli` | Mã di trú/dọn bản cũ | Khi bỏ hỗ trợ nâng cấp từ 2.4.0-vn.* |
+| `ForkDefaults.UpstreamName`, `Brand()`, `LICENSE`, `/ban-quyen/`, `.standards-upstream` | Nghĩa vụ giấy phép MIT, lưới an toàn | Không |
+
+Đường dẫn tạm của CI (`filee-screens`, `filee-startup.log`, `filee-smoke`, checkout `filee`) đổi ở PR riêng vì chạm
+workflow (vùng chủ dự án duyệt).

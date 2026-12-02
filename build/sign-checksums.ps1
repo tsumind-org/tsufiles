@@ -16,7 +16,7 @@
   The public key the build carries (base64), to check that the signatures are made with the matching key.
 
 .EXAMPLE
-  pwsh build/sign-checksums.ps1 -Folder build\.cache\release-2.4.0\sums -PrivateKeyPath D:\keys\filee-update.pem
+  pwsh build/sign-checksums.ps1 -Folder build\.cache\release-2.4.0\sums -PrivateKeyPath D:\keys\tsufiles-update.pem
 #>
 [CmdletBinding()]
 param(

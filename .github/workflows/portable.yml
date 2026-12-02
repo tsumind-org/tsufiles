@@ -213,9 +213,9 @@ jobs:
         if: always()
         shell: bash
         run: |
-          mkdir -p "$RUNNER_TEMP/filee-screens"
+          mkdir -p "$RUNNER_TEMP/tsufiles-screens"
           for logs in "$HOME/Library/Application Support/TsuFiles/logs" "$HOME/.config/TsuFiles/logs"; do
-            if [ -d "$logs" ]; then cp -R "$logs" "$RUNNER_TEMP/filee-screens/"; fi
+            if [ -d "$logs" ]; then cp -R "$logs" "$RUNNER_TEMP/tsufiles-screens/"; fi
           done
 
       - name: Upload packages
@@ -236,8 +236,8 @@ jobs:
           path: |
             TestResults/${{ matrix.rid }}/
             tests/TsuFiles.App.Tests/bin/Release/net10.0/screenshots/
-            ${{ runner.temp }}/filee-startup.log
-            ${{ runner.temp }}/filee-screens/
+            ${{ runner.temp }}/tsufiles-startup.log
+            ${{ runner.temp }}/tsufiles-screens/
           if-no-files-found: ignore
 
   # The packages built above, unpacked and started on the oldest supported Ubuntu, with only the runtime libraries a
@@ -293,8 +293,8 @@ jobs:
         if: always()
         shell: bash
         run: |
-          mkdir -p "$RUNNER_TEMP/filee-screens"
-          if [ -d "$HOME/.config/TsuFiles/logs" ]; then cp -R "$HOME/.config/TsuFiles/logs" "$RUNNER_TEMP/filee-screens/"; fi
+          mkdir -p "$RUNNER_TEMP/tsufiles-screens"
+          if [ -d "$HOME/.config/TsuFiles/logs" ]; then cp -R "$HOME/.config/TsuFiles/logs" "$RUNNER_TEMP/tsufiles-screens/"; fi
 
       - name: Upload diagnostics
         if: always()
@@ -302,6 +302,6 @@ jobs:
         with:
           name: ubuntu-22-04-results-${{ matrix.rid }}
           path: |
-            ${{ runner.temp }}/filee-startup.log
-            ${{ runner.temp }}/filee-screens/
+            ${{ runner.temp }}/tsufiles-startup.log
+            ${{ runner.temp }}/tsufiles-screens/
           if-no-files-found: ignore

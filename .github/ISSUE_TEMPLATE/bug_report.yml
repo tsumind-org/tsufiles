@@ -52,7 +52,7 @@ body:
     attributes:
       label: Log
       description: |
-        The last lines of the newest `filee-<date>.log`.
+        The last lines of the newest `tsufiles-<date>.log`.
         Windows: `%APPDATA%\TsuFiles\logs`
         macOS: `~/Library/Application Support/TsuFiles/logs`
         Linux: `~/.config/TsuFiles/logs`

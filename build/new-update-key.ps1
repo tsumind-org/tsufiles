@@ -16,7 +16,7 @@
   Writes the private key unencrypted. Only for a key kept on encrypted storage that nobody else can read.
 
 .EXAMPLE
-  pwsh build/new-update-key.ps1 -PrivateKeyPath D:\keys\filee-update.pem
+  pwsh build/new-update-key.ps1 -PrivateKeyPath D:\keys\tsufiles-update.pem
 #>
 [CmdletBinding()]
 param(

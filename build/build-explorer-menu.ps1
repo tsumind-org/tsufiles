@@ -3,12 +3,12 @@
   Builds the Windows 11 File Explorer menu extension: FileeExplorerMenu.dll + FileeExplorerMenu.msix.
 
 .DESCRIPTION
-  The DLL (src/Filee.ExplorerMenu, plain C, no C runtime) is compiled with a pinned, portable Zig toolchain that is
+  The DLL (src/TsuFiles.ExplorerMenu, plain C, no C runtime) is compiled with a pinned, portable Zig toolchain that is
   downloaded into build/.cache (SHA-256 verified), so neither Visual C++ nor the Windows SDK is needed - locally or
   on GitHub's windows-latest runner. The unsigned sparse package is packed by build/tools/make-explorer-package.cs
   through the packaging API that ships with Windows.
 
-  Both files belong next to Filee.exe; the release workflow passes the publish folder as -Destination.
+  Both files belong next to TsuFiles.exe; the release workflow passes the publish folder as -Destination.
 
   The DLL is loaded into explorer.exe, so it is built for the architecture of the TsuFiles build it ships with
   (-Architecture): x64, or arm64 for win-arm64 (the package then says arm64 too). The x64 Zig toolchain cross-compiles
@@ -92,14 +92,14 @@ $major, $minor, $patch = [int]$parts[0], [int]$parts[1], [int]$parts[2]
 $zig = Get-Zig
 $env:ZIG_GLOBAL_CACHE_DIR = Join-Path $cache 'zig-cache'
 $env:ZIG_LOCAL_CACHE_DIR = Join-Path $cache 'zig-cache'
-$source = Join-Path $root 'src\Filee.ExplorerMenu'
+$source = Join-Path $root 'src\TsuFiles.ExplorerMenu'
 $obj = Join-Path $cache 'explorer-menu-obj'
 New-Item -ItemType Directory -Force -Path $obj, $Destination | Out-Null
 
 # The version resource gets the numbers through a generated header-like prefix (zig's resource compiler has no -D).
-$rc = Join-Path $obj 'FileeExplorerMenu.rc'
+$rc = Join-Path $obj 'TsuFilesExplorerMenu.rc'
 $defines = "#define TSUFILES_VERSION_MAJOR $major`r`n#define TSUFILES_VERSION_MINOR $minor`r`n#define TSUFILES_VERSION_PATCH $patch`r`n#define TSUFILES_VERSION_TEXT `"$Version`"`r`n"
-Set-Content -Path $rc -Value ($defines + (Get-Content (Join-Path $source 'FileeExplorerMenu.rc') -Raw)) -Encoding utf8NoBOM -NoNewline
+Set-Content -Path $rc -Value ($defines + (Get-Content (Join-Path $source 'TsuFilesExplorerMenu.rc') -Raw)) -Encoding utf8NoBOM -NoNewline
 
 Write-Host "build FileeExplorerMenu.dll $Version ($Architecture)"
 $dll = Join-Path $obj 'FileeExplorerMenu.dll'
@@ -107,7 +107,7 @@ $target = @{ 'x64' = 'x86_64-windows-gnu'; 'arm64' = 'aarch64-windows-gnu' }[$Ar
 # -nostdlib: no C runtime inside explorer.exe; the entry point is DllMain itself. -s strips symbols.
 $zigArgs = @('cc', '-target', $target, '-shared', '-O2', '-s', '-nostdlib', '-Wall', '-Wextra', '-Werror',
     '-isystem', (Join-Path (Split-Path $zig) 'lib\libc\include\any-windows-any'),
-    (Join-Path $source 'FileeExplorerMenu.c'), (Join-Path $source 'FileeExplorerMenu.def'), $rc,
+    (Join-Path $source 'TsuFilesExplorerMenu.c'), (Join-Path $source 'TsuFilesExplorerMenu.def'), $rc,
     '-lkernel32', '-luser32', '-lole32', '-lshell32', '-lshlwapi', '-Wl,--entry=DllMain', '-o', $dll)
 # Under x64 emulation on Windows on ARM, zig cc now and then never finishes (it normally takes a minute or two there,
 # seconds on x64), which held CI until its two-hour limit. A run that takes far longer is stopped and tried again with

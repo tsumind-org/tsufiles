@@ -132,22 +132,22 @@ Chủ dự án uỷ quyền 02/12/2026: loại bỏ/thay mọi tên cũ không c
 cài còn đọc (updater 2.4.0-vn.1, gói MSIX menu Explorer đã đăng ký, registry Setup, thư mục cài Linux) là HỢP ĐỒNG - giữ
 và liệt kê ở ADR-0003 mục 9; còn lại đổi sang `TsuFiles`/`tsufiles`/`tsumind.com`. `dl.filee.sh` đã hết từ UQ2 (#159).
 
-- [ ] Hiện ra ngoài: chữ ký Authenticode `/d TsuFiles /du https://files.tsumind.com` (`build/sign-windows.ps1`); PRODID
+- [x] Hiện ra ngoài: chữ ký Authenticode `/d TsuFiles /du https://files.tsumind.com` (`build/sign-windows.ps1`); PRODID
       iCalendar `-//TsuMIND//TsuFiles//EN`; mẫu báo lỗi trỏ đúng tên log `tsufiles-<ngày>.log`; ví dụ đường dẫn khoá
-- [ ] Định danh nội bộ lúc chạy (không bản cài nào đọc): tiền tố tệp/thư mục tạm (`Filee-update`, `Filee-Setup*`,
+- [x] Định danh nội bộ lúc chạy (không bản cài nào đọc): tiền tố tệp/thư mục tạm (`Filee-update`, `Filee-Setup*`,
       `Filee-Uninstall-*` - nhận cả tên cũ, `filee-thumb`, `filee-warmup`, `filee-msix`...), khoá phông `fonts:Filee`, tên
       mutex/pipe một phiên bản, `assemblyIdentity`, User-Agent build; tiền tố danh sách tệp `TsuFiles-convert-` (DLL + app
       cùng phát hành; app nhận cả `Filee-convert-` khi Explorer còn giữ DLL cũ)
-- [ ] Chú thích/tài liệu còn lệnh `filee` → `tsufiles`; dữ liệu test URL `filee.sh` → `example.com`
-- [ ] Mã nguồn menu Explorer `src/Filee.ExplorerMenu/` → `src/TsuFiles.ExplorerMenu/` (tệp nguồn đổi tên; tên DLL/MSIX,
+- [x] Chú thích/tài liệu còn lệnh `filee` → `tsufiles`; dữ liệu test URL `filee.sh` → `example.com`
+- [x] Mã nguồn menu Explorer `src/Filee.ExplorerMenu/` → `src/TsuFiles.ExplorerMenu/` (tệp nguồn đổi tên; tên DLL/MSIX,
       tên gói, publisher, CLSID GIỮ - gói đã đăng ký cần quyền quản trị để đăng ký lại)
-- [ ] CI (PR riêng, vùng nhạy cảm chờ chủ dự án): đường dẫn tạm `filee-screens`, `filee-startup.log`, `filee-smoke`,
+- [x] CI (PR riêng, vùng nhạy cảm chờ chủ dự án): đường dẫn tạm `filee-screens`, `filee-startup.log`, `filee-smoke`,
       thư mục checkout `filee`
-- [ ] ADR-0003 mục 9: bảng tên cũ GIỮ vì hợp đồng + lý do + khi nào bỏ được; `tools/xoa-ten-cu.py --kiem` sạch
+- [x] ADR-0003 mục 9: bảng tên cũ GIỮ vì hợp đồng + lý do + khi nào bỏ được; `tools/xoa-ten-cu.py --kiem` sạch
 
-Tiến độ: tách 2 PR - **DT1a** (mã/test/tài liệu ngoài vùng code owner: PRODID, tệp tạm, khoá phông, mutex, định danh,
+Kết quả 02/12/2026: tách 2 PR - **DT1a** (mã/test/tài liệu ngoài vùng code owner: PRODID, tệp tạm, khoá phông, mutex, định danh,
 chú thích) và **DT1b** (vùng code owner ⇒ 👤 duyệt: thư mục mã menu Explorer + `build/`, chữ ký Authenticode, ví dụ khoá,
-`installer/`, workflow CI, ADR-0003 mục 9, tiền tố `TsuFiles-convert-`, `UpdateService`).
+`installer/`, workflow CI, ADR-0003 mục 9, tiền tố `TsuFiles-convert-`, `UpdateService`). `git grep -i filee` ngoài lịch sử/giấy phép chỉ còn tên trong bảng ADR-0003 mục 9.
 
 Nghiệm thu: build 0 cảnh báo, `dotnet format`, test lọc vùng sửa xanh (Core/Engines/App/Setup/Platform), `check_i18n_vi`,
 `doi-ten-tsufiles --kiem`, `xoa-ten-cu --kiem`, `check-naming` strict; `git grep -i filee` ngoài lịch sử/giấy phép chỉ còn

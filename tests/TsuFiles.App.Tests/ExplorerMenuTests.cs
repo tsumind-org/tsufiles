@@ -72,7 +72,7 @@ public class ExplorerMenuTests
     [Fact]
     public void Native_source_uses_the_same_class_id_list_prefix_and_title_file()
     {
-        var source = File.ReadAllText(Path.Combine(RepoRoot, "src", "Filee.ExplorerMenu", "FileeExplorerMenu.c"));
+        var source = File.ReadAllText(Path.Combine(RepoRoot, "src", "TsuFiles.ExplorerMenu", "TsuFilesExplorerMenu.c"));
         var match = Regex.Match(source, @"kClsidCommand = \{(?<parts>[^;]+)\};");
         Assert.True(match.Success);
         var n = Regex.Matches(match.Groups["parts"].Value, "0x([0-9a-fA-F]+)")
@@ -168,6 +168,18 @@ public class ExplorerMenuTests
         Assert.False(plain.UseShellExecute);
         Assert.True(plain.CreateNoWindow);
         Assert.Throws<ArgumentException>(() => ExplorerMenuRegistration.CreateStartInfo("echo \"x\"", elevated: false));
+    }
+
+    [Fact]
+    public void List_files_of_the_new_and_the_earlier_dll_are_both_ours_but_only_in_temp()
+    {
+        // Explorer can keep the DLL of 2.4.1-vn.1 loaded across an update; it still writes Filee-convert-*.txt.
+        var temp = Path.GetTempPath();
+        Assert.True(CommandLine.IsOwnListFile(Path.Combine(temp, "TsuFiles-convert-1-2-0.txt")));
+        Assert.True(CommandLine.IsOwnListFile(Path.Combine(temp, "Filee-convert-1-2-0.txt")));
+        Assert.False(CommandLine.IsOwnListFile(Path.Combine(temp, "Other-convert-1-2-0.txt")));
+        Assert.False(CommandLine.IsOwnListFile(Path.Combine(temp, "nested", "TsuFiles-convert-1-2-0.txt")));
+        Assert.False(CommandLine.IsOwnListFile(Path.Combine(temp, "TsuFiles-convert-1-2-0.exe")));
     }
 
     [Fact]
