@@ -1,2 +1,2 @@
-/* Finder's right-click menu: the title of Filee's service (NSServices in Info.plist). */
+/* Finder's right-click menu: the title of TsuFiles' service (NSServices in Info.plist). */
 "Convert with TsuFiles" = "Convert with TsuFiles";

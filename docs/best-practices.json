@@ -186,7 +186,7 @@
   ],
   "dynamic_analysis_unsafe": [
    "Unmet",
-   "Most code is memory-safe C#. The small Windows Explorer context-menu extension (src/Filee.ExplorerMenu/FileeExplorerMenu.c) is C and is not yet run under a memory-safety tool such as AddressSanitizer."
+   "Most code is memory-safe C#. The small Windows Explorer context-menu extension (src/TsuFiles.ExplorerMenu/TsuFilesExplorerMenu.c) is C and is not yet run under a memory-safety tool such as AddressSanitizer."
   ],
   "dynamic_analysis_enable_assertions": [
    "Met",

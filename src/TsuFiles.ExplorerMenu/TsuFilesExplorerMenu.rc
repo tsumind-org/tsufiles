@@ -23,13 +23,14 @@ BEGIN
     BEGIN
         BLOCK "040904B0"
         BEGIN
-            VALUE "CompanyName", "Filee contributors"
-            VALUE "FileDescription", "Filee File Explorer context menu"
+            VALUE "CompanyName", "TsuMIND"
+            VALUE "FileDescription", "TsuFiles File Explorer context menu"
             VALUE "FileVersion", TSUFILES_VERSION_TEXT
+            // InternalName/OriginalFilename = the DLL name, kept: the registered package names it (ADR-0003 section 9).
             VALUE "InternalName", "FileeExplorerMenu"
-            VALUE "LegalCopyright", "Copyright (c) Filee contributors. MIT License."
+            VALUE "LegalCopyright", "Copyright (c) 2026 TsuMIND. MIT License."
             VALUE "OriginalFilename", "FileeExplorerMenu.dll"
-            VALUE "ProductName", "Filee"
+            VALUE "ProductName", "TsuFiles"
             VALUE "ProductVersion", TSUFILES_VERSION_TEXT
         END
     END

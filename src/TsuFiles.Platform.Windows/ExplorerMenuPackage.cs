@@ -1,6 +1,6 @@
 // The sparse ("packaged with external location") MSIX that puts "Convert with TsuFiles" into the top-level Windows 11
 // File Explorer context menu. The package holds only AppxManifest.xml and a logo; the COM server it declares is the
-// native FileeExplorerMenu.dll in the Filee install folder (src/Filee.ExplorerMenu).
+// native FileeExplorerMenu.dll in the Filee install folder (src/TsuFiles.ExplorerMenu).
 
 using System.Globalization;
 using System.Xml.Linq;
@@ -36,17 +36,17 @@ public static class ExplorerMenuPackage
     /// </summary>
     public static readonly Version ManifestVersion = new(1, 0, 0, 0);
 
-    /// <summary>CLSID of the IExplorerCommand in FileeExplorerMenu.dll (kClsidCommand in FileeExplorerMenu.c).</summary>
+    /// <summary>CLSID of the IExplorerCommand in FileeExplorerMenu.dll (kClsidCommand in TsuFilesExplorerMenu.c).</summary>
     public static readonly Guid ClassId = new("6DB0E670-807F-4D22-BE3F-20492D0F4AB1");
 
-    /// <summary>The native COM server next to Filee.exe.</summary>
+    /// <summary>The native COM server next to TsuFiles.exe.</summary>
     public const string DllFileName = "FileeExplorerMenu.dll";
 
-    /// <summary>The package file next to Filee.exe.</summary>
+    /// <summary>The package file next to TsuFiles.exe.</summary>
     public const string PackageFileName = "FileeExplorerMenu.msix";
 
     /// <summary>
-    /// File in the data folder (%APPDATA%\TsuFiles, TITLE_FILE in FileeExplorerMenu.c) whose first line is the menu title
+    /// File in the data folder (%APPDATA%\TsuFiles, TITLE_FILE in TsuFilesExplorerMenu.c) whose first line is the menu title
     /// in the UI language. It exists while the Explorer menu setting is on; without it the DLL hides the entry.
     /// </summary>
     public const string TitleFileName = "explorer-menu.txt";
@@ -63,7 +63,7 @@ public static class ExplorerMenuPackage
     /// <summary>Windows 11 (build 22000) is the first version with the new context menu and unsigned packages.</summary>
     public const int MinimumBuild = 22000;
 
-    /// <summary>Path of the logo inside the package (shown in package lists only; the menu uses Filee.exe's icon).</summary>
+    /// <summary>Path of the logo inside the package (shown in package lists only; the menu uses TsuFiles.exe's icon).</summary>
     public const string LogoPath = @"Assets\Logo.png";
 
     private static readonly XNamespace Foundation = "http://schemas.microsoft.com/appx/manifest/foundation/windows10";
@@ -76,7 +76,7 @@ public static class ExplorerMenuPackage
 
     /// <summary>
     /// Builds AppxManifest.xml for a DLL built for <paramref name="architecture"/> (one of <see cref="Architectures"/>).
-    /// Paths in it (Filee.exe, the DLL) are relative to the external location, i.e. the install folder given at
+    /// Paths in it (TsuFiles.exe, the DLL) are relative to the external location, i.e. the install folder given at
     /// registration.
     /// </summary>
     public static string CreateManifest(string architecture = Architecture)

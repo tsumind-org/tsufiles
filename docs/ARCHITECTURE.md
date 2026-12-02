@@ -525,10 +525,10 @@ applied by `WindowsPlatformServices.SetContextMenu` at start-up and whenever set
   be read (another file manager), they are collected for 350 ms and later ones join the open donut
   (`RadialController.TryAddFiles`); once a conversion took its files, later ones get a donut of their own.
 - **Windows 11 top-level entry** (optional): an `IExplorerCommand` in `FileeExplorerMenu.dll`
-  (`src/Filee.ExplorerMenu`, plain C, no C runtime) declared by the sparse package `FileeExplorerMenu.msix`
+  (`src/TsuFiles.ExplorerMenu`, plain C, no C runtime) declared by the sparse package `FileeExplorerMenu.msix`
   (`ExplorerMenuPackage.CreateManifest`: `desktop4:FileExplorerContextMenus`, `desktop5:ItemType Type="*"`,
   `com:SurrogateServer`, `uap10:AllowExternalContent`, `AppListEntry="none"`). Both files ship next to TsuFiles.exe and the
-  package's external location is the install folder (`C:\Program Files\Filee` by default).
+  package's external location is the install folder (`C:\Program Files\TsuFiles` for a new install; an update keeps the folder of 2.4.0-vn.*).
   - The package is **unsigned** (publisher contains `OID.2.25.311729368913984317654407730594956997722=1`; TsuFiles has no
     code-signing certificate). Windows only registers an unsigned package with executable content **with
     administrator rights** (it installs it for all users); a per-user attempt fails with 0x80073D2B "an unsigned

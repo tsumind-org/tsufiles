@@ -56,7 +56,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          path: filee
+          path: tsufiles
           persist-credentials: false
 
       - name: Get pinned sources
@@ -110,7 +110,7 @@ jobs:
         run: ../../build/shared/copy.native.sh "$GITHUB_WORKSPACE/out" macos ${{ matrix.arch }} "$QUANTUM"
 
       - name: Check minimum macOS
-        run: python3 filee/build/check-macho-minos.py --max "$MACOSX_DEPLOYMENT_TARGET" out
+        run: python3 tsufiles/build/check-macho-minos.py --max "$MACOSX_DEPLOYMENT_TARGET" out
 
       - name: Checksum
         working-directory: out

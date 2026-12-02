@@ -26,8 +26,8 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 SKIP_PREFIXES = (".standards/", "logs/", "docs/adr/", "CHANGELOG.md", "LICENSE", "THIRD-PARTY-NOTICES.md",
-                 "tools/doi-ten-tsufiles.py", "tools/xoa-ten-cu.py", ".standards-upstream", ".gitleaksignore",
-                 "src/Filee.ExplorerMenu/",
+                 "tools/doi-ten-tsufiles.py", "tools/xoa-ten-cu.py", "allowlist-legacy.txt", ".standards-upstream", ".gitleaksignore",
+                 "src/TsuFiles.ExplorerMenu/",
                  "src/TsuFiles.Core/ForkDefaults.cs",  # của chủ dự án; cố ý ghi tên cũ để mô tả Brand() và di trú
                  "tests/")  # test giữ dữ liệu mẫu/tên cũ cố ý (di trú, Brand(), tên tệp phát hành); sửa tay khi cần
 TEXT_SUFFIXES = {".cs", ".csproj", ".props", ".targets", ".axaml", ".xaml", ".json", ".xml", ".yml", ".yaml", ".ps1",

@@ -1,4 +1,4 @@
-// Makes Filee-<version>-win-Setup.exe: appends the published app (an LZMA payload with a SHA-256 manifest, see
+// Makes tsudev-files-<version>-win-Setup.exe: appends the published app (an LZMA payload with a SHA-256 manifest, see
 // src/TsuFiles.Setup/Payload/SetupPayload.cs) to the published Setup program. The engines Setup offers on a fresh install
 // come from EngineDownloads (engines.json), so Setup offers exactly what Settings → Engines offers.
 // Run by build/build-installer.ps1:

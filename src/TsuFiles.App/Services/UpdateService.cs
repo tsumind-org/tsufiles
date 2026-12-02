@@ -369,7 +369,7 @@ public sealed partial class UpdateService : ObservableObject
 
         if (TargetPlatform == "win")
         {
-            var folder = Path.Combine(Path.GetTempPath(), "Filee-update");
+            var folder = Path.Combine(Path.GetTempPath(), "TsuFiles-update");
             string installer;
             try
             {
@@ -1182,7 +1182,7 @@ public sealed partial class UpdateService : ObservableObject
     }
 
     /// <summary>
-    /// Checks whether <paramref name="name"/> matches the Filee-owned workspace pattern
+    /// Checks whether <paramref name="name"/> matches the TsuFiles-owned workspace pattern
     /// <c>.update-&lt;pid&gt;-&lt;32-hex-characters&gt;</c> and extracts the valid positive process ID.
     /// </summary>
     internal static bool TryParseWorkspaceName(string name, out int pid)
@@ -1207,7 +1207,7 @@ public sealed partial class UpdateService : ObservableObject
     /// <summary>
     /// Deletes stale update workspaces left behind by crashes, forced kills, or aborted updates.
     /// Protects active workspaces by checking both an age threshold (default 1 day) and process liveness
-    /// (never deleting a workspace belonging to a running PID). Restricts cleanup strictly to Filee-owned
+    /// (never deleting a workspace belonging to a running PID). Restricts cleanup strictly to TsuFiles-owned
     /// workspace directories matching <c>.update-&lt;pid&gt;-&lt;32-hex-characters&gt;</c>.
     /// </summary>
     public static void DeleteStaleWorkspaces(string? root = null, TimeSpan? age = null, ILogger? log = null)
@@ -1229,7 +1229,7 @@ public sealed partial class UpdateService : ObservableObject
                 if (folder.LinkTarget is not null || folder.Attributes.HasFlag(FileAttributes.ReparsePoint))
                     continue;
 
-                // Restrict cleanup strictly to Filee-owned workspace names: .update-<pid>-<32-hex-chars>
+                // Restrict cleanup strictly to TsuFiles-owned workspace names: .update-<pid>-<32-hex-chars>
                 // Foreign directories (e.g. .update-something or .update-cache) are rejected immediately.
                 if (!TryParseWorkspaceName(folder.Name, out var pid))
                     continue;

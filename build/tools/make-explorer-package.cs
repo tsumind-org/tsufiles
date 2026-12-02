@@ -24,7 +24,7 @@ var repo = Environment.CurrentDirectory;
 while (!File.Exists(Path.Combine(repo, "TsuFiles.slnx")))
     repo = Path.GetDirectoryName(repo) ?? throw new InvalidOperationException("Run this from inside the TsuFiles repository.");
 
-var work = Directory.CreateTempSubdirectory("filee-msix-");
+var work = Directory.CreateTempSubdirectory("tsufiles-msix-");
 try
 {
     var manifestPath = Path.Combine(work.FullName, "AppxManifest.xml");

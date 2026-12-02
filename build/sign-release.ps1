@@ -15,7 +15,7 @@
      uninstall.exe come out signed, then uninstalls it;
   4. signs every SHA256SUMS file of the release (Windows, and the Linux and macOS ones from the draft) with TsuFiles's
      update key (build/sign-checksums.ps1, -UpdateKey), which writes a .sig file next to each;
-  5. uploads Filee-<version>-win-Setup.exe, the portable zip, Filee-<version>-SHA256SUMS.txt and the .sig files to
+  5. uploads tsudev-files-<version>-win-Setup.exe, the portable zip, tsudev-files-<version>-SHA256SUMS.txt and the .sig files to
      the draft;
   6. (TsuFiles has no download mirror: the upstream copy to its own R2 bucket was removed; the Microsoft Store needs a
      non-redirecting URL for Setup.exe, which is to be decided when a Store listing is made);
@@ -28,7 +28,7 @@
   Needs gh (signed in), git and the .NET SDK. Output: build/.cache/release-<version>/out.
 
 .EXAMPLE
-  pwsh build/sign-release.ps1 -Version 2.1.0 -CertificateThumbprint <sha1> -UpdateKey D:\keys\filee-update.pem
+  pwsh build/sign-release.ps1 -Version 2.1.0 -CertificateThumbprint <sha1> -UpdateKey D:\keys\tsufiles-update.pem
   pwsh build/sign-release.ps1 -Version 2.1.0 -Publish
 #>
 [CmdletBinding()]
