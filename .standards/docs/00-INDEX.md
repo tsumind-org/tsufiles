@@ -17,6 +17,9 @@
   đã ký (E1-E5); không tài khoản, telemetry, báo lỗi qua mạng; cổng `scripts/check-network-egress.sh` + `templates/network-egress.json`.
 - [ADR-0009](adr/0009-thu-tu-nen-tang-website-windows-android.md) - **thứ tự nền tảng tuyệt đối** Website → Windows → Android;
   Linux/macOS/iOS dừng, chủ dự án ấn định thời gian (Lotus Share: Linux song song).
+- [ADR-0010](adr/0010-bo-cuc-projects-va-tang-dieu-huong-agent.md) - **bố cục `~/projects/<org>/<kind>-<slug>`**, tên chuẩn duy nhất,
+  `.tsu/project.json`, 5 tầng điều hướng agent (L0 máy → L1 workspace → L1b org → L2 repo → L3 module). Chuẩn
+  [`PROJECTS_LAYOUT.md`](PROJECTS_LAYOUT.md), kế hoạch chuyển [`PROJECTS_MIGRATION.md`](PROJECTS_MIGRATION.md) (Phase CT0-CT7).
 - Các ADR khác: [`adr/`](adr/) (0001-0007).
 
 ## Đọc theo vai trò
@@ -24,7 +27,7 @@
 **Bạn vừa vào dự án, chưa biết gì:**
 1. [`../AGENTS.md`](../AGENTS.md) - điểm vào, nguyên tắc chung
 2. [`ONBOARDING.md`](ONBOARDING.md) - đưa quy ước vào repo, bộ câu lệnh cho agent
-3. [`PROJECT_STRUCTURE.md`](PROJECT_STRUCTURE.md) - file mới đặt ở đâu
+3. [`PROJECT_STRUCTURE.md`](PROJECT_STRUCTURE.md) - file mới đặt ở đâu (trong repo); [`PROJECTS_LAYOUT.md`](PROJECTS_LAYOUT.md) - repo đặt ở đâu trên máy, tên chuẩn
 
 **Bạn sắp khởi tạo một project mới:**
 1. [`LANGUAGE_SELECTION.md`](LANGUAGE_SELECTION.md) - chọn ngôn ngữ và framework; ngôn ngữ mạnh + kiến trúc bảo mật (5.2); thứ tự nền tảng Website → Windows → Android, Linux/macOS/iOS dừng (5.3, ADR-0009)
@@ -100,6 +103,8 @@
 | [`VERSIONING.md`](VERSIONING.md) | Ba khuôn phiên bản, thẻ git, tên tệp phát hành | Bất khả xâm phạm |
 | [`SYNC.md`](SYNC.md) | Đồng bộ quy ước xuống repo con | Bất khả xâm phạm |
 | [`PROJECT_STRUCTURE.md`](PROJECT_STRUCTURE.md) | Cây thư mục chuẩn | Bất khả xâm phạm |
+| [`PROJECTS_LAYOUT.md`](PROJECTS_LAYOUT.md) | Bố cục `~/projects/<org>/<kind>-<slug>`, tên chuẩn, `.tsu/project.json`, tầng điều hướng agent (ADR-0010) | Bất khả xâm phạm |
+| [`PROJECTS_MIGRATION.md`](PROJECTS_MIGRATION.md) | Kế hoạch chuyển `~/projects` sang bố cục mới, quy trình một dự án, hoàn tác, sẵn sàng bàn giao | Kế hoạch |
 | [`AUTH_AND_ACCOUNT.md`](AUTH_AND_ACCOUNT.md) | (LỊCH SỬ từ v12.0.0, ADR-0008) Đăng nhập, đăng ký, xác minh tài khoản - chỉ dùng khi gỡ | Lịch sử |
 | [`CROSS_DEVICE_LOGIN.md`](CROSS_DEVICE_LOGIN.md) | Đăng nhập chéo thiết bị bằng QR + mã khớp | Bất khả xâm phạm |
 | [`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md) | Giao diện, token, component | Bất khả xâm phạm |
