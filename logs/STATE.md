@@ -18,9 +18,9 @@
       hai host 200. Environment `production` (chỉ `main`) đã tạo.
 - [ ] 👤 TK1 tầng 0: token CI RIÊNG nhóm `workers` (hạn <= 30 ngày, ghi sổ hạn) → secret `CLOUDFLARE_API_TOKEN` +
       `CLOUDFLARE_ACCOUNT_ID` của Environment `production` (Settings > Environments > production).
-- [ ] 👤 Duyệt code owner PR #174 (Phase NN1; mọi check xanh, đã chạy lại 1 ca test đo thời gian đỏ ngẫu nhiên trên runner
-      Windows `ProcessRunnerOutputTests.A_program_over_its_memory_limit...`). Tài khoản `nguyentrangtinhsu` không còn đăng nhập
-      gh trên máy (02/12) nên agent không tự duyệt; repo tắt auto-merge. Duyệt xong thì gộp (agent hoặc chủ dự án).
+- [ ] 👤 Duyệt code owner PR #175 (job "Deploy production" trong `website.yml` - tách khỏi #174 vì `.github/` là vùng code
+      owner; ADR-0004 2.4: agent không Approve bằng tài khoản thứ hai, `nguyentrangtinhsu` là `nguoi-duyet`, không đăng nhập
+      trên máy). #174 không còn tệp code owner ⇒ agent tự gộp theo ADR-0002/0004.
 - [ ] ⚡ TIẾP THEO: Phase NN1-B (bắt đầu bằng đo cảnh báo .NET / THREAT_MODEL) hoặc NN1-W, theo `docs/PLAN.md`.
 - [x] 01/12: XK1 + XK2 ĐÓNG - hai khoá (cùng khoá) mã hoá lại bằng passphrase mới; `.enc.pem` trên OneDrive, passphrase
       trong trình quản lý mật khẩu (hai nơi); tệp passphrase giữ trên máy 600/700, `sign-checksums-vn.sh` tự nạp + kiểm quyền.

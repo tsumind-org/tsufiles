@@ -64,7 +64,7 @@ Repo này đang dùng: Cloudflare (`TSUFILES_CF_ENV`), `virustotal.env` (kiểm 
 - `tools/deploy-website.sh`: mặc định đọc tầng 1 `cloudflare-tsumind-workers.env` (ghi đè bằng `TSUFILES_CF_ENV`), từ chối
   `cloudflare.env` (kể cả qua symlink), kiểm quyền 600, ghim `account_id` ở `website/wrangler.jsonc`, `--kiem` chỉ đọc, không in
   giá trị, không `wrangler login`.
-- Tầng 0: job "Deploy production" trong `.github/workflows/website.yml` (chỉ `push` vào `main`, `environment: production`,
+- Tầng 0 (PR #175, chờ code owner): job "Deploy production" trong `.github/workflows/website.yml` (chỉ `push` vào `main`, `environment: production`,
   action ghim SHA, kiểm account khớp ghim, `wrangler deploy`, `curl` mọi host); chưa có secret ⇒ notice + bỏ qua (không đỏ).
   Cloudflare Workers chưa có OIDC cho wrangler ⇒ dùng secret Environment.
 - HT1: `so-han.py kiem --ngay 400` có dòng `virustotal.env` (hạn 02/03/2027) và `cloudflare-tsumind-pages.env`; CHƯA có dòng cho
