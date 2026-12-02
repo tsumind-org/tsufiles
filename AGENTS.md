@@ -45,7 +45,7 @@ xuất tại repo `tsumind-standards` theo `.standards/docs/SYNC.md` mục 1.
   đang ở GĐ1 (Linux đã phát hành - giữ; macOS tạm dừng ở 2.4.1 tới quý 1/2027). Chi tiết + cổng: `docs/ARCHITECTURE.md`
 - **Website sản phẩm** (`PRODUCT_POLICY.md` 5.1): `files.tsumind.com` (`website/`); bố cục khai ở `docs/ARCHITECTURE.md`
 - **Token nền tảng** (`SECURITY_BASELINE.md` 12.6, ADR-0003, phiếu TK1-ADR3): tầng 0 job "Deploy production" của
-  `.github/workflows/website.yml` + secret Environment `production` (👤 chưa có); tầng 1 Cloudflare
+  `.github/workflows/website.yml` (PR riêng chờ code owner) + secret Environment `production` (👤 chưa có); tầng 1 Cloudflare
   `~/.config/tsumind/cloudflare-tsumind-workers.env` (Workers Scripts/Routes Edit - website là Worker, nhóm `pages` không đủ;
   👤 chưa có) qua `tools/deploy-website.sh`; VirusTotal `virustotal.env` tầng 1 (một khoá theo tài khoản, chỉ quét) - CI
   dùng secret repo `VT_API_KEY`. Không tầng 2 (Worker/route không cô lập theo dự án, không tài khoản khách, website không

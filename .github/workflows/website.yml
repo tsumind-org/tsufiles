@@ -1,5 +1,5 @@
 # TsuFiles: build trang files.tsumind.com và kiểm tra nhận diện, CSP, khả năng truy cập cho mỗi PR có thay đổi liên quan.
-# Deploy production (tầng 0 ADR-0003): job "deploy" khi gộp vào main; tầng 1 trên máy: tools/deploy-website.sh.
+# Đưa lên Cloudflare (Workers Static Assets) do chủ repo chạy: cd website && npm ci && npm run deploy (xem website/README.md).
 name: Website
 
 on:
@@ -50,81 +50,3 @@ jobs:
         run: npm run check:a11y
       - name: Kiểm tra nút đổi giao diện (3 lựa chọn, mặc định Tối, không nháy màu, bàn phím, CSP production)
         run: npm run check:theme
-
-  # Tầng 0 ADR-0003 (SECURITY_BASELINE 12.6): deploy production khi gộp vào main. Token CI là secret của Environment
-  # `production` (KHÔNG org secret, KHÔNG phải token máy agent); chủ dự án giới hạn Environment chỉ nhánh main.
-  # Chưa có secret thì job báo notice và bỏ qua (không đỏ main) - deploy tạm bằng tools/deploy-website.sh (tầng 1).
-  deploy:
-    name: Deploy production
-    needs: build
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    environment:
-      name: production
-      url: https://files.tsumind.com/
-    concurrency:
-      group: website-deploy-production
-      cancel-in-progress: false
-    defaults:
-      run:
-        working-directory: website
-    steps:
-      - name: Kiểm secret Environment production
-        id: co
-        working-directory: .
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: |
-          if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then
-            echo "co=1" >> "$GITHUB_OUTPUT"
-          else
-            echo "::notice::Chưa có secret CLOUDFLARE_API_TOKEN/CLOUDFLARE_ACCOUNT_ID ở Environment production - bỏ qua deploy."
-            echo "co=0" >> "$GITHUB_OUTPUT"
-          fi
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-        if: steps.co.outputs.co == '1'
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1  # v7.1.0
-        if: steps.co.outputs.co == '1'
-        with:
-          node-version: "22"
-          cache: npm
-          cache-dependency-path: website/package-lock.json
-      - if: steps.co.outputs.co == '1'
-        run: npm ci --no-audit --no-fund
-      - name: Build
-        if: steps.co.outputs.co == '1'
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: npm run build
-      - name: Kiểm tài khoản khớp account_id ghim trong wrangler.jsonc
-        if: steps.co.outputs.co == '1'
-        env:
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: |
-          ghim=$(sed -n 's/^[[:space:]]*"account_id":[[:space:]]*"\([0-9a-f]*\)".*/\1/p' wrangler.jsonc | head -1)
-          [ -n "$ghim" ] && [ "$CLOUDFLARE_ACCOUNT_ID" = "$ghim" ] || { echo "::error::Secret thuộc tài khoản khác account_id ghim."; exit 1; }
-      - name: wrangler deploy
-        if: steps.co.outputs.co == '1'
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: npx wrangler deploy
-      - name: Kiểm mọi host trả 200
-        if: steps.co.outputs.co == '1'
-        run: |
-          loi=0
-          for h in $(sed -n 's/.*"pattern":[[:space:]]*"\([^"]*\)".*/\1/p' wrangler.jsonc); do
-            ma=000
-            for _ in 1 2 3 4 5 6; do
-              ma=$(curl -sI -o /dev/null -w '%{http_code}' --max-time 15 "https://$h/" || true)
-              [ "$ma" = 200 ] && break
-              sleep 20
-            done
-            echo "https://$h/ -> $ma"
-            [ "$ma" = 200 ] || loi=1
-          done
-          exit "$loi"
