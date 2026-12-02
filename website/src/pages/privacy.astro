@@ -1,0 +1,129 @@
+---
+// Trang /privacy/: thông báo xử lý dữ liệu RIÊNG của TsuFiles (PRODUCT_POLICY 5.1 điểm 4, LEGAL_COMPLIANCE mục 6 bước 1).
+// Bổ sung cho Chính sách bảo vệ dữ liệu cá nhân chung của TsuMIND (bên kiểm soát, đầu mối, quyền và thời hạn xử lý yêu
+// cầu ở đó) - KHÔNG chép thông tin chủ sở hữu sang đây để khỏi lệch khi trang chung đổi. Chỉ ghi điều TsuFiles làm THẬT:
+// đối chiếu mã khi sửa (UpdateService, ForcedUpdateService, Engines/, WebDownloader, Share/) và docs/THREAT_MODEL.md.
+import Trang from '../layouts/Trang.astro';
+import { REPO_URL, TRANG_CHU } from '../lib/noi-dung';
+const ngoai = { target: '_blank', rel: 'noopener noreferrer' };
+const HIEU_LUC = '02/12/2026';
+const ketNoi = [
+  {
+    viec: 'Kiểm tra bản mới (tự động, tắt được ở Cài đặt)',
+    toi: 'api.github.com (bản phát hành mới nhất) và files.tsumind.com/phien-ban.json (bản tối thiểu an toàn)',
+    gui: 'Yêu cầu tải thông tin phiên bản, kèm User-Agent "TsuFiles/<số bản dựng>". Không gửi mã máy, tên tệp hay nội dung tệp.',
+  },
+  {
+    viec: 'Tải bản cập nhật (khi bạn đồng ý cập nhật)',
+    toi: 'github.com (tệp đính kèm bản phát hành)',
+    gui: 'Yêu cầu tải tệp. Tệp tải về được kiểm SHA-256 và chữ ký ECDSA trước khi cài.',
+  },
+  {
+    viec: 'Tải engine tùy chọn (chỉ khi bạn bấm cài: LibreOffice, FFmpeg, Pandoc, Tesseract...)',
+    toi: 'Nơi phát hành chính thức của engine đó: GitHub, SourceForge, The Document Foundation, conda-forge, NuGet',
+    gui: 'Yêu cầu tải tệp cài đặt của engine. Không gửi gì về tệp của bạn.',
+  },
+  {
+    viec: 'Kéo liên kết từ trình duyệt vào TsuFiles',
+    toi: 'Đúng máy chủ của liên kết bạn kéo',
+    gui: 'Yêu cầu tải tệp tại liên kết đó, như khi bạn tải bằng trình duyệt. Mặc định cấm liên kết trỏ vào mạng nội bộ.',
+  },
+  {
+    viec: 'Chia sẻ tệp sang điện thoại trong cùng mạng',
+    toi: 'Chỉ thiết bị trong mạng nội bộ mà bạn duyệt từng lần',
+    gui: 'Tệp bạn chọn chia sẻ. Không đi qua internet hay máy chủ nào. Kết nối HTTP trong mạng nội bộ chưa mã hóa: chỉ dùng ở mạng bạn tin cậy.',
+  },
+];
+---
+<Trang tieuDe="Quyền riêng tư" moTa="TsuFiles xử lý tệp ngay trên máy bạn: không tài khoản, không thu thập dữ liệu, không tải tệp lên mạng. Danh sách đầy đủ các kết nối mạng của ứng dụng." duongDan="/privacy/">
+  <div class="khung tai-lieu">
+    <nav class="tai-lieu__menu" aria-label="Quyền riêng tư">
+      <p>Quyền riêng tư</p>
+      <ul>
+        <li><a href="#tom-tat">Tóm tắt</a></li>
+        <li><a href="#pham-vi">Phạm vi</a></li>
+        <li><a href="#tep-cua-ban">Tệp của bạn</a></li>
+        <li><a href="#dang-nhap">Tài khoản, đăng nhập</a></li>
+        <li><a href="#ket-noi-mang">Kết nối mạng</a></li>
+        <li><a href="#website">Website này</a></li>
+        <li><a href="#quyen">Quyền của bạn</a></li>
+        <li><a href="#thay-doi">Thay đổi</a></li>
+      </ul>
+    </nav>
+    <article class="van-ban">
+      <h1>Quyền riêng tư của TsuFiles</h1>
+      <p>Hiệu lực từ {HIEU_LUC}.</p>
+
+      <h2 id="tom-tat">Tóm tắt</h2>
+      <ul>
+        <li>Tệp của bạn được chuyển đổi <strong>ngay trên máy bạn</strong> và không bao giờ được tải lên máy chủ nào.</li>
+        <li>TsuFiles <strong>không có tài khoản</strong>, không thu thập dữ liệu sử dụng, không gửi báo lỗi tự động, không
+          có quảng cáo hay công cụ theo dõi của bên thứ ba.</li>
+        <li>Các kết nối mạng duy nhất là kiểm tra bản mới (tắt được) và những việc bạn tự bấm: tải engine, tải liên kết
+          bạn kéo vào, chia sẻ trong mạng nội bộ. Danh sách đủ ở mục <a href="#ket-noi-mang">Kết nối mạng</a>.</li>
+      </ul>
+
+      <h2 id="pham-vi">Phạm vi</h2>
+      <p>Trang này áp dụng cho ứng dụng TsuFiles (Windows, Linux, macOS), công cụ dòng lệnh <code>tsufiles</code>, trình
+        cài đặt và website <code>files.tsumind.com</code>. Đây là phần bổ sung riêng cho TsuFiles của
+        <a href={`${TRANG_CHU}/privacy`} {...ngoai}>Chính sách bảo vệ dữ liệu cá nhân của TsuMIND ↗</a>: bên kiểm soát
+        dữ liệu, đầu mối liên hệ, căn cứ pháp lý (Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15, Nghị định 356/2025/NĐ-CP)
+        và thời hạn xử lý yêu cầu nêu ở trang đó. Khi hai trang khác nhau về TsuFiles, trang này được ưu tiên.</p>
+
+      <h2 id="tep-cua-ban">Tệp của bạn</h2>
+      <ul>
+        <li>Mọi chuyển đổi chạy trên máy bạn bằng bộ chuyển đổi có sẵn hoặc engine đã cài trên máy. Luồng chuyển đổi không
+          gọi mạng; chuyển đổi vẫn chạy khi máy không có mạng.</li>
+        <li>Tệp tạm nằm trong thư mục tạm riêng của TsuFiles và được dọn khi xong việc. Tệp kết quả nằm ở nơi bạn chọn.</li>
+        <li>Cài đặt, preset, danh sách thư mục theo dõi và nhật ký (<code>tsufiles-&lt;ngày&gt;.log</code>) chỉ lưu trên máy
+          bạn. Nhật ký chỉ rời máy khi chính bạn đính kèm nó vào báo lỗi.</li>
+      </ul>
+
+      <h2 id="dang-nhap">Tài khoản, đăng nhập</h2>
+      <p>TsuFiles không có đăng nhập và không cần tài khoản. Ứng dụng không tự mời bạn đăng nhập, mua gói hay đánh giá.
+        Nếu sau này TsuFiles có lối vào tài khoản TsuMIND (tùy chọn), dữ liệu tài khoản và mục đích giữ chúng theo đúng
+        bảng ở <a href={`${TRANG_CHU}/privacy#dang-nhap`} {...ngoai}>chính sách chung, mục Đăng nhập ↗</a>; trang này sẽ
+        được cập nhật trước khi tính năng đó phát hành.</p>
+
+      <h2 id="ket-noi-mang">Kết nối mạng của ứng dụng</h2>
+      <p>Mọi kết nối ra internet đều qua HTTPS. Như mọi kết nối mạng, máy chủ nhận yêu cầu thấy địa chỉ IP của bạn và
+        thời điểm kết nối; GitHub, Cloudflare và các nơi phát hành engine xử lý thông tin đó theo chính sách của họ.
+        TsuFiles không gửi kèm mã định danh máy, tên tệp hay nội dung tệp.</p>
+      <div class="bang" tabindex="0" role="region" aria-label="Bảng kết nối mạng của ứng dụng">
+        <table>
+          <thead><tr><th scope="col">Việc</th><th scope="col">Kết nối tới</th><th scope="col">Gửi đi</th></tr></thead>
+          <tbody>
+            {ketNoi.map((k) => (
+              <tr><th scope="row">{k.viec}</th><td>{k.toi}</td><td>{k.gui}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p>Tắt "Kiểm tra bản mới" trong Cài đặt thì ứng dụng không tự kết nối mạng nữa; khi đó bạn tự theo dõi bản vá bảo
+        mật ở <a href={`${REPO_URL}/releases`} {...ngoai}>GitHub Releases ↗</a>. Nút "Gửi bằng Lotus Share" chỉ mở ứng dụng
+        Lotus Share đã cài trên máy, TsuFiles không tự gửi gì qua mạng.</p>
+
+      <h2 id="website">Website files.tsumind.com</h2>
+      <ul>
+        <li>Website là trang tĩnh: không cookie, không biểu mẫu, không công cụ thống kê hay theo dõi, không nạp tài nguyên
+          của bên thứ ba.</li>
+        <li>Lựa chọn giao diện Sáng/Tối được lưu trong bộ nhớ trình duyệt của bạn (<code>localStorage</code>), không gửi
+          đi đâu.</li>
+        <li>Website chạy trên Cloudflare. Như mọi máy chủ web, Cloudflare ghi nhận địa chỉ IP và thông tin yêu cầu để
+          chuyển trang và chống tấn công. Tệp tải về nằm trên GitHub Releases.</li>
+      </ul>
+
+      <h2 id="quyen">Quyền của bạn</h2>
+      <p>TsuFiles không giữ dữ liệu cá nhân của bạn trên máy chủ nào, nên không có hồ sơ nào để xem, sửa hay xoá. Muốn
+        xoá sạch dấu vết trên máy, gỡ TsuFiles rồi xoá hai thư mục dữ liệu của ứng dụng: trên Windows
+        <code>%APPDATA%\TsuFiles</code> (cài đặt, preset, lịch sử, nhật ký) và <code>%LOCALAPPDATA%\TsuFiles</code>
+        (engine đã tải); trên Linux <code>~/.config/TsuFiles</code> và <code>~/.local/share/TsuFiles</code>. Câu hỏi hoặc yêu cầu về dữ liệu cá nhân gửi tới đầu mối nêu ở
+        <a href={`${TRANG_CHU}/privacy`} {...ngoai}>chính sách chung ↗</a>; báo lỗ hổng bảo mật theo trang
+        <a href="/security/">Bảo mật và tin cậy</a>.</p>
+
+      <h2 id="thay-doi">Thay đổi</h2>
+      <p>Mọi thay đổi trang này đi kèm mã nguồn công khai và ghi ở <a href="/nhat-ky/">Nhật ký thay đổi</a>. Thêm kết nối
+        mạng mới vào ứng dụng thì cập nhật trang này trước khi phát hành bản có kết nối đó.</p>
+    </article>
+  </div>
+</Trang>

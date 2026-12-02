@@ -1,0 +1,81 @@
+---
+// Trang /terms/: điều khoản RIÊNG của TsuFiles (PRODUCT_POLICY 5.1 điểm 4, LEGAL_COMPLIANCE mục 6 bước 1), bổ sung cho
+// Điều khoản sử dụng chung của TsuMIND (mẫu .standards/templates/legal/TERMS_OF_USE.md mục 1: điều khoản riêng ưu tiên
+// cho sản phẩm đó). Không chép thông tin chủ sở hữu/luật áp dụng sang đây - ở trang chung.
+import Trang from '../layouts/Trang.astro';
+import { REPO_URL, TRANG_CHU } from '../lib/noi-dung';
+const ngoai = { target: '_blank', rel: 'noopener noreferrer' };
+const HIEU_LUC = '02/12/2026';
+---
+<Trang tieuDe="Điều khoản sử dụng" moTa="Điều khoản sử dụng TsuFiles: phần mềm miễn phí, mã nguồn mở theo giấy phép MIT, engine bên thứ ba, cập nhật bắt buộc vì an toàn và giới hạn trách nhiệm." duongDan="/terms/">
+  <div class="khung tai-lieu">
+    <nav class="tai-lieu__menu" aria-label="Điều khoản sử dụng">
+      <p>Điều khoản</p>
+      <ul>
+        <li><a href="#pham-vi">Phạm vi</a></li>
+        <li><a href="#giay-phep">Giấy phép</a></li>
+        <li><a href="#mien-phi">Miễn phí</a></li>
+        <li><a href="#engine">Engine bên thứ ba</a></li>
+        <li><a href="#su-dung">Sử dụng đúng mục đích</a></li>
+        <li><a href="#cap-nhat">Cập nhật</a></li>
+        <li><a href="#trach-nhiem">Trách nhiệm</a></li>
+        <li><a href="#lien-he">Liên hệ</a></li>
+      </ul>
+    </nav>
+    <article class="van-ban">
+      <h1>Điều khoản sử dụng TsuFiles</h1>
+      <p>Hiệu lực từ {HIEU_LUC}.</p>
+
+      <h2 id="pham-vi">Phạm vi</h2>
+      <p>Điều khoản này áp dụng cho ứng dụng TsuFiles, công cụ dòng lệnh <code>tsufiles</code>, trình cài đặt và website
+        <code>files.tsumind.com</code>. Đây là phần riêng cho TsuFiles của
+        <a href={`${TRANG_CHU}/terms`} {...ngoai}>Điều khoản sử dụng chung của TsuMIND ↗</a> (chủ sở hữu, luật áp dụng,
+        cách giải quyết tranh chấp nêu ở trang đó); khi hai trang khác nhau về TsuFiles, trang này được ưu tiên. Cách
+        TsuFiles xử lý dữ liệu: <a href="/privacy/">Quyền riêng tư</a>.</p>
+
+      <h2 id="giay-phep">Giấy phép</h2>
+      <p>Mã nguồn TsuFiles phát hành theo <a href="/ban-quyen/">giấy phép MIT</a>: bạn được dùng, sao chép, sửa, phân phối
+        lại, kể cả cho mục đích thương mại, miễn là giữ nguyên thông báo bản quyền và giấy phép. Khi điều khoản này khác
+        giấy phép MIT về quyền với mã nguồn, giấy phép MIT được ưu tiên. Tên và biểu trưng TsuFiles, TsuMIND không nằm trong
+        giấy phép mã nguồn: bản bạn tự sửa và phân phối lại cần đổi tên để người dùng không nhầm với bản chính thức.</p>
+
+      <h2 id="mien-phi">Miễn phí, không quảng cáo</h2>
+      <p>TsuFiles miễn phí, không giới hạn tính năng, không quảng cáo, không bản trả phí. Website này không bán hàng và không
+        nhận thanh toán. Bạn có thể ủng hộ dự án một cách tự nguyện qua trang <a href="/ung-ho/">Ủng hộ</a>; ủng hộ không
+        đổi lấy tính năng hay quyền lợi nào trong ứng dụng.</p>
+
+      <h2 id="engine">Engine bên thứ ba</h2>
+      <p>Một số chuyển đổi dùng engine tùy chọn (LibreOffice, FFmpeg, Pandoc, Tesseract, 7-Zip, ExifTool...). TsuFiles chỉ
+        tải engine khi bạn bấm cài, từ nơi phát hành chính thức của engine, và kiểm mã băm trước khi dùng. Mỗi engine thuộc
+        giấy phép riêng của tác giả engine đó (GPL, LGPL, MPL...); bạn cài engine nghĩa là chấp nhận giấy phép của nó.
+        Microsoft Office, nếu bạn chọn dùng, theo giấy phép của Microsoft.</p>
+
+      <h2 id="su-dung">Sử dụng đúng mục đích</h2>
+      <ul>
+        <li>Bạn chịu trách nhiệm có quyền với tệp bạn chuyển đổi (bản quyền, dữ liệu cá nhân của người khác, tài liệu
+          mật). TsuFiles không gỡ cơ chế chống sao chép (DRM) và không dùng để vượt cơ chế đó.</li>
+        <li>Không dùng TsuFiles hay website này để phát tán mã độc, tấn công hệ thống khác, hay làm điều pháp luật Việt Nam
+          cấm (Luật An ninh mạng 116/2025/QH15).</li>
+        <li>Không sửa trình cập nhật hay khoá công khai để phát tán bản giả dưới tên TsuFiles.</li>
+      </ul>
+
+      <h2 id="cap-nhat">Cập nhật và cập nhật bắt buộc</h2>
+      <p>Ứng dụng kiểm tra bản mới (tắt được ở Cài đặt) và chỉ cài bản có chữ ký đúng của TsuFiles. Khi một bản cũ có lỗ
+        hổng nghiêm trọng, TsuFiles có thể yêu cầu cập nhật lên bản an toàn trước khi chuyển đổi tiếp. Bản cũ vẫn tải
+        được ở <a href={`${REPO_URL}/releases`} {...ngoai}>GitHub Releases ↗</a>, nhưng không còn được hỗ trợ bảo mật.</p>
+
+      <h2 id="trach-nhiem">Giới hạn trách nhiệm</h2>
+      <p>TsuFiles được cung cấp "như hiện có", không bảo đảm dưới bất kỳ hình thức nào, như ghi trong giấy phép MIT. Chuyển
+        đổi định dạng có thể làm mất định dạng, phông chữ, siêu dữ liệu hay chất lượng; TsuFiles không sửa nội dung tệp gốc (thư mục
+        theo dõi chỉ chuyển tệp gốc vào thư mục <code>originals</code> khi bạn chọn). Hãy kiểm tệp kết quả và giữ bản sao tệp quan trọng. Trong phạm vi pháp luật cho phép, TsuMIND không
+        chịu trách nhiệm thiệt hại gián tiếp hay mất dữ liệu do dùng phần mềm; điều này không loại trừ trách nhiệm mà luật
+        không cho phép loại trừ, cũng như quyền của người tiêu dùng.</p>
+
+      <h2 id="lien-he">Liên hệ, thay đổi</h2>
+      <p>Báo lỗi, góp ý: <a href={`${REPO_URL}/issues`} {...ngoai}>GitHub Issues ↗</a>. Lỗ hổng bảo mật:
+        <a href="/security/">Bảo mật và tin cậy</a>. Khiếu nại và liên hệ khác: đầu mối ở
+        <a href={`${TRANG_CHU}/terms`} {...ngoai}>điều khoản chung ↗</a>. Thay đổi trang này ghi ở
+        <a href="/nhat-ky/">Nhật ký thay đổi</a>; thay đổi bất lợi cho người dùng được báo trước ít nhất 30 ngày.</p>
+    </article>
+  </div>
+</Trang>

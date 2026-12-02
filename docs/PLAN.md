@@ -180,14 +180,20 @@ Nghiệm thu: build `-warnaserror` xanh trên CI; `astro check` 0 lỗi; THREAT_
 
 ## Phase NN1-W - Khối bắt buộc website (`PRODUCT_POLICY.md` 5.1)
 
-- [ ] `/privacy`, `/terms` trên `files.tsumind.com` (nội dung riêng TsuFiles: xử lý cục bộ, updater, thống kê không có),
-      theo `LEGAL_COMPLIANCE.md`; sitemap
-- [ ] Khối "Câu hỏi thường gặp" ở trang chủ (giữ bố cục riêng, không chép trang sản phẩm khác)
-- [ ] Khối nền tảng ghi rõ giai đoạn ("Có trên Windows, Linux" / "macOS tạm dừng, sắp có lại"), không thu email chờ
-- [ ] JSON-LD `SoftwareApplication` (CSP không `unsafe-inline`: `<script type="application/ld+json">` là dữ liệu, kiểm lại
-      với `check-dist.mjs`); ảnh OG `/og.png`; `hreflang` khi có bản tiếng Anh (hiện chỉ tiếng Việt - ghi lý do)
-- [ ] Header tài khoản `ECOSYSTEM_IDENTITY.md` 4.3 (đối chiếu với trang chủ TsuMIND)
-- [ ] Ngân sách tốc độ trong CI: LCP ≤ 2,5 giây, JS ban đầu ≤ 170 KB (Playwright/Lighthouse trên `dist`)
+- [x] `/privacy/`, `/terms/` trên `files.tsumind.com` - phần RIÊNG của TsuFiles, bổ sung trang chung `tsumind.com/privacy`,
+      `/terms` (bên kiểm soát, đầu mối, luật áp dụng ở đó; không chép thông tin chủ sở hữu); `/privacy/` liệt kê đủ kết nối
+      mạng của app (đối chiếu mã), neo `#dang-nhap`; chân trang trỏ trang riêng; sitemap + `check-dist.mjs` đòi đủ trang
+- [x] Khối "Câu hỏi thường gặp" ở trang chủ (`<details>`, không JS; bố cục riêng, khai ở `docs/ARCHITECTURE.md`)
+- [x] Khối nền tảng "Có trên Windows, Linux" / macOS "Tạm dừng, sắp có lại" (quý 1/2027), không thu email chờ
+- [x] JSON-LD `SoftwareApplication` (trang chủ, `check-dist.mjs` kiểm JSON + `<` đã thoát; CSP không đổi); `hreflang`
+      `vi` + `x-default` (chưa có bản tiếng Anh - lý do ở ARCHITECTURE); ảnh OG giữ `/og-image.png` (lệch `BRAND_ASSETS`
+      12 ↔ `PRODUCT_POLICY` 5.1 - báo bộ quy ước)
+- [x] Header tài khoản `ECOSYSTEM_IDENTITY.md` 4.3: KHÔNG áp - chỉ cho site có đăng nhập, TsuFiles hạng C không tài khoản
+- [x] Ngân sách tốc độ: `npm run check:perf` (Playwright, 4G chậm + CPU 4x): 15 trang LCP 1,2-1,7 giây, JS 2,5 KB gzip,
+      CLS <= 0,05
+- [ ] Bước `check:perf` trong `website.yml` - PR riêng (workflow = tệp nhạy cảm, chờ chủ dự án duyệt)
+- [ ] Deploy (tầng 0 khi gộp `main`) + kiểm `/privacy/`, `/terms/`, JSON-LD trên production
+- [ ] 👤 Rà câu chữ `/privacy/`, `/terms/` (LEGAL_COMPLIANCE mục 7 O7: luật sư rà lần cuối)
 
 Nghiệm thu: `npm run build` + `check:a11y` + `check:theme` xanh; ngân sách đạt; deploy (tầng 0/1) và kiểm trên production.
 
