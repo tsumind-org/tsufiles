@@ -235,7 +235,8 @@ Chủ dự án yêu cầu 02/12/2026; phiếu [`20261202-NN1`](../logs/handover/
 - [x] `KNOWLEDGE_BASE.md` v1.1.0: nâng cái hay từ AKB thành quy ước qua phiếu cho phiên điều phối
 - [x] `templates/AGENTS.downstream.md` (GĐ nền tảng + website), `00-INDEX.md`, CHANGELOG 11.0.0 + hướng dẫn nâng cấp
 - [x] `~/.claude/CLAUDE.md` khối ngắn (chủ dự án yêu cầu trực tiếp) - áp cho mọi phiên ngay
-- [ ] Phiếu con `NN1` cho repo sản phẩm (khai GĐ + bố cục website vào `docs/ARCHITECTURE.md`) + `logs/NN1_TRACKER.md` - ngữ cảnh riêng, sau khi phát hành v11.0.0
+- [x] Phiếu con `NN1` ĐÃ PHÁT 02/12/2026 cho 23 repo (19 sản phẩm/trò chơi, 3 thư viện, website gốc) + `logs/NN1_TRACKER.md`
+- [ ] Theo dõi: repo điền mục 7 phiếu ⇒ cập nhật tracker + đối chiếu bố cục không trùng (việc định kỳ, không chặn Phase kế)
 
 Nghiệm thu: `check-standards.sh` đạt; MANIFEST khớp; CI PR xanh; release `v11.0.0`.
 
@@ -252,7 +253,8 @@ Nghiệm thu: `check-standards.sh` đạt; CI xanh; release `v11.1.0`.
 
 Phiếu [`20261201-TM7U`](../logs/handover/20261201-TM7U_check-naming-bo-qua-tep-utf16.md) (từ tsutramon).
 
-- [ ] `check-naming.sh`: `git grep -I` bỏ qua tệp UTF-16 (.rc) ⇒ xanh giả - chuyển mã UTF-16 → UTF-8 rồi quét (mẫu: bước CI tsutramon)
-- [ ] Test ca UTF-16 LE có BOM trong `test-check-naming` chạy ở CI
+- [x] `check-naming.sh`: `git grep -I` bỏ qua tệp UTF-16 (.rc) ⇒ xanh giả - chuyển mã UTF-16 → UTF-8 rồi quét (mẫu: bước CI tsutramon)
+- [x] Test ca UTF-16 LE có BOM trong `test-check-naming` chạy ở CI (+ BE chưa commit, miễn, tệp hỏng ⇒ thoát 2)
+- [x] `NAMING_CONVENTION.md` 14.2, `TSUMIND_MIGRATION.md` 0.6.4; CHANGELOG 11.1.1 (`v11.0.1` dự kiến cũ - đã qua `v11.1.0`)
 
 Nghiệm thu: test cổng đạt cả ca UTF-16; `check-standards.sh` đạt.

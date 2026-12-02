@@ -111,7 +111,7 @@ Nghiệm thu: test Engines xanh (trừ lỗi môi trường đã biết), cổng
 
 Phiếu: `logs/handover/20261202-NN1_*`, `20261202-DL1_*`, `20261202-TK1-ADR3_*`. Một PR #174 (`chore/nn1-dl1-tk1`).
 
-- [x] Commit phiếu NN1; đồng bộ `.standards/` v10.10.0 → v11.1.0 (hai lượt, `check-standards` đạt)
+- [x] Commit phiếu NN1; đồng bộ `.standards/` v10.10.0 → v11.1.0, rồi v11.1.1 (check-naming quét UTF-16 BOM) (hai lượt, `check-standards` đạt)
 - [x] NN1: `docs/ARCHITECTURE.md` mục "Nền tảng theo giai đoạn" (GĐ1 Windows → GĐ2 Linux → GĐ3 macOS, cổng chuyển) +
       "Website sản phẩm" (hero "bảng thao tác", thứ tự khối, điểm nhấn); 3 dòng `AGENTS.md` B.1 (giai đoạn, website, token)
 - [x] NN1: đối chiếu 6 quy tắc `LANGUAGE_SELECTION.md` 5.2 + khối bắt buộc `PRODUCT_POLICY.md` 5.1 ⇒ Phase NN1-B, NN1-W
