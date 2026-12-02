@@ -1,6 +1,6 @@
 ---
 import Trang from '../layouts/Trang.astro';
-import { banMoiNhat, REPO_URL } from '../lib/noi-dung';
+import { banMoiNhat, REPO_URL, SITE } from '../lib/noi-dung';
 // Sinh lúc build bởi scripts/cai-bang-lenh.mjs (phiếu 20261114-02) - không sửa tay.
 import caiBangLenh from '../data/cai-bang-lenh.generated.json';
 
@@ -49,8 +49,45 @@ const baoMat = [
   { t: 'Chống tệp độc hại', d: 'Chặn giải nén thoát thư mục ("zip slip"), tệp "bom", tài liệu tự tải nội dung từ mạng hay đọc tệp khác trên máy.' },
   { t: 'Kiểm tra liên tục', d: 'Mỗi thay đổi đi qua CodeQL, gitleaks, soát lỗ hổng thư viện và hàng nghìn bài kiểm thử trên Windows, Linux, macOS.' },
 ];
+// Nền tảng theo giai đoạn (PRODUCT_POLICY 5.1 điểm 4, LANGUAGE_SELECTION 5.3; docs/ARCHITECTURE.md): ghi đúng trạng
+// thái, KHÔNG thu email chờ.
+const nenTang = [
+  { ten: 'Windows 10, 11', trangThai: 'Có ngay', d: 'Bộ cài .exe, bản di động, cài bằng Scoop. Menu chuột phải trong Explorer.', neo: '/tai-ve/#windows' },
+  { ten: 'Linux x64, ARM64', trangThai: 'Có ngay', d: 'Gói nén không cần root, gói .deb và .rpm qua APT, DNF. Dòng lệnh tsufiles chạy cả trên máy chủ.', neo: '/tai-ve/#linux' },
+  { ten: 'macOS', trangThai: 'Tạm dừng, sắp có lại', d: 'Bản cuối 2.4.1 vẫn tải được. Phát hành lại dự kiến quý 1/2027.', neo: '/tai-ve/#macos' },
+];
+// Câu hỏi thường gặp: <details> thuần HTML (không JS, đọc được bằng bàn phím và trình đọc màn hình).
+const hoiDap = [
+  { h: 'TsuFiles có miễn phí thật không?', d: 'Có. Miễn phí, không giới hạn tính năng, không quảng cáo, không bản trả phí. Mã nguồn mở theo giấy phép MIT.' },
+  { h: 'Tệp của tôi có bị tải lên mạng không?', d: 'Không. Mọi chuyển đổi chạy trên máy bạn và vẫn chạy khi máy không có mạng. Ứng dụng chỉ kết nối mạng để kiểm tra bản mới (tắt được) và khi bạn tự bấm tải engine; danh sách đủ ở trang Quyền riêng tư.' },
+  { h: 'Có cần cài Microsoft Office không?', d: 'Không. Phần lớn chuyển đổi Word, Excel, PowerPoint, PDF chạy bằng bộ đọc, bộ ghi có sẵn. Định dạng khó hơn dùng LibreOffice, tải về khi bạn cần; có Office thì TsuFiles dùng được Office.' },
+  { h: 'Windows cảnh báo SmartScreen khi chạy bộ cài?', d: 'Bản Windows chưa có chứng thư ký mã Authenticode nên SmartScreen có thể cảnh báo ở lần chạy đầu. Kiểm SHA-256 của tệp theo trang Tải về, rồi chọn Thông tin thêm, Vẫn chạy.' },
+  { h: 'Cập nhật thế nào?', d: 'Ứng dụng tự báo khi có bản mới và chỉ cài bản có chữ ký đúng của TsuFiles. Cài qua Scoop, APT hay DNF thì cập nhật bằng công cụ đó.' },
+  { h: 'Khi nào có bản cho macOS?', d: 'Bản macOS tạm dừng ở 2.4.1 và dự kiến phát hành lại trong quý 1/2027. Không cần để lại email: bản mới sẽ có ở trang Tải về và Nhật ký thay đổi.' },
+  { h: 'Gặp lỗi chuyển đổi thì báo ở đâu?', d: 'Mở báo lỗi trên GitHub Issues, đính kèm tệp nhật ký tsufiles-<ngày>.log nếu được. Nhật ký chỉ nằm trên máy bạn cho tới khi chính bạn gửi đi.' },
+];
+// JSON-LD SoftwareApplication (PRODUCT_POLICY 5.1 điểm 5): <script type="application/ld+json"> là dữ liệu, trình duyệt
+// không chạy nên CSP script-src 'self' không chặn; check-dist.mjs chỉ cho phép đúng loại này ngoài /theme.js.
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'TsuFiles',
+  description: 'Trình chuyển đổi tệp ngoại tuyến bằng kéo thả, hơn 260 định dạng, giao diện tiếng Việt.',
+  url: `${SITE}/`,
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'Windows 10, Windows 11, Linux',
+  inLanguage: 'vi',
+  license: 'https://opensource.org/licenses/MIT',
+  isAccessibleForFree: true,
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'VND' },
+  ...(ban ? { softwareVersion: ban.phienBan, downloadUrl: `${SITE}/tai-ve/` } : {}),
+  image: `${SITE}/og-image.png`,
+  publisher: { '@type': 'Organization', name: 'TsuMIND', url: 'https://tsumind.com' },
+  sameAs: [REPO_URL],
+};
 ---
 <Trang moTa="TsuFiles: chuyển đổi tệp ngoại tuyến bằng kéo thả, hơn 260 định dạng, giao diện tiếng Việt, miễn phí, mã nguồn mở, không tải tệp lên mạng." duongDan="/">
+  <script type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} slot="head" />
   <section class="mo-dau mo-dau--cong-cu">
     <!-- Hoạ tiết chữ ký `quy-dao`: vòng quỹ đạo TĨNH quanh vùng thao tác, vẽ bằng --accent/--glow, phủ <= 15% (mục 1.2.4) -->
     <svg class="hoa-tiet" viewBox="0 0 1200 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
@@ -170,6 +207,37 @@ const baoMat = [
       <ul class="the-luoi">
         {baoMat.map((x) => <li class="the"><h3>{x.t}</h3><p>{x.d}</p></li>)}
       </ul>
+    </div>
+  </section>
+
+  <section class="muc" aria-labelledby="nen-tang">
+    <div class="khung">
+      <h2 id="nen-tang">Có trên Windows, Linux</h2>
+      <p class="muc__dan">Phát hành theo giai đoạn: Windows trước, Linux đã có, macOS tạm dừng và sắp có lại.</p>
+      <ul class="nen-tang">
+        {nenTang.map((n) => (
+          <li class="the">
+            <h3>{n.ten}</h3>
+            <p class="nen-tang__trang-thai">{n.trangThai}</p>
+            <p>{n.d} <a href={n.neo}>Cách cài</a></p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="muc" aria-labelledby="hoi-dap">
+    <div class="khung">
+      <h2 id="hoi-dap">Câu hỏi thường gặp</h2>
+      <div class="hoi-dap">
+        {hoiDap.map((x) => (
+          <details>
+            <summary>{x.h}</summary>
+            <p>{x.d}</p>
+          </details>
+        ))}
+      </div>
+      <p class="muc__dan">Xem thêm: <a href="/huong-dan/">Hướng dẫn</a> · <a href="/privacy/">Quyền riêng tư</a> · <a href="/nhat-ky/">Nhật ký thay đổi</a></p>
     </div>
   </section>
 

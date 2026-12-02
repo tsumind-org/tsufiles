@@ -157,6 +157,16 @@ pre {
   background: color-mix(in srgb, var(--primary) 10%, var(--bg-surface));
   border: 1px solid color-mix(in srgb, var(--primary) 35%, transparent); color: var(--text-link);
 }
+/* Nền tảng theo giai đoạn (trạng thái bằng chữ, không chỉ bằng màu) + Câu hỏi thường gặp (<details>, không JS) */
+.nen-tang { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); gap: 1rem; list-style: none; padding: 0; margin: 0; }
+.nen-tang .the p + p { margin-top: 0.4rem; }
+.nen-tang__trang-thai { font-family: var(--font-mono); font-size: 0.8rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-link); }
+.hoi-dap { display: grid; gap: 0.6rem; max-width: 52rem; margin-bottom: 1rem; }
+.hoi-dap details { background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-md); }
+.hoi-dap summary { cursor: pointer; padding: 0.85rem 1.1rem; font-weight: 600; color: var(--text-primary); }
+.hoi-dap summary:hover { color: var(--text-link); }
+.hoi-dap details[open] summary { border-bottom: 1px solid var(--border); }
+.hoi-dap details p { margin: 0; padding: 0.85rem 1.1rem; color: var(--text-secondary); }
 .nhom-dinh-dang { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr)); gap: 0.6rem 1rem; list-style: none; padding: 0; margin: 0; }
 .nhom-dinh-dang li { background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 0.7rem 1rem; color: var(--text-secondary); }
 .chu-thich-so { color: var(--text-secondary); font-size: 0.95rem; }

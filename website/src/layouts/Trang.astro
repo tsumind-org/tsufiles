@@ -53,6 +53,10 @@ const dangO = (href: string) => duongDan.startsWith(href);
     <link rel="preload" href="/fonts/lexend-600-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/lexend-600-vietnamese.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="canonical" href={url}>
+    <!-- hreflang (PRODUCT_POLICY 5.1 điểm 5): site hiện chỉ có tiếng Việt (/code-signing-policy/ viết tiếng Anh nhưng không
+         phải bản dịch); thêm cặp vi/en khi có bản tiếng Anh thật - không trỏ en vào trang tiếng Việt -->
+    <link rel="alternate" hreflang="vi" href={url}>
+    <link rel="alternate" hreflang="x-default" href={url}>
     <meta property="og:site_name" content="TsuMIND">
     <meta property="og:type" content="website">
     <meta property="og:locale" content="vi_VN">
@@ -69,6 +73,7 @@ const dangO = (href: string) => duongDan.startsWith(href);
     <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <link rel="manifest" href="/manifest.webmanifest">
+    <slot name="head" />
   </head>
   <body data-platform="web">
     <a class="bo-qua" href="#noi-dung">Bỏ qua tới nội dung</a>
@@ -112,8 +117,8 @@ const dangO = (href: string) => duongDan.startsWith(href);
           </div>
           <nav aria-label="Hệ sinh thái TsuMIND">
             <ul class="chan-trang__lien-ket">
-              <li><a href={`${TRANG_CHU}/terms`} target="_blank" rel="noopener noreferrer">Điều khoản sử dụng</a></li>
-              <li><a href={`${TRANG_CHU}/privacy`} target="_blank" rel="noopener noreferrer">Chính sách riêng tư</a></li>
+              <li><a href="/terms/" aria-current={dangO('/terms/') ? 'page' : undefined}>Điều khoản sử dụng</a></li>
+              <li><a href="/privacy/" aria-current={dangO('/privacy/') ? 'page' : undefined}>Quyền riêng tư</a></li>
               <li><a href={`${TRANG_CHU}/projects`} target="_blank" rel="noopener noreferrer">Sản phẩm khác</a></li>
             </ul>
           </nav>

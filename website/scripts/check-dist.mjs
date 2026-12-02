@@ -1,7 +1,8 @@
 // Kiểm tra bản build (ECOSYSTEM_IDENTITY mục 2.2 và 4): mọi trang có title đúng khuôn, og:site_name = TsuMIND, canonical
 // không www, description 120-160 ký tự, không CSS nội tuyến (CSP), script duy nhất là /theme.js nạp chặn trong <head>
 // trước stylesheet và được CSP cho phép, liên kết mở tab mới có rel đủ,
-// chỉ dùng gạch ngang ngắn trong chữ hiển thị (AGENTS.md mục 7), liên kết nội bộ không gãy.
+// chỉ dùng gạch ngang ngắn trong chữ hiển thị (AGENTS.md mục 7), liên kết nội bộ không gãy; hreflang, JSON-LD trang chủ,
+// sitemap đủ trang (PRODUCT_POLICY 5.1).
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -49,6 +50,24 @@ function kiemTra(tep, html) {
     const chu = html.replace(/<pre[\s\S]*?<\/pre>/g, '').replace(/<[^>]+>/g, ' ');
     if (/[\u2013\u2014]/.test(chu)) loi.push(`${ten}: có em-dash/en-dash trong chữ hiển thị`);
   }
+  // hreflang (PRODUCT_POLICY 5.1): site chỉ tiếng Việt - mỗi trang tự trỏ vi + x-default về chính nó.
+  const canon = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
+  for (const lang of ['vi', 'x-default']) {
+    if (!html.includes(`<link rel="alternate" hreflang="${lang}" href="${canon}">`)) loi.push(`${ten}: thiếu hreflang ${lang} trỏ về canonical`);
+  }
+  // JSON-LD: chỉ trang chủ, đúng một khối SoftwareApplication đọc được; không chứa "<" thô (thoát thành \u003c).
+  const ld = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+  if (ten === '/index.html') {
+    if (ld.length !== 1) loi.push(`${ten}: cần đúng một JSON-LD, có ${ld.length}`);
+    else {
+      try {
+        const d = JSON.parse(ld[0]);
+        if (d['@type'] !== 'SoftwareApplication' || d.name !== 'TsuFiles' || d.url !== `${SITE}/`) loi.push(`${ten}: JSON-LD sai @type/name/url`);
+        if (d.image && !existsSync(join(dist, new URL(d.image).pathname))) loi.push(`${ten}: JSON-LD image không có trong dist: ${d.image}`);
+      } catch (e) { loi.push(`${ten}: JSON-LD không phải JSON hợp lệ (${e.message})`); }
+      if (ld[0].includes('<')) loi.push(`${ten}: JSON-LD có ký tự < chưa thoát`);
+    }
+  } else if (ld.length) loi.push(`${ten}: JSON-LD chỉ đặt ở trang chủ`);
   for (const m of html.matchAll(/(?:href|src)="(\/[^"#?]*)/g)) lienKet.push([ten, m[1]]);
 }
 duyet(dist);
@@ -92,6 +111,20 @@ for (const [ten, duong] of lienKet) {
   const het = Date.parse(st.match(/^Expires: (\S+)$/m)?.[1] ?? '');
   const conNgay = (het - Date.now()) / 86_400_000;
   if (!(conNgay >= 30 && conNgay <= 366)) loi.push(`security.txt: Expires còn ${Math.round(conNgay)} ngày (cần 30-366)`);
+}
+// sitemap.xml: mọi trang HTML (trừ 404) có mặt, và mọi <loc> trỏ tới trang có thật - quên thêm trang mới thì dừng build.
+{
+  const sm = readFileSync(join(dist, 'sitemap.xml'), 'utf8');
+  const loc = new Set([...sm.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].slice(SITE.length)));
+  const trang = [];
+  (function gom(thuMuc, tienTo) {
+    for (const e of readdirSync(thuMuc, { withFileTypes: true })) {
+      if (e.isDirectory()) gom(join(thuMuc, e.name), `${tienTo}${e.name}/`);
+      else if (e.name === 'index.html') trang.push(tienTo);
+    }
+  })(dist, '/');
+  for (const t of trang) if (!loc.has(t)) loi.push(`sitemap.xml: thiếu ${t}`);
+  for (const l of loc) if (!trang.includes(l)) loi.push(`sitemap.xml: ${l} không có trang`);
 }
 for (const l of loi) console.error('[check-dist] LỖI', l);
 console.log(`[check-dist] ${loi.length} lỗi`);

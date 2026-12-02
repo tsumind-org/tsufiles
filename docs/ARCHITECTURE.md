@@ -687,13 +687,19 @@ Worker `tsufiles`; deploy và token: `website/README.md`).
   không video: trang chủ là công cụ để tải, không phải trang giới thiệu.
 - **Thứ tự khối**: hero bảng thao tác → ảnh ứng dụng lớn (Trang chủ, một hình) → "Ba bước, không cần mở ứng dụng"
   (kéo thả trong trình quản lý tệp) → Tính năng → "Định dạng nào cũng có đường" (bảng định dạng, liên kết `/dinh-dang/`)
-  → Ảnh chụp (lưới) → Riêng tư và an toàn → Mã nguồn và ghi công → ủng hộ, khối hệ sinh thái TsuMIND (chân trang).
+  → Ảnh chụp (lưới) → Riêng tư và an toàn → "Có trên Windows, Linux" (thẻ nền tảng ghi giai đoạn, macOS "Tạm dừng, sắp có
+  lại", không thu email) → Câu hỏi thường gặp (`<details>`, không JS) → Mã nguồn và ghi công → ủng hộ, khối hệ sinh thái
+  TsuMIND (chân trang, kèm `/privacy/`, `/terms/` riêng của TsuFiles).
 - **Điểm nhấn riêng**: đếm "hơn 260 định dạng" + trang tra định dạng; trang dòng lệnh (`/dong-lenh/`); trang tin cậy
   (`/bao-mat/`, chính sách ký mã `/code-signing-policy/`, SHA-256 + chữ ký từng tệp tải).
-- **Kỹ thuật đã có**: tĩnh, 0 JS bên thứ ba; `_headers` có CSP không `unsafe-inline`, HSTS preload, `nosniff`,
-  `frame-ancestors 'none'`, `Permissions-Policy` tối thiểu; `canonical`, Open Graph, `sitemap.xml`; kiểm axe-core WCAG 2.2
-  AA + nút đổi giao diện trong CI (`.github/workflows/website.yml`).
-- **Khoảng trống so với mục 5.1** (Phase NN1-W trong `docs/PLAN.md`): `/privacy`, `/terms` trên chính site (nay liên kết
-  sang `tsumind.com`); khối câu hỏi thường gặp ở trang chủ; JSON-LD `SoftwareApplication`; `hreflang` vi/en (site chỉ
-  tiếng Việt); ảnh OG ở `/og.png` (nay `/og-image.png`); khối nền tảng ghi rõ giai đoạn theo mẫu "Sắp có trên ...";
-  đo ngân sách tốc độ (LCP, JS) trong CI; header tài khoản `ECOSYSTEM_IDENTITY.md` 4.3.
+- **Kỹ thuật**: tĩnh, 0 JS bên thứ ba (chỉ `theme.js`, 2,5 KB gzip); `_headers` có CSP không `unsafe-inline`, HSTS
+  preload, `nosniff`, `frame-ancestors 'none'`, `Permissions-Policy` tối thiểu; `canonical`, Open Graph, `sitemap.xml`
+  (`check-dist.mjs` đòi đủ mọi trang), JSON-LD `SoftwareApplication` ở trang chủ (`<script type="application/ld+json">`
+  là dữ liệu, CSP không chặn); kiểm axe-core WCAG 2.2 AA + nút đổi giao diện + ngân sách tốc độ (`check:perf`: LCP <= 2,5
+  giây, JS <= 170 KB gzip, CLS <= 0,1, giả lập 4G chậm + CPU chậm 4 lần) trong CI (`.github/workflows/website.yml`).
+- **Lệch có lý do với mục 5.1** (Phase NN1-W):
+  - `hreflang`: chỉ `vi` + `x-default` tự trỏ - site chưa có bản tiếng Anh, không trỏ `en` vào trang tiếng Việt.
+  - Ảnh OG giữ `/og-image.png`: `BRAND_ASSETS.md` mục 12 (`MUST`) và mẫu `<head>` `ECOSYSTEM_IDENTITY.md` 2.2 dùng tên
+    này; `PRODUCT_POLICY.md` 5.1 ghi `/og.png` - đã báo bộ quy ước, đổi theo khi hai văn bản thống nhất.
+  - Header tài khoản `ECOSYSTEM_IDENTITY.md` 4.3 chỉ áp cho "site có đăng nhập": TsuFiles không có tài khoản (hạng C) nên
+    không có khu vực tài khoản; thêm đúng mẫu disclosure 4.3 nếu sau này có lối vào tài khoản.

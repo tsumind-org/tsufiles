@@ -10,6 +10,7 @@
     "deploy": "npm run build && wrangler deploy",
     "check:a11y": "node scripts/check-a11y.mjs",
     "check:theme": "node scripts/check-theme.mjs",
+    "check:perf": "node scripts/check-perf.mjs",
     "check:types": "astro check"
   },
   "devDependencies": {
