@@ -133,7 +133,7 @@ keep the pinned version current.
 ## Linux builds for older glibc
 
 Linux packages run on Ubuntu 22.04 (glibc 2.35). rhwp's Linux release is linked on Ubuntu 24.04 (needs glibc 2.39).
-The `linux-native` job of `.github/workflows/portable.yml` builds it from its pinned, unmodified source on Ubuntu 22.04
+The `linux-native` job of `.github/workflows/portable.yml` (removed while Linux is paused, ADR-0008 section 2.1) builds it from its pinned, unmodified source on Ubuntu 22.04
 (x64 and arm64) with `build/build-native.py`:
 
 - `rhwp`: `cargo build --release --locked --bin rhwp` at the tag's commit with its pinned Rust toolchain, in the

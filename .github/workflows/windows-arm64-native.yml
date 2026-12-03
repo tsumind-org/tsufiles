@@ -15,7 +15,7 @@ on:
       arm64:
         description: Build rhwp for Windows ARM64
         type: boolean
-        default: true
+        default: false
 
 permissions:
   contents: read
@@ -23,7 +23,7 @@ permissions:
 jobs:
   build:
     name: rhwp (win-arm64)
-    if: inputs.arm64
+    if: ${{ inputs.arm64 }}
     runs-on: windows-11-arm
     timeout-minutes: 90
     defaults:

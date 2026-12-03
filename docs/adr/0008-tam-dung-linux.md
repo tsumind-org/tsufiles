@@ -14,8 +14,9 @@
 
 ## 2. Quyết định
 
-1. `ci.yml` và `release.yml` không gọi `portable.yml` nữa. `portable.yml` chỉ còn `workflow_dispatch` (chạy tay) để giữ
-   khả năng dựng lại; bản phát hành kế tiếp chỉ có tệp Windows.
+1. `ci.yml` và `release.yml` không gọi `portable.yml` nữa; bản phát hành kế tiếp chỉ có tệp Windows. Cập nhật 04/12/2026
+   (phiếu KN5R, bộ quy ước ADR-0009 mục 2.2.1): xoá hẳn `portable.yml` (trước đó chỉ còn chạy tay). Khôi phục:
+   `git show 625d11b7:.github/workflows/portable.yml > .github/workflows/portable.yml`.
 2. Job test chạy trên runner Linux (`metadata-linux` trong `ci.yml`, `fuzz.yml`) **giữ**: đó là môi trường kiểm thử,
    không phải nền tảng phát hành.
 3. Mã `src/TsuFiles.Platform.Linux`, nhánh `linux-*` trong script build và tích hợp Nautilus/Nemo/Dolphin **giữ nguyên**;
@@ -44,7 +45,7 @@ Chủ dự án ấn định ngày (ADR-0009 của bộ quy ước: hỏi khi b�
 Khi đó:
 
 1. Ghi `Lịch nền tảng (ADR-0009): Linux từ DD/MM/YYYY` vào `docs/ARCHITECTURE.md`, thêm Phase vào `docs/PLAN.md`.
-2. Khôi phục `workflow_call` của `portable.yml`, job `portable` trong `ci.yml`, `release.yml` (lịch sử git của ADR này).
+2. Khôi phục `portable.yml` (lệnh `git show` ở mục 2.1), `workflow_call` của nó, job `portable` trong `ci.yml`, `release.yml` (lịch sử git của ADR này).
 3. Khôi phục asset `linux-*`, kênh `apt`, `rpm` trong `packaging/package.json`; bỏ `paused` của `platforms.linux` khi
    bản mới đã tải được.
 4. Sửa README, website, đánh dấu ADR này "Thay thế".
