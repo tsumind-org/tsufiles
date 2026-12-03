@@ -268,7 +268,7 @@ check bắt buộc, không ra gói vì rhwp ARM64 chưa ghim); build cục bộ 
 
 Nghiệm thu: CI PR < 15 phút ổn định; không job dài chạy mỗi lần gộp mà không ra sản phẩm; `check-standards.sh` đạt.
 
-## Phase TG3 - TG1 phần cuối: bỏ 3D/ICNS, gói nhẹ, tài liệu (chốt 03/12/2026)
+## Phase TG3 - TG1 phần cuối: bỏ 3D/ICNS, gói nhẹ, tài liệu (chốt 03/12/2026) - XONG #211, #212, #213
 
 Nguyên tắc chọn: giữ mọi thứ phục vụ chuyển đổi chính xác tệp văn phòng/hành chính/địa chính (chữ, đường kẻ, hình đúng tệp gốc);
 bỏ phần không thuộc mục tiêu đó vì mỗi engine thêm là thêm ma trận test và thời gian build.
@@ -309,9 +309,12 @@ chốt giữ (ảnh phổ biến, PDF, văn phòng, nén, email, P7M, dữ liệ
 sẻ điện thoại). Bỏ phần có mã riêng mà không phục vụ văn phòng (mỗi mục: mã, test, fixture, i18n, `docs/ENGINES.md`, preset
 di trú bằng schema mới, CLI trả lỗi rõ + giữ khoá JSON):
 
-- [ ] Gói game: Minecraft `mcpack/mcaddon/mcworld/mctemplate`, Modrinth `mrpack` (`Archives/GamePacks.cs` + nhánh đóng gói)
-- [ ] Thêu Tajima `dst` (`Vector/DstEmbroidery.cs`); dao động ký FreeMASTER (`Data/FreeMasterText.cs`); đuôi ANSYS `wbpz`
-- [ ] Đồng hồ thể thao Garmin `fit` (`Geo/FitFormat.cs`) - Geo giữ GeoJSON/KML/KMZ/GPX/Shapefile cho địa chính
+- [x] Gói game: Minecraft `mcpack/mcaddon/mcworld/mctemplate`, Modrinth `mrpack` (`Archives/GamePacks.cs` + nhánh đóng gói)
+- [x] Thêu Tajima `dst` (`Vector/DstEmbroidery.cs`); dao động ký FreeMASTER (`Data/FreeMasterText.cs`); đuôi ANSYS `wbpz`
+- [x] Đồng hồ thể thao Garmin `fit` (`Geo/FitFormat.cs`) - Geo giữ GeoJSON/KML/KMZ/GPX/Shapefile cho địa chính
+      G4a (3 mục trên, nhánh `feat/tg4a-bo-game-theu-fit`, 03/12): schema 84 (`RemoveNicheG4a`, áp cả khi nhập gói; bước v32/v38/
+      v47/v62 không còn thêm lại), 7 định dạng rời registry (259 → 252; hạng Specialist 99 → 92), xoá 4 tệp mã + 9 tệp test,
+      8 khoá `error.fit_*`. Test: Core 1298 xanh, Cli 94 xanh, Engines lọc vùng sửa 640 xanh
 - [ ] Ảnh chuyên ngành có bộ đọc riêng: thiên văn FITS (`Magick/Fits*.cs`, 580 dòng), y khoa DICOM (`Magick/Dicom.cs`), Krita `kra`,
       iPhone `livp`, Photo CD `pcd` (định dạng Magick đọc sẵn không có mã riêng: để nguyên, chỉ rà khi gọn danh sách)
 - [ ] Tạo Live Photo/Motion Photo (thử nghiệm, `Media/LivePhotoWriter.cs`, `MotionPhoto.cs`, ~950 dòng) - giữ trích video từ ảnh động

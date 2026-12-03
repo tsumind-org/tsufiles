@@ -1,5 +1,5 @@
 // Archives: unpack (to a folder, the "Extract" preset), convert between archive formats (ZIP, 7Z, TAR, TAR.GZ,
-// TAR.BZ2, TAR.XZ, single-file GZ / BZ2 / XZ, and the Minecraft and Modrinth packs that are ZIPs, see GamePacks), and
+// TAR.BZ2, TAR.XZ, single-file GZ / BZ2 / XZ), and
 // "Compress into one archive" for any files (IFileCombiner).
 // Reading uses the bundled 7-Zip (engines/7zip, LGPL, separate process) plus TsuFiles's own ALZ, EGG and lzip readers;
 // ZIP, TAR and TAR.GZ are written in-process, the other formats by 7-Zip. See docs/ENGINES.md.
@@ -15,7 +15,7 @@ namespace TsuFiles.Engines.Archives;
 public sealed class ArchiveConverter : IConverter, IFileCombiner
 {
     /// <summary>Archive formats TsuFiles writes (plus <see cref="FormatRegistry.Folder"/>).</summary>
-    private static readonly string[] ArchiveTargets = ["zip", "7z", "tar", "tgz", "tbz2", "txz", .. GamePacks.Formats];
+    private static readonly string[] ArchiveTargets = ["zip", "7z", "tar", "tgz", "tbz2", "txz"];
 
     /// <summary>Compressed single files (no names or folders inside); they convert among each other.</summary>
     private static readonly string[] SingleFileSources = ["gz", "bz2", "xz", "lzma", "z", "lz"];
@@ -59,8 +59,6 @@ public sealed class ArchiveConverter : IConverter, IFileCombiner
             string unpacked;
             using (ProgressEstimate.Start(progress, TypicalDuration(step.InputPath), 0.02, 0.45))
                 unpacked = await extractor.ExtractAsync(step.InputPath, step.From, scratch, cancellationToken);
-            if (GamePacks.Formats.Contains(step.To))
-                unpacked = GamePacks.Root(unpacked, step.To);
             var items = Directory.EnumerateFileSystemEntries(unpacked)
                 .Order(StringComparer.Ordinal)
                 .Select(path => new PackItem(path, Path.GetFileName(path)))
@@ -117,11 +115,7 @@ public sealed class ArchiveConverter : IConverter, IFileCombiner
         string workDirectory, IProgress<double>? progress, CancellationToken cancellationToken)
     {
         var sevenZip = ArchivePacker.BuiltInFormats.Contains(format) ? null : _sevenZip ??= SevenZip.Locate();
-        // A pack made from its folder holds the folder's content, so its marker file is at the top.
-        var entries = GamePacks.Formats.Contains(format) && inputPaths is [var folder] && Directory.Exists(folder)
-            ? Directory.EnumerateFileSystemEntries(GamePacks.Root(folder, format)).Order(StringComparer.Ordinal)
-                .Select(path => new PackItem(path, Path.GetFileName(path))).ToList()
-            : UniqueEntries(inputPaths);
+        var entries = UniqueEntries(inputPaths);
         await new ArchivePacker(sevenZip).PackAsync(entries, outputPath, format, preset.Archive.Level,
             workDirectory, progress, cancellationToken);
         progress?.Report(1);

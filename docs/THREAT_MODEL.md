@@ -31,7 +31,7 @@ ngoài chạy tiến trình riêng.
 | T, E | Tệp dựng sẵn khai thác lỗi bộ đọc để chạy mã | Bộ đọc C# managed; fuzz đột biến (mục 4); engine ngoài là tiến trình riêng, không chạy trong tiến trình app |
 | T | Ghi tệp ra ngoài thư mục đích (zip slip, symlink) | `Engines/Archives/ArchiveSafety.cs` (chặn `..`, đường dẫn tuyệt đối, symlink, mục mã hoá, kiểm thuộc tính bằng fuzz) |
 | I | Tài liệu nhúng liên kết tới URL/tệp ngoài (SSRF, đọc tệp cục bộ) | `Office/LinkedContent.cs`, `Web/LocalNetwork.cs`; XML tắt DTD/resolver, giới hạn thực thể; MsgReader không theo tham chiếu đính kèm |
-| D | Bom giải nén, ảnh/mesh khổng lồ, vòng lặp vô hạn | Giới hạn số mục, dung lượng, số bản ghi (`FitFormat.MaxRecords`, `LimitedStream`), kiểm dung lượng trống; mọi tác vụ hủy được; fuzz đo thời gian + cấp phát |
+| D | Bom giải nén, ảnh/mesh khổng lồ, vòng lặp vô hạn | Giới hạn số mục, dung lượng, số bản ghi (`LimitedStream`), kiểm dung lượng trống; mọi tác vụ hủy được; fuzz đo thời gian + cấp phát |
 | T, E | Engine tải về bị tráo (chiếm nguồn tải) | SHA-256 ghim trong mã (`EngineDownloads`/`EngineInstaller`); tệp build ở repo `tsumind-org/tsufiles-assets` |
 | I | Lộ nội dung tệp | Không lệnh gọi mạng nào trong luồng chuyển đổi (`KIEN-TRUC-BAO-MAT.md` mục 4.2); tệp tạm trong thư mục tạm riêng, dọn khi xong |
 | R | - | Không áp dụng (ứng dụng một người dùng, cục bộ); lịch sử chuyển đổi chỉ để người dùng xem |
@@ -119,7 +119,7 @@ dự án, lọc theo tên lớp nên mục tiêu mới tự vào workflow).
 | ICNS | Bỏ cùng định dạng (schema 83, 03/12/2026) |
 | Đường dẫn mục tệp nén (`ArchiveSafety`) | Kiểm thuộc tính (11/11/2026) |
 | STL, PLY, OBJ, GLB, 3MF, FBX | Bỏ cùng định dạng (schema 83, 03/12/2026) |
-| FIT (GPS) | Có (02/12/2026) |
+| FIT (GPS) | Bỏ cùng định dạng (schema 84, 03/12/2026) |
 | ALZ, EGG | Có (02/12/2026) |
 | DICOM, FITS, APNG | Có (02/12/2026). Lượt đầu 5.000 vòng tìm ra 2 lỗi đã sửa: APNG khung khổng lồ/quá cao làm treo (trần 64 MP, cạnh 16.384), EGG độ dài tên 32 bit cấp phát 1,8 GiB (trần 64 KB); giữ làm test hồi quy |
 | Hộp MP4/MOV (`MovieBoxes`, Motion/Live Photo) | Có (02/12/2026) |

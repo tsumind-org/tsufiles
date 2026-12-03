@@ -27,11 +27,11 @@ public class FormatFieldsTests
     [
         "3g2", "3gp", "602", "ac3", "adoc", "ai", "amr", "ape", "arj", "ass", "au", "azw", "azw4", "bik",
         "bz2", "cab", "caf", "cavs", "cdr", "cgm", "chm", "cpio", "cur", "cwk", "dav", "dbk", "dcm", "dds", "deb",
-        "dff", "dot", "dsf", "dss", "dst", "dts", "dv", "dwg", "eac3", "exr", "fit", "fits",
+        "dff", "dot", "dsf", "dss", "dts", "dv", "dwg", "eac3", "exr", "fits",
         "flc", "flv", "fodg", "fodp", "fods", "fodt", "geojson", "gpx", "gz", "h264", "h265", "har",
         "hdr", "htmlz", "ipynb", "jar", "jp2", "jsonl", "kml", "kmz", "kra", "lha", "lit", "lrf", "lwp", "lz",
-        "lzma", "m4s", "man", "mcaddon", "mcpack", "mctemplate", "mcw", "mcworld", "mediawiki", "miff", "mng", "mobi",
-        "mod", "mp2", "mpc", "mrpack", "mxf", "oeb",
+        "lzma", "m4s", "man", "mcw", "mediawiki", "miff", "mng", "mobi",
+        "mod", "mp2", "mpc", "mxf", "oeb",
         "org", "pam", "pcd", "pcx", "pdb", "pfm", "plt", "pml", "ppm", "prc", "psb", "psd",
         "psw", "qoi", "ras", "raw", "rb", "rm", "rpm", "rst", "scc", "sda", "sdc", "sdw", "sgi", "shp", "snb", "spx",
         "ssa", "sub", "swf", "tak", "tar", "tar7z", "tbz2", "tcr", "tex", "textile", "tgz", "tlz", "toml",
@@ -42,9 +42,9 @@ public class FormatFieldsTests
     public static TheoryData<string, string[]> HiddenWithOneFieldOff => new()
     {
         { "cad", ["dwg"] },
-        { "geo", ["fit", "geojson", "gpx", "kml", "kmz", "shp"] },
-        { "game", ["bik", "dds", "mcaddon", "mcpack", "mctemplate", "mcworld", "mrpack", "usm"] },
-        { "design", ["ai", "cdr", "dst", "exr", "hdr", "kra", "plt", "psb", "psd", "raw", "xcf"] },
+        { "geo", ["geojson", "gpx", "kml", "kmz", "shp"] },
+        { "game", ["bik", "dds", "usm"] },
+        { "design", ["ai", "cdr", "exr", "hdr", "kra", "plt", "psb", "psd", "raw", "xcf"] },
         { "science", ["dcm", "fits"] },
         { "developer", [
                 "bz2", "cab", "cpio", "cur", "deb", "fodg", "fodp", "fods", "fodt", "gz", "har", "jar",
@@ -67,9 +67,9 @@ public class FormatFieldsTests
     public static TheoryData<string, string[]> FieldMembers => new()
     {
         { "cad", ["dwg", "dxf"] },
-        { "geo", ["fit", "geojson", "gpx", "kml", "kmz", "shp"] },
-        { "game", ["bik", "dds", "flc", "mcaddon", "mcpack", "mctemplate", "mcworld", "mrpack", "tga", "usm"] },
-        { "design", ["ai", "cdr", "dst", "exr", "hdr", "jp2", "kra", "pcd", "plt", "psb", "psd", "raw", "xcf"] },
+        { "geo", ["geojson", "gpx", "kml", "kmz", "shp"] },
+        { "game", ["bik", "dds", "flc", "tga", "usm"] },
+        { "design", ["ai", "cdr", "exr", "hdr", "jp2", "kra", "pcd", "plt", "psb", "psd", "raw", "xcf"] },
         { "science", ["dcm", "fits", "ipynb", "jp2"] },
         { "developer", [
                 "bz2", "cab", "caf", "chm", "cpio", "cur", "deb", "fodg", "fodp", "fods", "fodt", "gz", "har",
@@ -141,7 +141,7 @@ public class FormatFieldsTests
             {
                 [FormatGrade.Everyday] = 17,
                 [FormatGrade.General] = 94,
-                [FormatGrade.Specialist] = 99,
+                [FormatGrade.Specialist] = 92,
                 [FormatGrade.Legacy] = 49,
             },
             counts);

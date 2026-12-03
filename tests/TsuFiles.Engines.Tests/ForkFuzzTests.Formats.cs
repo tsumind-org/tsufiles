@@ -14,14 +14,6 @@ namespace TsuFiles.Engines.Tests;
 public sealed partial class ForkFuzzTests
 {
     [Fact]
-    public void Fit_reader_survives_mutations()
-    {
-        FitBuilder.FitField[] point = [FitBuilder.U32(253, 1_000_000_000), FitBuilder.S32(0, 0x20000000), FitBuilder.S32(1, 0x40000000), FitBuilder.U16(2, 3000)];
-        var seed = new FitBuilder().FileId().Define(0, 20, fields: point).Message(0, point).Message(0, point).Build();
-        FuzzFile("fit", seed, path => FitFormat.Read(path, CancellationToken.None));
-    }
-
-    [Fact]
     public void Alz_reader_survives_mutations()
     {
         var path = Path.Combine(_folder, "seed.alz");

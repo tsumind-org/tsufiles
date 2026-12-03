@@ -287,6 +287,7 @@ public sealed class UserDataStore
         SettingsMigrations.AddBackFaces(Presets, bundle.Profiles);
         SettingsMigrations.RemoveHwp(Presets, bundle.Profiles); // the library itself has none since schema 82
         SettingsMigrations.Remove3dIcns(Presets, bundle.Profiles); // nor 3D models and ICNS since schema 83
+        SettingsMigrations.RemoveNicheG4a(Presets, bundle.Profiles); // nor game packs, DST, FIT, WBPZ since schema 84
         // Mixed-selection profiles stay mixed: several may exist, and the catch-all is the first one with nothing
         // checked, so an imported one added at the end never replaces ours.
         foreach (var profile in bundle.Profiles)
@@ -909,8 +910,9 @@ internal static class SettingsMigrations
             }
         }
         // v32: logs and script source, Video CD DAT and Workbench archives learn their donuts; custom claims stay put.
+        //      Schema 84 took Workbench archives (.wbpz) out again: they are no longer learned.
         if (from < 32)
-            changed |= LearnExtensions(profiles, out _, ["log", "py", "pac", "bat", "command", "dat", "wbpz"]);
+            changed |= LearnExtensions(profiles, out _, ["log", "py", "pac", "bat", "command", "dat"]);
         // v33: HAR network logs and raw H.265 / H.264 camera streams learn their donuts (custom claims stay put), and
         //      "Trim transparent borders" comes in after "Remove background".
         if (from < 33)
@@ -952,9 +954,8 @@ internal static class SettingsMigrations
         //      "Extract audio" replaces the plain M4A slice on the video donut's back.
         if (from < 37)
             changed |= AddMediaTools(presets, profiles);
-        // v38: Tajima embroidery designs (.dst) learn the vector donut; custom claims stay put.
-        if (from < 38)
-            changed |= LearnExtensions(profiles, out _, ["dst"]);
+        // v38: Tajima embroidery designs (.dst) learned the vector donut. Schema 84 took them out of TsuFiles: nothing to
+        //      learn any more, so a repeated migration stays a no-op.
         // v39: PowerShell scripts (.ps1) learn the text donut; custom claims stay put.
         if (from < 39)
             changed |= LearnExtensions(profiles, out _, ["ps1"]);
@@ -1022,9 +1023,9 @@ internal static class SettingsMigrations
                 changed = true;
             }
         }
-        // v47: .fit learns the geospatial donut and .fon the fonts donut; custom claims stay put.
+        // v47: .fon learns the fonts donut (and .fit learned the geospatial one until schema 84); custom claims stay put.
         if (from < 47)
-            changed |= LearnExtensions(profiles, out _, ["fit", "fon"]);
+            changed |= LearnExtensions(profiles, out _, ["fon"]);
         // v48: fragmented MP4 pieces (.m4s) learn the video donut; custom claims stay put.
         if (from < 48)
             changed |= LearnExtensions(profiles, out _, ["m4s"]);
@@ -1088,13 +1089,8 @@ internal static class SettingsMigrations
         //      claims stay put.
         if (from < 61)
             changed |= LearnExtensions(profiles, out _, ["dart", "hql", "kra"]);
-        // v62: Minecraft packs and Modrinth modpacks (#824, #898): their presets join the library after "TAR" (no donut gets
-        //      a slot, #806), and the archives donut learns their extensions; custom claims stay put.
-        if (from < 62)
-        {
-            changed |= AddGamePacks(presets);
-            changed |= LearnExtensions(profiles, out _, ["mcpack", "mcaddon", "mcworld", "mctemplate", "mrpack"]);
-        }
+        // v62: Minecraft packs and Modrinth modpacks (#824, #898) joined the library and the archives donut. Schema 84
+        //      took them out of TsuFiles: this step adds nothing any more, so a repeated migration stays a no-op.
         // v63: "Pages per sheet" (#737): its group and presets join the library after the PDF "Edit" group (no donut gets
         //      a slot, #806). (Schema 63 may be renumbered if another change takes it first.)
         if (from < 63)
@@ -1193,8 +1189,38 @@ internal static class SettingsMigrations
         //      no engine converts them.
         if (from < 83)
             changed |= Remove3dIcns(presets, profiles);
+        // v84 (TsuFiles, phiếu TG4 G4a): game packs (Minecraft, Modrinth), Tajima embroidery (.dst), Garmin FIT activities
+        //      and ANSYS Workbench archives (.wbpz) are no formats of TsuFiles. Their built-in presets leave the library and
+        //      every donut, and donuts forget their extensions. The user's own presets for them stay and say no engine
+        //      converts them.
+        if (from < 84)
+            changed |= RemoveNicheG4a(presets, profiles);
         return changed;
     }
+
+    /// <summary>
+    /// Schema 84 on a library, or on a bundle as it is imported (a bundle from an older TsuFiles isn't migrated):
+    /// built-in game pack presets and the extensions of the formats removed in phiếu TG4 G4a leave. Returns true when
+    /// something changed.
+    /// </summary>
+    internal static bool RemoveNicheG4a(List<Preset> presets, List<ToolbarProfile> profiles)
+    {
+        var changed = presets.RemoveAll(p => NicheG4aPresets.Contains(p.Id)) > 0;
+        foreach (var profile in profiles)
+        {
+            changed |= profile.PresetIds.RemoveAll(NicheG4aPresets.Contains) > 0;
+            changed |= profile.BackPresetIds?.RemoveAll(NicheG4aPresets.Contains) > 0;
+            changed |= profile.Extensions.RemoveAll(NicheG4aExtensions.Contains) > 0;
+        }
+        return changed;
+    }
+
+    /// <summary>Built-in game pack presets removed in schema 84 (phiếu TG4 G4a).</summary>
+    internal static readonly HashSet<string> NicheG4aPresets = ["to-mcpack", "to-mcaddon", "to-mcworld", "to-mctemplate", "to-mrpack"];
+
+    /// <summary>Extensions of the formats removed in schema 84 (phiếu TG4 G4a).</summary>
+    internal static readonly HashSet<string> NicheG4aExtensions =
+        new(["mcpack", "mcaddon", "mcworld", "mctemplate", "mrpack", "dst", "fit", "wbpz"], StringComparer.OrdinalIgnoreCase);
 
     /// <summary>
     /// Schema 83 on a library, or on a bundle as it is imported (a bundle from an older TsuFiles isn't migrated):
@@ -1262,24 +1288,6 @@ internal static class SettingsMigrations
                     existing.Pdf.PagesPerSheet = preset.Pdf.PagesPerSheet;
                     changed = true;
                 }
-                at = presets.IndexOf(existing) + 1;
-                continue;
-            }
-            presets.Insert(at++, preset);
-            changed = true;
-        }
-        return changed;
-    }
-
-    private static bool AddGamePacks(List<Preset> presets)
-    {
-        var at = presets.FindIndex(p => p.Id == "to-tar");
-        at = at < 0 ? presets.Count : at + 1;
-        var changed = false;
-        foreach (var preset in BuiltInData.GamePackPresets())
-        {
-            if (presets.FirstOrDefault(p => p.Id == preset.Id) is { } existing)
-            {
                 at = presets.IndexOf(existing) + 1;
                 continue;
             }
