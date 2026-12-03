@@ -16,8 +16,6 @@
 - [ ] **C - tầng 0/1 Cloudflare**: secret Environment `production` + `~/.config/tsumind/cloudflare-tsumind-workers.env` (AGENTS.md B.1).
 - [ ] **DỪNG - ruleset**: ruleset duyệt (phiếu `20261116-01` mục 2) + RQ1 ruleset ADR-0011 (phiên điều phối áp).
 - [ ] **DỪNG - CODEOWNERS** (DP-0002): duyệt + gộp PR #222 (`chu-so-huu` → `maintainers`, 0 lỗi CODEOWNERS trên nhánh). Rủi ro: thấp.
-- [ ] **DỪNG - ruleset** (DP-0002): đổi tên ruleset `26937532` "Bảo vệ main branch" → `main-protection` (chỉ trường `name`):
-      `! GH_TOKEN=$(gh auth token --user tsumind-tsudev) gh api -X PUT repos/tsumind-org/tsufiles/rulesets/26937532 -f name=main-protection`
 - [ ] **C - quyết định** (Phase CN2): cài theo người dùng làm mặc định ⇒ mất menu tầng trên Windows 11 tới khi có chứng chỉ ký
       tin cậy; đề xuất mặc định theo người dùng, giữ `/ALLUSERS` cho ai cần menu đó.
 - [ ] **C - pháp lý**: rà câu chữ `/privacy/`, `/terms/` (LEGAL_COMPLIANCE mục 7 O7, luật sư rà lần cuối).
@@ -37,7 +35,7 @@
       văn phòng - chủ dự án nhắc lại 03/12: ưu tiên PNG, JPG, WEBP, DOC, DOCX, XLS, XLSX, PDF cho nhân viên văn phòng VN). (2) Phase WEB2 chuẩn hoá website. Rồi INT1 đợt 2. NB1R còn: đo chế độ máy bay + proxy trên Windows trước phát hành.
 - [ ] 04/12 sync bộ quy ước v13.23.1 (nhánh `chore/sync-standards-13.23.1`): gộp SAU PR #221 (KN5R: ARM64 chỉ chạy tay, xoá
       `portable.yml`; cổng 5j) - rebase nhánh sync lên `main` rồi mở PR. Phiếu DP-0001 + KN5R đã điền kết quả (ĐÓNG); DP-0002 chờ 👤
-      (#222, ruleset); DP-0003 ⇒ Phase CN2. Phiếu mới: `python3 -I .standards/scripts/tsu-phieu.py moi <LOAI> <chu-de>`.
+      #222 (ruleset đã đổi tên `main-protection` 04/12); DP-0003 ⇒ Phase CN2. Phiếu mới: `python3 -I .standards/scripts/tsu-phieu.py moi <LOAI> <chu-de>`.
 - [ ] Phase CN2 (`docs/PLAN.md`, phiếu DP-0003, hạn: trước bản phát hành kế): cài theo người dùng `TsuMIND\TsuFiles`, chép dữ liệu,
       cập nhật một chạm (mục 2.7), `app-integrity.json` `install_scope`/`silent_update`. Chờ 👤 quyết định menu Windows 11 cho CN2a.
 - [ ] HH1 (03/12): `## Kế hoạch huy hiệu` ở `docs/PLAN.md` + mục lục `docs/certification/README.md`; hồ sơ BP 16719 sửa
