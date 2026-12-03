@@ -21,7 +21,6 @@
 - [ ] HH1 (03/12): `## Kế hoạch huy hiệu` ở `docs/PLAN.md` + mục lục `docs/certification/README.md`; hồ sơ BP 16719 sửa
       `homepage_url` → `files.tsumind.com` (đã nộp). 👤 chốt 03/12 (chi phí 0) - HD4R đã áp (#208). Còn: C1 silver; soạn C4.
 - [ ] RQ1: Code-Review/Branch-Protection chờ điều phối áp ruleset ADR-0011 (phần repo xong: #201, #207).
-- 03/12: #206 đã gộp - TG2 xong cả 4 PR (#198, #200, #206, #207).
 - [ ] 👤 Quy tắc `/permissions` cho Approve bằng `nguyentrangtinhsu` (ADR-0014): chưa có thì Approve PR có tệp nhạy cảm bị harness chặn
       [Undermining Oversight] ⇒ đưa chủ dự án dòng `!`.
 - [ ] 👤 NN1-W: rà câu chữ `/privacy/` (đã sửa theo NB1R ở #198), `/terms/` (LEGAL_COMPLIANCE mục 7 O7). #189 đã gộp.
@@ -76,7 +75,7 @@
 
 ## Đã hoàn thành (mới nhất trên cùng)
 
-- 03/12/2026 - Gộp #198 (NB1R), #200 + #206 (TG2 xong: một target win-x64, format song song, release chia UI test), #207 (RQ1
+- 03/12/2026 - Gộp #198 (NB1R), #200 + #206 (gộp sau cùng; TG2 xong: một target win-x64, format song song, release chia UI test), #207 (RQ1
   `.gitleaksignore`, thay #202) - 👤 Approve. HD3: định danh git repo = `tsumind-tsudev` (noreply 291851597), viết lại tác giả
   commit, phiếu NM1 đóng. Phiếu gửi bộ quy ước: KN7 ⇒ ADR-0013 (làn A/B), KN9 ⇒ ADR-0014 (ủy quyền toàn phần).
 - 03/12/2026 - HD4R mục 1-3: #208 (C4 chỉ đường miễn phí, C6 chỉ SignPath; website đạt CERTIFICATION 2.2 điểm 2 trên production) - tự duyệt bằng
