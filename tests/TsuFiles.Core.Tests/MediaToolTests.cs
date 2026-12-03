@@ -85,6 +85,7 @@ public class MediaToolTests
             "live-photo-iphone", "motion-photo-android", "to-m4a", "to-wav", "to-flac", "zip-all"];
         // A back face the user filled up stays as it is.
         var pdf = profiles.Single(p => p.Id == "pdf");
+        pdf.BackPresetIds!.Remove("to-cbz"); // schema 87 would take it away and leave room
         while (pdf.BackPresetIds!.Count < ToolbarProfile.MaxSlices)
             pdf.BackPresetIds.Insert(0, presets.First(p => !pdf.BackPresetIds.Contains(p.Id) && !pdf.PresetIds.Contains(p.Id)).Id);
         var full = pdf.BackPresetIds.ToList();
@@ -97,7 +98,7 @@ public class MediaToolTests
         // "Extract audio" takes the M4A slice's place; the new library's back face is what an upgraded one gets, but
         // with WAV where a new one has "Crop video" (#830: placed on new installs only).
         var video = profiles.Single(p => p.Id == "video").BackPresetIds!;
-        Assert.Equal(LivePhotoCreationRemovedTests.AsSchema86(BuiltInData.ProfilesSchema58()).Single(p => p.Id == "video").BackPresetIds, video);
+        Assert.Equal(NicheEbooksRemovedTests.AsSchema87(BuiltInData.ProfilesSchema58()).Single(p => p.Id == "video").BackPresetIds, video);
         Assert.Equal(full, pdf.BackPresetIds);
         Assert.Equal(BuiltInData.ProfilesSchema58().Single(p => p.Id == "images").BackPresetIds,
             profiles.Single(p => p.Id == "images").BackPresetIds);

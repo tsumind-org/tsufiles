@@ -1,4 +1,4 @@
-// The Palm database (PDB) container of MOBI, AZW, AZW3, AZW4 and PRC books: a 78-byte header with the type and
+// The Palm database (PDB) container of MOBI, AZW, AZW3 and PRC books: a 78-byte header with the type and
 // creator ("BOOKMOBI", "TEXtREAd"), then a table of record offsets. Written from the PalmOS database format
 // description; all numbers are big-endian.
 

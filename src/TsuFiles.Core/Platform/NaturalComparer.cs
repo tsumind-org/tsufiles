@@ -1,4 +1,4 @@
-// Orders names the way people count: comic book pages, files to merge.
+// Orders names the way people count: pages, files to merge.
 
 namespace TsuFiles.Core.Platform;
 

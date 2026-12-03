@@ -136,15 +136,15 @@ public partial class BackFaceTests
         profiles.Insert(0, mine);
         // A preset of the default back face the user deleted stays deleted.
         presets.RemoveAll(p => p.Id == "to-gif");
-        // Schema 82 then takes HWP off the fronts and the HWP donut away.
-        var fronts = profiles.ToDictionary(p => p.Id, p => p.PresetIds.Where(id => id is not ("to-hwpx" or "to-hwp")).ToList());
+        // Schema 82 then takes HWP off the fronts and the HWP donut away; schema 87 takes KEPUB away.
+        var fronts = profiles.ToDictionary(p => p.Id, p => p.PresetIds.Where(id => id is not ("to-hwpx" or "to-hwp" or "to-kepub")).ToList());
 
         Assert.True(SettingsMigrations.ApplyToLibrary(29, presets, profiles));
 
         foreach (var profile in profiles.Where(p => p != mine && p.Id != "folders"))
         {
-            // Schema 86 then takes the Live / Motion Photo slots away.
-            var expected = Schema58(profile.Id).BackPresetIds!.Where(id => id is not ("to-gif" or "live-photo-iphone" or "motion-photo-android"));
+            // Schemas 86 and 87 then take the Live / Motion Photo and KEPUB / CBZ slots away.
+            var expected = Schema58(profile.Id).BackPresetIds!.Where(id => id is not ("to-gif" or "live-photo-iphone" or "motion-photo-android" or "to-kepub" or "to-cbz"));
             Assert.Equal(expected, profile.BackPresetIds);
         }
         Assert.Null(mine.BackPresetIds); // the store gives it an empty one (below)
@@ -269,7 +269,7 @@ public partial class BackFaceTests
 
         SettingsMigrations.ApplyToLibrary(from, presets, profiles);
 
-        Assert.Equal(Schema58("text").BackPresetIds, text.BackPresetIds);
+        Assert.Equal(Schema58("text").BackPresetIds!.Where(id => id != "to-kepub"), text.BackPresetIds); // KEPUB: schema 87
     }
 
     [Fact]

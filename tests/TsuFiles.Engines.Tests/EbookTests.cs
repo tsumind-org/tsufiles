@@ -58,9 +58,16 @@ public class EbookTests(EngineFixture fx) : IClassFixture<EngineFixture>
         // E-book readers are also registered with the built-in PDF renderer, which comes first in the default engine order.
         Assert.Equal(["rhwp"], planner.Plan("epub", "pdf")!.Steps.Select(s => s.Converter.Id));
         Assert.Equal(["rhwp", "pdfium"], planner.Plan("mobi", "png")!.Steps.Select(s => s.Converter.Id));
-        foreach (var (from, to) in new[] { ("mobi", "epub"), ("azw3", "epub"), ("fb2", "epub"), ("epub", "fb2"), ("md", "epub"), ("docx", "epub"), ("epub", "txt"), ("cbr", "pdf"), ("pdf", "cbz"), ("azw4", "pdf"), ("htmlz", "txtz") })
+        foreach (var (from, to) in new[] { ("mobi", "epub"), ("azw3", "epub"), ("fb2", "epub"), ("epub", "fb2"), ("md", "epub"), ("docx", "epub"), ("epub", "txt") })
             Assert.Equal("ebook", Assert.Single(planner.Plan(from, to)!.Steps).Converter.Id);
         Assert.Null(planner.Plan("epub", "mobi")); // Kindle output only came from calibre (removed, phiếu TG1 G2)
+        // KEPUB, comics, HTMLZ / TXTZ and AZW4 are no formats of TsuFiles (phiếu TG4 G4d).
+        foreach (var removed in new[] { "kepub", "cbz", "cbr", "cb7", "cbt", "cbc", "htmlz", "txtz", "azw4" })
+        {
+            Assert.Null(TsuFiles.Core.Formats.FormatRegistry.FindByExtension(removed));
+            Assert.Null(planner.Plan("epub", removed));
+            Assert.Null(planner.Plan(removed, "pdf"));
+        }
     }
 
     [Fact]
@@ -325,19 +332,6 @@ public class EbookTests(EngineFixture fx) : IClassFixture<EngineFixture>
         Assert.Contains("Second paragraph of the book.", txt);
     }
 
-    [Fact]
-    public async Task Print_replica_gives_back_its_pdf()
-    {
-        var dir = fx.NewFolder();
-        var pdf = await ConvertAsync(EbookBuilders.Cbz(dir), "pdf");
-        var azw4 = Path.Combine(dir, "replica.azw4");
-        await File.WriteAllBytesAsync(azw4, EbookBuilders.PrintReplica(await File.ReadAllBytesAsync(pdf, TestContext.Current.CancellationToken)), TestContext.Current.CancellationToken);
-
-        var extracted = await ConvertAsync(azw4, "pdf");
-
-        Assert.Equal(await File.ReadAllBytesAsync(pdf, TestContext.Current.CancellationToken), await File.ReadAllBytesAsync(extracted, TestContext.Current.CancellationToken));
-    }
-
     // ───────────────────────── FB2 ─────────────────────────
 
     [Fact]
@@ -373,124 +367,6 @@ public class EbookTests(EngineFixture fx) : IClassFixture<EngineFixture>
             Assert.Contains(expected, text);
         Assert.Contains(book.Document.Sections.SelectMany(s => Hwp.Hwpx.HDocumentWalker.Inlines(s.Blocks)), i => i is Hwp.Hwpx.HText { Text: "별", Format.Bold: true });
     }
-
-    // ───────────────────────── HTMLZ / TXTZ ─────────────────────────
-
-    [Fact]
-    public void Txtz_only_includes_images_from_the_unpacked_book()
-    {
-        var folder = fx.NewFolder();
-        var outside = Path.Combine(folder, "private.png");
-        File.WriteAllBytes(outside, EbookBuilders.Png(4, 4, MagickColors.Red));
-        var txtz = Path.Combine(folder, "book.txtz");
-        using (var zip = ZipFile.Open(txtz, ZipArchiveMode.Create))
-        {
-            using (var writer = new StreamWriter(zip.CreateEntry("index.txt").Open()))
-                writer.Write($"![](images/inside.png) ![](../private.png) ![]({new Uri(outside).AbsoluteUri})");
-            using var image = zip.CreateEntry("images/inside.png").Open();
-            image.Write(EbookBuilders.Png(4, 4, MagickColors.Teal));
-        }
-
-        var book = ZippedText.ReadTxtzBook(txtz, folder); // unpacked next to private.png
-        var image1 = Assert.Single(Hwp.Hwpx.HDocumentWalker.Images(book.Document));
-        Assert.EndsWith(Path.Combine("images", "inside.png"), image1.Path);
-    }
-
-    [Fact]
-    public async Task Htmlz_and_txtz_are_written_and_read()
-    {
-        var epub = EbookBuilders.Epub(fx.NewFolder());
-
-        var htmlz = await ConvertAsync(epub, "htmlz");
-        using (var zip = ZipFile.OpenRead(htmlz))
-        {
-            Assert.NotNull(zip.GetEntry("index.html"));
-            Assert.NotNull(zip.GetEntry("metadata.opf"));
-            Assert.Contains(zip.Entries, e => e.FullName.StartsWith("images/", StringComparison.Ordinal));
-        }
-        var fromHtmlz = await File.ReadAllTextAsync(await ConvertAsync(htmlz, "txt"), TestContext.Current.CancellationToken);
-        Assert.Contains("주석 내용입니다.", fromHtmlz);
-
-        var txtz = await ConvertAsync(epub, "txtz");
-        var book = ZippedText.ReadTxtzBook(txtz, fx.NewFolder());
-        Assert.Equal("별빛 이야기", book.Metadata.Title);
-        Assert.Single(Hwp.Hwpx.HDocumentWalker.Images(book.Document));
-        Assert.Contains("밤하늘에", Hwp.Hwpx.PlainTextWriter.Write(book.Document));
-    }
-
-    // ───────────────────────── Comics ─────────────────────────
-
-    [Fact]
-    public async Task Comics_become_pdf_with_one_page_per_picture_in_natural_order()
-    {
-        var dir = fx.NewFolder();
-        foreach (var comic in new[] { EbookBuilders.Cbz(dir), EbookBuilders.Cbt(dir) })
-        {
-            var pdf = await ConvertAsync(comic, "pdf");
-
-            using var document = PdfReader.Open(pdf, PdfDocumentOpenMode.Import);
-            Assert.Equal(EbookBuilders.ComicPages.Length, document.PageCount);
-            // Pages are as large as their pictures (96 dpi), in the order page1, page2, page10.
-            for (var i = 0; i < document.PageCount; i++)
-                Assert.Equal(EbookBuilders.ComicPages[i].Width * 72.0 / 96, document.Pages[i].Width.Point, 1);
-        }
-    }
-
-    [Fact]
-    public async Task A_comic_with_a_cmyk_jpeg_page_becomes_a_pdf()
-    {
-        // #1055: JPEG pages go into the PDF as they are, and PDFsharp refuses a CMYK one.
-        var dir = fx.NewFolder();
-        var cbz = Path.Combine(dir, "print.cbz");
-        using (var zip = ZipFile.Open(cbz, ZipArchiveMode.Create))
-        {
-            zip.CreateEntryFromFile(ImageAndPdfTests.MakeCmykJpeg(dir, "page1.jpg"), "page1.jpg");
-            zip.CreateEntryFromFile(ImageAndPdfTests.MakeScan(dir, "page2.png"), "page2.png");
-        }
-
-        using var document = PdfReader.Open(await ConvertAsync(cbz, "pdf"), PdfDocumentOpenMode.Import);
-        Assert.Equal(2, document.PageCount);
-    }
-
-    [Fact]
-    public async Task A_comic_with_black_and_white_pages_becomes_a_pdf()
-    {
-        // #605: PNG pages go into the PDF as they are, and PDFsharp refuses a 1-bit PNG.
-        var dir = fx.NewFolder();
-        var cbz = Path.Combine(dir, "scans.cbz");
-        using (var zip = ZipFile.Open(cbz, ZipArchiveMode.Create))
-        {
-            zip.CreateEntryFromFile(ImageAndPdfTests.MakeScan(dir, "page1.png"), "page1.png");
-            zip.CreateEntryFromFile(ImageAndPdfTests.MakeScan(dir, "page2.png", "16", "2"), "page2.png");
-        }
-
-        using var document = PdfReader.Open(await ConvertAsync(cbz, "pdf"), PdfDocumentOpenMode.Import);
-        Assert.Equal(2, document.PageCount);
-    }
-
-    [Fact]
-    public async Task Comics_become_fixed_layout_epub_and_pdf_becomes_cbz()
-    {
-        var dir = fx.NewFolder();
-        var cbz = EbookBuilders.Cbz(dir);
-
-        var epub = await ConvertAsync(cbz, "epub");
-        var package = EpubAssert.Valid(epub);
-        Assert.True(package.FixedLayout);
-        Assert.Equal(EbookBuilders.ComicPages.Length, package.Chapters);
-        Assert.Equal(EbookBuilders.ComicPages.Length, package.Images);
-
-        var pdf = await ConvertAsync(cbz, "pdf");
-        var back = await ConvertAsync(pdf, "cbz", new Preset { Pdf = { RenderDpi = 96 } });
-        using var zip = ZipFile.OpenRead(back);
-        Assert.Equal(["001.jpg", "002.jpg", "003.jpg"], zip.Entries.Select(e => e.FullName));
-        using var first = new MagickImage(zip.Entries[0].Open());
-        Assert.Equal(EbookBuilders.ComicPages[0].Width, first.Width, 2u);
-
-        var fromCbt = await ConvertAsync(EbookBuilders.Cbt(dir), "cbz");
-        using var repacked = ZipFile.OpenRead(fromCbt);
-        Assert.Equal(["001.png", "002.jpg", "003.png"], repacked.Entries.Select(e => e.FullName));
-    }
 }
 
 /// <summary>EPUB structure checks (the OCF / OPF rules epubcheck applies first).</summary>
@@ -515,7 +391,7 @@ internal static class EpubAssert
         return string.Join('/', parts);
     }
 
-    public sealed record Package(string Title, string Language, List<string> Authors, int Chapters, int Images, bool HasCover, bool FixedLayout, string Toc, string AllText);
+    public sealed record Package(string Title, string Language, List<string> Authors, int Chapters, int Images, bool HasCover, string Toc, string AllText);
 
     public static Package Valid(string epub)
     {
@@ -579,7 +455,6 @@ internal static class EpubAssert
             spine.Count(s => !s.Attribute("href")!.Value.StartsWith("cover", StringComparison.Ordinal)),
             items.Count(i => i.Attribute("media-type")!.Value.StartsWith("image/", StringComparison.Ordinal)),
             items.Any(i => (i.Attribute("properties")?.Value ?? "").Contains("cover-image", StringComparison.Ordinal)),
-            opf.Descendants(opfNs + "meta").Any(m => m.Attribute("property")?.Value == "rendition:layout" && m.Value == "pre-paginated"),
             navXml.ToString(),
             allText.ToString());
     }

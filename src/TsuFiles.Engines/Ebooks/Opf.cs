@@ -1,4 +1,4 @@
-// OPF package documents (EPUB 2 and 3, also the metadata.opf of HTMLZ and TXTZ): metadata, manifest and spine.
+// OPF package documents (EPUB 2 and 3): metadata, manifest and spine.
 // Element names are matched by local name so that files from sloppy generators (missing or odd prefixes) still read.
 
 using System.Xml;
@@ -102,23 +102,4 @@ internal sealed class OpfPackage
 
     private static IEnumerable<XElement> Elements(XElement parent, string localName) =>
         parent.Elements().Where(e => e.Name.LocalName == localName);
-
-    /// <summary>A minimal OPF with Dublin Core metadata (HTMLZ and TXTZ keep their metadata this way).</summary>
-    public static string MetadataOnly(BookMetadata metadata, string title, string language)
-    {
-        XNamespace opf = "http://www.idpf.org/2007/opf";
-        XNamespace dc = "http://purl.org/dc/elements/1.1/";
-        var meta = new XElement(opf + "metadata", new XAttribute(XNamespace.Xmlns + "dc", dc.NamespaceName),
-            new XElement(dc + "title", title),
-            new XElement(dc + "language", language),
-            new XElement(dc + "identifier", new XAttribute("id", "uuid_id"), $"urn:uuid:{Guid.NewGuid()}"));
-        foreach (var author in metadata.Authors)
-            meta.Add(new XElement(dc + "creator", new XAttribute(opf + "role", "aut"), author));
-        if (metadata.Publisher is { } publisher)
-            meta.Add(new XElement(dc + "publisher", publisher));
-        if (metadata.Description is { } description)
-            meta.Add(new XElement(dc + "description", description));
-        var package = new XElement(opf + "package", new XAttribute("version", "2.0"), new XAttribute("unique-identifier", "uuid_id"), meta);
-        return new XDeclaration("1.0", "utf-8", null) + "\n" + package;
-    }
 }

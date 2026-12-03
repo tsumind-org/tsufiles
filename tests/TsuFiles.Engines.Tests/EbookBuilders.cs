@@ -382,63 +382,10 @@ internal static class EbookBuilders
         return cdic;
     }
 
-    /// <summary>An AZW4 (Print Replica) wrapper: "%MOP", one table with one section holding the PDF.</summary>
-    public static byte[] PrintReplica(byte[] pdf)
-    {
-        var text = new byte[20 + pdf.Length];
-        "%MOP"u8.CopyTo(text);
-        BinaryPrimitives.WriteUInt32BigEndian(text.AsSpan(4), 1); // tables
-        BinaryPrimitives.WriteUInt32BigEndian(text.AsSpan(8), 1); // sections in table 1
-        BinaryPrimitives.WriteUInt32BigEndian(text.AsSpan(12), 20); // offset
-        BinaryPrimitives.WriteUInt32BigEndian(text.AsSpan(16), (uint)pdf.Length);
-        pdf.CopyTo(text, 20);
-        return Mobi(text, [], new MobiOptions(Compression: 1, Title: "Replica"));
-    }
-
     private static byte[] BigEndian(int value)
     {
         var bytes = new byte[4];
         BinaryPrimitives.WriteUInt32BigEndian(bytes, (uint)value);
         return bytes;
-    }
-
-    // ───────────────────────── Comics ─────────────────────────
-
-    /// <summary>Pages named so that only a natural sort gets the order right, each with its own size.</summary>
-    public static readonly (string Name, uint Width, uint Height)[] ComicPages =
-    [
-        ("chapter/page1.png", 200, 300),
-        ("chapter/page2.jpg", 220, 330),
-        ("chapter/page10.png", 240, 360),
-    ];
-
-    public static string Cbz(string folder)
-    {
-        var path = Path.Combine(folder, "만화.cbz");
-        using var zip = ZipFile.Open(path, ZipArchiveMode.Create);
-        foreach (var (name, width, height) in ComicPages)
-            Entry(zip, name, Picture(name, width, height));
-        Entry(zip, "__MACOSX/chapter/._page1.png", [0, 1, 2]);
-        Entry(zip, "ComicInfo.xml", "<ComicInfo/>");
-        return path;
-    }
-
-    public static string Cbt(string folder)
-    {
-        var path = Path.Combine(folder, "comic.cbt");
-        using var stream = File.Create(path);
-        using var tar = new TarWriter(stream);
-        foreach (var (name, width, height) in ComicPages)
-        {
-            var entry = new PaxTarEntry(TarEntryType.RegularFile, name) { DataStream = new MemoryStream(Picture(name, width, height)) };
-            tar.WriteEntry(entry);
-        }
-        return path;
-    }
-
-    private static byte[] Picture(string name, uint width, uint height)
-    {
-        using var image = new MagickImage(MagickColors.Coral, width, height);
-        return image.ToByteArray(name.EndsWith(".jpg", StringComparison.Ordinal) ? MagickFormat.Jpeg : MagickFormat.Png);
     }
 }

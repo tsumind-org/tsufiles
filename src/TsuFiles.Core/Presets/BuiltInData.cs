@@ -529,9 +529,7 @@ public static class BuiltInData
         // unchanged; they are on no default donut and show that no engine can do them.
         new() { Id = "to-mobi", Name = "MOBI", TargetFormat = "mobi" },
         new() { Id = "to-azw3", Name = "AZW3", TargetFormat = "azw3" },
-        new() { Id = "to-kepub", Name = "KEPUB", TargetFormat = "kepub" },
         new() { Id = "to-fb2", Name = "FB2", TargetFormat = "fb2" },
-        new() { Id = "to-cbz", Name = "CBZ", TargetFormat = "cbz" },
 
         // Video
         new() { Id = "to-mp4", Name = "MP4", TargetFormat = "mp4" },
@@ -661,7 +659,7 @@ public static class BuiltInData
                     ["to-odp", "pdf-long-image", "to-docx", "zip-all"]),
                 "text" => (["to-pdf", "to-docx", "to-html", "to-txt"],
                     ["to-md", "to-odt", "merge-pdf", "zip-all"]),
-                "ebooks" => (["to-pdf", "to-epub", "to-docx", "to-txt", "to-fb2", "to-kepub"], ["to-md", "zip-all"]),
+                "ebooks" => (["to-pdf", "to-epub", "to-docx", "to-txt", "to-fb2"], ["to-md", "zip-all"]), // KEPUB left with schema 87
                 // Every frame as pictures stays behind a flip: a missed front slice must not create thousands of files.
                 "video" => (["to-mp4", "mp4-720", "to-mov", "to-gif", "to-mp3", "extract-subtitles"],
                     ["tool-clip", "crop-video", "compress-video", "merge-videos", "remove-metadata", "mp4-av1", "extract-frames-png", "zip-all"]),
@@ -686,6 +684,7 @@ public static class BuiltInData
     /// <summary>
     /// The schema 58 layout before the default-slot cleanup. Migrations and old bundles keep these faces, including
     /// the individual profile factories below; changing new-install defaults must not change an existing library.
+    /// Slots of presets removed later (KEPUB, CBZ: schema 87) stay here; the migration of their schema takes them out.
     /// </summary>
     public static List<ToolbarProfile> ProfilesSchema58() =>
     [

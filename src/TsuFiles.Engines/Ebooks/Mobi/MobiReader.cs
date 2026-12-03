@@ -1,4 +1,4 @@
-// MOBI / AZW / AZW3 / PRC → Book, and the PDF inside AZW4 (Print Replica). Written from the MOBI format description
+// MOBI / AZW / AZW3 / PRC → Book. Written from the MOBI format description
 // on the MobileRead wiki (no code from KindleUnpack or calibre):
 //  * PalmDB records; record 0 holds the PalmDOC header, the MOBI header and EXTH metadata (title, authors, cover);
 //  * text records are PalmDOC (LZ77) or HUFF/CDIC compressed, with trailing entries stripped first;
@@ -54,30 +54,6 @@ internal static partial class MobiReader
             metadata.CoverImage = coverFile;
         document.Title = metadata.Title;
         return new Book(document, metadata);
-    }
-
-    /// <summary>The first PDF of an AZW4 (Print Replica) book.</summary>
-    public static byte[] PrintReplicaPdf(string path)
-    {
-        var database = Open(path);
-        var header = MobiHeader.Parse(database, 0);
-        if (header.Encryption != 0)
-            throw new InvalidOperationException(EbookFiles.DrmMessage);
-        var text = Text(database, header, 0);
-        if (text.AsSpan().StartsWith("%MOP"u8) && text.Length >= 12)
-        {
-            // "%MOP", table count, section count per table, then (offset, length) per section; the first is the PDF.
-            var tables = BinaryPrimitives.ReadUInt32BigEndian(text.AsSpan(4));
-            var index = 8 + 4 * (int)Math.Min(tables, 1000);
-            var offset = (int)PalmDatabase.U32(text, index);
-            var length = (int)PalmDatabase.U32(text, index + 4);
-            if (offset > 0 && length > 0 && offset + length <= text.Length)
-                return text.AsSpan(offset, length).ToArray();
-        }
-        var pdf = text.AsSpan().IndexOf("%PDF-"u8);
-        if (pdf < 0)
-            throw new InvalidDataException("This book is not a Print Replica (AZW4) book: it contains no PDF.");
-        return text.AsSpan(pdf).ToArray();
     }
 
     private static PalmDatabase Open(string path)

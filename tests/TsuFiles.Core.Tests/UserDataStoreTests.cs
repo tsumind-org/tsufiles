@@ -812,7 +812,7 @@ public partial class UserDataStoreTests
 
         // The same donuts as a new install, less HWP (schema 82 takes away what schema 7 added).
         Assert.DoesNotContain(presets, p => p.Id == "to-hwp");
-        foreach (var expected in LivePhotoCreationRemovedTests.AsSchema86(BuiltInData.ProfilesSchema58()))
+        foreach (var expected in NicheEbooksRemovedTests.AsSchema87(BuiltInData.ProfilesSchema58()))
             Assert.Equal(expected.PresetIds, profiles.Single(p => p.Id == expected.Id).PresetIds);
         Assert.False(SettingsMigrations.ApplyToLibrary(6, presets, profiles)); // once only
     }
@@ -985,12 +985,12 @@ public partial class UserDataStoreTests
     }
 
     [Fact]
-    public void Version_10_libraries_get_kepub_and_the_new_document_extensions()
+    public void Version_10_libraries_get_the_new_document_extensions_and_no_kepub()
     {
-        // As written by 1.11.x: no KEPUB preset, and the donuts without the formats added in schema 11.
-        string[] added = ["org", "adoc", "typ", "mediawiki", "wiki", "dbk", "ipynb", "fodt", "ott", "cwk", "602", "ots", "fods", "otp", "fodp", "fodg", "kepub.epub"];
+        // As written by 1.11.x: no KEPUB preset, and the donuts without the formats added in schema 11. Schema 11 also
+        // offered KEPUB, which schema 87 took away again (phiếu TG4 G4d): it is no longer added.
+        string[] added = ["org", "adoc", "typ", "mediawiki", "wiki", "dbk", "ipynb", "fodt", "ott", "cwk", "602", "ots", "fods", "otp", "fodp", "fodg"];
         var presets = BuiltInData.CreatePresets();
-        presets.RemoveAll(p => p.Id == "to-kepub");
         var profiles = BuiltInData.ProfilesSchema58();
         foreach (var profile in profiles)
         {
@@ -1002,17 +1002,17 @@ public partial class UserDataStoreTests
 
         Assert.True(SettingsMigrations.ApplyToLibrary(10, presets, profiles));
 
-        Assert.Equal("kepub", presets.Single(p => p.Id == "to-kepub").TargetFormat);
+        Assert.DoesNotContain(presets, p => p.Id == "to-kepub");
         var ebooks = profiles.Single(p => p.Id == "ebooks");
-        Assert.Equal(ebooks.PresetIds.IndexOf("to-mobi") + 1, ebooks.PresetIds.IndexOf("to-kepub"));
-        Assert.Contains("kepub.epub", ebooks.Extensions);
+        Assert.DoesNotContain("to-kepub", ebooks.PresetIds);
+        Assert.DoesNotContain("kepub.epub", ebooks.Extensions);
         Assert.Contains("typ", profiles.Single(p => p.Id == "text").Extensions);
         Assert.DoesNotContain("org", profiles.Single(p => p.Id == "text").Extensions);
         Assert.Contains("fodt", profiles.Single(p => p.Id == "office").Extensions);
         Assert.Contains("fods", profiles.Single(p => p.Id == "spreadsheets").Extensions);
         Assert.Contains("otp", profiles.Single(p => p.Id == "presentations").Extensions);
         Assert.Contains("fodg", profiles.Single(p => p.Id == "vector").Extensions);
-        foreach (var expected in LivePhotoCreationRemovedTests.AsSchema86(BuiltInData.ProfilesSchema58()))
+        foreach (var expected in NicheEbooksRemovedTests.AsSchema87(BuiltInData.ProfilesSchema58()))
             Assert.Equal(expected.PresetIds, profiles.Single(p => p.Id == expected.Id).PresetIds);
         Assert.False(SettingsMigrations.ApplyToLibrary(10, presets, profiles)); // once only
     }
@@ -1057,7 +1057,7 @@ public partial class UserDataStoreTests
         Assert.False(SettingsMigrations.ApplyToLibrary(23, presets, profiles)); // once only
 
         // A donut of the user that already opens .potm files keeps them.
-        profiles = LivePhotoCreationRemovedTests.AsSchema86(BuiltInData.ProfilesSchema58());
+        profiles = NicheEbooksRemovedTests.AsSchema87(BuiltInData.ProfilesSchema58());
         profiles.Single(p => p.Id == "presentations").Extensions.Remove("potm");
         profiles.Insert(0, new ToolbarProfile { Id = "templates", Name = "Templates", Extensions = ["potm"] });
         Assert.False(SettingsMigrations.ApplyToLibrary(23, presets, profiles));
@@ -1357,7 +1357,7 @@ public partial class UserDataStoreTests
         Assert.Equal(("pptx", "preset.pdf_slides"), (slides.TargetFormat, slides.NameKey));
         Assert.Equal("pdf-split", presets[presets.IndexOf(slides) - 1].Id); // where a new library has it
         var pdf = profiles.Single(p => p.Id == "pdf").PresetIds;
-        Assert.Equal(LivePhotoCreationRemovedTests.AsSchema86(BuiltInData.ProfilesSchema58()).Single(p => p.Id == "pdf").PresetIds, pdf);
+        Assert.Equal(NicheEbooksRemovedTests.AsSchema87(BuiltInData.ProfilesSchema58()).Single(p => p.Id == "pdf").PresetIds, pdf);
         Assert.Equal(pdf.IndexOf("to-docx") + 1, pdf.IndexOf("pdf-slides"));
         Assert.DoesNotContain("to-tiff", pdf);
         Assert.NotNull(presets.SingleOrDefault(p => p.Id == "to-tiff")); // still a preset to add again
@@ -1537,7 +1537,7 @@ public partial class UserDataStoreTests
         Assert.Equal(("pdf", PdfCompression.Ebook), (compress.TargetFormat, compress.Pdf.Compression));
         Assert.Equal("pdf-split", presets[presets.IndexOf(compress) - 1].Id); // where a new library has it
         Assert.DoesNotContain(profiles, p => p.PresetIds.Contains("compress-pdf"));
-        Assert.Equal(LivePhotoCreationRemovedTests.AsSchema86(BuiltInData.ProfilesSchema58()).Single(p => p.Id == "pdf").PresetIds, profiles.Single(p => p.Id == "pdf").PresetIds);
+        Assert.Equal(NicheEbooksRemovedTests.AsSchema87(BuiltInData.ProfilesSchema58()).Single(p => p.Id == "pdf").PresetIds, profiles.Single(p => p.Id == "pdf").PresetIds);
         Assert.False(SettingsMigrations.ApplyToLibrary(17, presets, profiles)); // once only
     }
 

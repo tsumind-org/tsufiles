@@ -81,7 +81,7 @@ internal static class EbookFiles
     /// <summary>Largest entry unpacked: far more than a picture or chapter, enough for a video clip of an EPUB 3 book.</summary>
     private const long MaxEntryBytes = 1024L * 1024 * 1024;
 
-    /// <summary>Everything unpacked from one book: comics and fixed-layout books of high resolution scans reach about 1 GB.</summary>
+    /// <summary>Everything unpacked from one book: fixed-layout books of high resolution scans reach about 1 GB.</summary>
     private const long MaxTotalBytes = 2048L * 1024 * 1024;
 
     /// <summary>

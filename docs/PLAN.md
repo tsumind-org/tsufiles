@@ -329,7 +329,11 @@ di trú bằng schema mới, CLI trả lỗi rõ + giữ khoá JSON):
       `MediaOptions.LivePhoto*`, `LivePhotoKind`, thẻ "Live / Motion Photo" của trình sửa preset + 17 khoá i18n (src -829 dòng,
       tổng -1499). Tệp preset cũ còn khoá `livePhoto` vẫn nạp được (thành một khung hình tĩnh). Test: Core 1294, Cli 94, App lọc
       42 xanh; Engines lọc 206 xanh (5 đỏ FFmpeg 8.0.1 của WSL không giải mã âm thanh - lỗi môi trường như G4b)
-- [ ] Sách điện tử ngách: KEPUB (Kobo), truyện tranh `cbz/cbr/cb7/cbt/cbc`, `htmlz/txtz`, `azw4` - giữ EPUB/MOBI/AZW3/FB2
+- [x] Sách điện tử ngách: KEPUB (Kobo), truyện tranh `cbz/cbr/cb7/cbt/cbc`, `htmlz/txtz`, `azw4` - giữ EPUB/MOBI/AZW3/FB2
+      G4d (nhánh `feat/tg4d-bo-sach-ngach`, 04/12): schema 87 (`RemoveNicheEbooks`, áp cả khi nhập gói; bước v11 không còn thêm
+      KEPUB), 9 định dạng rời registry (247 → 238; General 93 → 87, Specialist 89 → 87, Legacy 48 → 47), preset `to-kepub`/`to-cbz`
+      rời thư viện + mọi donut; xoá `Kepub`, `ComicBook`, `ZippedText`, `MobiReader.PrintReplicaPdf`, `EpubWriter.WriteFixedLayout`,
+      `Opf.MetadataOnly`, edge PDF → CBZ. `.kepub.epub` nay nhận là EPUB. Test: Core 1300, Cli 94, App lọc 57, Engines lọc lớp sách 137 xanh
 - [ ] Nén tiếng Hàn `alz`, `egg` (`Archives/AlzReader.cs`, `EggReader.cs`) - cùng lý do bỏ HWP ở G3a
 - [ ] Định dạng còn trong registry mà không còn đường chuyển (markup chỉ Pandoc đọc: rst, tex, org, adoc, typ, mediawiki, dbk,
       ipynb, textile, man, opml; sách calibre: lit, lrf, chm, pdb...) + dọn `docs/ENGINES.md` khỏi Pandoc/calibre/Java (gỡ ở TG1 G1/G3)

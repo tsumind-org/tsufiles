@@ -1,4 +1,4 @@
-// Reads the XHTML chapters of a book (EPUB spine, KF8 parts, HTMLZ page) into one HDocument: every chapter starts
+// Reads the XHTML chapters of a book (EPUB spine, KF8 parts) into one HDocument: every chapter starts
 // on a new page, and links between chapters ("ch2.xhtml#note3") become links to bookmarks inside the document.
 
 using TsuFiles.Engines.Hwp.Hwpx;
