@@ -22,13 +22,13 @@ const buoc = [
   { t: 'Thả vào định dạng muốn có', d: 'Tệp kết quả nằm cạnh tệp gốc (hoặc thư mục bạn chọn). Không hộp thoại, không bước thừa.' },
 ];
 const tinhNang = [
-  { t: 'Hơn 260 định dạng', d: 'Ảnh, PDF, Word, Excel, PowerPoint, video, âm thanh, phụ đề, sách điện tử, tệp nén, CAD, bản đồ, 3D.' },
-  { t: 'Không cần Microsoft Office', d: 'Phần lớn chuyển đổi chạy bằng bộ đọc, bộ ghi có sẵn. Engine tùy chọn (LibreOffice, FFmpeg, Pandoc...) chỉ tải khi cần.' },
+  { t: 'Hơn 250 định dạng', d: 'Ảnh, PDF, Word, Excel, PowerPoint, video, âm thanh, phụ đề, sách điện tử, tệp nén, CAD, bản đồ.' },
+  { t: 'Không cần Microsoft Office', d: 'Phần lớn chuyển đổi chạy bằng bộ đọc, bộ ghi có sẵn. Engine tùy chọn (LibreOffice, FFmpeg, Tesseract...) chỉ tải khi cần.' },
   { t: 'Nhiều tệp cùng lúc', d: 'Chuyển song song cả loạt tệp. Đường đi nhiều bước (DOCX sang PDF sang PNG) được tự tìm.' },
   { t: 'Preset theo loại tệp', d: 'Mỗi loại tệp một thanh công cụ riêng: chất lượng, kích thước, DPI, trang PDF, nén, video, thư mục và tên tệp đầu ra.' },
   { t: 'Thư mục theo dõi', d: 'Tệp nào rơi vào thư mục đã chọn đều được chuyển tự động, kết quả gom vào một chỗ.' },
   { t: 'Dòng lệnh tsufiles', d: 'Dùng chung engine và preset với ứng dụng, có đầu ra JSON cho script. Xem trang Dòng lệnh.' },
-  { t: 'Tiếng Việt đầy đủ', d: 'Lần chạy đầu theo ngôn ngữ và chế độ sáng/tối của máy: giao diện, trình cài đặt, dòng lệnh đều có tiếng Việt và 21 ngôn ngữ khác.' },
+  { t: 'Tiếng Việt đầy đủ', d: 'Lần chạy đầu theo ngôn ngữ và chế độ sáng/tối của máy: giao diện, trình cài đặt, dòng lệnh đều có tiếng Việt và tiếng Anh.' },
   { t: 'Sáng, tối, màu nhấn riêng', d: 'Chọn chế độ nền, màu nhấn và độ trong của vòng tròn theo ý bạn.' },
 ];
 const nhom = [
@@ -39,7 +39,7 @@ const nhom = [
   'Trình chiếu: PPTX, PPT, ODP sang PDF, ảnh',
   'Video, âm thanh: MP4, MKV, MP3, FLAC... (FFmpeg)',
   'Sách điện tử: EPUB, MOBI, AZW3, CBZ',
-  'Tệp nén, CAD, dữ liệu, bản đồ, 3D',
+  'Tệp nén, CAD, dữ liệu, bản đồ',
 ];
 const baoMat = [
   { t: 'Tệp không rời khỏi máy', d: 'Không tải tệp lên máy chủ nào, không thu thập dữ liệu, không cần tài khoản. Chuyển đổi chạy được khi không có mạng.' },
@@ -71,7 +71,7 @@ const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'SoftwareApplication',
   name: 'TsuFiles',
-  description: 'Trình chuyển đổi tệp ngoại tuyến bằng kéo thả, hơn 260 định dạng, giao diện tiếng Việt.',
+  description: 'Trình chuyển đổi tệp ngoại tuyến bằng kéo thả, hơn 250 định dạng, giao diện tiếng Việt.',
   url: `${SITE}/`,
   applicationCategory: 'UtilitiesApplication',
   operatingSystem: 'Windows 10, Windows 11',
@@ -85,7 +85,7 @@ const jsonLd = {
   sameAs: [REPO_URL],
 };
 ---
-<Trang moTa="TsuFiles: chuyển đổi tệp ngoại tuyến bằng kéo thả, hơn 260 định dạng, giao diện tiếng Việt, miễn phí, mã nguồn mở, không tải tệp lên mạng." duongDan="/">
+<Trang moTa="TsuFiles: chuyển đổi tệp ngoại tuyến bằng kéo thả, hơn 250 định dạng, giao diện tiếng Việt, miễn phí, mã nguồn mở, không tải tệp lên mạng." duongDan="/">
   <script type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} slot="head" />
   <section class="mo-dau mo-dau--cong-cu">
     <!-- Hoạ tiết chữ ký `quy-dao`: vòng quỹ đạo TĨNH quanh vùng thao tác, vẽ bằng --accent/--glow, phủ <= 15% (mục 1.2.4) -->
@@ -111,7 +111,7 @@ const jsonLd = {
         <h2 id="thao-tac-tieu-de" class="an-di">Tải và cài TsuFiles</h2>
         <ul class="thao-tac__vi-du" aria-label="Ví dụ chuyển đổi">
           {viDu.map(([tu, sang]) => <li>{tu}<span aria-hidden="true"> → </span><span class="an-di"> sang </span><b>{sang}</b></li>)}
-          <li class="thao-tac__them"><a href="/dinh-dang/">+ hơn 260 định dạng</a></li>
+          <li class="thao-tac__them"><a href="/dinh-dang/">+ hơn 250 định dạng</a></li>
         </ul>
         {setupWin ? (
           <a class="nut nut--chinh nut--lon" href={setupWin.url}>Tải cho Windows <span class="nut__phu">bộ cài .exe · {mb(setupWin.kichThuoc)}</span></a>

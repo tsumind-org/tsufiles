@@ -43,7 +43,7 @@ const watch: [string, string][] = [
 tsufiles convert *.png --to webp --quality 80 -o da-chuyen
 tsufiles convert D:\BanScan --recursive --preset to-pdf
 tsufiles watch D:\HopThuDen --to pdf --move-originals
-tsufiles engines install pandoc</code></pre>
+tsufiles engines install tesseract</code></pre>
 
   <h2 id="cai-dat">Cài lệnh tsufiles</h2>
   <p>Bộ cài Windows có tùy chọn thêm lệnh <code>tsufiles</code> vào PATH. Trên Linux và macOS, <code>install.sh</code> trong gói cài luôn lệnh này. Kiểm tra bằng <code>tsufiles version</code>; xem trợ giúp bằng <code>tsufiles help</code> hoặc <code>tsufiles help &lt;lệnh&gt;</code>.</p>
@@ -76,7 +76,7 @@ tsufiles presets [--json]                   # cấu hình sẵn đã lưu (có s
   <pre tabindex="0"><code>tsufiles engines [--json]
 tsufiles engines install &lt;engine&gt; [--json] [--quiet]
 tsufiles engines remove &lt;engine&gt; [--json] [--quiet]</code></pre>
-  <p>Liệt kê engine tùy chọn (LibreOffice, Pandoc, FFmpeg...), hoặc cài, gỡ một engine với cùng nguồn tải và cùng bước kiểm SHA-256 như ứng dụng. <code>remove</code> chỉ gỡ những gì TsuFiles đã tải; bản riêng của bạn và bản tìm thấy trên máy được giữ nguyên.</p>
+  <p>Liệt kê engine tùy chọn (LibreOffice, FFmpeg, Tesseract, ExifTool), hoặc cài, gỡ một engine với cùng nguồn tải và cùng bước kiểm SHA-256 như ứng dụng. <code>remove</code> chỉ gỡ những gì TsuFiles đã tải; bản riêng của bạn và bản tìm thấy trên máy được giữ nguyên.</p>
 
   <h2 id="json">Đầu ra JSON cho script</h2>
   <p>Với <code>--json</code>, <code>tsufiles convert</code> in một tài liệu JSON ra stdout khi xong việc. Trong lúc chạy, stderr nhận mỗi dòng một đối tượng JSON:</p>

@@ -77,3 +77,7 @@
   (UI test 3 phần, win-arm64 rời PR) đã xong. Chủ dự án uỷ quyền chọn phương án tối ưu: **một target `win-x64`** (ADR-0010,
   ARM64 chỉ chạy tay), bỏ 3D/Ảnh → 3D/ICNS (TG3 G3c), G5 trimming chỉ khi độ chính xác chuyển đổi không đổi, G6 tài liệu -
   Phase TG3 trong `docs/PLAN.md`. 3D/ICNS chuyển từ "Tạm GIỮ" sang "BỎ".
+- 03/12/2026 - Phase TG3 xong phần repo: G3c bỏ 3D/Ảnh → 3D/ICNS (#211, schema 83, 267 → 259 định dạng); G5 gói nhẹ (#212:
+  ReadyToRun chỉ assembly khởi động, win-x64 219 → 191 MB, zip 97 → 85 MB, mở cửa sổ ngang bản cũ; trimming KHÔNG áp - 124
+  cảnh báo trim, không bảo đảm độ chính xác); G6 tài liệu + website khớp registry/engine hiện có. Định dạng không còn đường
+  chuyển (markup Pandoc, sách calibre) và phần ngách còn lại chuyển sang Phase TG4 (`docs/PLAN.md`).
