@@ -29,7 +29,6 @@ public class ExtensionInputTests
     [InlineData("dvr-ms", "dvr-ms")]
     [InlineData("xyz", "xyz")]
     [InlineData("jpg.", "jpg")]
-    [InlineData("*.KRA~", "kra~")] // Krita's backup, a known extension
     public void Normalizes_extensions(string input, string expected) => Assert.Equal(expected, ExtensionInput.Normalize(input));
 
     [Theory]

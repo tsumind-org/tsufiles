@@ -104,9 +104,9 @@ public class ScriptTextTests
     }
 
     [Fact]
-    public void Version_60_donuts_learn_dart_hql_and_kra_without_taking_custom_claims()
+    public void Version_60_donuts_learn_dart_and_hql_without_taking_custom_claims()
     {
-        string[] added = ["dart", "hql", "kra"];
+        string[] added = ["dart", "hql"];
         var presets = BuiltInData.CreatePresets();
         var profiles = BuiltInData.CreateProfiles();
         foreach (var profile in profiles)
@@ -118,7 +118,7 @@ public class ScriptTextTests
         var text = profiles.Single(p => p.Id == "text").Extensions;
         Assert.Contains("dart", text);
         Assert.DoesNotContain("hql", text); // the user's own donut has it
-        Assert.Contains("kra", profiles.Single(p => p.Id == "images").Extensions);
+        Assert.DoesNotContain("kra", profiles.Single(p => p.Id == "images").Extensions); // gone since schema 85
         Assert.False(SettingsMigrations.ApplyToLibrary(60, presets, profiles));
     }
 

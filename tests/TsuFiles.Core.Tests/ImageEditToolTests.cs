@@ -105,12 +105,12 @@ public class ImageEditToolTests
     public void A_picture_keeps_its_format_where_it_can_be_written_else_becomes_png()
     {
         var magick = new FakeConverter("magick", new ConversionEdge("png", "png"), new ConversionEdge("jpg", "jpg"),
-            new ConversionEdge("dcm", "png"), new ConversionEdge("png", "webp"));
+            new ConversionEdge("exr", "png"), new ConversionEdge("png", "webp"));
         var planner = new ConverterCatalog([magick]).CreatePlanner();
 
         Assert.Equal(BuiltInData.SameAsSource, ImageEditTool.TargetFor("png", BuiltInData.SameAsSource, planner));
         Assert.Equal(BuiltInData.SameAsSource, ImageEditTool.TargetFor("jpg", BuiltInData.SameAsSource, planner));
-        Assert.Equal("png", ImageEditTool.TargetFor("dcm", BuiltInData.SameAsSource, planner)); // DICOM is only read
+        Assert.Equal("png", ImageEditTool.TargetFor("exr", BuiltInData.SameAsSource, planner)); // OpenEXR is only read
         Assert.Equal("webp", ImageEditTool.TargetFor("png", "webp", planner));
         Assert.True(ImageEditTool.CanEdit("png"));
         Assert.False(ImageEditTool.CanEdit("mp4"));
@@ -122,10 +122,10 @@ public class ImageEditToolTests
     {
         // HEIC is written with the FFmpeg download: without it, not offered.
         var magick = new FakeConverter("magick", new ConversionEdge("png", "jpg"), new ConversionEdge("png", "webp"),
-            new ConversionEdge("dcm", "png"), new ConversionEdge("jpg", "ico"));
+            new ConversionEdge("exr", "png"), new ConversionEdge("jpg", "ico"));
         var planner = new ConverterCatalog([magick]).CreatePlanner();
 
-        Assert.Equal(["png", "jpg", "webp", "ico"], ImageEditTool.TargetsFrom(["png", "dcm", "jpg"], planner));
+        Assert.Equal(["png", "jpg", "webp", "ico"], ImageEditTool.TargetsFrom(["png", "exr", "jpg"], planner));
         Assert.Equal(["ico"], ImageEditTool.TargetsFrom(["jpg"], planner));
         Assert.DoesNotContain("heic", ImageEditTool.TargetsFrom(["png"], planner));
     }

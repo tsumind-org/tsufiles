@@ -26,13 +26,13 @@ public class FormatFieldsTests
     private static readonly string[] HiddenWithEverythingOff =
     [
         "3g2", "3gp", "602", "ac3", "adoc", "ai", "amr", "ape", "arj", "ass", "au", "azw", "azw4", "bik",
-        "bz2", "cab", "caf", "cavs", "cdr", "cgm", "chm", "cpio", "cur", "cwk", "dav", "dbk", "dcm", "dds", "deb",
-        "dff", "dot", "dsf", "dss", "dts", "dv", "dwg", "eac3", "exr", "fits",
+        "bz2", "cab", "caf", "cavs", "cdr", "cgm", "chm", "cpio", "cur", "cwk", "dav", "dbk", "dds", "deb",
+        "dff", "dot", "dsf", "dss", "dts", "dv", "dwg", "eac3", "exr",
         "flc", "flv", "fodg", "fodp", "fods", "fodt", "geojson", "gpx", "gz", "h264", "h265", "har",
-        "hdr", "htmlz", "ipynb", "jar", "jp2", "jsonl", "kml", "kmz", "kra", "lha", "lit", "lrf", "lwp", "lz",
+        "hdr", "htmlz", "ipynb", "jar", "jp2", "jsonl", "kml", "kmz", "lha", "lit", "lrf", "lwp", "lz",
         "lzma", "m4s", "man", "mcw", "mediawiki", "miff", "mng", "mobi",
         "mod", "mp2", "mpc", "mxf", "oeb",
-        "org", "pam", "pcd", "pcx", "pdb", "pfm", "plt", "pml", "ppm", "prc", "psb", "psd",
+        "org", "pam", "pcx", "pdb", "pfm", "plt", "pml", "ppm", "prc", "psb", "psd",
         "psw", "qoi", "ras", "raw", "rb", "rm", "rpm", "rst", "scc", "sda", "sdc", "sdw", "sgi", "shp", "snb", "spx",
         "ssa", "sub", "swf", "tak", "tar", "tar7z", "tbz2", "tcr", "tex", "textile", "tgz", "tlz", "toml",
         "tta", "ttml", "txtz", "txz", "typ", "tz", "usm", "vob", "voc", "w64", "wbmp", "wmf",
@@ -44,8 +44,8 @@ public class FormatFieldsTests
         { "cad", ["dwg"] },
         { "geo", ["geojson", "gpx", "kml", "kmz", "shp"] },
         { "game", ["bik", "dds", "usm"] },
-        { "design", ["ai", "cdr", "exr", "hdr", "kra", "plt", "psb", "psd", "raw", "xcf"] },
-        { "science", ["dcm", "fits"] },
+        { "design", ["ai", "cdr", "exr", "hdr", "plt", "psb", "psd", "raw", "xcf"] },
+        { "science", [] },
         { "developer", [
                 "bz2", "cab", "cpio", "cur", "deb", "fodg", "fodp", "fods", "fodt", "gz", "har", "jar",
                 "jsonl", "lz", "lzma", "m4s", "man", "miff", "pam", "pfm", "ppm", "qoi", "rpm", "tar", "tar7z",
@@ -69,8 +69,8 @@ public class FormatFieldsTests
         { "cad", ["dwg", "dxf"] },
         { "geo", ["geojson", "gpx", "kml", "kmz", "shp"] },
         { "game", ["bik", "dds", "flc", "tga", "usm"] },
-        { "design", ["ai", "cdr", "exr", "hdr", "jp2", "kra", "pcd", "plt", "psb", "psd", "raw", "xcf"] },
-        { "science", ["dcm", "fits", "ipynb", "jp2"] },
+        { "design", ["ai", "cdr", "exr", "hdr", "jp2", "plt", "psb", "psd", "raw", "xcf"] },
+        { "science", ["ipynb", "jp2"] },
         { "developer", [
                 "bz2", "cab", "caf", "chm", "cpio", "cur", "deb", "fodg", "fodp", "fods", "fodt", "gz", "har",
                 "ipynb", "jar", "jsonl", "lz", "lzma", "m4s", "man", "miff", "pam", "pfm", "ppm", "qoi",
@@ -83,7 +83,7 @@ public class FormatFieldsTests
         { "audio-pro", ["ape", "caf", "dff", "dsf", "dss", "mpc", "tak", "tta", "w64", "wv"] },
         { "legacy", [
                 "3g2", "3gp", "602", "amr", "arj", "au", "azw", "azw4", "cwk", "dot", "flc", "flv", "lha",
-                "lit", "lrf", "lwp", "mcw", "mng", "mobi", "mod", "mpc", "oeb", "pcd", "pcx", "pdb", "pml", "prc",
+                "lit", "lrf", "lwp", "mcw", "mng", "mobi", "mod", "mpc", "oeb", "pcx", "pdb", "pml", "prc",
                 "psw", "ras", "rb", "rm", "sda", "sdc", "sdw", "sgi", "snb", "spx", "sub", "swf", "tcr", "tz", "vob",
                 "voc", "wbmp", "wmf", "wpd", "wtv", "xlt", "z"
             ] },
@@ -140,9 +140,9 @@ public class FormatFieldsTests
             new Dictionary<FormatGrade, int>
             {
                 [FormatGrade.Everyday] = 17,
-                [FormatGrade.General] = 94,
-                [FormatGrade.Specialist] = 92,
-                [FormatGrade.Legacy] = 49,
+                [FormatGrade.General] = 93,
+                [FormatGrade.Specialist] = 89,
+                [FormatGrade.Legacy] = 48,
             },
             counts);
     }

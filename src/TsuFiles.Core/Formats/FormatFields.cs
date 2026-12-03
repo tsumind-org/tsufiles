@@ -64,7 +64,7 @@ public static class FormatFields
         ]),
         (FormatGrade.General,
         [
-            "tiff", "bmp", "ico", "avif", "jxl", "tga", "apng", "jxr", "livp", "svg", "svgz", "emf", "vsd", "odg",
+            "tiff", "bmp", "ico", "avif", "jxl", "tga", "apng", "jxr", "svg", "svgz", "emf", "vsd", "odg",
             "docm", "dotx", "dotm", "doc", "odt", "ott", "rtf", "wps", "abw", "pages", "pub", "eml", "msg",
             "p7m", "xlsm", "xltx", "xls", "ods", "ots", "tsv", "et", "numbers", "pptm", "potx", "potm", "ppsx", "ppt",
             "odp", "otp", "key", "dps", "md", "html", "mhtml", "opml", "json", "xml", "vcf", "ics", "epub", "kepub",
@@ -74,8 +74,8 @@ public static class FormatFields
         ]),
         (FormatGrade.Specialist,
         [
-            "jp2", "psd", "psb", "ppm", "qoi", "dds", "cur", "xpm", "xbm", "pam", "pfm", "miff", "dcm",
-            "exr", "hdr", "fits", "xcf", "kra", "raw", "ai", "cdr", "cgm", "plt", "fodg", "fodt",
+            "jp2", "psd", "psb", "ppm", "qoi", "dds", "cur", "xpm", "xbm", "pam", "pfm", "miff",
+            "exr", "hdr", "xcf", "raw", "ai", "cdr", "cgm", "plt", "fodg", "fodt",
             "fods", "fodp", "rst", "tex", "org", "adoc", "typ", "mediawiki", "dbk", "ipynb", "textile", "man",
             "jsonl", "yaml", "toml", "har", "htmlz", "txtz", "chm", "dv", "mxf", "cavs", "usm", "m4s", "dav", "bik",
             "h265", "h264", "ac3", "caf", "mp2", "dss", "wv", "tta", "w64", "eac3", "ape", "tak", "dsf", "dff",
@@ -85,7 +85,7 @@ public static class FormatFields
         ]),
         (FormatGrade.Legacy,
         [
-            "mng", "pcx", "wbmp", "sgi", "ras", "pcd", "wmf", "dot", "wpd", "lwp", "sdw", "cwk", "mcw", "602", "psw",
+            "mng", "pcx", "wbmp", "sgi", "ras", "wmf", "dot", "wpd", "lwp", "sdw", "cwk", "mcw", "602", "psw",
             "xlt", "sdc", "sda", "mobi", "azw", "azw4", "prc", "lit", "lrf", "pdb", "pml", "rb", "snb", "tcr", "oeb",
             "flv", "3gp", "3g2", "vob", "mod", "rm", "swf", "wtv", "flc", "amr", "au", "voc", "mpc", "spx", "tz", "z",
             "lha", "arj", "sub"
@@ -96,11 +96,9 @@ public static class FormatFields
     private static readonly Dictionary<string, FormatField[]> Overlaps = BuildOverlaps(
     [
         // Layout, print, photo post-production and signs.
-        (["psd", "psb", "exr", "hdr", "xcf", "kra", "raw", "ai", "cdr", "plt"], ["design"]),
+        (["psd", "psb", "exr", "hdr", "xcf", "raw", "ai", "cdr", "plt"], ["design"]),
         // Game textures and cutscenes.
         (["dds", "usm", "bik"], ["game"]),
-        // Medical imaging and astronomy.
-        (["dcm", "fits"], ["science"]),
         // Software work: raw image formats of graphics tools, app icons and cursors, config and data files, flat XML
         // ODF for version control, man pages, streaming segments, packages and compressed archives.
         ([
@@ -117,7 +115,7 @@ public static class FormatFields
         ], ["video-pro"]),
         // Lossless archiving and recorders.
         (["dss", "wv", "tta", "w64", "ape", "tak", "dsf", "dff"], ["audio-pro"]),
-        // JPEG 2000: digital cinema, archives and medical imaging.
+        // JPEG 2000: digital cinema, archives and scientific imaging.
         (["jp2"], ["design", "science"]),
         // Jupyter notebooks: development and data science.
         (["ipynb"], ["developer", "science"]),
@@ -132,8 +130,6 @@ public static class FormatFields
             "3gp", "3g2", "vob", "mod", "rm", "swf", "wtv", "amr", "au", "voc", "spx", "tz", "z", "lha", "arj",
             "sub"
         ], ["legacy"]),
-        // Kodak Photo CD.
-        (["pcd"], ["legacy", "design"]),
         // FLIC: Autodesk Animator's animations, also the cutscenes of DOS games.
         (["flc"], ["legacy", "game"]),
         // Musepack.

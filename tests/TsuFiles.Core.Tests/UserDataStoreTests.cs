@@ -935,18 +935,17 @@ public partial class UserDataStoreTests
     [Fact]
     public void Version_12_libraries_open_the_new_image_formats_on_the_images_donut()
     {
-        // As written with schema 12: the images donut knows no APNG, QOI, DICOM or .hif; a donut of the user takes DDS.
+        // As written with schema 12: the images donut knows no APNG, QOI or .hif; a donut of the user takes DDS.
         var presets = BuiltInData.CreatePresets();
         var profiles = BuiltInData.ProfilesSchema58();
         var images = profiles.Single(p => p.Id == "images");
-        images.Extensions.RemoveAll(e => e is "apng" or "qoi" or "dcm" or "hif" or "dds");
+        images.Extensions.RemoveAll(e => e is "apng" or "qoi" or "hif" or "dds");
         profiles.Insert(0, new ToolbarProfile { Id = "game", Name = "Game textures", Extensions = ["dds"] });
 
         Assert.True(SettingsMigrations.ApplyToLibrary(12, presets, profiles));
 
         Assert.Contains("apng", images.Extensions);
         Assert.Contains("qoi", images.Extensions);
-        Assert.Contains("dcm", images.Extensions);
         Assert.Contains("hif", images.Extensions);
         Assert.DoesNotContain("dds", images.Extensions);
         Assert.False(SettingsMigrations.ApplyToLibrary(12, presets, profiles)); // once only
@@ -1178,15 +1177,15 @@ public partial class UserDataStoreTests
     }
 
     [Fact]
-    public void Version_28_libraries_get_extract_live_video_on_no_donut_and_learn_livp()
+    public void Version_28_libraries_get_extract_live_video_on_no_donut()
     {
-        // As written with schema 28: no "Extract Live Photo video", no .livp on the images donut, and the user took
-        // HEIC off it.
+        // As written with schema 28: no "Extract Live Photo video", and the user took HEIC off the images donut. (Schema 29
+        // also taught it .livp until schema 85 took LIVP packages out of TsuFiles.)
         var presets = BuiltInData.CreatePresets();
         presets.RemoveAll(p => p.Id == "extract-motion");
         var profiles = BuiltInData.ProfilesSchema58();
         var images = profiles.Single(p => p.Id == "images");
-        images.Extensions.RemoveAll(e => e is "livp" or "heic");
+        images.Extensions.RemoveAll(e => e is "heic");
 
         Assert.True(SettingsMigrations.ApplyToLibrary(28, presets, profiles));
 
@@ -1195,7 +1194,7 @@ public partial class UserDataStoreTests
         Assert.Equal("mp4", motion.TargetFormat);
         Assert.Equal("extract-frames-jpg", presets[presets.IndexOf(motion) - 1].Id);
         Assert.DoesNotContain(profiles, p => p.PresetIds.Contains("extract-motion"));
-        Assert.Contains("livp", images.Extensions);
+        Assert.DoesNotContain("livp", images.Extensions);
         Assert.DoesNotContain("heic", images.Extensions);
         Assert.False(SettingsMigrations.ApplyToLibrary(28, presets, profiles)); // once only
 

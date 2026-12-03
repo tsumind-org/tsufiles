@@ -1,9 +1,9 @@
 ---
 import TaiLieu from '../components/TaiLieu.astro';
 
-// Khớp `tsufiles formats` (FormatRegistry, 252 định dạng sau TG4 G4a). Chỉ số: 2 LibreOffice, 3 FFmpeg.
+// Khớp `tsufiles formats` (FormatRegistry, 247 định dạng sau TG4 G4b). Chỉ số: 2 LibreOffice, 3 FFmpeg.
 const bang: { nhom: string; tu: string; sang: string }[] = [
-  { nhom: 'Ảnh', tu: 'JPG, PNG, WEBP, AVIF, TIFF, BMP, GIF, APNG, ICO, JPEG XL, JPEG 2000, PSD/PSB, TGA, PPM, HEIC, QOI, DDS, PCX, MNG, CUR...; đọc được GIMP XCF, RAW máy ảnh (CR2, CR3, NEF, ARW, DNG...), DICOM, OpenEXR, HDR, FITS, JPEG XR (Windows), Live Photo iPhone (LIVP)', sang: 'Bất kỳ định dạng nào bên trái (HEIC³), PDF, SVG (vẽ lại nét), đổi cỡ, ảnh xám; Live Photo, Motion Photo sang video (MP4, MOV³) và video sang Live Photo hoặc Motion Photo³ (thử nghiệm)' },
+  { nhom: 'Ảnh', tu: 'JPG, PNG, WEBP, AVIF, TIFF, BMP, GIF, APNG, ICO, JPEG XL, JPEG 2000, PSD/PSB, TGA, PPM, HEIC, QOI, DDS, PCX, MNG, CUR...; đọc được GIMP XCF, RAW máy ảnh (CR2, CR3, NEF, ARW, DNG...), OpenEXR, HDR, JPEG XR (Windows)', sang: 'Bất kỳ định dạng nào bên trái (HEIC³), PDF, SVG (vẽ lại nét), đổi cỡ, ảnh xám; Live Photo, Motion Photo sang video (MP4, MOV³) và video sang Live Photo hoặc Motion Photo³ (thử nghiệm)' },
   { nhom: 'Đồ họa vector', tu: 'SVG, SVGZ, EMF, WMF, AI (bản lưu kèm PDF); CDR, VSD, CGM, ODG, FODG²', sang: 'PDF (giữ vector), PNG và ảnh khác; SVG ↔ SVGZ; SVG sang DXF/DWG, EMF, WMF, ODG²' },
   { nhom: 'PDF', tu: 'PDF', sang: 'DOCX, TXT, PNG, JPG, TIFF, CBZ, PPTX (mỗi trang một ảnh), SVG²; ghép (theo thứ tự bạn chọn), tách, chọn trang, nén cho nhẹ' },
   { nhom: 'Văn bản', tu: 'DOCX, DOCM, DOTX, EML, Outlook MSG; DOC, ODT, FODT, OTT, RTF, WPS, WPD, Pages, ClarisWorks, MacWrite, T602...²', sang: 'PDF, DOCX, EPUB, TXT, HTML; MSG sang EML; ODT, FODT, OTT²' },

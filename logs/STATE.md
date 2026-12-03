@@ -28,9 +28,11 @@
       sẽ cần rà theo phiếu con); (2) cập nhật một chạm, Windows cài theo người dùng `%LOCALAPPDATA%\Programs\TsuMIND\<Sp>`;
       (3) Phase TM-L đổi thư mục `~/projects/tsudev-*` → `tsumind-*` (symlink tên cũ). Mục (1) đã làm ở Phase NB1R (#198);
       mục (2) chờ phiếu con.
-- [ ] ⚡ TIẾP THEO: (1) TG4 đang làm: G4a (gói game, DST, FreeMASTER, FIT, WBPZ; schema 84) PR nhánh `feat/tg4a-bo-game-theu-fit`;
-      kế G4b ảnh chuyên ngành (FITS, DICOM, kra, livp, pcd) → Live Photo → sách ngách → alz/egg → dọn registry → đo. Rồi TG5 (tăng cường
-      văn phòng). (2) Phase WEB2 chuẩn hoá website. Rồi INT1 đợt 2. NB1R còn: đo chế độ máy bay + proxy trên Windows trước phát hành.
+- [ ] ⚡ TIẾP THEO: (1) TG4 đang làm: G4a xong (#214, schema 84); G4b ảnh chuyên ngành (FITS, DICOM, kra, livp, pcd; schema 85) PR
+      nhánh `feat/tg4b-bo-anh-chuyen-nganh`; kế: tạo Live Photo → sách ngách → alz/egg → dọn registry → đo. Rồi TG5 (tăng cường
+      văn phòng - chủ dự án nhắc lại 03/12: ưu tiên PNG, JPG, WEBP, DOC, DOCX, XLS, XLSX, PDF cho nhân viên văn phòng VN). (2) Phase WEB2 chuẩn hoá website. Rồi INT1 đợt 2. NB1R còn: đo chế độ máy bay + proxy trên Windows trước phát hành.
+- [ ] DP-0001 (phiếu `logs/handover/20261203_DP-0001.tsufiles_so-dang-ky-dinh-danh.md`, bộ quy ước v13.15.0 ADR-0017): từ 04/12
+      phiếu mới cấp mã bằng `tsu-phieu moi <LOAI> <chu-de>` (dạng KN-0007), cổng 5k; sync bộ quy ước rồi điền "Kết quả" phiếu.
 - [ ] KN5R (phiếu `logs/handover/20261203-KN5R-*.md`, hạn 10/12): sync bộ quy ước 13.10.0; cổng 5j TRƯỢT vì
       `windows-arm64-native.yml` còn trigger `pull_request` ⇒ bỏ, giữ `workflow_dispatch` + `inputs.arm64`; mục 2.3-2.5 đối chiếu
       (ADR-0010, `docs/vi/PHAT-TRIEN.md`, bộ so sánh `tools/do-chat-luong/`). Sửa workflow = tệp nhạy cảm, PR riêng.
@@ -75,6 +77,8 @@
   `*.intoto.jsonl` (phiếu `20261116-01`).
 - Lỗi môi trường đã biết (không do mã): `AnnotationTests.A_pen_line_text...`, `CadTests.Dxf_to_svg_has_paths_and_text` đỏ cục bộ (thiếu phông Hàn trên WSL);
   `ArchiveTests.Combine...` đỏ khi `/tmp` (tmpfs) còn < 100 MB.
+  WSL dùng FFmpeg hệ thống 8.0.1 (Ubuntu, khác bản ghim): 5 `MediaTests` codec không giải mã được + `SizeLimitTests.A_video_too_long...`
+  đỏ cục bộ; `MetadataTests.ExifTool_filling_the_memory...` đỏ cục bộ (03/12, phiếu TG4 G4b) - CI là chuẩn.
 - Tệp mẫu của chủ dự án `So_Do.pdf`, `pdf-1.pdf`, `pptx-1.pptx` ở thư mục gốc: KHÔNG commit.
 - .NET SDK ở `~/.dotnet` nếu chưa vào PATH: `export DOTNET_ROOT=$HOME/.dotnet PATH=$HOME/.dotnet:$PATH`.
 

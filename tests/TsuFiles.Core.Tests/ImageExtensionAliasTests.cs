@@ -73,41 +73,6 @@ public class ImageExtensionAliasTests
     }
 
     [Theory]
-    [InlineData("sketch.kra~")]
-    [InlineData("SKETCH.KRA~")]
-    public void A_krita_backup_is_a_kra_named_after_the_drawing(string file)
-    {
-        Assert.Same(FormatRegistry.Get("kra"), FormatRegistry.Detect(file));
-        Assert.Equal("sketch", FormatRegistry.NameWithoutExtension(file).ToLowerInvariant());
-        Assert.Equal("images", ProfileSelector.Select(BuiltInData.CreateProfiles(), [file, "sketch.kra"])?.Id);
-    }
-
-    [Fact]
-    public void A_name_ending_in_a_tilde_is_not_a_kra_by_itself()
-    {
-        Assert.Null(FormatRegistry.Detect("notes.txt~"));
-        Assert.Null(FormatRegistry.Detect("sketch.kr~"));
-    }
-
-    [Fact]
-    public void Version_65_libraries_learn_krita_backups_without_taking_custom_claims()
-    {
-        var presets = BuiltInData.CreatePresets();
-        var profiles = BuiltInData.CreateProfiles();
-        var images = profiles.Single(p => p.Id == "images");
-        images.Extensions.Remove("kra~");
-
-        Assert.True(SettingsMigrations.ApplyToLibrary(65, presets, profiles));
-        Assert.Contains("kra~", images.Extensions);
-        Assert.False(SettingsMigrations.ApplyToLibrary(65, presets, profiles));
-
-        images.Extensions.Remove("kra~");
-        profiles.Insert(0, new ToolbarProfile { Id = "my-krita", Name = "Krita", Extensions = ["kra", "kra~"] });
-        Assert.False(SettingsMigrations.ApplyToLibrary(65, presets, profiles));
-        Assert.DoesNotContain("kra~", images.Extensions); // the user's own donut has it
-    }
-
-    [Theory]
     [InlineData("PNG_LARGE", "jpg_large")]
     [InlineData("JPG_LARGE", "png_large")]
     public void Version_40_libraries_preserve_custom_alias_claims(string claimed, string learned)

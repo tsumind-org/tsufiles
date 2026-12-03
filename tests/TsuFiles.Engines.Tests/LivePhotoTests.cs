@@ -252,63 +252,6 @@ public class LivePhotoTests(EngineFixture fx) : IClassFixture<EngineFixture>
         }
     }
 
-    private async Task<string> LivpAsync(string movieId = LiveId, string prefix = "")
-    {
-        var path = Path.Combine(fx.NewFolder(), "IMG_3218.livp");
-        var movie = await VideoAsync(extension: "mov", extra:
-            ["-metadata", $"com.apple.quicktime.content.identifier={movieId}", "-movflags", "use_metadata_tags"]);
-        using var zip = ZipFile.Open(path, ZipArchiveMode.Create);
-        // As iCloud names them; a macOS resource fork next to them is no second video.
-        foreach (var (name, data) in new[]
-                 {
-                     ("IMG_3218.JPG.jpeg", Jpeg(240, 180, AppleMakerNote(LiveId))),
-                     ("IMG_3218.JPG.mov", movie),
-                     ("__MACOSX/._IMG_3218.JPG.mov", new byte[] { 0, 5, 22, 7 }),
-                 })
-        {
-            await using var entry = zip.CreateEntry(prefix + name, CompressionLevel.NoCompression).Open();
-            await entry.WriteAsync(data, TestContext.Current.CancellationToken);
-        }
-        return path;
-    }
-
-    [Fact]
-    public async Task Livp_gives_its_video_without_the_option_and_its_photo_as_a_picture()
-    {
-        var livp = await LivpAsync();
-        Assert.Equal("livp", FormatRegistry.Detect(livp)!.Id);
-        var movie = Output(await fx.ConvertAsync([livp], new Preset { TargetFormat = "mp4" }));
-        Assert.InRange((await ProbeAsync(movie)).Duration!.Value.TotalSeconds, 1.9, 2.1);
-
-        var png = Output(await fx.ConvertAsync([livp], new Preset { TargetFormat = "png" }));
-        using var still = new MagickImage(png);
-        Assert.Equal((240u, 180u), (still.Width, still.Height));
-    }
-
-    [Fact]
-    public async Task Livp_pair_comes_from_the_package_and_its_names_never_become_paths()
-    {
-        // Identifiers that don't match are only logged: the package says which photo and video belong together.
-        var livp = await LivpAsync(Guid.NewGuid().ToString("D"), prefix: "../../outside/");
-        var work = fx.NewFolder();
-        var (video, companion) = await LivePhotoSource.ExtractAsync(livp, "livp", work,
-            Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance, TestContext.Current.CancellationToken);
-        Assert.Null(companion);
-        Assert.Equal(work, Path.GetDirectoryName(video));
-        Assert.Single(Directory.GetFiles(work));
-        Assert.False(Directory.Exists(Path.Combine(fx.Root, "outside")));
-
-        var two = Path.Combine(fx.NewFolder(), "two.livp");
-        using (var zip = ZipFile.Open(two, ZipArchiveMode.Create))
-        {
-            zip.CreateEntry("a.mov").Open().Dispose();
-            zip.CreateEntry("b.mov").Open().Dispose();
-        }
-        var failed = await fx.ConvertAsync([two], new Preset { TargetFormat = "mp4" });
-        Assert.Equal("error.no_motion_photo", failed.Files.Single().ErrorKey);
-        Assert.Null(failed.Files.Single().ErrorDetail);
-    }
-
     [Fact]
     public async Task Motion_photo_is_an_ordinary_jpg_without_the_option()
     {
@@ -347,9 +290,7 @@ public class LivePhotoTests(EngineFixture fx) : IClassFixture<EngineFixture>
         Assert.Null(planner.Plan("png", "mp4", motionPhoto: true));
         Assert.Null(planner.Plan("jpg", "webm", motionPhoto: true));
         Assert.Null(planner.Plan("jpg", "png", motionPhoto: true));
-        Assert.Equal("magick", Assert.Single(planner.Plan("livp", "png")!.Steps).Converter.Id);
         Assert.Equal("jpg", FormatRegistry.Detect("PXL_20260101.MP.jpg")!.Id);
-        Assert.True(new Preset { TargetFormat = "mov" }.ExtractsMotionOf("livp"));
         Assert.False(new Preset { TargetFormat = "mov" }.ExtractsMotionOf("jpg"));
     }
 

@@ -1,8 +1,6 @@
 // Reads source images with ImageMagick, handling the formats that need more than "open the file": camera RAW
 // (LibRaw settings), layered PSD/PSB/XCF (one flattened picture instead of one file per layer) and Windows
-// metafiles (rendered at the preset's DPI), APNG (TsuFiles's own reader composes the frames) and uncompressed DICOM
-// (TsuFiles's own reader, as ImageMagick's Q8 build reads only 8-bit DICOM), FITS (TsuFiles's own reader, stretched and
-// debayered as the preset says), the photo of an iPhone LIVP and the merged picture of a Krita KRA. Used by every engine
+// metafiles (rendered at the preset's DPI) and APNG (TsuFiles's own reader composes the frames). Used by every engine
 // that takes a raster image as input.
 
 using System.Buffers.Binary;
@@ -26,14 +24,6 @@ internal static class ImageReader
     {
         if (formatId == "apng")
             return Apng.Read(path);
-        if (formatId == "dcm" && Dicom.TryRead(path) is { } scan)
-            return scan;
-        if (formatId == "livp")
-            return ReadLivePhoto(path, preset);
-        if (formatId == "kra")
-            return ReadPackaged(Krita.ReadMerged(path), "png", preset);
-        if (formatId == "fits")
-            return [FitsRendering.ToMagick(Fits.Read(path), preset.Image.FitsDebayer)];
 
         var images = new MagickImageCollection();
         var settings = Settings(formatId, preset);
@@ -42,13 +32,6 @@ internal static class ImageReader
             images.Read(path, settings);
             if (formatId == "dds")
                 DdsChannelOrder.Correct(path, images);
-        }
-        catch (MagickException ex) when (formatId == "dcm")
-        {
-            images.Dispose();
-            throw new InvalidOperationException(
-                "This DICOM image is compressed in a way TsuFiles can't read (more than 8 bits per sample, or an unusual " +
-                "compression). Export it uncompressed from the viewing software and try again. (" + ex.Message + ")", ex);
         }
         catch (MagickException ex) when (formatId == "xcf")
         {
@@ -90,31 +73,6 @@ internal static class ImageReader
             return [flat];
         }
         return images;
-    }
-
-    /// <summary>The photo (JPEG or HEIC) of a LIVP, read from the package without unpacking it.</summary>
-    private static MagickImageCollection ReadLivePhoto(string path, Preset preset)
-    {
-        var (data, format) = Media.LivePhotoSource.ReadStill(path);
-        return ReadPackaged(data, format, preset);
-    }
-
-    /// <summary>A picture taken out of a package in memory, in <paramref name="format"/>.</summary>
-    private static MagickImageCollection ReadPackaged(byte[] data, string format, Preset preset)
-    {
-        var settings = Settings(format, preset);
-        settings.Format = ImageEncoder.ToMagickFormat(format);
-        var images = new MagickImageCollection();
-        try
-        {
-            images.Read(data, settings);
-            return images;
-        }
-        catch
-        {
-            images.Dispose();
-            throw;
-        }
     }
 
     /// <summary>Read settings per source format.</summary>

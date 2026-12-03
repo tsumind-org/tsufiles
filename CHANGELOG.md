@@ -56,6 +56,8 @@ vi: Bỏ mô hình 3D (GLB, glTF, STL, OBJ, 3MF, PLY, FBX), ảnh sang phù đi�
 en: 3D models (GLB, glTF, STL, OBJ, 3MF, PLY, FBX), pictures to 3D relief and macOS icons (ICNS) are gone: they are not office work
 vi: Bỏ gói game Minecraft/Modrinth, tệp thêu Tajima (DST), hoạt động Garmin FIT, đuôi ANSYS WBPZ và dữ liệu FreeMASTER: không thuộc công việc văn phòng
 en: Minecraft/Modrinth game packs, Tajima embroidery (DST), Garmin FIT activities, the ANSYS WBPZ extension and FreeMASTER data are gone: they are not office work
+vi: Bỏ ảnh chuyên ngành: thiên văn FITS, y khoa DICOM, Krita (KRA), gói Live Photo iCloud (LIVP) và Kodak Photo CD; ảnh iPhone HEIC/JPG vẫn chuyển và trích video Live Photo như cũ
+en: Specialist pictures are gone: FITS astronomy, DICOM medical scans, Krita (KRA), iCloud Live Photo packages (LIVP) and Kodak Photo CD; iPhone HEIC/JPG photos still convert and give their Live Photo video
 vi: Linux và macOS tạm dừng: bản cuối cho hai hệ này là 2.4.1; chỉ bản Windows được phát hành
 en: Linux and macOS are paused: 2.4.1 is their last release; only Windows releases continue
 vi: Bỏ các bộ xử lý trùng lặp (Pandoc, Calibre, Apple Vision, Unhwp): mỗi loại tệp chỉ một cách chuyển, kết quả như nhau trên mọi máy; nhận dạng chữ dùng Tesseract
@@ -92,6 +94,7 @@ en: Links dragged from a browser (without the file) are no longer downloaded by 
 - **Smaller Windows package** (plan TG3): only the assemblies TsuFiles needs to open its window are precompiled (ReadyToRun); the rest compile on first use. XML API docs and the unused `Microsoft.DiaSymReader.Native` are no longer packaged. The win-x64 folder goes from 219 to 191 MB, the zip from 97 to 85 MB, and the window still opens in about 4.4 s on Windows 11 (same as before, within noise). Conversion results do not change.
 - **3D models and ICNS removed** (plan TG3): GLB, glTF, STL, OBJ, 3MF, PLY and FBX models, pictures to 3D relief and macOS icons (ICNS) are gone, with their presets, the 3D donut, the 3D models field and the SharpGLTF library; the "3D & CAD" palette tab is now "CAD". Settings move to schema 83; presets you made yourself stay in the library and say that no engine converts them.
 - **Niche formats removed** (plan TG4 G4a): Minecraft packs (MCPACK, MCADDON, MCWORLD, MCTEMPLATE), Modrinth modpacks (MRPACK), Tajima embroidery designs (DST), Garmin FIT activities, the ANSYS Workbench extension `.wbpz` and FreeMASTER oscilloscope TXT → CSV are gone, with their presets. Settings move to schema 84; presets you made yourself stay and say that no engine converts them. Rename a `.wbpz` to `.zip` to unpack it.
+- **Specialist pictures removed** (plan TG4 G4b): FITS astronomy pictures (`.fits`, `.fts`), DICOM medical scans (`.dcm`, `.dicom`), Krita drawings (`.kra`, `.kra~`), iCloud Live Photo packages (`.livp`) and Kodak Photo CD (`.pcd`) are gone, with the preset options *FITS (astronomy) to TIFF* and *Debayer FITS from a colour camera*. Settings move to schema 85: donuts forget these extensions. iPhone HEIC and JPG photos convert as before, and *Extract Live Photo video* still takes the MOV saved next to them. Export from the program that made the file (PNG, TIFF, JPG) to convert it.
 - **Design standard v5:** the Night Owl palette is read at build time from the TsuDEV design tokens (owl purple #A970FF / #7C3AED, shared surfaces, 3:1 button borders); files.tsudev.com uses the same tokens, the Lexend heading font and the soft corner set, follows the system light/dark mode on first visit and has a new [/security](https://files.tsudev.com/security/) page with third-party-verifiable evidence (SSL Labs, Observatory, Scorecard, Best Practices, VirusTotal).
 
 ### Chi tiết (tiếng Việt)
@@ -186,6 +189,11 @@ en: Links dragged from a browser (without the file) are no longer downloaded by 
   (MRPACK), tệp thêu Tajima (DST), hoạt động Garmin FIT, đuôi ANSYS Workbench `.wbpz` và chuyển dữ liệu dao động ký
   FreeMASTER (TXT → CSV), cùng các preset của chúng. Cài đặt lên schema 84; preset bạn tự tạo vẫn giữ (báo không có bộ
   xử lý). Tệp `.wbpz` đổi đuôi thành `.zip` để giải nén.
+- **Bỏ ảnh chuyên ngành** (Phase TG4 G4b): không còn đọc ảnh thiên văn FITS (`.fits`, `.fts`), ảnh y khoa DICOM (`.dcm`,
+  `.dicom`), tệp vẽ Krita (`.kra`, `.kra~`), gói Live Photo tải từ iCloud (`.livp`) và Kodak Photo CD (`.pcd`), cùng hai
+  tuỳ chọn preset "FITS (thiên văn) sang TIFF" và "Tách màu Bayer cho FITS". Cài đặt lên schema 85: donut bỏ các đuôi này.
+  Ảnh iPhone HEIC/JPG vẫn chuyển như cũ, "Trích video Live Photo" vẫn lấy tệp MOV nằm cạnh ảnh. Tệp chuyên ngành: xuất
+  sang PNG/TIFF/JPG từ phần mềm gốc rồi chuyển.
 - **Gói Windows nhỏ hơn** (Phase TG3): chỉ biên dịch sẵn (ReadyToRun) các thư viện cần để mở cửa sổ, phần còn lại biên
   dịch ở lần dùng đầu; không còn đóng gói tệp tài liệu XML và `Microsoft.DiaSymReader.Native` (không dùng). Thư mục
   win-x64 219 → 191 MB, tệp zip 97 → 85 MB; thời gian mở cửa sổ trên Windows 11 vẫn khoảng 4,4 giây (ngang bản trước).

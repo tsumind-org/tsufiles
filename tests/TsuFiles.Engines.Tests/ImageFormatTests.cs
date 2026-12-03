@@ -14,7 +14,7 @@ public class ImageFormatTests(EngineFixture fx) : IClassFixture<EngineFixture>
     /// <summary>Formats Filee reads and writes with ImageMagick's own coders (APNG is Filee's, see ApngTests).</summary>
     private static readonly string[] ReadWrite = ["mng", "qoi", "dds", "pcx", "cur", "xpm", "xbm", "wbmp", "pam", "pfm", "sgi", "ras", "miff"];
 
-    private static readonly string[] ReadOnly = ["dcm", "pcd", "exr", "hdr"];
+    private static readonly string[] ReadOnly = ["exr", "hdr"];
 
     private static void AssertDone(ConversionJob job)
     {
@@ -117,7 +117,6 @@ public class ImageFormatTests(EngineFixture fx) : IClassFixture<EngineFixture>
     [Theory]
     [InlineData("exr", MagickFormat.Exr, 320u)]
     [InlineData("hdr", MagickFormat.Hdr, 320u)]
-    [InlineData("pcd", MagickFormat.Pcd, 768u)] // Photo CD's base resolution
     public async Task Read_only_formats_convert_to_png(string format, MagickFormat magickFormat, uint expectedWidth)
     {
         var dir = fx.NewFolder();

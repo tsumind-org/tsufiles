@@ -28,13 +28,11 @@ public class FormatRegistryTests
     [InlineData(".md", "md")]
     [InlineData("DSCF0001.HIF", "heic")] // Fujifilm's HEIF
     [InlineData("anim.apng", "apng")]
-    [InlineData("scan.dicom", "dcm")]
     [InlineData("texture.rgb", "sgi")]
     [InlineData("archive.001", "split")]
     [InlineData("archive.7z.001", "split")]
     [InlineData("archive.zip.001", "split")]
     [InlineData("archive.tar.001", "split")]
-    [InlineData("sketch.kra~", "kra")] // Krita's backup of the previous save
     public void Detects_formats(string path, string id) => Assert.Equal(id, FormatRegistry.Detect(path)?.Id);
 
     [Fact]

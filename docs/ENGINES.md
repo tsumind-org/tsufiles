@@ -5,7 +5,7 @@ TsuFiles chooses engines automatically. Settings → *Engines* shows their statu
 
 | Engine | How it gets there | Handles |
 |---|---|---|
-| ImageMagick (Magick.NET) | built in (library) | JPG, PNG, WEBP, TIFF, BMP, GIF, ICO, AVIF, JPEG XL, JPEG 2000, PSD/PSB, TGA, PPM, MNG, QOI, DDS, PCX, CUR, XPM, XBM, WBMP, PAM, PFM, SGI, Sun Raster, MIFF ↔ each other, and **APNG** (TsuFiles's own reader and writer); HEIC (written with FFmpeg), XCF, camera RAW (LibRaw), DICOM (uncompressed ones by TsuFiles's own reader), **FITS** (TsuFiles's own reader; TIFF at the file's own depth by TsuFiles's own writer), Photo CD, OpenEXR, Radiance HDR, EMF/WMF (Windows), the photo of an iPhone LIVP and the merged picture of a Krita KRA read |
+| ImageMagick (Magick.NET) | built in (library) | JPG, PNG, WEBP, TIFF, BMP, GIF, ICO, AVIF, JPEG XL, JPEG 2000, PSD/PSB, TGA, PPM, MNG, QOI, DDS, PCX, CUR, XPM, XBM, WBMP, PAM, PFM, SGI, Sun Raster, MIFF ↔ each other, and **APNG** (TsuFiles's own reader and writer); HEIC (written with FFmpeg), XCF, camera RAW (LibRaw), OpenEXR, Radiance HDR, EMF/WMF (Windows) read. FITS, DICOM, Krita KRA, iPhone LIVP and Photo CD were removed in schema 85 (plan TG4 G4b) |
 | Windows Imaging Component | part of Windows (Windows only) | **JPEG XR** (JXR, WDP, HDP; HDR screenshots of Windows) → the images ImageMagick writes, and PDF, HEIC and SVG through PNG; HDR tone-mapped to SDR |
 | Vector graphics | built in (Svg.Skia, SkiaSharp, ACadSharp) | **SVG/SVGZ → PDF (vector) and images**, SVG ↔ SVGZ, **SVG → DXF** (→ DWG with the CAD engine), **raster images → SVG (tracing)**, PDF-compatible AI → PDF, **HP-GL / HP-GL/2 plot files (PLT) → SVG**, PDF and images (pen moves, packed PE polylines, arcs and filled polygons; text labels are not drawn) |
 | PDFsharp | built in (library) | images → PDF (CMYK pictures stay CMYK), merge, split, page ranges, page organising, lossless rotate and crop-box edits, pages per sheet (N-up), spreadsheet print-studio assembly, **compression** (smaller PDFs, see below), PDFs without their metadata |
@@ -247,7 +247,7 @@ Windows 11 ARM64 and, with both pins filled in, builds a trial package (artifact
   without transparency (flattened onto the preset's background): PFM has none, and the alpha planes ImageMagick can
   put into PCX and Sun Raster are read by hardly any other program. Not offered: PICT, because ImageMagick can't read
   back direct-colour PICTs wider than about 130 pixels that it wrote itself.
-- **Read only**: Photo CD (the 768 × 512 base image), OpenEXR and Radiance HDR. The bundled Magick.NET is the 8-bit
+- **Read only**: OpenEXR and Radiance HDR. The bundled Magick.NET is the 8-bit
   (Q8) build without HDRI, so high-dynamic-range values are clipped to the displayable range and stored with 8 bits per
   channel; there is no tone mapping. Writing EXR or HDR from 8-bit pictures would only make larger files, so they are
   not targets.
@@ -265,35 +265,6 @@ Windows 11 ARM64 and, with both pins filled in, builds a trial package (artifact
     than white is left as it is;
   - colours outside the sRGB gamut are clipped, then the sRGB transfer curve and 8 bits. An alpha channel that is
     opaque everywhere (HDR screenshots have one) is dropped.
-- **DICOM** (`.dcm`, `.dicom`, read only). The Q8 build reads only 8-bit DICOM, while CT, MR and X-ray scanners store
-  12 or 16 bits, so `Magick/Dicom.cs` (written from the DICOM standard, PS3.5 and PS3.3 C.7.6.3 / C.11.2) reads
-  uncompressed files itself: implicit and explicit VR little endian, explicit VR big endian and deflated files, with or
-  without the 128-byte preamble; 8 or 16 bits allocated, signed or unsigned; MONOCHROME1 (inverted) and MONOCHROME2,
-  RGB and YBR_FULL (interleaved or planar); every frame of a multi-frame file. Grey values go through the rescale
-  slope / intercept and the file's first window (centre / width) like a viewer's default view, or are stretched over
-  the file's range when there is no window, to 8 bits. Compressed pixel data (JPEG, JPEG-LS, JPEG 2000, RLE) is left to
-  ImageMagick, which manages only 8-bit images; others fail with a message asking for an uncompressed export.
-- **FITS** (`.fits`, `.fts`, read only). Astronomy pictures from telescope cameras,
-  capture and stacking programs. `Magick/Fits.cs` (written from the FITS 4.0 standard) reads the first HDU with a
-  picture, the primary one or the first IMAGE extension: 2880-byte blocks of 80-character cards, big-endian data,
-  BITPIX 8, 16, 32, 64, -32 and -64, physical values BZERO + BSCALE × stored (BLANK integers become undefined), a
-  cube of three planes as red, green and blue (other cubes give their first plane). The Bayer pattern comes from
-  `BAYERPAT` or `COLORTYP` (RGGB, BGGR, GRBG, GBRG) at the first stored pixel, shifted by `XBAYROFF` / `YBAYROFF`.
-  `ROWORDER = 'BOTTOM-UP'` turns the picture upright; without it rows are taken top-down, as capture programs write
-  them. Tile-compressed files (fpack, a BINTABLE with `ZIMAGE = T`) fail with a message asking to `funpack` them.
-  - **PNG, JPG and every other target** (`FitsRendering`): stretched automatically like a capture program's preview.
-    The values are scaled to 0–1 over their range; per channel, the shadows are clipped 2.8 normalized MADs
-    (1.4826 × the median absolute deviation) below the median and a midtones transfer function takes the median to
-    0.2. A colour camera's mosaic is debayered first (bilinear: each missing colour is the average of the neighbours of
-    that colour) unless the preset's *Debayer FITS from a colour camera* is off (`ImageOptions.FitsDebayer`); its
-    channels are stretched one by one, so the sky comes out neutral. 8 bits per channel, then ImageMagick as usual.
-  - **TIFF** (`TiffWriter`, as the Q8 build stores 8 bits): *Linear* (the data as it is, the default) or *Stretched*
-    (`ImageOptions.FitsTiff`), at the file's own depth: 8-bit and 16-bit data stay so when they are whole numbers in
-    range (unsigned 16-bit through BZERO 32768 included); 32-bit integers, floating point and signed or scaled values
-    that don't fit become 32-bit floating point. Never debayered, so another program can still debayer the mosaic.
-    Uncompressed, LZW or Deflate as the preset's TIFF compression says (integers with the horizontal predictor);
-    turning and mirroring apply, resizing and the other picture options don't. FITS → TIFF costs a little more than
-    other edges, so other formats are reached through a stretched picture, never through the linear TIFF.
 - **Fujifilm HEIF** (`.hif`) is read as HEIC.
 - **Rotate and flip** happen after the EXIF orientation is applied, in the one step of a route that turns images
   (`IImageTransformer`). There is no lossless JPEG rotation: a turned JPEG is re-encoded, at its own estimated quality
@@ -302,19 +273,11 @@ Windows 11 ARM64 and, with both pins filled in, builds a trial package (artifact
   without "maximize compatibility"). GIMP XCF layers are composited at their offsets with their blend modes; hidden
   layers are left out. ImageMagick reads 8-bit XCF without zlib tile compression (GIMP 2.10+ "better but slower
   compression" files give a clear error).
-- **LIVP** (an iPhone Live Photo as iCloud downloads it: a ZIP of the photo, HEIC or JPEG, and its MOV) is read as its
-  photo, taken out of the package in memory (`LivePhotoSource.ReadStill`, at most 64 MB); its video is FFmpeg's (see
-  Live / Motion Photos there).
 - **CMYK pictures → PDF** (#1027, #1055): print work keeps its colours. PDFsharp's image import takes grey and RGB
   only, so `Pdf/CmykPictures.cs` writes the image itself: CMYK, with the picture's own ICC profile as an ICCBased
   colour space (else DeviceCMYK); a JPEG source as JPEG data (ImageMagick writes CMYK JPEGs inverted with Adobe's
   APP14 marker, undone with a Decode array), others as their samples compressed losslessly; transparency as a soft
   mask. Grey and RGB pictures go in through PDFsharp as before.
-- **KRA** (Krita's own file, a ZIP of the layers) is read as the merged picture Krita stores at its top for other
-  programs (`mergedimage.png`, `Krita.ReadMerged`, at most 256 MB, in memory), so it looks as it does in Krita. A file
-  without one gives a clear error. Krita's backup of the previous save, `name.kra~`, is the same file and is read the
-  same way; its output is named `name.png`. Watch folders skip it (and any name ending in `~`), as it is written next
-  to the drawing on every save.
 - **Live / Motion Photos from a video** (JPG and HEIC targets) are FFmpeg's: the clip and the photo's frame come from
   it, ImageMagick or the HEIC writer only encode that frame (see *Making Live / Motion Photos* there).
 - **Camera RAW** (DNG, CR2, CR3, NEF, ARW, …, and `.raw`) is decoded by LibRaw with the camera's white balance,
@@ -334,7 +297,7 @@ Windows 11 ARM64 and, with both pins filled in, builds a trial package (artifact
 
 Built in (`Vector/Tracing`), no Potrace or other program: TsuFiles's own code, written from published descriptions of the
 steps (no code of Potrace, AutoTrace or VTracer is used). Every raster format ImageMagick reads (PNG, JPG, BMP, GIF,
-WEBP, TIFF, HEIC, PSD, RAW, DICOM, …) is traced, and other raster images through PNG (JPEG XR, APNG). Only raster images are traced:
+WEBP, TIFF, HEIC, PSD, RAW, …) is traced, and other raster images through PNG (JPEG XR, APNG). Only raster images are traced:
 PDF, EPS, PS, AI, EMF/WMF, CDR, documents and videos are never redrawn from a rendering, so without a real vector
 route they have no SVG target (PDF → SVG, for example, needs LibreOffice). The first frame or page is used, turned upright, in sRGB. The SVG has the picture's pixel size
 (`width`/`height`/`viewBox` in pixels), so it lines up with the original.
@@ -1507,9 +1470,9 @@ format, and FFmpeg reads what the file holds, so a `.dat` with no video in it fa
 - **Live / Motion Photos** (*Extract Live/Motion Photo video* on an MP4 or MOV preset, `MediaOptions.ExtractMotionPhoto`;
   the preset "Extract Live Photo video", on no donut): the video saved with a phone photo becomes the output, with its
   sound, instead of a video of the still picture.
-  - Routes: the motion edges (`ConversionEdge.MotionPhoto`, JPG, HEIC, AVIF and LIVP → MP4 and MOV,
+  - Routes: the motion edges (`ConversionEdge.MotionPhoto`, JPG, HEIC and AVIF → MP4 and MOV,
     `MediaOptions.MotionPhotoSources`) are taken only when `Preset.ExtractsMotionOf` the file, and then as the whole
-    route (`RoutePlanner.Plan(from, to, motionPhoto: true)`). A LIVP always gives its video; GIF, PNG, WebP and other
+    route (`RoutePlanner.Plan(from, to, motionPhoto: true)`). GIF, PNG, WebP and other
     pictures ignore the option and become a video of the picture as below.
   - Where the video is (`Media/MotionPhoto.cs`, `Media/LivePhotoSource.cs`), always from the photo's own metadata,
     never by searching its bytes for an MP4 signature: Motion Photo 1.0 JPEGs (Pixel, Samsung, …) give the length of
@@ -1518,10 +1481,9 @@ format, and FFmpeg reads what the file holds, so a `.dat` with no video in it fa
     hold the video in a top-level `mpvd` box. The video must start with `ftyp` and hold a `moov`, else the metadata is
     stale (an editor rewrote the picture) and nothing is guessed; it ends with its last whole box, which leaves
     Samsung's SEF trailer out. An iPhone photo (JPG or HEIC) takes the MOV next to it with the same name, only when
-    both carry the same content identifier (tag 17 of Apple's maker note, `com.apple.quicktime.content.identifier`);
-    a LIVP (the ZIP iCloud downloads give) takes its one MOV, whose identifier is only checked for the log.
+    both carry the same content identifier (tag 17 of Apple's maker note, `com.apple.quicktime.content.identifier`).
   - The video is copied into the work directory (at most 512 MB; JPEG metadata is read only from the first 8 MB, XMP
-    without DTDs; LIVP entries are copied to names of TsuFiles's own, never extracted by their names), converted there
+    without DTDs), converted there
     like any video (copied as it is into MP4/MOV when its codecs fit) and moved into place when finished: a failed or
     cancelled run never touches a file "overwrite" would replace, and the output never replaces the iPhone MOV it was
     read from (IMG_0001.HEIC → `IMG_0001 (2).mov`). A photo without a video fails with "This photo has no video

@@ -49,7 +49,7 @@ public class ImageEditWindowTests
     [AvaloniaFact]
     public void The_window_shows_the_size_a_picture_gets_and_converts_with_the_choices()
     {
-        WithWindow(["icon.png", "scan.dcm"], (_, vm, starts) =>
+        WithWindow(["icon.png", "render.exr"], (_, vm, starts) =>
         {
             Assert.Equal(AppHost.Get<ILocalizer>().Format("image_edit.count", 2), vm.Heading);
             Assert.Equal(BuiltInData.SameAsSource, vm.Target.Value);
@@ -66,11 +66,11 @@ public class ImageEditWindowTests
 
             vm.Convert();
 
-            // The PNG stays a PNG; the DICOM, which can't be written, becomes one.
+            // The PNG stays a PNG; the OpenEXR, which can't be written, becomes one.
             Assert.Equal(2, starts.Count);
             var same = starts.Single(s => s.Preset.TargetFormat == BuiltInData.SameAsSource);
             Assert.Equal(["icon.png"], same.Paths.Select(Path.GetFileName));
-            Assert.Equal(["scan.dcm"], starts.Single(s => s.Preset.TargetFormat == "png").Paths.Select(Path.GetFileName));
+            Assert.Equal(["render.exr"], starts.Single(s => s.Preset.TargetFormat == "png").Paths.Select(Path.GetFileName));
             Assert.All(starts, s =>
             {
                 Assert.Equal(PresetKind.Convert, s.Preset.Kind);
@@ -369,7 +369,7 @@ public class ImageEditWindowTests
             var starts = new List<(IReadOnlyList<string>, Preset)>();
             tool ??= BuiltInData.ImageEditPresets().Single();
             var vm = new ImageEditViewModel(files, tool, AppHost.Get<ILocalizer>(), AppHost.Get<UserDataStore>(),
-                (path, chosen) => chosen == BuiltInData.SameAsSource && path.EndsWith(".dcm", StringComparison.Ordinal) ? "png" : chosen,
+                (path, chosen) => chosen == BuiltInData.SameAsSource && path.EndsWith(".exr", StringComparison.Ordinal) ? "png" : chosen,
                 (paths, preset) => starts.Add((paths, preset)), WindowService.PictureSize);
             window = new ImageEditWindow { DataContext = vm };
             window.Show();

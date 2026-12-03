@@ -315,8 +315,13 @@ di trú bằng schema mới, CLI trả lỗi rõ + giữ khoá JSON):
       G4a (3 mục trên, nhánh `feat/tg4a-bo-game-theu-fit`, 03/12): schema 84 (`RemoveNicheG4a`, áp cả khi nhập gói; bước v32/v38/
       v47/v62 không còn thêm lại), 7 định dạng rời registry (259 → 252; hạng Specialist 99 → 92), xoá 4 tệp mã + 9 tệp test,
       8 khoá `error.fit_*`. Test: Core 1298 xanh, Cli 94 xanh, Engines lọc vùng sửa 640 xanh
-- [ ] Ảnh chuyên ngành có bộ đọc riêng: thiên văn FITS (`Magick/Fits*.cs`, 580 dòng), y khoa DICOM (`Magick/Dicom.cs`), Krita `kra`,
+- [x] Ảnh chuyên ngành có bộ đọc riêng: thiên văn FITS (`Magick/Fits*.cs`, 580 dòng), y khoa DICOM (`Magick/Dicom.cs`), Krita `kra`,
       iPhone `livp`, Photo CD `pcd` (định dạng Magick đọc sẵn không có mã riêng: để nguyên, chỉ rà khi gọn danh sách)
+      G4b (nhánh `feat/tg4b-bo-anh-chuyen-nganh`, 03/12): schema 85 (`RemoveNicheG4b`, áp cả khi nhập gói; bước v29/v43/v61/v66 không
+      còn thêm lại), 5 định dạng rời registry (252 → 247; General 94 → 93, Specialist 92 → 89, Legacy 49 → 48), xoá `Dicom`, `Fits`,
+      `FitsRendering`, `Krita`, `TiffWriter` (chỉ FITS dùng) + đọc gói LIVP trong `LivePhotoSource`; bỏ tuỳ chọn preset `FitsTiff`/
+      `FitsDebayer` (tệp preset cũ còn khoá này vẫn nạp được). Trích video Live Photo từ JPG/HEIC + MOV cạnh ảnh giữ nguyên.
+      Test: Core 1291 xanh, Cli 94 xanh, Engines lọc vùng sửa 366 xanh (7 đỏ do FFmpeg 8.0.1/ExifTool của WSL, lỗi môi trường)
 - [ ] Tạo Live Photo/Motion Photo (thử nghiệm, `Media/LivePhotoWriter.cs`, `MotionPhoto.cs`, ~950 dòng) - giữ trích video từ ảnh động
 - [ ] Sách điện tử ngách: KEPUB (Kobo), truyện tranh `cbz/cbr/cb7/cbt/cbc`, `htmlz/txtz`, `azw4` - giữ EPUB/MOBI/AZW3/FB2
 - [ ] Nén tiếng Hàn `alz`, `egg` (`Archives/AlzReader.cs`, `EggReader.cs`) - cùng lý do bỏ HWP ở G3a

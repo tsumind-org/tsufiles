@@ -18,7 +18,7 @@ public static class ExtensionInput
     /// <remarks>
     /// Two-part extensions are only accepted when TsuFiles knows them (tar.gz, tar.xz ...): files are matched with
     /// <see cref="FormatRegistry.ExtensionOf"/>, which only sees the last part of any other name ("x.foo.bar" → "bar").
-    /// An extension TsuFiles knows is taken as it is, so every suggestion can be added (Krita's backup "kra~").
+    /// An extension TsuFiles knows is taken as it is, so every suggestion can be added.
     /// </remarks>
     public static string? Normalize(string? text)
     {
