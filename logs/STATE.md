@@ -28,7 +28,8 @@
       sẽ cần rà theo phiếu con); (2) cập nhật một chạm, Windows cài theo người dùng `%LOCALAPPDATA%\Programs\TsuMIND\<Sp>`;
       (3) Phase TM-L đổi thư mục `~/projects/tsudev-*` → `tsumind-*` (symlink tên cũ). Mục (1) đã làm ở Phase NB1R (#198);
       mục (2) chờ phiếu con.
-- [ ] ⚡ TIẾP THEO: (1) Phase TG3 XONG (G3c #211, G5 #212, G6 nhánh `docs/tg3-g6-tai-lieu`) → TG4 (bỏ định dạng ngách) → TG5 (tăng cường
+- [ ] ⚡ TIẾP THEO: (1) TG4 đang làm: G4a (gói game, DST, FreeMASTER, FIT, WBPZ; schema 84) PR nhánh `feat/tg4a-bo-game-theu-fit`;
+      kế G4b ảnh chuyên ngành (FITS, DICOM, kra, livp, pcd) → Live Photo → sách ngách → alz/egg → dọn registry → đo. Rồi TG5 (tăng cường
       văn phòng). (2) Phase WEB2 chuẩn hoá website. Rồi INT1 đợt 2. NB1R còn: đo chế độ máy bay + proxy trên Windows trước phát hành.
 - [ ] KN5R (phiếu `logs/handover/20261203-KN5R-*.md`, hạn 10/12): sync bộ quy ước 13.10.0; cổng 5j TRƯỢT vì
       `windows-arm64-native.yml` còn trigger `pull_request` ⇒ bỏ, giữ `workflow_dispatch` + `inputs.arm64`; mục 2.3-2.5 đối chiếu

@@ -47,8 +47,7 @@ public static class FormatRegistry
         new("pcd", "Photo CD", FormatCategory.Image, ["pcd"], Writable: false),
         new("exr", "OpenEXR", FormatCategory.Image, ["exr"], Writable: false),
         new("hdr", "Radiance HDR", FormatCategory.Image, ["hdr"], Writable: false),
-        // Astronomy pictures from telescope cameras and stacking software, read by TsuFiles itself (issue #460). ".fit" is
-        // left to Garmin's FIT activity files (issue #451).
+        // Astronomy pictures from telescope cameras and stacking software, read by TsuFiles itself (issue #460).
         new("fits", "FITS", FormatCategory.Image, ["fits", "fts"], Writable: false),
         // Read on Windows only, with its own codec (HDR screenshots of Windows are JPEG XR).
         new("jxr", "JPEG XR", FormatCategory.Image, ["jxr", "wdp", "hdp"], Writable: false),
@@ -72,8 +71,6 @@ public static class FormatRegistry
         new("cgm", "CGM", FormatCategory.Vector, ["cgm"], Writable: false),
         new("plt", "PLT", FormatCategory.Vector, ["plt", "hpgl", "hpg", "hgl"], Writable: false),
         new("vsd", "VSD", FormatCategory.Vector, ["vsd", "vsdx"], Writable: false),
-        // Tajima embroidery designs: the stitches drawn as lines (issue #397).
-        new("dst", "DST", FormatCategory.Vector, ["dst"], Writable: false),
         new("odg", "ODG", FormatCategory.Vector, ["odg"]),
         new("fodg", "FODG", FormatCategory.Vector, ["fodg"], Writable: false),
 
@@ -281,7 +278,7 @@ public static class FormatRegistry
 
         // Archives
         // ANSYS Workbench project archives use the ZIP container (issue #294).
-        new("zip", "ZIP", FormatCategory.Archive, ["zip", "wbpz"]),
+        new("zip", "ZIP", FormatCategory.Archive, ["zip"]),
         new("7z", "7Z", FormatCategory.Archive, ["7z"]),
         new("rar", "RAR", FormatCategory.Archive, ["rar"], Writable: false),
         new("tar", "TAR", FormatCategory.Archive, ["tar"]),
@@ -298,14 +295,6 @@ public static class FormatRegistry
         new("lzma", "LZMA", FormatCategory.Archive, ["lzma"], Writable: false),
         new("z", "Z", FormatCategory.Archive, ["z"], Writable: false),
         new("jar", "JAR", FormatCategory.Archive, ["jar"], Writable: false),
-        // Minecraft Bedrock packs, add-ons, worlds and world templates, and Modrinth modpacks (#824, #898): ZIP archives
-        // under their own extensions, written with their marker file (manifest.json, level.dat, modrinth.index.json) at
-        // the top.
-        new("mcpack", "Minecraft pack", FormatCategory.Archive, ["mcpack"]),
-        new("mcaddon", "Minecraft add-on", FormatCategory.Archive, ["mcaddon"]),
-        new("mcworld", "Minecraft world", FormatCategory.Archive, ["mcworld"]),
-        new("mctemplate", "Minecraft world template", FormatCategory.Archive, ["mctemplate"]),
-        new("mrpack", "Modrinth modpack", FormatCategory.Archive, ["mrpack"]),
         new("cab", "CAB", FormatCategory.Archive, ["cab"], Writable: false),
         new("cpio", "CPIO", FormatCategory.Archive, ["cpio"], Writable: false),
         new("deb", "DEB", FormatCategory.Archive, ["deb"], Writable: false),
@@ -342,7 +331,6 @@ public static class FormatRegistry
         new("gpx", "GPX", FormatCategory.Geo, ["gpx"]),
         new("shp", "Shapefile", FormatCategory.Geo, ["shp"]),
         // Activity files read by the geo engine (issue #451); .fits/.fts stay FITS.
-        new("fit", "Garmin FIT", FormatCategory.Geo, ["fit"], Writable: false),
     ];
 
     private static readonly Dictionary<string, FileFormat> ById =

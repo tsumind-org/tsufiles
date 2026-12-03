@@ -75,14 +75,13 @@ public static class FormatFields
         (FormatGrade.Specialist,
         [
             "jp2", "psd", "psb", "ppm", "qoi", "dds", "cur", "xpm", "xbm", "pam", "pfm", "miff", "dcm",
-            "exr", "hdr", "fits", "xcf", "kra", "raw", "ai", "cdr", "cgm", "plt", "dst", "fodg", "fodt",
+            "exr", "hdr", "fits", "xcf", "kra", "raw", "ai", "cdr", "cgm", "plt", "fodg", "fodt",
             "fods", "fodp", "rst", "tex", "org", "adoc", "typ", "mediawiki", "dbk", "ipynb", "textile", "man",
             "jsonl", "yaml", "toml", "har", "htmlz", "txtz", "chm", "dv", "mxf", "cavs", "usm", "m4s", "dav", "bik",
             "h265", "h264", "ac3", "caf", "mp2", "dss", "wv", "tta", "w64", "eac3", "ape", "tak", "dsf", "dff",
-            "dts", "tar", "tgz", "tbz2", "txz", "tar7z", "tlz", "gz", "bz2", "xz", "lz", "lzma", "jar", "mcpack", "mcaddon",
-            "mcworld", "mctemplate", "mrpack", "cab",
+            "dts", "tar", "tgz", "tbz2", "txz", "tar7z", "tlz", "gz", "bz2", "xz", "lz", "lzma", "jar", "cab",
             "cpio", "deb", "rpm", "dwg", "ass", "ssa", "ttml", "scc",
-            "geojson", "kml", "kmz", "gpx", "shp", "fit"
+            "geojson", "kml", "kmz", "gpx", "shp"
         ]),
         (FormatGrade.Legacy,
         [
@@ -96,10 +95,10 @@ public static class FormatFields
     // Formats whose fields differ from their category's. A row replaces the category's field, it doesn't add to it.
     private static readonly Dictionary<string, FormatField[]> Overlaps = BuildOverlaps(
     [
-        // Layout, print, photo post-production, signs and embroidery.
-        (["psd", "psb", "exr", "hdr", "xcf", "kra", "raw", "ai", "cdr", "plt", "dst"], ["design"]),
-        // Game textures and cutscenes, Minecraft packs and modpacks.
-        (["dds", "usm", "bik", "mcpack", "mcaddon", "mcworld", "mctemplate", "mrpack"], ["game"]),
+        // Layout, print, photo post-production and signs.
+        (["psd", "psb", "exr", "hdr", "xcf", "kra", "raw", "ai", "cdr", "plt"], ["design"]),
+        // Game textures and cutscenes.
+        (["dds", "usm", "bik"], ["game"]),
         // Medical imaging and astronomy.
         (["dcm", "fits"], ["science"]),
         // Software work: raw image formats of graphics tools, app icons and cursors, config and data files, flat XML

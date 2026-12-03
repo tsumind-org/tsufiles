@@ -187,7 +187,7 @@ public partial class UserDataStoreTests
                 .RemoveAll(id => id is "live-photo-iphone" or "motion-photo-android");
         }
         foreach (var profile in store.Profiles)
-            profile.Extensions.RemoveAll(e => e is "log" or "py" or "pac" or "bat" or "command" or "dat" or "wbpz");
+            profile.Extensions.RemoveAll(e => e is "log" or "py" or "pac" or "bat" or "command" or "dat");
         store.Profiles.Insert(0, new ToolbarProfile { Id = "my-python", Name = "My code", Extensions = ["py"] });
         store.SaveLibrary();
         store.SaveSettings();
@@ -202,7 +202,7 @@ public partial class UserDataStoreTests
         Assert.DoesNotContain("py", text.Extensions);
         Assert.Contains("py", upgraded.Profiles.Single(p => p.Id == "my-python").Extensions);
         Assert.Contains("dat", upgraded.Profiles.Single(p => p.Id == "video").Extensions);
-        Assert.Contains("wbpz", upgraded.Profiles.Single(p => p.Id == "archives").Extensions);
+        Assert.DoesNotContain("wbpz", upgraded.Profiles.Single(p => p.Id == "archives").Extensions); // schema 84
         Assert.Equal(AppSettings.CurrentSchemaVersion, upgraded.Settings.SchemaVersion);
         Assert.Equal(LivePhotoKind.Apple, upgraded.FindPreset("live-photo-iphone")!.Media.LivePhoto);
         Assert.Equal(LivePhotoKind.Android, upgraded.FindPreset("motion-photo-android")!.Media.LivePhoto);
@@ -1081,7 +1081,7 @@ public partial class UserDataStoreTests
         Assert.Equal(ids.IndexOf("data") + 1, ids.IndexOf("geo")); // after the 3D donut, which schema 83 took away
         Assert.Equal(ids.IndexOf("mixed") - 1, ids.IndexOf("geo"));
         var geo = profiles.Single(p => p.Id == "geo");
-        Assert.Equal(["geojson", "kml", "kmz", "gpx", "shp", "fit"], geo.Extensions);
+        Assert.Equal(["geojson", "kml", "kmz", "gpx", "shp"], geo.Extensions);
         Assert.Equal(BuiltInData.GeoProfile().PresetIds, geo.PresetIds);
         Assert.All(geo.PresetIds, id => Assert.Contains(presets, p => p.Id == id));
         Assert.False(SettingsMigrations.ApplyToLibrary(24, presets, profiles)); // once only
@@ -1095,10 +1095,10 @@ public partial class UserDataStoreTests
         profiles.Insert(0, new ToolbarProfile { Id = "earth", Name = "Earth", Extensions = ["kml", "kmz"] });
 
         Assert.True(SettingsMigrations.ApplyToLibrary(24, presets, profiles));
-        Assert.Equal(["geojson", "gpx", "shp", "fit"], profiles.Single(p => p.Id == "geo").Extensions);
+        Assert.Equal(["geojson", "gpx", "shp"], profiles.Single(p => p.Id == "geo").Extensions);
 
         var taken = BuiltInData.ProfilesSchema58().Where(p => p.Id != "geo").ToList();
-        taken.Insert(0, new ToolbarProfile { Id = "all", Name = "All", Extensions = ["geojson", "kml", "kmz", "gpx", "shp", "fit"] });
+        taken.Insert(0, new ToolbarProfile { Id = "all", Name = "All", Extensions = ["geojson", "kml", "kmz", "gpx", "shp"] });
         var geoIds = BuiltInData.GeoPresets().Select(p => p.Id).ToHashSet();
         var withoutPresets = BuiltInData.CreatePresets().Where(p => !geoIds.Contains(p.Id)).ToList();
 
@@ -1121,7 +1121,7 @@ public partial class UserDataStoreTests
         var geo = profiles.Single(p => p.Id == "geo");
         Assert.Equal(["to-kml"], geo.PresetIds);
         // The extensions of the default donut that no donut takes yet are added to it, after the user's own.
-        Assert.Equal(["kml", "geojson", "kmz", "gpx", "shp", "fit"], geo.Extensions);
+        Assert.Equal(["kml", "geojson", "kmz", "gpx", "shp"], geo.Extensions);
     }
 
     [Fact]
