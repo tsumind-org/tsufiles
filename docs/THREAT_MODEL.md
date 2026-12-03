@@ -147,3 +147,16 @@ do dự án upstream của chúng fuzz (nhiều dự án ở OSS-Fuzz); TsuFiles
 | HTTP chưa mã hoá khi chia sẻ trong LAN | Phiên ngắn, duyệt từng thiết bị, chỉ mạng nội bộ | Khi bỏ chia sẻ HTTP để chỉ dùng Lotus Share (ADR-0004) |
 | Chưa có chứng thư Authenticode | Đã có chữ ký ECDSA riêng cho cập nhật; SignPath chưa đạt ngưỡng | Đo lại 01/2027 (STATE) |
 | Cài song song với bản gốc dùng chung khoá registry/thư mục | Hard fork, bản gốc hiếm khi cùng máy | `docs/vi/KIEN-TRUC-BAO-MAT.md` mục 6 |
+
+### 6.1. Cảnh báo code scanning chấp nhận / dương tính giả (RQ1, `SECURITY_BASELINE.md` 4.5)
+
+Rà 03/12/2026 (phiếu `logs/handover/20261203-RQ1-tsufiles_ra-quet-sau-bao-mat.md`). Chỉ dismiss cảnh báo có dòng ở bảng dưới;
+Scorecard Code-Review/Branch-Protection KHÔNG dismiss (ADR-0011 bộ quy ước - phiên điều phối áp ruleset 1 người duyệt).
+
+| Cảnh báo | Kết luận | Xử lý |
+| --- | --- | --- |
+| CodeQL `cs/cleartext-storage-of-sensitive-information` (`Program.cs`, ghi `ElevationState` vào log) | Dương tính giả: CodeQL coi tên hằng `IntegrityLevel.Untrusted` là dữ liệu nhạy cảm; thực chất là mức toàn vẹn Windows công khai (Low/Medium/High), không phải bí mật | Dismiss "false positive". Dòng log giữ: cần để chẩn đoán kéo thả bị UIPI chặn |
+| Scorecard Fuzzing (`FuzzingID`) | Repo CÓ fuzz (mục 4: `tests/Shared/FuzzHarness.cs`, `fuzz.yml` hằng tuần 20.000 vòng) nhưng Scorecard chỉ nhận OSS-Fuzz/ClusterFuzzLite hoặc fuzz gốc Go/Rust/Python/JS - không nhận harness .NET tự viết | Dismiss "won't fix". Xét lại nếu chuyển bộ đọc sang Rust (`cargo fuzz`) hoặc Scorecard nhận fuzz .NET |
+| Scorecard Maintained (`MaintainedID`) | Repo tạo 09/11/2026 (chuyển vào org, ADR-0003) - Scorecard cho 0 điểm mọi repo dưới 90 ngày tuổi, bất kể hoạt động | Dismiss "won't fix"; tự hết sau 07/02/2027 |
+| Scorecard Vulnerabilities (`VulnerabilitiesID`, GHSA-37g9-w4hg-h9qr `ws` < 8.23.0) | Lỗ hổng thật nhưng chỉ ở công cụ dev website (`wrangler` → `miniflare` ghim cứng `ws` 8.21.0), không vào sản phẩm | SỬA: `overrides.ws = 8.23.1` trong `website/package.json`, `npm audit` = 0. Không dismiss - tự đóng ở lượt Scorecard kế; bỏ `overrides` khi `miniflare` tự nâng `ws` |
+| Scorecard Pinned-Dependencies (`.standards/scripts/ci-cho.sh`, `curl \| python3`) | Thật, trong bản sao bộ quy ước | SỬA: sync bộ quy ước v13.0.0 (đã giữ phản hồi trong biến). Không dismiss |
