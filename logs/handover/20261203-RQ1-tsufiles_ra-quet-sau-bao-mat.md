@@ -3,7 +3,7 @@
 - **Mã phiếu**: 20261203-RQ1-tsufiles (`HD` + yêu cầu chủ dự án; phiếu mẹ `20261203-RQ1` ở bộ quy ước)
 - **Từ**: `tsumind-org/tsumind-standards` (phiên điều phối `tsudev-standards-87`) - **Đến**: `tsumind-org/tsufiles` (`~/projects/tsufiles`)
 - **Thời điểm**: 10:44 03/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐANG XỬ LÝ (PR #201)
 - **Ưu tiên / hạn**: cao - chủ dự án yêu cầu trực tiếp 03/12/2026; báo về trong 48 giờ (ADR-0011 mục 2.5)
 - **AKB**: `tsudisk#LES-20261203-0154`
 
@@ -59,8 +59,21 @@ Script: `.standards/scripts/gh-ra-quet.sh` sau khi sync `v13.0.0`; trước đó
 ## 7. Kết quả (phiên nhận điền)
 
 - **Trước / sau** (code scanning · Dependabot · secret · PR Dependabot · workflow đỏ · audit · gitleaks · tsuguard):
-- **PR**:
-- **Dismiss có lý do** (số cảnh báo + mục `THREAT_MODEL.md`):
-- **Điều kiện ADR-0011 2.4** (`nguoi-duyet` có `write`? PR mở bị ảnh hưởng?):
-- **Ngày**:
-- **Ghi chú cho phiên gửi**:
+  trước 7 · 0 · 0 · 0 · 0 · dotnet 0 / npm website 1 cao (`ws` GHSA-37g9-w4hg-h9qr, Scorecard OSV thấy, Dependabot chưa) · 0 · 8
+  ⇒ sau (khi #201 gộp + dismiss + Scorecard chạy lại) 2 (Code-Review #20, Branch-Protection #13 - chờ ruleset ADR-0011) · 0 · 0 · 0 · 0 ·
+  0 / 0 · 0 · 0. Cục bộ đã đo trên nhánh: `npm audit` 0, tsuguard lịch sử 0.
+- **PR**: #201 (sync v13.0.0 - đóng Pinned-Dependencies #31; `overrides.ws = 8.23.1` - đóng Vulnerabilities #28; THREAT_MODEL 6.1;
+  `.gitleaksignore` 8 dòng). Không có PR Dependabot mở.
+- **Dismiss có lý do** (số cảnh báo + mục `THREAT_MODEL.md`): 3 sau khi #201 gộp - CodeQL #29 "false positive" (`IntegrityLevel.Untrusted`
+  là mức toàn vẹn Windows, không phải bí mật), Scorecard Fuzzing #18 + Maintained #19 "won't fix" - mục 6.1. Code-Review/Branch-Protection
+  KHÔNG dismiss.
+- **tsuguard 8 phát hiện** (HARD STOP 4(c) đã phân loại, chỉ xem bản che + dòng mã): toàn `tsuguard-generic-password` độ tin trung bình -
+  nhãn dịch ja/zh-CN/zh-TW "mật khẩu mở PDF", hằng số canh "không mật khẩu" (SevenZip, MicrosoftOfficeConverter), mật khẩu giả trong 3 test
+  PDF. Không bí mật thật ⇒ không phiếu XK; miễn từng dòng `commit:tệp:luật:dòng` trong `.gitleaksignore` (tsuguard đọc tệp này).
+- **Điều kiện ADR-0011 2.4**: `nguyentrangtinhsu` quyền `admin` trên repo (đủ). Ruleset "Bảo vệ main" hiện: 0 người duyệt,
+  `require_code_owner_review: true`, `dismiss_stale_reviews_on_push`/`require_last_push_approval`/`required_review_thread_resolution`: false,
+  `bypass_actors` = vai trò repo `admin` (id 5, chế độ `pull_request`). PR mở bị ảnh hưởng: #198 (NB1R, chạm `ForkDefaults.cs` - vốn chờ chủ
+  dự án), #200 (TG2, workflow - vốn chờ chủ dự án), #201 (RQ1). Cả ba đều cần Approve sau khi áp; không PR nào đang chờ gộp thẳng.
+- **Ngày**: 03/12/2026
+- **Ghi chú cho phiên gửi**: `gh-ra-quet.sh --sau` không chạy `npm audit` cho `website/` (gói npm nằm ở thư mục con, không ở gốc repo) - lỗ hổng
+  `ws` chỉ lộ ra qua Scorecard Vulnerabilities. Đề xuất script dò `package-lock.json` ở thư mục con (trừ `node_modules`).
