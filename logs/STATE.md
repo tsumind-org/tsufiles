@@ -78,6 +78,8 @@
 
 ## Đã hoàn thành (mới nhất trên cùng)
 
+- 03/12/2026 - HD4R mục 1-3: #208 (C4 chỉ đường miễn phí, C6 chỉ SignPath; website đạt CERTIFICATION 2.2 điểm 2 trên production) - tự duyệt bằng
+  `nguyentrangtinhsu` theo HD3 (PR của máy, CI xanh, không tệp nhạy cảm) và gộp. #198/#200/#206/#207 CI xanh, CLEAN, chờ 👤 (tệp nhạy cảm).
 - 03/12/2026 - Sync bộ quy ước v12.3.0 (#197 gộp) + phiếu KN1 (`ci-cho.sh` thay `kich-lai-ci.sh`). Phase NB1R: PR #198 (kiểm kê đường
   mạng ở phiếu NB1R, `network-egress.json` cổng ĐẠT, kéo liên kết = E5 tắt mặc định ADR-0009, URL trình duyệt không kèm dữ liệu
   người dùng, `/privacy/`). Phiếu CT0 (G0 chuyển bố cục `~/projects`) xong, đã nhắn phiên bộ quy ước.
