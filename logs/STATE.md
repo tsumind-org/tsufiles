@@ -10,18 +10,19 @@
       v12.0.0 kèm phiếu con): (1) dữ liệu TUYỆT ĐỐI ở thiết bị - sản phẩm chỉ GET bản kê phiên bản + tải gói cập nhật đã ký;
       KHÔNG thêm mới tài khoản/đăng nhập, báo lỗi qua mạng, gửi chứng thực (TsuFiles: tải engine, kéo thả URL, chia sẻ LAN
       sẽ cần rà theo phiếu con); (2) cập nhật một chạm, Windows cài theo người dùng `%LOCALAPPDATA%\Programs\TsuMIND\<Sp>`;
-      (3) Phase TM-L đổi thư mục `~/projects/tsudev-*` → `tsumind-*` (symlink tên cũ). Chờ phiếu con trước khi sửa mã.
-- [ ] ⚡ TIẾP THEO: Phase NB1R (`docs/PLAN.md`, phiếu `20261202-NB1R`, trước bản phát hành kế), rồi INT1 đợt 2 (sync bộ
-      quy ước v12.0.0 trước, khi tsumind-standards#190 có thẻ). 02/12 đã xong: NN1-B fuzz (#191, #192), UT1 dừng Linux (#193).
-- [ ] 👤 NN1-W: duyệt PR #189 (bước `check:perf` trong `website.yml`, tệp nhạy cảm); rà câu chữ `/privacy/`, `/terms/`
-      (LEGAL_COMPLIANCE mục 7 O7).
+      (3) Phase TM-L đổi thư mục `~/projects/tsudev-*` → `tsumind-*` (symlink tên cũ). Mục (1) đã làm ở Phase NB1R (#198);
+      mục (2) chờ phiếu con.
+- [ ] ⚡ TIẾP THEO: (1) PR #198 NB1R - CI xanh thì 👤 duyệt (chạm `ForkDefaults.cs` + ADR-0009 E5 cần chủ dự án duyệt), gộp; còn đo
+      chế độ máy bay + proxy trên Windows trước phát hành. (2) Phase TG2 tinh gọn build, (3) Phase WEB2 chuẩn hoá website
+      (`docs/PLAN.md`, có mục 👤 chọn). Rồi INT1 đợt 2 (bộ quy ước đã ở v12.3.0, #197).
+- [ ] 👤 NN1-W: rà câu chữ `/privacy/` (đã sửa theo NB1R ở #198), `/terms/` (LEGAL_COMPLIANCE mục 7 O7). #189 đã gộp.
 - [ ] Phase TM7b (`docs/PLAN.md`): phần chờ mở khoá bên ngoài - email `security@tsumind.com` (TM10), B10 updater + gói
       trên tên mới, TM11 bỏ đọc tên cũ. B9 đã xong (#160).
 - [ ] Đo PowerPoint qua Microsoft Office bằng `pptx-1.pptx` (phiếu `20261127-01` mục 5; OCR mặc định `vie` đã có). Cần máy
       Windows thử (bộ nhớ agent "Windows test files").
-- [ ] ⏳ 03/12: #194 (STATE/PLAN) và #195 (sync bộ quy ước v12.1.0, chủ dự án đã duyệt) 0 run Actions do sự cố GitHub
-      "Incident with Webhooks and Actions". GitHub khôi phục ⇒ `tools/kich-lai-ci.sh --lam`, xanh thì gộp
-      (`docs/vi/SU-CO-CI.md`). Phase CI1 (`docs/PLAN.md`) còn 2 mục: đường nhanh PR tài liệu, rút ngắn CI.
+- [ ] Phase CI1 (`docs/PLAN.md`) còn: đường nhanh PR tài liệu (đã có job `changes` bỏ build), đo CI (PR ~12 phút) - phần còn lại ở TG2.
+      Chờ CI: `.standards/scripts/ci-cho.sh <PR>` chạy nền (thay `tools/kich-lai-ci.sh`, phiếu KN1). Repo là fork ⇒ đã đặt
+      `gh repo set-default tsumind-org/tsufiles` (không thì `ci-cho.sh` chọn nhầm `KnifeLemon/Filee`).
 - [ ] Tồn kỹ thuật:
   - Gói Windows ARM64 chưa có trong `release.yml` (chỉ win-x64); engine ARM64 đã ở `tsumind-org/tsufiles-assets` (UQ2).
   - `PACKAGING.md` 4.1 muốn một `SHA256SUMS` gộp mọi tệp: chỉ THÊM tệp gộp mới ở bản phát hành kế, không đổi tên/định
@@ -64,6 +65,10 @@
 | --- | --- | --- |
 
 ## Đã hoàn thành (mới nhất trên cùng)
+
+- 03/12/2026 - Sync bộ quy ước v12.3.0 (#197 gộp) + phiếu KN1 (`ci-cho.sh` thay `kich-lai-ci.sh`). Phase NB1R: PR #198 (kiểm kê đường
+  mạng ở phiếu NB1R, `network-egress.json` cổng ĐẠT, kéo liên kết = E5 tắt mặc định ADR-0009, URL trình duyệt không kèm dữ liệu
+  người dùng, `/privacy/`). Phiếu CT0 (G0 chuyển bố cục `~/projects`) xong, đã nhắn phiên bộ quy ước.
 
 - 02/12/2026 Phase NN1-W (#188 gộp + deploy tầng 0): `/privacy/`, `/terms/` riêng TsuFiles, FAQ + khối nền tảng ở trang
   chủ, JSON-LD, hreflang vi, `check:perf` (15 trang LCP <= 1,7 s, JS 2,5 KB); `check-dist` kiểm sitemap/JSON-LD/hreflang.
