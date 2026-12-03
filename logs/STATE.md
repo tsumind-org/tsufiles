@@ -18,11 +18,15 @@
 - [ ] 👤 RQ1 xong phần repo 03/12 (#201 gộp; dismiss #29/#18/#19 theo THREAT_MODEL 6.1; #28/#31 tự đóng). Còn: #202
       `.gitleaksignore` (tệp cổng) chờ chủ dự án duyệt - gộp xong tsuguard lịch sử = 0; Code-Review/Branch-Protection chờ điều phối áp
       ruleset ADR-0011.
+- [ ] ⚠ HD3/NM1 (03/12): rà 4 PR mở bằng `kiem-tai-khoan-may.sh --pr` ⇒ cả 4 "ngoài máy" (định danh git cũ của repo gắn tài khoản
+      `cam`; #202 mở bằng `cam`) + đều chạm tệp nhạy cảm ⇒ 👤 duyệt; phiếu `logs/handover/20261203-NM1_tsufiles-198-200-202-206.md`
+      (👤 chọn: viết lại tác giả commit / mở lại #202). Đã đặt `git config --local user.email` = noreply 291851597 `tsumind-tsudev`.
+      HD3 mục 4: sync bộ quy ước >= 13.3.0 trước 10/12 (repo đang 13.0.0).
 - [ ] ⚡ TIẾP THEO: (1) PR #198 NB1R - CI xanh thì 👤 duyệt (chạm `ForkDefaults.cs` + ADR-0009 E5 cần chủ dự án duyệt), gộp; còn đo
       chế độ máy bay + proxy trên Windows trước phát hành. (2) Phase TG2 tinh gọn build, (3) Phase WEB2 chuẩn hoá website
-      (`docs/PLAN.md`, có mục 👤 chọn). Rồi INT1 đợt 2 (bộ quy ước đã ở v12.3.0, #197).
+      (`docs/PLAN.md`, có mục 👤 chọn). Rồi INT1 đợt 2 (bộ quy ước đang 13.0.0).
       TG2 03/12: mục 1-2 ở PR #200, mục 3-4 ở PR #206 (release chia UI test 3 mảnh, ước 65 → ~22 phút; rà `tools/` không
-      tệp chết) - cả hai CI xanh, chạm workflow ⇒ 👤 duyệt. Mục 5 chờ 👤 chốt danh sách (Phase TG3).
+      tệp chết) - chạm workflow ⇒ 👤 duyệt; #200 đã gộp `main` gỡ xung đột STATE (03/12). Mục 5 chờ 👤 chốt danh sách (Phase TG3).
 - [ ] 👤 NN1-W: rà câu chữ `/privacy/` (đã sửa theo NB1R ở #198), `/terms/` (LEGAL_COMPLIANCE mục 7 O7). #189 đã gộp.
 - [ ] Phase TM7b (`docs/PLAN.md`): phần chờ mở khoá bên ngoài - email `security@tsumind.com` (TM10), B10 updater + gói
       trên tên mới, TM11 bỏ đọc tên cũ. B9 đã xong (#160).
