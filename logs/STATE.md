@@ -4,6 +4,22 @@
 > Tiến độ theo Phase: `docs/PLAN.md`. Lịch sử trước 25/11/2026 + quyết định đã bị thay: `logs/STATE-luu-tru.md`
 > (dọn STATE 02/12/2026).
 
+## Chờ chủ dự án
+
+> ADR-0014 bộ quy ước mục 2.5-2.6 (phiếu KN9R, phân nhóm 03/12/2026). Nhóm A agent tự làm, không ghi ở đây. Mỗi dòng: việc - rủi ro - lệnh.
+
+- [ ] **C - quyền Claude Code**: thêm quy tắc `/permissions` hẹp theo `.standards/templates/claude-permissions.json` (Approve bằng
+      `nguyentrangtinhsu` + `gh pr merge <n> --merge`, không `--admin`). Chưa có ⇒ Approve PR tệp nhạy cảm bị chặn `[Undermining
+      Oversight]`, agent đưa dòng `!`. Rủi ro: thấp (mẫu đã chặn `--admin`).
+- [ ] **C - token**: `WINGET_TOKEN` (winget, C5 Kế hoạch huy hiệu); 18/12/2026 tạo token CI thay `tsufiles-ci-20261202` (hết 01/01/2027,
+      ADR-0003). Rủi ro: không có thì không lên winget / CI deploy dừng sau 01/01.
+- [ ] **C - tầng 0/1 Cloudflare**: secret Environment `production` + `~/.config/tsumind/cloudflare-tsumind-workers.env` (AGENTS.md B.1).
+- [ ] **DỪNG - ruleset**: ruleset duyệt (phiếu `20261116-01` mục 2) + RQ1 ruleset ADR-0011 (phiên điều phối áp).
+- [ ] **C - pháp lý**: rà câu chữ `/privacy/`, `/terms/` (LEGAL_COMPLIANCE mục 7 O7, luật sư rà lần cuối).
+- [ ] **C - quyết định**: WEB2 - bỏ khối Linux ở `/tai-ve/` hay giữ lệnh cài 2.4.1 kèm nhãn "tạm dừng" (`docs/PLAN.md` Phase WEB2).
+- [ ] **C - thiết bị**: thử thật nút "Gửi bằng Lotus Share" trên Windows (#119, cài cả hai app).
+- [ ] **C - 📅 đầu 01/2027**: nộp SignPath nếu đo lại đạt >= 4/6 (phiếu `20261125-02` mục 5).
+
 ## Hàng đợi task (làm từ trên xuống)
 
 - [ ] ⚠ Quyết định chủ dự án 02/12 (phiếu NB1, tsumind-standards#184; quy ước chi tiết + cổng `check-network-egress` ra ở
@@ -12,18 +28,12 @@
       sẽ cần rà theo phiếu con); (2) cập nhật một chạm, Windows cài theo người dùng `%LOCALAPPDATA%\Programs\TsuMIND\<Sp>`;
       (3) Phase TM-L đổi thư mục `~/projects/tsudev-*` → `tsumind-*` (symlink tên cũ). Mục (1) đã làm ở Phase NB1R (#198);
       mục (2) chờ phiếu con.
-- [ ] ⚡ TIẾP THEO: (1) sync bộ quy ước 13.8.0 khi phát hành, trước 10/12 - gom KN9R (phân nhóm A/B/C bước 👤, mục `## Chờ chủ
-      dự án` đầu STATE, ADR-0014 2.5-2.6), HD3 mục 4, HD4R mục 5, FM1 (Chivo Mono,
-      `var(--font-mono)` cho website), HD6/ADR-0014 (agent tự duyệt/gộp, nhóm DỪNG (a)-(e)); cài `actionlint` ghim sha256 cho
-      `kiem-lan-a.py` (ADR-0013). (2) Phase TG3 (bỏ 3D/ICNS, gói nhẹ) → TG4 (bỏ định dạng ngách) → TG5 (tăng cường văn phòng).
-      (3) Phase WEB2 chuẩn hoá website (`docs/PLAN.md`, có mục 👤 chọn). Rồi INT1 đợt 2. NB1R còn: đo chế độ máy bay + proxy trên
-      Windows trước phát hành.
+- [ ] ⚡ TIẾP THEO: (1) FM1 - website tự host Chivo Mono + `var(--font-mono)` (PR riêng, sau PR sync 13.8.0); cài `actionlint`
+      ghim sha256 cho `kiem-lan-a.py` (ADR-0013). (2) Phase TG3 (bỏ 3D/ICNS, gói nhẹ) → TG4 (bỏ định dạng ngách) → TG5 (tăng cường
+      văn phòng). (3) Phase WEB2 chuẩn hoá website. Rồi INT1 đợt 2. NB1R còn: đo chế độ máy bay + proxy trên Windows trước phát hành.
 - [ ] HH1 (03/12): `## Kế hoạch huy hiệu` ở `docs/PLAN.md` + mục lục `docs/certification/README.md`; hồ sơ BP 16719 sửa
       `homepage_url` → `files.tsumind.com` (đã nộp). 👤 chốt 03/12 (chi phí 0) - HD4R đã áp (#208). Còn: C1 silver; soạn C4.
 - [ ] RQ1: Code-Review/Branch-Protection chờ điều phối áp ruleset ADR-0011 (phần repo xong: #201, #207).
-- [ ] 👤 Quy tắc `/permissions` cho Approve bằng `nguyentrangtinhsu` (ADR-0014): chưa có thì Approve PR có tệp nhạy cảm bị harness chặn
-      [Undermining Oversight] ⇒ đưa chủ dự án dòng `!`.
-- [ ] 👤 NN1-W: rà câu chữ `/privacy/` (đã sửa theo NB1R ở #198), `/terms/` (LEGAL_COMPLIANCE mục 7 O7). #189 đã gộp.
 - [ ] Phase TM7b (`docs/PLAN.md`): phần chờ mở khoá bên ngoài - email `security@tsumind.com` (TM10), B10 updater + gói
       trên tên mới, TM11 bỏ đọc tên cũ. B9 đã xong (#160).
 - [ ] Đo PowerPoint qua Microsoft Office bằng `pptx-1.pptx` (phiếu `20261127-01` mục 5; OCR mặc định `vie` đã có). Cần máy
@@ -54,11 +64,6 @@
       1/6 - KHÔNG nộp. Đạt >= 4/6 ⇒ 👤 nộp, rồi điền `FileeExpectedPublisher`/`FileeExpectedIssuer` (Authenticode).
 - [ ] 📅 18/12/2026: sổ hạn nhắc token CI `tsufiles-ci-20261202` (hết 01/01/2027) - 👤 tạo token mới theo ADR-0003.
 
-### Việc của chủ dự án (👤)
-
-- Thử thật trên Windows nút "Gửi bằng Lotus Share" (#119, cài cả hai app).
-- `WINGET_TOKEN`; ruleset duyệt (phiếu `20261116-01` mục 2).
-
 ### Quy tắc thường trực
 
 - PR Dependabot NuGet: chạy `tools/cap-nhat-lock-nuget.sh` (lock file, `--locked-mode`); ở bản phát hành kiểm
@@ -74,6 +79,9 @@
 | --- | --- | --- |
 
 ## Đã hoàn thành (mới nhất trên cùng)
+
+- 03/12/2026 - Sync bộ quy ước v13.0.0 → v13.8.0 (cổng đạt, 10 lưu ý cũ). Phiếu KN9R: mục `## Chờ chủ dự án` đầu STATE (nhóm C/DỪNG),
+  `AGENTS.md` B.4 trỏ quy trình gộp 6.3.1 + ADR-0014; repo không có tệp cấu hình quyền riêng. Đóng HD3 (mục 4), HD4R (mục 5); FM1 mục 1.
 
 - 03/12/2026 - Gộp #198 (NB1R), #200 + #206 (gộp sau cùng; TG2 xong: một target win-x64, format song song, release chia UI test), #207 (RQ1
   `.gitleaksignore`, thay #202) - 👤 Approve. HD3: định danh git repo = `tsumind-tsudev` (noreply 291851597), viết lại tác giả

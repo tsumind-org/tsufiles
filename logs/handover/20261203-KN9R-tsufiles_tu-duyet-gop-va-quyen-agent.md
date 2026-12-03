@@ -3,7 +3,7 @@
 - **Mã phiếu**: 20261203-KN9R-tsufiles (`HD` - quy tắc dùng chung mọi repo)
 - **Từ**: `tsumind-org/tsumind-standards` (phiên điều phối) - **Đến**: repo `tsufiles`
 - **Thời điểm**: 03/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÓNG (03/12/2026)
 - **Ưu tiên / hạn**: cao - áp ngay từ phiên kế; sync bộ quy ước `13.8.0` trong 7 ngày (10/12/2026)
 - **Chuẩn**: bộ quy ước `v13.8.0` (đã phát hành) - ADR-0014, `SECURITY_BASELINE.md` v3.9.0 mục 12.9, `AGENT_PROTOCOL.md` v2.18.0 mục 6.3.1
   điểm 4 + 4a, `GIT_WORKFLOW.md` v2.5.0 mục 4.5; thay phiếu con HD6 (nếu có)
@@ -15,14 +15,14 @@ thời yêu cầu agent KHÔNG tự sửa quyền của mình - chủ dự án t
 
 ## 2. Việc cần làm (chỉ repo này)
 
-- [ ] 1. PR của máy chạm tệp nhạy cảm: tự Approve (nhãn `nguoi-duyet`) + gộp khi đủ rào chắn ADR-0014 2.2 (check xanh, không `--admin`,
+- [x] 1. PR của máy chạm tệp nhạy cảm: tự Approve (nhãn `nguoi-duyet`) + gộp khi đủ rào chắn ADR-0014 2.2 (check xanh, không `--admin`,
       đọc toàn diff + rà sâu ghi ở PR, dòng hậu kiểm STATE `PR #n, làn B, đã rà: ...`). Nhóm DỪNG ADR-0014 2.3 vẫn chờ chủ dự án.
-- [ ] 2. Lệnh Approve/gộp chạy RIÊNG (không ghép `;`/`&&`). Bị bộ phân loại chặn ⇒ không lách, đưa dòng `! <lệnh>` + ghi `[OWNER]`.
-- [ ] 3. Không bao giờ tự sửa quyền (tệp settings người dùng/dự án, hooks, `claude config`, `claude mcp add`, `claude` lồng nới quyền).
+- [x] 2. Lệnh Approve/gộp chạy RIÊNG (không ghép `;`/`&&`). Bị bộ phân loại chặn ⇒ không lách, đưa dòng `! <lệnh>` + ghi `[OWNER]`.
+- [x] 3. Không bao giờ tự sửa quyền (tệp settings người dùng/dự án, hooks, `claude config`, `claude mcp add`, `claude` lồng nới quyền).
       Repo có `.claude/settings*.json` cấp quyền rộng ⇒ ghi đề xuất thu hẹp vào STATE `[OWNER]`.
-- [ ] 4. Bước 👤 trong `logs/STATE.md`: phân nhóm A/B/C theo ADR-0014 2.5 - nhóm A tự làm và bỏ 👤; gom việc chờ chủ dự án vào mục
+- [x] 4. Bước 👤 trong `logs/STATE.md`: phân nhóm A/B/C theo ADR-0014 2.5 - nhóm A tự làm và bỏ 👤; gom việc chờ chủ dự án vào mục
       `## Chờ chủ dự án` đầu STATE (ADR-0014 2.6).
-- [ ] 5. Sync bộ quy ước `13.8.0`.
+- [x] 5. Sync bộ quy ước `13.8.0`.
 
 ## 4. Bài học rút ra
 
@@ -35,5 +35,5 @@ thời yêu cầu agent KHÔNG tự sửa quyền của mình - chủ dự án t
 
 ## 7. Kết quả (phiên nhận điền)
 
-- **Đã làm**:
-- **Ngày**:
+- **Đã làm**: (1)-(2) áp từ phiên này - quy trình ghi ở `AGENTS.md` B.4. (3) repo không có `.claude/settings*.json`, không đề xuất thu hẹp. (4) mục `## Chờ chủ dự án` đầu `logs/STATE.md`: 8 dòng nhóm C/DỪNG (quyền Claude Code, token, Cloudflare tầng 0/1, ruleset, pháp lý, quyết định WEB2, thiết bị, SignPath); nhóm A (sync, dọn nhánh, chạy lại cổng) agent tự làm. (5) sync `13.8.0`.
+- **Ngày**: 03/12/2026

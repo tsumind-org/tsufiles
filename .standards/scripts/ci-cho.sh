@@ -31,14 +31,14 @@
 #           (thường do workflow thiếu `workflow_dispatch` nên không tự kích được - GIT_WORKFLOW 4.6).
 # CẤM (script không bao giờ làm, agent cũng không): commit rỗng, đóng/mở PR lặp, `gh pr merge --admin`, thêm `bypass_actors`, tắt check
 # bắt buộc, nhờ phiên khác duyệt/gộp hộ.
-# Token: GH_TOKEN có sẵn thì dùng; không thì `gh auth token --user $GH_USER` (mặc định tsudev-tsudev) - không bao giờ in token.
+# Token: GH_TOKEN có sẵn thì dùng; không thì `gh auth token --user $GH_USER` (mặc định tsumind-tsudev; nhãn `tsudev-tsudev` nay là tài khoản `cam` - ADR-0002, 13.0.1) - không bao giờ in token.
 set -euo pipefail
 
 HAN_CHO="${HAN_CHO:-5400}"
 NHIP="${NHIP:-60}"
 TRE="${TRE:-600}"
 SAU_KICH="${CI_CHO_SAU_KICH:-300}"
-GH_USER="${GH_USER:-tsudev-tsudev}"
+GH_USER="${GH_USER:-tsumind-tsudev}"
 KICH=1
 TAT_CA=0
 DICH=()
@@ -59,8 +59,18 @@ if [[ -z "${GH_TOKEN:-}" ]]; then
 fi
 [[ -n "$GH_TOKEN" ]] || { echo "ci-cho: không lấy được token gh" >&2; exit 4; }
 export GH_TOKEN
-REPO="${REPO:-$(gh repo view --json nameWithOwner --jq .nameWithOwner 2>/dev/null || true)}"
-[[ -n "$REPO" ]] || { echo "ci-cho: không xác định được REPO (đặt REPO=org/ten)" >&2; exit 4; }
+# Repo đích: REPO > remote `origin` > `gh repo view`. KHÔNG dựa vào mặc định của gh trước: ở hard fork có remote `upstream`
+# mà chưa `gh repo set-default`, `gh repo view` trả repo upstream (phiếu LO1 tsufiles 03/12/2026).
+repo_tu_url() { # git@github.com:o/r.git | https://github.com/o/r(.git) | ssh://git@github.com/o/r ⇒ o/r
+  local u="${1%.git}"; u="${u%/}"
+  [[ "$u" =~ github\.com[:/]([^/]+)/([^/]+)$ ]] && echo "${BASH_REMATCH[1]}/${BASH_REMATCH[2]}"
+  return 0
+}
+if [[ -z "${REPO:-}" ]]; then
+  REPO="$(repo_tu_url "$(git remote get-url origin 2>/dev/null || true)")"
+  [[ -n "$REPO" ]] || REPO="$(gh repo view --json nameWithOwner --jq .nameWithOwner 2>/dev/null || true)"
+fi
+[[ "$REPO" =~ ^[^/[:space:]]+/[^/[:space:]]+$ ]] || { echo "ci-cho: không xác định được REPO (đặt REPO=org/ten)" >&2; exit 4; }
 
 if (( TAT_CA )); then
   toi=$(gh api user --jq .login)
@@ -159,8 +169,14 @@ while :; do
   khong_run=0
   for d in "${DICH[@]}"; do
     read -r sha nhanh base < <(giai "$d")
-    [[ -n "${sha:-}" ]] || { echo "ci-cho: không giải được đích $d" >&2; exit 4; }
-    read -r tong chua do < <(tom_tat "$sha")
+    # gh api 404 kèm --jq vẫn in "  -" (null + " ") ⇒ sha = "-": trước đây đi tiếp và thoát 1 như "đỏ" (phiếu LO1).
+    if [[ ! "${sha:-}" =~ ^[[:alnum:]]{4,64}$ || "$sha" == null ]]; then # đích không tồn tại/không đọc được = lỗi dùng (mã 4)
+      if [[ "$d" =~ ^[0-9]+$ ]]; then
+        echo "ci-cho: không thấy PR $d ở $REPO (repo fork? đặt REPO=org/ten hoặc \`gh repo set-default\`)" >&2
+      else echo "ci-cho: không giải được đích $d" >&2; fi
+      exit 4
+    fi
+    read -r tong chua so_do < <(tom_tat "$sha")
     if (( tong > 0 && chua == 0 )); then
       if [[ -n "${DA_DISPATCH[$sha]:-}" ]]; then # chờ run trễ của sự kiện PR sau dispatch
         : "${XANH_LUC[$sha]:=$SECONDS}"
@@ -169,7 +185,7 @@ while :; do
           continue
         fi
       fi
-      KQ[$d]="$sha $tong $do ${base:--}"
+      KQ[$d]="$sha $tong $so_do ${base:--}"
       xong=$((xong + 1))
       continue
     fi
@@ -214,8 +230,8 @@ done
 
 ma=0
 for d in "${DICH[@]}"; do
-  read -r sha tong do base <<<"${KQ[$d]}"
-  if (( do == 0 )); then
+  read -r sha tong so_do base <<<"${KQ[$d]}"
+  if (( so_do == 0 )); then
     thieu=""
     [[ "$base" == - ]] || thieu=$(thieu_bat_buoc "$sha" "$base")
     if [[ -n "$thieu" ]]; then
@@ -231,7 +247,7 @@ for d in "${DICH[@]}"; do
       fi
     fi
   else
-    echo "ci-cho: ĐỎ $d (${sha:0:12}) - $do/$tong check hỏng:"
+    echo "ci-cho: ĐỎ $d (${sha:0:12}) - $so_do/$tong check hỏng:"
     in_loi "$sha"
     ma=1
   fi

@@ -3,7 +3,7 @@
 - **Mã phiếu**: 20261203-HD3-tsufiles (`HD` - quy tắc dùng chung mọi repo)
 - **Từ**: `tsumind-org/tsumind-standards` (phiên `tsudev-standards`) - **Đến**: repo `tsufiles` (`tsufiles`)
 - **Thời điểm**: 03/12/2026
-- **Trạng thái**: ĐANG LÀM (mục 1-3 xong 03/12; mục 4 chờ phát hành 13.3.0)
+- **Trạng thái**: ĐÓNG (03/12/2026, sync 13.8.0)
 - **Ưu tiên / hạn**: cao - áp ngay từ phiên kế; sync bộ quy ước trong 7 ngày (10/12/2026)
 - **Chuẩn**: bộ quy ước `13.3.0` - `AGENT_PROTOCOL.md` v2.16.0 mục 6.3.1, ADR-0011 mục 2.2 điểm 5, `GIT_WORKFLOW.md` v2.3.0 mục 4.5
   (trước khi phát hành đọc trên nhánh `hd3-tu-duyet-tai-khoan-may` của tsumind-standards)
@@ -21,7 +21,7 @@ lên GitHub, chỉ phê duyệt những yêu cầu đó; yêu cầu từ tài kh
 - [x] 2. PR/deploy/push từ tài khoản ngoài máy (`--pr` thoát 1): không Approve/gộp/deploy; báo NGAY (dòng `⚠️ Ngoài máy:`) + phiếu
       `logs/handover/YYYYMMDD-NM<n>_<repo>-<so>.md` theo mẫu 6.3.1 điểm 5. Rà các PR đang mở của repo một lần theo cách này.
 - [x] 3. `git config user.email` của repo trên máy phải gắn với tài khoản trên máy (commit email lạ ⇒ `--pr` báo ngoài máy).
-- [ ] 4. Sync bộ quy ước `13.3.0` khi đã phát hành; `AGENTS.md` repo (mục quy trình gộp, nếu có) trỏ tới 6.3.1.
+- [x] 4. Sync bộ quy ước `13.3.0` (đã sync `13.8.0`, 03/12/2026; `AGENTS.md` B.4 trỏ 6.3.1) khi đã phát hành; `AGENTS.md` repo (mục quy trình gộp, nếu có) trỏ tới 6.3.1.
 
 ## 3. Rào chắn
 
@@ -41,5 +41,5 @@ lên GitHub, chỉ phê duyệt những yêu cầu đó; yêu cầu từ tài kh
 
 - **Đã làm**: (1) quy trình áp từ phiên này. (2) rà 4 PR mở bằng `--pr` (script bản 13.4.0 ở `~/projects/tsudev-standards`): cả 4 "ngoài máy" do
   định danh git cũ + #202 mở bằng tài khoản `cam`; cả 4 chạm tệp nhạy cảm ⇒ không tự duyệt, phiếu `20261203-NM1_tsufiles-198-200-202-206.md`.
-  (3) `git config --local user.email` = noreply ID 291851597 của `tsumind-tsudev`. (4) chưa: sync 13.3.0+ (repo đang 13.0.0).
+  (3) `git config --local user.email` = noreply ID 291851597 của `tsumind-tsudev`. (4) sync 13.8.0 + `AGENTS.md` B.4 trỏ 6.3.1 + ADR-0014 (03/12/2026).
 - **Ngày**: 03/12/2026

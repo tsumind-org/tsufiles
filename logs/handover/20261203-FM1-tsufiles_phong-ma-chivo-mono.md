@@ -3,7 +3,7 @@
 - **Mã phiếu**: 20261203-FM1-tsufiles (`HD` - đổi hợp đồng dùng chung: trường `fontMono` mới trong lớp bản sắc)
 - **Từ**: `tsumind-org/tsumind-standards` (phiên `tsudev-standards`) - **Đến**: `tsumind-org/tsufiles` (`~/projects/tsufiles`)
 - **Thời điểm**: 03/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐANG LÀM (mục 1 xong 03/12/2026; mục 2-4 PR website riêng)
 - **Ưu tiên / hạn**: thấp - làm cùng lần sync bộ quy ước `13.6.0` (sau khi chủ dự án duyệt PR phát hành)
 - **Chuẩn**: bộ quy ước `13.6.0` - `docs/DESIGN_SYSTEM.md` v4.4.0 mục 4.1, `tokens/products/files.json` (`"fontMono": "Chivo Mono"`)
 
@@ -16,7 +16,7 @@ hoạ tiết, font tiêu đề quyết - không đổi.
 
 ## 2. Việc cần làm (chỉ repo này)
 
-- [ ] 1. Sync bộ quy ước `13.6.0` (`tokens/products.css` mới có `--font-mono` cho `files`).
+- [x] 1. Sync bộ quy ước `13.6.0` (đã sync `13.8.0`) (`tokens/products.css` mới có `--font-mono` cho `files`).
 - [ ] 2. website TsuFiles: tự host Chivo Mono, dùng `var(--font-mono)` cho lệnh cài/thông số.
 - [ ] 3. Tự host `chivo-mono-400-700-{latin,latin-ext,vietnamese}.woff2` + `OFL-ChivoMono.txt` (chép từ `~/projects/tsuguard/website/public/fonts/`);
       subset `vietnamese` `MUST` có (thiếu ⇒ vỡ dấu). Preload chỉ khi phông mã ở màn đầu. Không gọi Google Fonts lúc chạy.
