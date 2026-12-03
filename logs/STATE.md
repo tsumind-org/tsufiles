@@ -13,8 +13,8 @@
       (3) Phase TM-L đổi thư mục `~/projects/tsudev-*` → `tsumind-*` (symlink tên cũ). Mục (1) đã làm ở Phase NB1R (#198);
       mục (2) chờ phiếu con.
 - [ ] HH1 (03/12): `## Kế hoạch huy hiệu` ở `docs/PLAN.md` + mục lục `docs/certification/README.md`; hồ sơ BP 16719 sửa
-      `homepage_url` → `files.tsumind.com` (đã nộp). 👤 chọn: C4 Microsoft Store, C9 Search Console/Bing, C10/C11 (có phí). Còn: sync
-      bộ quy ước 13.2.0 khi phát hành; C1 silver.
+      `homepage_url` → `files.tsumind.com` (đã nộp). 👤 chốt 03/12 (chi phí 0): C4 Store chỉ khi miễn phí,
+      C9 xác minh `tsumind.com` cả hệ (phiếu tsumind-standards HD4), C10/C11 không áp dụng. Còn: sync 13.2.0; C1 silver; soạn C4.
 - [ ] 👤 RQ1 xong phần repo 03/12 (#201 gộp; dismiss #29/#18/#19 theo THREAT_MODEL 6.1; #28/#31 tự đóng). Còn: #202
       `.gitleaksignore` (tệp cổng) chờ chủ dự án duyệt - gộp xong tsuguard lịch sử = 0; Code-Review/Branch-Protection chờ điều phối áp
       ruleset ADR-0011.
