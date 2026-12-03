@@ -21,9 +21,8 @@
 - [ ] ⚡ TIẾP THEO: (1) PR #198 NB1R - CI xanh thì 👤 duyệt (chạm `ForkDefaults.cs` + ADR-0009 E5 cần chủ dự án duyệt), gộp; còn đo
       chế độ máy bay + proxy trên Windows trước phát hành. (2) Phase TG2 tinh gọn build, (3) Phase WEB2 chuẩn hoá website
       (`docs/PLAN.md`, có mục 👤 chọn). Rồi INT1 đợt 2 (bộ quy ước đã ở v12.3.0, #197).
-      TG2 03/12: mục 1-2 ở PR #200 (👤 duyệt); mục 3-4 ở nhánh `ci/tg2-release-chia-ui-tests` (release chia UI test 3 mảnh,
-      ước 65 → ~22 phút; rà `tools/` không tệp chết) - CHƯA đẩy được: token gh của `tsumind-tsudev` thiếu phạm vi `workflow`
-      ⇒ 👤 `gh auth refresh -h github.com -s workflow` rồi đẩy + mở PR. Mục 5 chờ 👤 chốt danh sách (Phase TG3).
+      TG2 03/12: mục 1-2 ở PR #200, mục 3-4 ở PR #206 (release chia UI test 3 mảnh, ước 65 → ~22 phút; rà `tools/` không
+      tệp chết) - cả hai CI xanh, chạm workflow ⇒ 👤 duyệt. Mục 5 chờ 👤 chốt danh sách (Phase TG3).
 - [ ] 👤 NN1-W: rà câu chữ `/privacy/` (đã sửa theo NB1R ở #198), `/terms/` (LEGAL_COMPLIANCE mục 7 O7). #189 đã gộp.
 - [ ] Phase TM7b (`docs/PLAN.md`): phần chờ mở khoá bên ngoài - email `security@tsumind.com` (TM10), B10 updater + gói
       trên tên mới, TM11 bỏ đọc tên cũ. B9 đã xong (#160).
