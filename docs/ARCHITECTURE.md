@@ -115,7 +115,10 @@ second with the Engines page's `TransferRate` and units, rewritten four times a 
   (`OutputRule.SourceFolder`, set per job, never saved), so subfolder rules apply there and fixed folders stay fixed.
 - **Save only the converted file**: the original goes to the drop's work folder, which `Release` deletes when the job
   ends; leftovers from a crash are deleted at start-up after a day.
-- **Downloads** (`WebDownloader`): http and https only, at most 5 redirects (never from https to http or off the web),
+- **Downloads** (`WebDownloader`, network exception E5 - [ADR-0009](adr/0009-tai-tep-tu-lien-ket-keo-tha-e5.md)): a drag
+  that brought only an address is downloaded only when "Download files from dragged links" (Settings → General,
+  `BrowserDropSettings.DownloadLinks`) is on - off by default; off, the item fails with `error.web_links_off` before any
+  request. GET only, User-Agent `TsuMIND/TsuFiles` without a version; http and https only, at most 5 redirects (never from https to http or off the web),
   2 GB cap whether or not the server says the size, 30 s to answer and 30 s without data at most. No cookies or
   credentials are sent: a file behind a sign-in comes back as the sign-in page, which is refused as a web page
   ("save it from the browser first"). A browser's own bytes (virtual files, Firefox's copy) don't have that limit.
@@ -124,9 +127,9 @@ second with the Engines page's `TransferRate` and units, rewritten four times a 
   is refused (`error.web_local_address`), on every redirect and after the name is looked up: the handler's
   `ConnectCallback` connects only to the checked addresses, so a name that changes its answer (DNS rebinding) gets
   nowhere. A connection to the user's proxy isn't checked; the names and numbers in the address still are.
-  "Allow links to this computer and the local network" (Settings → General, `BrowserDropSettings.AllowLocalNetwork`,
-  off by default, read for each drop) lifts this for an intranet or a NAS. Those downloads go through an `HttpClient`
-  of their own, so a pooled connection to a local address never serves a drop that may not go there.
+  No setting lifts this (the former "AllowLocalNetwork" option is gone and ignored: bộ quy ước ADR-0008 mục 2.3 điểm 4).
+  Every network path of the product is declared in `network-egress.json` and checked by
+  `.standards/scripts/check-network-egress.sh`.
 - **Names and safety**: Content-Disposition, else the page's name, else the address; then the first bytes decide the
   extension of pictures and PDFs (`.jpg` that is WebP becomes `.webp`). Names are cut to a plain file name (no folders,
   no device names, at most 120 characters) and never replace an existing file (`name (2).ext`). Programs, installers and

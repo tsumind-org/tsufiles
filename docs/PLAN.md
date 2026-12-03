@@ -214,14 +214,17 @@ Nghiệm thu: CI không còn job Linux đóng gói; Windows xanh; website build 
 
 ## Phase NB1R - Dữ liệu tuyệt đối ở thiết bị: kiểm kê đường mạng, `network-egress.json` (trước bản phát hành kế)
 
-Phiếu `logs/handover/20261202-NB1R_*.md`, bộ quy ước ADR-0008 (`v12.0.0`).
+Phiếu `logs/handover/20261202-NB1R_*.md` (bảng kiểm kê ở mục Kết quả), bộ quy ước ADR-0008 (`v12.3.0`).
 
-- [ ] Kiểm kê mọi đường mạng (URL, HttpClient, SDK), báo lỗi/telemetry, phông/CDN, vị trí dữ liệu - bảng vào phiếu
-- [ ] Xếp loại: kiểm/tải cập nhật = E1/E2; tải engine `tsufiles-assets` = E2 (SHA-256 ghim trong app đã ký, phiên điều
-      phối xác nhận 02/12); chia sẻ LAN = E4; kéo thả URL = E5 ⇒ ADR repo + chủ dự án duyệt; VirusTotal chỉ CI ⇒ `scan_exclude`
-- [ ] `network-egress.json` ở gốc repo (`neutral_hosts` cho không gian tên định dạng hancom/idpf/ns.google/...); cổng
-      `check-network-egress.sh` đạt
-- [ ] Test chế độ máy bay + đo proxy trước phát hành: 0 yêu cầu ngoài E1-E5; `/privacy/` đúng câu chữ ADR-0008
+- [x] Kiểm kê mọi đường mạng (URL, HttpClient, SDK), báo lỗi/telemetry, phông/CDN, vị trí dữ liệu - bảng vào phiếu
+- [x] Xếp loại: cập nhật E1/E2; engine + dữ liệu OCR E2 (SHA-256 ghim); chia sẻ LAN E4; kéo thả URL E5 - sửa cho đủ 7 điều
+      kiện (tắt mặc định `DownloadLinks`, bỏ tuỳ chọn mở mạng nội bộ, UA `TsuMIND/TsuFiles`) + [ADR-0009](adr/0009-tai-tep-tu-lien-ket-keo-tha-e5.md);
+      bỏ dữ liệu người dùng khỏi URL mở trình duyệt (tên phông, đuôi tệp)
+- [x] `network-egress.json` ở gốc repo (`neutral_hosts` cho không gian tên định dạng; `scan_exclude` `tools/**`,
+      `website/scripts/**`); cổng `check-network-egress.sh` ĐẠT
+- [x] `/privacy/` đúng câu chữ ADR-0008; ARCHITECTURE, THREAT_MODEL, CODE_SIGNING_POLICY, hướng dẫn website
+- [ ] 👤 Chủ dự án duyệt ADR-0009 (E5) khi duyệt PR NB1R
+- [ ] Test chế độ máy bay + đo proxy trên Windows trước phát hành (`docs/vi/PHAT-HANH.md` bước 1): 0 yêu cầu ngoài E1-E5
 
 ## Phase CI1 - CI ngắn và bền khi GitHub sự cố (03/12/2026, chủ dự án uỷ quyền)
 

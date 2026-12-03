@@ -1,5 +1,6 @@
 // "Request this format": a file type TsuFiles can't read becomes a GitHub issue (the "Format request" form) with its
-// extension filled in. Only the extension goes in the link, never a file name; the user reads it and submits it.
+// form opened empty: TsuFiles shows the extension in its own notice and the user types it into the form. Nothing from
+// the user's files goes into the address, not even the extension (bộ quy ước ADR-0008 mục 2.2).
 
 using TsuFiles.Core.Formats;
 
@@ -26,12 +27,7 @@ public static class FormatRequest
     /// <summary>".ncm" or ".ncm, .qmc".</summary>
     public static string Label(IReadOnlyList<string> extensions) => string.Join(", ", extensions);
 
-    /// <summary>The new-issue page of the "Format request" form, its title and extension field filled in.</summary>
-    public static Uri Url(IReadOnlyList<string> extensions)
-    {
-        var label = Label(extensions);
-        return new Uri(UpdateService.RepositoryUrl.TrimEnd('/') + "/issues/new?template=format_request.yml" +
-            "&title=" + Uri.EscapeDataString("[Format]: " + label) +
-            "&extension=" + Uri.EscapeDataString(label));
-    }
+    /// <summary>The new-issue page of the "Format request" form, left empty (the extensions are shown by TsuFiles).</summary>
+    public static Uri Url(IReadOnlyList<string> extensions) =>
+        new(UpdateService.RepositoryUrl.TrimEnd('/') + "/issues/new?template=format_request.yml");
 }

@@ -83,7 +83,7 @@ public class ToastWindowTests
         Assert.Equal("Missing document fonts: Noto Serif SC, Tahoma", job.MissingFontsText);
         Assert.True(job.IsRunning);
         Assert.Equal("https://learn.microsoft.com/en-us/typography/font-list/tahoma", FontSources.Url("Tahoma")!.ToString());
-        Assert.Equal("https://fonts.google.com/?query=Noto Serif SC", FontSources.Url("Noto Serif SC")!.ToString());
+        Assert.Equal("https://fonts.google.com/", FontSources.Url("Noto Serif SC")!.ToString()); // no family in the address
         Assert.Null(FontSources.Url("맑은 고딕"));
         Assert.Null(FontSources.Url("함초롬바탕"));
         Assert.Null(FontSources.Url("MS Mincho"));

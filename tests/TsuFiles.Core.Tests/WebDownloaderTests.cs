@@ -242,30 +242,53 @@ public sealed class WebDownloaderTests : IDisposable
     }
 
     [Fact]
-    public async Task With_the_local_network_allowed_a_link_to_it_is_downloaded()
+    public async Task A_dragged_link_is_fetched_only_once_the_user_turns_downloads_on()
     {
-        // Settings → General: the shipped downloader, no test hook. The drop's fetcher passes the setting on.
+        // ADR-0009 E5: off by default, and off means no request at all, not even to a public server.
+        var asked = 0;
+        using var downloader = new WebDownloader(new CountingHandler(() => asked++));
+        using var work = new TempDir();
+        var ct = TestContext.Current.CancellationToken;
+        using var drop = new WebDrop([WebDropItem.FromAddress("photo.png", new Uri("https://example.com/photo.png"))], work.Path);
+        Assert.False(new WebDropOptions(_dir.Path, false).DownloadLinks);
+        var error = await Assert.ThrowsAsync<ConversionRefusedException>(() =>
+            drop.CreateFetcher(new WebDropOptions(_dir.Path, false), downloader)
+                .FetchAsync(drop.Placeholders[0], new Progress<TransferProgress>(), ct));
+        Assert.Equal("error.web_links_off", error.ErrorKey);
+        Assert.Equal(0, asked);
+        Assert.Empty(Directory.GetFiles(_dir.Path));
+    }
+
+    [Fact]
+    public async Task Even_with_downloads_on_a_link_to_the_local_network_is_refused()
+    {
+        // The shipped downloader, no test hook: there is no setting that opens the local network any more.
         Serve("/nas/photo.png", Png, "image/png");
         using var downloader = new WebDownloader();
         using var work = new TempDir();
         var ct = TestContext.Current.CancellationToken;
-        WebDrop Drop() => new([WebDropItem.FromAddress("photo.png", Url("/nas/photo.png"))], work.Path);
-
-        using (var allowed = Drop())
-        {
-            var path = await allowed.CreateFetcher(new WebDropOptions(_dir.Path, false, AllowLocalNetwork: true), downloader)
-                .FetchAsync(allowed.Placeholders[0], new Progress<TransferProgress>(), ct);
-            Assert.Equal(Path.Combine(_dir.Path, "photo.png"), path);
-            Assert.Equal(Png, await File.ReadAllBytesAsync(path, ct));
-        }
-
-        // Off again for the next drop: refused, also with a connection to the server still open from the last one.
-        using var refused = Drop();
+        using var drop = new WebDrop([WebDropItem.FromAddress("photo.png", Url("/nas/photo.png"))], work.Path);
         var error = await Assert.ThrowsAsync<ConversionRefusedException>(() =>
-            refused.CreateFetcher(new WebDropOptions(_dir.Path, false), downloader)
-                .FetchAsync(refused.Placeholders[0], new Progress<TransferProgress>(), ct));
+            drop.CreateFetcher(new WebDropOptions(_dir.Path, false, DownloadLinks: true), downloader)
+                .FetchAsync(drop.Placeholders[0], new Progress<TransferProgress>(), ct));
         Assert.Equal("error.web_local_address", error.ErrorKey);
-        Assert.Single(Directory.GetFiles(_dir.Path));
+        Assert.Empty(Directory.GetFiles(_dir.Path));
+    }
+
+    [Fact]
+    public void The_user_agent_names_only_the_product()
+    {
+        Assert.Equal("TsuMIND/TsuFiles", WebDownloader.UserAgent);
+        Assert.DoesNotMatch(@"\d", WebDownloader.UserAgent);
+    }
+
+    private sealed class CountingHandler(Action onSend) : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            onSend();
+            return Task.FromResult(new HttpResponseMessage(System.Net.HttpStatusCode.NotFound));
+        }
     }
 
     [Fact]

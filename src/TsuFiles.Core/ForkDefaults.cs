@@ -54,8 +54,11 @@ public static class ForkDefaults
     /// <summary>Trang chủ hệ sinh thái TsuMIND; hộp Giới thiệu phải có liên kết mở được tới đây (ECOSYSTEM_IDENTITY 2.3).</summary>
     public const string HomepageUrl = "https://" + EcosystemDomain;
 
-    /// <summary>Trang sản phẩm (thư mục website/ của repo).</summary>
-    public const string ProductPageUrl = "https://files." + EcosystemDomain;
+    /// <summary>
+    /// Trang sản phẩm (thư mục website/ của repo). Viết đủ tên máy chủ để cổng `check-network-egress.sh` đọc được (bộ quy
+    /// ước ADR-0008); test ForkDefaultsTests giữ nó khớp "files." + <see cref="EcosystemDomain"/>.
+    /// </summary>
+    public const string ProductPageUrl = "https://files.tsumind.com";
 
     /// <summary>Trang Ủng hộ: nơi duy nhất liệt kê cách ủng hộ (website/src/data/ung-ho.json); nút "Tài trợ" của ứng dụng trỏ về đây.</summary>
     public const string SupportPageUrl = ProductPageUrl + "/ung-ho/";

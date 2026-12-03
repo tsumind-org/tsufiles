@@ -382,8 +382,9 @@ public sealed class BrowserDropSettings
     public bool SaveOnlyConverted { get; set; }
 
     /// <summary>
-    /// Links may lead to this computer and the local network (an intranet, a NAS). Off: a web page could otherwise make
-    /// TsuFiles send requests to the router or other devices at home or at work.
+    /// A drag that brought only a web address (no file) is downloaded from it. Off by default and turned on by the user
+    /// only (ADR-0009 E5, bộ quy ước ADR-0008): off, TsuFiles makes no request for a dragged link. Links never lead to
+    /// this computer or the local network, whatever this says (the former "AllowLocalNetwork" is gone and ignored).
     /// </summary>
-    public bool AllowLocalNetwork { get; set; }
+    public bool DownloadLinks { get; set; }
 }

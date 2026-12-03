@@ -2,5 +2,7 @@
 // ForkDefaults.EcosystemDomain của ứng dụng.
 export const TEN_MIEN = 'tsumind.com';
 export const TRANG_CHU = `https://${TEN_MIEN}`;
-export const SITE = `https://files.${TEN_MIEN}`;
-export const HOST = `files.${TEN_MIEN}`;
+// Viết đủ tên máy chủ để cổng check-network-egress.sh (bộ quy ước ADR-0008) đọc được; kiểm khớp TEN_MIEN ngay khi nạp.
+export const HOST = 'files.tsumind.com';
+export const SITE = 'https://files.tsumind.com';
+if (HOST !== `files.${TEN_MIEN}` || SITE !== `https://${HOST}`) throw new Error('ten-mien.mjs: HOST/SITE lệch TEN_MIEN');
