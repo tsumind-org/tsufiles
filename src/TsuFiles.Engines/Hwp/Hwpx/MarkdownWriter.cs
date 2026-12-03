@@ -1,5 +1,5 @@
 // HDocument → Markdown (the dialect MarkdownReader reads back: GitHub tables, ~sub~, ^sup^, footnotes): headings,
-// emphasis, code, lists, block quotes, pipe tables, links, pictures and footnotes. Used for e-books → MD and TXTZ.
+// emphasis, code, lists, block quotes, pipe tables, links, pictures and footnotes. Used for e-books → MD.
 
 using System.Text;
 

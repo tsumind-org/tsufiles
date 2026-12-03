@@ -21,7 +21,7 @@ TsuFiles chooses engines automatically. Settings → *Engines* shows their statu
 | E-mail | built in (MimeKit, MsgReader) | **EML, Outlook MSG → HTML** (headers + body, inline pictures), **TXT**, **ZIP** (the attachments); **MSG → EML**; **MHTML → HTML** (the saved page in one file, pictures inlined; on to PDF, DOCX, TXT, Markdown, EPUB from there) |
 | Signed files | built in (System.Security.Cryptography.Pkcs) | **P7M → the signed file inside** (CMS / PKCS #7, CAdES: Italian e-invoices `*.xml.p7m`, signed PDFs `*.pdf.p7m`), then on from its format (P7M → PDF → JPG); the signature isn't checked |
 | Data | built in (System.Text.Json, YamlDotNet, Tomlyn, System.Xml) | **JSON, JSON Lines, YAML, TOML, XML, CSV ↔ each other** (CSV for tables); **vCard, iCalendar ↔ CSV**; spreadsheets, contacts and events reach JSON / YAML / TOML / XML through CSV |
-| **E-books** | built in | **EPUB, MOBI/AZW/AZW3/PRC, FB2, HTMLZ, TXTZ → EPUB, PDF, TXT, HTML, Markdown, FB2, HTMLZ, TXTZ**; HTML, Markdown, TXT, DOCX → EPUB/FB2/HTMLZ/TXTZ; HTML → TXT; comics CBZ/CBR/CB7/CBT/CBC → PDF, EPUB, CBZ; PDF → CBZ; AZW4 → PDF; **EPUB ↔ KEPUB** (Kobo) |
+| **E-books** | built in | **EPUB, MOBI/AZW/AZW3/PRC, FB2 → EPUB, PDF, TXT, HTML, Markdown, FB2**; HTML, Markdown, TXT, DOCX → EPUB/FB2; HTML → TXT |
 | CAD (ACadSharp + built-in renderer) | built in (library) | **DWG ↔ DXF**; DWG/DXF → **PDF** (vector), **SVG**, PNG, JPG, WEBP, TIFF, BMP, GIF, ICO, AVIF |
 | **Subtitles** | built in | **SRT, ASS/SSA, WebVTT, SAMI (SMI), LRC, TTML, MicroDVD, SCC → SRT, ASS, WebVTT, SAMI, LRC, TTML, MicroDVD**, always UTF-8 (Korean CP949 / EUC-KR files read correctly) |
 | **Geospatial vector data** | built in | **GeoJSON, KML, KMZ, GPX, Shapefile ↔ each other and CSV** (longitude / latitude or WKT); projected Shapefiles (UTM, Web Mercator, Lambert, Albers) are converted to WGS 84; through CSV to XLSX, JSON, … (see below) |
@@ -1060,11 +1060,11 @@ Not here yet: raster data (GeoTIFF, bands), GeoPackage, zipped Shapefiles as inp
 
 The built-in e-book engine (`src/TsuFiles.Engines/Ebooks`) reads books into the same document model as the HWPX
 writer, so every e-book also reaches HWPX, PDF and images. The document model is written back out by
-`XhtmlWriter` (EPUB chapters, HTMLZ, single-page HTML), `PlainTextWriter`, `MarkdownWriter` and `Fb2Writer`.
+`XhtmlWriter` (EPUB chapters, single-page HTML), `PlainTextWriter`, `MarkdownWriter` and `Fb2Writer`.
 
 - **EPUB 2 / 3**: container.xml → OPF → spine; each chapter is read by the HTML reader and starts a new page, links
   between chapters become links to bookmarks, pictures come from the package, title / authors / language / cover
-  from the metadata. A book (EPUB, HTMLZ, TXTZ) is unpacked with at most 100,000 entries, 1 GB per entry and 2 GB
+  from the metadata. An EPUB is unpacked with at most 100,000 entries, 1 GB per entry and 2 GB
   in all, checked while unpacking; past that it is refused.
 - **EPUB output** is EPUB 3 with an NCX for older readers: `mimetype` first and stored, a navigation document from
   the headings, chapters split at level-1 headings and page breaks, one style sheet, pictures in formats every
@@ -1072,23 +1072,12 @@ writer, so every e-book also reaches HWPX, PDF and images. The document model is
 - **MOBI / AZW / AZW3 / PRC** (`Ebooks/Mobi`, written from the MobileRead wiki's format description): PalmDB
   records, MOBI header and EXTH metadata, PalmDOC (LZ77) and HUFF/CDIC compression, MOBI 6 `filepos` links and
   `recindex` pictures, KF8 text rebuilt from the skeleton and fragment indexes with `kindle:pos` / `kindle:embed` /
-  `kindle:flow` references resolved, and plain PalmDOC (TEXtREAd) books. **AZW4** (Print Replica) gives back its PDF.
+  `kindle:flow` references resolved, and plain PalmDOC (TEXtREAd) books.
 - **FB2**: nested sections become headings, poems / epigraphs / citations / tables are kept, note links become
   footnotes, pictures come from the base64 binaries; the XML declaration's encoding (often windows-1251) is used.
   FB2 output nests sections by heading level.
-- **HTMLZ / TXTZ** (calibre's zipped formats) are read and written, with their `metadata.opf`.
-- **KEPUB** (Kobo, `Ebooks/Kepub.cs`, written from the format's public descriptions): EPUB → KEPUB copies the book
-  and changes only the XHTML documents of the spine. Every sentence becomes `<span class="koboSpan"
-  id="kobo.P.S">` (P counts the block elements of the chapter, S the sentences in it; a sentence ends at . ! ? …
-  followed by a space, or at the full-width 。！？), every picture gets a span of its own, and the body's content
-  is wrapped in `<div id="book-columns"><div id="book-inner">`. Scripts, styles, SVG and MathML are left alone; a
-  chapter that isn't well-formed XML (after HTML entities such as `&nbsp;` became character references) is copied
-  unchanged. Files are named `name.kepub.epub`, which tells Kobo devices to use their KEPUB reader. Other formats
-  reach KEPUB through EPUB (Markdown → EPUB → KEPUB); KEPUB → EPUB removes the markup again, and a KEPUB is read
-  like any EPUB.
-- **Comics**: CBZ, CBR, CB7, CBT and CBC (a ZIP of CBZ files) are opened with SharpCompress; pages are sorted
-  naturally ("page2" before "page10"). → PDF has one page per picture sized like the picture (JPEGs are embedded
-  as they are), → EPUB is fixed-layout, → CBZ repacks. PDF → CBZ renders the pages with PDFium at the preset DPI.
+- KEPUB (Kobo), comic book archives (CBZ, CBR, CB7, CBT, CBC), HTMLZ / TXTZ and AZW4 (Print Replica) are no formats
+  of TsuFiles (phiếu TG4 G4d, settings schema 87). A `name.kepub.epub` file is read as the EPUB it is.
 - Books with DRM (Adobe, Apple, Kindle) are refused with a clear message; TsuFiles does not remove DRM. KFX and
   Topaz books are recognised and refused too.
 
@@ -1099,7 +1088,7 @@ LIT, LRF, CHM, PDB, PML, RB, SNB, TCR and OEB → EPUB, and EPUB → MOBI, AZW3,
 EPUB is the hub, so for example FB2 → AZW3 is FB2 → EPUB (built in) → AZW3 (calibre). Its edges cost 20, so
 built-in routes always win where they exist.
 
-calibre also makes PDFs of EPUB, MOBI, AZW3, AZW, PRC, FB2, HTMLZ, TXTZ and the formats only it reads (one
+calibre also makes PDFs of EPUB, MOBI, AZW3, AZW, PRC, FB2 and the formats only it reads (one
 `ebook-convert` run: A4 with `--paper-size a4`, page numbers with `--pdf-page-numbers`, calibre's margins and font
 sizes; the built-in route ignores the preset's PDF options too). For long books it is much faster than the built-in
 route, HWPX writer → rhwp (a 640-page novel: about a minute against some 48 minutes, #127), but the built-in route

@@ -1,12 +1,10 @@
 // Book → EPUB 3 with an EPUB 2 NCX for older readers: "mimetype" first and stored, container.xml, an OPF with Dublin
 // Core metadata, a navigation document built from the headings, one XHTML file per chapter (split at level-1
 // headings and page breaks by XhtmlWriter), one style sheet and the pictures. Pictures in formats reading systems
-// do not all show (BMP, TIFF, WEBP, ...) are converted to PNG or JPEG. Fixed-layout books (comics) have one page
-// per picture, sized like the picture.
+// do not all show (BMP, TIFF, WEBP, ...) are converted to PNG or JPEG.
 
 using System.IO.Compression;
 using System.Text;
-using ImageMagick;
 using TsuFiles.Engines.Hwp.Hwpx;
 
 namespace TsuFiles.Engines.Ebooks;
@@ -41,30 +39,7 @@ internal static class EpubWriter
         foreach (var chapter in chapters)
             package.AddPage(chapter.FileName, XhtmlWriter.Page(chapter.Title ?? title, chapter.Body, language, "style.css", epub: true));
         package.Toc.AddRange(TableOfContents(chapters, title));
-        package.Save(outputPath, XhtmlWriter.Css, fixedLayout: false);
-    }
-
-    /// <summary>Writes a fixed-layout EPUB with one page per picture (comics).</summary>
-    /// <param name="pages">Picture files in reading order.</param>
-    public static void WriteFixedLayout(string title, IReadOnlyList<string> pages, string outputPath, string workFolder, CancellationToken cancellationToken)
-    {
-        var package = new EpubPackage(title, "en", new BookMetadata());
-        var imageFolder = EbookFiles.NewFolder(workFolder, "epub-images");
-        var count = 0;
-        foreach (var picture in pages)
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            if (package.AddImage(picture, imageFolder, cover: count == 0) is not { } source)
-                continue; // unreadable picture: leave the page out
-            var info = new MagickImageInfo(picture);
-            var page = $"p{++count:0000}.xhtml";
-            var head = $"<meta name=\"viewport\" content=\"width={info.Width}, height={info.Height}\"/>\n";
-            var body = $"<div class=\"page\"><img src=\"{XhtmlWriter.Escape(source)}\" alt=\"\" width=\"{info.Width}\" height=\"{info.Height}\"/></div>\n";
-            package.AddPage(page, XhtmlWriter.Page(title, body, "en", "style.css", epub: true, head));
-        }
-        if (count == 0)
-            throw new InvalidDataException("The comic contains no readable pictures.");
-        package.Save(outputPath, "body{margin:0;padding:0;}\n.page{margin:0;padding:0;}\nimg{display:block;margin:0;padding:0;}\n", fixedLayout: true);
+        package.Save(outputPath, XhtmlWriter.Css);
     }
 
     /// <summary>
@@ -129,7 +104,7 @@ internal sealed class EpubPackage(string title, string language, BookMetadata me
             _images[index] = _images[index] with { Cover = true };
     }
 
-    public void Save(string outputPath, string css, bool fixedLayout)
+    public void Save(string outputPath, string css)
     {
         var identifier = $"urn:uuid:{Guid.NewGuid()}";
         var temp = outputPath + ".tmp";
@@ -141,7 +116,7 @@ internal sealed class EpubPackage(string title, string language, BookMetadata me
             Text(zip, "META-INF/container.xml",
                 "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<container version=\"1.0\" xmlns=\"urn:oasis:names:tc:opendocument:xmlns:container\">\n" +
                 "<rootfiles><rootfile full-path=\"OEBPS/content.opf\" media-type=\"application/oebps-package+xml\"/></rootfiles>\n</container>\n");
-            Text(zip, "OEBPS/content.opf", Opf(identifier, fixedLayout));
+            Text(zip, "OEBPS/content.opf", Opf(identifier));
             Text(zip, "OEBPS/nav.xhtml", Nav());
             Text(zip, "OEBPS/toc.ncx", Ncx(identifier));
             Text(zip, "OEBPS/style.css", css);
@@ -158,13 +133,11 @@ internal sealed class EpubPackage(string title, string language, BookMetadata me
         File.Move(temp, outputPath, overwrite: true);
     }
 
-    private string Opf(string identifier, bool fixedLayout)
+    private string Opf(string identifier)
     {
         var sb = new StringBuilder();
         sb.Append("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n");
         sb.Append($"<package xmlns=\"http://www.idpf.org/2007/opf\" version=\"3.0\" unique-identifier=\"book-id\" xml:lang=\"{E(language)}\"");
-        if (fixedLayout)
-            sb.Append(" prefix=\"rendition: http://www.idpf.org/vocab/rendition/#\"");
         sb.Append(">\n<metadata xmlns:dc=\"http://purl.org/dc/elements/1.1/\">\n");
         sb.Append($"<dc:identifier id=\"book-id\">{identifier}</dc:identifier>\n");
         sb.Append($"<dc:title>{E(title)}</dc:title>\n");
@@ -178,8 +151,6 @@ internal sealed class EpubPackage(string title, string language, BookMetadata me
         sb.Append($"<meta property=\"dcterms:modified\">{DateTime.UtcNow:yyyy-MM-ddTHH:mm:ssZ}</meta>\n");
         if (_images.FindIndex(i => i.Cover) is var cover and >= 0)
             sb.Append($"<meta name=\"cover\" content=\"img{cover + 1}\"/>\n"); // EPUB 2 readers (and Kindle converters)
-        if (fixedLayout)
-            sb.Append("<meta property=\"rendition:layout\">pre-paginated</meta>\n<meta property=\"rendition:spread\">auto</meta>\n");
         sb.Append("</metadata>\n<manifest>\n");
         sb.Append("<item id=\"nav\" href=\"nav.xhtml\" media-type=\"application/xhtml+xml\" properties=\"nav\"/>\n");
         sb.Append("<item id=\"ncx\" href=\"toc.ncx\" media-type=\"application/x-dtbncx+xml\"/>\n");

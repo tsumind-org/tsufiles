@@ -25,17 +25,17 @@ public class FormatFieldsTests
     // Every specialist and legacy format.
     private static readonly string[] HiddenWithEverythingOff =
     [
-        "3g2", "3gp", "602", "ac3", "adoc", "ai", "amr", "ape", "arj", "ass", "au", "azw", "azw4", "bik",
+        "3g2", "3gp", "602", "ac3", "adoc", "ai", "amr", "ape", "arj", "ass", "au", "azw", "bik",
         "bz2", "cab", "caf", "cavs", "cdr", "cgm", "chm", "cpio", "cur", "cwk", "dav", "dbk", "dds", "deb",
         "dff", "dot", "dsf", "dss", "dts", "dv", "dwg", "eac3", "exr",
         "flc", "flv", "fodg", "fodp", "fods", "fodt", "geojson", "gpx", "gz", "h264", "h265", "har",
-        "hdr", "htmlz", "ipynb", "jar", "jp2", "jsonl", "kml", "kmz", "lha", "lit", "lrf", "lwp", "lz",
+        "hdr", "ipynb", "jar", "jp2", "jsonl", "kml", "kmz", "lha", "lit", "lrf", "lwp", "lz",
         "lzma", "m4s", "man", "mcw", "mediawiki", "miff", "mng", "mobi",
         "mod", "mp2", "mpc", "mxf", "oeb",
         "org", "pam", "pcx", "pdb", "pfm", "plt", "pml", "ppm", "prc", "psb", "psd",
         "psw", "qoi", "ras", "raw", "rb", "rm", "rpm", "rst", "scc", "sda", "sdc", "sdw", "sgi", "shp", "snb", "spx",
         "ssa", "sub", "swf", "tak", "tar", "tar7z", "tbz2", "tcr", "tex", "textile", "tgz", "tlz", "toml",
-        "tta", "ttml", "txtz", "txz", "typ", "tz", "usm", "vob", "voc", "w64", "wbmp", "wmf",
+        "tta", "ttml", "txz", "typ", "tz", "usm", "vob", "voc", "w64", "wbmp", "wmf",
         "wpd", "wtv", "wv", "xbm", "xcf", "xlt", "xpm", "xz", "yaml", "z"
     ];
 
@@ -51,13 +51,13 @@ public class FormatFieldsTests
                 "jsonl", "lz", "lzma", "m4s", "man", "miff", "pam", "pfm", "ppm", "qoi", "rpm", "tar", "tar7z",
                 "tbz2", "tgz", "tlz", "toml", "txz", "xbm", "xpm", "xz", "yaml"
             ] },
-        { "writing", ["adoc", "cgm", "dbk", "htmlz", "mediawiki", "org", "rst", "tex", "textile", "txtz", "typ"] },
+        { "writing", ["adoc", "cgm", "dbk", "mediawiki", "org", "rst", "tex", "textile", "typ"] },
         { "video-pro", [
                 "ac3", "ass", "cavs", "dav", "dts", "dv", "eac3", "h264", "h265", "mp2", "mxf", "scc", "ssa", "ttml"
             ] },
         { "audio-pro", ["ape", "dff", "dsf", "dss", "tak", "tta", "w64", "wv"] },
         { "legacy", [
-                "3g2", "3gp", "602", "amr", "arj", "au", "azw", "azw4", "cwk", "dot", "flv", "lha", "lit", "lrf",
+                "3g2", "3gp", "602", "amr", "arj", "au", "azw", "cwk", "dot", "flv", "lha", "lit", "lrf",
                 "lwp", "mcw", "mng", "mobi", "mod", "oeb", "pcx", "pdb", "pml", "prc", "psw", "ras", "rb", "rm",
                 "sda", "sdc", "sdw", "sgi", "snb", "spx", "sub", "swf", "tcr", "tz", "vob", "voc", "wbmp", "wmf",
                 "wpd", "wtv", "xlt", "z"
@@ -76,13 +76,13 @@ public class FormatFieldsTests
                 "ipynb", "jar", "jsonl", "lz", "lzma", "m4s", "man", "miff", "pam", "pfm", "ppm", "qoi",
                 "rpm", "tar", "tar7z", "tbz2", "tgz", "tlz", "toml", "txz", "xbm", "xpm", "xz", "yaml"
             ] },
-        { "writing", ["adoc", "cgm", "chm", "dbk", "htmlz", "mediawiki", "org", "rst", "tex", "textile", "txtz", "typ"] },
+        { "writing", ["adoc", "cgm", "chm", "dbk", "mediawiki", "org", "rst", "tex", "textile", "typ"] },
         { "video-pro", [
                 "ac3", "ass", "cavs", "dav", "dts", "dv", "eac3", "h264", "h265", "mp2", "mxf", "scc", "ssa", "ttml"
             ] },
         { "audio-pro", ["ape", "caf", "dff", "dsf", "dss", "mpc", "tak", "tta", "w64", "wv"] },
         { "legacy", [
-                "3g2", "3gp", "602", "amr", "arj", "au", "azw", "azw4", "cwk", "dot", "flc", "flv", "lha",
+                "3g2", "3gp", "602", "amr", "arj", "au", "azw", "cwk", "dot", "flc", "flv", "lha",
                 "lit", "lrf", "lwp", "mcw", "mng", "mobi", "mod", "mpc", "oeb", "pcx", "pdb", "pml", "prc",
                 "psw", "ras", "rb", "rm", "sda", "sdc", "sdw", "sgi", "snb", "spx", "sub", "swf", "tcr", "tz", "vob",
                 "voc", "wbmp", "wmf", "wpd", "wtv", "xlt", "z"
@@ -100,8 +100,8 @@ public class FormatFieldsTests
         "pub", "eml", "msg", "hwpx", "hwp", "xlsx", "xlsm", "xltx", "xls", "xlt", "ods", "ots", "fods", "csv", "tsv",
         "et", "numbers", "sdc", "pptx", "pptm", "potx", "potm", "ppsx", "ppt", "odp", "otp", "fodp", "key", "dps",
         "sda", "txt", "md", "html", "mhtml", "rst", "tex", "org", "adoc", "typ", "mediawiki", "dbk", "ipynb",
-        "textile", "man", "opml", "json", "jsonl", "yaml", "toml", "xml", "vcf", "har", "ics", "epub", "kepub",
-        "mobi", "azw3", "azw", "azw4", "prc", "fb2", "cbz", "cbr", "cb7", "cbt", "cbc", "htmlz", "txtz", "chm",
+        "textile", "man", "opml", "json", "jsonl", "yaml", "toml", "xml", "vcf", "har", "ics", "epub",
+        "mobi", "azw3", "azw", "prc", "fb2", "chm",
         "lit", "lrf", "pdb", "pml", "rb", "snb", "tcr", "oeb", "mp4", "m4v", "mov", "mkv", "webm", "avi", "wmv",
         "flv", "mpg", "ts", "m2ts", "3gp", "3g2", "ogv", "vob", "mod", "dv", "mxf", "rm", "swf", "wtv", "cavs",
         "usm", "m4s", "dav", "bik", "h265", "h264", "mp3", "m4a", "m4b", "aac", "wav", "flac", "ogg", "opus", "wma",
@@ -140,9 +140,9 @@ public class FormatFieldsTests
             new Dictionary<FormatGrade, int>
             {
                 [FormatGrade.Everyday] = 17,
-                [FormatGrade.General] = 93,
-                [FormatGrade.Specialist] = 89,
-                [FormatGrade.Legacy] = 48,
+                [FormatGrade.General] = 87,
+                [FormatGrade.Specialist] = 87,
+                [FormatGrade.Legacy] = 47,
             },
             counts);
     }

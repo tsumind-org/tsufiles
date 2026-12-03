@@ -1,5 +1,5 @@
-// HTML / XHTML → HDocument with AngleSharp (MIT), so HTML → HWPX / PDF needs no Pandoc and e-books (EPUB, MOBI,
-// HTMLZ) reuse the same reader for their chapters.
+// HTML / XHTML → HDocument with AngleSharp (MIT), so HTML → HWPX / PDF needs no Pandoc and e-books (EPUB, MOBI)
+// reuse the same reader for their chapters.
 //
 // Headings, paragraphs, inline formatting (b / strong / i / em / u / s / del / sub / sup / code / mark / small /
 // font and the basic inline CSS: colour, background, font-weight, font-style, font-size, text-decoration,

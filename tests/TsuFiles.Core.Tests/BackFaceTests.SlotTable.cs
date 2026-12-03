@@ -15,7 +15,7 @@ public partial class BackFaceTests
         ["spreadsheets"] = (["to-pdf", "to-xlsx", "to-csv", "merge-pdf"], ["tool-sheet-studio", "to-docx", "to-vcf", "to-ics", "zip-all"]),
         ["presentations"] = (["to-pdf", "to-png", "to-jpg", "to-pptx", "merge-pdf"], ["to-odp", "pdf-long-image", "to-docx", "zip-all"]),
         ["text"] = (["to-pdf", "to-docx", "to-html", "to-txt"], ["to-md", "to-odt", "merge-pdf", "zip-all"]),
-        ["ebooks"] = (["to-pdf", "to-epub", "to-docx", "to-txt", "to-fb2", "to-kepub"], ["to-md", "zip-all"]),
+        ["ebooks"] = (["to-pdf", "to-epub", "to-docx", "to-txt", "to-fb2"], ["to-md", "zip-all"]), // KEPUB left with schema 87
         ["video"] = (["to-mp4", "mp4-720", "to-mov", "to-gif", "to-mp3", "extract-subtitles"], ["tool-clip", "crop-video", "compress-video", "merge-videos", "remove-metadata", "mp4-av1", "extract-frames-png", "zip-all"]),
         ["audio"] = (["to-mp3", "mp3-128", "to-m4a", "to-wav", "to-flac"], ["compress-audio", "merge-audio", "remove-metadata", "to-alac", "zip-all"]),
         ["subtitles"] = (["to-srt", "to-vtt"], ["zip-all"]),

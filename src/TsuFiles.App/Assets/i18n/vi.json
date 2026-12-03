@@ -224,7 +224,7 @@
   "engine.archive.name": "Tệp nén (7-Zip)",
   "engine.archive.description": "Giải nén ZIP, 7Z, RAR, TAR, ISO và nhiều định dạng khác, và nén thành ZIP, 7Z hoặc TAR.GZ (7-Zip).",
   "engine.ebook.name": "Sách điện tử (tích hợp)",
-  "engine.ebook.description": "EPUB, MOBI, AZW3, FB2 và truyện tranh (CBZ, CBR) sang PDF, EPUB, DOCX và văn bản.\nCũng chuyển tài liệu sang EPUB, EPUB sang KEPUB cho Kobo và PDF sang CBZ.",
+  "engine.ebook.description": "EPUB, MOBI, AZW3 và FB2 sang PDF, EPUB, DOCX và văn bản.\nCũng chuyển tài liệu sang EPUB và FB2.",
   "engine.subtitle.name": "Phụ đề (tích hợp)",
   "engine.subtitle.description": "Phụ đề: SRT, ASS/SSA, WebVTT, SAMI (SMI), LRC, TTML, MicroDVD và SCC chuyển đổi qua lại, lưu dưới dạng UTF-8.\nTệp SMI và SRT tiếng Hàn ở CP949 / EUC-KR được đọc đúng.",
   "engine.ffmpeg.description": "Video và âm thanh: MP4, MOV, MKV, WEBM, MP3, M4A, WAV, FLAC và nhiều định dạng khác.\nCũng trích xuất âm thanh và phụ đề, tạo ảnh động GIF và APNG và lưu ảnh dưới dạng HEIC.",

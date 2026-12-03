@@ -1,4 +1,4 @@
-// HDocument → clean XHTML with one small style sheet: the chapters of EPUB files, the page of HTMLZ, and single-page
+// HDocument → clean XHTML with one small style sheet: the chapters of EPUB files and single-page
 // HTML exports. Structure is kept (headings, paragraphs with alignment and indents, lists, tables with spans,
 // pictures, links and anchors, footnotes); page setup, headers and footers are left to the reading system.
 //
@@ -107,7 +107,7 @@ internal sealed class XhtmlWriter
     }
 
     /// <summary>A complete page around a body written by <see cref="Write"/>.</summary>
-    /// <param name="styleSheet">Linked style sheet (EPUB, HTMLZ); null embeds <see cref="Css"/>.</param>
+    /// <param name="styleSheet">Linked style sheet (EPUB); null embeds <see cref="Css"/>.</param>
     /// <param name="epub">An EPUB content document: XML declaration and the epub namespace (else plain HTML5).</param>
     /// <param name="head">Extra markup for &lt;head&gt; (e.g. a viewport for fixed-layout pages).</param>
     public static string Page(string title, string body, string language, string? styleSheet, bool epub, string head = "")

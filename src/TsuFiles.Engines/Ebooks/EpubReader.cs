@@ -38,7 +38,7 @@ internal static class EpubReader
             if (item.MediaType is "application/xhtml+xml" or "text/html" or "application/xml" || item.MediaType.Length == 0 && item.Path.EndsWith("html", StringComparison.OrdinalIgnoreCase))
                 chapters.Add(item.Path);
             else if (item.MediaType.StartsWith("image/", StringComparison.Ordinal))
-                chapters.Add(ImagePage(item.Path)); // a picture in the spine (comics, covers) is a page of its own
+                chapters.Add(ImagePage(item.Path)); // a picture in the spine (picture books, covers) is a page of its own
         }
         if (chapters.Count == 0)
             throw new InvalidDataException("The EPUB has no readable chapters.");

@@ -1,16 +1,16 @@
 ---
 import TaiLieu from '../components/TaiLieu.astro';
 
-// Khớp `tsufiles formats` (FormatRegistry, 247 định dạng sau TG4 G4b). Chỉ số: 2 LibreOffice, 3 FFmpeg.
+// Khớp `tsufiles formats` (FormatRegistry, 238 định dạng sau TG4 G4d). Chỉ số: 2 LibreOffice, 3 FFmpeg.
 const bang: { nhom: string; tu: string; sang: string }[] = [
   { nhom: 'Ảnh', tu: 'JPG, PNG, WEBP, AVIF, TIFF, BMP, GIF, APNG, ICO, JPEG XL, JPEG 2000, PSD/PSB, TGA, PPM, HEIC, QOI, DDS, PCX, MNG, CUR...; đọc được GIMP XCF, RAW máy ảnh (CR2, CR3, NEF, ARW, DNG...), OpenEXR, HDR, JPEG XR (Windows)', sang: 'Bất kỳ định dạng nào bên trái (HEIC³), PDF, SVG (vẽ lại nét), đổi cỡ, ảnh xám; Live Photo, Motion Photo sang video (MP4, MOV³)' },
   { nhom: 'Đồ họa vector', tu: 'SVG, SVGZ, EMF, WMF, AI (bản lưu kèm PDF); CDR, VSD, CGM, ODG, FODG²', sang: 'PDF (giữ vector), PNG và ảnh khác; SVG ↔ SVGZ; SVG sang DXF/DWG, EMF, WMF, ODG²' },
-  { nhom: 'PDF', tu: 'PDF', sang: 'DOCX, TXT, PNG, JPG, TIFF, CBZ, PPTX (mỗi trang một ảnh), SVG²; ghép (theo thứ tự bạn chọn), tách, chọn trang, nén cho nhẹ' },
+  { nhom: 'PDF', tu: 'PDF', sang: 'DOCX, TXT, PNG, JPG, TIFF, PPTX (mỗi trang một ảnh), SVG²; ghép (theo thứ tự bạn chọn), tách, chọn trang, nén cho nhẹ' },
   { nhom: 'Văn bản', tu: 'DOCX, DOCM, DOTX, EML, Outlook MSG; DOC, ODT, FODT, OTT, RTF, WPS, WPD, Pages, ClarisWorks, MacWrite, T602...²', sang: 'PDF, DOCX, EPUB, TXT, HTML; MSG sang EML; ODT, FODT, OTT²' },
   { nhom: 'Bảng tính', tu: 'XLSX, XLSM, XLS, XLT, ODS, CSV, TSV; OTS, FODS, Numbers, ET²', sang: 'PDF, XLSX, ODS, CSV, TSV, JSON, HTML; XLT, OTS²' },
   { nhom: 'Trình chiếu', tu: 'PPTX, PPTM, POTX, POTM, PPSX; PPT, ODP, OTP, FODP, Keynote²', sang: 'PDF, PNG, JPG, DOCX; OTP²' },
   { nhom: 'Chữ, mã nguồn', tu: 'TXT, LOG, mã script (PY, PAC, BAT, COMMAND: chỉ đọc, không bao giờ chạy), Markdown, HTML; đọc được MHTML (trang web đã lưu)', sang: 'TXT UTF-8, PDF, DOCX, EPUB, HTML, Markdown' },
-  { nhom: 'Sách điện tử', tu: 'EPUB, KEPUB, MOBI, AZW3, AZW, AZW4, FB2, CBZ, CBR, CB7, HTMLZ, TXTZ', sang: 'PDF, EPUB, KEPUB (Kobo), FB2, DOCX, TXT, HTML, Markdown' },
+  { nhom: 'Sách điện tử', tu: 'EPUB, MOBI, AZW3, AZW, FB2', sang: 'PDF, EPUB, FB2, DOCX, TXT, HTML, Markdown' },
   { nhom: 'Video³', tu: 'MP4, MOV, MKV, WEBM, AVI, WMV, FLV, MPEG, Video CD (DAT), TS, M2TS, 3GP, OGV, VOB...', sang: 'MP4 (H.264, HEVC, AV1), WEBM, MOV, MKV, AVI, GIF, APNG, MP3, M4A, 720p; phụ đề (SRT, ASS, WebVTT)' },
   { nhom: 'Âm thanh³', tu: 'MP3, M4A, AAC, WAV, FLAC, OGG, OPUS, WMA, AIFF, AMR, APE, WavPack, TTA, DSD (DSF, DFF), DTS, AC3, E-AC3...', sang: 'MP3, M4A (AAC, ALAC), WAV, FLAC, OGG, OPUS, AAC, WavPack, TTA, W64, AC3, E-AC3' },
   { nhom: 'Phụ đề', tu: 'SRT, ASS/SSA, WebVTT, SAMI (SMI), LRC, TTML, MicroDVD, SCC', sang: 'Chuyển qua lại, luôn ra UTF-8' },

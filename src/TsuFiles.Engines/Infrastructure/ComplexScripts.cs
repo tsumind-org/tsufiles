@@ -448,7 +448,7 @@ internal static partial class ComplexScripts
             "xlsx" or "xlsm" or "xltx" => Xml("xl/", "sharedStrings") || Xml("xl/worksheets/", "sheet"),
             "hwpx" => Xml("Contents/", "section"),
             "odt" or "ods" or "odp" => name.Equals("content.xml", StringComparison.OrdinalIgnoreCase),
-            // EPUB, HTMLZ, TXTZ, ...: the chapters.
+            // EPUB, ...: the chapters.
             _ => !name.StartsWith("META-INF/", StringComparison.OrdinalIgnoreCase)
                  && (name.EndsWith(".xhtml", StringComparison.OrdinalIgnoreCase) || name.EndsWith(".html", StringComparison.OrdinalIgnoreCase)
                      || name.EndsWith(".htm", StringComparison.OrdinalIgnoreCase) || name.EndsWith(".txt", StringComparison.OrdinalIgnoreCase)),

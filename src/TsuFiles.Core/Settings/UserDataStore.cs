@@ -290,6 +290,7 @@ public sealed class UserDataStore
         SettingsMigrations.RemoveNicheG4a(Presets, bundle.Profiles); // nor game packs, DST, FIT, WBPZ since schema 84
         SettingsMigrations.RemoveNicheG4b(bundle.Profiles); // nor FITS, DICOM, KRA, LIVP, Photo CD since schema 85
         SettingsMigrations.RemoveLivePhotoCreation(Presets, bundle.Profiles); // nor Live / Motion Photo making since 86
+        SettingsMigrations.RemoveNicheEbooks(Presets, bundle.Profiles); // nor KEPUB, comics, HTMLZ / TXTZ, AZW4 since 87
         // Mixed-selection profiles stay mixed: several may exist, and the catch-all is the first one with nothing
         // checked, so an imported one added at the end never replaces ours.
         foreach (var profile in bundle.Profiles)
@@ -683,18 +684,11 @@ internal static class SettingsMigrations
         }
 
         // v11: more document formats (Org, AsciiDoc, Typst, ... through Pandoc; flat OpenDocument, templates,
-        //      ClarisWorks, ... through LibreOffice; KEPUB built in). Built-in donuts learn the new extensions unless
-        //      another donut already has them, and the e-books donut gets KEPUB after MOBI.
+        //      ClarisWorks, ... through LibreOffice). Built-in donuts learn the new extensions unless another donut
+        //      already has them. The e-books donut also got KEPUB after MOBI, which schema 87 takes away again: it is no
+        //      longer added.
         if (from < 11)
-        {
-            if (presets.All(p => p.Id != "to-kepub"))
-            {
-                presets.Add(BuiltInData.CreatePresets().Single(p => p.Id == "to-kepub"));
-                changed = true;
-                changed |= Offer(presets, profiles, "ebooks", "to-kepub", "to-mobi");
-            }
             changed |= LearnExtensions(profiles, out _);
-        }
 
         // v12: HEVC / AV1 video, ALAC and the new audio formats (WavPack, TTA, APE, DSD, ...), and a subtitles donut
         //      after the audio donut. The video donut offers "MP4 HEVC" and "Extract subtitles".
@@ -1171,8 +1165,37 @@ internal static class SettingsMigrations
         //      built-in presets leave the library and every donut; taking the video out of one stays.
         if (from < 86)
             changed |= RemoveLivePhotoCreation(presets, profiles);
+        // v87 (TsuFiles, phiếu TG4 G4d): Kobo KEPUB, comic book archives (CBZ, CBR, CB7, CBT, CBC), calibre's HTMLZ / TXTZ
+        //      and Kindle Print Replica (AZW4) are no formats of TsuFiles. Their built-in presets leave the library and
+        //      every donut, and donuts forget their extensions. The user's own presets for them stay and say no engine
+        //      converts them.
+        if (from < 87)
+            changed |= RemoveNicheEbooks(presets, profiles);
         return changed;
     }
+
+    /// <summary>
+    /// Schema 87 on a library, or on a bundle as it is imported: the built-in KEPUB and CBZ presets and the extensions of
+    /// the e-book formats removed in phiếu TG4 G4d leave. Returns true when something changed.
+    /// </summary>
+    internal static bool RemoveNicheEbooks(List<Preset> presets, List<ToolbarProfile> profiles)
+    {
+        var changed = presets.RemoveAll(p => NicheEbookPresets.Contains(p.Id)) > 0;
+        foreach (var profile in profiles)
+        {
+            changed |= profile.PresetIds.RemoveAll(NicheEbookPresets.Contains) > 0;
+            changed |= profile.BackPresetIds?.RemoveAll(NicheEbookPresets.Contains) > 0;
+            changed |= profile.Extensions.RemoveAll(NicheEbookExtensions.Contains) > 0;
+        }
+        return changed;
+    }
+
+    /// <summary>Built-in e-book presets removed in schema 87 (phiếu TG4 G4d).</summary>
+    internal static readonly HashSet<string> NicheEbookPresets = ["to-kepub", "to-cbz"];
+
+    /// <summary>Extensions of the e-book formats removed in schema 87 (phiếu TG4 G4d).</summary>
+    internal static readonly HashSet<string> NicheEbookExtensions =
+        new(["kepub.epub", "kepub", "cbz", "cbr", "cb7", "cbt", "cbc", "htmlz", "txtz", "azw4"], StringComparer.OrdinalIgnoreCase);
 
     /// <summary>
     /// Schema 86 on a library, or on a bundle as it is imported: the built-in presets that made a Live / Motion Photo

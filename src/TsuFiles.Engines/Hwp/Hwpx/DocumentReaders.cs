@@ -48,14 +48,11 @@ internal static class DocumentReaders
         ["html"] = HtmlReader.Read,
         ["mhtml"] = MhtmlArchive.ReadDocument, // the saved page with its pictures, sanitized like an e-mail
         ["epub"] = EpubReader.Read,
-        ["kepub"] = EpubReader.Read, // a Kobo EPUB: its koboSpan markup is plain spans to the HTML reader
         ["mobi"] = MobiReader.Read,
         ["azw3"] = MobiReader.Read,
         ["azw"] = MobiReader.Read,
         ["prc"] = MobiReader.Read,
         ["fb2"] = Fb2Reader.Read,
-        ["htmlz"] = ZippedText.ReadHtmlz,
-        ["txtz"] = ZippedText.ReadTxtz,
     };
 
     /// <summary>Formats read without any optional engine.</summary>
