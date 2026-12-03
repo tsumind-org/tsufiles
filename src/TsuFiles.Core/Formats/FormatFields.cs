@@ -27,7 +27,7 @@ public enum FormatGrade
 }
 
 /// <summary>A group of people who make formats. Fields that can be turned off hide the formats only they make.</summary>
-/// <param name="Id">Lower-case id: a category name (<c>image</c>, <c>model3d</c>) or one of the extra fields.</param>
+/// <param name="Id">Lower-case id: a category name (<c>image</c>, <c>cad</c>) or one of the extra fields.</param>
 /// <param name="CanTurnOff">Whether a user can turn the field off.</param>
 /// <param name="OnByDefault">Whether the field is on in a new install.</param>
 public sealed record FormatField(string Id, bool CanTurnOff, bool OnByDefault);
@@ -35,7 +35,7 @@ public sealed record FormatField(string Id, bool CanTurnOff, bool OnByDefault);
 /// <summary>Fields and grades of every format, and whether a format is shown with some fields turned off.</summary>
 public static class FormatFields
 {
-    private static readonly HashSet<string> TurnOffCategories = new(["cad", "model3d", "geo"], StringComparer.OrdinalIgnoreCase);
+    private static readonly HashSet<string> TurnOffCategories = new(["cad", "geo"], StringComparer.OrdinalIgnoreCase);
 
     /// <summary>Every field: one per category (named after it), then the fields that aren't categories.</summary>
     public static IReadOnlyList<FormatField> All { get; } =
@@ -74,15 +74,15 @@ public static class FormatFields
         ]),
         (FormatGrade.Specialist,
         [
-            "jp2", "psd", "psb", "ppm", "icns", "qoi", "dds", "cur", "xpm", "xbm", "pam", "pfm", "miff", "dcm",
+            "jp2", "psd", "psb", "ppm", "qoi", "dds", "cur", "xpm", "xbm", "pam", "pfm", "miff", "dcm",
             "exr", "hdr", "fits", "xcf", "kra", "raw", "ai", "cdr", "cgm", "plt", "dst", "fodg", "fodt",
             "fods", "fodp", "rst", "tex", "org", "adoc", "typ", "mediawiki", "dbk", "ipynb", "textile", "man",
             "jsonl", "yaml", "toml", "har", "htmlz", "txtz", "chm", "dv", "mxf", "cavs", "usm", "m4s", "dav", "bik",
             "h265", "h264", "ac3", "caf", "mp2", "dss", "wv", "tta", "w64", "eac3", "ape", "tak", "dsf", "dff",
             "dts", "tar", "tgz", "tbz2", "txz", "tar7z", "tlz", "gz", "bz2", "xz", "lz", "lzma", "jar", "mcpack", "mcaddon",
             "mcworld", "mctemplate", "mrpack", "cab",
-            "cpio", "deb", "rpm", "dwg", "ass", "ssa", "ttml", "scc", "glb", "gltf",
-            "stl", "obj", "3mf", "ply", "fbx", "geojson", "kml", "kmz", "gpx", "shp", "fit"
+            "cpio", "deb", "rpm", "dwg", "ass", "ssa", "ttml", "scc",
+            "geojson", "kml", "kmz", "gpx", "shp", "fit"
         ]),
         (FormatGrade.Legacy,
         [
@@ -105,7 +105,7 @@ public static class FormatFields
         // Software work: raw image formats of graphics tools, app icons and cursors, config and data files, flat XML
         // ODF for version control, man pages, streaming segments, packages and compressed archives.
         ([
-            "ppm", "icns", "qoi", "cur", "xpm", "xbm", "pam", "pfm", "miff", "fodg", "fodt", "fods", "fodp", "man",
+            "ppm", "qoi", "cur", "xpm", "xbm", "pam", "pfm", "miff", "fodg", "fodt", "fods", "fodp", "man",
             "jsonl", "yaml", "toml", "har", "m4s", "tar", "tgz", "tbz2", "txz", "tar7z", "tlz", "gz", "bz2", "xz",
             "lz", "lzma", "jar", "cab", "cpio", "deb", "rpm"
         ], ["developer"]),
@@ -118,8 +118,6 @@ public static class FormatFields
         ], ["video-pro"]),
         // Lossless archiving and recorders.
         (["dss", "wv", "tta", "w64", "ape", "tak", "dsf", "dff"], ["audio-pro"]),
-        // 3D printing exports from CAD designs (STL, 3MF) and CAD models handed to renderers (OBJ).
-        (["stl", "obj", "3mf"], ["model3d", "cad"]),
         // JPEG 2000: digital cinema, archives and medical imaging.
         (["jp2"], ["design", "science"]),
         // Jupyter notebooks: development and data science.

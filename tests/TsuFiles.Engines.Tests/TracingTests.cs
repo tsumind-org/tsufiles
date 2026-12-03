@@ -398,15 +398,6 @@ public class TracingTests(EngineFixture fx) : IClassFixture<EngineFixture>
         Assert.Equal("pdfsharp", Assert.Single(planner.Plan(from, "pdf")!.Steps).Converter.Id);
     }
 
-    [Fact]
-    public void Icns_is_traced_through_png()
-    {
-        var route = fx.Catalog.CreatePlanner().Plan("icns", "svg");
-
-        Assert.NotNull(route);
-        Assert.Equal(["png", "svg"], route.Steps.Select(s => s.To));
-    }
-
     [Theory]
     [InlineData("pdf")]
     [InlineData("ai")]

@@ -475,7 +475,6 @@
           "PDFtoImage": "[5.2.1, )",
           "PdfPig": "[0.1.16, )",
           "SharpCompress": "[1.0.0, )",
-          "SharpGLTF.Core": "[1.0.7, )",
           "SkiaSharp": "[3.119.4, )",
           "SkiaSharp.NativeAssets.Linux.NoDependencies": "[3.119.4, )",
           "Svg.Skia": "[5.1.1, )",
@@ -719,12 +718,6 @@
         "requested": "[1.0.0, )",
         "resolved": "1.0.0",
         "contentHash": "bdBq9V2epw7KBX3TeA+lxnKU8dD61tsqVuyuo5cAXj4d+9+fcIQObTr0705oTWnPDRhjRx3TpgOFbYYAMObpaw=="
-      },
-      "SharpGLTF.Core": {
-        "type": "CentralTransitive",
-        "requested": "[1.0.7, )",
-        "resolved": "1.0.7",
-        "contentHash": "dZHCUl2jH1ViiLbAwyYbVfZnFqsF1e/9OhZAfLBoggOpqnsbgKQghldK3LnobmtNRp6GNZMyaNkPceqERkqmsQ=="
       },
       "SharpHook": {
         "type": "CentralTransitive",

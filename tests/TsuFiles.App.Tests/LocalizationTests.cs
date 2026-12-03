@@ -78,7 +78,7 @@ public partial class LocalizationTests
             "toolbar.tab.all",
             "toolbar.tab.media",
             "toolbar.tab.edit",
-            "toolbar.tab.model3d_cad",
+            "toolbar.tab.cad",
             "format.category.Image",
             "format.category.Document",
             "format.category.Geo",

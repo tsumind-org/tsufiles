@@ -28,7 +28,7 @@
       sẽ cần rà theo phiếu con); (2) cập nhật một chạm, Windows cài theo người dùng `%LOCALAPPDATA%\Programs\TsuMIND\<Sp>`;
       (3) Phase TM-L đổi thư mục `~/projects/tsudev-*` → `tsumind-*` (symlink tên cũ). Mục (1) đã làm ở Phase NB1R (#198);
       mục (2) chờ phiếu con.
-- [ ] ⚡ TIẾP THEO: (1) Phase TG3 (bỏ 3D/ICNS, gói nhẹ) → TG4 (bỏ định dạng ngách) → TG5 (tăng cường
+- [ ] ⚡ TIẾP THEO: (1) Phase TG3 (G3c xong #211; còn G5 gói nhẹ, G6 tài liệu + website) → TG4 (bỏ định dạng ngách) → TG5 (tăng cường
       văn phòng). (2) Phase WEB2 chuẩn hoá website. Rồi INT1 đợt 2. NB1R còn: đo chế độ máy bay + proxy trên Windows trước phát hành.
 - [ ] HH1 (03/12): `## Kế hoạch huy hiệu` ở `docs/PLAN.md` + mục lục `docs/certification/README.md`; hồ sơ BP 16719 sửa
       `homepage_url` → `files.tsumind.com` (đã nộp). 👤 chốt 03/12 (chi phí 0) - HD4R đã áp (#208). Còn: C1 silver; soạn C4.
@@ -67,7 +67,7 @@
 
 - PR Dependabot NuGet: chạy `tools/cap-nhat-lock-nuget.sh` (lock file, `--locked-mode`); ở bản phát hành kiểm
   `*.intoto.jsonl` (phiếu `20261116-01`).
-- Lỗi môi trường đã biết (không do mã): `AnnotationTests.A_pen_line_text...` đỏ cục bộ (thiếu phông Hàn trên WSL);
+- Lỗi môi trường đã biết (không do mã): `AnnotationTests.A_pen_line_text...`, `CadTests.Dxf_to_svg_has_paths_and_text` đỏ cục bộ (thiếu phông Hàn trên WSL);
   `ArchiveTests.Combine...` đỏ khi `/tmp` (tmpfs) còn < 100 MB.
 - Tệp mẫu của chủ dự án `So_Do.pdf`, `pdf-1.pdf`, `pptx-1.pptx` ở thư mục gốc: KHÔNG commit.
 - .NET SDK ở `~/.dotnet` nếu chưa vào PATH: `export DOTNET_ROOT=$HOME/.dotnet PATH=$HOME/.dotnet:$PATH`.
@@ -79,6 +79,9 @@
 
 ## Đã hoàn thành (mới nhất trên cùng)
 
+- 03/12/2026 - Phase TG3 G3c (#211): bỏ mô hình 3D, ảnh → phù điêu 3D, ICNS; schema 83 (`SettingsMigrations.Remove3dIcns`), gỡ
+  SharpGLTF + lock file, tab "CAD". Bước di trú v15/v22 không còn thêm 3D (chạy lại vẫn bất biến). `CadTests.Dxf_to_svg...` đỏ cục bộ
+  cùng nguyên nhân thiếu phông Hàn như `AnnotationTests`. Website `/dinh-dang/` còn 3D/ICNS, "hơn 260" - sửa ở G6.
 - 03/12/2026 - Sync bộ quy ước v13.0.0 → v13.8.0 (cổng đạt, 10 lưu ý cũ). Phiếu KN9R: mục `## Chờ chủ dự án` đầu STATE (nhóm C/DỪNG),
   `AGENTS.md` B.4 trỏ quy trình gộp 6.3.1 + ADR-0014; repo không có tệp cấu hình quyền riêng. Đóng HD3 (mục 4), HD4R (mục 5), FM1 (website đã có Chivo Mono từ STD50, kiểm production).
   Máy: `actionlint` 1.7.12 vào `~/.local/bin` (sha256 `8aca8db9...` khớp checksums bản phát hành, sạch mọi workflow), `zizmor` 1.33.1 qua `uv tool`.

@@ -15,7 +15,6 @@ using System.IO.Compression;
 using System.Text;
 using TsuFiles.Engines.Archives;
 using TsuFiles.Engines.Ebooks;
-using TsuFiles.Engines.Icns;
 using TsuFiles.Tests.Fuzz;
 
 namespace TsuFiles.Engines.Tests;
@@ -60,19 +59,6 @@ public sealed partial class ForkFuzzTests : IDisposable
         var seed = EbookBuilders.Mobi("<html><body><p>tsufiles <b>fuzz</b></p><mbp:pagebreak/><p>hai</p></body></html>", [],
             new EbookBuilders.MobiOptions(Compression: compression));
         FuzzFile("mobi", seed, path => MobiReader.ReadBook(path, _folder));
-    }
-
-    [Fact]
-    public void Icns_parser_and_decoders_survive_mutations()
-    {
-        var argb = new byte[4 + 16 * 16 * 4];
-        "ARGB"u8.CopyTo(argb);
-        var seed = IcnsFile.Write([new IcnsEntry("ic04", argb), new IcnsEntry("is32", new byte[16 * 16 * 3]), new IcnsEntry("s8mk", new byte[256])]);
-        Fuzz("ICNS", seed, data =>
-        {
-            foreach (var candidate in IcnsFile.Candidates(IcnsFile.Parse(data)))
-                _ = candidate.Decode?.Invoke();
-        });
     }
 
     [Fact]

@@ -116,9 +116,9 @@ dự án, lọc theo tên lớp nên mục tiêu mới tự vào workflow).
 | Bộ đọc | Mục tiêu fuzz |
 | --- | --- |
 | MOBI/PalmDOC/HUFF-CDIC, Palm database | Có (11/11/2026) |
-| ICNS | Có (11/11/2026) |
+| ICNS | Bỏ cùng định dạng (schema 83, 03/12/2026) |
 | Đường dẫn mục tệp nén (`ArchiveSafety`) | Kiểm thuộc tính (11/11/2026) |
-| STL, PLY, OBJ, GLB, 3MF, FBX | Có (02/12/2026) |
+| STL, PLY, OBJ, GLB, 3MF, FBX | Bỏ cùng định dạng (schema 83, 03/12/2026) |
 | FIT (GPS) | Có (02/12/2026) |
 | ALZ, EGG | Có (02/12/2026) |
 | DICOM, FITS, APNG | Có (02/12/2026). Lượt đầu 5.000 vòng tìm ra 2 lỗi đã sửa: APNG khung khổng lồ/quá cao làm treo (trần 64 MP, cạnh 16.384), EGG độ dài tên 32 bit cấp phát 1,8 GiB (trần 64 KB); giữ làm test hồi quy |

@@ -13,7 +13,7 @@ public class FormatFieldsTests
     private static readonly FileFormat[] Formats = [.. FormatRegistry.Known.Where(f => f.Id != FormatRegistry.Folder)];
 
     private static readonly string[] TurnOffFields =
-        ["cad", "model3d", "geo", "game", "design", "science", "developer", "writing", "video-pro", "audio-pro", "legacy"];
+        ["cad", "geo", "game", "design", "science", "developer", "writing", "video-pro", "audio-pro", "legacy"];
 
     private static HashSet<string> Off(params string[] fields) => new(fields);
 
@@ -25,16 +25,16 @@ public class FormatFieldsTests
     // Every specialist and legacy format.
     private static readonly string[] HiddenWithEverythingOff =
     [
-        "3g2", "3gp", "3mf", "602", "ac3", "adoc", "ai", "amr", "ape", "arj", "ass", "au", "azw", "azw4", "bik",
+        "3g2", "3gp", "602", "ac3", "adoc", "ai", "amr", "ape", "arj", "ass", "au", "azw", "azw4", "bik",
         "bz2", "cab", "caf", "cavs", "cdr", "cgm", "chm", "cpio", "cur", "cwk", "dav", "dbk", "dcm", "dds", "deb",
-        "dff", "dot", "dsf", "dss", "dst", "dts", "dv", "dwg", "eac3", "exr", "fbx", "fit", "fits",
-        "flc", "flv", "fodg", "fodp", "fods", "fodt", "geojson", "glb", "gltf", "gpx", "gz", "h264", "h265", "har",
-        "hdr", "htmlz", "icns", "ipynb", "jar", "jp2", "jsonl", "kml", "kmz", "kra", "lha", "lit", "lrf", "lwp", "lz",
+        "dff", "dot", "dsf", "dss", "dst", "dts", "dv", "dwg", "eac3", "exr", "fit", "fits",
+        "flc", "flv", "fodg", "fodp", "fods", "fodt", "geojson", "gpx", "gz", "h264", "h265", "har",
+        "hdr", "htmlz", "ipynb", "jar", "jp2", "jsonl", "kml", "kmz", "kra", "lha", "lit", "lrf", "lwp", "lz",
         "lzma", "m4s", "man", "mcaddon", "mcpack", "mctemplate", "mcw", "mcworld", "mediawiki", "miff", "mng", "mobi",
-        "mod", "mp2", "mpc", "mrpack", "mxf", "obj", "oeb",
-        "org", "pam", "pcd", "pcx", "pdb", "pfm", "plt", "ply", "pml", "ppm", "prc", "psb", "psd",
+        "mod", "mp2", "mpc", "mrpack", "mxf", "oeb",
+        "org", "pam", "pcd", "pcx", "pdb", "pfm", "plt", "pml", "ppm", "prc", "psb", "psd",
         "psw", "qoi", "ras", "raw", "rb", "rm", "rpm", "rst", "scc", "sda", "sdc", "sdw", "sgi", "shp", "snb", "spx",
-        "ssa", "stl", "sub", "swf", "tak", "tar", "tar7z", "tbz2", "tcr", "tex", "textile", "tgz", "tlz", "toml",
+        "ssa", "sub", "swf", "tak", "tar", "tar7z", "tbz2", "tcr", "tex", "textile", "tgz", "tlz", "toml",
         "tta", "ttml", "txtz", "txz", "typ", "tz", "usm", "vob", "voc", "w64", "wbmp", "wmf",
         "wpd", "wtv", "wv", "xbm", "xcf", "xlt", "xpm", "xz", "yaml", "z"
     ];
@@ -42,13 +42,12 @@ public class FormatFieldsTests
     public static TheoryData<string, string[]> HiddenWithOneFieldOff => new()
     {
         { "cad", ["dwg"] },
-        { "model3d", ["fbx", "glb", "gltf", "ply"] },
         { "geo", ["fit", "geojson", "gpx", "kml", "kmz", "shp"] },
         { "game", ["bik", "dds", "mcaddon", "mcpack", "mctemplate", "mcworld", "mrpack", "usm"] },
         { "design", ["ai", "cdr", "dst", "exr", "hdr", "kra", "plt", "psb", "psd", "raw", "xcf"] },
         { "science", ["dcm", "fits"] },
         { "developer", [
-                "bz2", "cab", "cpio", "cur", "deb", "fodg", "fodp", "fods", "fodt", "gz", "har", "icns", "jar",
+                "bz2", "cab", "cpio", "cur", "deb", "fodg", "fodp", "fods", "fodt", "gz", "har", "jar",
                 "jsonl", "lz", "lzma", "m4s", "man", "miff", "pam", "pfm", "ppm", "qoi", "rpm", "tar", "tar7z",
                 "tbz2", "tgz", "tlz", "toml", "txz", "xbm", "xpm", "xz", "yaml"
             ] },
@@ -67,15 +66,14 @@ public class FormatFieldsTests
 
     public static TheoryData<string, string[]> FieldMembers => new()
     {
-        { "cad", ["3mf", "dwg", "dxf", "obj", "stl"] },
-        { "model3d", ["3mf", "fbx", "glb", "gltf", "obj", "ply", "stl"] },
+        { "cad", ["dwg", "dxf"] },
         { "geo", ["fit", "geojson", "gpx", "kml", "kmz", "shp"] },
         { "game", ["bik", "dds", "flc", "mcaddon", "mcpack", "mctemplate", "mcworld", "mrpack", "tga", "usm"] },
         { "design", ["ai", "cdr", "dst", "exr", "hdr", "jp2", "kra", "pcd", "plt", "psb", "psd", "raw", "xcf"] },
         { "science", ["dcm", "fits", "ipynb", "jp2"] },
         { "developer", [
                 "bz2", "cab", "caf", "chm", "cpio", "cur", "deb", "fodg", "fodp", "fods", "fodt", "gz", "har",
-                "icns", "ipynb", "jar", "jsonl", "lz", "lzma", "m4s", "man", "miff", "pam", "pfm", "ppm", "qoi",
+                "ipynb", "jar", "jsonl", "lz", "lzma", "m4s", "man", "miff", "pam", "pfm", "ppm", "qoi",
                 "rpm", "tar", "tar7z", "tbz2", "tgz", "tlz", "toml", "txz", "xbm", "xpm", "xz", "yaml"
             ] },
         { "writing", ["adoc", "cgm", "chm", "dbk", "htmlz", "mediawiki", "org", "rst", "tex", "textile", "txtz", "typ"] },
@@ -143,7 +141,7 @@ public class FormatFieldsTests
             {
                 [FormatGrade.Everyday] = 17,
                 [FormatGrade.General] = 94,
-                [FormatGrade.Specialist] = 107,
+                [FormatGrade.Specialist] = 99,
                 [FormatGrade.Legacy] = 49,
             },
             counts);
@@ -161,9 +159,9 @@ public class FormatFieldsTests
     [Fact]
     public void A_format_in_two_fields_hides_only_when_both_are_off()
     {
-        Assert.True(FormatFields.IsShown("stl", Off("cad")));
-        Assert.True(FormatFields.IsShown("stl", Off("model3d")));
-        Assert.False(FormatFields.IsShown("stl", Off("cad", "model3d")));
+        Assert.True(FormatFields.IsShown("jp2", Off("design")));
+        Assert.True(FormatFields.IsShown("jp2", Off("science")));
+        Assert.False(FormatFields.IsShown("jp2", Off("design", "science")));
     }
 
     [Theory]
@@ -251,7 +249,7 @@ public class FormatFieldsTests
             f => Assert.All(FormatFields.Of(f), field => Assert.True(field.CanTurnOff && !field.OnByDefault, $"{f.Id} is in {field.Id}")));
 
     [Fact]
-    public void Only_the_extra_fields_and_three_categories_can_be_turned_off_and_only_developer_starts_on()
+    public void Only_the_extra_fields_and_two_categories_can_be_turned_off_and_only_developer_starts_on()
     {
         Assert.Equal(TurnOffFields.Order(StringComparer.Ordinal), FormatFields.All.Where(f => f.CanTurnOff).Select(f => f.Id).Order(StringComparer.Ordinal));
         Assert.Equal(["developer"], FormatFields.All.Where(f => f.CanTurnOff && f.OnByDefault).Select(f => f.Id));

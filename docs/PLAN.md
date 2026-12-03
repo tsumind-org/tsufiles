@@ -273,8 +273,12 @@ Nghiệm thu: CI PR < 15 phút ổn định; không job dài chạy mỗi lần 
 Nguyên tắc chọn: giữ mọi thứ phục vụ chuyển đổi chính xác tệp văn phòng/hành chính/địa chính (chữ, đường kẻ, hình đúng tệp gốc);
 bỏ phần không thuộc mục tiêu đó vì mỗi engine thêm là thêm ma trận test và thời gian build.
 
-- [ ] G3c: bỏ `ModelConverter` (mô hình 3D), `ImageTo3DConverter` (Ảnh → 3D), `IcnsConverter` (biểu tượng macOS - macOS dừng):
-      mã, test, fixture, preset/cài đặt di trú (schema mới), CLI trả lỗi rõ + giữ khoá JSON, i18n, `docs/ENGINES.md`
+- [x] G3c: bỏ `ModelConverter` (mô hình 3D), `ImageTo3DConverter` (Ảnh → 3D), `IcnsConverter` (biểu tượng macOS - macOS dừng):
+      mã, test, fixture, preset/cài đặt di trú (schema mới), CLI trả lỗi rõ + giữ khoá JSON, i18n, `docs/ENGINES.md` - nhánh
+      `feat/tg3-bo-3d-icns` (03/12): schema 83 (`Remove3dIcns`, bước v15/v22 cũ không còn thêm 3D để di trú lặp lại bất biến),
+      gỡ SharpGLTF + lock file, tab "3D & CAD" → "CAD", 8 định dạng rời registry (267 → 259), Engines −4,4k dòng; CLI báo
+      `unknown format 'icns'`/`This file type isn't supported (.stl)`. Test: Core 1303 xanh, Cli 95 xanh, App lọc 148 xanh,
+      Engines lọc 2262 xanh (2 đỏ do thiếu phông Hàn trên WSL - lỗi môi trường đã biết). Website `/dinh-dang/` để G6
 - [ ] G5: gói nhẹ - đo Setup/Portable trước; ReadyToRun chỉ assembly khởi động, nén; trimming CHỈ khi bộ so sánh độ chính xác
       chuyển đổi (Word/Excel/PDF ↔ gốc) không đổi kết quả - không đạt thì bỏ trimming, ghi số đo
 - [ ] G6: README VI/EN, website (`/dinh-dang/`, `/huong-dan/`), CHANGELOG mục "Chưa phát hành", ghi chú TG1 mục 5

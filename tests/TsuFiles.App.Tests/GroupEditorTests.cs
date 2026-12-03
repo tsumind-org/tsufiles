@@ -36,20 +36,20 @@ public class GroupEditorTests
         TestServices.EnsureInitialized("en");
         var settings = AppHost.Get<UserDataStore>().Settings;
         var off = settings.TurnedOffFields;
-        settings.TurnedOffFields = ["model3d"];
+        settings.TurnedOffFields = ["cad", "design"];
         try
         {
-            var vm = Edit(new Preset { Name = "Models", Kind = PresetKind.Group, SubPresetIds = ["to-glb"] });
-            Assert.Equal("to-glb", Assert.Single(vm.Members).PresetId); // saved members aren't dropped (rule 7)
-            Assert.DoesNotContain(vm.Available, c => c.Value == "to-gltf");
-            Assert.Contains(vm.Available, c => c.Value == "to-stl"); // also in CAD, which is on
+            var vm = Edit(new Preset { Name = "Drawings", Kind = PresetKind.Group, SubPresetIds = ["to-dwg"] });
+            Assert.Equal("to-dwg", Assert.Single(vm.Members).PresetId); // saved members aren't dropped (rule 7)
+            Assert.DoesNotContain(vm.Available, c => c.Value == "to-psd");
+            Assert.Contains(vm.Available, c => c.Value == "to-dxf"); // a general format, shown with CAD off
             Assert.Contains(vm.Available, c => c.Value == "to-png");
 
             vm.RemoveCommand.Execute(vm.Members[0]);
-            Assert.DoesNotContain(vm.Available, c => c.Value == "to-glb");
+            Assert.DoesNotContain(vm.Available, c => c.Value == "to-dwg");
 
             settings.TurnedOffFields = [];
-            Assert.Contains(Edit(new Preset { Name = "Models", Kind = PresetKind.Group }).Available, c => c.Value == "to-gltf");
+            Assert.Contains(Edit(new Preset { Name = "Drawings", Kind = PresetKind.Group }).Available, c => c.Value == "to-psd");
         }
         finally
         {

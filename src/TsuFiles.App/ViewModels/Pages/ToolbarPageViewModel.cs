@@ -52,7 +52,7 @@ public sealed partial class ProfileItemViewModel(ToolbarProfile profile, ILocali
 }
 
 /// <summary>A preset chip in the "available presets" palette.</summary>
-public enum PaletteTab { All, Image, Document, Media, Edit, Model3DCad, Map, Archive }
+public enum PaletteTab { All, Image, Document, Media, Edit, Cad, Map, Archive }
 
 public sealed record PaletteTabItem(PaletteTab Id, string Label);
 
@@ -76,7 +76,7 @@ public sealed partial class ToolbarPageViewModel : ObservableObject, IDisposable
             FormatCategory.Ebook, FormatCategory.Data]),
         (PaletteTab.Media, "toolbar.tab.media", [FormatCategory.Video, FormatCategory.Audio, FormatCategory.Subtitle]),
         (PaletteTab.Edit, "toolbar.tab.edit", []),
-        (PaletteTab.Model3DCad, "toolbar.tab.model3d_cad", [FormatCategory.Model3D, FormatCategory.Cad]),
+        (PaletteTab.Cad, "toolbar.tab.cad", [FormatCategory.Cad]),
         (PaletteTab.Map, "format.category.Geo", [FormatCategory.Geo]),
         (PaletteTab.Archive, "format.category.Archive", [FormatCategory.Archive]),
     ];

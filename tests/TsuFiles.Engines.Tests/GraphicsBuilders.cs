@@ -1,5 +1,5 @@
-// Generates graphics test inputs that ImageMagick can't write: GIMP XCF files, linear DNG camera RAW files, ICNS
-// entries in Apple's legacy RLE format, Windows metafiles (through GDI) and SVG / EPS documents.
+// Generates graphics test inputs that ImageMagick can't write: GIMP XCF files, linear DNG camera RAW files,
+// Windows metafiles (through GDI) and SVG / EPS documents.
 
 using System.Buffers.Binary;
 using System.Runtime.InteropServices;
@@ -205,65 +205,6 @@ internal static class GraphicsBuilders
 
         static byte[] U16(ushort v) => BitConverter.GetBytes(v);
         static byte[] U32(uint v) => BitConverter.GetBytes(v);
-    }
-
-    // ───────────────────────── ICNS ─────────────────────────
-
-    /// <summary>An .icns file from raw entries (no table of contents, as old files have).</summary>
-    public static byte[] Icns(params (string Type, byte[] Data)[] entries)
-    {
-        var w = new BigEndianWriter();
-        w.Bytes("icns"u8);
-        w.U32(8 + entries.Sum(e => 8 + e.Data.Length));
-        foreach (var (type, data) in entries)
-        {
-            w.Bytes(Encoding.Latin1.GetBytes(type));
-            w.U32(8 + data.Length);
-            w.Bytes(data);
-        }
-        return w.ToArray();
-    }
-
-    /// <summary>Legacy RGB entry data (is32, il32, ih32, it32): R, G and B planes of one colour, RLE encoded.</summary>
-    public static byte[] LegacyRgb(int size, byte r, byte g, byte b, bool it32 = false)
-    {
-        var planes = new byte[size * size * 3];
-        planes.AsSpan(0, size * size).Fill(r);
-        planes.AsSpan(size * size, size * size).Fill(g);
-        planes.AsSpan(2 * size * size, size * size).Fill(b);
-        // Vary the first row so the encoder emits literal runs too.
-        for (var x = 0; x < size; x += 2)
-            planes[x] = (byte)(r ^ 1);
-        var packed = PackBits(planes);
-        return it32 ? [0, 0, 0, 0, .. packed] : packed;
-    }
-
-    /// <summary>Apple's icon RLE (see IcnsFile.UnpackBits): literal runs of 1..128 bytes, repeats of 3..130.</summary>
-    public static byte[] PackBits(ReadOnlySpan<byte> source)
-    {
-        var output = new List<byte>();
-        var i = 0;
-        while (i < source.Length)
-        {
-            var run = 1;
-            while (i + run < source.Length && run < 130 && source[i + run] == source[i])
-                run++;
-            if (run >= 3)
-            {
-                output.Add((byte)(run + 125));
-                output.Add(source[i]);
-                i += run;
-                continue;
-            }
-            var start = i;
-            while (i < source.Length && i - start < 128
-                   && !(i + 2 < source.Length && source[i] == source[i + 1] && source[i] == source[i + 2]))
-                i++;
-            output.Add((byte)(i - start - 1));
-            for (var j = start; j < i; j++)
-                output.Add(source[j]);
-        }
-        return [.. output];
     }
 
     // ───────────────────────── Windows metafiles ─────────────────────────

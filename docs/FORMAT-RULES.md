@@ -23,14 +23,12 @@ so the everyday conversions stay easy to find as more arrive.
 The 13 everyday fields can't be turned off: image, pdf, document, spreadsheet, presentation, text, video, audio,
 ebook, archive, vector, subtitle and data.
 
-These 12 can. Only **Developer** is on in a new install:
+These 10 can (3D models left with settings schema 83, fonts with 81). Only **Developer** is on in a new install:
 
 | Field | Id | On in a new install |
 |---|---|---|
 | CAD | `cad` | Off |
-| 3D models | `model3d` | Off |
 | Maps | `geo` | Off |
-| Fonts | `font` | Off |
 | Games | `game` | Off |
 | Design & print | `design` | Off |
 | Science & medical | `science` | Off |

@@ -12,8 +12,8 @@
 
 A [TsuMIND](https://tsumind.com) product. Vietnamese version: [README.md](README.md). Website: <https://files.tsumind.com>.
 
-Drag a file and drop it on a format in the "donut" ring that opens under the pointer - that's it. More than 260
-formats: images, PDF, Word, Excel, PowerPoint, video, audio, e-books, archives, CAD, maps, 3D... Everything
+Drag a file and drop it on a format in the "donut" ring that opens under the pointer - that's it. More than 250
+formats: images, PDF, Word, Excel, PowerPoint, video, audio, e-books, archives, CAD, maps... Everything
 runs **on your computer**: no file is uploaded anywhere, and Microsoft Office is not needed.
 
 <p align="center"><img src="assets/screenshots/tsufiles-toolbar-en.png" alt="TsuFiles in the Night Owl theme: the donut toolbar editor, where each file type gets its own ring of formats" width="760"></p>

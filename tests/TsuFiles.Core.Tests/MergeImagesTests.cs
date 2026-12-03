@@ -100,7 +100,7 @@ public class MergeImagesTests
     public void Schema_53_leaves_a_donut_where_the_user_put_merge_images_or_has_no_gif_to_give()
     {
         var presets = BuiltInData.CreatePresets();
-        var profiles = HwpRemovedTests.WithoutHwp(BuiltInData.ProfilesSchema58());
+        var profiles = Model3dIcnsRemovedTests.AsSchema83(BuiltInData.ProfilesSchema58());
         var images = profiles.Single(p => p.Id == "images");
         images.PresetIds = ["merge-images", "to-png"];
         images.BackPresetIds = [.. BackBefore53];
@@ -183,11 +183,11 @@ public class MergeImagesTests
     public async Task A_picture_the_joiner_cannot_read_becomes_a_plain_png_and_a_first_format_it_cannot_write_gives_png()
     {
         using var dir = new TempDir();
-        var icon = dir.File("a.icns");
+        var icon = dir.File("a.jxr");
         var photo = dir.File("b.jpg");
         var document = dir.File("c.docx");
-        var joiner = new FakeImageJoiner { Unreadable = ["icns"], Unwritable = ["icns"] };
-        var engine = new FakeConverter("icns", new ConversionEdge("icns", "png"));
+        var joiner = new FakeImageJoiner { Unreadable = ["jxr"], Unwritable = ["jxr"] };
+        var engine = new FakeConverter("wic", new ConversionEdge("jxr", "png"));
         await using var queue = new JobQueue(new ConverterCatalog([engine, joiner]));
         var preset = BuiltIn("merge-images").Clone();
         preset.Image.Resize = ResizeMode.Percent; // the merged image's: not applied to the picture on its way

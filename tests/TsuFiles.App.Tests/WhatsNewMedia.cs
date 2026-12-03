@@ -229,7 +229,6 @@ public class WhatsNewMedia
             [@"C:\gis\roads.shp"],
             [@"C:\web\article.mhtml"],
             [@"C:\photos\scan.jxr"],
-            [@"C:\models\chair.fbx"],
             [@"C:\slides\template.potm"],
         ];
         foreach (var files in sets)

@@ -97,7 +97,7 @@ public static class SizeLimit
 
     /// <summary>
     /// Refuses when a result is over its limit. The engines fit pictures and videos where they can; this catches the
-    /// routes they don't (HEIC, CAD and 3D renders, animations and pages, joined videos, "Remove metadata").
+    /// routes they don't (HEIC, CAD renders, animations and pages, joined videos, "Remove metadata").
     /// </summary>
     public static void Check(Preset preset, IEnumerable<string> outputs, string? sourcePath = null)
     {

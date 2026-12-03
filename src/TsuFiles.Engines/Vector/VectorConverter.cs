@@ -45,7 +45,7 @@ public sealed class VectorConverter : IConverter, IImageTransformer
         new("dst", "svg"),
         // HP-GL plot files: their pen moves as lines (HpglPlot), PDF / PNG / ... from there.
         new("plt", "svg"),
-        // Raster images are traced (other raster formats through PNG, e.g. ICNS; never vector files or documents).
+        // Raster images are traced (other raster formats through PNG, e.g. JPEG XR; never vector files or documents).
         .. ImageEncoder.Readable.Select(source => new ConversionEdge(source, "svg", TraceCost, ImageSourcesOnly: true)),
     ];
 

@@ -19,7 +19,6 @@ public enum FormatCategory
     Cad,
     Subtitle,
     Data,
-    Model3D,
     Geo,
 }
 
