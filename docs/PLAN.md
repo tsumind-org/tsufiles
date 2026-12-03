@@ -334,7 +334,11 @@ di trú bằng schema mới, CLI trả lỗi rõ + giữ khoá JSON):
       KEPUB), 9 định dạng rời registry (247 → 238; General 93 → 87, Specialist 89 → 87, Legacy 48 → 47), preset `to-kepub`/`to-cbz`
       rời thư viện + mọi donut; xoá `Kepub`, `ComicBook`, `ZippedText`, `MobiReader.PrintReplicaPdf`, `EpubWriter.WriteFixedLayout`,
       `Opf.MetadataOnly`, edge PDF → CBZ. `.kepub.epub` nay nhận là EPUB. Test: Core 1300, Cli 94, App lọc 57, Engines lọc lớp sách 137 xanh
-- [ ] Nén tiếng Hàn `alz`, `egg` (`Archives/AlzReader.cs`, `EggReader.cs`) - cùng lý do bỏ HWP ở G3a
+- [x] Nén tiếng Hàn `alz`, `egg` (`Archives/AlzReader.cs`, `EggReader.cs`) - cùng lý do bỏ HWP ở G3a
+      G4e (nhánh `feat/tg4e-bo-alz-egg`, 04/12): schema 88 (`RemoveKoreanArchives`, áp cả khi nhập gói; chỉ đuôi donut, không preset
+      dựng sẵn nào nhắm tới), 2 định dạng rời registry (238 → 236; General 87 → 85), xoá `AlzReader`, `EggReader`, `Bzip2Decoder` (chỉ
+      hai bộ đọc này dùng; `NonClosingStream` chuyển sang `ArchiveFiles.cs`) + bộ dựng ALZ/EGG trong test, 2 mục tiêu fuzz và ca hồi
+      quy EGG (src -963 dòng). Test: Core 1303, Cli 94, Engines lọc Archive/Fuzz 80 xanh
 - [ ] Định dạng còn trong registry mà không còn đường chuyển (markup chỉ Pandoc đọc: rst, tex, org, adoc, typ, mediawiki, dbk,
       ipynb, textile, man, opml; sách calibre: lit, lrf, chm, pdb...) + dọn `docs/ENGINES.md` khỏi Pandoc/calibre/Java (gỡ ở TG1 G1/G3)
 - [ ] Đo trước/sau: dòng mã Engines, số định dạng, thời gian test Engines, kích thước gói

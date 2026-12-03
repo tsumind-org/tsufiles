@@ -14,35 +14,6 @@ namespace TsuFiles.Engines.Tests;
 public sealed partial class ForkFuzzTests
 {
     [Fact]
-    public void Alz_reader_survives_mutations()
-    {
-        var path = Path.Combine(_folder, "seed.alz");
-        ArchiveBuilders.WriteAlz(path, [new("a.txt", Encoding.UTF8.GetBytes("tsufiles fuzz")), new("thu-muc/b.txt", new byte[200])]);
-        var target = Path.Combine(_folder, "alz-out");
-        FuzzFile("alz", File.ReadAllBytes(path), p =>
-        {
-            if (Directory.Exists(target)) Directory.Delete(target, recursive: true);
-            AlzReader.Extract(p, Directory.CreateDirectory(target).FullName, CancellationToken.None);
-        });
-    }
-
-    [Fact]
-    public void Egg_reader_survives_mutations()
-    {
-        var path = Path.Combine(_folder, "seed.egg");
-        var text = Encoding.UTF8.GetBytes(string.Concat(Enumerable.Repeat("tsufiles fuzz ", 40)));
-        ArchiveBuilders.WriteEgg(path, [new("luu.txt", false, new ArchiveBuilders.EggBlock(text, 0)),
-            new("nen.txt", false, new ArchiveBuilders.EggBlock(text, 1))]);
-        var target = Path.Combine(_folder, "egg-out");
-        var work = Directory.CreateDirectory(Path.Combine(_folder, "egg-work")).FullName;
-        FuzzFile("egg", File.ReadAllBytes(path), p =>
-        {
-            if (Directory.Exists(target)) Directory.Delete(target, recursive: true);
-            EggReader.ExtractAsync(p, Directory.CreateDirectory(target).FullName, null, work, CancellationToken.None).GetAwaiter().GetResult();
-        });
-    }
-
-    [Fact]
     public void Apng_reader_survives_mutations()
     {
         using var red = new MagickImage(MagickColors.Red, 4, 4);
@@ -78,8 +49,6 @@ public sealed partial class ForkFuzzTests
     // Đầu vào fuzz đã tìm ra lỗi (02/12/2026): giữ làm test hồi quy.
     private const string ApngHugeCanvas = "iVBORw0KGgoAAAANSUhEUgAAAASIAAAECAIAAACp8Z5+AAAACGFjVEwAAAACAAAAAPONk3AAAAAaZmNUTAAAAAAAAAAEAIAAAAAAAAAAAAAAAAEACgAAV3ID4QAAABVJREFUCNdj/M/A8J8BCTAxoAHCAgAAAAD/Ldeu8wAAABpmY1RMAAAAAQAAAAIAAAACAAAAAQAAAAEAAQAKAgFR77C0AAAAGGZkQVQAAAACCNdjZGD4/5+BgYGBiQEKAB0ZAgLB28INAAAAAEl/AAAAQmCC";   // IHDR 4 x 2,28 tỉ điểm ảnh: treo
     private const string ApngTallCanvas = "iVBORw0KGgoAAAANSUhEUgAAAAQACAAECAYAAACp8Z5+AAAACGFjVEwAAAACAAAAAPONk3AAAAAaZmNUTAAAAAAAAAAEAAAABAAAAAAAAAAAAAEACgAAV3ID4QAAABVJREFUCNdj/M/A8J8BCTAxoAHCAgCD0QIGLdeu8wAAABpmY1RMAA==";   // khung 4 x 524 292: treo vài phút (chi phí theo hàng)
-    private const string EggHugeName =
-        "RUdHQQABeFY0EgAAAAAiguII45CFCgAAAAAwAgAAAAAAAKyRhQpLBwBsdfYkRACwM7M5MHlz02NILjXr5KgbNBdT0jg3Qs8Hz6aIPB91LnR4dAuVhiwACQAAUejlC0LXASAiguIIEwy1AgAAMAIAADACAAB9P4QuIoLiCHRzdWZpbGVzIGZ1enogdHN1ZmlsZXP/////eiB0c3VmaWxlcyBmdXp6IHRzdWZpbGVzIGZ1enogdHN1ZmlsZXMgZnV6eiB0c3VmaWxlcyBmdXp6IHRzdWZpbGVzIGZ1enogdHN1ZmlsZXMgZmZpbGVzIGZ1enog45CFCgEAAAAwAgAAAAAAAKyRhQoABwBuZW4udHh0C5WGLAAJAABR6OULQtcBICKC4ggTDLUCAQAwAgAAGQAAAH0/hC4iguIIKykuTcvMSS1WSCutqlIoGeWNhoQCvlQAACKC4gh1enogdHN1ZmlsZXMiZnV6eiB0c3VmaWxlcyBmdXp6IHRzdWZpbGVzIGZ1enogdHN1ZmlsZXMgZnV6eiB0c3VmaWxlcyBmdXp6IHRzdWZpbGVzIGZ1enogdHN1ZmlsZXMgZnV6eiB0c3VmaWxlcyBmdXp6IHRzdWZpbGVzIGZ1enogdHN1ZmlsZXMgZnV6eiB0c3VmaWxlcyBmdXp6IHRzdWZpbGVzIGZ1enogdHN1ZmlsZXMgZnV6eiB0c3VmaWxlcyBmdXp6IHRzdWZpbGVzIGZ1enogdHN1ZmlsZXMgZnV6eiB0c3VmaWxlcyBmdXp6IHRzdWZpbGVzIGZ1enogdHN1ZmlsZXMgZnV6eiB0c3VmaWxlcyBmdXp6IHRzdWZpbGVzIGZ1enogdHN1ZmlsZXMgZnV6eiB0c3VmaWxlcyBmdXp6IHRzdWZpbGVzIGZ1enogdHN1ZmlsZXMgZnV6eiB0c3VmaWxlcyBmdXp6IHRzdWZpbGVzIGZ1enogdHN1ZmlsZXMgZnV6eiB0c3VmaWxlcyBmdXp6IHRzdWZpbGVzIGZ1enogdHN1ZmlsZXMgZnV6eiB0c3VmaWxlcyBmdXp6IOOQhQoBAAAAMAIAAAAAAACskYUKAAcAbmVuLnR4dAuVhiwACQAAUejlC0LXASAiguIIEwy1AgEAMAIAABkAAAB9P4QuIoLiCCspLk3LzEktVkgrrapSKBnljYaEAr5UAAAiguII";   // độ dài tên 32 bit: cấp phát 1,8 GiB
 
     [Fact]
     public void Inputs_the_fuzzer_found_are_refused_quickly()
@@ -91,12 +60,5 @@ public sealed partial class ForkFuzzTests
         var tall = Path.Combine(_folder, "tall.apng");
         File.WriteAllBytes(tall, Convert.FromBase64String(ApngTallCanvas));
         Run("APNG khung quá cao", [], () => Assert.Throws<InvalidDataException>(() => Apng.Read(tall)));
-
-        var egg = Path.Combine(_folder, "huge-name.egg");
-        File.WriteAllBytes(egg, Convert.FromBase64String(EggHugeName));
-        var target = Directory.CreateDirectory(Path.Combine(_folder, "huge-name-out")).FullName;
-        var work = Directory.CreateDirectory(Path.Combine(_folder, "huge-name-work")).FullName;
-        Run("EGG tên khổng lồ", [], () => Assert.ThrowsAny<InvalidDataException>(() =>
-            EggReader.ExtractAsync(egg, target, null, work, CancellationToken.None).GetAwaiter().GetResult()));
     }
 }

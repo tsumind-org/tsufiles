@@ -291,6 +291,7 @@ public sealed class UserDataStore
         SettingsMigrations.RemoveNicheG4b(bundle.Profiles); // nor FITS, DICOM, KRA, LIVP, Photo CD since schema 85
         SettingsMigrations.RemoveLivePhotoCreation(Presets, bundle.Profiles); // nor Live / Motion Photo making since 86
         SettingsMigrations.RemoveNicheEbooks(Presets, bundle.Profiles); // nor KEPUB, comics, HTMLZ / TXTZ, AZW4 since 87
+        SettingsMigrations.RemoveKoreanArchives(bundle.Profiles); // nor ALZ, EGG since 88
         // Mixed-selection profiles stay mixed: several may exist, and the catch-all is the first one with nothing
         // checked, so an imported one added at the end never replaces ours.
         foreach (var profile in bundle.Profiles)
@@ -1171,8 +1172,27 @@ internal static class SettingsMigrations
         //      converts them.
         if (from < 87)
             changed |= RemoveNicheEbooks(presets, profiles);
+        // v88 (TsuFiles, phiếu TG4 G4e): the Korean ALZip archives (.alz, .egg) are no formats of TsuFiles. Donuts forget
+        //      their extensions; no built-in preset targets them.
+        if (from < 88)
+            changed |= RemoveKoreanArchives(profiles);
         return changed;
     }
+
+    /// <summary>
+    /// Schema 88 on a library, or on a bundle as it is imported: the extensions of the ALZip archives removed in phiếu
+    /// TG4 G4e leave every donut. Returns true when something changed.
+    /// </summary>
+    internal static bool RemoveKoreanArchives(List<ToolbarProfile> profiles)
+    {
+        var changed = false;
+        foreach (var profile in profiles)
+            changed |= profile.Extensions.RemoveAll(KoreanArchiveExtensions.Contains) > 0;
+        return changed;
+    }
+
+    /// <summary>Extensions of the ALZip archive formats removed in schema 88 (phiếu TG4 G4e).</summary>
+    internal static readonly HashSet<string> KoreanArchiveExtensions = new(["alz", "egg"], StringComparer.OrdinalIgnoreCase);
 
     /// <summary>
     /// Schema 87 on a library, or on a bundle as it is imported: the built-in KEPUB and CBZ presets and the extensions of

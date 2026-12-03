@@ -70,7 +70,7 @@ public static class FormatFields
             "odp", "otp", "key", "dps", "md", "html", "mhtml", "opml", "json", "xml", "vcf", "ics", "epub",
             "azw3", "fb2", "m4v", "mkv", "webm", "avi", "wmv", "mpg", "ts",
             "m2ts", "ogv", "m4b", "aac", "flac", "ogg", "opus", "wma", "aiff", "weba", "mka", "qta", "7z", "rar",
-            "dmg", "iso", "img", "alz", "egg", "split", "dxf", "srt", "vtt", "smi", "lrc"
+            "dmg", "iso", "img", "split", "dxf", "srt", "vtt", "smi", "lrc"
         ]),
         (FormatGrade.Specialist,
         [

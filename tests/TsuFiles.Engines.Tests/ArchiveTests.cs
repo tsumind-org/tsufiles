@@ -1,5 +1,5 @@
 // Archive engine: conversions between archive formats (names incl. Korean, folders, contents and times survive),
-// Extract to a folder, "Compress into one archive", Filee's own ALZ / EGG / lzip / bzip2 readers, and the safety
+// Extract to a folder, "Compress into one archive", TsuFiles's own lzip reader, and the safety
 // checks (zip slip, links, passwords). Tests that need the bundled 7-Zip skip when engines/7zip is missing
 // (pwsh build/fetch-engines.ps1 -Only 7zip).
 
@@ -52,8 +52,6 @@ public class ArchiveTests(EngineFixture fx) : IClassFixture<EngineFixture>
     [InlineData("deb")]
     [InlineData("lha")]
     [InlineData("arj")]
-    [InlineData("alz")]
-    [InlineData("egg")]
     [InlineData("lz")]
     [InlineData("tlz")]
     [InlineData("split")]
@@ -366,15 +364,11 @@ public class ArchiveTests(EngineFixture fx) : IClassFixture<EngineFixture>
         await using (var file = File.Create(tgz))
         await using (var gzip = new GZipStream(file, CompressionLevel.Fastest))
             await TarFile.CreateFromDirectoryAsync(tree, gzip, includeBaseDirectory: false, Ct);
-        var alz = Path.Combine(dir, "tools.alz");
-        WriteAlz(alz, [new("setup.txt", Words(1_000), Method: 2)]);
-        var egg = Path.Combine(dir, "tools.egg");
-        WriteEgg(egg, [new("setup.txt", false, new EggBlock(Words(1_000), 1))]);
         var lz = Path.Combine(dir, "setup.txt.lz");
         await File.WriteAllBytesAsync(lz, await LzipAsync(Words(1_000), dir), Ct);
 
         var mark = TsuFiles.Core.Platform.MarkOfTheWeb.Internet(new Uri("https://example.com/tools.zip"));
-        foreach (var archive in new[] { zip, tgz, alz, egg, lz })
+        foreach (var archive in new[] { zip, tgz, lz })
         {
             Assert.SkipUnless(TsuFiles.Core.Platform.MarkOfTheWeb.TryWrite(archive, mark), "The temp drive holds no NTFS streams.");
             var folder = (await ConvertOkAsync(archive, Extract)).Outputs.Single();
@@ -552,93 +546,7 @@ public class ArchiveTests(EngineFixture fx) : IClassFixture<EngineFixture>
         Assert.Equal("2", await File.ReadAllTextAsync(Path.Combine(folder, "하나 (2).txt"), Ct));
     }
 
-    // ───────── Filee's own readers ─────────
-
-    [Fact]
-    public async Task Alz_with_stored_deflated_and_bzip2_entries_and_korean_names()
-    {
-        SkipWithout7Zip();
-        var dir = fx.NewFolder();
-        var big = Words(2_000_000); // three 900k bzip2 blocks
-        var small = Encoding.UTF8.GetBytes("알집 테스트 ALZ");
-        var alz = Path.Combine(dir, "알집.alz");
-        WriteAlz(alz,
-        [
-            new("폴더\\", null),
-            new("폴더\\저장.txt", small, Method: 0),
-            new("압축.txt", Words(10_000), Method: 2),
-            new("큰 파일.txt", big, Method: 1, Packed: ToAlzBzip2(await Bzip2Async(big, dir))),
-        ]);
-
-        var folder = (await ConvertOkAsync(alz, Extract)).Outputs.Single();
-
-        Assert.Equal(small, await File.ReadAllBytesAsync(Path.Combine(folder, "폴더", "저장.txt"), Ct));
-        Assert.Equal(Words(10_000), await File.ReadAllBytesAsync(Path.Combine(folder, "압축.txt"), Ct));
-        Assert.Equal(big, await File.ReadAllBytesAsync(Path.Combine(folder, "큰 파일.txt"), Ct));
-        Assert.Equal(KnownTime, File.GetLastWriteTime(Path.Combine(folder, "압축.txt")));
-
-        var zip = (await ConvertOkAsync(alz, new Preset { TargetFormat = "zip" })).Outputs.Single();
-        using var archive = ZipFile.OpenRead(zip);
-        Assert.Contains(archive.Entries, e => e.FullName == "폴더/저장.txt");
-    }
-
-    [Fact]
-    public void Alz_reader_refuses_escaping_and_encrypted_entries_without_writing_outside()
-    {
-        var dir = fx.NewFolder();
-        var target = Directory.CreateDirectory(Path.Combine(dir, "out")).FullName;
-        var slip = Path.Combine(dir, "slip.alz");
-        WriteAlz(slip, [new("ok.txt", [1]), new("..\\..\\evil.txt", [2])]);
-        var locked = Path.Combine(dir, "locked.alz");
-        WriteAlz(locked, [new("secret.txt", [3], Encrypted: true)]);
-
-        var error = Assert.Throws<InvalidDataException>(() => AlzReader.Extract(slip, target, Ct));
-        Assert.Contains("outside the target folder", error.Message);
-        Assert.False(File.Exists(Path.Combine(dir, "evil.txt")));
-        Assert.Contains("password-protected", Assert.Throws<InvalidDataException>(() => AlzReader.Extract(locked, target, Ct)).Message);
-    }
-
-    [Fact]
-    public async Task Egg_with_store_deflate_bzip2_lzma_and_multi_block_entries()
-    {
-        SkipWithout7Zip();
-        var dir = fx.NewFolder();
-        var text = Words(30_000);
-        var part1 = Words(5_000);
-        var part2 = Noise(7_000, 3);
-        var egg = Path.Combine(dir, "에그.egg");
-        WriteEgg(egg,
-        [
-            new("문서/", true),
-            new("문서/stored.txt", false, new EggBlock(text, 0)),
-            new("deflate.txt", false, new EggBlock(text, 1)),
-            new("bzip2.txt", false, new EggBlock(text, 2, await Bzip2Async(text, dir))),
-            new("lzma.txt", false, new EggBlock(text, 4, EggLzma(await RawLzmaAsync(text, endMarker: false, dir)))),
-            new("두 블록.bin", false, new EggBlock(part1, 1), new EggBlock(part2, 0)),
-        ]);
-
-        var folder = (await ConvertOkAsync(egg, Extract)).Outputs.Single();
-
-        foreach (var name in new[] { "문서/stored.txt", "deflate.txt", "bzip2.txt", "lzma.txt" })
-            Assert.Equal(text, await File.ReadAllBytesAsync(Path.Combine(folder, name), Ct));
-        byte[] joined = [.. part1, .. part2];
-        Assert.Equal(joined, await File.ReadAllBytesAsync(Path.Combine(folder, "두 블록.bin"), Ct));
-        Assert.Equal(KnownTime, File.GetLastWriteTime(Path.Combine(folder, "deflate.txt")));
-    }
-
-    [Fact]
-    public async Task Solid_egg_archives_fail_with_a_clear_message()
-    {
-        SkipWithout7Zip();
-        var dir = fx.NewFolder();
-        var egg = Path.Combine(dir, "solid.egg");
-        WriteEgg(egg, [new("a.txt", false, new EggBlock([1, 2, 3], 0))], solid: true);
-
-        var job = await fx.ConvertAsync([egg], Extract);
-
-        Assert.Equal(JobState.Failed, job.State);
-        Assert.Contains("solid", job.Files[0].ErrorDetail);
-    }
+    // ───────── TsuFiles's own lzip reader ─────────
 
     [Fact]
     public async Task Lzip_files_and_tar_lz_are_unpacked()
@@ -668,26 +576,6 @@ public class ArchiveTests(EngineFixture fx) : IClassFixture<EngineFixture>
         Assert.EndsWith("backup.zip", zip);
     }
 
-    [Fact]
-    public async Task Bzip2_decoder_reads_standard_multi_block_streams()
-    {
-        Assert.SkipUnless(SevenZipExe is not null, "7-Zip not found");
-        var dir = fx.NewFolder();
-        var data = Words(2_500_000);
-        var bz2 = await Bzip2Async(data, dir);
-
-        using var output = new MemoryStream();
-        Bzip2Decoder.Decompress(new MemoryStream(bz2), output, alzFraming: false, long.MaxValue, Ct);
-        Assert.Equal(data, output.ToArray());
-
-        // A flipped bit is caught by the block checksum instead of producing wrong data.
-        bz2[bz2.Length / 2] ^= 0x10;
-        Assert.ThrowsAny<InvalidDataException>(() =>
-        {
-            Bzip2Decoder.Decompress(new MemoryStream(bz2), new MemoryStream(), alzFraming: false, long.MaxValue, Ct);
-        });
-    }
-
     // ───────── Helpers ─────────
 
     [Theory]
@@ -706,10 +594,10 @@ public class ArchiveTests(EngineFixture fx) : IClassFixture<EngineFixture>
     public void Entry_names_are_made_valid_windows_names_inside_the_root()
     {
         var root = fx.NewFolder();
-        Assert.Equal(Path.Combine(root, "폴더", "파일.txt"), ArchiveSafety.ResolveEntryPath(root, @"폴더\파일.txt", "x.alz"));
-        Assert.Equal(Path.Combine(root, "a_b", "_CON.txt"), ArchiveSafety.ResolveEntryPath(root, "a|b/CON.txt", "x.alz"));
-        Assert.Equal(Path.Combine(root, "file.txt_stream"), ArchiveSafety.ResolveEntryPath(root, "file.txt:stream", "x.alz")); // no NTFS streams
-        Assert.Equal(Path.Combine(root, "dir", "file_"), ArchiveSafety.ResolveEntryPath(root, "./dir//file?", "x.alz"));
+        Assert.Equal(Path.Combine(root, "폴더", "파일.txt"), ArchiveSafety.ResolveEntryPath(root, @"폴더\파일.txt", "x.zip"));
+        Assert.Equal(Path.Combine(root, "a_b", "_CON.txt"), ArchiveSafety.ResolveEntryPath(root, "a|b/CON.txt", "x.zip"));
+        Assert.Equal(Path.Combine(root, "file.txt_stream"), ArchiveSafety.ResolveEntryPath(root, "file.txt:stream", "x.zip")); // no NTFS streams
+        Assert.Equal(Path.Combine(root, "dir", "file_"), ArchiveSafety.ResolveEntryPath(root, "./dir//file?", "x.zip"));
     }
 
     [Fact]

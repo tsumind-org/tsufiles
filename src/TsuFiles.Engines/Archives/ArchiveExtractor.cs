@@ -1,5 +1,5 @@
-// Unpacks every archive format TsuFiles reads into a folder: the bundled 7-Zip for most of them, TsuFiles's own readers for
-// ALZ, EGG and lzip. Compressed TARs (.tar.gz, .tar.lz …) and RPM payloads are unpacked stage by stage until the
+// Unpacks every archive format TsuFiles reads into a folder: the bundled 7-Zip for most of them, TsuFiles's own reader for
+// lzip. Compressed TARs (.tar.gz, .tar.lz …) and RPM payloads are unpacked stage by stage until the
 // files appear. Every stage is checked first (encryption, paths leaving the folder, disk space) and links are removed.
 // A single compressed stream (.gz, .bz2 …) is written by TsuFiles as 7-Zip decodes it, so it can't fill the drive. The
 // archive's Mark of the Web goes onto the unpacked files.
@@ -24,7 +24,7 @@ internal sealed class ArchiveExtractor(SevenZip? sevenZip, Func<string, long>? s
     ];
 
     /// <summary>Formats read by TsuFiles's own code (lzip still needs 7-Zip's LZMA decoder).</summary>
-    public static readonly IReadOnlyList<string> BuiltInFormats = ["alz", "egg", "lz", "tlz"];
+    public static readonly IReadOnlyList<string> BuiltInFormats = ["lz", "tlz"];
 
     /// <summary>Everything that can be unpacked.</summary>
     public static IEnumerable<string> ReadableFormats => SevenZipFormats.Concat(BuiltInFormats);
@@ -76,14 +76,6 @@ internal sealed class ArchiveExtractor(SevenZip? sevenZip, Func<string, long>? s
         var name = Path.GetFileName(archive);
         switch (format)
         {
-            case "alz":
-                await Task.Run(() => AlzReader.Extract(archive, folder, cancellationToken), cancellationToken);
-                PassOnMark(archive, folder);
-                break;
-            case "egg":
-                await EggReader.ExtractAsync(archive, folder, sevenZip, scratchRoot, cancellationToken);
-                PassOnMark(archive, folder);
-                break;
             case "lz":
             case "tlz":
                 var output = FormatRegistry.NameWithoutExtension(archive) + (format == "tlz" ? ".tar" : "");
