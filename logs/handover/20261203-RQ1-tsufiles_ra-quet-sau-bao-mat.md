@@ -3,7 +3,7 @@
 - **Mã phiếu**: 20261203-RQ1-tsufiles (`HD` + yêu cầu chủ dự án; phiếu mẹ `20261203-RQ1` ở bộ quy ước)
 - **Từ**: `tsumind-org/tsumind-standards` (phiên điều phối `tsudev-standards-87`) - **Đến**: `tsumind-org/tsufiles` (`~/projects/tsufiles`)
 - **Thời điểm**: 10:44 03/12/2026
-- **Trạng thái**: ĐANG XỬ LÝ (PR #201, #202)
+- **Trạng thái**: XONG phần repo 03/12/2026 (#201 đã gộp; còn #202 👤 chủ dự án duyệt; Code-Review/Branch-Protection chờ điều phối áp ruleset)
 - **Ưu tiên / hạn**: cao - chủ dự án yêu cầu trực tiếp 03/12/2026; báo về trong 48 giờ (ADR-0011 mục 2.5)
 - **AKB**: `tsudisk#LES-20261203-0154`
 
@@ -60,11 +60,11 @@ Script: `.standards/scripts/gh-ra-quet.sh` sau khi sync `v13.0.0`; trước đó
 
 - **Trước / sau** (code scanning · Dependabot · secret · PR Dependabot · workflow đỏ · audit · gitleaks · tsuguard):
   trước 7 · 0 · 0 · 0 · 0 · dotnet 0 / npm website 1 cao (`ws` GHSA-37g9-w4hg-h9qr, Scorecard OSV thấy, Dependabot chưa) · 0 · 8
-  ⇒ sau (khi #201 gộp + dismiss + Scorecard chạy lại) 2 (Code-Review #20, Branch-Protection #13 - chờ ruleset ADR-0011) · 0 · 0 · 0 · 0 ·
-  0 / 0 · 0 · 0. Cục bộ đã đo trên nhánh: `npm audit` 0, tsuguard lịch sử 0.
+  ⇒ sau (đo 03/12 sau gộp #201, `gh-ra-quet.sh --cong`) **2** (Code-Review #20, Branch-Protection #13 - chờ ruleset ADR-0011, vi phạm ngưỡng
+  duy nhất còn lại) · 0 · 0 · 0 · 0 · 0 / 0 · 0 · 8 trên `main` ⇒ 0 khi #202 gộp (đã đo trên nhánh #202).
 - **PR**: #201 (sync v13.0.0 - đóng Pinned-Dependencies #31; `overrides.ws = 8.23.1` - đóng Vulnerabilities #28; THREAT_MODEL 6.1;
-  `.gitleaksignore` 8 dòng tách sang #202 - tệp cổng, 👤 chủ dự án duyệt). Không có PR Dependabot mở.
-- **Dismiss có lý do** (số cảnh báo + mục `THREAT_MODEL.md`): 3 sau khi #201 gộp - CodeQL #29 "false positive" (`IntegrityLevel.Untrusted`
+  `.gitleaksignore` 8 dòng tách sang #202 - tệp cổng, 👤 chủ dự án duyệt). Không có PR Dependabot mở. #28 (Vulnerabilities) và #31 (Pinned-Dependencies) tự đóng ở lượt Scorecard sau gộp.
+- **Dismiss có lý do** (số cảnh báo + mục `THREAT_MODEL.md`): 3, ĐÃ dismiss sau khi #201 gộp - CodeQL #29 "false positive" (`IntegrityLevel.Untrusted`
   là mức toàn vẹn Windows, không phải bí mật), Scorecard Fuzzing #18 + Maintained #19 "won't fix" - mục 6.1. Code-Review/Branch-Protection
   KHÔNG dismiss.
 - **tsuguard 8 phát hiện** (HARD STOP 4(c) đã phân loại, chỉ xem bản che + dòng mã): toàn `tsuguard-generic-password` độ tin trung bình -
