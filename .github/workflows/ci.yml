@@ -7,8 +7,14 @@ on:
     branches: [main]
   pull_request:
   # TsuFiles: chạy tay cho một nhánh khi GitHub rơi sự kiện pull_request (sự cố Webhooks/Actions): run đi qua API, gắn
-  # SHA đầu nhánh nên check bắt buộc "build" vẫn được ruleset tính. tools/kich-lai-ci.sh, docs/vi/SU-CO-CI.md.
+  # SHA đầu nhánh nên check bắt buộc "build" vẫn được ruleset tính. .standards/scripts/ci-cho.sh, docs/vi/SU-CO-CI.md.
+  # Ô arm64: chỉ một target x64 (ADR-0010); bản Windows ARM64 chỉ dựng khi chạy tay và tích ô này (docs/vi/PHAT-TRIEN.md).
   workflow_dispatch:
+    inputs:
+      arm64:
+        description: Dựng và test thêm bản Windows ARM64 (~35 phút, runner windows-11-arm)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -92,7 +98,7 @@ jobs:
   # The required check: passes when the Windows build and every UI test shard passed. Skipped (as on a
   # docs-only change) like the jobs it waits for, so the changes job above never takes a docs-only run for a build.
   build:
-    needs: [changes, build-core, ui-tests]
+    needs: [changes, build-core, ui-tests, format]
     if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -101,9 +107,36 @@ jobs:
         env:
           CORE: ${{ needs.build-core.result }}
           UI: ${{ needs.ui-tests.result }}
+          FORMAT: ${{ needs.format.result }}
         run: |
-          echo "build-core: $CORE, ui-tests: $UI"
-          [ "$CORE" = success ] && [ "$UI" = success ]
+          echo "build-core: $CORE, ui-tests: $UI, format: $FORMAT"
+          [ "$CORE" = success ] && [ "$UI" = success ] && [ "$FORMAT" = success ]
+
+  # TsuFiles (TG2): kiểm định dạng chạy song song trên Linux thay vì nối vào build-core (đo 03/12: 146 giây trên đường
+  # dài nhất). Cùng lệnh như máy lập trình chạy trước khi đẩy; check bắt buộc "build" chờ job này.
+  format:
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+        with:
+          global-json-file: global.json
+          # TsuFiles (TG2): cache NuGet theo lock file. An toàn: restore --locked-mode đối chiếu contentHash từng gói.
+          # release.yml cố ý KHÔNG cache (bản phát hành không nhận gì từ cache dùng chung).
+          cache: true
+          cache-dependency-path: '**/packages.lock.json'
+
+      - name: Restore
+        run: dotnet restore TsuFiles.slnx --locked-mode
+
+      - name: Check formatting
+        run: dotnet format TsuFiles.slnx --verify-no-changes --no-restore --severity warn
 
   build-core:
     needs: changes
@@ -118,13 +151,14 @@ jobs:
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
         with:
           global-json-file: global.json
+          # TsuFiles (TG2): cache NuGet theo lock file. An toàn: restore --locked-mode đối chiếu contentHash từng gói.
+          # release.yml cố ý KHÔNG cache (bản phát hành không nhận gì từ cache dùng chung).
+          cache: true
+          cache-dependency-path: '**/packages.lock.json'
 
       - name: Restore
         # TsuFiles: lock file NuGet (Directory.Build.props); lệch thì chạy tools/cap-nhat-lock-nuget.sh.
         run: dotnet restore TsuFiles.slnx --locked-mode
-
-      - name: Check formatting
-        run: dotnet format TsuFiles.slnx --verify-no-changes --no-restore --severity warn
 
       # The release embeds the Noto fonts, so the tests run with them here too: the headless UI tests load them.
       - name: Fonts
@@ -220,6 +254,10 @@ jobs:
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
         with:
           global-json-file: global.json
+          # TsuFiles (TG2): cache NuGet theo lock file. An toàn: restore --locked-mode đối chiếu contentHash từng gói.
+          # release.yml cố ý KHÔNG cache (bản phát hành không nhận gì từ cache dùng chung).
+          cache: true
+          cache-dependency-path: '**/packages.lock.json'
 
       - name: Restore
         run: dotnet restore tests/TsuFiles.App.Tests --locked-mode
@@ -313,9 +351,9 @@ jobs:
   build-arm64:
     name: build (win-arm64)
     needs: changes
-    # TsuFiles: runner ARM chỉ miễn phí cho repo công khai; bỏ qua khi repo còn riêng tư. Phiếu TG1 G4: chỉ chạy khi
-    # đẩy lên main (không chạy trên PR) tới khi P1 (#42) ghim rhwp ARM64 - không phải check bắt buộc, PR khỏi chờ ~37 phút.
-    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' && !github.event.repository.private && github.event_name == 'push' }}
+    # TsuFiles: runner ARM chỉ miễn phí cho repo công khai; bỏ qua khi repo còn riêng tư. ADR-0010: sản phẩm chỉ một
+    # target x64, job này CHỈ chạy tay (Actions > CI > Run workflow, tích "arm64") - không chạy trên PR hay lần gộp main.
+    if: ${{ !cancelled() && !github.event.repository.private && github.event_name == 'workflow_dispatch' && inputs.arm64 }}
     runs-on: windows-11-arm
     timeout-minutes: 120
     defaults:

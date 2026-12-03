@@ -665,12 +665,12 @@ Theo bộ quy ước ADR-0009 (thứ tự nền tảng TUYỆT ĐỐI Website �
 - **Thứ tự**: **Website** (`files.tsumind.com`) → **Windows** (`.exe` + lệnh cài Scoop/winget). Không có kế hoạch Android.
   Linux, macOS: **tạm dừng**, thời điểm làm lại chờ chủ dự án ấn định (chưa có dòng `Lịch nền tảng (ADR-0009)`).
 - **Đang ở**: Windows. Ngày đạt cổng Windows (ADR-0009 2.3): chưa đạt (chờ winget + Authenticode, `logs/STATE.md`).
-- **Đã phát hành, giữ nguyên, không gỡ** (điểm 4): Windows x64/ARM64 (bộ cài, portable, winget, Scoop), Linux
+- **Đã phát hành, giữ nguyên, không gỡ** (điểm 4): Windows x64 (bộ cài, portable, winget, Scoop; máy ARM chạy qua giả lập), Linux
   (`.tar.gz` + `install.sh`, kho APT/RPM ký GPG), macOS 13+ (`.dmg`, Homebrew cask; bản xem trước). Linux và macOS **tạm
   dừng**: bản cuối `v2.4.1-vn.1`, không nhận cập nhật mới (ghi rõ trên trang Tải về; `phien-ban.json` `platforms.*.paused`).
-  Mã `src/TsuFiles.Platform.{Linux,MacOS}`, `installer/macos`, `portable.yml` (chỉ chạy tay), `magick-native-macos.yml`
-  giữ để khỏi dựng lại khi bật lại.
-- **CI**: dựng + test Windows x64/ARM64; runner Linux chỉ chạy test (`metadata-linux`, `fuzz.yml`), không dựng gói. Không
+  Mã `src/TsuFiles.Platform.{Linux,MacOS}`, `installer/macos`, `portable.yml` (chỉ chạy tay) giữ để khỏi dựng lại khi bật lại;
+  `magick-native-macos.yml` đã xoá, khôi phục từ lịch sử git ([ADR-0010](adr/0010-chi-mot-target-windows-x64.md) mục 2.3).
+- **CI**: dựng + test Windows x64 (target phát hành duy nhất, ADR-0010); bản ARM64 chỉ dựng khi chạy tay (`docs/vi/PHAT-TRIEN.md`); runner Linux chỉ chạy test (`metadata-linux`, `fuzz.yml`), không dựng gói. Không
   job dựng Linux/macOS cho tới khi chủ dự án ấn định ngày.
 - **Khả năng chuyển nền tảng** (điểm 1): lõi `TsuFiles.Core`/`TsuFiles.Engines` không gọi API riêng của hệ điều hành
   (phần riêng ở `TsuFiles.Platform.{Windows,Linux,MacOS}`); định danh đã chốt cho mọi nền tảng: thư mục dữ liệu

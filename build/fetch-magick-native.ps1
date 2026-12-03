@@ -1,4 +1,5 @@
-# Puts the ImageMagick library built for macOS 13 (.github/workflows/magick-native-macos.yml) into the given folders,
+# Puts the ImageMagick library built for macOS 13 into the given folders. Its workflow was removed while macOS is
+# paused (docs/adr/0010-chi-mot-target-windows-x64.md): git show 156ddf4b:.github/workflows/magick-native-macos.yml brings it back. It goes in
 # as Magick.Native-Q8-<arch>.dll.dylib next to Magick.NET.
 #
 # Magick.NET's own macOS library needs a newer macOS than TsuFiles supports (#600), and Magick.NET 15 has none for Intel
@@ -31,7 +32,7 @@ $pins = @{
 
 $pin = $pins[$Runtime]
 if ($pin.sha256 -notmatch '^[0-9a-fA-F]{64}$' -or -not $pin.url) {
-    throw "No Magick.Native for macOS 13 is pinned for $Runtime. Run .github/workflows/magick-native-macos.yml, " +
+    throw "No Magick.Native for macOS 13 is pinned for $Runtime. Restore .github/workflows/magick-native-macos.yml (git show 156ddf4b:...), run it, " +
         'publish its dylibs as a new release of tsumind-org/tsufiles-assets and pin them in build/fetch-magick-native.ps1.'
 }
 $cache = Join-Path $PSScriptRoot '.cache/portable-downloads'
