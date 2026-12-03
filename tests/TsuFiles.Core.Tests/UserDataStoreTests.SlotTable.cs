@@ -53,7 +53,7 @@ public partial class UserDataStoreTests
             // The receiving library is part of the input, not a new installation's changing defaults.
             var library = Schema58Library();
             store.Profiles.Clear();
-            store.Profiles.AddRange(NicheEbooksRemovedTests.AsSchema87(library.Profiles)); // as schemas 82, 83, 86 and 87 left it
+            store.Profiles.AddRange(UnconvertibleFormatsRemovedTests.AsSchema89(library.Profiles)); // as schemas 82, 83, 86, 87 and 89 left it
             store.Presets.Clear();
             store.Presets.AddRange(library.Presets);
             var bundlePath = Path.Combine(dir.Path, "bundle.json");
@@ -78,8 +78,8 @@ public partial class UserDataStoreTests
             _ => Schema58Library(),
         };
         // Schemas 82, 83, 86 and 87 then take HWP, 3D models, ICNS, the Live / Motion Photo slots and the KEPUB / CBZ
-        // slots away (written out in NicheEbooksRemovedTests.AsSchema87).
-        Assert.Equal(JsonSerializer.Serialize(NicheEbooksRemovedTests.AsSchema87(expected.Profiles), TsuFilesJsonContext.Default.ListToolbarProfile),
+        // slots away (written out in UnconvertibleFormatsRemovedTests.AsSchema89).
+        Assert.Equal(JsonSerializer.Serialize(UnconvertibleFormatsRemovedTests.AsSchema89(expected.Profiles), TsuFilesJsonContext.Default.ListToolbarProfile),
             JsonSerializer.Serialize(store.Profiles, TsuFilesJsonContext.Default.ListToolbarProfile));
         Assert.Equal(JsonSerializer.Serialize(expected.Presets, TsuFilesJsonContext.Default.ListPreset),
             JsonSerializer.Serialize(store.Presets, TsuFilesJsonContext.Default.ListPreset));

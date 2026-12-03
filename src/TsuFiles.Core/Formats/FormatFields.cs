@@ -67,7 +67,7 @@ public static class FormatFields
             "tiff", "bmp", "ico", "avif", "jxl", "tga", "apng", "jxr", "svg", "svgz", "emf", "vsd", "odg",
             "docm", "dotx", "dotm", "doc", "odt", "ott", "rtf", "wps", "abw", "pages", "pub", "eml", "msg",
             "p7m", "xlsm", "xltx", "xls", "ods", "ots", "tsv", "et", "numbers", "pptm", "potx", "potm", "ppsx", "ppt",
-            "odp", "otp", "key", "dps", "md", "html", "mhtml", "opml", "json", "xml", "vcf", "ics", "epub",
+            "odp", "otp", "key", "dps", "md", "html", "mhtml", "json", "xml", "vcf", "ics", "epub",
             "azw3", "fb2", "m4v", "mkv", "webm", "avi", "wmv", "mpg", "ts",
             "m2ts", "ogv", "m4b", "aac", "flac", "ogg", "opus", "wma", "aiff", "weba", "mka", "qta", "7z", "rar",
             "dmg", "iso", "img", "split", "dxf", "srt", "vtt", "smi", "lrc"
@@ -76,8 +76,7 @@ public static class FormatFields
         [
             "jp2", "psd", "psb", "ppm", "qoi", "dds", "cur", "xpm", "xbm", "pam", "pfm", "miff",
             "exr", "hdr", "xcf", "raw", "ai", "cdr", "cgm", "plt", "fodg", "fodt",
-            "fods", "fodp", "rst", "tex", "org", "adoc", "typ", "mediawiki", "dbk", "ipynb", "textile", "man",
-            "jsonl", "yaml", "toml", "har", "chm", "dv", "mxf", "cavs", "usm", "m4s", "dav", "bik",
+            "fods", "fodp", "jsonl", "yaml", "toml", "har", "dv", "mxf", "cavs", "usm", "m4s", "dav", "bik",
             "h265", "h264", "ac3", "caf", "mp2", "dss", "wv", "tta", "w64", "eac3", "ape", "tak", "dsf", "dff",
             "dts", "tar", "tgz", "tbz2", "txz", "tar7z", "tlz", "gz", "bz2", "xz", "lz", "lzma", "jar", "cab",
             "cpio", "deb", "rpm", "dwg", "ass", "ssa", "ttml", "scc",
@@ -86,7 +85,7 @@ public static class FormatFields
         (FormatGrade.Legacy,
         [
             "mng", "pcx", "wbmp", "sgi", "ras", "wmf", "dot", "wpd", "lwp", "sdw", "cwk", "mcw", "602", "psw",
-            "xlt", "sdc", "sda", "mobi", "azw", "prc", "lit", "lrf", "pdb", "pml", "rb", "snb", "tcr", "oeb",
+            "xlt", "sdc", "sda", "mobi", "azw", "prc",
             "flv", "3gp", "3g2", "vob", "mod", "rm", "swf", "wtv", "flc", "amr", "au", "voc", "mpc", "spx", "tz", "z",
             "lha", "arj", "sub"
         ]),
@@ -100,14 +99,14 @@ public static class FormatFields
         // Game textures and cutscenes.
         (["dds", "usm", "bik"], ["game"]),
         // Software work: raw image formats of graphics tools, app icons and cursors, config and data files, flat XML
-        // ODF for version control, man pages, streaming segments, packages and compressed archives.
+        // ODF for version control, streaming segments, packages and compressed archives.
         ([
-            "ppm", "qoi", "cur", "xpm", "xbm", "pam", "pfm", "miff", "fodg", "fodt", "fods", "fodp", "man",
+            "ppm", "qoi", "cur", "xpm", "xbm", "pam", "pfm", "miff", "fodg", "fodt", "fods", "fodp",
             "jsonl", "yaml", "toml", "har", "m4s", "tar", "tgz", "tbz2", "txz", "tar7z", "tlz", "gz", "bz2", "xz",
             "lz", "lzma", "jar", "cab", "cpio", "deb", "rpm"
         ], ["developer"]),
-        // Markup sources, papers and outlines, maintenance-doc drawings (CGM).
-        (["cgm", "rst", "tex", "org", "adoc", "typ", "mediawiki", "dbk", "textile"], ["writing"]),
+        // Maintenance-doc drawings (CGM).
+        (["cgm"], ["writing"]),
         // Broadcast and editing masters, broadcast audio and captions, fansub and delivery subtitles, CCTV and
         // raw streams.
         ([
@@ -117,16 +116,12 @@ public static class FormatFields
         (["dss", "wv", "tta", "w64", "ape", "tak", "dsf", "dff"], ["audio-pro"]),
         // JPEG 2000: digital cinema, archives and scientific imaging.
         (["jp2"], ["design", "science"]),
-        // Jupyter notebooks: development and data science.
-        (["ipynb"], ["developer", "science"]),
         // Core Audio: app sound assets, and Apple Loops made by musicians.
         (["caf"], ["developer", "audio-pro"]),
-        // Compiled help files for programs.
-        (["chm"], ["writing", "developer"]),
         // Replaced by a successor and hardly made any more.
         ([
             "mng", "pcx", "wbmp", "sgi", "ras", "wmf", "dot", "wpd", "lwp", "sdw", "cwk", "mcw", "602", "psw", "xlt",
-            "sdc", "sda", "mobi", "azw", "prc", "lit", "lrf", "pdb", "pml", "rb", "snb", "tcr", "oeb", "flv",
+            "sdc", "sda", "mobi", "azw", "prc", "flv",
             "3gp", "3g2", "vob", "mod", "rm", "swf", "wtv", "amr", "au", "voc", "spx", "tz", "z", "lha", "arj",
             "sub"
         ], ["legacy"]),

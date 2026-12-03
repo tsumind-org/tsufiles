@@ -1304,7 +1304,7 @@ public sealed partial class JobQueue : IAsyncDisposable
     [
         [".jpg", ".jpeg", ".jpe", ".jfif"], [".tiff", ".tif"], [".html", ".htm"], [".md", ".markdown"], [".yaml", ".yml"],
         [".mpg", ".mpeg"], [".wav", ".wave"], [".aiff", ".aif"], [".ogg", ".oga"], [".3gp", ".3gpp"], [".m2ts", ".mts"],
-        [".mov", ".qt"], [".tex", ".latex"],
+        [".mov", ".qt"],
     ];
 
     private static bool SameKindOfFile(string a, string b) =>

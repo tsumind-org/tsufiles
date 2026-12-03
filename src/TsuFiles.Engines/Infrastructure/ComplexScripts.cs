@@ -365,8 +365,7 @@ internal static partial class ComplexScripts
                 var message = MimeKit.MimeMessage.Load(path);
                 return FindInString(message.HtmlBody ?? message.TextBody ?? "", classifier, skipBelow);
             }
-            return format is "txt" or "md" or "html" or "csv" or "tsv" or "fb2" or "rtf" or "rst" or "tex" or "org" or "adoc"
-                or "typ" or "mediawiki" or "dbk" or "textile" or "man" or "opml"
+            return format is "txt" or "md" or "html" or "csv" or "tsv" or "fb2" or "rtf"
                 ? FindInText(path, classifier, skipBelow)
                 : null; // binary formats (HWP, DOC, MOBI, ...): left to the engines
         }
