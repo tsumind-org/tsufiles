@@ -12,25 +12,16 @@
       sẽ cần rà theo phiếu con); (2) cập nhật một chạm, Windows cài theo người dùng `%LOCALAPPDATA%\Programs\TsuMIND\<Sp>`;
       (3) Phase TM-L đổi thư mục `~/projects/tsudev-*` → `tsumind-*` (symlink tên cũ). Mục (1) đã làm ở Phase NB1R (#198);
       mục (2) chờ phiếu con.
+- [ ] ⚡ TIẾP THEO: (1) sync bộ quy ước 13.8.0 khi phát hành, trước 10/12 - gom HD3 mục 4, HD4R mục 5, FM1 (Chivo Mono,
+      `var(--font-mono)` cho website), HD6/ADR-0014 (agent tự duyệt/gộp, nhóm DỪNG (a)-(e)); cài `actionlint` ghim sha256 cho
+      `kiem-lan-a.py` (ADR-0013). (2) Phase TG3 (bỏ 3D/ICNS, gói nhẹ) → TG4 (bỏ định dạng ngách) → TG5 (tăng cường văn phòng).
+      (3) Phase WEB2 chuẩn hoá website (`docs/PLAN.md`, có mục 👤 chọn). Rồi INT1 đợt 2. NB1R còn: đo chế độ máy bay + proxy trên
+      Windows trước phát hành.
 - [ ] HH1 (03/12): `## Kế hoạch huy hiệu` ở `docs/PLAN.md` + mục lục `docs/certification/README.md`; hồ sơ BP 16719 sửa
-      `homepage_url` → `files.tsumind.com` (đã nộp). 👤 chốt 03/12 (chi phí 0): C4 Store chỉ khi miễn phí,
-      C9 xác minh `tsumind.com` cả hệ (phiếu tsumind-standards HD4), C10/C11 không áp dụng. Còn: sync 13.2.0; C1 silver; soạn C4.
-- [ ] 👤 RQ1 xong phần repo 03/12 (#201 gộp; dismiss #29/#18/#19 theo THREAT_MODEL 6.1; #28/#31 tự đóng). Còn: #207 (thay #202)
-      `.gitleaksignore` (tệp cổng) chờ chủ dự án duyệt - gộp xong tsuguard lịch sử = 0; Code-Review/Branch-Protection chờ điều phối áp
-      ruleset ADR-0011.
-- [ ] HD3/NM1 (03/12): định danh git sửa về `tsumind-tsudev`; tác giả commit #198/#200/#206 đã viết lại, #202 ⇒ #207; cả 4 `--pr` thoát 0
-      nhưng chạm tệp nhạy cảm ⇒ 👤 duyệt, HOẶC làn A nếu bộ quy ước nhận phiếu KN7 (`tsumind-standards` logs/handover/
-      `20261203-KN7_lan-tu-duyet-tep-nhay-cam-rui-ro-thap.md`, đã nhắn phiên điều phối). HD3 mục 4 + HD4R + FM1 + HD6 (ADR-0014): sync 13.8.0 khi phát hành, trước 10/12.
-- [ ] KN7 ⇒ ADR-0013 làn A/B (bộ quy ước #212, 13.6.0, hiệu lực khi 👤 duyệt). Chạy thử `kiem-lan-a.py` 03/12: #198, #207 làn A;
-      #200 làn B (`ci.yml` đổi `on.workflow_dispatch`); #206 chưa quyết (thiếu `actionlint` ghim sha256 trên máy - cài khi ADR có hiệu lực).
-      Phiếu FM1 (Chivo Mono, `var(--font-mono)` cho website) làm cùng đợt sync 13.6.0 + HD3/HD4R.
-- [ ] 👤 KN9 ⇒ ADR-0014 (ủy quyền toàn phần + nhóm DỪNG (a)-(e), bộ quy ước #214 sau #212/#213). Approve PR có tệp nhạy cảm bằng
-      `nguyentrangtinhsu` bị harness chặn [Undermining Oversight] ⇒ 👤 chạy dòng `!` (#207, #198, #200, #206) hoặc tự thêm quy tắc `/permissions`.
-- [ ] ⚡ TIẾP THEO: (1) PR #198 NB1R - CI xanh thì 👤 duyệt (chạm `ForkDefaults.cs` + ADR-0009 E5 cần chủ dự án duyệt), gộp; còn đo
-      chế độ máy bay + proxy trên Windows trước phát hành. (2) Phase TG2 tinh gọn build, (3) Phase WEB2 chuẩn hoá website
-      (`docs/PLAN.md`, có mục 👤 chọn). Rồi INT1 đợt 2 (bộ quy ước đang 13.0.0).
-      TG2 03/12: mục 1-2 ở PR #200, mục 3-4 ở PR #206 (release chia UI test 3 mảnh, ước 65 → ~22 phút; rà `tools/` không
-      tệp chết) - chạm workflow ⇒ 👤 duyệt; #200 đã gộp `main` gỡ xung đột STATE (03/12). Mục 5 chờ 👤 chốt danh sách (Phase TG3).
+      `homepage_url` → `files.tsumind.com` (đã nộp). 👤 chốt 03/12 (chi phí 0) - HD4R đã áp (#208). Còn: C1 silver; soạn C4.
+- [ ] RQ1: Code-Review/Branch-Protection chờ điều phối áp ruleset ADR-0011 (phần repo xong: #201, #207).
+- [ ] 👤 Quy tắc `/permissions` cho Approve bằng `nguyentrangtinhsu` (ADR-0014): chưa có thì Approve PR có tệp nhạy cảm bị harness chặn
+      [Undermining Oversight] ⇒ đưa chủ dự án dòng `!`.
 - [ ] 👤 NN1-W: rà câu chữ `/privacy/` (đã sửa theo NB1R ở #198), `/terms/` (LEGAL_COMPLIANCE mục 7 O7). #189 đã gộp.
 - [ ] Phase TM7b (`docs/PLAN.md`): phần chờ mở khoá bên ngoài - email `security@tsumind.com` (TM10), B10 updater + gói
       trên tên mới, TM11 bỏ đọc tên cũ. B9 đã xong (#160).
@@ -41,7 +32,7 @@
       `gh repo set-default tsumind-org/tsufiles` (không thì `ci-cho.sh` chọn nhầm `KnifeLemon/Filee`).
       Phiếu LO1 đã sửa ở bộ quy ước 13.2.1 (tsumind-standards#206, 👤 duyệt): `ci-cho.sh` lấy REPO theo origin - sync xong bỏ được bước này.
 - [ ] Tồn kỹ thuật:
-  - Gói Windows ARM64 chưa có trong `release.yml` (chỉ win-x64); engine ARM64 đã ở `tsumind-org/tsufiles-assets` (UQ2).
+  - ARM64: chủ dự án chốt chỉ một target win-x64 (ADR-0010, #200); ARM64 chạy tay `docs/vi/PHAT-TRIEN.md`. Phiếu KN5 gửi bộ quy ước.
   - `PACKAGING.md` 4.1 muốn một `SHA256SUMS` gộp mọi tệp: chỉ THÊM tệp gộp mới ở bản phát hành kế, không đổi tên/định
     dạng tệp hiện có (trình cập nhật đọc chúng); ghi vào `docs/vi/PHAT-HANH.md`.
   - `tools/thuong-hieu/tao-tai-san.py` có thể ghi `tsufiles.ico` không tất định (phiếu `20261125-02` mục 2.4) - kiểm.
@@ -83,6 +74,9 @@
 
 ## Đã hoàn thành (mới nhất trên cùng)
 
+- 03/12/2026 - Gộp #198 (NB1R), #200 + #206 (TG2 xong: một target win-x64, format song song, release chia UI test), #207 (RQ1
+  `.gitleaksignore`, thay #202) - 👤 Approve. HD3: định danh git repo = `tsumind-tsudev` (noreply 291851597), viết lại tác giả
+  commit, phiếu NM1 đóng. Phiếu gửi bộ quy ước: KN7 ⇒ ADR-0013 (làn A/B), KN9 ⇒ ADR-0014 (ủy quyền toàn phần).
 - 03/12/2026 - HD4R mục 1-3: #208 (C4 chỉ đường miễn phí, C6 chỉ SignPath; website đạt CERTIFICATION 2.2 điểm 2 trên production) - tự duyệt bằng
   `nguyentrangtinhsu` theo HD3 (PR của máy, CI xanh, không tệp nhạy cảm) và gộp. #198/#200/#206/#207 CI xanh, CLEAN, chờ 👤 (tệp nhạy cảm).
 - 03/12/2026 - Sync bộ quy ước v12.3.0 (#197 gộp) + phiếu KN1 (`ci-cho.sh` thay `kich-lai-ci.sh`). Phase NB1R: PR #198 (kiểm kê đường

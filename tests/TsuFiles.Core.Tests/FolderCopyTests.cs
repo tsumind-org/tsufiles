@@ -44,7 +44,7 @@ public class FolderCopyTests
         byte[] bytes = [137, 80, 78, 71, 13, 10, 26, 10, 1, 2, 3, 4];
         using var downloader = new WebDownloader(new Response(bytes));
         using var drop = new WebDrop([WebDropItem.FromAddress("picture.png", new Uri("https://example.test/picture.png"))], work.Path);
-        var fetcher = drop.CreateFetcher(new WebDropOptions(target.Path, true), downloader);
+        var fetcher = drop.CreateFetcher(new WebDropOptions(target.Path, true, DownloadLinks: true), downloader);
         var job = await Run(drop.Placeholders, Copy(target.Path), fetcher);
         Assert.Equal(JobState.Completed, job.State);
         Assert.Equal(bytes, File.ReadAllBytes(Assert.Single(job.Outputs)));
@@ -307,7 +307,7 @@ public class FolderCopyTests
         byte[] bytes = [137, 80, 78, 71, 13, 10, 26, 10, 1, 2, 3, 4];
         using var downloader = new WebDownloader(new Response(bytes));
         using var drop = new WebDrop([WebDropItem.FromAddress("picture.png", new Uri("https://example.test/picture.png"))], work.Path);
-        var fetcher = drop.CreateFetcher(new WebDropOptions(target.Path, true), downloader);
+        var fetcher = drop.CreateFetcher(new WebDropOptions(target.Path, true, DownloadLinks: true), downloader);
         var job = await Run(drop.Placeholders, Move(target.Path), fetcher);
         Assert.Equal(JobState.Completed, job.State);
         Assert.Equal(bytes, File.ReadAllBytes(Assert.Single(job.Outputs)));

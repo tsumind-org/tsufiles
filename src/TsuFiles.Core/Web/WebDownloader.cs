@@ -1,7 +1,8 @@
 // Saves files from the web: the bytes a browser handed over with a drag, or, when a drag brought only an address, the
 // file downloaded from it. Downloads are plain GET requests without the browser's cookies or sign-in (TsuFiles has
-// neither): only http and https, a few redirects, a size cap and timeouts, and only to the public internet (never to
-// this computer or the local network, LocalNetwork, unless Settings → General allows it). Whatever arrives is named by what it really is, never replaces
+// neither): only http and https, a few redirects, a size cap and timeouts, and only to the public internet - never to
+// this computer or the local network (LocalNetwork), with no setting to allow it (ADR-0009 E5, bộ quy ước ADR-0008 mục
+// 2.3 điểm 4). Whatever arrives is named by what it really is, never replaces
 // an existing file, and programs or web pages are refused instead of saved.
 
 using System.Net;
@@ -20,24 +21,23 @@ public sealed class WebDownloader : IDisposable
     /// <summary>Connects only to public addresses.</summary>
     private readonly HttpClient _http;
 
-    /// <summary>
-    /// Also to this computer and the local network, when Settings allows it. A client of its own: a connection it opened
-    /// to a local address must never be reused for a link that may not go there.
-    /// </summary>
-    private readonly HttpClient _localHttp;
-
     /// <param name="handler">
     /// For tests; by default a handler without cookies, credentials or automatic redirects that connects only to public
     /// addresses.
     /// </param>
-    /// <param name="userAgent">"TsuFiles/1.13.0"; some servers refuse requests without one.</param>
+    /// <param name="userAgent">The generic <see cref="UserAgent"/>; some servers refuse requests without one.</param>
     public WebDownloader(HttpMessageHandler? handler = null, string? userAgent = null)
     {
-        _http = Client(handler ?? Handler(publicOnly: true), userAgent);
-        _localHttp = handler is null ? Client(Handler(publicOnly: false), userAgent) : _http;
+        _http = Client(handler ?? Handler(), userAgent);
     }
 
-    private SocketsHttpHandler Handler(bool publicOnly) => new()
+    /// <summary>
+    /// The User-Agent of a download: the product only, no version or system (ADR-0009 E5, bộ quy ước ADR-0008 mục 2.3
+    /// điểm 5).
+    /// </summary>
+    public const string UserAgent = "TsuMIND/TsuFiles";
+
+    private SocketsHttpHandler Handler() => new()
     {
         AllowAutoRedirect = false,
         UseCookies = false,
@@ -46,7 +46,7 @@ public sealed class WebDownloader : IDisposable
         PreAuthenticate = false,
         AutomaticDecompression = DecompressionMethods.All,
         ConnectTimeout = TimeSpan.FromSeconds(20),
-        ConnectCallback = publicOnly ? ConnectAsync : null,
+        ConnectCallback = ConnectAsync,
     };
 
     private static HttpClient Client(HttpMessageHandler handler, string? userAgent)
@@ -82,21 +82,13 @@ public sealed class WebDownloader : IDisposable
     /// from the first bytes when they say what the file is.
     /// </summary>
     /// <exception cref="ConversionRefusedException">With the reason to show (<c>error.web_*</c>).</exception>
-    public Task<string> DownloadAsync(Uri url, string folder, string? suggestedName, IProgress<TransferProgress>? progress,
-        CancellationToken cancellationToken) =>
-        DownloadAsync(url, folder, suggestedName, allowLocalNetwork: false, progress, cancellationToken);
-
-    /// <inheritdoc cref="DownloadAsync(Uri, string, string?, IProgress{TransferProgress}?, CancellationToken)"/>
-    /// <param name="allowLocalNetwork">
-    /// The link may also lead to this computer and the local network (Settings → General, for an intranet or a NAS).
-    /// </param>
-    public async Task<string> DownloadAsync(Uri url, string folder, string? suggestedName, bool allowLocalNetwork,
-        IProgress<TransferProgress>? progress, CancellationToken cancellationToken)
+    public async Task<string> DownloadAsync(Uri url, string folder, string? suggestedName, IProgress<TransferProgress>? progress,
+        CancellationToken cancellationToken)
     {
         if (!IsWebAddress(url))
             throw new ConversionRefusedException("error.web_download_failed", url.Scheme);
 
-        using var response = await GetFollowingRedirectsAsync(url, allowLocalNetwork, cancellationToken);
+        using var response = await GetFollowingRedirectsAsync(url, cancellationToken);
         if (!response.IsSuccessStatusCode)
             throw new ConversionRefusedException("error.web_download_failed", $"HTTP {(int)response.StatusCode}");
 
@@ -190,13 +182,12 @@ public sealed class WebDownloader : IDisposable
     public static bool IsWebAddress(Uri url) =>
         url.IsAbsoluteUri && (url.Scheme == Uri.UriSchemeHttps || url.Scheme == Uri.UriSchemeHttp);
 
-    private async Task<HttpResponseMessage> GetFollowingRedirectsAsync(Uri url, bool allowLocalNetwork, CancellationToken cancellationToken)
+    private async Task<HttpResponseMessage> GetFollowingRedirectsAsync(Uri url, CancellationToken cancellationToken)
     {
-        var http = allowLocalNetwork ? _localHttp : _http;
+        var http = _http;
         for (var hop = 0; ; hop++)
         {
-            if (!allowLocalNetwork)
-                EnsurePublic(url);
+            EnsurePublic(url);
             using var request = new HttpRequestMessage(HttpMethod.Get, url);
             request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("*/*"));
             HttpResponseMessage response;
@@ -328,10 +319,5 @@ public sealed class WebDownloader : IDisposable
         catch (UnauthorizedAccessException) { }
     }
 
-    public void Dispose()
-    {
-        _http.Dispose();
-        if (_localHttp != _http)
-            _localHttp.Dispose();
-    }
+    public void Dispose() => _http.Dispose();
 }

@@ -1,5 +1,6 @@
 // TsuFiles: "Gửi bằng Lotus Share" chỉ mở ứng dụng Lotus Share đã cài kèm đường dẫn tệp (không nói giao thức mạng).
 
+using TsuFiles.Core;
 using TsuFiles.Core.Share;
 
 namespace TsuFiles.Core.Tests;
@@ -13,6 +14,14 @@ public class LotusShareTests
         "HOME" => "/Users/a",
         _ => null,
     };
+
+    [Fact]
+    public void Full_host_literals_stay_on_the_ecosystem_domain()
+    {
+        // Viết đủ tên máy chủ cho cổng check-network-egress.sh (bộ quy ước ADR-0008) nhưng vẫn theo EcosystemDomain.
+        Assert.Equal("https://files." + ForkDefaults.EcosystemDomain, ForkDefaults.ProductPageUrl);
+        Assert.Equal("https://lotus." + ForkDefaults.EcosystemDomain, LotusShare.DownloadUrl);
+    }
 
     [Fact]
     public void Windows_prefers_the_install_location_the_installer_wrote()

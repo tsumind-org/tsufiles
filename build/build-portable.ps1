@@ -9,7 +9,8 @@
 #
 # macOS packages must run on macOS 13 (LSMinimumSystemVersion). Magick.NET's own macOS ImageMagick library needs a
 # newer macOS, and Magick.NET 15 has none for Intel Macs, so the same Magick.Native release built for macOS 13
-# (.github/workflows/magick-native-macos.yml, pinned in build/fetch-magick-native.ps1) replaces it on Apple silicon and
+# (the macOS workflow removed by docs/adr/0010-chi-mot-target-windows-x64.md; restore it with git show 156ddf4b:.github/workflows/magick-native-macos.yml;
+# pinned in build/fetch-magick-native.ps1) replaces it on Apple silicon and
 # is added on Intel. Every Mach-O file is then checked against LSMinimumSystemVersion (build/check-macho-minos.py)
 # before signing.
 [CmdletBinding()]

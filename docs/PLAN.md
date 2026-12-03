@@ -214,14 +214,17 @@ Nghiệm thu: CI không còn job Linux đóng gói; Windows xanh; website build 
 
 ## Phase NB1R - Dữ liệu tuyệt đối ở thiết bị: kiểm kê đường mạng, `network-egress.json` (trước bản phát hành kế)
 
-Phiếu `logs/handover/20261202-NB1R_*.md`, bộ quy ước ADR-0008 (`v12.0.0`).
+Phiếu `logs/handover/20261202-NB1R_*.md` (bảng kiểm kê ở mục Kết quả), bộ quy ước ADR-0008 (`v12.3.0`).
 
-- [ ] Kiểm kê mọi đường mạng (URL, HttpClient, SDK), báo lỗi/telemetry, phông/CDN, vị trí dữ liệu - bảng vào phiếu
-- [ ] Xếp loại: kiểm/tải cập nhật = E1/E2; tải engine `tsufiles-assets` = E2 (SHA-256 ghim trong app đã ký, phiên điều
-      phối xác nhận 02/12); chia sẻ LAN = E4; kéo thả URL = E5 ⇒ ADR repo + chủ dự án duyệt; VirusTotal chỉ CI ⇒ `scan_exclude`
-- [ ] `network-egress.json` ở gốc repo (`neutral_hosts` cho không gian tên định dạng hancom/idpf/ns.google/...); cổng
-      `check-network-egress.sh` đạt
-- [ ] Test chế độ máy bay + đo proxy trước phát hành: 0 yêu cầu ngoài E1-E5; `/privacy/` đúng câu chữ ADR-0008
+- [x] Kiểm kê mọi đường mạng (URL, HttpClient, SDK), báo lỗi/telemetry, phông/CDN, vị trí dữ liệu - bảng vào phiếu
+- [x] Xếp loại: cập nhật E1/E2; engine + dữ liệu OCR E2 (SHA-256 ghim); chia sẻ LAN E4; kéo thả URL E5 - sửa cho đủ 7 điều
+      kiện (tắt mặc định `DownloadLinks`, bỏ tuỳ chọn mở mạng nội bộ, UA `TsuMIND/TsuFiles`) + [ADR-0009](adr/0009-tai-tep-tu-lien-ket-keo-tha-e5.md);
+      bỏ dữ liệu người dùng khỏi URL mở trình duyệt (tên phông, đuôi tệp)
+- [x] `network-egress.json` ở gốc repo (`neutral_hosts` cho không gian tên định dạng; `scan_exclude` `tools/**`,
+      `website/scripts/**`); cổng `check-network-egress.sh` ĐẠT
+- [x] `/privacy/` đúng câu chữ ADR-0008; ARCHITECTURE, THREAT_MODEL, CODE_SIGNING_POLICY, hướng dẫn website
+- [ ] 👤 Chủ dự án duyệt ADR-0009 (E5) khi duyệt PR NB1R
+- [ ] Test chế độ máy bay + đo proxy trên Windows trước phát hành (`docs/vi/PHAT-HANH.md` bước 1): 0 yêu cầu ngoài E1-E5
 
 ## Phase CI1 - CI ngắn và bền khi GitHub sự cố (03/12/2026, chủ dự án uỷ quyền)
 
@@ -245,26 +248,73 @@ Số đo 03/12/2026: CI của PR có đường dài nhất `build-core` 11,8 ph�
 dưới mục tiêu 40 phút của CI1 nếu không kẹt hàng đợi; job `build (win-arm64)` 33,9 phút chạy trên MỌI lần đẩy `main` (không phải
 check bắt buộc, không ra gói vì rhwp ARM64 chưa ghim); build cục bộ cả solution 7 phút.
 
-- [ ] `build (win-arm64)`: chỉ chạy tay/hằng tuần (`workflow_dispatch` + `schedule`) tới khi `release.yml` có gói ARM64 - bớt 34 phút
-      runner mỗi lần gộp (workflow = tệp nhạy cảm, 👤 duyệt)
-- [ ] Xoá `magick-native-macos.yml` (macOS dừng, ADR-0009 bộ quy ước; dựng lại từ lịch sử git khi macOS quay lại) - 👤 duyệt
-- [x] Đo thời gian từng bước `build-core` + `release.yml` (restore, fetch engines/fonts, Zig, test) và bỏ bước không phục vụ gói
-      Windows; cache NuGet theo lock file nếu chưa có - PR riêng (`release.yml` = tệp nhạy cảm, 👤 duyệt). Số đo 03/12 (run
-      47035465712): `build-core` 9,7 phút (format 1,8, test 3,8, restore 0,7); ui-tests 5,5-6,8; `metadata (linux-x64)` 2,6 ⇒ CI
-      PR ~10 phút, đã đạt < 15. `release.yml` (v2.4.1-vn.1): job `windows` 64,8 phút, trong đó UI test một lượt 50,3 ⇒ chia 3 mảnh
-      song song như CI (job `ui-tests`, `windows` cần nó), ước còn ~22 phút; job portable Linux/macOS đã gỡ ở UT1. KHÔNG thêm
-      cache NuGet: restore chỉ 0,7 phút mỗi job, lợi < 0,5 phút mà thêm rủi ro đầu độc cache vào đường phát hành
-- [x] Rà công cụ `tools/` không còn dùng (vd. `fetch-engines-linux.sh` khi Linux dừng): giữ nếu cần cho ngày nối lại (ADR-0008), xoá
-      phần thật sự chết - mỗi mục ghi lý do trong PR. Rà 03/12 (`tools/*`, `build/*`, đếm nơi tham chiếu): KHÔNG có tệp chết.
-      Giữ cho ngày nối lại Linux/macOS (`portable.yml` chạy tay, ADR-0008): `build-native.py`, `build-portable.ps1`,
-      `fetch-portable-engines.ps1`, `smoke-portable.ps1`, `smoke-launch-app.py`, `check-elf-glibc.py`, `check-macho-minos.py`,
-      `fetch-magick-native.ps1`. `fetch-engines-linux.sh` vẫn dùng cho test cục bộ trên WSL (README). `xoa-ten-cu.py`,
-      `doi-ten-tsufiles.py` là cổng `--kiem` (ADR-0002/0003); `do-chat-luong/sosanh.py` đo độ chính xác chuyển đổi (TG3);
-      `new-update-key.ps1`, `sign-*.ps1` thuộc quy trình ký (ngoài phạm vi xoá)
-- [ ] Rà tính năng ít giá trị còn lại theo phiếu TG1 (`logs/handover/20261126-TG1_*.md`) - 👤 chốt danh sách trước khi bỏ
-      (bỏ tính năng là thay đổi người dùng thấy: CHANGELOG + website)
+- [x] Chủ dự án chốt 03/12/2026: **một target `win-x64`** ([ADR-0010](adr/0010-chi-mot-target-windows-x64.md)); `build (win-arm64)`
+      chỉ chạy tay (`ci.yml` `workflow_dispatch` ô `arm64`), bớt ~34 phút runner mỗi lần gộp; vòng lập trình Debug x64 + cách chạy
+      tay ARM64 ở `docs/vi/PHAT-TRIEN.md`; ngoại lệ phải làm ARM64 ở ADR-0010 mục 2.5 - PR riêng (workflow, 👤 duyệt)
+- [x] Xoá `magick-native-macos.yml` (khôi phục: `git show 156ddf4b:...`, ADR-0010 mục 2.3) - cùng PR
+- [x] Phiếu cho bộ quy ước: `tsumind-standards` `logs/handover/20261203-KN5_mot-target-x64-vong-lap-debug-uu-tien-chinh-xac.md`
+- [x] Đo từng bước (run 47014063942, 03/12): `build-core` 11,9 phút = restore 36 s, `dotnet format` 146 s, build 70 s, Explorer
+      menu 65 s, test 308 s, kiểm trình cài 52 s; ui-tests 5,7-5,9 phút (restore 40-55 s). Sửa: `dotnet format` sang job Linux
+      `format` chạy song song (check `build` chờ nó), cache NuGet theo `**/packages.lock.json` (`--locked-mode` đối chiếu
+      contentHash). `release.yml` cố ý KHÔNG cache (bản phát hành không nhận gì từ cache dùng chung) - cùng PR #200
+- [x] Rà `tools/` + `build/` (03/12): mọi tệp đều có nơi gọi - không xoá. `fetch-engines-linux.sh` (dựng/test trên WSL, README),
+      `build/check-macho-minos.py` (nhánh macOS của `build-portable.ps1`, ADR-0008 giữ cho ngày nối lại), `do-chat-luong/sosanh.py`
+      (bộ so sánh độ chính xác TG3 G5), `qr/doi-chieu-qr.py` (sinh dữ liệu đối chiếu `QrCodeTests`, chạy tay). Quét mã chết: 994
+      kiểu trong `src/`, không kiểu nào chỉ xuất hiện ở chỗ khai báo (trừ 3 lớp extension dùng qua phương thức)
+- [x] Rà phiếu TG1: G3a/G3b/G4 đã xong (#135, #158, schema 80-82). Chủ dự án uỷ quyền chọn phương án tối ưu (03/12/2026) ⇒ chốt
+      Phase **TG3** dưới (bỏ 3D, Ảnh → 3D, ICNS; gói nhẹ G5; tài liệu G6). Giữ rhwp (bộ dựng PDF giữ bố cục của tài liệu)
+- [x] `release.yml` (v2.4.1-vn.1): job `windows` 64,8 phút, trong đó UI test một lượt 50,3 ⇒ chia 3 mảnh song song như CI (job
+      `ui-tests`, `windows` cần nó), ước còn ~22 phút - #206. KHÔNG cache NuGet ở đường phát hành
 
 Nghiệm thu: CI PR < 15 phút ổn định; không job dài chạy mỗi lần gộp mà không ra sản phẩm; `check-standards.sh` đạt.
+
+## Phase TG3 - TG1 phần cuối: bỏ 3D/ICNS, gói nhẹ, tài liệu (chốt 03/12/2026)
+
+Nguyên tắc chọn: giữ mọi thứ phục vụ chuyển đổi chính xác tệp văn phòng/hành chính/địa chính (chữ, đường kẻ, hình đúng tệp gốc);
+bỏ phần không thuộc mục tiêu đó vì mỗi engine thêm là thêm ma trận test và thời gian build.
+
+- [ ] G3c: bỏ `ModelConverter` (mô hình 3D), `ImageTo3DConverter` (Ảnh → 3D), `IcnsConverter` (biểu tượng macOS - macOS dừng):
+      mã, test, fixture, preset/cài đặt di trú (schema mới), CLI trả lỗi rõ + giữ khoá JSON, i18n, `docs/ENGINES.md`
+- [ ] G5: gói nhẹ - đo Setup/Portable trước; ReadyToRun chỉ assembly khởi động, nén; trimming CHỈ khi bộ so sánh độ chính xác
+      chuyển đổi (Word/Excel/PDF ↔ gốc) không đổi kết quả - không đạt thì bỏ trimming, ghi số đo
+- [ ] G6: README VI/EN, website (`/dinh-dang/`, `/huong-dan/`), CHANGELOG mục "Chưa phát hành", ghi chú TG1 mục 5
+
+Nghiệm thu: build 0 cảnh báo, test Engines/Core/Cli lọc vùng sửa, `dotnet format`, i18n, `doi-ten --kiem`, CI xanh; kết quả chuyển
+đổi các bộ mẫu văn phòng không đổi (so sánh trước/sau).
+
+## Phase TG4 - Bỏ định dạng/tính năng ngách ngoài văn phòng (rà sâu 03/12/2026, chủ dự án yêu cầu)
+
+Mục tiêu sản phẩm (chủ dự án 03/12): công cụ dùng hằng ngày cho người dùng văn phòng, ưu tiên chuyển đổi PDF/DOC/DOCX/XLS/XLSX.
+Rà toàn bộ `FormatRegistry` (~300 định dạng), 23 thư mục engine (72k dòng), cửa sổ công cụ của App. Giữ nguyên nhóm TG1 đã
+chốt giữ (ảnh phổ biến, PDF, văn phòng, nén, email, P7M, dữ liệu, phụ đề, metadata, FFmpeg, OCR, CAD/Geo cho địa chính, chia
+sẻ điện thoại). Bỏ phần có mã riêng mà không phục vụ văn phòng (mỗi mục: mã, test, fixture, i18n, `docs/ENGINES.md`, preset
+di trú bằng schema mới, CLI trả lỗi rõ + giữ khoá JSON):
+
+- [ ] Gói game: Minecraft `mcpack/mcaddon/mcworld/mctemplate`, Modrinth `mrpack` (`Archives/GamePacks.cs` + nhánh đóng gói)
+- [ ] Thêu Tajima `dst` (`Vector/DstEmbroidery.cs`); dao động ký FreeMASTER (`Data/FreeMasterText.cs`); đuôi ANSYS `wbpz`
+- [ ] Đồng hồ thể thao Garmin `fit` (`Geo/FitFormat.cs`) - Geo giữ GeoJSON/KML/KMZ/GPX/Shapefile cho địa chính
+- [ ] Ảnh chuyên ngành có bộ đọc riêng: thiên văn FITS (`Magick/Fits*.cs`, 580 dòng), y khoa DICOM (`Magick/Dicom.cs`), Krita `kra`,
+      iPhone `livp`, Photo CD `pcd` (định dạng Magick đọc sẵn không có mã riêng: để nguyên, chỉ rà khi gọn danh sách)
+- [ ] Tạo Live Photo/Motion Photo (thử nghiệm, `Media/LivePhotoWriter.cs`, `MotionPhoto.cs`, ~950 dòng) - giữ trích video từ ảnh động
+- [ ] Sách điện tử ngách: KEPUB (Kobo), truyện tranh `cbz/cbr/cb7/cbt/cbc`, `htmlz/txtz`, `azw4` - giữ EPUB/MOBI/AZW3/FB2
+- [ ] Nén tiếng Hàn `alz`, `egg` (`Archives/AlzReader.cs`, `EggReader.cs`) - cùng lý do bỏ HWP ở G3a
+- [ ] Đo trước/sau: dòng mã Engines, số định dạng, thời gian test Engines, kích thước gói
+
+Nghiệm thu: như TG3; `FormatRegistry` không còn định dạng không có đường chuyển; ghi chú phát hành liệt kê định dạng đã bỏ.
+
+## Phase TG5 - Tăng cường chuyển đổi văn phòng PDF/DOC/DOCX/XLS/XLSX (đề xuất 03/12/2026)
+
+Rà 03/12: DOCX/XLSX/XLS/ODS/PPTX → PDF và mọi thứ → DOCX đã dựng sẵn; **DOC, PPT, RTF (định dạng cũ rất phổ biến ở công sở VN)
+vẫn cần Microsoft Office đã cài (`Office/MicrosoftOfficeConverter.cs`, COM) hoặc LibreOffice tải thêm ~350 MB**; tiếng Việt qua rhwp chỉ được bù khoảng chữ (rhwp không có bảng độ rộng ngoài Latin-1).
+
+- [ ] Đo độ chính xác tiếng Việt DOCX/XLSX → PDF trên bộ mẫu văn phòng (`tools/do-chat-luong/sosanh.py`, so với Word/Excel)
+- [ ] Nghiên cứu bộ đọc DOC/RTF dựng sẵn (.NET, giấy phép MIT/BSD, an toàn bộ nhớ, fuzz) để DOC/RTF → DOCX/PDF không cần
+      LibreOffice - ADR trước khi chọn thư viện
+- [ ] PDF → DOCX/XLSX: đo trên văn bản hành chính (Nghị định 30/2020 thể thức), bảng biểu nhiều trang
+- [ ] `docs/ENGINES.md` còn ghi "Microsoft Office ... never used" - lệch với `MicrosoftOfficeConverter` (#133): sửa cùng G6
+- [ ] Hồ sơ trên trang chủ App: nhóm "Văn phòng" (PDF ↔ Word/Excel, gộp/tách/nén PDF, in bảng tính) lên đầu
+
+Nghiệm thu: số đo trước/sau trong PLAN; ADR cho thư viện mới; THREAT_MODEL cập nhật nếu thêm bộ đọc tệp không tin cậy.
 
 ## Phase WEB2 - Chuẩn hoá toàn diện files.tsumind.com (03/12/2026, chủ dự án yêu cầu)
 
@@ -292,9 +342,9 @@ Nghiệm thu: CI PR < 15 phút ổn định; không job dài chạy mỗi lần 
 | C1 | OpenSSF Best Practices | đạt passing 100% (16719), silver 13% ⇒ silver; `homepage_url` sửa sang `files.tsumind.com` 03/12 | `docs/best-practices.md` + `.json` | silver 31/03/2027 | agent (👤 đăng nhập) |
 | C2 | OpenSSF Scorecard | đạt 7.7 (03/12); Fuzzing/Maintained có lý do `THREAT_MODEL.md` 6.1; Branch-Protection chờ ruleset ADR-0011 | `.github/workflows/scorecard.yml` | giữ >= 7 | agent |
 | C3 | Chứng thực bản phát hành (provenance + SBOM) | đã có trong `release.yml` (`attest-build-provenance`, `attest-sbom`); kiểm `gh attestation verify` ở bản phát hành kế | `docs/vi/PHAT-HANH.md` | bản phát hành kế | agent (CI) |
-| C4 | Microsoft Store (Partner Center + IARC) | đang soạn - 👤 chốt 03/12: lên Store CHỈ khi đăng ký miễn phí (tài khoản cá nhân; đối chiếu phí lúc đăng ký), có phí ⇒ không áp dụng. Sau khi Windows đạt cổng ADR-0009 2.3 | `docs/certification/microsoft-store.md` (lập khi soạn) | sau winget | 👤 tài khoản + agent soạn/điền |
+| C4 | Microsoft Store (Partner Center + IARC) | chưa (chỉ đường miễn phí) - một tài khoản Partner Center chung cả hệ (👤, `CERTIFICATION.md` v1.1.0); 👤 chốt 03/12: lên Store CHỈ khi đăng ký miễn phí (tài khoản cá nhân; đối chiếu phí lúc đăng ký), có phí ⇒ không áp dụng. Sau khi Windows đạt cổng ADR-0009 2.3 | `docs/certification/microsoft-store.md` (lập khi soạn) | sau winget | 👤 tài khoản + agent soạn/điền |
 | C5 | winget / Scoop | Scoop đạt (`tsumind-org/scoop-bucket`, gói `tsudev-files`); winget chưa có trong `winget-pkgs` - chờ 👤 `WINGET_TOKEN` | `docs/ARCHITECTURE.md` (thứ tự nền tảng), repo `tsumind-org/scoop-bucket` | bản phát hành kế | agent (CI) |
-| C6 | Ký mã Windows (SignPath Foundation) | chưa đủ điều kiện (đo 01/12: 1/6) | phiếu `20261125-02` mục 5 | đo lại đầu 01/2027 | 👤 |
+| C6 | Ký mã Windows (chỉ SignPath Foundation, `CERTIFICATION.md` 2.1) | chưa đủ điều kiện (đo 01/12: 1/6) | phiếu `20261125-02` mục 5 | đo lại đầu 01/2027 | 👤 |
 | C7 | Microsoft WDSI báo nhầm | đạt 0/74 bản 2.4.1-vn.1 (25/11); quét mỗi bản qua job `virustotal` | `docs/store/antivirus.md` | mỗi bản | agent (👤 đăng nhập) |
 | C8 | Google Play | không áp dụng: không có kế hoạch Android (`docs/ARCHITECTURE.md`) | - | - | - |
 | C9 | Google Search Console + Bing Webmaster | chưa - 👤 chốt 03/12: xác minh một lần mức tên miền `tsumind.com` cho cả hệ (phiên điều phối, phiếu tsumind-standards HD4); ưu tiên sản phẩm hiện ra khi tìm kiếm. Repo đã có `sitemap.xml`, `robots.txt`, JSON-LD `SoftwareApplication` | `docs/certification/README.md` | chờ điều phối | điều phối + agent theo dõi lập chỉ mục |

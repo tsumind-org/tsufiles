@@ -73,3 +73,7 @@
 - 26/11/2026 - tsufiles-c10: #131 (G1) và #133 (Office) gộp. G2 PR #135 (schema 77). Định dạng markup chỉ Pandoc đọc giữ
   trong danh mục, preset MOBI/AZW3 giữ (gỡ ở G3/G4 cùng ảnh chụp schema 58). 👤: ưu tiên Windows 10/11 + Microsoft Office
   + tệp scan. Bàn giao `20261126-02`.
+- 03/12/2026 - phiên NB1R/TG2: G3a (HWP #158), G3b (#144, #145, schema 80-81: AI cục bộ, phông, Ghostscript, ISO), G4
+  (UI test 3 phần, win-arm64 rời PR) đã xong. Chủ dự án uỷ quyền chọn phương án tối ưu: **một target `win-x64`** (ADR-0010,
+  ARM64 chỉ chạy tay), bỏ 3D/Ảnh → 3D/ICNS (TG3 G3c), G5 trimming chỉ khi độ chính xác chuyển đổi không đổi, G6 tài liệu -
+  Phase TG3 trong `docs/PLAN.md`. 3D/ICNS chuyển từ "Tạm GIỮ" sang "BỎ".

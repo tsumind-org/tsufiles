@@ -1,6 +1,8 @@
 // Trusted places offered for fonts a document references but the computer doesn't have. TsuFiles never downloads an
 // arbitrary search result: open/free families go to Google Fonts, and proprietary Microsoft families to Microsoft's
-// own typography pages, where the user can see how they are licensed and supplied.
+// own typography pages, where the user can see how they are licensed and supplied. Every link is a fixed page: a family
+// name comes from the user's document, so it never goes into the address (bộ quy ước ADR-0008 mục 2.2 - no user data in
+// a URL); the user searches Google Fonts for it themselves.
 
 namespace TsuFiles.App.Services;
 
@@ -37,5 +39,8 @@ public static class FontSources
         : Microsoft.TryGetValue(family, out var page)
         ? new Uri("https://learn.microsoft.com/en-us/typography/font-list/" + page)
         : OtherOfficial.TryGetValue(family, out var official) ? new Uri(official)
-        : new Uri("https://fonts.google.com/?query=" + Uri.EscapeDataString(family));
+        : GoogleFonts;
+
+    /// <summary>Google Fonts' front page, without the family in the address.</summary>
+    public static readonly Uri GoogleFonts = new("https://fonts.google.com/");
 }

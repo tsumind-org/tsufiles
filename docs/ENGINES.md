@@ -180,8 +180,9 @@ Setup's engine list is made when it is packed (`build/tools/make-setup.cs`), so 
   `TsuFiles.exe` through the build (`-p:UnhwpNativeLibrary`).
 
 `UnhwpConverter` reports Unhwp as available where its library loads, so a build without it shows the engine as not
-available on this platform. CI's `build (win-arm64)` job builds and tests on Windows 11 ARM64; once both pins are filled
-in it also builds the package (artifact `windows-arm64-package`).
+available on this platform. Releases are win-x64 only (docs/adr/0010-chi-mot-target-windows-x64.md): CI's `build (win-arm64)`
+job runs only when started by hand (CI > Run workflow, "arm64" ticked, docs/vi/PHAT-TRIEN.md); it builds and tests on
+Windows 11 ARM64 and, with both pins filled in, builds a trial package (artifact `windows-arm64-package`).
 
 ## Images and vector graphics
 
