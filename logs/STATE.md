@@ -28,8 +28,11 @@
       sẽ cần rà theo phiếu con); (2) cập nhật một chạm, Windows cài theo người dùng `%LOCALAPPDATA%\Programs\TsuMIND\<Sp>`;
       (3) Phase TM-L đổi thư mục `~/projects/tsudev-*` → `tsumind-*` (symlink tên cũ). Mục (1) đã làm ở Phase NB1R (#198);
       mục (2) chờ phiếu con.
-- [ ] ⚡ TIẾP THEO: (1) Phase TG3 (G3c xong #211; còn G5 gói nhẹ, G6 tài liệu + website) → TG4 (bỏ định dạng ngách) → TG5 (tăng cường
+- [ ] ⚡ TIẾP THEO: (1) Phase TG3 (G3c xong #211, G5 gói nhẹ xong - PR nhánh `perf/tg3-g5-goi-nhe`; còn G6 tài liệu + website) → TG4 (bỏ định dạng ngách) → TG5 (tăng cường
       văn phòng). (2) Phase WEB2 chuẩn hoá website. Rồi INT1 đợt 2. NB1R còn: đo chế độ máy bay + proxy trên Windows trước phát hành.
+- [ ] KN5R (phiếu `logs/handover/20261203-KN5R-*.md`, hạn 10/12): sync bộ quy ước 13.10.0; cổng 5j TRƯỢT vì
+      `windows-arm64-native.yml` còn trigger `pull_request` ⇒ bỏ, giữ `workflow_dispatch` + `inputs.arm64`; mục 2.3-2.5 đối chiếu
+      (ADR-0010, `docs/vi/PHAT-TRIEN.md`, bộ so sánh `tools/do-chat-luong/`). Sửa workflow = tệp nhạy cảm, PR riêng.
 - [ ] HH1 (03/12): `## Kế hoạch huy hiệu` ở `docs/PLAN.md` + mục lục `docs/certification/README.md`; hồ sơ BP 16719 sửa
       `homepage_url` → `files.tsumind.com` (đã nộp). 👤 chốt 03/12 (chi phí 0) - HD4R đã áp (#208). Còn: C1 silver; soạn C4.
 - [ ] RQ1: Code-Review/Branch-Protection chờ điều phối áp ruleset ADR-0011 (phần repo xong: #201, #207).
@@ -78,6 +81,10 @@
 | --- | --- | --- |
 
 ## Đã hoàn thành (mới nhất trên cùng)
+
+- 03/12/2026 - Phase TG3 G5: gói nhẹ - ReadyToRun chỉ assembly khởi động (`Directory.Build.targets`), bỏ XML tài liệu + DiaSymReader:
+  thư mục win-x64 219 → 191 MB, zip 97 → 85 MB, payload Setup ước 71,7 → 62,5 MB, thời gian mở cửa sổ ngang bản cũ; trimming không áp
+  (124 cảnh báo trim). Số đo ở `docs/PLAN.md` Phase TG3.
 
 - 03/12/2026 - Phase TG3 G3c (#211): bỏ mô hình 3D, ảnh → phù điêu 3D, ICNS; schema 83 (`SettingsMigrations.Remove3dIcns`), gỡ
   SharpGLTF + lock file, tab "CAD". Bước di trú v15/v22 không còn thêm 3D (chạy lại vẫn bất biến). `CadTests.Dxf_to_svg...` đỏ cục bộ
