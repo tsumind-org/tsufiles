@@ -276,21 +276,21 @@ Nghiệm thu: CI PR < 15 phút ổn định; không job dài chạy mỗi lần 
 
 > Chuẩn: bộ quy ước `docs/CERTIFICATION.md` (ADR-0012, v13.2.0; phiếu `logs/handover/20261203-HH1-tsufiles_ke-hoach-huy-hieu.md`).
 > Loại sản phẩm: website `files.tsumind.com` + app Windows ⇒ C1-C7, C9; không Android (C8). Linux/macOS DỪNG (ADR-0008) ⇒ không lập hồ sơ
-> mới cho hai nền tảng này. Mục lục hồ sơ: `docs/certification/README.md`. Rà lại 03/12/2026.
+> mới cho hai nền tảng này. Nguyên tắc chi phí 0 (👤 chốt 03/12/2026): chương trình có phí ⇒ không áp dụng. Mục lục hồ sơ: `docs/certification/README.md`. Rà lại 03/12/2026.
 
 | Mã | Huy hiệu | Trạng thái | Hồ sơ | Hạn | Người làm |
 | --- | --- | --- | --- | --- | --- |
 | C1 | OpenSSF Best Practices | đạt passing 100% (16719), silver 13% ⇒ silver; `homepage_url` sửa sang `files.tsumind.com` 03/12 | `docs/best-practices.md` + `.json` | silver 31/03/2027 | agent (👤 đăng nhập) |
 | C2 | OpenSSF Scorecard | đạt 7.7 (03/12); Fuzzing/Maintained có lý do `THREAT_MODEL.md` 6.1; Branch-Protection chờ ruleset ADR-0011 | `.github/workflows/scorecard.yml` | giữ >= 7 | agent |
 | C3 | Chứng thực bản phát hành (provenance + SBOM) | đã có trong `release.yml` (`attest-build-provenance`, `attest-sbom`); kiểm `gh attestation verify` ở bản phát hành kế | `docs/vi/PHAT-HANH.md` | bản phát hành kế | agent (CI) |
-| C4 | Microsoft Store (Partner Center + IARC) | chưa - 👤 chọn có lên Store không (sau khi Windows đạt cổng ADR-0009 2.3) | `docs/certification/microsoft-store.md` (lập khi chọn) | chờ 👤 | 👤 + agent |
+| C4 | Microsoft Store (Partner Center + IARC) | đang soạn - 👤 chốt 03/12: lên Store CHỈ khi đăng ký miễn phí (tài khoản cá nhân; đối chiếu phí lúc đăng ký), có phí ⇒ không áp dụng. Sau khi Windows đạt cổng ADR-0009 2.3 | `docs/certification/microsoft-store.md` (lập khi soạn) | sau winget | 👤 tài khoản + agent soạn/điền |
 | C5 | winget / Scoop | Scoop đạt (`tsumind-org/scoop-bucket`, gói `tsudev-files`); winget chưa có trong `winget-pkgs` - chờ 👤 `WINGET_TOKEN` | `docs/ARCHITECTURE.md` (thứ tự nền tảng), repo `tsumind-org/scoop-bucket` | bản phát hành kế | agent (CI) |
 | C6 | Ký mã Windows (SignPath Foundation) | chưa đủ điều kiện (đo 01/12: 1/6) | phiếu `20261125-02` mục 5 | đo lại đầu 01/2027 | 👤 |
 | C7 | Microsoft WDSI báo nhầm | đạt 0/74 bản 2.4.1-vn.1 (25/11); quét mỗi bản qua job `virustotal` | `docs/store/antivirus.md` | mỗi bản | agent (👤 đăng nhập) |
 | C8 | Google Play | không áp dụng: không có kế hoạch Android (`docs/ARCHITECTURE.md`) | - | - | - |
-| C9 | Google Search Console + Bing Webmaster | chưa - chưa có bằng chứng xác minh tên miền; xác minh `tsumind.com` một lần cho cả hệ qua phiên điều phối | `docs/certification/README.md` | chờ 👤 | 👤 DNS + agent theo dõi |
-| C10 | Nhãn hiệu (Cục SHTT) | chưa - có phí, 👤 chọn (thương hiệu TsuMIND làm ở cấp hệ) | - | chờ 👤 | 👤 |
-| C11 | Quyền tác giả phần mềm | chưa - có phí, 👤 chọn; lưu ý mã tách từ `KnifeLemon/Filee` (MIT) chỉ đăng ký được phần tự viết | - | chờ 👤 | 👤 |
+| C9 | Google Search Console + Bing Webmaster | chưa - 👤 chốt 03/12: xác minh một lần mức tên miền `tsumind.com` cho cả hệ (phiên điều phối, phiếu tsumind-standards HD4); ưu tiên sản phẩm hiện ra khi tìm kiếm. Repo đã có `sitemap.xml`, `robots.txt`, JSON-LD `SoftwareApplication` | `docs/certification/README.md` | chờ điều phối | điều phối + agent theo dõi lập chỉ mục |
+| C10 | Nhãn hiệu (Cục SHTT) | không áp dụng: có phí (nguyên tắc chi phí 0, 👤 chốt 03/12/2026); dùng ™ | - | - | - |
+| C11 | Quyền tác giả phần mềm | không áp dụng: có phí (nguyên tắc chi phí 0, 👤 chốt 03/12/2026); bảo vệ bằng `LICENSE` + thông báo bản quyền | - | - | - |
 
 - [x] Lập kế hoạch + rà hồ sơ C1 (03/12/2026, phiếu HH1)
 - [ ] C1 silver: soạn câu trả lời silver vào `docs/best-practices.json` (mục `?` còn 62), làm cho đạt trước khi khai

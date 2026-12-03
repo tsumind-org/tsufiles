@@ -11,4 +11,6 @@
 | C5 | Scoop, winget | [`../ARCHITECTURE.md`](../ARCHITECTURE.md) (thứ tự nền tảng), repo `tsumind-org/scoop-bucket` | Scoop: gói `tsudev-files` ở `tsumind-org/scoop-bucket` (giữ tên cũ - hợp đồng bản đã cài) |
 | C6 | Ký mã Windows | [`../CODE_SIGNING_POLICY.md`](../CODE_SIGNING_POLICY.md) | SignPath: đo lại đầu 01/2027 |
 | C7 | Báo nhầm antivirus (WDSI, VirusTotal) | [`../store/antivirus.md`](../store/antivirus.md) | |
-| C4, C9 | Microsoft Store, Search Console/Bing | chưa lập | Chờ chủ dự án chọn (`docs/PLAN.md`) |
+| C4 | Microsoft Store | chưa lập | Chỉ khi đăng ký miễn phí (chủ dự án 03/12/2026) |
+| C9 | Search Console, Bing Webmaster | - | Xác minh mức tên miền `tsumind.com` cho cả hệ (phiên điều phối) |
+| C10, C11 | Nhãn hiệu, quyền tác giả | - | Không áp dụng: có phí (nguyên tắc chi phí 0) |
