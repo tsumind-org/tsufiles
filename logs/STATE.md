@@ -32,6 +32,7 @@
 - [ ] Phase CI1 (`docs/PLAN.md`) còn: đường nhanh PR tài liệu (đã có job `changes` bỏ build), đo CI (PR ~12 phút) - phần còn lại ở TG2.
       Chờ CI: `.standards/scripts/ci-cho.sh <PR>` chạy nền (thay `tools/kich-lai-ci.sh`, phiếu KN1). Repo là fork ⇒ đã đặt
       `gh repo set-default tsumind-org/tsufiles` (không thì `ci-cho.sh` chọn nhầm `KnifeLemon/Filee`).
+      Phiếu LO1 đã sửa ở bộ quy ước 13.2.1 (tsumind-standards#206, 👤 duyệt): `ci-cho.sh` lấy REPO theo origin - sync xong bỏ được bước này.
 - [ ] Tồn kỹ thuật:
   - Gói Windows ARM64 chưa có trong `release.yml` (chỉ win-x64); engine ARM64 đã ở `tsumind-org/tsufiles-assets` (UQ2).
   - `PACKAGING.md` 4.1 muốn một `SHA256SUMS` gộp mọi tệp: chỉ THÊM tệp gộp mới ở bản phát hành kế, không đổi tên/định
