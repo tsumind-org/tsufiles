@@ -7,8 +7,14 @@ on:
     branches: [main]
   pull_request:
   # TsuFiles: chạy tay cho một nhánh khi GitHub rơi sự kiện pull_request (sự cố Webhooks/Actions): run đi qua API, gắn
-  # SHA đầu nhánh nên check bắt buộc "build" vẫn được ruleset tính. tools/kich-lai-ci.sh, docs/vi/SU-CO-CI.md.
+  # SHA đầu nhánh nên check bắt buộc "build" vẫn được ruleset tính. .standards/scripts/ci-cho.sh, docs/vi/SU-CO-CI.md.
+  # Ô arm64: chỉ một target x64 (ADR-0010); bản Windows ARM64 chỉ dựng khi chạy tay và tích ô này (docs/vi/PHAT-TRIEN.md).
   workflow_dispatch:
+    inputs:
+      arm64:
+        description: Dựng và test thêm bản Windows ARM64 (~35 phút, runner windows-11-arm)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -313,9 +319,9 @@ jobs:
   build-arm64:
     name: build (win-arm64)
     needs: changes
-    # TsuFiles: runner ARM chỉ miễn phí cho repo công khai; bỏ qua khi repo còn riêng tư. Phiếu TG1 G4: chỉ chạy khi
-    # đẩy lên main (không chạy trên PR) tới khi P1 (#42) ghim rhwp ARM64 - không phải check bắt buộc, PR khỏi chờ ~37 phút.
-    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' && !github.event.repository.private && github.event_name == 'push' }}
+    # TsuFiles: runner ARM chỉ miễn phí cho repo công khai; bỏ qua khi repo còn riêng tư. ADR-0010: sản phẩm chỉ một
+    # target x64, job này CHỈ chạy tay (Actions > CI > Run workflow, tích "arm64") - không chạy trên PR hay lần gộp main.
+    if: ${{ !cancelled() && !github.event.repository.private && github.event_name == 'workflow_dispatch' && inputs.arm64 }}
     runs-on: windows-11-arm
     timeout-minutes: 120
     defaults:

@@ -35,7 +35,7 @@
 
 | Workflow | Nội dung | Chặn merge |
 | --- | --- | --- |
-| `ci.yml` (upstream) | Build + toàn bộ test trên Windows/Linux/ARM | Có |
+| `ci.yml` (upstream) | Build + toàn bộ test trên Windows x64 (+ Linux cho metadata; ARM64 chỉ khi chạy tay, ADR-0010) | Có |
 | `security.yml` | CodeQL `security-extended` (C#), gitleaks, `dotnet list package --vulnerable`, `tools/check_i18n_vi.py` | Có (khi bật branch protection) |
 | Dependabot | NuGet + GitHub Actions, thứ Hai hằng tuần | - |
 

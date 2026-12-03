@@ -245,17 +245,33 @@ Số đo 03/12/2026: CI của PR có đường dài nhất `build-core` 11,8 ph�
 dưới mục tiêu 40 phút của CI1 nếu không kẹt hàng đợi; job `build (win-arm64)` 33,9 phút chạy trên MỌI lần đẩy `main` (không phải
 check bắt buộc, không ra gói vì rhwp ARM64 chưa ghim); build cục bộ cả solution 7 phút.
 
-- [ ] `build (win-arm64)`: chỉ chạy tay/hằng tuần (`workflow_dispatch` + `schedule`) tới khi `release.yml` có gói ARM64 - bớt 34 phút
-      runner mỗi lần gộp (workflow = tệp nhạy cảm, 👤 duyệt)
-- [ ] Xoá `magick-native-macos.yml` (macOS dừng, ADR-0009 bộ quy ước; dựng lại từ lịch sử git khi macOS quay lại) - 👤 duyệt
+- [x] Chủ dự án chốt 03/12/2026: **một target `win-x64`** ([ADR-0010](adr/0010-chi-mot-target-windows-x64.md)); `build (win-arm64)`
+      chỉ chạy tay (`ci.yml` `workflow_dispatch` ô `arm64`), bớt ~34 phút runner mỗi lần gộp; vòng lập trình Debug x64 + cách chạy
+      tay ARM64 ở `docs/vi/PHAT-TRIEN.md`; ngoại lệ phải làm ARM64 ở ADR-0010 mục 2.5 - PR riêng (workflow, 👤 duyệt)
+- [x] Xoá `magick-native-macos.yml` (khôi phục: `git show 156ddf4b:...`, ADR-0010 mục 2.3) - cùng PR
+- [x] Phiếu cho bộ quy ước: `tsumind-standards` `logs/handover/20261203-KN5_mot-target-x64-vong-lap-debug-uu-tien-chinh-xac.md`
 - [ ] Đo thời gian từng bước `build-core` + `release.yml` (restore, fetch engines/fonts, Zig, test) và bỏ bước không phục vụ gói
       Windows; cache NuGet theo lock file nếu chưa có
 - [ ] Rà công cụ `tools/` không còn dùng (vd. `fetch-engines-linux.sh` khi Linux dừng): giữ nếu cần cho ngày nối lại (ADR-0008), xoá
       phần thật sự chết - mỗi mục ghi lý do trong PR
-- [ ] Rà tính năng ít giá trị còn lại theo phiếu TG1 (`logs/handover/20261126-TG1_*.md`) - 👤 chốt danh sách trước khi bỏ
-      (bỏ tính năng là thay đổi người dùng thấy: CHANGELOG + website)
+- [x] Rà phiếu TG1: G3a/G3b/G4 đã xong (#135, #158, schema 80-82). Chủ dự án uỷ quyền chọn phương án tối ưu (03/12/2026) ⇒ chốt
+      Phase **TG3** dưới (bỏ 3D, Ảnh → 3D, ICNS; gói nhẹ G5; tài liệu G6). Giữ rhwp (bộ dựng PDF giữ bố cục của tài liệu)
 
 Nghiệm thu: CI PR < 15 phút ổn định; không job dài chạy mỗi lần gộp mà không ra sản phẩm; `check-standards.sh` đạt.
+
+## Phase TG3 - TG1 phần cuối: bỏ 3D/ICNS, gói nhẹ, tài liệu (chốt 03/12/2026)
+
+Nguyên tắc chọn: giữ mọi thứ phục vụ chuyển đổi chính xác tệp văn phòng/hành chính/địa chính (chữ, đường kẻ, hình đúng tệp gốc);
+bỏ phần không thuộc mục tiêu đó vì mỗi engine thêm là thêm ma trận test và thời gian build.
+
+- [ ] G3c: bỏ `ModelConverter` (mô hình 3D), `ImageTo3DConverter` (Ảnh → 3D), `IcnsConverter` (biểu tượng macOS - macOS dừng):
+      mã, test, fixture, preset/cài đặt di trú (schema mới), CLI trả lỗi rõ + giữ khoá JSON, i18n, `docs/ENGINES.md`
+- [ ] G5: gói nhẹ - đo Setup/Portable trước; ReadyToRun chỉ assembly khởi động, nén; trimming CHỈ khi bộ so sánh độ chính xác
+      chuyển đổi (Word/Excel/PDF ↔ gốc) không đổi kết quả - không đạt thì bỏ trimming, ghi số đo
+- [ ] G6: README VI/EN, website (`/dinh-dang/`, `/huong-dan/`), CHANGELOG mục "Chưa phát hành", ghi chú TG1 mục 5
+
+Nghiệm thu: build 0 cảnh báo, test Engines/Core/Cli lọc vùng sửa, `dotnet format`, i18n, `doi-ten --kiem`, CI xanh; kết quả chuyển
+đổi các bộ mẫu văn phòng không đổi (so sánh trước/sau).
 
 ## Phase WEB2 - Chuẩn hoá toàn diện files.tsumind.com (03/12/2026, chủ dự án yêu cầu)
 
