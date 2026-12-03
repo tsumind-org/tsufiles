@@ -18,15 +18,3 @@
 64890f1e3fdc3c581f6995c1ca849d47bbed339c:tests/Filee.App.Tests/UpdateServiceTests.cs:generic-api-key:921
 64890f1e3fdc3c581f6995c1ca849d47bbed339c:tests/Filee.App.Tests/UpdateServiceTests.cs:generic-api-key:922
 64890f1e3fdc3c581f6995c1ca849d47bbed339c:tests/Filee.App.Tests/UpdateServiceTests.cs:generic-api-key:948
-# tsuguard (luật tsuguard-generic-password, quét lịch sử RQ1 03/12/2026, đã đọc từng dòng): KHÔNG phải bí mật.
-# Tệp dịch ja/zh-CN/zh-TW: nhãn giao diện ô "mật khẩu mở PDF" (presets.pdf_password).
-64890f1e3fdc3c581f6995c1ca849d47bbed339c:src/Filee.App/Assets/i18n/ja.json:tsuguard-generic-password:916
-64890f1e3fdc3c581f6995c1ca849d47bbed339c:src/Filee.App/Assets/i18n/zh-CN.json:tsuguard-generic-password:931
-64890f1e3fdc3c581f6995c1ca849d47bbed339c:src/Filee.App/Assets/i18n/zh-TW.json:tsuguard-generic-password:931
-# SevenZip.cs, MicrosoftOfficeConverter.cs: hằng số canh "không có mật khẩu" để tệp bị khoá báo lỗi thay vì hỏi mật khẩu.
-64890f1e3fdc3c581f6995c1ca849d47bbed339c:src/Filee.Engines/Archives/SevenZip.cs:tsuguard-generic-password:39
-a17c95b9d42be2ecf945b616f46a793256976742:src/TsuFiles.Engines/Office/MicrosoftOfficeConverter.cs:tsuguard-generic-password:34
-# Test PDF: mật khẩu giả cố định để mã hoá/mở tệp mẫu trong test.
-64890f1e3fdc3c581f6995c1ca849d47bbed339c:tests/Filee.Core.Tests/PdfPasswordPrivacyTests.cs:tsuguard-generic-password:13
-64890f1e3fdc3c581f6995c1ca849d47bbed339c:tests/Filee.Engines.Tests/PdfFinishingTests.cs:tsuguard-generic-password:66
-64890f1e3fdc3c581f6995c1ca849d47bbed339c:tests/Filee.Engines.Tests/PdfRepairTests.cs:tsuguard-generic-password:55
