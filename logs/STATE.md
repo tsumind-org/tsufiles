@@ -15,13 +15,12 @@
 - [ ] HH1 (03/12): `## Kế hoạch huy hiệu` ở `docs/PLAN.md` + mục lục `docs/certification/README.md`; hồ sơ BP 16719 sửa
       `homepage_url` → `files.tsumind.com` (đã nộp). 👤 chốt 03/12 (chi phí 0): C4 Store chỉ khi miễn phí,
       C9 xác minh `tsumind.com` cả hệ (phiếu tsumind-standards HD4), C10/C11 không áp dụng. Còn: sync 13.2.0; C1 silver; soạn C4.
-- [ ] 👤 RQ1 xong phần repo 03/12 (#201 gộp; dismiss #29/#18/#19 theo THREAT_MODEL 6.1; #28/#31 tự đóng). Còn: #202
+- [ ] 👤 RQ1 xong phần repo 03/12 (#201 gộp; dismiss #29/#18/#19 theo THREAT_MODEL 6.1; #28/#31 tự đóng). Còn: #207 (thay #202)
       `.gitleaksignore` (tệp cổng) chờ chủ dự án duyệt - gộp xong tsuguard lịch sử = 0; Code-Review/Branch-Protection chờ điều phối áp
       ruleset ADR-0011.
-- [ ] ⚠ HD3/NM1 (03/12): rà 4 PR mở bằng `kiem-tai-khoan-may.sh --pr` ⇒ cả 4 "ngoài máy" (định danh git cũ của repo gắn tài khoản
-      `cam`; #202 mở bằng `cam`) + đều chạm tệp nhạy cảm ⇒ 👤 duyệt; phiếu `logs/handover/20261203-NM1_tsufiles-198-200-202-206.md`
-      (👤 chọn: viết lại tác giả commit / mở lại #202). Đã đặt `git config --local user.email` = noreply 291851597 `tsumind-tsudev`.
-      HD3 mục 4: sync bộ quy ước >= 13.3.0 trước 10/12 (repo đang 13.0.0).
+- [ ] HD3/NM1 (03/12): định danh git sửa về `tsumind-tsudev`; tác giả commit #198/#200/#206 đã viết lại, #202 ⇒ #207; cả 4 `--pr` thoát 0
+      nhưng chạm tệp nhạy cảm ⇒ 👤 duyệt, HOẶC làn A nếu bộ quy ước nhận phiếu KN7 (`tsumind-standards` logs/handover/
+      `20261203-KN7_lan-tu-duyet-tep-nhay-cam-rui-ro-thap.md`, đã nhắn phiên điều phối). HD3 mục 4: sync >= 13.3.0 trước 10/12.
 - [ ] ⚡ TIẾP THEO: (1) PR #198 NB1R - CI xanh thì 👤 duyệt (chạm `ForkDefaults.cs` + ADR-0009 E5 cần chủ dự án duyệt), gộp; còn đo
       chế độ máy bay + proxy trên Windows trước phát hành. (2) Phase TG2 tinh gọn build, (3) Phase WEB2 chuẩn hoá website
       (`docs/PLAN.md`, có mục 👤 chọn). Rồi INT1 đợt 2 (bộ quy ước đang 13.0.0).
