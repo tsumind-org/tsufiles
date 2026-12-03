@@ -4,9 +4,8 @@
 // audio and GIF, APNG or a still picture → video, and images → HEIC (FFmpeg's HEVC encoder, TsuFiles's own container
 // writer). Container and codec choices live in MediaEncoding, the process handling in FfmpegRunner, hardware encoders
 // in HardwareVideo (options) and HardwareProbe (which one works here).
-// Live / Motion Photos (Android, iPhone) give their video when a preset asks for it (LivePhotoSource, MotionPhoto), and
-// a clip of a video becomes one (LivePhotoWriter). Clips and pictures are joined into one file by IMediaJoiner
-// (MediaJoining), and "Remove metadata" copies a file's streams without its tags. "Cut a clip" copies or encodes a part
+// Live / Motion Photos (Android, iPhone) give their video when a preset asks for it (LivePhotoSource, MotionPhoto).
+// Clips and pictures are joined into one file by IMediaJoiner (MediaJoining), and "Remove metadata" copies a file's streams without its tags. "Cut a clip" copies or encodes a part
 // of a video (CutClipAsync).
 
 using System.Collections.Concurrent;
@@ -95,10 +94,6 @@ public sealed partial class FfmpegConverter(ILogger? logger = null) : IConverter
             // The video of a Live / Motion Photo, only when a preset asks for it (see ConversionEdge.MotionPhoto).
             .. from source in MediaOptions.MotionPhotoSources from target in MediaOptions.MotionPhotoTargets
                select new ConversionEdge(source, target, MotionPhoto: true),
-            // A clip of a video as a Live / Motion Photo, only when a preset asks for it (see ConversionEdge.LivePhoto).
-            .. from source in videos
-               from target in MediaOptions.LivePhotoTargets(LivePhotoKind.Apple).Union(MediaOptions.LivePhotoTargets(LivePhotoKind.Android))
-               select new ConversionEdge(source, target, LivePhoto: true),
         ];
     }
 
@@ -123,9 +118,6 @@ public sealed partial class FfmpegConverter(ILogger? logger = null) : IConverter
         var (ffmpeg, ffprobe) = _tools ?? Locate() ?? throw new InvalidOperationException("FFmpeg was not found.");
         if (step.MotionPhoto)
             return await ExtractMotionAsync(step, progress, cancellationToken);
-        if (step.LivePhoto)
-            return await LivePhotoWriter.ConvertAsync(ffmpeg, ffprobe, step, await EncodersOfAsync(ffmpeg), filter => HasFilter(ffmpeg, filter),
-                progress, cancellationToken);
         if (step.To == "heic")
             return await HeicWriter.ConvertAsync(ffmpeg, step, progress, cancellationToken);
         var input = Path.GetFullPath(step.InputPath);

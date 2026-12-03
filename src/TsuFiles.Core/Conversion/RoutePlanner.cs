@@ -12,10 +12,9 @@ namespace TsuFiles.Core.Conversion;
 /// <param name="FrameSequence">The hop saves every frame of a video (<see cref="ConversionEdge.FrameSequence"/>).</param>
 /// <param name="Unshaped">The hop draws text without complex-script shaping (<see cref="ConversionEdge.Unshaped"/>).</param>
 /// <param name="MotionPhoto">The hop takes the video of a Live / Motion Photo (<see cref="ConversionEdge.MotionPhoto"/>).</param>
-/// <param name="LivePhoto">The hop makes a Live / Motion Photo of a video (<see cref="ConversionEdge.LivePhoto"/>).</param>
 /// <param name="Metadata">The hop writes metadata changes only (<see cref="ConversionEdge.Metadata"/>).</param>
 public sealed record RouteStep(IConverter Converter, string From, string To, bool FrameSequence = false, bool Unshaped = false,
-    bool MotionPhoto = false, bool LivePhoto = false, bool Metadata = false);
+    bool MotionPhoto = false, bool Metadata = false);
 
 /// <summary>A planned conversion from one format to another.</summary>
 public sealed record Route(IReadOnlyList<RouteStep> Steps, int Cost)
@@ -77,10 +76,6 @@ public sealed class RoutePlanner
     /// Take the video of a Live / Motion Photo (<see cref="Presets.Preset.ExtractsMotionOf"/>): the route is one
     /// <see cref="ConversionEdge.MotionPhoto"/> edge, or none. Without it those edges are never taken.
     /// </param>
-    /// <param name="livePhoto">
-    /// Make a Live / Motion Photo of a video (<see cref="Presets.Preset.MakesLivePhotoOf"/>): the route is one
-    /// <see cref="ConversionEdge.LivePhoto"/> edge, or none. Without it those edges are never taken.
-    /// </param>
     /// <param name="ocr">
     /// Recognize the text first (<see cref="Presets.Preset.RecognizesTextOf"/>): an <see cref="ConversionEdge.Ocr"/>
     /// edge to PDF, from the file itself or from a PNG of a picture Tesseract can't read, then the cheapest route from
@@ -91,7 +86,7 @@ public sealed class RoutePlanner
     /// <see cref="ConversionEdge.Metadata"/> edge from the format to itself, or none. Without it those edges are never
     /// taken.
     /// </param>
-    public Route? Plan(string from, string to, bool frames = false, bool shaping = false, bool motionPhoto = false, bool livePhoto = false,
+    public Route? Plan(string from, string to, bool frames = false, bool shaping = false, bool motionPhoto = false,
         bool ocr = false, bool metadata = false)
     {
         from = from.ToLowerInvariant();
@@ -107,26 +102,24 @@ public sealed class RoutePlanner
         if (ocr)
             return PlanWithOcr(from, to, shaping);
 
-        if (frames || motionPhoto || livePhoto)
+        if (frames || motionPhoto)
         {
-            // One of them: frames, then the video of a photo, then a photo of a video.
+            // One of them: frames, then the video of a photo.
             motionPhoto &= !frames;
-            livePhoto &= !frames && !motionPhoto;
             var special = EdgesFrom(from)
-                .Where(e => e.Edge.To == to && (frames ? e.Edge.FrameSequence : motionPhoto ? e.Edge.MotionPhoto : e.Edge.LivePhoto))
+                .Where(e => e.Edge.To == to && (frames ? e.Edge.FrameSequence : e.Edge.MotionPhoto))
                 .OrderBy(e => e.Cost)
                 .FirstOrDefault();
             return special.Converter is null
                 ? null
-                : new Route([new RouteStep(special.Converter, from, to, FrameSequence: frames, MotionPhoto: motionPhoto, LivePhoto: livePhoto)],
-                    special.Cost);
+                : new Route([new RouteStep(special.Converter, from, to, FrameSequence: frames, MotionPhoto: motionPhoto)], special.Cost);
         }
 
         // Same-format "conversions" (re-encode, split, compress) must use an explicit self edge.
         if (from == to)
         {
             var best = EdgesFrom(from)
-                .Where(e => e.Edge.To == to && !e.Edge.FrameSequence && !e.Edge.MotionPhoto && !e.Edge.LivePhoto && !e.Edge.Ocr
+                .Where(e => e.Edge.To == to && !e.Edge.FrameSequence && !e.Edge.MotionPhoto && !e.Edge.Ocr
                     && !e.Edge.Metadata)
                 .OrderBy(e => e.Cost)
                 .FirstOrDefault();
@@ -156,7 +149,7 @@ public sealed class RoutePlanner
 
             foreach (var (converter, edge, edgeCost) in EdgesFrom(node))
             {
-                if (edge.To == edge.From || edge.FrameSequence || edge.MotionPhoto || edge.LivePhoto || edge.Ocr
+                if (edge.To == edge.From || edge.FrameSequence || edge.MotionPhoto || edge.Ocr
                     || (edge.ImageSourcesOnly && !imageSource) || (edge.NotForImageSources && imageSource)
                     || (edge.Unshaped && shaping)
                     || (edge.DirectOnly && (node != from || edge.To != to)))
@@ -185,12 +178,11 @@ public sealed class RoutePlanner
     /// <summary>True if <paramref name="from"/> can be converted to <paramref name="to"/>.</summary>
     /// <param name="frames">Every frame of a video as pictures (see <see cref="Plan"/>).</param>
     /// <param name="motionPhoto">The video of a Live / Motion Photo (see <see cref="Plan"/>).</param>
-    /// <param name="livePhoto">A Live / Motion Photo of a video (see <see cref="Plan"/>).</param>
     /// <param name="ocr">Recognize the text first (see <see cref="Plan"/>).</param>
     /// <param name="metadata">Write metadata changes only (see <see cref="Plan"/>).</param>
-    public bool CanConvert(string from, string to, bool frames = false, bool motionPhoto = false, bool livePhoto = false, bool ocr = false,
+    public bool CanConvert(string from, string to, bool frames = false, bool motionPhoto = false, bool ocr = false,
         bool metadata = false) =>
-        Plan(from, to, frames, motionPhoto: motionPhoto, livePhoto: livePhoto, ocr: ocr, metadata: metadata) is not null;
+        Plan(from, to, frames, motionPhoto: motionPhoto, ocr: ocr, metadata: metadata) is not null;
 
     /// <summary>
     /// The route for an envelope (<see cref="IEnvelopeOpener"/>): the cheapest edge from <paramref name="from"/> to the
@@ -199,7 +191,7 @@ public sealed class RoutePlanner
     /// file inside can't become <paramref name="to"/>.
     /// </summary>
     public Route? PlanThrough(string from, string through, string to, bool frames = false, bool shaping = false, bool motionPhoto = false,
-        bool livePhoto = false, bool ocr = false)
+        bool ocr = false)
     {
         from = from.ToLowerInvariant();
         through = through.ToLowerInvariant();
@@ -211,9 +203,9 @@ public sealed class RoutePlanner
         if (open.Converter is null)
             return null;
         var step = new RouteStep(open.Converter, from, through);
-        if (through == to && !(frames || motionPhoto || livePhoto || ocr))
+        if (through == to && !(frames || motionPhoto || ocr))
             return new Route([step], open.Cost);
-        return Plan(through, to, frames, shaping, motionPhoto, livePhoto, ocr) is { } rest
+        return Plan(through, to, frames, shaping, motionPhoto, ocr) is { } rest
             ? new Route([step, .. rest.Steps], open.Cost + rest.Cost)
             : null;
     }

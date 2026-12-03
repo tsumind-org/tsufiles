@@ -289,6 +289,7 @@ public sealed class UserDataStore
         SettingsMigrations.Remove3dIcns(Presets, bundle.Profiles); // nor 3D models and ICNS since schema 83
         SettingsMigrations.RemoveNicheG4a(Presets, bundle.Profiles); // nor game packs, DST, FIT, WBPZ since schema 84
         SettingsMigrations.RemoveNicheG4b(bundle.Profiles); // nor FITS, DICOM, KRA, LIVP, Photo CD since schema 85
+        SettingsMigrations.RemoveLivePhotoCreation(Presets, bundle.Profiles); // nor Live / Motion Photo making since 86
         // Mixed-selection profiles stay mixed: several may exist, and the catch-all is the first one with nothing
         // checked, so an imported one added at the end never replaces ours.
         foreach (var profile in bundle.Profiles)
@@ -877,38 +878,8 @@ internal static class SettingsMigrations
         //      saved empty and stays so.
         if (from < 30 || profiles.Any(p => p.BackPresetIds is null))
             changed |= AddBackFaces(presets, profiles, storedFronts);
-        // v31: "Live Photo (iPhone)" and "Motion Photo (Android)" (a clip of a video as a moving photo), after "Extract
-        //      Live Photo video" as in a new library, and on the back of the video donut after "Extract frames" when it
-        //      has room and the user hasn't put them elsewhere on it. Present already but saved since by a TsuFiles before
-        //      31: that one dropped the option and left a plain JPG preset, so it is put back.
-        if (from < 31)
-        {
-            if (profiles.FirstOrDefault(p => p.Id == "video") is { BackPresetIds: { } back })
-            {
-                var missing = BuiltInData.LivePhotoPresets().Select(p => p.Id).Where(id => !back.Contains(id)).ToList();
-                if (missing.Count > 0 && back.Count + missing.Count <= ToolbarProfile.MaxSlices)
-                {
-                    var after = back.IndexOf("extract-frames-jpg");
-                    back.InsertRange(after < 0 ? back.Count(id => id != "zip-all") : after + 1, missing);
-                    changed = true;
-                }
-            }
-            foreach (var live in BuiltInData.LivePhotoPresets())
-            {
-                if (presets.FirstOrDefault(p => p.Id == live.Id) is { } existing)
-                {
-                    if (existing.Media.LivePhoto == LivePhotoKind.None && existing.TargetFormat == live.TargetFormat)
-                    {
-                        existing.Media.LivePhoto = live.Media.LivePhoto;
-                        changed = true;
-                    }
-                    continue;
-                }
-                var at = presets.FindLastIndex(p => p.Id is "extract-motion" or "live-photo-iphone" or "extract-frames-jpg");
-                presets.Insert(at < 0 ? presets.Count : at + 1, live);
-                changed = true;
-            }
-        }
+        // v31: "Live Photo (iPhone)" and "Motion Photo (Android)" (a clip of a video as a moving photo) were added here.
+        //      Schema 86 took making Live / Motion Photos out of TsuFiles: nothing is added any more.
         // v32: logs and script source, Video CD DAT and Workbench archives learn their donuts; custom claims stay put.
         //      Schema 84 took Workbench archives (.wbpz) out again: they are no longer learned.
         if (from < 32)
@@ -1196,8 +1167,30 @@ internal static class SettingsMigrations
         //      extensions; no built-in preset targets them.
         if (from < 85)
             changed |= RemoveNicheG4b(profiles);
+        // v86 (TsuFiles, phiếu TG4 G4c): making a Live / Motion Photo of a video clip is no feature of TsuFiles. Its
+        //      built-in presets leave the library and every donut; taking the video out of one stays.
+        if (from < 86)
+            changed |= RemoveLivePhotoCreation(presets, profiles);
         return changed;
     }
+
+    /// <summary>
+    /// Schema 86 on a library, or on a bundle as it is imported: the built-in presets that made a Live / Motion Photo
+    /// of a video (phiếu TG4 G4c) leave the library and every donut. Returns true when something changed.
+    /// </summary>
+    internal static bool RemoveLivePhotoCreation(List<Preset> presets, List<ToolbarProfile> profiles)
+    {
+        var changed = presets.RemoveAll(p => LivePhotoCreationPresets.Contains(p.Id)) > 0;
+        foreach (var profile in profiles)
+        {
+            changed |= profile.PresetIds.RemoveAll(LivePhotoCreationPresets.Contains) > 0;
+            changed |= profile.BackPresetIds?.RemoveAll(LivePhotoCreationPresets.Contains) > 0;
+        }
+        return changed;
+    }
+
+    /// <summary>Built-in presets that made a Live / Motion Photo, removed in schema 86 (phiếu TG4 G4c).</summary>
+    internal static readonly HashSet<string> LivePhotoCreationPresets = ["live-photo-iphone", "motion-photo-android"];
 
     /// <summary>
     /// Schema 85 on a library, or on a bundle as it is imported: the extensions of the formats removed in phiếu TG4 G4b

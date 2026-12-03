@@ -801,12 +801,10 @@ public sealed partial class JobQueue : IAsyncDisposable
             : runWith.TargetFormat;
 
         // "Save every frame": a video becomes a folder of pictures in one step of its own; "Extract Live/Motion Photo
-        // video" likewise takes a photo's video, and "Live / Motion Photo" makes one of a video. Never for an
-        // intermediate file, and never on the way to another format (video → JPG is otherwise one still frame, photo →
-        // MP4 a video of the still picture).
+        // video" likewise takes a photo's video. Never for an intermediate file, and never on the way to another format
+        // (video → JPG is otherwise one still frame, photo → MP4 a video of the still picture).
         var frames = finalOutput && runWith.SavesFramesOf(from.Id);
         var motionPhoto = finalOutput && runWith.ExtractsMotionOf(from.Id);
-        var livePhoto = finalOutput && runWith.MakesLivePhotoOf(from.Id);
         // "Recognize text": Tesseract writes a searchable PDF first, read on into DOCX, TXT, … from there. Also for the
         // PDFs that are merged into one.
         var ocr = (finalOutput || target == "pdf") && runWith.RecognizesTextOf(from.Id);
@@ -814,13 +812,13 @@ public sealed partial class JobQueue : IAsyncDisposable
         // An envelope has no such edge: opening it for the file inside would drop the changes without a word.
         var metadata = finalOutput && runWith.EditsMetadata;
         var route = opener is null || metadata
-            ? planner.Plan(source.Id, target, frames, motionPhoto: motionPhoto, livePhoto: livePhoto, ocr: ocr, metadata: metadata)
-            : planner.PlanThrough(source.Id, from.Id, target, frames, motionPhoto: motionPhoto, livePhoto: livePhoto, ocr: ocr);
+            ? planner.Plan(source.Id, target, frames, motionPhoto: motionPhoto, ocr: ocr, metadata: metadata)
+            : planner.PlanThrough(source.Id, from.Id, target, frames, motionPhoto: motionPhoto, ocr: ocr);
         if (route is null && gaveWay is not null)
             return Fail(file, "error.conversion_failed", gaveWay.Message);
         if (route is null)
             return Fail(file, "error.no_route", $"{from.Id} → {target}",
-                new RouteRequest(from.Id, target, Frames: frames, MotionPhoto: motionPhoto, LivePhoto: livePhoto, Ocr: ocr, Metadata: metadata));
+                new RouteRequest(from.Id, target, Frames: frames, MotionPhoto: motionPhoto, Ocr: ocr, Metadata: metadata));
 
         // A step that draws text without shaping (rhwp) would break Arabic, Hebrew, Indic or Thai text: such a file
         // takes a route without it (LibreOffice), or is refused with the reason rather than written broken. One
@@ -909,7 +907,7 @@ public sealed partial class JobQueue : IAsyncDisposable
                         if ((preset.Image.MaxSizeMb > 0 || preset.Image.MinSizeMb > 0 || preset.Media.MaxSizeMb > 0 || preset.Media.MaxSizePercent > 0) && !(isLast && finalOutput))
                             preset = WithoutSizeLimit(preset);
                         var stepInfo = new ConversionStep(input, step.From, step.To, preset, allocator, workDir, step.FrameSequence,
-                            key => file.NoticeKey = key, step.MotionPhoto, step.LivePhoto, fonts =>
+                            key => file.NoticeKey = key, step.MotionPhoto, fonts =>
                             {
                                 // Replace the collection as one value: the UI can enumerate its snapshot while this
                                 // worker reports another step without racing a mutable List.

@@ -97,7 +97,7 @@ public class MediaToolTests
         // "Extract audio" takes the M4A slice's place; the new library's back face is what an upgraded one gets, but
         // with WAV where a new one has "Crop video" (#830: placed on new installs only).
         var video = profiles.Single(p => p.Id == "video").BackPresetIds!;
-        Assert.Equal(BuiltInData.ProfilesSchema58().Single(p => p.Id == "video").BackPresetIds, video);
+        Assert.Equal(LivePhotoCreationRemovedTests.AsSchema86(BuiltInData.ProfilesSchema58()).Single(p => p.Id == "video").BackPresetIds, video);
         Assert.Equal(full, pdf.BackPresetIds);
         Assert.Equal(BuiltInData.ProfilesSchema58().Single(p => p.Id == "images").BackPresetIds,
             profiles.Single(p => p.Id == "images").BackPresetIds);

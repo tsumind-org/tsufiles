@@ -45,11 +45,6 @@ namespace TsuFiles.Core.Conversion;
 /// never part of an ordinary route (a photo → MP4 is otherwise a video of the still picture), and with
 /// <see cref="RoutePlanner.Plan"/> asking for it it is the whole route.
 /// </param>
-/// <param name="LivePhoto">
-/// The edge makes a Live / Motion Photo of a short clip of a video (<see cref="Presets.MediaOptions.LivePhoto"/>). It is
-/// never part of an ordinary route (a video → JPG is otherwise one still frame), and with
-/// <see cref="RoutePlanner.Plan"/> asking for it it is the whole route.
-/// </param>
 /// <param name="Ocr">
 /// The edge recognizes the text of a scan or a picture and writes a searchable PDF (<see cref="Presets.PdfOptions.Ocr"/>).
 /// It is never part of an ordinary route, and with <see cref="RoutePlanner.Plan"/>
@@ -62,7 +57,7 @@ namespace TsuFiles.Core.Conversion;
 /// </param>
 public readonly record struct ConversionEdge(
     string From, string To, int Cost = 10, bool ImageSourcesOnly = false, bool NotForImageSources = false,
-    bool DirectOnly = false, bool FrameSequence = false, bool Unshaped = false, bool MotionPhoto = false, bool LivePhoto = false,
+    bool DirectOnly = false, bool FrameSequence = false, bool Unshaped = false, bool MotionPhoto = false,
     bool Ocr = false, bool Metadata = false);
 
 /// <summary>
@@ -129,10 +124,6 @@ public interface IOutputAllocator
 /// The step takes a <see cref="ConversionEdge.MotionPhoto"/> edge: the video of the Live / Motion Photo becomes the
 /// output, not its still picture.
 /// </param>
-/// <param name="LivePhoto">
-/// The step takes a <see cref="ConversionEdge.LivePhoto"/> edge: a clip of the video becomes a Live / Motion Photo
-/// (<see cref="Presets.MediaOptions.LivePhoto"/> says which kind).
-/// </param>
 public sealed record ConversionStep(
     string InputPath,
     string From,
@@ -143,7 +134,6 @@ public sealed record ConversionStep(
     bool FrameSequence = false,
     Action<string>? Notice = null,
     bool MotionPhoto = false,
-    bool LivePhoto = false,
     Action<IReadOnlyList<string>>? MissingFonts = null,
     string? OriginalSourcePath = null);
 
