@@ -279,8 +279,19 @@ bỏ phần không thuộc mục tiêu đó vì mỗi engine thêm là thêm ma 
       gỡ SharpGLTF + lock file, tab "3D & CAD" → "CAD", 8 định dạng rời registry (267 → 259), Engines −4,4k dòng; CLI báo
       `unknown format 'icns'`/`This file type isn't supported (.stl)`. Test: Core 1303 xanh, Cli 95 xanh, App lọc 148 xanh,
       Engines lọc 2262 xanh (2 đỏ do thiếu phông Hàn trên WSL - lỗi môi trường đã biết). Website `/dinh-dang/` để G6
-- [ ] G5: gói nhẹ - đo Setup/Portable trước; ReadyToRun chỉ assembly khởi động, nén; trimming CHỈ khi bộ so sánh độ chính xác
-      chuyển đổi (Word/Excel/PDF ↔ gốc) không đổi kết quả - không đạt thì bỏ trimming, ghi số đo
+- [x] G5: gói nhẹ (03/12, `Directory.Build.targets`). Đo bản win-x64 App + CLI (chưa gồm rhwp/7-Zip/menu Explorer):
+      | Phương án | Thư mục | Zip | Payload LZMA (ước, `xz -9`) | Mở cửa sổ (trung vị, Windows 11) |
+      | --- | --- | --- | --- | --- |
+      | Trước: ReadyToRun mọi assembly | 219 MB | 97 MB | 71,7 MB | ~3,9-4,3 s |
+      | Không ReadyToRun | 175 MB | 77 MB | - | ~6,6-6,9 s |
+      | **Chọn: ReadyToRun chỉ assembly khởi động** | **191 MB** | **85 MB** | **62,5 MB** | **~4,4 s** (ngang trước, trong sai số) |
+      Danh sách khởi động lấy theo số đo `DOTNET_JitDisasmSummary`: thêm `TsuFiles.Engines` (348 hàm dựng registry), `Avalonia.Native`
+      (290 hàm khởi tạo module MicroCom, nạp cả trên Windows), `SharpHook` ⇒ số hàm JIT lúc mở bằng bản cũ (8188/8189). Thêm: không
+      đóng gói tệp tài liệu XML (~3 MB), bỏ `Microsoft.DiaSymReader.Native` (2,3 MB). CLI chuyển md → PDF/DOCX trên Windows: đầu ra
+      giống bản cũ trừ dấu thời gian. **Trimming: KHÔNG áp** - publish thử (`TrimMode=partial`) ra 124 cảnh báo trim (App 75, Engines 23,
+      Platform.Windows 23; thư viện không an toàn trim: ACadSharp, MsgReader, RtfPipe, Svg.Model, YamlDotNet) ⇒ không bảo đảm được
+      độ chính xác chuyển đổi, đúng điều kiện bỏ của PLAN. Hướng còn lại (chưa làm, cần đổi đồ thị gói + lock file): bản Windows chỉ
+      tham chiếu `Avalonia.Win32` + `Avalonia.Skia` thay `Avalonia.Desktop` (bỏ X11/Native/FreeDesktop/DBus ~5 MB)
 - [ ] G6: README VI/EN, website (`/dinh-dang/`, `/huong-dan/`), CHANGELOG mục "Chưa phát hành", ghi chú TG1 mục 5
 
 Nghiệm thu: build 0 cảnh báo, test Engines/Core/Cli lọc vùng sửa, `dotnet format`, i18n, `doi-ten --kiem`, CI xanh; kết quả chuyển

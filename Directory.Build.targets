@@ -6,4 +6,42 @@
   <PropertyGroup Condition="'$(TsuFilesLockPerWayland)' == 'true' And '$(TsuFilesNativeWayland)' != 'true'">
     <NuGetLockFilePath>$(MSBuildProjectDirectory)/packages.lock.no-wayland.json</NuGetLockFilePath>
   </PropertyGroup>
+
+  <!-- Gói nhẹ (Phase TG3 G5, số đo ở docs/PLAN.md). Tệp tài liệu XML chỉ dùng cho IDE, người dùng không cần (~3 MB). -->
+  <PropertyGroup>
+    <!-- SDK đặt mặc định hai thuộc tính này trước khi nạp tệp này, nên phải ghi đè trực tiếp. -->
+    <PublishDocumentationFile>false</PublishDocumentationFile>
+    <PublishReferencesDocumentationFiles>false</PublishReferencesDocumentationFiles>
+  </PropertyGroup>
+
+  <!-- ReadyToRun chỉ cho assembly chạy lúc mở cửa sổ (App, CLI, Core, Engines, Avalonia trên Windows): ReadyToRun làm mỗi DLL to
+       gấp ~2,5 lần, còn thư viện chuyển đổi (PdfPig, AngleSharp, ACadSharp...) chỉ nạp khi chuyển tệp, lúc đó
+       thời gian JIT nhỏ so với thời gian xử lý. Thư viện runtime .NET đã ReadyToRun sẵn trong runtime pack. Thêm assembly
+       vào TsuFilesReadyToRunKhoiDong khi đo thấy nó nằm trên đường khởi động; -p:TsuFilesReadyToRunAll=true để đo so sánh. -->
+  <ItemGroup>
+    <TsuFilesReadyToRunKhoiDong Include="TsuFiles.dll;tsufiles-cli.dll;TsuFiles.Core.dll;TsuFiles.Engines.dll;TsuFiles.Platform.Windows.dll" />
+    <TsuFilesReadyToRunKhoiDong Include="Avalonia.dll;Avalonia.Base.dll;Avalonia.Controls.dll;Avalonia.Desktop.dll" />
+    <TsuFilesReadyToRunKhoiDong Include="Avalonia.Markup.dll;Avalonia.Markup.Xaml.dll;Avalonia.Themes.Fluent.dll" />
+    <TsuFilesReadyToRunKhoiDong Include="Avalonia.Skia.dll;Avalonia.HarfBuzz.dll;Avalonia.OpenGL.dll" />
+    <TsuFilesReadyToRunKhoiDong Include="Avalonia.Win32.dll;Avalonia.Win32.Automation.dll;Avalonia.MicroCom.dll;MicroCom.Runtime.dll" />
+    <!-- Nạp và chạy lúc khởi động trên Windows (đo bằng DOTNET_JitDisasmSummary): Avalonia.Desktop nạp Avalonia.Native và
+         chạy bộ khởi tạo module MicroCom (~290 hàm), SharpHook dựng móc bàn phím. -->
+    <TsuFilesReadyToRunKhoiDong Include="Avalonia.Native.dll;SharpHook.dll" />
+  </ItemGroup>
+  <Target Name="TsuFilesReadyToRunChiKhoiDong" BeforeTargets="_PrepareForReadyToRunCompilation"
+          Condition="'$(PublishReadyToRun)' == 'true' And '$(TsuFilesReadyToRunAll)' != 'true'">
+    <ItemGroup>
+      <_TsuFilesKhongReadyToRun Include="@(ResolvedFileToPublish->WithMetadataValue('PostprocessAssembly', 'true')->'%(Filename)%(Extension)')" />
+      <_TsuFilesKhongReadyToRun Remove="@(TsuFilesReadyToRunKhoiDong)" />
+      <PublishReadyToRunExclude Include="@(_TsuFilesKhongReadyToRun)" />
+    </ItemGroup>
+  </Target>
+
+  <!-- Bộ đọc PDB kiểu Windows trong runtime pack (2,3 MB): chỉ trình gỡ lỗi dùng; vết ngăn xếp đọc PDB portable của TsuFiles
+       bằng mã managed. -->
+  <Target Name="TsuFilesBoDiaSymReader" AfterTargets="ComputeResolvedFilesToPublishList">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="$([System.String]::Copy('%(Filename)').StartsWith('Microsoft.DiaSymReader.Native'))" />
+    </ItemGroup>
+  </Target>
 </Project>
