@@ -25,7 +25,7 @@ máy của bạn**, không tải tệp lên bất kỳ máy chủ nào, không c
 
 | Hệ điều hành | Lệnh |
 | --- | --- |
-| Windows (Scoop) | `scoop bucket add tsumind https://github.com/tsumind-org/scoop-bucket; scoop install tsudev/tsudev-files` |
+| Windows (Scoop) | `scoop bucket add tsumind https://github.com/tsumind-org/scoop-bucket; scoop install tsumind/tsudev-files` |
 | Debian, Ubuntu, Fedora | `curl -fsSL https://tsumind.com/install.sh \| sh -s -- tsudev-files` |
 
 Lệnh một dòng chỉ thêm kho TsuMIND đã ký (APT/DNF, vân tay khóa `3883 10F4 7FA8 224D 76C0 A9C7 9745 B6AF 3EA3 3C74`)

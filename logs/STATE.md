@@ -16,6 +16,12 @@
       11,9); rà `tools/`/`build/` không có tệp chết; rà sâu tính năng ⇒ lập Phase TG4 (bỏ định dạng ngách: gói game, thêu DST,
       FreeMASTER, Garmin FIT, FITS/DICOM/KRA/LIVP, tạo Live Photo, KEPUB/truyện tranh, ALZ/EGG) + TG5 (tăng cường DOC/RTF/PDF/
       DOCX/XLSX cho văn phòng). Thứ tự: #200 duyệt → TG3 → TG4 → TG5.
+- [ ] HH1 (03/12): `## Kế hoạch huy hiệu` ở `docs/PLAN.md` + mục lục `docs/certification/README.md`; hồ sơ BP 16719 sửa
+      `homepage_url` → `files.tsumind.com` (đã nộp). 👤 chốt 03/12 (chi phí 0): C4 Store chỉ khi miễn phí,
+      C9 xác minh `tsumind.com` cả hệ (phiếu tsumind-standards HD4), C10/C11 không áp dụng. Còn: sync 13.2.0; C1 silver; soạn C4.
+- [ ] 👤 RQ1 xong phần repo 03/12 (#201 gộp; dismiss #29/#18/#19 theo THREAT_MODEL 6.1; #28/#31 tự đóng). Còn: #202
+      `.gitleaksignore` (tệp cổng) chờ chủ dự án duyệt - gộp xong tsuguard lịch sử = 0; Code-Review/Branch-Protection chờ điều phối áp
+      ruleset ADR-0011.
 - [ ] ⚡ TIẾP THEO: (1) PR #198 NB1R - CI xanh thì 👤 duyệt (chạm `ForkDefaults.cs` + ADR-0009 E5 cần chủ dự án duyệt), gộp; còn đo
       chế độ máy bay + proxy trên Windows trước phát hành. (2) PR #200 TG2 (một target win-x64, ARM64 chỉ chạy tay, xoá magick-native-macos.yml, ADR-0010) - workflow ⇒ 👤 duyệt; TG2 còn đo bước build-core/release + rà `tools/`, rồi Phase TG3 (bỏ 3D/ICNS, gói nhẹ), (3) Phase WEB2 chuẩn hoá website
       (`docs/PLAN.md`, có mục 👤 chọn). Rồi INT1 đợt 2 (bộ quy ước đã ở v12.3.0, #197).
