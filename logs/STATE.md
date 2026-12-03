@@ -51,6 +51,8 @@
     dạng tệp hiện có (trình cập nhật đọc chúng); ghi vào `docs/vi/PHAT-HANH.md`.
   - `tools/thuong-hieu/tao-tai-san.py` có thể ghi `tsufiles.ico` không tất định (phiếu `20261125-02` mục 2.4) - kiểm.
 - [ ] Chờ phiếu toàn hệ / repo khác:
+  - HD9R (phiếu `logs/handover/20261203-HD9R_*.md`, bộ quy ước 13.14.0 `APP_INTEGRITY.md` 2.6): huy hiệu chấm than vàng/đỏ khi
+    chậm bản - làm CÙNG INT1 đợt 2 (repo chưa có cổng phiên bản), trước bản phát hành kế.
   - INT1 đợt 2: cổng phiên bản theo bản kê chung + modal khoá - HẾT CHỜ (02/12/2026): CN1 xử lý ở bộ quy ước v11.6.0,
     `APP_INTEGRITY.md` v1.2.0 mục 2.1.1 (`platforms` + `paused`, macOS tạm dừng không bị khoá oan), 2.5 chuyển tiếp
     `phien-ban.json`, 8.1 cổng phát hành + `app-integrity.json`. Cần sync bộ quy ước v11.6.0 trước.
