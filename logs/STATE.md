@@ -12,7 +12,8 @@
       sẽ cần rà theo phiếu con); (2) cập nhật một chạm, Windows cài theo người dùng `%LOCALAPPDATA%\Programs\TsuMIND\<Sp>`;
       (3) Phase TM-L đổi thư mục `~/projects/tsudev-*` → `tsumind-*` (symlink tên cũ). Mục (1) đã làm ở Phase NB1R (#198);
       mục (2) chờ phiếu con.
-- [ ] ⚡ TIẾP THEO: (1) sync bộ quy ước 13.8.0 khi phát hành, trước 10/12 - gom HD3 mục 4, HD4R mục 5, FM1 (Chivo Mono,
+- [ ] ⚡ TIẾP THEO: (1) sync bộ quy ước 13.8.0 khi phát hành, trước 10/12 - gom KN9R (phân nhóm A/B/C bước 👤, mục `## Chờ chủ
+      dự án` đầu STATE, ADR-0014 2.5-2.6), HD3 mục 4, HD4R mục 5, FM1 (Chivo Mono,
       `var(--font-mono)` cho website), HD6/ADR-0014 (agent tự duyệt/gộp, nhóm DỪNG (a)-(e)); cài `actionlint` ghim sha256 cho
       `kiem-lan-a.py` (ADR-0013). (2) Phase TG3 (bỏ 3D/ICNS, gói nhẹ) → TG4 (bỏ định dạng ngách) → TG5 (tăng cường văn phòng).
       (3) Phase WEB2 chuẩn hoá website (`docs/PLAN.md`, có mục 👤 chọn). Rồi INT1 đợt 2. NB1R còn: đo chế độ máy bay + proxy trên
@@ -74,7 +75,7 @@
 
 ## Đã hoàn thành (mới nhất trên cùng)
 
-- 03/12/2026 - Gộp #198 (NB1R), #200 + #206 (TG2 xong: một target win-x64, format song song, release chia UI test), #207 (RQ1
+- 03/12/2026 - Gộp #198 (NB1R), #200 + #206 (gộp sau cùng; TG2 xong: một target win-x64, format song song, release chia UI test), #207 (RQ1
   `.gitleaksignore`, thay #202) - 👤 Approve. HD3: định danh git repo = `tsumind-tsudev` (noreply 291851597), viết lại tác giả
   commit, phiếu NM1 đóng. Phiếu gửi bộ quy ước: KN7 ⇒ ADR-0013 (làn A/B), KN9 ⇒ ADR-0014 (ủy quyền toàn phần).
 - 03/12/2026 - HD4R mục 1-3: #208 (C4 chỉ đường miễn phí, C6 chỉ SignPath; website đạt CERTIFICATION 2.2 điểm 2 trên production) - tự duyệt bằng
