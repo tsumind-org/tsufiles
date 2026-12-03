@@ -62,6 +62,8 @@ vi: Bỏ tính năng tạo Live Photo (iPhone) và Motion Photo (Android) từ v
 en: Making an iPhone Live Photo or Android Motion Photo from a video is gone; taking the video out of one stays
 vi: Bỏ sách điện tử ngách: Kobo KEPUB, truyện tranh (CBZ, CBR, CB7, CBT, CBC), HTMLZ, TXTZ, Kindle AZW4; EPUB, MOBI, AZW3, FB2 vẫn chuyển như cũ
 en: Niche e-book formats are gone: Kobo KEPUB, comic archives (CBZ, CBR, CB7, CBT, CBC), HTMLZ, TXTZ and Kindle AZW4; EPUB, MOBI, AZW3 and FB2 convert as before
+vi: Bỏ giải nén tệp ALZip của Hàn Quốc (ALZ, EGG); ZIP, 7Z, RAR, TAR và các tệp nén khác giải nén như cũ
+en: Korean ALZip archives (ALZ, EGG) are no longer unpacked; ZIP, 7Z, RAR, TAR and the other archives unpack as before
 vi: Linux và macOS tạm dừng: bản cuối cho hai hệ này là 2.4.1; chỉ bản Windows được phát hành
 en: Linux and macOS are paused: 2.4.1 is their last release; only Windows releases continue
 vi: Bỏ các bộ xử lý trùng lặp (Pandoc, Calibre, Apple Vision, Unhwp): mỗi loại tệp chỉ một cách chuyển, kết quả như nhau trên mọi máy; nhận dạng chữ dùng Tesseract
@@ -101,6 +103,7 @@ en: Links dragged from a browser (without the file) are no longer downloaded by 
 - **Specialist pictures removed** (plan TG4 G4b): FITS astronomy pictures (`.fits`, `.fts`), DICOM medical scans (`.dcm`, `.dicom`), Krita drawings (`.kra`, `.kra~`), iCloud Live Photo packages (`.livp`) and Kodak Photo CD (`.pcd`) are gone, with the preset options *FITS (astronomy) to TIFF* and *Debayer FITS from a colour camera*. Settings move to schema 85: donuts forget these extensions. iPhone HEIC and JPG photos convert as before, and *Extract Live Photo video* still takes the MOV saved next to them. Export from the program that made the file (PNG, TIFF, JPG) to convert it.
 - **Making Live / Motion Photos removed** (plan TG4 G4c): the presets *Live Photo (iPhone)* and *Motion Photo (Android)* and the *A video becomes* choice on JPG and HEIC presets are gone. Settings move to schema 86: the two presets leave the library and the video donut. A preset of your own with that choice now saves one still frame. *Extract Live Photo video* still takes the video out of a Live / Motion Photo.
 - **Niche e-books removed** (plan TG4 G4d): Kobo KEPUB (`.kepub.epub` now opens as the EPUB it is), comic book archives (CBZ, CBR, CB7, CBT, CBC), calibre's HTMLZ / TXTZ and Kindle Print Replica (AZW4) are gone, with the *KEPUB* and *CBZ* presets and PDF → CBZ. Settings move to schema 87: the two presets leave the library and every donut, donuts forget these extensions; presets you made yourself stay and say that no engine converts them. EPUB, MOBI, AZW3, AZW, PRC and FB2 convert as before. A CBZ is a ZIP of pictures: rename it to `.zip` and extract it, or merge the pictures into a PDF.
+- **ALZip archives removed** (plan TG4 G4e): TsuFiles no longer unpacks Korean ALZip archives (ALZ, EGG); its own readers for them and the managed bzip2 decoder only they used are gone. Settings move to schema 88: donuts forget these extensions. ZIP, 7Z, RAR, TAR, lzip and the other archives 7-Zip reads unpack as before. ALZip itself, or Bandizip, still unpacks them.
 - **Design standard v5:** the Night Owl palette is read at build time from the TsuDEV design tokens (owl purple #A970FF / #7C3AED, shared surfaces, 3:1 button borders); files.tsudev.com uses the same tokens, the Lexend heading font and the soft corner set, follows the system light/dark mode on first visit and has a new [/security](https://files.tsudev.com/security/) page with third-party-verifiable evidence (SSL Labs, Observatory, Scorecard, Best Practices, VirusTotal).
 
 ### Chi tiết (tiếng Việt)
@@ -208,6 +211,9 @@ en: Links dragged from a browser (without the file) are no longer downloaded by 
   Cài đặt lên schema 87: hai preset rời thư viện và mọi donut, donut quên các đuôi này; preset bạn tự tạo vẫn giữ và báo
   không có engine chuyển. EPUB, MOBI, AZW3, AZW, PRC, FB2 chuyển như cũ. CBZ là tệp ZIP chứa ảnh: đổi đuôi `.zip` rồi giải
   nén, hoặc ghép ảnh thành PDF.
+- **Bỏ giải nén ALZip** (Phase TG4 G4e): TsuFiles không còn giải nén tệp ALZip của Hàn Quốc (ALZ, EGG); bỏ bộ đọc riêng và
+  bộ giải mã bzip2 chỉ hai định dạng này dùng. Cài đặt lên schema 88: donut quên các đuôi này. ZIP, 7Z, RAR, TAR, lzip và
+  các tệp nén khác 7-Zip đọc được giải nén như cũ. Tệp ALZ/EGG vẫn mở được bằng ALZip hoặc Bandizip.
 - **Gói Windows nhỏ hơn** (Phase TG3): chỉ biên dịch sẵn (ReadyToRun) các thư viện cần để mở cửa sổ, phần còn lại biên
   dịch ở lần dùng đầu; không còn đóng gói tệp tài liệu XML và `Microsoft.DiaSymReader.Native` (không dùng). Thư mục
   win-x64 219 → 191 MB, tệp zip 97 → 85 MB; thời gian mở cửa sổ trên Windows 11 vẫn khoảng 4,4 giây (ngang bản trước).

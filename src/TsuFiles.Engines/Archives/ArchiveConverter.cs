@@ -1,7 +1,7 @@
 // Archives: unpack (to a folder, the "Extract" preset), convert between archive formats (ZIP, 7Z, TAR, TAR.GZ,
 // TAR.BZ2, TAR.XZ, single-file GZ / BZ2 / XZ), and
 // "Compress into one archive" for any files (IFileCombiner).
-// Reading uses the bundled 7-Zip (engines/7zip, LGPL, separate process) plus TsuFiles's own ALZ, EGG and lzip readers;
+// Reading uses the bundled 7-Zip (engines/7zip, LGPL, separate process) plus TsuFiles's own lzip reader;
 // ZIP, TAR and TAR.GZ are written in-process, the other formats by 7-Zip. See docs/ENGINES.md.
 
 using TsuFiles.Core.Conversion;

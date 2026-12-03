@@ -1,4 +1,4 @@
-// CRC-32 (IEEE 802.3, as in ZIP, gzip, ALZ, EGG and lzip) for checking what TsuFiles's own archive readers unpack.
+// CRC-32 (IEEE 802.3, as in ZIP, gzip and lzip) for checking what TsuFiles's own archive readers unpack.
 
 namespace TsuFiles.Engines.Archives;
 
