@@ -12,7 +12,8 @@
       sẽ cần rà theo phiếu con); (2) cập nhật một chạm, Windows cài theo người dùng `%LOCALAPPDATA%\Programs\TsuMIND\<Sp>`;
       (3) Phase TM-L đổi thư mục `~/projects/tsudev-*` → `tsumind-*` (symlink tên cũ). Mục (1) đã làm ở Phase NB1R (#198);
       mục (2) chờ phiếu con.
-- [ ] ⚡ TIẾP THEO: (1) sync bộ quy ước 13.8.0 khi phát hành, trước 10/12 - gom HD3 mục 4, HD4R mục 5, FM1 (Chivo Mono,
+- [ ] ⚡ TIẾP THEO: (1) sync bộ quy ước 13.8.0 khi phát hành, trước 10/12 - gom KN9R (phân nhóm A/B/C bước 👤, mục `## Chờ chủ
+      dự án` đầu STATE, ADR-0014 2.5-2.6), HD3 mục 4, HD4R mục 5, FM1 (Chivo Mono,
       `var(--font-mono)` cho website), HD6/ADR-0014 (agent tự duyệt/gộp, nhóm DỪNG (a)-(e)); cài `actionlint` ghim sha256 cho
       `kiem-lan-a.py` (ADR-0013). (2) Phase TG3 (bỏ 3D/ICNS, gói nhẹ) → TG4 (bỏ định dạng ngách) → TG5 (tăng cường văn phòng).
       (3) Phase WEB2 chuẩn hoá website (`docs/PLAN.md`, có mục 👤 chọn). Rồi INT1 đợt 2. NB1R còn: đo chế độ máy bay + proxy trên
@@ -20,6 +21,7 @@
 - [ ] HH1 (03/12): `## Kế hoạch huy hiệu` ở `docs/PLAN.md` + mục lục `docs/certification/README.md`; hồ sơ BP 16719 sửa
       `homepage_url` → `files.tsumind.com` (đã nộp). 👤 chốt 03/12 (chi phí 0) - HD4R đã áp (#208). Còn: C1 silver; soạn C4.
 - [ ] RQ1: Code-Review/Branch-Protection chờ điều phối áp ruleset ADR-0011 (phần repo xong: #201, #207).
+- 03/12: #206 đã gộp - TG2 xong cả 4 PR (#198, #200, #206, #207).
 - [ ] 👤 Quy tắc `/permissions` cho Approve bằng `nguyentrangtinhsu` (ADR-0014): chưa có thì Approve PR có tệp nhạy cảm bị harness chặn
       [Undermining Oversight] ⇒ đưa chủ dự án dòng `!`.
 - [ ] 👤 NN1-W: rà câu chữ `/privacy/` (đã sửa theo NB1R ở #198), `/terms/` (LEGAL_COMPLIANCE mục 7 O7). #189 đã gộp.
