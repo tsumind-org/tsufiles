@@ -29,7 +29,7 @@
       (3) Phase TM-L đổi thư mục `~/projects/tsudev-*` → `tsumind-*` (symlink tên cũ). Mục (1) đã làm ở Phase NB1R (#198);
       mục (2) chờ phiếu con.
 - [ ] ⚡ TIẾP THEO: (1) TG4 đang làm: G4a xong (#214, schema 84); G4b xong (#215, schema 85); G4c xong (#216, schema 86); G4d xong (#217, schema 87);
-      G4e bỏ alz/egg (schema 88) PR nhánh `feat/tg4e-bo-alz-egg`; kế: dọn registry (định dạng không còn đường chuyển) → đo. Rồi TG5 (tăng cường
+      G4e xong (#218, schema 88); G4f (schema 89) PR nhánh `feat/tg4f-don-registry`; kế: đo trước/sau (mục cuối TG4). Rồi TG5 (tăng cường
       văn phòng - chủ dự án nhắc lại 03/12: ưu tiên PNG, JPG, WEBP, DOC, DOCX, XLS, XLSX, PDF cho nhân viên văn phòng VN). (2) Phase WEB2 chuẩn hoá website. Rồi INT1 đợt 2. NB1R còn: đo chế độ máy bay + proxy trên Windows trước phát hành.
 - [ ] DP-0001 (phiếu `logs/handover/20261203_DP-0001.tsufiles_so-dang-ky-dinh-danh.md`, bộ quy ước v13.15.0 ADR-0017): từ 04/12
       phiếu mới cấp mã bằng `tsu-phieu moi <LOAI> <chu-de>` (dạng KN-0007), cổng 5k; sync bộ quy ước rồi điền "Kết quả" phiếu.

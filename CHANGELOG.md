@@ -64,6 +64,8 @@ vi: Bỏ sách điện tử ngách: Kobo KEPUB, truyện tranh (CBZ, CBR, CB7, C
 en: Niche e-book formats are gone: Kobo KEPUB, comic archives (CBZ, CBR, CB7, CBT, CBC), HTMLZ, TXTZ and Kindle AZW4; EPUB, MOBI, AZW3 and FB2 convert as before
 vi: Bỏ giải nén tệp ALZip của Hàn Quốc (ALZ, EGG); ZIP, 7Z, RAR, TAR và các tệp nén khác giải nén như cũ
 en: Korean ALZip archives (ALZ, EGG) are no longer unpacked; ZIP, 7Z, RAR, TAR and the other archives unpack as before
+vi: Bỏ khỏi danh sách định dạng những loại tệp không còn cách chuyển: ngôn ngữ đánh dấu cũ (reStructuredText, LaTeX, Org, AsciiDoc, Typst, MediaWiki, DocBook, Jupyter, Textile, man, OPML) và sách CHM, LIT, LRF, PDB...; MOBI, AZW3 chỉ còn đọc
+en: File types nothing converts any more leave the format list: old markup languages (reStructuredText, LaTeX, Org, AsciiDoc, Typst, MediaWiki, DocBook, Jupyter, Textile, man, OPML) and CHM, LIT, LRF, PDB and similar e-books; MOBI and AZW3 are read only
 vi: Linux và macOS tạm dừng: bản cuối cho hai hệ này là 2.4.1; chỉ bản Windows được phát hành
 en: Linux and macOS are paused: 2.4.1 is their last release; only Windows releases continue
 vi: Bỏ các bộ xử lý trùng lặp (Pandoc, Calibre, Apple Vision, Unhwp): mỗi loại tệp chỉ một cách chuyển, kết quả như nhau trên mọi máy; nhận dạng chữ dùng Tesseract
@@ -104,6 +106,7 @@ en: Links dragged from a browser (without the file) are no longer downloaded by 
 - **Making Live / Motion Photos removed** (plan TG4 G4c): the presets *Live Photo (iPhone)* and *Motion Photo (Android)* and the *A video becomes* choice on JPG and HEIC presets are gone. Settings move to schema 86: the two presets leave the library and the video donut. A preset of your own with that choice now saves one still frame. *Extract Live Photo video* still takes the video out of a Live / Motion Photo.
 - **Niche e-books removed** (plan TG4 G4d): Kobo KEPUB (`.kepub.epub` now opens as the EPUB it is), comic book archives (CBZ, CBR, CB7, CBT, CBC), calibre's HTMLZ / TXTZ and Kindle Print Replica (AZW4) are gone, with the *KEPUB* and *CBZ* presets and PDF → CBZ. Settings move to schema 87: the two presets leave the library and every donut, donuts forget these extensions; presets you made yourself stay and say that no engine converts them. EPUB, MOBI, AZW3, AZW, PRC and FB2 convert as before. A CBZ is a ZIP of pictures: rename it to `.zip` and extract it, or merge the pictures into a PDF.
 - **ALZip archives removed** (plan TG4 G4e): TsuFiles no longer unpacks Korean ALZip archives (ALZ, EGG); its own readers for them and the managed bzip2 decoder only they used are gone. Settings move to schema 88: donuts forget these extensions. ZIP, 7Z, RAR, TAR, lzip and the other archives 7-Zip reads unpack as before. ALZip itself, or Bandizip, still unpacks them.
+- **Formats with no conversion removed** (plan TG4 G4f): the markup languages only Pandoc read (reStructuredText, LaTeX, Org, AsciiDoc, Typst, MediaWiki, DocBook, Jupyter notebooks, Textile, man pages, OPML) and the e-books only calibre read (CHM, LIT, LRF, PDB, PML, RB, SNB, TCR, OEB) had no engine since Pandoc and calibre left; they no longer show in pickers and donuts. MOBI and AZW3 are read only (nothing writes them since calibre left): the *MOBI* and *AZW3* presets leave the library and every donut. Settings move to schema 89; presets you made yourself stay and say that no engine converts them. Markdown, HTML, TXT, EPUB, MOBI, AZW3 and FB2 open as before.
 - **Design standard v5:** the Night Owl palette is read at build time from the TsuDEV design tokens (owl purple #A970FF / #7C3AED, shared surfaces, 3:1 button borders); files.tsudev.com uses the same tokens, the Lexend heading font and the soft corner set, follows the system light/dark mode on first visit and has a new [/security](https://files.tsudev.com/security/) page with third-party-verifiable evidence (SSL Labs, Observatory, Scorecard, Best Practices, VirusTotal).
 
 ### Chi tiết (tiếng Việt)
@@ -214,6 +217,11 @@ en: Links dragged from a browser (without the file) are no longer downloaded by 
 - **Bỏ giải nén ALZip** (Phase TG4 G4e): TsuFiles không còn giải nén tệp ALZip của Hàn Quốc (ALZ, EGG); bỏ bộ đọc riêng và
   bộ giải mã bzip2 chỉ hai định dạng này dùng. Cài đặt lên schema 88: donut quên các đuôi này. ZIP, 7Z, RAR, TAR, lzip và
   các tệp nén khác 7-Zip đọc được giải nén như cũ. Tệp ALZ/EGG vẫn mở được bằng ALZip hoặc Bandizip.
+- **Bỏ định dạng không còn đường chuyển** (Phase TG4 G4f): ngôn ngữ đánh dấu chỉ Pandoc đọc (reStructuredText, LaTeX,
+  Org, AsciiDoc, Typst, MediaWiki, DocBook, Jupyter, Textile, man, OPML) và sách chỉ calibre đọc (CHM, LIT, LRF, PDB, PML,
+  RB, SNB, TCR, OEB) không còn engine từ khi bỏ Pandoc và calibre; nay không hiện trong bộ chọn và donut. MOBI, AZW3 chỉ
+  còn đọc (không gì ghi được từ khi bỏ calibre): preset *MOBI*, *AZW3* rời thư viện và mọi donut. Cài đặt lên schema 89;
+  preset bạn tự tạo vẫn giữ và báo không có engine chuyển. Markdown, HTML, TXT, EPUB, MOBI, AZW3, FB2 mở như cũ.
 - **Gói Windows nhỏ hơn** (Phase TG3): chỉ biên dịch sẵn (ReadyToRun) các thư viện cần để mở cửa sổ, phần còn lại biên
   dịch ở lần dùng đầu; không còn đóng gói tệp tài liệu XML và `Microsoft.DiaSymReader.Native` (không dùng). Thư mục
   win-x64 219 → 191 MB, tệp zip 97 → 85 MB; thời gian mở cửa sổ trên Windows 11 vẫn khoảng 4,4 giây (ngang bản trước).

@@ -339,8 +339,13 @@ di trú bằng schema mới, CLI trả lỗi rõ + giữ khoá JSON):
       dựng sẵn nào nhắm tới), 2 định dạng rời registry (238 → 236; General 87 → 85), xoá `AlzReader`, `EggReader`, `Bzip2Decoder` (chỉ
       hai bộ đọc này dùng; `NonClosingStream` chuyển sang `ArchiveFiles.cs`) + bộ dựng ALZ/EGG trong test, 2 mục tiêu fuzz và ca hồi
       quy EGG (src -963 dòng). Test: Core 1303, Cli 94, Engines lọc Archive/Fuzz 80 xanh
-- [ ] Định dạng còn trong registry mà không còn đường chuyển (markup chỉ Pandoc đọc: rst, tex, org, adoc, typ, mediawiki, dbk,
+- [x] Định dạng còn trong registry mà không còn đường chuyển (markup chỉ Pandoc đọc: rst, tex, org, adoc, typ, mediawiki, dbk,
       ipynb, textile, man, opml; sách calibre: lit, lrf, chm, pdb...) + dọn `docs/ENGINES.md` khỏi Pandoc/calibre/Java (gỡ ở TG1 G1/G3)
+      G4f (nhánh `feat/tg4f-don-registry`, 04/12): schema 89 (`RemoveUnconvertibleFormats`, áp cả khi nhập gói), 20 định dạng rời
+      registry (236 → 216; General 85 → 84, Specialist 87 → 76, Legacy 47 → 39); MOBI/AZW3 thành chỉ-đọc (cạnh P7M từng che lỗi
+      này) + preset `to-mobi`/`to-azw3` rời thư viện và mọi donut. Test bất biến mới `RegistryCoverageTests`: mọi định dạng là nguồn
+      của một cạnh, mọi định dạng ghi được là đích của một cạnh (trừ phong bì P7M). ENGINES.md: mục Calibre/Pandoc thành "(removed)".
+      Test: Core 1307, Cli 94, Engines lọc 144, App lọc 183 xanh
 - [ ] Đo trước/sau: dòng mã Engines, số định dạng, thời gian test Engines, kích thước gói
 
 Nghiệm thu: như TG3; `FormatRegistry` không còn định dạng không có đường chuyển; ghi chú phát hành liệt kê định dạng đã bỏ.

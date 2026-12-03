@@ -26,7 +26,7 @@ public class ProfileSelectorTests
     [InlineData("archives", "a.tar.gz", "b.zip")]
     [InlineData("video", @"C:\clips\a.MP4", @"C:\clips\b.mkv")]
     [InlineData("text", "notes.md", "readme.txt")]
-    [InlineData("text", "todo.org", "paper.typ", "guide.adoc")]
+    [InlineData("text", "page.html", "saved.mhtml")]
     [InlineData("ebooks", "novel.epub", "story.fb2")]
     [InlineData("office", "letter.fodt", "memo.602")]
     [InlineData("spreadsheets", "budget.xlt", "flat.fods")]

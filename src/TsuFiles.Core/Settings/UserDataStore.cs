@@ -292,6 +292,7 @@ public sealed class UserDataStore
         SettingsMigrations.RemoveLivePhotoCreation(Presets, bundle.Profiles); // nor Live / Motion Photo making since 86
         SettingsMigrations.RemoveNicheEbooks(Presets, bundle.Profiles); // nor KEPUB, comics, HTMLZ / TXTZ, AZW4 since 87
         SettingsMigrations.RemoveKoreanArchives(bundle.Profiles); // nor ALZ, EGG since 88
+        SettingsMigrations.RemoveUnconvertibleFormats(Presets, bundle.Profiles); // nor Pandoc markup, calibre-only e-books since 89
         // Mixed-selection profiles stay mixed: several may exist, and the catch-all is the first one with nothing
         // checked, so an imported one added at the end never replaces ours.
         foreach (var profile in bundle.Profiles)
@@ -1176,8 +1177,43 @@ internal static class SettingsMigrations
         //      their extensions; no built-in preset targets them.
         if (from < 88)
             changed |= RemoveKoreanArchives(profiles);
+        // v89 (TsuFiles, phiếu TG4 G4f): the markup languages only Pandoc read (reStructuredText, LaTeX, Org, AsciiDoc,
+        //      Typst, MediaWiki, DocBook, Jupyter, Textile, man pages, OPML) and the e-books only calibre read (CHM, LIT,
+        //      LRF, PDB, PML, RB, SNB, TCR, OEB) have had no engine since phiếu TG1: they are no formats of TsuFiles any
+        //      more. Donuts forget their extensions. The MOBI and AZW3 presets, which only calibre could do, leave the
+        //      library and every donut: MOBI and AZW3 are read, no longer written. A preset of the user's own with one of
+        //      these targets stays and says no engine converts it.
+        if (from < 89)
+            changed |= RemoveUnconvertibleFormats(presets, profiles);
         return changed;
     }
+
+    /// <summary>
+    /// Schema 89 on a library, or on a bundle as it is imported: the extensions of the formats no engine converts any
+    /// more (phiếu TG4 G4f) leave every donut, and the built-in MOBI and AZW3 presets the library and every donut.
+    /// Returns true when something changed.
+    /// </summary>
+    internal static bool RemoveUnconvertibleFormats(List<Preset> presets, List<ToolbarProfile> profiles)
+    {
+        var changed = presets.RemoveAll(p => UnwritablePresets.Contains(p.Id)) > 0;
+        foreach (var profile in profiles)
+        {
+            changed |= profile.PresetIds.RemoveAll(UnwritablePresets.Contains) > 0;
+            changed |= profile.BackPresetIds?.RemoveAll(UnwritablePresets.Contains) > 0;
+            changed |= profile.Extensions.RemoveAll(UnconvertibleExtensions.Contains) > 0;
+        }
+        return changed;
+    }
+
+    /// <summary>Built-in presets whose target no engine writes, removed in schema 89 (phiếu TG4 G4f).</summary>
+    internal static readonly HashSet<string> UnwritablePresets = ["to-mobi", "to-azw3"];
+
+    /// <summary>Extensions of the formats removed in schema 89 (phiếu TG4 G4f).</summary>
+    internal static readonly HashSet<string> UnconvertibleExtensions = new(
+    [
+        "rst", "tex", "latex", "org", "adoc", "asciidoc", "typ", "mediawiki", "wiki", "dbk", "docbook", "ipynb", "textile",
+        "man", "opml", "chm", "lit", "lrf", "pdb", "pml", "rb", "snb", "tcr", "oeb", "opf",
+    ], StringComparer.OrdinalIgnoreCase);
 
     /// <summary>
     /// Schema 88 on a library, or on a bundle as it is imported: the extensions of the ALZip archives removed in phiếu

@@ -27,14 +27,13 @@ TsuFiles chooses engines automatically. Settings → *Engines* shows their statu
 | **Geospatial vector data** | built in | **GeoJSON, KML, KMZ, GPX, Shapefile ↔ each other and CSV** (longitude / latitude or WKT); projected Shapefiles (UTM, Web Mercator, Lambert, Albers) are converted to WGS 84; through CSV to XLSX, JSON, … (see below) |
 | Archives (7-Zip) | bundled with the installer (`engines/7zip`, ~2.5 MB) + built-in readers | ZIP, 7Z, RAR, TAR (+ GZ/BZ2/XZ/Z/7Z/LZ), CAB, ISO, DMG, split (.001), … **→ folder, ZIP, 7Z, TAR, TAR.GZ/BZ2/XZ**; lzip read in-process; "Compress into one archive" for any files |
 | LibreOffice | **optional download** (~350 MB, 1.2 GB on disk) | older and rare formats only: DOC, XLS, PPT, RTF and OpenDocument → PDF and to each other, output as DOCX/ODT/ODS/ODP; read-only formats (see below) → PDF and their kind's editable formats; FODT, OpenDocument templates (OTT, OTS, OTP) and XLT out; SVG → EMF/WMF/ODG, a PDF page → SVG |
-| Pandoc | **optional download** (~42 MB, 240 MB on disk) | Markdown ↔ DOCX/ODT/RTF, DOCX/ODT/HTML/RTF → Markdown, HTML ↔ DOCX/ODT, markup languages (reStructuredText, LaTeX, Org, AsciiDoc, Typst, MediaWiki, DocBook, Jupyter, Textile, man, OPML) ↔ Markdown/HTML/DOCX/ODT and each other (and → RTF, EPUB, TXT), Markdown and markup → PPTX slides |
 | Tesseract | **optional download** (~50 MB, 160 MB on disk; each language 0.4–10 MB when first used) | **text recognition (OCR)**: scans and pictures → searchable PDF, and their text into DOCX, TXT and Markdown ("Recognize text" in the preset, see below) |
 | FFmpeg | **optional download** (~100 MB, 272 MB on disk) | **all video and audio**: video ↔ video (H.264, HEVC, AV1), video → animated GIF / APNG, a still frame or every frame, audio and subtitle extraction, audio ↔ audio (also APE, WavPack, TTA, DSD, DTS, ALAC, …), GIF, APNG and photos → MP4/WEBM/MOV, Live / Motion Photos → their video, images → HEIC, clips or audio files joined into one, pictures → a slideshow MP4, copies without metadata (see "Media tools") |
 | ExifTool | **optional download** (~11 MB on Windows, ~8 MB elsewhere; 30 MB on disk) | **the Metadata tool**: reads every metadata field of pictures, PDFs, video and sound, and writes changes into a copy in the file's own format without re-encoding it (JPG, PNG, TIFF, WEBP, HEIC, AVIF, JPEG XL, GIF, PSD, camera RAW, PDF, MP4, MOV, M4A, 3GP, …; not MP3, FLAC, WAV, MKV, AVI or BMP, which it shows read-only). Without it the Metadata tool shows nothing and offers it |
 
 DOCX, XLSX, XLS, ODS and PPTX → PDF need neither Microsoft Office nor LibreOffice: they are read in-process, written as HWPX
 and rendered by rhwp. Anything the built-in readers understand (including PDF) is written as DOCX by the DOCX writer.
-LibreOffice's and Pandoc's costs are set so the built-in route always wins where one exists.
+LibreOffice's costs are set so the built-in route always wins where one exists.
 
 Except for text that needs shaping. rhwp draws one glyph per character from left to right without OpenType shaping,
 so Arabic and Hebrew come out unjoined and in the wrong order, and Indic vowel signs and conjuncts as separate glyphs
@@ -58,8 +57,7 @@ symbol or unit on its own (α, Ω, μm in a Korean report) keeps rhwp, and an HW
 that needs shaping sends it elsewhere). Documents in French, German or Spanish (Latin-1 letters only), Chinese,
 Japanese and Korean keep the built-in route.
 
-All built-in document readers are registered in one place, `Hwp/Hwpx/DocumentReaders.cs` (format id → reader, and
-which formats need Pandoc). The HWPX writer and the DOCX writer take their input formats from it: adding a reader
+All built-in document readers are registered in one place, `Hwp/Hwpx/DocumentReaders.cs` (format id → reader). The HWPX writer and the DOCX writer take their input formats from it: adding a reader
 there is one line and makes both writers (and every route through them) accept the format.
 
 Every engine is built in, bundled with the installer or downloaded into TsuFiles's own folder, so a conversion behaves
@@ -67,8 +65,8 @@ the same on every PC. An external engine is looked for in this order:
 
 1. a copy the user picked in Settings → *Engines*;
 2. TsuFiles's own copy (bundled or downloaded);
-3. a copy already on the computer: on `PATH`, in Homebrew's and the usual Unix folders, or where the LibreOffice,
-   calibre and Tesseract installers put it. Settings → *Engines* shows it as "Found on this PC", with a note when
+3. a copy already on the computer: on `PATH`, in Homebrew's and the usual Unix folders, or where the LibreOffice
+   and Tesseract installers put it. Settings → *Engines* shows it as "Found on this PC", with a note when
    its version is older than the one TsuFiles downloads.
 
 Where TsuFiles has no download of an engine (FFmpeg and Tesseract on macOS, LibreOffice and
@@ -90,7 +88,7 @@ they can be installed or removed later in Settings → *Engines*. A conversion t
   engine folder only when complete. Redirects to mirrors (even plain HTTP) are followed, because the hash decides.
 - Engines go to `%LOCALAPPDATA%\TsuFiles\engines`: outside the app folder, so updates keep them, and inside TsuFiles's
   install root, so uninstalling removes them.
-- LibreOffice and calibre come as MSIs and are unpacked with an administrative install (`msiexec /a`): files only,
+- LibreOffice comes as an MSI and is unpacked with an administrative install (`msiexec /a`): files only,
   no registry entries, no admin rights. LibreOffice's help, gallery and most dictionaries are removed afterwards
   (~500 MB). msiexec gets the real paths of the package, the target and its log: the Windows Installer service won't
   follow a junction a user made (error 1620 or 1622, #527), as when `AppData\Local` was moved to another drive.
@@ -114,8 +112,7 @@ the runtime next to every program that needs it and does not ship it (`Infrastru
 | `engines/rhwp/rhwp.exe` (bundled) | `vcruntime` component copied next to it by `fetch-engines.ps1` (#248) |
 | `unhwp.dll` (NuGet, loaded into TsuFiles.exe and tsufiles-cli.exe) | `vcruntime` component copied next to `TsuFiles.exe` (`build-installer.ps1` → `fetch-engines.ps1 -RuntimeTo`) |
 | LibreOffice (download) | its own copy, which the administrative install leaves in `System64`, copied into `program/` (`EngineInstaller`, `fetch-engines.ps1`; `LibreOfficeConverter` also repairs a copy installed by an earlier TsuFiles) |
-| calibre, Java (downloads) | ship their own next to their programs (`app/bin`, `bin`) |
-| 7-Zip, FFmpeg (GyanD), Tesseract (UB Mannheim, MinGW), Pandoc, PDFium, SkiaSharp / HarfBuzz, Magick.Native, the Explorer menu DLL, .NET | import neither (static runtime or MinGW / GHC builds) |
+| 7-Zip, FFmpeg (GyanD), Tesseract (UB Mannheim, MinGW), PDFium, SkiaSharp / HarfBuzz, Magick.Native, the Explorer menu DLL, .NET | import neither (static runtime or MinGW builds) |
 
 The installer and the portable zip are made from the same publish folder, so both have the DLLs. TsuFiles installed in
 Program Files cannot repair its own bundled files, so an older installation gets them by installing the new version.
@@ -391,7 +388,7 @@ What the readers keep:
   Windows, are valid CP949, else the PC's code page: GBK on Chinese Windows, Shift-JIS on Japanese, Windows-1252 on
   Western, as subtitles are read; a `charset=` in the text isn't followed).
 - **Markdown** is parsed with Markdig (`MarkdownReader.cs`): headings, emphasis, code, lists (1. / a. / i. with
-  start numbers), task lists, quotes, tables with spans, links, images, footnotes and math. No Pandoc needed.
+  start numbers), task lists, quotes, tables with spans, links, images, footnotes and math.
 - **PDF** is read with PdfPig (see *PDF reader* below); DOCM / DOTX / DOTM, XLSM / XLTX and PPTM / POTX / POTM / PPSX
   are read like DOCX, XLSX and PPTX.
 - **HTML** is parsed with AngleSharp (`HtmlReader.cs`, `HtmlCss.cs`): headings, paragraphs, bold / italic /
@@ -400,14 +397,12 @@ What the readers keep:
   start numbers and types, tables with spans / header rows / borders, pictures (local files and data: URIs; remote
   pictures are skipped), links and anchors, quotes, `pre`, `hr` and figures. Scripts, styles, forms and `nav` are
   skipped. The encoding comes from the BOM, the XML declaration or `<meta charset>`, else UTF-8 or the system
-  code page. No Pandoc needed.
+  code page.
 - **MHTML** (`.mhtml`, `.mht`) is turned into its standalone page first (see *E-mail* below) and that page read like
   HTML; it refers to nothing but data: URIs, so no file outside the job's scratch folder is looked at.
-- **ODT, RTF** are parsed by Pandoc into its JSON AST (`PandocAstReader.cs`, following
-  [pypandoc-hwpx](https://github.com/msjang/pypandoc-hwpx)), in Pandoc's `--sandbox`: Pandoc reads nothing but the
-  file, so include directives stay unread and pictures the document links to are found by TsuFiles.
-- Markdown, HTML and Pandoc keep structure only, so page setup comes from the built-in template (A4).
-- Pictures (and HTML style sheets) a Markdown, HTML or Pandoc document links to are read only from the document's
+- **ODT, RTF** have no built-in reader (Pandoc left in phiếu TG1 G2): they reach PDF and DOCX through LibreOffice.
+- Markdown and HTML keep structure only, so page setup comes from the built-in template (A4).
+- Pictures (and HTML style sheets) a Markdown or HTML document links to are read only from the document's
   own folder and its subfolders (`DocumentFiles.cs`, also for e-books, MHTML and translation): `../`, absolute paths
   and `file:` URLs outside are left out like missing pictures. A path or `file:` URL naming another computer
   (`\\host\share`, `file://host/`, `//host/`) is refused by its text alone, so no network connection is made.
@@ -489,8 +484,8 @@ built-in XLSX route reads the workbook into TsuFiles's document model.
 ## DOCX writer
 
 The counterpart of the HWPX writer: `Hwp/Hwpx/Docx/DocxWriter*.cs` writes WordprocessingML by hand from the same
-document model, so every reader in `DocumentReaders` can produce an editable Word file without Word, LibreOffice or
-Pandoc. It writes:
+document model, so every reader in `DocumentReaders` can produce an editable Word file without Word or LibreOffice. It
+writes:
 
 - sections with page size, orientation, margins (header and footer distances), columns, page number restarts;
   columns that change mid-page become continuous section breaks, as Word does it;
@@ -514,7 +509,7 @@ from their own part), children in schema order. The tests validate every file wi
 validator, read it back with DocxReader (DOCX → model → DOCX → model keeps the layout) and convert it with
 LibreOffice as an independent reader, see `tests/TsuFiles.Engines.Tests/DocxWriterTests.cs`.
 
-Its edges cost 8, less than Pandoc's and LibreOffice's direct conversions, so Markdown → DOCX, PDF → DOCX, ... use
+Its edges cost 8, less than LibreOffice's direct conversions, so Markdown → DOCX, PDF → DOCX, ... use
 it. DOCX → DOCX is no edge; the Word variants are the Office Open XML engine's job.
 
 ## PDF reader
@@ -1081,32 +1076,12 @@ writer, so every e-book also reaches HWPX, PDF and images. The document model is
 - Books with DRM (Adobe, Apple, Kindle) are refused with a clear message; TsuFiles does not remove DRM. KFX and
   Topaz books are recognised and refused too.
 
-## Calibre
+## Calibre (removed)
 
-calibre's `ebook-convert` (GPL-3.0) is an optional download for the formats TsuFiles does not read or write itself:
-LIT, LRF, CHM, PDB, PML, RB, SNB, TCR and OEB → EPUB, and EPUB → MOBI, AZW3, LIT, LRF, PDB, PML, RB, SNB and TCR.
-EPUB is the hub, so for example FB2 → AZW3 is FB2 → EPUB (built in) → AZW3 (calibre). Its edges cost 20, so
-built-in routes always win where they exist.
-
-calibre also makes PDFs of EPUB, MOBI, AZW3, AZW, PRC, FB2 and the formats only it reads (one
-`ebook-convert` run: A4 with `--paper-size a4`, page numbers with `--pdf-page-numbers`, calibre's margins and font
-sizes; the built-in route ignores the preset's PDF options too). For long books it is much faster than the built-in
-route, HWPX writer → rhwp (a 640-page novel: about a minute against some 48 minutes, #127), but the built-in route
-stays the default so results don't change under users. The PDF edges cost 23: in the default engine order the
-built-in route costs 31 (HWPX writer 10 + 8, rhwp 10 + 3) and calibre 23 + 9, so the built-in route wins by one; once
-the user moves calibre above the HWPX writer in Settings → *Engines*, calibre costs at most 31 and the built-in route
-at least 32. LIT, LRF and the other formats only calibre reads go straight to PDF instead of calibre → EPUB → HWPX
-writer → rhwp. When rhwp runs out of time and calibre is installed, the error says to rank calibre higher; TsuFiles
-never switches engines by itself.
-
-- The pinned `calibre-64bit-<version>.msi` from download.calibre-ebook.com is unpacked like LibreOffice; the folder
-  with `ebook-convert.exe` becomes `engines/calibre`.
-- On macOS the pinned calibre needs macOS 14 (`minimumMacOS` in engines.json). TsuFiles runs on macOS 13, where the
-  download isn't offered; Settings → *Engines* points to calibre 7.26, the last version for macOS 13, as the user's
-  own copy.
-- Each run gets its own configuration, cache and temp folders in the job's work directory
-  (`CALIBRE_CONFIG_DIRECTORY`, ...), so a calibre the user installed is never read or changed; messages are
-  English (`CALIBRE_OVERRIDE_LANG`) and progress comes from its "34% ..." lines.
+calibre's `ebook-convert` was an optional download until phiếu TG1 G2 (one engine per kind of file). The formats only it
+read (CHM, LIT, LRF, PDB, PML, RB, SNB, TCR, OEB / OPF) left `FormatRegistry` in settings schema 89 (phiếu TG4 G4f):
+donuts forget their extensions (`SettingsMigrations.RemoveUnconvertibleFormats`, `UnconvertibleFormatsRemovedTests`).
+EPUB, MOBI, AZW3, AZW, PRC and FB2 are read by the built-in e-book engine above; MOBI and AZW3 are no longer written.
 
 ## rhwp (drawing the PDF)
 
@@ -1122,9 +1097,8 @@ rhwp renders text slowly: about 1 s per KB of section XML, some 4 s per page of 
 i7-1185G7, pictures cost little). So each rhwp run's time limit follows the document's text: 2 minutes + 30 minutes
 per MB of unpacked `Contents/section*.xml`, at most
 60 minutes, after which a rhwp that hangs is stopped. The progress estimate assumes 15 minutes per MB. Cancelling
-stops rhwp at once. A time-out fails with "rhwp couldn't finish this long document in time" (with calibre installed,
-it suggests ranking calibre above the HWPX writer for e-books). The other engines keep fixed limits: LibreOffice 3
-minutes, Pandoc 2 and calibre 10 (it made the 640-page novel's PDF in a minute).
+stops rhwp at once. A time-out fails with "rhwp couldn't finish this long document in time". The other engines keep fixed limits:
+LibreOffice 3 minutes.
 
 ## Archives
 
@@ -1216,37 +1190,14 @@ bundled with the installer), never a 7-Zip installed on the PC. It runs as a sep
   ClarisWorks, MacWrite and Pocket Word are binary formats without sample files in the repository: only their
   filters (`ClarisWorks`, `MacWrite`, `PocketWord File`, all opening in Writer) were checked in the registry.
 
-## Pandoc
+## Pandoc (removed)
 
-`Office/PandocConverter.cs` runs Pandoc for the markup languages TsuFiles doesn't read itself: reStructuredText,
-LaTeX, Org (`.org`), AsciiDoc (`.adoc`, `.asciidoc`), Typst (`.typ`), MediaWiki (`.mediawiki`, `.wiki`),
-DocBook (`.dbk`, `.docbook`; written as DocBook 5), Jupyter notebooks (`.ipynb`), Textile (`.textile`), man pages
-(`.man`) and OPML (`.opml`). Pandoc 3.12 reads and writes all of them.
-
-- Each converts to and from Markdown, HTML, DOCX and ODT and into each other, and to RTF, EPUB and TXT. Through
-  Pandoc's JSON AST they are also read by the HWPX writer, so they reach HWPX, HWP and PDF (HWPX writer → rhwp).
-  There is no PDF through Pandoc itself (that would need a TeX or Typst engine).
-- Edges into a markup language cost 11, one more than into Markdown, so a route with a Pandoc step in the middle
-  (an e-mail's HTML → ? → RTF) stays on Markdown.
-- Markdown, reStructuredText, Org, AsciiDoc, Typst, MediaWiki, Textile and notebooks → **PPTX** with Pandoc's
-  PowerPoint writer (a slide per heading). These edges cost 20: with LibreOffice's cheap PPTX → PDF, Markdown → PPTX
-  → PDF would otherwise beat Markdown → HWPX → PDF.
-- Extensions that mean other things are not claimed: man pages only as `.man` (`.1` … `.9` are also rotated logs,
-  `app.log.1`), DocBook as `.dbk` / `.docbook`, never every `.xml`.
-- DocBook, man pages, OPML, Typst, HTML and LaTeX are written with `--standalone` (a root element, a `.TH` header,
-  a preamble), the text formats extract pictures into `<name>_files` next to the result (Markdown with *Leave out
-  pictures* gets none: a Lua filter drops them).
-- Pictures are linked relative to the result (`<name>_files/media/…`; Pandoc runs in the result's folder), so both can
-  be moved together. EMF and WMF pictures, common in Word documents, become PNG (ImageMagick draws metafiles on
-  Windows only; elsewhere they stay).
-- Pandoc runs twice, both times in its `--sandbox` (it reads nothing but the file it is given, so `\input` and
-  `.. include::` stay unread): the source → JSON AST, whose pictures TsuFiles checks (only from the source's folder,
-  see *HWPX writer*), then the AST → the result, with those pictures handed over by a Lua filter. Pictures on the
-  web aren't fetched.
-- Markdown is GitHub-flavoured and kept free of HTML, which many Markdown editors show as code (#391). A Lua filter
-  lays every table out as a pipe table: a merged cell keeps its text in its first position and leaves the cells it
-  covered empty, the paragraphs and list items of a cell are joined with `<br>`, and a table without a header row
-  gets its first row as the header. Pictures lose their Word size, which only an `<img>` tag could hold.
+Pandoc was an optional download until phiếu TG1 G2 (one engine per kind of file): Markdown, HTML and DOCX are read
+and written by the built-in engines, ODT and RTF go through LibreOffice. The markup languages only Pandoc read
+(reStructuredText, LaTeX, Org, AsciiDoc, Typst, MediaWiki, DocBook, Jupyter notebooks, Textile, man pages, OPML) left
+`FormatRegistry` in settings schema 89 (phiếu TG4 G4f), with the e-books only calibre read: donuts forget their
+extensions. `RegistryCoverageTests` keeps every format in the registry the source of an edge, so a format whose engine
+leaves has to leave the registry too.
 
 ## Subtitles
 

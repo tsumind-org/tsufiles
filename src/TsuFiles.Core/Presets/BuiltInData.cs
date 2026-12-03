@@ -525,10 +525,7 @@ public static class BuiltInData
 
         // E-books
         new() { Id = "to-epub", Name = "EPUB", TargetFormat = "epub" },
-        // MOBI / AZW3 (Kindle) were written by calibre, removed in phiếu TG1 G2: kept so libraries and their donuts load
-        // unchanged; they are on no default donut and show that no engine can do them.
-        new() { Id = "to-mobi", Name = "MOBI", TargetFormat = "mobi" },
-        new() { Id = "to-azw3", Name = "AZW3", TargetFormat = "azw3" },
+        // MOBI / AZW3 (Kindle) were written by calibre, removed in phiếu TG1 G2; their presets left in schema 89 (TG4 G4f).
         new() { Id = "to-fb2", Name = "FB2", TargetFormat = "fb2" },
 
         // Video
@@ -684,7 +681,7 @@ public static class BuiltInData
     /// <summary>
     /// The schema 58 layout before the default-slot cleanup. Migrations and old bundles keep these faces, including
     /// the individual profile factories below; changing new-install defaults must not change an existing library.
-    /// Slots of presets removed later (KEPUB, CBZ: schema 87) stay here; the migration of their schema takes them out.
+    /// Slots of presets removed later (KEPUB, CBZ: schema 87; MOBI, AZW3: schema 89) stay here; the migration of their schema takes them out.
     /// </summary>
     public static List<ToolbarProfile> ProfilesSchema58() =>
     [

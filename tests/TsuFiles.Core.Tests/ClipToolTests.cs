@@ -221,7 +221,7 @@ public class ClipToolTests
 
         Assert.Equal(BuiltInData.CreatePresets().Select(p => p.Id), presets.Select(p => p.Id));
         Assert.True(presets.Single(p => p.Id == "tool-clip").IsClipTool);
-        Assert.Equal(NicheEbooksRemovedTests.AsSchema87(BuiltInData.ProfilesSchema58()).Single(p => p.Id == "video").BackPresetIds,
+        Assert.Equal(UnconvertibleFormatsRemovedTests.AsSchema89(BuiltInData.ProfilesSchema58()).Single(p => p.Id == "video").BackPresetIds,
             video.BackPresetIds); // schema 86 takes the Live / Motion Photo slots away
         Assert.False(SettingsMigrations.ApplyToLibrary(44, presets, profiles)); // once only
 

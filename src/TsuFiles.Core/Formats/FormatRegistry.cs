@@ -96,8 +96,6 @@ public static class FormatRegistry
         // converted as the file inside it (IEnvelopeOpener), and named after it: invoice.pdf.p7m → invoice.pdf.
         new("p7m", "P7M", FormatCategory.Document, ["p7m"], Writable: false),
 
-        // Korean word processor (Hancom)
-
         // Spreadsheets
         new("xlsx", "XLSX", FormatCategory.Spreadsheet, ["xlsx"]),
         new("xlsm", "XLSM", FormatCategory.Spreadsheet, ["xlsm"]),
@@ -138,24 +136,10 @@ public static class FormatRegistry
         new("html", "HTML", FormatCategory.Text, ["html", "htm", "xhtml"]),
         // A web page saved with its pictures in one MIME file (Chrome, Edge, Word); read as the page it holds.
         new("mhtml", "MHTML", FormatCategory.Text, ["mhtml", "mht"], Writable: false),
-        // Markup languages Pandoc read and wrote until phiếu TG1 G2: they stay known so presets and history keep their
-        // names. Man pages claim only ".man": the section numbers (.1 … .9) are also the extensions of rotated logs
-        // ("app.log.1"). DocBook claims ".dbk", not every ".xml".
-        new("rst", "reStructuredText", FormatCategory.Text, ["rst"]),
-        new("tex", "LaTeX", FormatCategory.Text, ["tex", "latex"]),
-        new("org", "Org", FormatCategory.Text, ["org"]),
-        new("adoc", "AsciiDoc", FormatCategory.Text, ["adoc", "asciidoc"]),
-        new("typ", "Typst", FormatCategory.Text, ["typ"]),
-        new("mediawiki", "MediaWiki", FormatCategory.Text, ["mediawiki", "wiki"]),
-        new("dbk", "DocBook", FormatCategory.Text, ["dbk", "docbook"]),
-        new("ipynb", "Jupyter", FormatCategory.Text, ["ipynb"]),
-        new("textile", "Textile", FormatCategory.Text, ["textile"]),
-        new("man", "Man page", FormatCategory.Text, ["man"]),
-        new("opml", "OPML", FormatCategory.Text, ["opml"]),
 
         // Structured data. CSV stays a spreadsheet (its donut and routes); the data engine adds CSV ↔ JSON / YAML /
         // TOML / XML edges. ".xml" means a data document here: XML-based formats TsuFiles converts have their own
-        // extensions (.svg, .fb2, .dbk, ...).
+        // extensions (.svg, .fb2, ...).
         new("json", "JSON", FormatCategory.Data, ["json"]),
         new("jsonl", "JSON Lines", FormatCategory.Data, ["jsonl", "ndjson"]),
         new("yaml", "YAML", FormatCategory.Data, ["yaml", "yml"]),
@@ -168,20 +152,11 @@ public static class FormatRegistry
 
         // E-books
         new("epub", "EPUB", FormatCategory.Ebook, ["epub"]),
-        new("mobi", "MOBI", FormatCategory.Ebook, ["mobi"]),
-        new("azw3", "AZW3", FormatCategory.Ebook, ["azw3"]),
+        new("mobi", "MOBI", FormatCategory.Ebook, ["mobi"], Writable: false),
+        new("azw3", "AZW3", FormatCategory.Ebook, ["azw3"], Writable: false),
         new("azw", "AZW", FormatCategory.Ebook, ["azw"], Writable: false),
         new("prc", "PRC", FormatCategory.Ebook, ["prc"], Writable: false),
         new("fb2", "FB2", FormatCategory.Ebook, ["fb2"]),
-        new("chm", "CHM", FormatCategory.Ebook, ["chm"], Writable: false),
-        new("lit", "LIT", FormatCategory.Ebook, ["lit"]),
-        new("lrf", "LRF", FormatCategory.Ebook, ["lrf"]),
-        new("pdb", "PDB", FormatCategory.Ebook, ["pdb"]),
-        new("pml", "PML", FormatCategory.Ebook, ["pml"]),
-        new("rb", "RB", FormatCategory.Ebook, ["rb"]),
-        new("snb", "SNB", FormatCategory.Ebook, ["snb"]),
-        new("tcr", "TCR", FormatCategory.Ebook, ["tcr"]),
-        new("oeb", "OEB", FormatCategory.Ebook, ["oeb", "opf"], Writable: false),
 
         // Video
         new("mp4", "MP4", FormatCategory.Video, ["mp4"]),
@@ -310,7 +285,6 @@ public static class FormatRegistry
         new("kmz", "KMZ", FormatCategory.Geo, ["kmz"]),
         new("gpx", "GPX", FormatCategory.Geo, ["gpx"]),
         new("shp", "Shapefile", FormatCategory.Geo, ["shp"]),
-        // Activity files read by the geo engine (issue #451); .fits/.fts stay FITS.
     ];
 
     private static readonly Dictionary<string, FileFormat> ById =
