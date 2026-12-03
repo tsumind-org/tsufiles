@@ -193,7 +193,7 @@ jobs:
   # The UI tests (about 30 minutes on one runner) in three shards next to build-core, split by the first letter of
   # the test class (CI times of 27/11/2026: R + W ~10 min, A-D ~9 min, the rest ~9 min). The last shard takes every
   # class the others don't, so a new class is never left out. A crash names the test that was running and leaves a
-  # dump in TestResults (the release still runs them in one go, where they once crashed with 0xC0000005).
+  # dump in TestResults. release.yml runs the same three shards (TsuFiles TG2): keep the filters of both files in step.
   ui-tests:
     needs: changes
     if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}

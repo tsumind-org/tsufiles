@@ -248,8 +248,12 @@ check bắt buộc, không ra gói vì rhwp ARM64 chưa ghim); build cục bộ 
 - [ ] `build (win-arm64)`: chỉ chạy tay/hằng tuần (`workflow_dispatch` + `schedule`) tới khi `release.yml` có gói ARM64 - bớt 34 phút
       runner mỗi lần gộp (workflow = tệp nhạy cảm, 👤 duyệt)
 - [ ] Xoá `magick-native-macos.yml` (macOS dừng, ADR-0009 bộ quy ước; dựng lại từ lịch sử git khi macOS quay lại) - 👤 duyệt
-- [ ] Đo thời gian từng bước `build-core` + `release.yml` (restore, fetch engines/fonts, Zig, test) và bỏ bước không phục vụ gói
-      Windows; cache NuGet theo lock file nếu chưa có
+- [x] Đo thời gian từng bước `build-core` + `release.yml` (restore, fetch engines/fonts, Zig, test) và bỏ bước không phục vụ gói
+      Windows; cache NuGet theo lock file nếu chưa có - PR riêng (`release.yml` = tệp nhạy cảm, 👤 duyệt). Số đo 03/12 (run
+      47035465712): `build-core` 9,7 phút (format 1,8, test 3,8, restore 0,7); ui-tests 5,5-6,8; `metadata (linux-x64)` 2,6 ⇒ CI
+      PR ~10 phút, đã đạt < 15. `release.yml` (v2.4.1-vn.1): job `windows` 64,8 phút, trong đó UI test một lượt 50,3 ⇒ chia 3 mảnh
+      song song như CI (job `ui-tests`, `windows` cần nó), ước còn ~22 phút; job portable Linux/macOS đã gỡ ở UT1. KHÔNG thêm
+      cache NuGet: restore chỉ 0,7 phút mỗi job, lợi < 0,5 phút mà thêm rủi ro đầu độc cache vào đường phát hành
 - [ ] Rà công cụ `tools/` không còn dùng (vd. `fetch-engines-linux.sh` khi Linux dừng): giữ nếu cần cho ngày nối lại (ADR-0008), xoá
       phần thật sự chết - mỗi mục ghi lý do trong PR
 - [ ] Rà tính năng ít giá trị còn lại theo phiếu TG1 (`logs/handover/20261126-TG1_*.md`) - 👤 chốt danh sách trước khi bỏ
