@@ -70,7 +70,7 @@ local package without it needs the glibc of the machine that built it. Check a p
   FFmpeg currently use system or user-selected installations.
   Use Settings > Engines to inspect actual availability before comparing formats.
 
-The reusable `portable.yml` workflow builds and tests all four targets and starts the Linux packages on Ubuntu 22.04.
+Linux and macOS packages are paused (ADR-0005, ADR-0008); their `portable.yml` workflow was removed and is restored from git history (ADR-0008 section 2.1).
 Native platform tests skip on other OSes.
 Before releasing a port's packages, verify the installed package, CLI conversion, Finder/Thunar selection with Unicode
 and spaced paths, drag and keyboard gestures, permissions denied/granted, Retina/scaling, tray, login startup,

@@ -3,7 +3,7 @@
 second start hands over to it (macOS) and that `tsufiles --quit` ends it cleanly. On Linux it runs under Xvfb in an X11
 session and fails when the app logged that the X11 input hook back end could not be loaded.
 
-Used by .github/workflows/portable.yml. Screenshots and the startup log go to $RUNNER_TEMP.
+Used by .github/workflows/portable.yml (removed while Linux is paused, ADR-0008). Screenshots and the startup log go to $RUNNER_TEMP.
 """
 
 import os

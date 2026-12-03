@@ -42,7 +42,7 @@ xuất tại repo `tsumind-standards` theo `.standards/docs/SYNC.md` mục 1.
   từ `KnifeLemon/Filee` (MIT - giữ thông báo bản quyền gốc trong `LICENSE`). Kiến trúc: `docs/ARCHITECTURE.md`;
   bảo mật: `docs/vi/KIEN-TRUC-BAO-MAT.md`
 - **Thứ tự nền tảng** (bộ quy ước ADR-0009, repo [ADR-0008](docs/adr/0008-tam-dung-linux.md)): Website → Windows; Linux, macOS
-  TẠM DỪNG ở 2.4.1 (không dựng/phát hành, `portable.yml` chỉ chạy tay), ngày làm lại chờ chủ dự án. Chi tiết: `docs/ARCHITECTURE.md`
+  TẠM DỪNG ở 2.4.1 (không dựng/phát hành, `portable.yml` đã xoá, khôi phục theo ADR-0008 mục 2.1), ngày làm lại chờ chủ dự án. Chi tiết: `docs/ARCHITECTURE.md`
 - **Target**: chỉ `win-x64` ([ADR-0010](docs/adr/0010-chi-mot-target-windows-x64.md)); vòng lập trình Debug x64, chạy tay ARM64:
   `docs/vi/PHAT-TRIEN.md`
 - **Website sản phẩm** (`PRODUCT_POLICY.md` 5.1): `files.tsumind.com` (`website/`); bố cục khai ở `docs/ARCHITECTURE.md`
