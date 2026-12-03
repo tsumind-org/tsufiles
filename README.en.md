@@ -22,7 +22,7 @@ runs **on your computer**: no file is uploaded anywhere, and Microsoft Office is
 
 | System | Command |
 | --- | --- |
-| Windows (Scoop) | `scoop bucket add tsumind https://github.com/tsumind-org/scoop-bucket; scoop install tsudev/tsudev-files` |
+| Windows (Scoop) | `scoop bucket add tsumind https://github.com/tsumind-org/scoop-bucket; scoop install tsumind/tsudev-files` |
 | Debian, Ubuntu, Fedora | `curl -fsSL https://tsumind.com/install.sh \| sh -s -- tsudev-files` |
 
 The one-line installer only adds the signed TsuMIND repository (APT/DNF, key fingerprint

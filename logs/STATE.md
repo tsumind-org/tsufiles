@@ -12,6 +12,9 @@
       sẽ cần rà theo phiếu con); (2) cập nhật một chạm, Windows cài theo người dùng `%LOCALAPPDATA%\Programs\TsuMIND\<Sp>`;
       (3) Phase TM-L đổi thư mục `~/projects/tsudev-*` → `tsumind-*` (symlink tên cũ). Mục (1) đã làm ở Phase NB1R (#198);
       mục (2) chờ phiếu con.
+- [ ] HH1 (03/12): `## Kế hoạch huy hiệu` ở `docs/PLAN.md` + mục lục `docs/certification/README.md`; hồ sơ BP 16719 sửa
+      `homepage_url` → `files.tsumind.com` (đã nộp). 👤 chọn: C4 Microsoft Store, C9 Search Console/Bing, C10/C11 (có phí). Còn: sync
+      bộ quy ước 13.2.0 khi phát hành; C1 silver.
 - [ ] 👤 RQ1 xong phần repo 03/12 (#201 gộp; dismiss #29/#18/#19 theo THREAT_MODEL 6.1; #28/#31 tự đóng). Còn: #202
       `.gitleaksignore` (tệp cổng) chờ chủ dự án duyệt - gộp xong tsuguard lịch sử = 0; Code-Review/Branch-Protection chờ điều phối áp
       ruleset ADR-0011.
