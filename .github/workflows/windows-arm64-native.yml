@@ -4,17 +4,18 @@ name: Windows ARM64 native
 # (build/build-native.py: the commit of rhwp's release tag) with the C runtime linked statically, so it needs no Visual
 # C++ Redistributable, and uploads it with its SHA-256.
 #
-# Run it once per rhwp version (Actions > Windows ARM64 native > Run workflow; a pull request that changes the build
-# runs it too). Then publish the file of the artifact as a new release of tsumind-org/tsufiles-assets, put
+# Run it once per rhwp version (Actions > Windows ARM64 native > Run workflow, tick "arm64"). It never runs on its
+# own: ARM64 is a secondary architecture, run by hand only (standards ADR-0009 2.2.1, repo ADR-0010). Then publish the file of the artifact as a new release of tsumind-org/tsufiles-assets, put
 # its URL into build/fetch-engines.ps1 ($arm64Pins) and fill in its
 # sha256 from SHA256SUMS.txt: build/build-installer.ps1 -Runtime win-arm64 and CI's win-arm64 job use it from then on.
 
 on:
   workflow_dispatch:
-  pull_request:
-    paths:
-      - .github/workflows/windows-arm64-native.yml
-      - build/build-native.py
+    inputs:
+      arm64:
+        description: Build rhwp for Windows ARM64
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -22,6 +23,7 @@ permissions:
 jobs:
   build:
     name: rhwp (win-arm64)
+    if: inputs.arm64
     runs-on: windows-11-arm
     timeout-minutes: 90
     defaults:
