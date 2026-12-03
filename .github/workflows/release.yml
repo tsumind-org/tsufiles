@@ -26,7 +26,76 @@ permissions:
   contents: read
 
 jobs:
+  # TsuFiles (Phase TG2, ADR-0010): UI test chia 3 mảnh chạy song song như ci.yml (job ui-tests) thay vì một lượt
+  # khoảng 50 phút trong job windows; bản phát hành vẫn chỉ ra khi mọi mảnh xanh. Bộ lọc mảnh GIỮ KHỚP ci.yml.
+  # Job này chỉ đọc (không quyền ghi, không chứng thực).
+  ui-tests:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - shard: r-w
+            filter: FullyQualifiedName~TsuFiles.App.Tests.R|FullyQualifiedName~TsuFiles.App.Tests.W
+          - shard: a-d
+            filter: FullyQualifiedName~TsuFiles.App.Tests.A|FullyQualifiedName~TsuFiles.App.Tests.B|FullyQualifiedName~TsuFiles.App.Tests.C|FullyQualifiedName~TsuFiles.App.Tests.D
+          - shard: rest
+            filter: FullyQualifiedName!~TsuFiles.App.Tests.R&FullyQualifiedName!~TsuFiles.App.Tests.W&FullyQualifiedName!~TsuFiles.App.Tests.A&FullyQualifiedName!~TsuFiles.App.Tests.B&FullyQualifiedName!~TsuFiles.App.Tests.C&FullyQualifiedName!~TsuFiles.App.Tests.D
+            engines: true
+    name: ui-tests (${{ matrix.shard }})
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+        with:
+          global-json-file: global.json
+
+      - name: Restore
+        run: dotnet restore tests/TsuFiles.App.Tests --locked-mode
+
+      - name: Fonts
+        shell: pwsh
+        run: ./build/fetch-fonts.ps1
+
+      - name: Build
+        run: dotnet build tests/TsuFiles.App.Tests --no-restore -c Release
+
+      - name: Restore Zig toolchain
+        if: matrix.engines
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: build/.cache/zig-x86_64-windows-0.16.0
+          key: zig-0.16.0-x86_64-windows
+
+      - name: Build Explorer menu extension
+        if: matrix.engines
+        timeout-minutes: 30
+        shell: pwsh
+        run: ./build/build-explorer-menu.ps1
+
+      - name: Fetch rhwp, 7-Zip and ExifTool
+        if: matrix.engines
+        shell: pwsh
+        run: ./build/fetch-engines.ps1 -Only rhwp,7zip,exiftool
+
+      - name: Test UI
+        env:
+          FILTER: ${{ matrix.filter }}
+        run: dotnet test tests/TsuFiles.App.Tests --no-build -c Release --filter "$env:FILTER" --blame-crash --blame-hang-timeout 5m --logger "console;verbosity=normal" --results-directory TestResults/app
+
+      - name: Upload test results
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: test-results-ui-${{ matrix.shard }}
+          path: TestResults/
+          if-no-files-found: ignore
+
   windows:
+    needs: ui-tests
     runs-on: windows-latest
     # TsuFiles: chứng thực nguồn gốc build (PACKAGING.md mục 4) cần id-token + attestations.
     permissions:
@@ -73,14 +142,10 @@ jobs:
         shell: pwsh
         run: ./build/fetch-engines.ps1 -Only rhwp,7zip
 
-      # Built first and tested like CI: the UI tests on their own with crash and hang blame (a crash names the
-      # running test and leaves a dump in TestResults), then the rest.
+      # Built first and tested like CI; the UI tests ran in the ui-tests job above (this job needs it), so here only the rest.
       - name: Build
         # TsuFiles: restore ở chế độ khóa theo lock file NuGet (Directory.Build.props).
         run: dotnet build TsuFiles.slnx -c Release -p:RestoreLockedMode=true
-
-      - name: Test UI on its own
-        run: dotnet test tests/TsuFiles.App.Tests --no-build -c Release --blame-crash --blame-hang-timeout 5m --logger "console;verbosity=normal" --results-directory TestResults/app
 
       - name: Test
         run: dotnet test TsuFiles.slnx --no-build -c Release --filter "FullyQualifiedName!~TsuFiles.App.Tests"

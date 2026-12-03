@@ -263,6 +263,8 @@ check bắt buộc, không ra gói vì rhwp ARM64 chưa ghim); build cục bộ 
       kiểu trong `src/`, không kiểu nào chỉ xuất hiện ở chỗ khai báo (trừ 3 lớp extension dùng qua phương thức)
 - [x] Rà phiếu TG1: G3a/G3b/G4 đã xong (#135, #158, schema 80-82). Chủ dự án uỷ quyền chọn phương án tối ưu (03/12/2026) ⇒ chốt
       Phase **TG3** dưới (bỏ 3D, Ảnh → 3D, ICNS; gói nhẹ G5; tài liệu G6). Giữ rhwp (bộ dựng PDF giữ bố cục của tài liệu)
+- [x] `release.yml` (v2.4.1-vn.1): job `windows` 64,8 phút, trong đó UI test một lượt 50,3 ⇒ chia 3 mảnh song song như CI (job
+      `ui-tests`, `windows` cần nó), ước còn ~22 phút - #206. KHÔNG cache NuGet ở đường phát hành
 
 Nghiệm thu: CI PR < 15 phút ổn định; không job dài chạy mỗi lần gộp mà không ra sản phẩm; `check-standards.sh` đạt.
 
