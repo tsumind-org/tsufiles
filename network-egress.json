@@ -1,0 +1,49 @@
+{
+  "v": 1,
+  "product": "tsufiles",
+  "update_hosts": [
+    "tsumind.com",
+    "github.com",
+    "objects.githubusercontent.com",
+    "release-assets.githubusercontent.com",
+    "raw.githubusercontent.com",
+    "download.documentfoundation.org",
+    "sourceforge.net",
+    "conda.anaconda.org"
+  ],
+  "store": [],
+  "local_network": true,
+  "allow_open_in_browser": [
+    "files.tsumind.com",
+    "tsumind.com",
+    "github.com",
+    "learn.microsoft.com",
+    "support.apple.com",
+    "fonts.google.com",
+    "aka.ms"
+  ],
+  "exceptions": [
+    {
+      "adr": "docs/adr/0009-tai-tep-tu-lien-ket-keo-tha-e5.md",
+      "methods": [
+        "GET"
+      ],
+      "hosts": "user-provided"
+    }
+  ],
+  "neutral_hosts": [
+    "www.idpf.org",
+    "www.daisy.org",
+    "www.gribuser.ru",
+    "www.topografix.com",
+    "www.opengis.net",
+    "www.hancom.co.kr",
+    "ns.google.com",
+    "openoffice.org",
+    "www.apple.com"
+  ],
+  "scan_exclude": [
+    "tools/**",
+    "website/scripts/**"
+  ]
+}

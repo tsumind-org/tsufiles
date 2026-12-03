@@ -17,7 +17,7 @@ namespace TsuFiles.Engines.Geo;
 internal static class KmlFormat
 {
     private static readonly XNamespace Kml = "http://www.opengis.net/kml/2.2";
-    private const string Gx = "http://www.google.com/kml/ext/2.2";
+    private const string GxNamespace = "http://www.google.com/kml/ext/2.2";
 
     /// <summary>The largest .kml a KMZ may hold, declared or really unpacked: a ZIP of a few KB can claim far more.</summary>
     internal const long MaxKmlBytes = 256L << 20;
@@ -338,11 +338,11 @@ internal static class KmlFormat
             case GeoLineString line:
                 if (line.Times is { } times && IsTrack(line))
                 {
-                    writer.WriteStartElement("gx", "Track", Gx);
+                    writer.WriteStartElement("gx", "Track", GxNamespace);
                     foreach (var time in times)
                         writer.WriteElementString("when", time!.Value.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture));
                     foreach (var point in line.Points)
-                        writer.WriteElementString("gx", "coord", Gx,
+                        writer.WriteElementString("gx", "coord", GxNamespace,
                             $"{GeoText.Degrees(point.X)} {GeoText.Degrees(point.Y)} {GeoText.Height(point.Z)}");
                 }
                 else

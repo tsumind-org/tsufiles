@@ -55,6 +55,12 @@
    Mục CHANGELOG của bản: khối `<!-- update ... -->` (trình cập nhật đọc), rồi `### English summary` (vài gạch đầu
    dòng tiếng Anh: thay đổi chính, gãy tương thích, cách kiểm SHA256SUMS/chứng thực) và `### Chi tiết (tiếng Việt)`.
    Ghi chú tiếng Anh là yêu cầu của kế hoạch uy tín công khai (phiếu `20261113-03`, P1.2).
+   Đường mạng (bộ quy ước ADR-0008, phiếu NB1R): `.standards/scripts/check-network-egress.sh` phải ĐẠT; trên máy Windows
+   thử bản dựng ứng viên (a) **chế độ máy bay**: chuyển đổi tệp, mở Cài đặt, xem lịch sử, kéo tệp từ trình duyệt - đủ tính
+   năng, chỉ kiểm cập nhật/tải engine báo không có mạng; (b) **đo proxy** (Fiddler/mitmproxy làm proxy hệ thống, mở app,
+   kiểm cập nhật, cài một engine, chuyển vài tệp; bật "Tải tệp từ liên kết được kéo thả" rồi kéo một liên kết): mọi yêu
+   cầu chỉ tới máy chủ trong `network-egress.json` (`update_hosts`) hoặc đúng địa chỉ đã kéo (E5). Ghi kết quả vào
+   ghi chú PR phát hành.
 2. Mở PR vào `main`, chờ CI + workflow "Bảo mật" xanh, merge.
 3. Gắn nhãn và đẩy: `git tag v2.4.1-vn.1 && git push origin v2.4.1-vn.1` (khuôn `v<x.y.z>-vn.<n>` của
    `packaging/package.json`; mục CHANGELOG phải là `## 2.4.1-vn.1` - release.yml lấy ghi chú theo đúng tên thẻ).

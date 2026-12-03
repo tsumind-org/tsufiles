@@ -56,13 +56,12 @@ public sealed class FormatRequestTests : IDisposable
     }
 
     [Fact]
-    public void The_link_opens_the_format_request_form_with_only_the_extension()
+    public void The_link_opens_the_empty_format_request_form_without_the_extension()
     {
         var url = FormatRequest.Url([".ncm", ".kgm"]).AbsoluteUri;
 
-        Assert.StartsWith(UpdateService.RepositoryUrl.TrimEnd('/') + "/issues/new?template=format_request.yml&", url);
-        Assert.Contains("&title=%5BFormat%5D%3A%20.ncm%2C%20.kgm", url);
-        Assert.Contains("&extension=.ncm%2C%20.kgm", url);
+        Assert.Equal(UpdateService.RepositoryUrl.TrimEnd('/') + "/issues/new?template=format_request.yml", url);
+        Assert.DoesNotContain("ncm", url);
     }
 
     [AvaloniaFact]

@@ -2,11 +2,12 @@
 // Trang /privacy/: thông báo xử lý dữ liệu RIÊNG của TsuFiles (PRODUCT_POLICY 5.1 điểm 4, LEGAL_COMPLIANCE mục 6 bước 1).
 // Bổ sung cho Chính sách bảo vệ dữ liệu cá nhân chung của TsuMIND (bên kiểm soát, đầu mối, quyền và thời hạn xử lý yêu
 // cầu ở đó) - KHÔNG chép thông tin chủ sở hữu sang đây để khỏi lệch khi trang chung đổi. Chỉ ghi điều TsuFiles làm THẬT:
-// đối chiếu mã khi sửa (UpdateService, ForcedUpdateService, Engines/, WebDownloader, Share/) và docs/THREAT_MODEL.md.
+// đối chiếu mã khi sửa (UpdateService, ForcedUpdateService, Engines/, WebDownloader, Share/), network-egress.json (cổng
+// check-network-egress.sh, bộ quy ước ADR-0008) và docs/THREAT_MODEL.md.
 import Trang from '../layouts/Trang.astro';
 import { REPO_URL, TRANG_CHU } from '../lib/noi-dung';
 const ngoai = { target: '_blank', rel: 'noopener noreferrer' };
-const HIEU_LUC = '02/12/2026';
+const HIEU_LUC = '03/12/2026';
 const ketNoi = [
   {
     viec: 'Kiểm tra bản mới (tự động, tắt được ở Cài đặt)',
@@ -19,14 +20,14 @@ const ketNoi = [
     gui: 'Yêu cầu tải tệp. Tệp tải về được kiểm SHA-256 và chữ ký ECDSA trước khi cài.',
   },
   {
-    viec: 'Tải engine tùy chọn (chỉ khi bạn bấm cài: LibreOffice, FFmpeg, Pandoc, Tesseract...)',
-    toi: 'Nơi phát hành chính thức của engine đó: GitHub, SourceForge, The Document Foundation, conda-forge, NuGet',
-    gui: 'Yêu cầu tải tệp cài đặt của engine. Không gửi gì về tệp của bạn.',
+    viec: 'Tải engine tùy chọn (chỉ khi bạn bấm cài: LibreOffice, FFmpeg, Tesseract và dữ liệu ngôn ngữ OCR, 7-Zip, ExifTool...)',
+    toi: 'Nơi phát hành chính thức của engine đó: GitHub, SourceForge, The Document Foundation, conda-forge',
+    gui: 'Yêu cầu tải tệp cài đặt của engine. Mỗi tệp được kiểm SHA-256 ghim sẵn trong ứng dụng đã ký trước khi dùng. Không gửi gì về tệp của bạn.',
   },
   {
-    viec: 'Kéo liên kết từ trình duyệt vào TsuFiles',
-    toi: 'Đúng máy chủ của liên kết bạn kéo',
-    gui: 'Yêu cầu tải tệp tại liên kết đó, như khi bạn tải bằng trình duyệt. Mặc định cấm liên kết trỏ vào mạng nội bộ.',
+    viec: 'Tải tệp từ liên kết kéo từ trình duyệt (TẮT mặc định; chỉ chạy khi bạn bật "Tải tệp từ liên kết được kéo thả" ở Cài đặt → Chung)',
+    toi: 'Đúng máy chủ của liên kết bạn kéo; không bao giờ tới máy tính này hay mạng nội bộ',
+    gui: 'Một yêu cầu GET tải tệp, không cookie, không đăng nhập, User-Agent chung "TsuMIND/TsuFiles". Tắt (mặc định) thì không có yêu cầu nào; kéo tệp (không phải liên kết) không cần mạng.',
   },
   {
     viec: 'Chia sẻ tệp sang điện thoại trong cùng mạng',
@@ -59,8 +60,11 @@ const ketNoi = [
         <li>Tệp của bạn được chuyển đổi <strong>ngay trên máy bạn</strong> và không bao giờ được tải lên máy chủ nào.</li>
         <li>TsuFiles <strong>không có tài khoản</strong>, không thu thập dữ liệu sử dụng, không gửi báo lỗi tự động, không
           có quảng cáo hay công cụ theo dõi của bên thứ ba.</li>
-        <li>Các kết nối mạng duy nhất là kiểm tra bản mới (tắt được) và những việc bạn tự bấm: tải engine, tải liên kết
-          bạn kéo vào, chia sẻ trong mạng nội bộ. Danh sách đủ ở mục <a href="#ket-noi-mang">Kết nối mạng</a>.</li>
+        <li>TsuFiles <strong>không thu thập, không gửi dữ liệu người dùng</strong>. Mạng chỉ để kiểm tra phiên bản và tải bản
+          cập nhật, cộng những việc bạn tự bấm: tải engine, chia sẻ trong mạng nội bộ, và tải tệp từ liên kết kéo vào (tắt
+          mặc định). Danh sách đủ ở mục <a href="#ket-noi-mang">Kết nối mạng</a>.</li>
+        <li>Liên kết ứng dụng mở trong trình duyệt (trang phông chữ, mẫu yêu cầu định dạng, trang tải về) là trang cố định,
+          không kèm tên tệp, tên phông hay đuôi tệp của bạn.</li>
       </ul>
 
       <h2 id="pham-vi">Phạm vi</h2>

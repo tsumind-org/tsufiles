@@ -60,10 +60,13 @@ vi: PDF do Excel/Word xuất (phông không nhúng) sang Excel nhận đúng b�
 en: PDFs printed from Excel or Word (fonts not embedded) convert to Excel with their tables; to Word, text no longer runs over table rules
 vi: Tệp APNG, EGG hỏng hoặc dựng sẵn để phá không còn làm TsuFiles treo hay chiếm hết bộ nhớ
 en: Damaged or hostile APNG and EGG files no longer hang TsuFiles or use up its memory
+vi: Kéo liên kết (không kèm tệp) từ trình duyệt: mặc định không tải nữa; bật "Tải tệp từ liên kết được kéo thả" ở Cài đặt → Chung nếu cần. Không bao giờ tải từ mạng nội bộ
+en: Links dragged from a browser (without the file) are no longer downloaded by default; turn on "Download files from dragged links" in Settings → General if you need it. Never from the local network
 -->
 
 ### English summary
 
+- **Network paths declared** (`network-egress.json`, data stays on the device): downloading a link dragged from a browser is now off by default and never reaches the local network ([ADR-0009](https://github.com/tsumind-org/tsufiles/blob/main/docs/adr/0009-tai-tep-tu-lien-ket-keo-tha-e5.md)); links the app opens in a browser no longer carry font names or file extensions.
 - **macOS development is paused** ([ADR-0005](https://github.com/tsumind-org/tsufiles/blob/main/docs/adr/0005-tam-dung-phat-hanh-macos.md)): this release has no `osx-*` files. The last macOS release is [2.4.1-vn.1](https://github.com/tsumind-org/tsufiles/releases/tag/v2.4.1-vn.1), which stays available; if it announces a newer version, there is nothing to install on a Mac yet. The Homebrew cask stays at 2.4.1.
 - **Linux development is paused** ([ADR-0008](https://github.com/tsumind-org/tsufiles/blob/main/docs/adr/0008-tam-dung-linux.md)): this release has no `linux-*` files, and the APT/RPM repository keeps 2.4.1. The last Linux release is [2.4.1-vn.1](https://github.com/tsumind-org/tsufiles/releases/tag/v2.4.1-vn.1), which stays available and keeps working; if it announces a newer version, there is nothing to install on Linux yet. When Linux resumes has not been set.
 - **Share with your phone** ([ADR-0004](https://github.com/tsumind-org/tsufiles/blob/main/docs/adr/0004-chia-se-giua-thiet-bi-va-ios.md)): turn on **Share with phone** in the sidebar and scan the QR code. The phone's browser sends files to the computer and downloads the files you drop in - iPhone 8 (Safari 16) and newer, Android, other computers. Nothing to install on the phone. Each new device must be allowed on the computer; only local network addresses are accepted, links carry a random 128-bit session code, sharing turns itself off after 15 minutes idle. The connection is plain HTTP inside the local network: use it on trusted Wi-Fi only.
@@ -83,6 +86,11 @@ en: Damaged or hostile APNG and EGG files no longer hang TsuFiles or use up its 
 - **Design standard v5:** the Night Owl palette is read at build time from the TsuDEV design tokens (owl purple #A970FF / #7C3AED, shared surfaces, 3:1 button borders); files.tsudev.com uses the same tokens, the Lexend heading font and the soft corner set, follows the system light/dark mode on first visit and has a new [/security](https://files.tsudev.com/security/) page with third-party-verifiable evidence (SSL Labs, Observatory, Scorecard, Best Practices, VirusTotal).
 
 ### Chi tiết (tiếng Việt)
+
+- Dữ liệu tuyệt đối ở thiết bị (bộ quy ước ADR-0008, phiếu NB1R): mọi đường mạng khai trong `network-egress.json`. Kéo liên
+  kết từ trình duyệt chỉ tải khi bạn bật ô mới ở Cài đặt → Chung (ngoại lệ E5, ADR-0009); bỏ ô "Cho phép liên kết tới máy
+  tính này và mạng nội bộ" (giờ luôn chặn); yêu cầu tải mang User-Agent chung `TsuMIND/TsuFiles`. Nút tìm phông mở Google
+  Fonts không kèm tên phông, nút yêu cầu định dạng mở mẫu trống không kèm đuôi tệp.
 
 - **PDF do Excel/Word xuất (phông không nhúng vào tệp)**: PDF sang XLSX/ODS/CSV nay nhận đúng bảng có đường kẻ (trước
   đây báo "PDF không có bảng") và không dính ngày tháng với họ tên ở ô bên cạnh thành một chữ; PDF sang Word đặt chữ hai

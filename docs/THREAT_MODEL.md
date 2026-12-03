@@ -52,7 +52,7 @@ ngoài chạy tiến trình riêng.
 
 | STRIDE | Mối đe dọa | Lớp phòng thủ |
 | --- | --- | --- |
-| I | SSRF: URL trỏ tới máy này hoặc mạng nội bộ | Chỉ http/https; tự xử lý chuyển hướng (tối đa 5), kiểm từng địa chỉ IP với `LocalNetwork.IsLocal` (mặc định cấm, chỉ mở trong Cài đặt) |
+| I | SSRF: URL trỏ tới máy này hoặc mạng nội bộ | Chỉ http/https; tự xử lý chuyển hướng (tối đa 5), kiểm từng địa chỉ IP với `LocalNetwork.IsLocal` (luôn cấm, không còn tuỳ chọn mở - ADR-0009 E5); cả đường tải tắt mặc định |
 | T, E | Tải về tệp chạy được/trang web giả dạng tài liệu | Đặt tên theo loại thật, không ghi đè, từ chối chương trình và trang web |
 | D | Tệp khổng lồ, máy chủ chậm | Giới hạn 2 GiB, hết thời gian chờ, hủy được |
 | I | Lộ phiên đăng nhập | GET thuần, không cookie/đăng nhập của trình duyệt |

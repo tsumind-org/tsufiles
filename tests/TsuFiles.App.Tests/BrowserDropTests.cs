@@ -503,7 +503,7 @@ public class BrowserDropTests
             var folderBox = card.GetVisualDescendants().OfType<TextBox>().Single();
             var checks = card.GetVisualDescendants().OfType<CheckBox>().ToList();
             var check = checks.Single(c => Equals(c.Content, loc["general.browser_drops_only_converted"]));
-            var local = checks.Single(c => Equals(c.Content, loc["general.browser_drops_local_network"]));
+            var local = checks.Single(c => Equals(c.Content, loc["general.browser_drops_download_links"]));
             Assert.Equal(2, checks.Count);
             Assert.False(local.IsChecked); // off unless the user turns it on
 
@@ -531,14 +531,14 @@ public class BrowserDropTests
 
             local.IsChecked = true;
             Pump();
-            Assert.True(store.Settings.BrowserDrops.AllowLocalNetwork);
-            Assert.Equal(new WebDropOptions(chosen, true, AllowLocalNetwork: true), AppHost.Get<ConversionService>().BrowserDropOptions());
+            Assert.True(store.Settings.BrowserDrops.DownloadLinks);
+            Assert.Equal(new WebDropOptions(chosen, true, DownloadLinks: true), AppHost.Get<ConversionService>().BrowserDropOptions());
         }
         finally
         {
             store.Settings.BrowserDrops.Folder = "";
             store.Settings.BrowserDrops.SaveOnlyConverted = false;
-            store.Settings.BrowserDrops.AllowLocalNetwork = false;
+            store.Settings.BrowserDrops.DownloadLinks = false;
             window.Close();
         }
     }
