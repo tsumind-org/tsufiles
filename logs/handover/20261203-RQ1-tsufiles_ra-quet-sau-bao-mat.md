@@ -3,7 +3,7 @@
 - **Mã phiếu**: 20261203-RQ1-tsufiles (`HD` + yêu cầu chủ dự án; phiếu mẹ `20261203-RQ1` ở bộ quy ước)
 - **Từ**: `tsumind-org/tsumind-standards` (phiên điều phối `tsudev-standards-87`) - **Đến**: `tsumind-org/tsufiles` (`~/projects/tsufiles`)
 - **Thời điểm**: 10:44 03/12/2026
-- **Trạng thái**: ĐANG XỬ LÝ (PR #201)
+- **Trạng thái**: ĐANG XỬ LÝ (PR #201, #202)
 - **Ưu tiên / hạn**: cao - chủ dự án yêu cầu trực tiếp 03/12/2026; báo về trong 48 giờ (ADR-0011 mục 2.5)
 - **AKB**: `tsudisk#LES-20261203-0154`
 
@@ -63,7 +63,7 @@ Script: `.standards/scripts/gh-ra-quet.sh` sau khi sync `v13.0.0`; trước đó
   ⇒ sau (khi #201 gộp + dismiss + Scorecard chạy lại) 2 (Code-Review #20, Branch-Protection #13 - chờ ruleset ADR-0011) · 0 · 0 · 0 · 0 ·
   0 / 0 · 0 · 0. Cục bộ đã đo trên nhánh: `npm audit` 0, tsuguard lịch sử 0.
 - **PR**: #201 (sync v13.0.0 - đóng Pinned-Dependencies #31; `overrides.ws = 8.23.1` - đóng Vulnerabilities #28; THREAT_MODEL 6.1;
-  `.gitleaksignore` 8 dòng). Không có PR Dependabot mở.
+  `.gitleaksignore` 8 dòng tách sang #202 - tệp cổng, 👤 chủ dự án duyệt). Không có PR Dependabot mở.
 - **Dismiss có lý do** (số cảnh báo + mục `THREAT_MODEL.md`): 3 sau khi #201 gộp - CodeQL #29 "false positive" (`IntegrityLevel.Untrusted`
   là mức toàn vẹn Windows, không phải bí mật), Scorecard Fuzzing #18 + Maintained #19 "won't fix" - mục 6.1. Code-Review/Branch-Protection
   KHÔNG dismiss.
