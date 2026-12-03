@@ -254,8 +254,13 @@ check bắt buộc, không ra gói vì rhwp ARM64 chưa ghim); build cục bộ 
       PR ~10 phút, đã đạt < 15. `release.yml` (v2.4.1-vn.1): job `windows` 64,8 phút, trong đó UI test một lượt 50,3 ⇒ chia 3 mảnh
       song song như CI (job `ui-tests`, `windows` cần nó), ước còn ~22 phút; job portable Linux/macOS đã gỡ ở UT1. KHÔNG thêm
       cache NuGet: restore chỉ 0,7 phút mỗi job, lợi < 0,5 phút mà thêm rủi ro đầu độc cache vào đường phát hành
-- [ ] Rà công cụ `tools/` không còn dùng (vd. `fetch-engines-linux.sh` khi Linux dừng): giữ nếu cần cho ngày nối lại (ADR-0008), xoá
-      phần thật sự chết - mỗi mục ghi lý do trong PR
+- [x] Rà công cụ `tools/` không còn dùng (vd. `fetch-engines-linux.sh` khi Linux dừng): giữ nếu cần cho ngày nối lại (ADR-0008), xoá
+      phần thật sự chết - mỗi mục ghi lý do trong PR. Rà 03/12 (`tools/*`, `build/*`, đếm nơi tham chiếu): KHÔNG có tệp chết.
+      Giữ cho ngày nối lại Linux/macOS (`portable.yml` chạy tay, ADR-0008): `build-native.py`, `build-portable.ps1`,
+      `fetch-portable-engines.ps1`, `smoke-portable.ps1`, `smoke-launch-app.py`, `check-elf-glibc.py`, `check-macho-minos.py`,
+      `fetch-magick-native.ps1`. `fetch-engines-linux.sh` vẫn dùng cho test cục bộ trên WSL (README). `xoa-ten-cu.py`,
+      `doi-ten-tsufiles.py` là cổng `--kiem` (ADR-0002/0003); `do-chat-luong/sosanh.py` đo độ chính xác chuyển đổi (TG3);
+      `new-update-key.ps1`, `sign-*.ps1` thuộc quy trình ký (ngoài phạm vi xoá)
 - [ ] Rà tính năng ít giá trị còn lại theo phiếu TG1 (`logs/handover/20261126-TG1_*.md`) - 👤 chốt danh sách trước khi bỏ
       (bỏ tính năng là thay đổi người dùng thấy: CHANGELOG + website)
 
