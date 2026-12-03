@@ -83,6 +83,10 @@ dotnet run --project src/TsuFiles.Cli -- help # TSUFILES_LANG=en để xem tiế
 - Không đổi khóa JSON đầu ra của dòng lệnh (script bên ngoài phụ thuộc).
 - CI không chạy/kẹt (PR 0 run, run `queued` lâu, `cancelled`, job đỏ do runner): làm theo `docs/vi/SU-CO-CI.md` +
   `.standards/scripts/ci-cho.sh` (chạy nền một lần); GitHub đang sự cố thì ghi STATE và làm việc khác. Không `--admin`, không bypass ruleset.
+- Gộp PR: PR của máy (`.standards/scripts/kiem-tai-khoan-may.sh --pr <n> --repo tsumind-org/tsufiles` thoát 0) agent tự làm trọn
+  tới gộp theo `.standards/docs/AGENT_PROTOCOL.md` mục 6.3.1 + ADR-0014 bộ quy ước (kể cả tệp nhạy cảm: rà sâu ghi ở PR, dòng hậu
+  kiểm STATE); nhóm DỪNG ADR-0014 mục 2.3 (ký/updater, quyền/bí mật workflow, action mới, CODEOWNERS/ruleset) chờ chủ dự án, ghi
+  vào `## Chờ chủ dự án` đầu `logs/STATE.md`. Lệnh Approve/gộp chạy riêng; agent không tự sửa quyền Claude Code.
 - Không bao giờ đưa khóa bí mật ký cập nhật vào repo; quy trình ở `docs/vi/PHAT-HANH.md`.
 - Em-dash trong mã kế thừa: còn miễn theo dòng (`.standards-upstream`) cho tới khi sửa hết; dòng đã sửa thì phải tuân
   thủ mục 7.1.

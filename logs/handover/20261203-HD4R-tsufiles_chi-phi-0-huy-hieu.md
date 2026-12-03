@@ -3,7 +3,7 @@
 - **Mã phiếu**: 20261203-HD4R-tsufiles (`HD` - phiếu con của `20261203-HD4`, chủ dự án 03/12/2026)
 - **Từ**: `tsumind-org/tsumind-standards` (phiên `tsudev-standards`) - **Đến**: `tsumind-org/tsufiles` (`~/projects/tsufiles`)
 - **Thời điểm**: 03/12/2026
-- **Trạng thái**: ĐANG LÀM (mục 1-3 xong 03/12; mục 5 chờ phát hành 13.5.0)
+- **Trạng thái**: ĐÓNG (03/12/2026, sync 13.8.0)
 - **Ưu tiên / hạn**: vừa - gộp vào cùng đợt với phiếu `HH1-tsufiles` (hạn 10/12/2026)
 - **Chuẩn**: bộ quy ước `13.5.0` - `docs/CERTIFICATION.md` v1.1.0, ADR-0012 mục 2.8 (trước khi phát hành đọc trên nhánh `hd4-xd4-chi-phi-0-nhan-dien`)
 
@@ -22,7 +22,7 @@ C9 xác minh tên miền `tsumind.com` cho cả hệ, ưu tiên sản phẩm hi�
 - [x] 3. Có website sản phẩm: đạt `CERTIFICATION.md` mục 2.2 điểm 2 - `sitemap.xml`, `robots.txt` có `Sitemap:` URL tuyệt đối, `<title>`/
       `meta description`/`og:*` đúng tên sản phẩm, `canonical`, JSON-LD `SoftwareApplication` (`offers` giá `0`). KHÔNG tự thêm bản ghi DNS hay
       thẻ xác minh Search Console (phiên điều phối xác minh Domain `tsumind.com` một lần). Website ra mắt/đổi URL ⇒ phiếu `WEB` như thường lệ.
-- [ ] 5. Sync bộ quy ước `13.5.0` khi đã phát hành.
+- [x] 5. Sync bộ quy ước `13.5.0` khi đã phát hành (đã sync thẳng `13.8.0`, 03/12/2026).
 
 ## 4. Bài học rút ra
 
