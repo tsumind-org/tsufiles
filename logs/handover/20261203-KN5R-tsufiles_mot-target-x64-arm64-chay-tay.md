@@ -3,7 +3,7 @@
 - **Mã phiếu**: 20261203-KN5R-tsufiles (`HD` - quy tắc dùng chung mọi repo có bản Windows)
 - **Từ**: `tsumind-org/tsumind-standards` (phiên điều phối, Phase KN5) - **Đến**: repo `tsufiles`
 - **Thời điểm**: 03/12/2026
-- **Trạng thái**: ĐÓNG (sau khi #221 gộp)
+- **Trạng thái**: ĐÓNG (#221 gộp 04/12/2026)
 - **Ưu tiên / hạn**: cao - chủ dự án yêu cầu MUST; sync bộ quy ước `13.10.0` và xử lý trong 7 ngày (10/12/2026)
 - **Chuẩn**: bộ quy ước `v13.10.0` - ADR-0009 mục 2.2.1, `TESTING_QUALITY.md` v2.1.0 mục 9-11, `PRODUCT_POLICY.md` v5.4.0 mục 2.2,
   cổng `check-standards.sh` 5j (`scripts/check-kien-truc-phu.py`); nguồn: phiếu `20261203-KN5` (tsufiles)
