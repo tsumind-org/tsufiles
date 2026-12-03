@@ -40,6 +40,8 @@ vi: Không tự bật cửa sổ "Có gì mới" sau khi cập nhật nữa (xem
 en: The "What's new" window no longer opens by itself after an update (find it in About); Settings has an Account section, with no sign-in prompts
 vi: Gọn nhẹ hơn: giao diện, bộ cài và dòng lệnh chỉ còn tiếng Việt và tiếng Anh; gói cài nhỏ hơn khoảng 35 MB
 en: Leaner: the app, the installer and the CLI now ship Vietnamese and English only; the package is about 35 MB smaller
+vi: Gói cài Windows nhỏ thêm khoảng 12 MB (bản nén 97 → 85 MB), mở cửa sổ nhanh như trước
+en: The Windows package is about 12 MB smaller again (zip 97 → 85 MB) and the window opens as fast as before
 vi: Nhận dạng chữ (OCR) mặc định đọc tiếng Việt; preset bạn tự đặt ngôn ngữ vẫn giữ nguyên
 en: Text recognition (OCR) reads Vietnamese by default; presets you set to another language keep it
 vi: Bỏ đọc tệp OFD (định dạng hóa đơn điện tử của Trung Quốc), không dùng ở Việt Nam
@@ -85,6 +87,7 @@ en: Links dragged from a browser (without the file) are no longer downloaded by 
 - **Language and theme follow the system:** a new install starts in the operating system's language (English when TsuFiles has no translation for it) and in the Night Owl style following the system's light or dark mode. Existing installs keep their language and theme. The CLI and the Linux/macOS install scripts speak Vietnamese on a Vietnamese system and English otherwise; `TSUFILES_LANG=vi` or `en` still chooses.
 - **Vietnamese and English only** (plan TG1): the other 20 UI languages and the fonts embedded for them (Arabic, Indic, Thai, Japanese, Korean, Chinese; about 35 MB) are gone. An install set to one of them opens in Vietnamese on a Vietnamese system and English otherwise; file names in other scripts still show through the system's fonts.
 - **Local AI tools removed** (plan TG1): Whisper captions, the Upscayl upscaler and document translation through Ollama are gone, with their presets, donut slices, engine downloads and the Manage Ollama window. They needed outside software and models, were slow and gave results that differed from one PC to another. Presets you made yourself stay in the library and now convert without the AI step; TsuFiles no longer talks to a local Ollama server.
+- **Smaller Windows package** (plan TG3): only the assemblies TsuFiles needs to open its window are precompiled (ReadyToRun); the rest compile on first use. XML API docs and the unused `Microsoft.DiaSymReader.Native` are no longer packaged. The win-x64 folder goes from 219 to 191 MB, the zip from 97 to 85 MB, and the window still opens in about 4.4 s on Windows 11 (same as before, within noise). Conversion results do not change.
 - **3D models and ICNS removed** (plan TG3): GLB, glTF, STL, OBJ, 3MF, PLY and FBX models, pictures to 3D relief and macOS icons (ICNS) are gone, with their presets, the 3D donut, the 3D models field and the SharpGLTF library; the "3D & CAD" palette tab is now "CAD". Settings move to schema 83; presets you made yourself stay in the library and say that no engine converts them.
 - **Design standard v5:** the Night Owl palette is read at build time from the TsuDEV design tokens (owl purple #A970FF / #7C3AED, shared surfaces, 3:1 button borders); files.tsudev.com uses the same tokens, the Lexend heading font and the soft corner set, follows the system light/dark mode on first visit and has a new [/security](https://files.tsudev.com/security/) page with third-party-verifiable evidence (SSL Labs, Observatory, Scorecard, Best Practices, VirusTotal).
 
@@ -176,6 +179,10 @@ en: Links dragged from a browser (without the file) are no longer downloaded by 
   Donut "Mô hình 3D", lĩnh vực "Mô hình 3D", tab "3D & CAD" (nay là "CAD") và các preset Sang GLB/STL/OBJ/3MF/PLY/glTF/ICNS
   rời khỏi thư viện; gói SharpGLTF không còn đi kèm. Cài đặt lên schema 83; preset bạn tự tạo vẫn giữ (báo không có bộ
   xử lý). Donut 3D có đuôi tệp bạn tự thêm vẫn giữ, chỉ bỏ các đuôi 3D.
+- **Gói Windows nhỏ hơn** (Phase TG3): chỉ biên dịch sẵn (ReadyToRun) các thư viện cần để mở cửa sổ, phần còn lại biên
+  dịch ở lần dùng đầu; không còn đóng gói tệp tài liệu XML và `Microsoft.DiaSymReader.Native` (không dùng). Thư mục
+  win-x64 219 → 191 MB, tệp zip 97 → 85 MB; thời gian mở cửa sổ trên Windows 11 vẫn khoảng 4,4 giây (ngang bản trước).
+  Kết quả chuyển đổi không đổi.
 - **Bộ nhận diện chuẩn v5** (tsudev-standards v5.4.0, phiếu STD50): màu Cú đêm đọc lúc build từ token chuẩn
   (`.standards/tokens/`): tím logo cú `#A970FF` (Tối) / `#7C3AED` (Sáng), nền và chữ theo lớp nền chung, viền nút đạt
   3:1. Website files.tsudev.com dùng cùng token, font tiêu đề Lexend, bộ bo góc "mềm", lần đầu theo chế độ sáng/tối của

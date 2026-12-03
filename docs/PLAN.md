@@ -292,7 +292,11 @@ bỏ phần không thuộc mục tiêu đó vì mỗi engine thêm là thêm ma 
       Platform.Windows 23; thư viện không an toàn trim: ACadSharp, MsgReader, RtfPipe, Svg.Model, YamlDotNet) ⇒ không bảo đảm được
       độ chính xác chuyển đổi, đúng điều kiện bỏ của PLAN. Hướng còn lại (chưa làm, cần đổi đồ thị gói + lock file): bản Windows chỉ
       tham chiếu `Avalonia.Win32` + `Avalonia.Skia` thay `Avalonia.Desktop` (bỏ X11/Native/FreeDesktop/DBus ~5 MB)
-- [ ] G6: README VI/EN, website (`/dinh-dang/`, `/huong-dan/`), CHANGELOG mục "Chưa phát hành", ghi chú TG1 mục 5
+- [x] G6: README VI/EN, website (`/dinh-dang/`, `/huong-dan/`), CHANGELOG mục "Chưa phát hành", ghi chú TG1 mục 5 - nhánh
+      `docs/tg3-g6-tai-lieu` (03/12): README đã đúng ("hơn 250", hai ngôn ngữ). Website khớp `tsufiles formats` (259) + `tsufiles engines`
+      (LibreOffice, FFmpeg, Tesseract, ExifTool): bỏ dòng 3D, ICNS, nhóm markup chỉ Pandoc đọc, sách điện tử calibre, HWPX, Hancom;
+      "hơn 260" → "hơn 250", "21 ngôn ngữ khác" → tiếng Anh; bảng engine `/huong-dan/` thêm Tesseract, ExifTool; `/dong-lenh/`,
+      `/terms/` bỏ Pandoc. CHANGELOG thêm G5 (dòng update vi/en + mục Anh/Việt). `docs/ENGINES.md` còn Pandoc/calibre ⇒ TG4
 
 Nghiệm thu: build 0 cảnh báo, test Engines/Core/Cli lọc vùng sửa, `dotnet format`, i18n, `doi-ten --kiem`, CI xanh; kết quả chuyển
 đổi các bộ mẫu văn phòng không đổi (so sánh trước/sau).
@@ -313,6 +317,8 @@ di trú bằng schema mới, CLI trả lỗi rõ + giữ khoá JSON):
 - [ ] Tạo Live Photo/Motion Photo (thử nghiệm, `Media/LivePhotoWriter.cs`, `MotionPhoto.cs`, ~950 dòng) - giữ trích video từ ảnh động
 - [ ] Sách điện tử ngách: KEPUB (Kobo), truyện tranh `cbz/cbr/cb7/cbt/cbc`, `htmlz/txtz`, `azw4` - giữ EPUB/MOBI/AZW3/FB2
 - [ ] Nén tiếng Hàn `alz`, `egg` (`Archives/AlzReader.cs`, `EggReader.cs`) - cùng lý do bỏ HWP ở G3a
+- [ ] Định dạng còn trong registry mà không còn đường chuyển (markup chỉ Pandoc đọc: rst, tex, org, adoc, typ, mediawiki, dbk,
+      ipynb, textile, man, opml; sách calibre: lit, lrf, chm, pdb...) + dọn `docs/ENGINES.md` khỏi Pandoc/calibre/Java (gỡ ở TG1 G1/G3)
 - [ ] Đo trước/sau: dòng mã Engines, số định dạng, thời gian test Engines, kích thước gói
 
 Nghiệm thu: như TG3; `FormatRegistry` không còn định dạng không có đường chuyển; ghi chú phát hành liệt kê định dạng đã bỏ.

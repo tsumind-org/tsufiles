@@ -28,7 +28,7 @@
       sẽ cần rà theo phiếu con); (2) cập nhật một chạm, Windows cài theo người dùng `%LOCALAPPDATA%\Programs\TsuMIND\<Sp>`;
       (3) Phase TM-L đổi thư mục `~/projects/tsudev-*` → `tsumind-*` (symlink tên cũ). Mục (1) đã làm ở Phase NB1R (#198);
       mục (2) chờ phiếu con.
-- [ ] ⚡ TIẾP THEO: (1) Phase TG3 (G3c xong #211, G5 gói nhẹ xong - PR nhánh `perf/tg3-g5-goi-nhe`; còn G6 tài liệu + website) → TG4 (bỏ định dạng ngách) → TG5 (tăng cường
+- [ ] ⚡ TIẾP THEO: (1) Phase TG3 XONG (G3c #211, G5 #212, G6 nhánh `docs/tg3-g6-tai-lieu`) → TG4 (bỏ định dạng ngách) → TG5 (tăng cường
       văn phòng). (2) Phase WEB2 chuẩn hoá website. Rồi INT1 đợt 2. NB1R còn: đo chế độ máy bay + proxy trên Windows trước phát hành.
 - [ ] KN5R (phiếu `logs/handover/20261203-KN5R-*.md`, hạn 10/12): sync bộ quy ước 13.10.0; cổng 5j TRƯỢT vì
       `windows-arm64-native.yml` còn trigger `pull_request` ⇒ bỏ, giữ `workflow_dispatch` + `inputs.arm64`; mục 2.3-2.5 đối chiếu
@@ -81,6 +81,10 @@
 | --- | --- | --- |
 
 ## Đã hoàn thành (mới nhất trên cùng)
+
+- 03/12/2026 - Phase TG3 G6: website khớp `tsufiles formats` (259) + engine hiện có (bỏ 3D, ICNS, Pandoc, calibre, HWPX, Hancom,
+  "21 ngôn ngữ"; "hơn 250"), CHANGELOG thêm gói nhẹ G5, phiếu TG1 mục 5. `docs/ENGINES.md` còn Pandoc/calibre ⇒ mục mới ở TG4.
+  Website: build + check-dist + a11y 0 lỗi. Phase TG3 xong.
 
 - 03/12/2026 - Phase TG3 G5: gói nhẹ - ReadyToRun chỉ assembly khởi động (`Directory.Build.targets`), bỏ XML tài liệu + DiaSymReader:
   thư mục win-x64 219 → 191 MB, zip 97 → 85 MB, payload Setup ước 71,7 → 62,5 MB, thời gian mở cửa sổ ngang bản cũ; trimming không áp
