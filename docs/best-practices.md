@@ -6,7 +6,8 @@ maintainer registers the project at <https://www.bestpractices.dev/en/projects/n
 14/11/2026 (ticket `logs/handover/20261113-03`); keep it in step with the repository when a fact changes.
 
 **Granted: passing, 100% (15/11/2026), project id `16719`** - <https://www.bestpractices.dev/projects/16719>. Badge
-shown in `README.md` and `README.en.md`. One suggested criterion is honestly Unmet: `dynamic_analysis_unsafe` (the C
+shown in `README.md` and `README.en.md`. Re-checked 03/12/2026 (ticket HH1): `homepage_url` moved from the old domain to `https://files.tsumind.com`,
+every evidence file still exists, still passing 100% (silver 13%). One suggested criterion is honestly Unmet: `dynamic_analysis_unsafe` (the C
 Explorer menu extension is not run under AddressSanitizer yet). Edit the entry whenever a fact below changes.
 
 The exact answers submitted (status + justification per criterion) are in
