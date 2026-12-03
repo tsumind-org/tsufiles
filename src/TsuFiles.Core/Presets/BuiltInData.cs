@@ -141,7 +141,6 @@ public static class BuiltInData
         .. CatalogPresets(),
         .. DataPresets(),
         .. CodecAndSubtitlePresets(),
-        .. ModelPresets(),
         .. GeoPresets(),
         .. TracePresets(),
     ];
@@ -518,17 +517,6 @@ public static class BuiltInData
         new() { Id = "to-csv", Name = "CSV", TargetFormat = "csv" },
     ];
 
-    /// <summary>3D model targets (added in settings schema 15, see SettingsMigrations). glTF is on no donut: GLB is the same in one file.</summary>
-    public static List<Preset> ModelPresets() =>
-    [
-        new() { Id = "to-glb", Name = "GLB", TargetFormat = "glb" },
-        new() { Id = "to-stl", Name = "STL", TargetFormat = "stl" },
-        new() { Id = "to-obj", Name = "OBJ", TargetFormat = "obj" },
-        new() { Id = "to-3mf", Name = "3MF", TargetFormat = "3mf" },
-        new() { Id = "to-ply", Name = "PLY", TargetFormat = "ply" },
-        new() { Id = "to-gltf", Name = "glTF", TargetFormat = "gltf" },
-    ];
-
     /// <summary>
     /// Geospatial vector targets (added in settings schema 25, see SettingsMigrations). CSV, the sixth slice of the
     /// donut, is the spreadsheet preset. KMZ is a KML in a ZIP and is on no donut.
@@ -552,7 +540,6 @@ public static class BuiltInData
         new() { Id = "to-jxl", Name = "JPEG XL", TargetFormat = "jxl", Image = { Quality = 85 } },
         new() { Id = "to-psd", Name = "PSD", TargetFormat = "psd" },
         new() { Id = "to-tga", Name = "TGA", TargetFormat = "tga" },
-        new() { Id = "to-icns", Name = "ICNS", TargetFormat = "icns" },
         new() { Id = "to-svg", Name = "SVG", TargetFormat = "svg" },
 
         // Office and text
@@ -681,6 +668,8 @@ public static class BuiltInData
         var profiles = ProfilesSchema58();
         // HWP and HWPX are no formats of TsuFiles since settings schema 82 (phiếu TG1 G3a): no new library gets their donut.
         profiles.RemoveAll(p => p.Id == "hwp");
+        // Nor do 3D models since schema 83 (phiếu TG3 G3c).
+        profiles.RemoveAll(p => p.Id == "models");
         foreach (var profile in profiles)
         {
             (List<string> Front, List<string> Back) layout = profile.Id switch
@@ -704,11 +693,10 @@ public static class BuiltInData
                 "audio" => (["to-mp3", "mp3-128", "to-m4a", "to-wav", "to-flac"],
                     ["compress-audio", "merge-audio", "remove-metadata", "to-alac", "zip-all"]),
                 "subtitles" => (["to-srt", "to-vtt"], ["zip-all"]),
-                "vector" => (["to-png", "to-pdf", "to-svg", "to-jpg", "to-webp"], ["to-tiff", "to-ico", "to-icns", "to-dxf", "zip-all"]),
+                "vector" => (["to-png", "to-pdf", "to-svg", "to-jpg", "to-webp"], ["to-tiff", "to-ico", "to-dxf", "zip-all"]),
                 "archives" => (["extract", "zip-all", "to-zip", "to-7z"], []),
                 "cad" => (["to-pdf", "to-png", "to-svg", "to-dxf", "to-dwg"], ["to-jpg", "merge-pdf", "zip-all"]),
                 "data" => (["to-json", "to-yaml", "to-xml", "to-csv", "to-xlsx"], ["to-ods", "to-html", "to-md", "zip-all"]),
-                "models" => (["to-glb", "to-stl", "to-obj", "to-3mf", "to-png"], ["zip-all"]),
                 "geo" => (["to-geojson", "to-shp", "to-kml", "to-csv", "to-gpx"], ["zip-all"]),
                 "mixed" => (["to-pdf", "merge-pdf", "zip-all", "to-png", "to-txt"], ["to-jpg", "to-docx"]),
                 _ => throw new InvalidOperationException(
@@ -894,12 +882,15 @@ public static class BuiltInData
         return profiles;
     }
 
-    /// <summary>3D models: GLB, glTF, STL, OBJ, 3MF, PLY (added in settings schema 15, after "data"), FBX (schema 22).</summary>
+    /// <summary>
+    /// 3D models: GLB, glTF, STL, OBJ, 3MF, PLY (added in settings schema 15, after "data"), FBX (schema 22); schema 83
+    /// (phiếu TG3 G3c) took them out of TsuFiles. Kept in <see cref="ProfilesSchema58"/> for libraries that still hold it.
+    /// </summary>
     public static ToolbarProfile ModelProfile() => new()
     {
         Id = "models",
         NameKey = "profile.models",
-        Extensions = ExtensionsOf(FormatCategory.Model3D),
+        Extensions = ["glb", "gltf", "stl", "obj", "3mf", "ply", "fbx"],
         PresetIds = ["to-glb", "to-stl", "to-obj", "to-3mf", "to-ply", "to-png"],
         BackPresetIds = ["to-gltf", "to-jpg", "to-webp", "zip-all"],
     };

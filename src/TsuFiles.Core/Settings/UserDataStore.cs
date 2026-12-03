@@ -286,6 +286,7 @@ public sealed class UserDataStore
         // A bundle from a TsuFiles before back faces has none: a built-in donut gets its default one, as on loading.
         SettingsMigrations.AddBackFaces(Presets, bundle.Profiles);
         SettingsMigrations.RemoveHwp(Presets, bundle.Profiles); // the library itself has none since schema 82
+        SettingsMigrations.Remove3dIcns(Presets, bundle.Profiles); // nor 3D models and ICNS since schema 83
         // Mixed-selection profiles stay mixed: several may exist, and the catch-all is the first one with nothing
         // checked, so an imported one added at the end never replaces ours.
         foreach (var profile in bundle.Profiles)
@@ -541,6 +542,19 @@ internal static class SettingsMigrations
             settings.TurnedOffFields.RemoveAll(f => string.Equals(f, "hwp", StringComparison.OrdinalIgnoreCase));
         }
 
+        // v83 (TsuFiles, phiếu TG3 G3c): 3D models, pictures to 3D relief and macOS icons (ICNS) are gone; the 3D models
+        //      field went with its format category.
+        if (settings.SchemaVersion < 83)
+        {
+            foreach (var id in Removed3dIcnsEngines)
+            {
+                settings.EnginePriority.RemoveAll(e => string.Equals(e, id, StringComparison.OrdinalIgnoreCase));
+                settings.EngineOwnCopies.Remove(id);
+                settings.NotifiedEngineVersions.Remove(id);
+            }
+            settings.TurnedOffFields.RemoveAll(f => string.Equals(f, "model3d", StringComparison.OrdinalIgnoreCase));
+        }
+
         if (settings.Triggers.Count == 0)
             settings.Triggers = TriggerGesture.Defaults();
 
@@ -552,6 +566,9 @@ internal static class SettingsMigrations
 
     /// <summary>Engine ids removed in schema 82 (phiếu TG1 G3a): rhwp stays, as the built-in PDF renderer.</summary>
     internal static readonly string[] RemovedHwpEngines = ["hwpx-writer", "h2orestart", "jre"];
+
+    /// <summary>Engine ids removed in schema 83 (phiếu TG3 G3c).</summary>
+    internal static readonly string[] Removed3dIcnsEngines = ["model3d", "image3d", "icns"];
 
     /// <summary>Engine ids removed in schema 80 (phiếu TG1 G3b).</summary>
     internal static readonly string[] RemovedLocalAiEngines = ["whisper", "upscaler", "translator"];
@@ -691,10 +708,8 @@ internal static class SettingsMigrations
         if (from < 14)
             changed |= AddData(presets, profiles);
 
-        // v15: 3D models (GLB, glTF, STL, OBJ, 3MF, PLY) get presets and their own donut after "data" (else after
-        //      "fonts", else before the mixed-files one), with the extensions no donut of the user takes yet.
-        if (from < 15)
-            changed |= AddModels(presets, profiles);
+        // v15: 3D models (GLB, glTF, STL, OBJ, 3MF, PLY) got presets and their own donut after "data". Schema 83 took
+        //      them out again: this step adds nothing any more, so a repeated migration stays a no-op.
 
         // v16: raster → SVG tracing ("Trace to SVG" in colour, "Line art to SVG" in black), on the images donut after
         //      PDF.
@@ -788,10 +803,7 @@ internal static class SettingsMigrations
         //      another donut already has them.
         if (from < 21)
             changed |= LearnExtensions(profiles, out _, ["jxr", "wdp", "hdp"]);
-        // v22: FBX models (read only) open from the 3D donut: it learns ".fbx" unless a donut of the user already
-        //      takes it. Other extensions the user removed from a built-in donut stay removed.
-        if (from < 22)
-            changed |= LearnExtensions(profiles, out _, ["fbx"]);
+        // v22: FBX models (read only) opened from the 3D donut, which schema 83 took away: nothing to learn any more.
         // v23: MHTML web archives (.mhtml, .mht; read only) open from the text donut next to HTML, unless a donut of
         //      the user already takes them.
         if (from < 23)
@@ -1175,8 +1187,38 @@ internal static class SettingsMigrations
         //      converts them.
         if (from < 82)
             changed |= RemoveHwp(presets, profiles);
+        // v83 (TsuFiles, phiếu TG3 G3c): 3D models and macOS icons (ICNS) are no formats of TsuFiles. Their built-in
+        //      presets leave the library and every donut, donuts forget their extensions, and the built-in 3D donut goes
+        //      when no extension of the user's own is left on it. The user's own presets for these formats stay and say
+        //      no engine converts them.
+        if (from < 83)
+            changed |= Remove3dIcns(presets, profiles);
         return changed;
     }
+
+    /// <summary>
+    /// Schema 83 on a library, or on a bundle as it is imported (a bundle from an older TsuFiles isn't migrated):
+    /// built-in 3D and ICNS presets, their extensions and the built-in 3D donut leave. Returns true when something changed.
+    /// </summary>
+    internal static bool Remove3dIcns(List<Preset> presets, List<ToolbarProfile> profiles)
+    {
+        var changed = presets.RemoveAll(p => Model3dIcnsPresets.Contains(p.Id)) > 0;
+        foreach (var profile in profiles)
+        {
+            changed |= profile.PresetIds.RemoveAll(Model3dIcnsPresets.Contains) > 0;
+            changed |= profile.BackPresetIds?.RemoveAll(Model3dIcnsPresets.Contains) > 0;
+            changed |= profile.Extensions.RemoveAll(Model3dIcnsExtensions.Contains) > 0;
+        }
+        changed |= profiles.RemoveAll(p => p.Id == "models" && p.Extensions.Count == 0) > 0;
+        return changed;
+    }
+
+    /// <summary>Built-in 3D model and ICNS presets removed in schema 83 (phiếu TG3 G3c).</summary>
+    internal static readonly HashSet<string> Model3dIcnsPresets = ["to-glb", "to-gltf", "to-stl", "to-obj", "to-3mf", "to-ply", "to-icns"];
+
+    /// <summary>Extensions of the 3D model and ICNS formats removed in schema 83 (phiếu TG3 G3c).</summary>
+    internal static readonly HashSet<string> Model3dIcnsExtensions =
+        new(["glb", "gltf", "stl", "obj", "3mf", "ply", "fbx", "icns"], StringComparer.OrdinalIgnoreCase);
 
     /// <summary>
     /// Schema 82 on a library, or on a bundle as it is imported (a bundle from an older TsuFiles isn't migrated):
@@ -1649,33 +1691,6 @@ internal static class SettingsMigrations
             }
         }
         return changed;
-    }
-
-    private static bool AddModels(List<Preset> presets, List<ToolbarProfile> profiles)
-    {
-        var changed = false;
-        foreach (var preset in BuiltInData.ModelPresets().Where(p => presets.All(existing => existing.Id != p.Id)))
-        {
-            presets.Add(preset);
-            changed = true;
-        }
-        changed |= LearnExtensions(profiles, out var claimed);
-        if (profiles.Any(p => p.Id == "models"))
-            return changed;
-
-        var models = BuiltInData.ProfilesSchema58().Single(p => p.Id == "models");
-        // Only the extensions no donut of the user takes yet.
-        models.Extensions = models.Extensions.Where(claimed.Add).ToList();
-        if (models.Extensions.Count == 0)
-            return changed;
-        var ids = presets.Select(p => p.Id).ToHashSet();
-        models.PresetIds = models.PresetIds.Where(ids.Contains).ToList();
-        var after = profiles.FindIndex(p => p.Id == "data");
-        if (after < 0)
-            after = profiles.FindIndex(p => p.Id == "fonts");
-        var insertAt = after >= 0 ? after + 1 : profiles.FindIndex(p => p.IsFallback);
-        profiles.Insert(insertAt < 0 ? profiles.Count : insertAt, models);
-        return true;
     }
 
     private static bool AddCatalog(List<Preset> presets, List<ToolbarProfile> profiles)

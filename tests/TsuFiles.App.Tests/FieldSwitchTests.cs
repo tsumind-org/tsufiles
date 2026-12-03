@@ -141,21 +141,21 @@ public class FieldSwitchTests
     public void User_added_slots_follow_the_switch_on_both_faces()
     {
         using var f = new Fixture();
-        var custom = f.Add("glb");
+        var custom = f.Add("geojson");
         var profile = f.Profile("/p/a.jpg");
-        profile.PresetIds = ["to-png", "to-glb", custom.Id];
-        // PNG keeps the back usable even when 3D model outputs are hidden or their engine is missing.
-        profile.BackPresetIds = ["to-png", "to-gltf"];
-        f.Store.Settings.TurnedOffFields = ["model3d"];
+        profile.PresetIds = ["to-png", "to-geojson", custom.Id];
+        // PNG keeps the back usable even when map outputs are hidden or their engine is missing.
+        profile.BackPresetIds = ["to-png", "to-kml"];
+        f.Store.Settings.TurnedOffFields = ["geo"];
         f.Load("/p/a.jpg");
         f.Face(["to-png"]);
         Assert.True(f.Vm.ToggleFace());
         f.Face(["to-png"]);
         f.Store.Settings.TurnedOffFields.Clear();
         f.Load("/p/a.jpg");
-        f.Face(["to-png", "to-glb", custom.Id]);
+        f.Face(["to-png", "to-geojson", custom.Id]);
         Assert.True(f.Vm.ToggleFace());
-        f.Face(["to-png", "to-gltf"]);
+        f.Face(["to-png", "to-kml"]);
     }
 
     [AvaloniaFact]
@@ -175,16 +175,16 @@ public class FieldSwitchTests
         var png = f.Add("png");
         var jpg = f.Add("jpg");
         var webp = f.Add("webp");
-        var glb = f.Add("glb");
-        var gltf = f.Add("gltf");
-        var b = f.Group("B", glb.Id, gltf.Id);
-        var a = f.Group("A", png.Id, glb.Id);
+        var geojson = f.Add("geojson");
+        var kml = f.Add("kml");
+        var b = f.Group("B", geojson.Id, kml.Id);
+        var a = f.Group("A", png.Id, geojson.Id);
         var c = f.Group("C", "test-missing");
         var d = f.Group("D", jpg.Id, webp.Id);
         Preset[] groups = [b, a, c, d];
         var saved = groups.Select(p => p.SubPresetIds.ToArray()).ToArray();
         f.Profile("/p/a.jpg").PresetIds = groups.Select(p => p.Id).ToList();
-        f.Store.Settings.TurnedOffFields = ["model3d"];
+        f.Store.Settings.TurnedOffFields = ["geo"];
         f.Load("/p/a.jpg");
         f.Face([a.Id, c.Id, d.Id]);
         Assert.Single(f.Window.DonutControl.Items![0].Children!);
@@ -205,8 +205,8 @@ public class FieldSwitchTests
         f.Store.Settings.TurnedOffFields.Clear();
         f.Load("/p/a.jpg");
         f.Face(groups.Select(p => p.Id));
-        Assert.Same(gltf, f.Vm.PresetShownAt(0, 1));
-        Assert.Same(glb, f.Vm.PresetShownAt(1, 1));
+        Assert.Same(kml, f.Vm.PresetShownAt(0, 1));
+        Assert.Same(geojson, f.Vm.PresetShownAt(1, 1));
         for (var i = 0; i < groups.Length; i++)
             Assert.Equal(saved[i], groups[i].SubPresetIds);
     }
@@ -215,52 +215,52 @@ public class FieldSwitchTests
     public void Outputs_in_the_dropped_files_fields_stay_in_all_three_cases()
     {
         using var f = new Fixture();
-        var glb = f.Add("glb");
-        var stl = f.Add("stl");
+        var geojson = f.Add("geojson");
+        var kml = f.Add("kml");
         var png = f.Add("png");
-        var group = f.Group("group", glb.Id, png.Id);
-        var profile = f.Profile("/f/a.glb");
-        var defaultModels = profile.PresetIds.Select(f.Store.FindPreset).OfType<Preset>()
-            .Where(p => FormatRegistry.FindById(p.TargetFormat) is { } format && FormatFields.Of(format).Any(x => x.Id == "model3d"))
+        var group = f.Group("group", geojson.Id, png.Id);
+        var profile = f.Profile("/f/a.geojson");
+        var defaultMaps = profile.PresetIds.Select(f.Store.FindPreset).OfType<Preset>()
+            .Where(p => FormatRegistry.FindById(p.TargetFormat) is { } format && FormatFields.Of(format).Any(x => x.Id == "geo"))
             .ToArray();
-        Assert.NotEmpty(defaultModels);
-        profile.PresetIds.AddRange([glb.Id, stl.Id, group.Id]);
+        Assert.NotEmpty(defaultMaps);
+        profile.PresetIds.AddRange([geojson.Id, kml.Id, group.Id]);
         var saved = profile.PresetIds.ToArray();
-        f.Load("/f/a.glb");
+        f.Load("/f/a.geojson");
         var baseline = f.Vm.Presets.ToArray();
-        f.Store.Settings.TurnedOffFields = ["model3d", "cad"];
-        Assert.False(FormatFields.IsShown("glb", f.Store.Settings.TurnedOffFieldSet()));
-        Assert.False(FormatFields.IsShown("stl", f.Store.Settings.TurnedOffFieldSet()));
-        f.Load("/f/a.glb");
+        f.Store.Settings.TurnedOffFields = ["geo", "cad"];
+        Assert.False(FormatFields.IsShown("geojson", f.Store.Settings.TurnedOffFieldSet()));
+        Assert.False(FormatFields.IsShown("kml", f.Store.Settings.TurnedOffFieldSet()));
+        f.Load("/f/a.geojson");
         var effectiveOff = new HashSet<string>(["cad"], StringComparer.OrdinalIgnoreCase);
         f.Face(baseline.Where(p => FormatFields.IsShown(p.TargetFormat, effectiveOff)).Select(p => p.Id));
-        foreach (var preset in defaultModels.Concat([glb, stl, group]))
+        foreach (var preset in defaultMaps.Concat([geojson, kml, group]))
             Assert.Contains(f.Vm.Items, item => item.Id == preset.Id);
         var shown = Assert.Single(f.Window.DonutControl.Items!, item => item.Id == group.Id);
-        Assert.Equal(new[] { glb.Id, png.Id }, shown.Children!.Select(p => p.Id));
+        Assert.Equal(new[] { geojson.Id, png.Id }, shown.Children!.Select(p => p.Id));
         Assert.Equal(saved, profile.PresetIds);
-        Assert.Equal(new[] { glb.Id, png.Id }, group.SubPresetIds);
+        Assert.Equal(new[] { geojson.Id, png.Id }, group.SubPresetIds);
     }
 
     [AvaloniaFact]
-    public void A_new_install_opens_the_3d_model_donut_with_model_conversions()
+    public void A_new_install_opens_the_map_donut_with_map_conversions()
     {
         using var f = new Fixture();
         f.Store.Settings.TurnedOffFields = FormatFields.All.Where(x => x.CanTurnOff && !x.OnByDefault).Select(x => x.Id).ToList();
         var off = f.Store.Settings.TurnedOffFieldSet();
-        var profile = f.Profile("/f/a.glb");
+        var profile = f.Profile("/f/a.geojson");
         Assert.False(profile.IsFallback);
-        Assert.Contains("glb", profile.Extensions);
+        Assert.Contains("geojson", profile.Extensions);
         var models = profile.PresetIds.Select(f.Store.FindPreset).OfType<Preset>()
-            .Where(p => FormatRegistry.FindById(p.TargetFormat) is { } format && FormatFields.Of(format).Any(x => x.Id == "model3d"))
+            .Where(p => FormatRegistry.FindById(p.TargetFormat) is { } format && FormatFields.Of(format).Any(x => x.Id == "geo"))
             .ToArray();
         Assert.NotEmpty(models);
         Assert.Contains(models, p => !FormatFields.IsShown(p.TargetFormat, off));
-        f.Load("/f/a.glb");
+        f.Load("/f/a.geojson");
         foreach (var preset in models)
             Assert.Contains(f.Window.DonutControl.Items!, item => item.Id == preset.Id);
-        RenderTests.Save(f.Window, "donut-fields-model3d-new-install.png");
-        Assert.Equal(f.Loc.Format("donut.files_same", 1, FormatRegistry.Get("glb").DisplayName), f.Window.DonutControl.CenterTitle);
+        RenderTests.Save(f.Window, "donut-fields-geo-new-install.png");
+        Assert.Equal(f.Loc.Format("donut.files_same", 1, FormatRegistry.Get("geojson").DisplayName), f.Window.DonutControl.CenterTitle);
     }
 
     [AvaloniaFact]
@@ -284,12 +284,12 @@ public class FieldSwitchTests
     {
         using var f = new Fixture();
         f.Store.Settings.TurnedOffFields = FormatFields.All.Where(x => x.CanTurnOff && !x.OnByDefault).Select(x => x.Id).ToList();
-        string[] files = ["/m/a.jpg", "/m/b.dwg", "/m/c.glb"];
+        string[] files = ["/m/a.jpg", "/m/b.dwg", "/m/c.geojson"];
         var profile = f.Profile(files);
         Assert.True(profile.IsFallback);
-        profile.PresetIds = ["to-dwg", "to-glb", "to-kml"];
+        profile.PresetIds = ["to-dwg", "to-geojson", "to-psd"];
         f.Load(files);
-        f.Face(["to-dwg", "to-glb"]);
+        f.Face(["to-dwg", "to-geojson"]);
         RenderTests.Save(f.Window, "donut-fields-mixed.png");
     }
 
@@ -309,17 +309,17 @@ public class FieldSwitchTests
     public void The_preset_library_leaves_out_turned_off_fields()
     {
         using var f = new Fixture();
-        f.Store.Settings.TurnedOffFields = ["model3d"];
+        f.Store.Settings.TurnedOffFields = ["cad"];
         var off = f.Store.Settings.TurnedOffFieldSet();
         var page = new PresetsPageViewModel(f.Store, f.Loc, AppHost.Get<WindowService>());
         Assert.All(page.Presets, p => Assert.True(FormatFields.IsShown(p.Preset.TargetFormat, off), p.Preset.Id));
-        Assert.Contains(page.Presets, p => p.Preset.Id == "to-stl");
-        page.Search = "glb";
+        Assert.Contains(page.Presets, p => p.Preset.Id == "to-dxf");
+        page.Search = "dwg";
         Assert.Empty(page.VisiblePresets);
         Assert.All(page.PlacePresets, p => Assert.True(FormatFields.IsShown(p.Preset.TargetFormat, off)));
         f.Store.Settings.TurnedOffFields.Clear();
         var enabled = new PresetsPageViewModel(f.Store, f.Loc, AppHost.Get<WindowService>());
-        Assert.Contains(enabled.Presets, p => p.Preset.Id == "to-glb");
+        Assert.Contains(enabled.Presets, p => p.Preset.Id == "to-dwg");
     }
 
     [AvaloniaFact]
@@ -353,20 +353,20 @@ public class FieldSwitchTests
     public async Task A_preset_whose_target_is_hidden_keeps_it_through_an_edit()
     {
         using var f = new Fixture();
-        f.Store.Settings.TurnedOffFields = ["model3d"];
+        f.Store.Settings.TurnedOffFields = ["geo"];
         var off = f.Store.Settings.TurnedOffFieldSet();
-        var preset = f.Add("gltf");
+        var preset = f.Add("kml");
         var editor = new PresetEditorViewModel(preset, f.Loc, off);
         Assert.All(editor.Targets, t => Assert.True(FormatFields.IsShown(t.Value, off), t.Value));
-        Assert.DoesNotContain(editor.Targets, t => t.Value is "gltf" or "glb" or "ply");
-        var name = FormatRegistry.Get("gltf").DisplayName;
-        Assert.Equal("gltf", editor.Target.Value);
+        Assert.DoesNotContain(editor.Targets, t => t.Value is "kml" or "geojson" or "gpx");
+        var name = FormatRegistry.Get("kml").DisplayName;
+        Assert.Equal("kml", editor.Target.Value);
         Assert.Null(editor.TargetSelection);
         Assert.Equal(name, editor.HiddenTarget);
         Assert.Equal(f.Loc.Format("presets.target_hidden", name), editor.HiddenTargetNote);
-        editor.Name = "Renamed model";
+        editor.Name = "Renamed map";
         Assert.True(editor.Apply());
-        Assert.Equal("gltf", preset.TargetFormat);
+        Assert.Equal("kml", preset.TargetFormat);
 
         var window = new PresetEditorWindow { DataContext = editor, Width = 440, Height = 900 };
         window.Show();
@@ -374,14 +374,14 @@ public class FieldSwitchTests
         {
             RenderTests.Pump();
             var box = window.GetVisualDescendants().OfType<ComboBox>().Single(c => c.Name == "TargetBox");
-            Assert.DoesNotContain(box.Items.OfType<Choice<string>>(), t => t.Value == "gltf");
+            Assert.DoesNotContain(box.Items.OfType<Choice<string>>(), t => t.Value == "kml");
             Assert.Null(box.SelectedItem);
             Assert.Equal(name, box.PlaceholderText);
             var note = Assert.Single(window.GetVisualDescendants().OfType<TextBlock>(), t => t.Text == editor.HiddenTargetNote);
             Assert.True(note.IsVisible);
-            Assert.Equal("gltf", editor.Target.Value);
+            Assert.Equal("kml", editor.Target.Value);
             Assert.True(editor.Apply());
-            Assert.Equal("gltf", preset.TargetFormat);
+            Assert.Equal("kml", preset.TargetFormat);
             RenderTests.Save(window, "preset-editor-hidden-target.png");
         }
         finally
@@ -395,10 +395,10 @@ public class FieldSwitchTests
             RenderTests.Pump();
             var popupEditor = Assert.IsType<PresetEditorViewModel>(popup.DataContext);
             var box = popup.GetVisualDescendants().OfType<ComboBox>().Single(c => c.Name == "TargetBox");
-            Assert.DoesNotContain(box.Items.OfType<Choice<string>>(), t => t.Value == "gltf");
+            Assert.DoesNotContain(box.Items.OfType<Choice<string>>(), t => t.Value == "kml");
             Assert.Null(box.SelectedItem);
             Assert.Equal(name, box.PlaceholderText);
-            Assert.Equal("gltf", popupEditor.Target.Value);
+            Assert.Equal("kml", popupEditor.Target.Value);
             RenderTests.Save(popup, "field-switch-hidden-target-popup.png");
         }
         finally

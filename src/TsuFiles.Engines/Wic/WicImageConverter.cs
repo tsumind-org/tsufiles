@@ -1,5 +1,5 @@
 // JPEG XR → images with the Windows Imaging Component, part of Windows (nothing to install or ship). WIC decodes,
-// ImageMagick does the rest as for any other picture (preset options, every image format it writes). PDF, ICNS,
+// ImageMagick does the rest as for any other picture (preset options, every image format it writes). PDF,
 // HEIC and traced SVG follow through PNG.
 
 using TsuFiles.Core.Conversion;

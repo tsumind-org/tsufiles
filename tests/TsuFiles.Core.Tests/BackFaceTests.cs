@@ -11,7 +11,8 @@ namespace TsuFiles.Core.Tests;
 public partial class BackFaceTests
 {
     private static ToolbarProfile BuiltIn(string id) => BuiltInData.CreateProfiles().Single(p => p.Id == id);
-    private static ToolbarProfile Schema58(string id) => BuiltInData.ProfilesSchema58().Single(p => p.Id == id);
+    // The schema 58 layout as schema 83 leaves it: no ICNS on the vector back, no 3D donut.
+    private static ToolbarProfile Schema58(string id) => Model3dIcnsRemovedTests.Without3dIcns(BuiltInData.ProfilesSchema58()).Single(p => p.Id == id);
 
     private static UserDataStore NewStore(TempDir dir)
     {

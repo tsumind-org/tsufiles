@@ -29,7 +29,6 @@ public static class FormatRegistry
         new("psb", "PSB", FormatCategory.Image, ["psb"]),
         new("tga", "TGA", FormatCategory.Image, ["tga", "icb", "vda", "vst"]),
         new("ppm", "PPM", FormatCategory.Image, ["ppm", "pgm", "pbm", "pnm"]),
-        new("icns", "ICNS", FormatCategory.Image, ["icns"]),
         new("apng", "APNG", FormatCategory.Image, ["apng"]),
         new("mng", "MNG", FormatCategory.Image, ["mng"]),
         new("qoi", "QOI", FormatCategory.Image, ["qoi"]),
@@ -335,15 +334,6 @@ public static class FormatRegistry
         new("ttml", "TTML", FormatCategory.Subtitle, ["ttml", "dfxp"]),
         new("sub", "MicroDVD", FormatCategory.Subtitle, ["sub"]),
         new("scc", "SCC", FormatCategory.Subtitle, ["scc"], Writable: false),
-
-        // 3D models
-        new("glb", "GLB", FormatCategory.Model3D, ["glb"]),
-        new("gltf", "glTF", FormatCategory.Model3D, ["gltf"]),
-        new("stl", "STL", FormatCategory.Model3D, ["stl"]),
-        new("obj", "OBJ", FormatCategory.Model3D, ["obj"]),
-        new("3mf", "3MF", FormatCategory.Model3D, ["3mf"]),
-        new("ply", "PLY", FormatCategory.Model3D, ["ply"]),
-        new("fbx", "FBX", FormatCategory.Model3D, ["fbx"], Writable: false),
 
         // Geospatial vector data (CSV with coordinates is a Data format and reaches these through the geo engine)
         new("geojson", "GeoJSON", FormatCategory.Geo, ["geojson"]),

@@ -19,11 +19,11 @@
             └──────────────────────────────────────────────┬──────────────────────────────────────┘
                                                            ▼
             ┌──────────────────────────── TsuFiles.Engines ────────────────────────────────────────┐
-            │ Built in: Magick (images, RAW) · PdfSharp · Pdfium · PdfPig · Svg.Skia · ICNS      │
+            │ Built in: Magick (images, RAW) · PdfSharp · Pdfium · PdfPig · Svg.Skia             │
             │ DocxWriter + PDF renderer (HWPX + rhwp) over DocumentReaders (DOCX,                │
             │   XLSX, XLS, ODS, PPTX, PDF, HTML, EPUB, MOBI, FB2, Markdown) · Spreadsheets       │
             │   · OOXML variants · E-mail · Signed files · Data · E-books · CAD · Subtitles      │
-            │   · 3D models                                                                      │
+            │   · Maps                                                                           │
             │ Bundled: rhwp (draws the PDFs) · 7-Zip (archives) · Markdig                        │
             │ Optional: FFmpeg · LibreOffice · Tesseract · ExifTool                              │
             └────────────────────────────────────────────────────────────────────────────────────┘

@@ -10,12 +10,10 @@ using TsuFiles.Engines.Email;
 using TsuFiles.Engines.Geo;
 using TsuFiles.Engines.Hwp;
 using TsuFiles.Engines.Hwp.Hwpx;
-using TsuFiles.Engines.Icns;
 using TsuFiles.Engines.Infrastructure;
 using TsuFiles.Engines.Magick;
 using TsuFiles.Engines.Media;
 using TsuFiles.Engines.Metadata;
-using TsuFiles.Engines.Models3D;
 using TsuFiles.Engines.Ocr;
 using TsuFiles.Engines.Office;
 using TsuFiles.Engines.Pdf;
@@ -51,7 +49,6 @@ public static class EngineRegistry
         new OoxmlConverter(),
         new ArchiveConverter(),
         new VectorConverter(),
-        new IcnsConverter(),
         new DocxWriterConverter(),
         new PdfTextConverter(),
         new PdfSlidesConverter(),
@@ -64,8 +61,6 @@ public static class EngineRegistry
         new ExifToolConverter(),
         new FfmpegConverter(loggers?.CreateLogger<FfmpegConverter>()),
         new CadConverter(),
-        new ModelConverter(),
-        new ImageTo3DConverter(),
         new GeoConverter(),
         new EbookConverter(),
         new TesseractConverter(),

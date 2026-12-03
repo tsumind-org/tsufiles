@@ -30,7 +30,7 @@ public class ProfileResetTests
         using var dir = new TempDir();
         var store = NewStore(dir);
         store.Profiles.Clear();
-        store.Profiles.AddRange(BuiltInData.ProfilesSchema58().Where(p => p.Id != "hwp")); // no layout since schema 82
+        store.Profiles.AddRange(BuiltInData.ProfilesSchema58().Where(p => p.Id is not ("hwp" or "models"))); // no layout since schemas 82, 83
         store.SaveLibrary();
 
         foreach (var profile in store.Profiles.ToList())

@@ -50,6 +50,8 @@ vi: Bỏ chuyển phông chữ (TTF, OTF, WOFF, EOT, FON), EPS/PS qua Ghostscrip
 en: Font conversion (TTF, OTF, WOFF, EOT, FON), EPS/PS through Ghostscript and making ISO images are gone; ISO images still open and extract
 vi: Bỏ định dạng HWP/HWPX (Hancom, Hàn Quốc) và gói H2Orestart/Java; Word, Excel, PowerPoint, TXT, Markdown, EPUB sang PDF vẫn chạy ngay sau khi cài
 en: HWP/HWPX (the Korean Hancom formats) and the H2Orestart/Java add-on are gone; Word, Excel, PowerPoint, TXT, Markdown and EPUB to PDF still work right after install
+vi: Bỏ mô hình 3D (GLB, glTF, STL, OBJ, 3MF, PLY, FBX), ảnh sang phù điêu 3D và biểu tượng macOS (ICNS): không thuộc công việc văn phòng
+en: 3D models (GLB, glTF, STL, OBJ, 3MF, PLY, FBX), pictures to 3D relief and macOS icons (ICNS) are gone: they are not office work
 vi: Linux và macOS tạm dừng: bản cuối cho hai hệ này là 2.4.1; chỉ bản Windows được phát hành
 en: Linux and macOS are paused: 2.4.1 is their last release; only Windows releases continue
 vi: Bỏ các bộ xử lý trùng lặp (Pandoc, Calibre, Apple Vision, Unhwp): mỗi loại tệp chỉ một cách chuyển, kết quả như nhau trên mọi máy; nhận dạng chữ dùng Tesseract
@@ -83,6 +85,7 @@ en: Links dragged from a browser (without the file) are no longer downloaded by 
 - **Language and theme follow the system:** a new install starts in the operating system's language (English when TsuFiles has no translation for it) and in the Night Owl style following the system's light or dark mode. Existing installs keep their language and theme. The CLI and the Linux/macOS install scripts speak Vietnamese on a Vietnamese system and English otherwise; `TSUFILES_LANG=vi` or `en` still chooses.
 - **Vietnamese and English only** (plan TG1): the other 20 UI languages and the fonts embedded for them (Arabic, Indic, Thai, Japanese, Korean, Chinese; about 35 MB) are gone. An install set to one of them opens in Vietnamese on a Vietnamese system and English otherwise; file names in other scripts still show through the system's fonts.
 - **Local AI tools removed** (plan TG1): Whisper captions, the Upscayl upscaler and document translation through Ollama are gone, with their presets, donut slices, engine downloads and the Manage Ollama window. They needed outside software and models, were slow and gave results that differed from one PC to another. Presets you made yourself stay in the library and now convert without the AI step; TsuFiles no longer talks to a local Ollama server.
+- **3D models and ICNS removed** (plan TG3): GLB, glTF, STL, OBJ, 3MF, PLY and FBX models, pictures to 3D relief and macOS icons (ICNS) are gone, with their presets, the 3D donut, the 3D models field and the SharpGLTF library; the "3D & CAD" palette tab is now "CAD". Settings move to schema 83; presets you made yourself stay in the library and say that no engine converts them.
 - **Design standard v5:** the Night Owl palette is read at build time from the TsuDEV design tokens (owl purple #A970FF / #7C3AED, shared surfaces, 3:1 button borders); files.tsudev.com uses the same tokens, the Lexend heading font and the soft corner set, follows the system light/dark mode on first visit and has a new [/security](https://files.tsudev.com/security/) page with third-party-verifiable evidence (SSL Labs, Observatory, Scorecard, Best Practices, VirusTotal).
 
 ### Chi tiết (tiếng Việt)
@@ -168,6 +171,11 @@ en: Links dragged from a browser (without the file) are no longer downloaded by 
   HWP/HWPX, preset Sang HWPX/HWP, donut HWP dựng sẵn và gói H2Orestart + Java cho LibreOffice. Bộ dựng PDF có sẵn
   (Word, Excel, PowerPoint, TXT, Markdown, HTML, EPUB... sang PDF không cần Office) vẫn giữ: nó dùng HWPX làm tệp tạm
   bên trong rồi vẽ PDF bằng rhwp, người dùng không thấy bước này. Cài đặt lên schema 82; preset bạn tự tạo vẫn giữ.
+- **Bỏ mô hình 3D, ảnh sang phù điêu 3D và ICNS** (Phase TG3): TsuFiles tập trung vào tệp văn phòng. Không còn chuyển
+  GLB, glTF, STL, OBJ, 3MF, PLY, FBX, tạo phù điêu 3D từ ảnh, hay đọc/ghi biểu tượng macOS (ICNS; macOS đang tạm dừng).
+  Donut "Mô hình 3D", lĩnh vực "Mô hình 3D", tab "3D & CAD" (nay là "CAD") và các preset Sang GLB/STL/OBJ/3MF/PLY/glTF/ICNS
+  rời khỏi thư viện; gói SharpGLTF không còn đi kèm. Cài đặt lên schema 83; preset bạn tự tạo vẫn giữ (báo không có bộ
+  xử lý). Donut 3D có đuôi tệp bạn tự thêm vẫn giữ, chỉ bỏ các đuôi 3D.
 - **Bộ nhận diện chuẩn v5** (tsudev-standards v5.4.0, phiếu STD50): màu Cú đêm đọc lúc build từ token chuẩn
   (`.standards/tokens/`): tím logo cú `#A970FF` (Tối) / `#7C3AED` (Sáng), nền và chữ theo lớp nền chung, viền nút đạt
   3:1. Website files.tsudev.com dùng cùng token, font tiêu đề Lexend, bộ bo góc "mềm", lần đầu theo chế độ sáng/tối của

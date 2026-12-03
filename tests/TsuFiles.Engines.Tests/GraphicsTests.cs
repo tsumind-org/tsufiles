@@ -1,5 +1,5 @@
 // Images and vector graphics: the extra raster formats (JPEG XL, JPEG 2000, PSD, TGA, PPM, XCF, camera RAW,
-// EMF/WMF), SVG → PDF/PNG, SVGZ, ICNS and Illustrator files.
+// EMF/WMF), SVG → PDF/PNG, SVGZ and Illustrator files.
 
 using System.IO.Compression;
 using System.Text;
@@ -9,7 +9,6 @@ using PdfSharp.Pdf.IO;
 using SkiaSharp;
 using TsuFiles.Core.Conversion;
 using TsuFiles.Core.Presets;
-using TsuFiles.Engines.Icns;
 using TsuFiles.Engines.Magick;
 using TsuFiles.Engines.Vector;
 
@@ -514,94 +513,6 @@ public class GraphicsTests(EngineFixture fx) : IClassFixture<EngineFixture>
         Assert.Contains("not an SVG", job.Files.Single().ErrorDetail);
     }
 
-    // ───────────────────────── ICNS ─────────────────────────
-
-    [Fact]
-    public async Task Icns_holds_every_size_as_a_padded_square()
-    {
-        var dir = fx.NewFolder();
-        var source = EngineFixture.MakeImage(dir, "app.png", MagickFormat.Png, 300, 200);
-
-        var job = await fx.ConvertAsync([source], new Preset { TargetFormat = "icns" });
-
-        AssertDone(job);
-        var entries = IcnsFile.Parse(File.ReadAllBytes(job.Outputs.Single()));
-        Assert.Equal(["TOC ", "icp4", "ic11", "icp5", "ic12", "ic07", "ic13", "ic08", "ic14", "ic09", "ic10"], entries.Select(e => e.Type));
-        foreach (var (type, size) in IcnsFile.WrittenTypes)
-        {
-            using var icon = new MagickImage(entries.Single(e => e.Type == type).Data);
-            Assert.Equal(MagickFormat.Png, icon.Format);
-            Assert.Equal(((uint)size, (uint)size), (icon.Width, icon.Height));
-        }
-        using var large = new MagickImage(entries.Single(e => e.Type == "ic10").Data);
-        Assert.Equal(0, Pixel(large, 512, 20).A);    // padding above the landscape picture
-        Assert.Equal(255, Pixel(large, 512, 512).A); // the picture itself
-    }
-
-    [Fact]
-    public async Task Icns_converts_back_from_its_largest_image()
-    {
-        var dir = fx.NewFolder();
-        var source = EngineFixture.MakeImage(dir, "app.png", MagickFormat.Png, 256, 256);
-        var icns = (await fx.ConvertAsync([source], new Preset { TargetFormat = "icns" })).Outputs.Single();
-
-        var png = await fx.ConvertAsync([icns], new Preset { TargetFormat = "png", Output = { FileNamePattern = "{name}_icon" } });
-        var jpg = await fx.ConvertAsync([icns], new Preset { TargetFormat = "jpg", Image = { Resize = ResizeMode.LongEdge, LongEdge = 100 } });
-
-        AssertDone(png);
-        AssertDone(jpg);
-        using (var image = new MagickImage(png.Outputs.Single()))
-            Assert.Equal((1024u, 1024u), (image.Width, image.Height));
-        using (var image = new MagickImage(jpg.Outputs.Single()))
-            Assert.Equal((100u, 100u), (image.Width, image.Height));
-    }
-
-    [Fact]
-    public async Task Legacy_and_jpeg_2000_icns_entries_are_read()
-    {
-        var dir = fx.NewFolder();
-        var mask = new byte[128 * 128];
-        mask.AsSpan(0, 64 * 128).Fill(255); // top half opaque, bottom half transparent
-        var legacy = Path.Combine(dir, "legacy.icns");
-        File.WriteAllBytes(legacy, GraphicsBuilders.Icns(
-            ("is32", GraphicsBuilders.LegacyRgb(16, 200, 0, 0)),
-            ("s8mk", Enumerable.Repeat((byte)255, 256).ToArray()),
-            ("it32", GraphicsBuilders.LegacyRgb(128, 0, 180, 40, it32: true)),
-            ("t8mk", mask)));
-
-        using var jp2Source = new MagickImage(MagickColors.Navy, 256, 256);
-        var jpeg2000 = Path.Combine(dir, "jp2.icns");
-        File.WriteAllBytes(jpeg2000, GraphicsBuilders.Icns(
-            ("il32", GraphicsBuilders.LegacyRgb(32, 0, 0, 200)),
-            ("ic08", jp2Source.ToByteArray(MagickFormat.Jp2))));
-
-        var job = await fx.ConvertAsync([legacy, jpeg2000], new Preset { TargetFormat = "png" });
-
-        AssertDone(job);
-        using (var image = new MagickImage(job.Outputs.Single(o => Path.GetFileName(o) == "legacy.png")))
-        {
-            Assert.Equal((128u, 128u), (image.Width, image.Height)); // it32 is larger than is32
-            var top = Pixel(image, 64, 32);
-            Assert.True(top.G > 170 && top.R < 10 && top.A == 255, top.ToString());
-            Assert.Equal(0, Pixel(image, 64, 100).A);
-        }
-        using (var image = new MagickImage(job.Outputs.Single(o => Path.GetFileName(o) == "jp2.png")))
-        {
-            Assert.Equal((256u, 256u), (image.Width, image.Height));
-            Assert.True(Pixel(image, 10, 10).B > 100);
-        }
-    }
-
-    [Fact]
-    public void Icns_rle_decodes_literal_and_repeat_runs()
-    {
-        byte[] data = [.. Enumerable.Range(0, 300).Select(i => (byte)(i < 100 ? i : 7))];
-
-        var decoded = IcnsFile.UnpackBits(GraphicsBuilders.PackBits(data), data.Length);
-
-        Assert.Equal(data, decoded);
-    }
-
     // ───────────────────────── Illustrator ─────────────────────────
 
     [Fact]
@@ -648,9 +559,6 @@ public class GraphicsTests(EngineFixture fx) : IClassFixture<EngineFixture>
     [InlineData("ai", "png", "vector,pdfium")]
     [InlineData("raw", "jpg", "magick")]
     [InlineData("xcf", "psd", "magick")]
-    [InlineData("png", "icns", "icns")]
-    [InlineData("icns", "webp", "icns")]
-    [InlineData("pdf", "icns", "pdfium,icns")]
     [InlineData("psd", "pdf", "pdfsharp")]
     public void Graphics_routes_use_the_expected_engines(string from, string to, string engines)
     {

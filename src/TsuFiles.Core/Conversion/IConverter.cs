@@ -16,7 +16,7 @@ namespace TsuFiles.Core.Conversion;
 /// </param>
 /// <param name="ImageSourcesOnly">
 /// The edge is used only in routes that start from a raster image (<see cref="Formats.FormatCategory.Image"/>): image
-/// tracing may follow ICNS → PNG, but must never redraw a PDF, a vector drawing or a video frame that became a PNG.
+/// tracing may follow JPEG XR → PNG, but must never redraw a PDF, a vector drawing or a video frame that became a PNG.
 /// </param>
 /// <param name="NotForImageSources">
 /// The opposite: never used in routes that start from a raster image. PDF → SVG through LibreOffice keeps a PDF's

@@ -6,9 +6,8 @@ TsuFiles chooses engines automatically. Settings → *Engines* shows their statu
 | Engine | How it gets there | Handles |
 |---|---|---|
 | ImageMagick (Magick.NET) | built in (library) | JPG, PNG, WEBP, TIFF, BMP, GIF, ICO, AVIF, JPEG XL, JPEG 2000, PSD/PSB, TGA, PPM, MNG, QOI, DDS, PCX, CUR, XPM, XBM, WBMP, PAM, PFM, SGI, Sun Raster, MIFF ↔ each other, and **APNG** (TsuFiles's own reader and writer); HEIC (written with FFmpeg), XCF, camera RAW (LibRaw), DICOM (uncompressed ones by TsuFiles's own reader), **FITS** (TsuFiles's own reader; TIFF at the file's own depth by TsuFiles's own writer), Photo CD, OpenEXR, Radiance HDR, EMF/WMF (Windows), the photo of an iPhone LIVP and the merged picture of a Krita KRA read |
-| Windows Imaging Component | part of Windows (Windows only) | **JPEG XR** (JXR, WDP, HDP; HDR screenshots of Windows) → the images ImageMagick writes, and PDF, ICNS, HEIC and SVG through PNG; HDR tone-mapped to SDR |
+| Windows Imaging Component | part of Windows (Windows only) | **JPEG XR** (JXR, WDP, HDP; HDR screenshots of Windows) → the images ImageMagick writes, and PDF, HEIC and SVG through PNG; HDR tone-mapped to SDR |
 | Vector graphics | built in (Svg.Skia, SkiaSharp, ACadSharp) | **SVG/SVGZ → PDF (vector) and images**, SVG ↔ SVGZ, **SVG → DXF** (→ DWG with the CAD engine), **raster images → SVG (tracing)**, PDF-compatible AI → PDF, **HP-GL / HP-GL/2 plot files (PLT) → SVG**, PDF and images (pen moves, packed PE polylines, arcs and filled polygons; text labels are not drawn), **Tajima DST embroidery → SVG** (stitches as lines, a palette colour per thread; → PNG, JPG, PDF from there) |
-| ICNS | built in | images → ICNS (16–1024 px), ICNS → images |
 | PDFsharp | built in (library) | images → PDF (CMYK pictures stay CMYK), merge, split, page ranges, page organising, lossless rotate and crop-box edits, pages per sheet (N-up), spreadsheet print-studio assembly, **compression** (smaller PDFs, see below), PDFs without their metadata |
 | PDFium | built in (library) | PDF → images (multi-page TIFF/GIF supported) |
 | Text & Markdown (Markdig) | built in (library) | **Markdown → HTML, TXT**; **TXT, LOG, PY, PAC, BAT, CMD, COMMAND, LUA, CSS, PS1, SQL, AHK, INI, RSC, C, H, CPP, CC, CXX, HPP, HH, HXX, CS, DART, HQL, DBML, JAVA → UTF-8 TXT**, preserving source text without running scripts (and → PDF / DOCX through the built-in PDF renderer or LibreOffice) |
@@ -25,8 +24,6 @@ TsuFiles chooses engines automatically. Settings → *Engines* shows their statu
 | **E-books** | built in | **EPUB, MOBI/AZW/AZW3/PRC, FB2, HTMLZ, TXTZ → EPUB, PDF, TXT, HTML, Markdown, FB2, HTMLZ, TXTZ**; HTML, Markdown, TXT, DOCX → EPUB/FB2/HTMLZ/TXTZ; HTML → TXT; comics CBZ/CBR/CB7/CBT/CBC → PDF, EPUB, CBZ; PDF → CBZ; AZW4 → PDF; **EPUB ↔ KEPUB** (Kobo) |
 | CAD (ACadSharp + built-in renderer) | built in (library) | **DWG ↔ DXF**; DWG/DXF → **PDF** (vector), **SVG**, PNG, JPG, WEBP, TIFF, BMP, GIF, ICO, AVIF |
 | **Subtitles** | built in | **SRT, ASS/SSA, WebVTT, SAMI (SMI), LRC, TTML, MicroDVD, SCC → SRT, ASS, WebVTT, SAMI, LRC, TTML, MicroDVD**, always UTF-8 (Korean CP949 / EUC-KR files read correctly) |
-| 3D models (SharpGLTF for glTF) | built in (library) | **GLB, glTF, STL, OBJ (+ MTL), 3MF, PLY ↔ each other**; FBX → each of them; → PNG, JPG, … (an isometric preview) |
-| Pictures to 3D relief | built in | **PNG, JPG, WEBP, … (every picture ImageMagick reads) → GLB, glTF, STL, OBJ, 3MF, PLY**: a relief, brighter areas higher |
 | **Geospatial vector data** | built in | **GeoJSON, KML, KMZ, GPX, Shapefile ↔ each other and CSV** (longitude / latitude or WKT); Garmin FIT (activities, read only) → each of them and CSV; projected Shapefiles (UTM, Web Mercator, Lambert, Albers) are converted to WGS 84; through CSV to XLSX, JSON, … (see below) |
 | Archives (7-Zip) | bundled with the installer (`engines/7zip`, ~2.5 MB) + built-in readers | ZIP (including ANSYS Workbench WBPZ), 7Z, RAR, TAR (+ GZ/BZ2/XZ/Z/7Z/LZ), CAB, ISO, DMG, split (.001), Minecraft and Modrinth packs, … **→ folder, ZIP, 7Z, TAR, TAR.GZ/BZ2/XZ, the packs**; ALZ, EGG, lzip read in-process; "Compress into one archive" for any files |
 | LibreOffice | **optional download** (~350 MB, 1.2 GB on disk) | older and rare formats only: DOC, XLS, PPT, RTF and OpenDocument → PDF and to each other, output as DOCX/ODT/ODS/ODP; read-only formats (see below) → PDF and their kind's editable formats; FODT, OpenDocument templates (OTT, OTS, OTP) and XLT out; SVG → EMF/WMF/ODG, a PDF page → SVG |
@@ -329,8 +326,6 @@ Windows 11 ARM64 and, with both pins filled in, builds a trial package (artifact
   every font whole (13 MB for one line of Korean). SVG → images is rendered at its final size: the preset's DPI, at
   least 1024 px on the long edge, or exactly the preset's resize target. External files next to the SVG are
   loaded; nothing is fetched from the network and scripts don't run.
-- **ICNS** files are written with every size iconutil makes (16–1024 px, PNG), the picture centred on a transparent
-  square; reading takes the largest image (PNG, JPEG 2000 or the old RLE + mask entries).
 - **Illustrator** files saved with "Create PDF compatible file" (the default since Illustrator 9) are PDFs and need
   nothing extra; PostScript-based ones are refused with a message (`error.ai_postscript`).
 - **CMYK pages** (#1027): PDFium renders RGB only, so a CMYK PDF or Illustrator file becomes an RGB picture.
@@ -339,7 +334,7 @@ Windows 11 ARM64 and, with both pins filled in, builds a trial package (artifact
 
 Built in (`Vector/Tracing`), no Potrace or other program: TsuFiles's own code, written from published descriptions of the
 steps (no code of Potrace, AutoTrace or VTracer is used). Every raster format ImageMagick reads (PNG, JPG, BMP, GIF,
-WEBP, TIFF, HEIC, PSD, RAW, DICOM, …) is traced, and other raster images through PNG (ICNS, APNG). Only raster images are traced:
+WEBP, TIFF, HEIC, PSD, RAW, DICOM, …) is traced, and other raster images through PNG (JPEG XR, APNG). Only raster images are traced:
 PDF, EPS, PS, AI, EMF/WMF, CDR, documents and videos are never redrawn from a rendering, so without a real vector
 route they have no SVG target (PDF → SVG, for example, needs LibreOffice). The first frame or page is used, turned upright, in sRGB. The SVG has the picture's pixel size
 (`width`/`height`/`viewBox` in pixels), so it lines up with the original.
@@ -992,82 +987,14 @@ and writes the files; TsuFiles's own renderer draws them with SkiaSharp (one dra
   segments in total; beyond that the drawing is cut short with a warning in the log. Damaged or truncated files fail
   with "The file is not a valid DWG/DXF drawing or is damaged: …".
 
-## 3D models
+## 3D models, pictures to 3D relief and ICNS (removed)
 
-`TsuFiles.Engines/Models3D` converts GLB, glTF, STL, OBJ, 3MF and PLY into each other, and FBX into any of them, in
-managed code: every reader
-fills one in-memory model (`Model3D`: parts with positions, normals, UVs, vertex colours and triangles; materials
-with a base colour and a base colour texture) and every writer takes it, so each pair is one step. glTF and GLB are
-read and written with [SharpGLTF](https://github.com/vpenades/SharpGLTF) (MIT); STL, OBJ/MTL, PLY, 3MF and the FBX
-reader are TsuFiles's own code. No native library (Assimp, the FBX SDK) and no download.
-
-- **Units**: STL, OBJ and PLY have none; they are read and written as **millimetres**, as slicers and CAD programs
-  treat them. 3MF has a `unit` attribute (micron to metre) and is written in millimetres. glTF is metres. So a 20 mm
-  STL cube is 0.02 m in GLB and 20 mm again in STL. FBX has `UnitScaleFactor` (centimetres per unit, 1 when
-  missing). There is no preset option for another unit.
-- **Axes** follow Blender's defaults: STL, 3MF and PLY are Z up, OBJ and glTF Y up, so a part standing on a printer's
-  bed stands upright in a glTF viewer and comes back on its base. FBX says which axis is up (`UpAxis`, `CoordAxis`
-  and their signs in GlobalSettings; the front axis follows, as FBX is right-handed), so 3ds Max's Z-up files stand
-  up too.
-- **Structure**: node hierarchies, 3MF components and build items are flattened: every mesh instance becomes a part in
-  world coordinates (one glTF node / OBJ object / 3MF object per part). Polygons are triangulated (ear clipping, so
-  concave faces are right). OBJ negative indices, `\` line continuations and 0–255 vertex colours are understood.
-- **Vertices**: binary STL is streamed in blocks and vertices are merged by position (a 1,000,000-triangle STL
-  converts to GLB in a few seconds with about 150 MB of memory). STL normals are not kept: GLB written from STL has
-  none, which glTF viewers must shade flat; STL output gets facet normals from the winding. 3MF output welds vertices
-  by position, so meshes split for normals or UVs stay closed for slicers.
-- **Colours**: vertex colours are kept as sRGB and converted to linear for glTF `COLOR_0`; material colours are glTF's
-  linear base colour, OBJ's `Kd` as it is and 3MF's sRGB `displaycolor`. glTF materials are written metallic-roughness,
-  not metallic, roughness 0.8.
-
-What each format keeps:
-
-| Format | Read | Written |
-|---|---|---|
-| GLB / glTF | default scene (else all root nodes), triangles, strips and fans, `POSITION`, `NORMAL`, `TEXCOORD_n` of the base colour texture, `COLOR_0`, base colour factor and texture (metallic-roughness or specular-glossiness), double-sided; `.gltf` with embedded (data URI) or separate `.bin` and picture files | one node and mesh per part, 16- or 32-bit indices, PNG/JPEG textures (others are converted to PNG); **`.gltf` is one self-contained file** (its buffer is a base64 data URI, about a third larger than GLB) |
-| STL | binary (also with a header starting with "solid") and ASCII (one part per `solid`) | binary, one solid |
-| OBJ + MTL | `o` / `g` / `usemtl` as parts, `v` (+ r g b), `vt`, `vn`, faces of any size; `mtllib` with `Kd`, `d` / `Tr`, `map_Kd` (options skipped) next to the file | **the `.mtl` and the textures are written next to the `.obj`** (`name.obj`, `name.mtl`, `name_texture.png`, named like the output); vertex colours as `v x y z r g b` |
-| 3MF | objects, components (also in other model parts, as Bambu Studio writes them), build transforms, base materials, colour groups (materials extension); `support` / `other` objects skipped | one object per part, base materials from material colours, a colour group from vertex colours |
-| FBX (read only) | binary 6.x–7.x (64-bit records from 7.5, zlib-compressed arrays) and ASCII; mesh geometry with polygons of any size, the first normal, UV, colour and material layer (by polygon vertex, control point or polygon, or all the same; direct or indexed); the model hierarchy from the connections with translation, rotation (every Euler order, pre- / post-rotation, pivots and offsets), scaling and geometric transforms; property templates from Definitions; material `DiffuseColor` and `Opacity`; the diffuse texture embedded (Video `Content`) or named next to the file; animation, skins, blend shapes, NURBS, cameras and lights skipped (the rest pose is read) | — (not written) |
-| PLY | ASCII, binary little / big endian; vertex position, normal, UV (`s`/`t`, `u`/`v`, `texture_u`/`texture_v`), colours of any type; face lists with per-corner `texcoord` and face colours; `comment TextureFile`; other elements skipped | binary little endian, one mesh; material colours become vertex colours |
-
-Lost on the way (no place in the target): **STL** keeps only the triangles (no colours, UVs, normals or materials);
-**PLY** has no materials (their colours become vertex colours, textures are dropped); **OBJ** has no standard vertex
-colours (the common `v x y z r g b` extension is written and read; alpha is lost); **3MF** output has no normals, UVs or
-textures; and every format drops what TsuFiles's model has no place for: animations, skins, morph targets, cameras,
-lights, metallic / roughness / normal / emissive maps, and lines and points. Draco- and meshopt-compressed glTF fail with
-a clear message, as do damaged files ("cut short", an index that does not exist, no triangles).
-
-**Files a model refers to** (OBJ's `.mtl` and textures, glTF's separate buffers and pictures, PLY's `TextureFile`,
-FBX's texture names) are read only from the model's folder or a folder below it. A path that climbs out (`../`) or
-points anywhere else is looked up by its name in the model's folder instead, so a downloaded model cannot pull a
-picture from elsewhere on the disk into its output.
-
-**3D → pictures**: a small software rasteriser (`MeshRenderer`) draws an isometric view from the front right, above,
-with one light and flat shading per triangle, vertex colours or the texture interpolated across it, and a z-buffer,
-at 2048 px and scaled down to 1024 px for smooth edges, on a transparent background. The preset's image options
-(resize, background for JPG, quality) apply as for other pictures.
-
-**Pictures → 3D relief** (`ImageTo3DConverter`, engine `image3d`): every picture ImageMagick reads (PNG, JPG, WebP,
-HEIC, camera RAW, …; not EMF/WMF) becomes a relief in any of the six formats, only as a direct conversion (a picture
-never reaches a model through another format). The picture is turned upright and scaled down to at most 200 × 200
-grid points, one per pixel; its longer side is **100 mm** (from the first pixel's centre to the last one's), the other in
-proportion. Each point stands on a **2 mm base** plus **8 mm × its brightness** (Rec. 601 luma) × its opacity, so white
-is 10 mm high and black or transparent pixels 2 mm. The mesh is one closed solid (the top grid, the same grid flat
-underneath and four walls; every edge is shared by two triangles), so slicers take it as it is, and the picture reads
-upright seen from above. GLB, glTF and OBJ get the picture as the material's texture (a PNG at the grid's size), 3MF and
-PLY vertex colours, STL none; transparent pixels are light grey (#D9D9D9) and the walls take their edge pixels' colour.
-A 200 × 200 grid is about 160,000 triangles, some 8 MB as STL.
-
-Tests (`tests/TsuFiles.Engines.Tests/ModelTests.cs`) build a cube, a sphere and a fan of coloured triangles in code and
-convert each through every format pair, checking triangle counts, bounds, signed volume (winding), normals, UVs,
-colours and materials where both formats keep them; hand-written STL, OBJ, PLY, 3MF and glTF files cover the reading
-details, and a generated 1,000,000-triangle STL the speed. `FbxTests.cs` writes FBX files in code (`FbxBuilder`:
-binary 7.4 and 7.5, plain and compressed arrays, ASCII): a cube under a moved parent, turned and scaled, with a
-templated material and an embedded or neighbouring texture, Z-up files in metres, rotation orders, concave polygons and
-materials by polygon, and every cut or flipped byte of a file, which must read or fail with a clear message. The relief
-tests draw pictures in code and check that the mesh is closed, the sizes and heights above, transparency, the 200-point
-grid and every output format.
+Removed in settings schema 83 (Phase TG3 G3c, 03/12/2026): GLB, glTF, STL, OBJ, 3MF, PLY and FBX models, the pictures →
+3D relief engine (`image3d`) and macOS icons (ICNS) are not office work, and macOS is paused (ADR-0008). Their engines
+(`model3d`, `image3d`, `icns`), presets, the 3D donut and the "3D models" field are gone; settings and libraries of
+older versions are migrated (`SettingsMigrations`, `Model3dIcnsRemovedTests`). A preset of the user's own with one of
+these targets stays and says no engine converts it. SharpGLTF is no longer a dependency. To bring them back, restore
+`src/TsuFiles.Engines/Models3D` and `Icns` from git history (the commit before this removal).
 
 ## Geospatial data (GeoJSON, KML / KMZ, GPX, Shapefile, CSV, FIT)
 

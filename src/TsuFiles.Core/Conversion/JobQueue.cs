@@ -451,7 +451,7 @@ public sealed partial class JobQueue : IAsyncDisposable
 
     /// <summary>
     /// "Merge images": the pictures go, in order, into one image named after the first, in the first one's format for
-    /// "same as source" (PNG when that one can't be written). A picture the joiner doesn't read as it is (ICNS, JPEG XR,
+    /// "same as source" (PNG when that one can't be written). A picture the joiner doesn't read as it is (HEIC, JPEG XR,
     /// SVG, …) becomes a plain PNG in the work directory first; the preset's options apply once, as the pictures merge.
     /// </summary>
     private async Task RunMergedImagesAsync(ConversionJob job, RoutePlanner planner, string workDir, IImageJoiner joiner)

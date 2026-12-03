@@ -15,7 +15,7 @@ public partial class UserDataStoreTests
         using var dir = new TempDir();
         var store = new UserDataStore(dir.Path);
         store.Load();
-        string[] expected = ["cad", "model3d", "geo", "game", "design", "science", "writing", "video-pro", "audio-pro", "legacy"];
+        string[] expected = ["cad", "geo", "game", "design", "science", "writing", "video-pro", "audio-pro", "legacy"];
         Assert.Equal(expected, store.Settings.TurnedOffFields);
         Assert.Equal(FormatFields.All.Where(f => f.CanTurnOff && !f.OnByDefault).Select(f => f.Id), store.Settings.TurnedOffFields);
         Assert.DoesNotContain("developer", store.Settings.TurnedOffFields);
@@ -75,7 +75,7 @@ public partial class UserDataStoreTests
         using var dir = new TempDir();
         var store = new UserDataStore(dir.Path);
         store.Load();
-        string[] slots = ["to-jpg", "to-glb"];
+        string[] slots = ["to-jpg", "to-dwg"];
         store.Profiles.Single(p => p.Id == "images").PresetIds = [.. slots];
         store.Presets.Add(new Preset { Id = "test-field-custom", TargetFormat = "png" });
         store.SaveLibrary();
@@ -125,8 +125,8 @@ public partial class UserDataStoreTests
         using var dir = new TempDir();
         var store = new UserDataStore(dir.Path);
         store.Load();
-        Assert.Contains("model3d", store.Settings.TurnedOffFields);
-        string[] slots = ["to-png", "to-glb"];
+        Assert.Contains("cad", store.Settings.TurnedOffFields);
+        string[] slots = ["to-png", "to-dwg"];
         store.Profiles.Single(p => p.Id == "images").PresetIds = [.. slots];
         store.SaveSettings();
         store.SaveLibrary();
@@ -159,7 +159,7 @@ public partial class UserDataStoreTests
         var off = store.Settings.TurnedOffFieldSet();
         Assert.False(FormatFields.IsShown("dwg", off));
         Assert.True(FormatFields.IsShown("png", off));
-        Assert.True(FormatFields.IsShown("glb", off));
+        Assert.True(FormatFields.IsShown("geojson", off));
         store.SaveSettings();
         var again = new UserDataStore(dir.Path);
         again.Load();
@@ -700,7 +700,7 @@ public partial class UserDataStoreTests
         var store = new UserDataStore(dir.Path);
         store.Load();
 
-        Assert.Equal(["magick", "markdown", "spreadsheet", "ooxml", "docx-writer", "pdf-text", "pdf-slides", "email", "data", "vector", "icns", "cad", "model3d", "geo", "archive", "ebook", "subtitle", "wic", "ffmpeg", "libreoffice"], store.Settings.EnginePriority);
+        Assert.Equal(["magick", "markdown", "spreadsheet", "ooxml", "docx-writer", "pdf-text", "pdf-slides", "email", "data", "vector", "cad", "geo", "archive", "ebook", "subtitle", "wic", "ffmpeg", "libreoffice"], store.Settings.EnginePriority);
         Assert.Equal(AppSettings.CurrentSchemaVersion, store.Settings.SchemaVersion);
     }
 
@@ -752,7 +752,7 @@ public partial class UserDataStoreTests
         var store = new UserDataStore(dir.Path);
         store.Load();
 
-        Assert.Equal(["magick", "markdown", "spreadsheet", "ooxml", "docx-writer", "pdf-text", "pdf-slides", "email", "data", "vector", "icns", "cad", "model3d", "geo", "archive", "ebook", "subtitle", "wic", "ffmpeg", "libreoffice"], store.Settings.EnginePriority);
+        Assert.Equal(["magick", "markdown", "spreadsheet", "ooxml", "docx-writer", "pdf-text", "pdf-slides", "email", "data", "vector", "cad", "geo", "archive", "ebook", "subtitle", "wic", "ffmpeg", "libreoffice"], store.Settings.EnginePriority);
         var ids = store.Profiles.Select(p => p.Id).ToList();
         Assert.Equal(ids.IndexOf("office") + 1, ids.IndexOf("spreadsheets"));
         Assert.Equal(ids.IndexOf("office") + 2, ids.IndexOf("presentations"));
@@ -767,7 +767,7 @@ public partial class UserDataStoreTests
     {
         // As written by 1.0.x with schema 5: no catalog presets, donuts or extensions.
         var presets = BuiltInData.CreatePresets()
-            .Where(p => BuiltInData.CatalogPresets().Concat(BuiltInData.CodecAndSubtitlePresets()).Concat(BuiltInData.ModelPresets()).Concat(BuiltInData.GeoPresets()).All(c => c.Id != p.Id)).ToList();
+            .Where(p => BuiltInData.CatalogPresets().Concat(BuiltInData.CodecAndSubtitlePresets()).Concat(BuiltInData.GeoPresets()).All(c => c.Id != p.Id)).ToList();
         var catalogIds = BuiltInData.CatalogProfiles().Select(p => p.Id).Append("subtitles").Append("models").Append("geo").ToHashSet();
         var profiles = BuiltInData.ProfilesSchema58().Where(p => !catalogIds.Contains(p.Id)).ToList();
         profiles.Single(p => p.Id == "images").Extensions = ["png", "jpg"];
@@ -781,8 +781,7 @@ public partial class UserDataStoreTests
         var ids = profiles.Select(p => p.Id).ToList();
         Assert.Equal(ids.IndexOf("text") + 1, ids.IndexOf("ebooks"));
         Assert.Equal(ids.IndexOf("cad") + 1, ids.IndexOf("data")); // schema 14, after fonts (gone with schema 81)
-        Assert.Equal(ids.IndexOf("data") + 1, ids.IndexOf("models")); // schema 15
-        Assert.Equal(ids.IndexOf("models") + 1, ids.IndexOf("geo")); // schema 25
+        Assert.Equal(ids.IndexOf("data") + 1, ids.IndexOf("geo")); // schema 25 after the 3D donut of schema 15, gone in schema 83
         Assert.Equal(ids.IndexOf("mixed") - 1, ids.IndexOf("geo"));
         Assert.Equal(ids.IndexOf("audio") + 1, ids.IndexOf("subtitles"));
         Assert.Contains("cr2", profiles.Single(p => p.Id == "images").Extensions);
@@ -813,7 +812,7 @@ public partial class UserDataStoreTests
 
         // The same donuts as a new install, less HWP (schema 82 takes away what schema 7 added).
         Assert.DoesNotContain(presets, p => p.Id == "to-hwp");
-        foreach (var expected in HwpRemovedTests.WithoutHwp(BuiltInData.ProfilesSchema58()))
+        foreach (var expected in Model3dIcnsRemovedTests.AsSchema83(BuiltInData.ProfilesSchema58()))
             Assert.Equal(expected.PresetIds, profiles.Single(p => p.Id == expected.Id).PresetIds);
         Assert.False(SettingsMigrations.ApplyToLibrary(6, presets, profiles)); // once only
     }
@@ -928,8 +927,9 @@ public partial class UserDataStoreTests
 
         // ... and, from schema 15, the 3D model engine before Pandoc (no CAD or archive engine in this list), from
         // schema 18 the PDF slides engine there too (no PDF text engine), from schema 21 the WIC engine (no FFmpeg),
-        // from schema 25 the geospatial engine after the 3D models engine. Schema 77 removes Pandoc.
-        Assert.Equal(["magick", "email", "data", "vector", "model3d", "geo", "pdf-slides", "wic", "libreoffice"], store.Settings.EnginePriority);
+        // from schema 25 the geospatial engine after the 3D models engine. Schema 77 removes Pandoc, schema 83 the 3D
+        // models engine.
+        Assert.Equal(["magick", "email", "data", "vector", "geo", "pdf-slides", "wic", "libreoffice"], store.Settings.EnginePriority);
     }
 
     [Fact]
@@ -1013,65 +1013,9 @@ public partial class UserDataStoreTests
         Assert.Contains("fods", profiles.Single(p => p.Id == "spreadsheets").Extensions);
         Assert.Contains("otp", profiles.Single(p => p.Id == "presentations").Extensions);
         Assert.Contains("fodg", profiles.Single(p => p.Id == "vector").Extensions);
-        foreach (var expected in HwpRemovedTests.WithoutHwp(BuiltInData.ProfilesSchema58()))
+        foreach (var expected in Model3dIcnsRemovedTests.AsSchema83(BuiltInData.ProfilesSchema58()))
             Assert.Equal(expected.PresetIds, profiles.Single(p => p.Id == expected.Id).PresetIds);
         Assert.False(SettingsMigrations.ApplyToLibrary(10, presets, profiles)); // once only
-    }
-
-    [Fact]
-    public void Version_14_libraries_get_3d_model_presets_and_their_donut_after_data()
-    {
-        // As written with schema 14: no 3D formats.
-        var modelIds = BuiltInData.ModelPresets().Select(p => p.Id).ToHashSet();
-        var geoIds = BuiltInData.GeoPresets().Select(p => p.Id).ToHashSet();
-        var presets = BuiltInData.CreatePresets().Where(p => !modelIds.Contains(p.Id) && !geoIds.Contains(p.Id)).ToList();
-        var profiles = BuiltInData.ProfilesSchema58().Where(p => p.Id is not ("models" or "geo")).ToList();
-
-        Assert.True(SettingsMigrations.ApplyToLibrary(14, presets, profiles));
-
-        Assert.Equal(["to-glb", "to-stl", "to-obj", "to-3mf", "to-ply", "to-gltf"], presets.Where(p => modelIds.Contains(p.Id)).Select(p => p.Id));
-        var ids = profiles.Select(p => p.Id).ToList();
-        Assert.Equal(ids.IndexOf("data") + 1, ids.IndexOf("models"));
-        Assert.Equal(ids.IndexOf("models") + 1, ids.IndexOf("geo")); // and, from schema 25, the geospatial donut
-        Assert.Equal(ids.IndexOf("mixed") - 1, ids.IndexOf("geo"));
-        var models = profiles.Single(p => p.Id == "models");
-        Assert.Equal(["glb", "gltf", "stl", "obj", "3mf", "ply", "fbx"], models.Extensions);
-        Assert.Equal(BuiltInData.ModelProfile().PresetIds, models.PresetIds);
-        Assert.False(SettingsMigrations.ApplyToLibrary(14, presets, profiles)); // once only
-    }
-
-    [Fact]
-    public void The_3d_donut_leaves_out_extensions_a_profile_of_the_user_takes()
-    {
-        var presets = BuiltInData.CreatePresets();
-        var profiles = BuiltInData.ProfilesSchema58().Where(p => p.Id is not ("models" or "geo")).ToList();
-        profiles.Insert(0, new ToolbarProfile { Id = "printing", Name = "Printing", Extensions = ["stl", "3mf"] });
-
-        Assert.True(SettingsMigrations.ApplyToLibrary(14, presets, profiles));
-
-        Assert.Equal(["glb", "gltf", "obj", "ply", "fbx"], profiles.Single(p => p.Id == "models").Extensions);
-    }
-
-    [Fact]
-    public void Version_21_libraries_learn_fbx_on_the_3d_donut_and_nothing_else()
-    {
-        // As written with schema 21: no FBX, and the user took PLY off the 3D donut.
-        var presets = BuiltInData.CreatePresets();
-        var profiles = BuiltInData.ProfilesSchema58();
-        var models = profiles.Single(p => p.Id == "models");
-        models.Extensions.RemoveAll(e => e is "fbx" or "ply");
-
-        Assert.True(SettingsMigrations.ApplyToLibrary(21, presets, profiles));
-
-        Assert.Equal(["glb", "gltf", "stl", "obj", "3mf", "fbx"], models.Extensions);
-        Assert.False(SettingsMigrations.ApplyToLibrary(21, presets, profiles)); // once only
-
-        // A donut of the user that already opens FBX files keeps them.
-        profiles = HwpRemovedTests.WithoutHwp(BuiltInData.ProfilesSchema58());
-        profiles.Single(p => p.Id == "models").Extensions.Remove("fbx");
-        profiles.Insert(0, new ToolbarProfile { Id = "games", Name = "Games", Extensions = ["fbx"] });
-        Assert.False(SettingsMigrations.ApplyToLibrary(21, presets, profiles));
-        Assert.DoesNotContain("fbx", profiles.Single(p => p.Id == "models").Extensions);
     }
 
     [Fact]
@@ -1114,7 +1058,7 @@ public partial class UserDataStoreTests
         Assert.False(SettingsMigrations.ApplyToLibrary(23, presets, profiles)); // once only
 
         // A donut of the user that already opens .potm files keeps them.
-        profiles = HwpRemovedTests.WithoutHwp(BuiltInData.ProfilesSchema58());
+        profiles = Model3dIcnsRemovedTests.AsSchema83(BuiltInData.ProfilesSchema58());
         profiles.Single(p => p.Id == "presentations").Extensions.Remove("potm");
         profiles.Insert(0, new ToolbarProfile { Id = "templates", Name = "Templates", Extensions = ["potm"] });
         Assert.False(SettingsMigrations.ApplyToLibrary(23, presets, profiles));
@@ -1122,7 +1066,7 @@ public partial class UserDataStoreTests
     }
 
     [Fact]
-    public void Version_24_libraries_get_geospatial_presets_and_their_donut_after_models()
+    public void Version_24_libraries_get_geospatial_presets_and_their_donut_after_data()
     {
         // As written with schema 24: no geospatial formats.
         var geoIds = BuiltInData.GeoPresets().Select(p => p.Id).ToHashSet();
@@ -1134,7 +1078,7 @@ public partial class UserDataStoreTests
         Assert.Equal(["to-geojson", "to-shp", "to-kml", "to-gpx", "to-kmz"], presets.Where(p => geoIds.Contains(p.Id)).Select(p => p.Id));
         Assert.Equal(["geojson", "shp", "kml", "gpx"], presets.Where(p => geoIds.Contains(p.Id)).Select(p => p.TargetFormat).Take(4));
         var ids = profiles.Select(p => p.Id).ToList();
-        Assert.Equal(ids.IndexOf("models") + 1, ids.IndexOf("geo"));
+        Assert.Equal(ids.IndexOf("data") + 1, ids.IndexOf("geo")); // after the 3D donut, which schema 83 took away
         Assert.Equal(ids.IndexOf("mixed") - 1, ids.IndexOf("geo"));
         var geo = profiles.Single(p => p.Id == "geo");
         Assert.Equal(["geojson", "kml", "kmz", "gpx", "shp", "fit"], geo.Extensions);
@@ -1190,7 +1134,7 @@ public partial class UserDataStoreTests
         var store = new UserDataStore(dir.Path);
         store.Load();
 
-        Assert.Equal(["magick", "cad", "model3d", "geo", "archive", "libreoffice"], store.Settings.EnginePriority);
+        Assert.Equal(["magick", "cad", "geo", "archive", "libreoffice"], store.Settings.EnginePriority); // 3D gone in schema 83
         Assert.Equal(AppSettings.CurrentSchemaVersion, store.Settings.SchemaVersion);
     }
 
@@ -1202,7 +1146,7 @@ public partial class UserDataStoreTests
         store.Load();
 
         var ids = store.Profiles.Select(p => p.Id).ToList();
-        Assert.Equal(ids.IndexOf("models") + 1, ids.IndexOf("geo"));
+        Assert.Equal(ids.IndexOf("data") + 1, ids.IndexOf("geo")); // the 3D donut between them left with schema 83
         var geo = store.Profiles.Single(p => p.Id == "geo");
         Assert.All(geo.PresetIds, id => Assert.NotNull(store.FindPreset(id)));
         Assert.Equal("shp", store.FindPreset("to-shp")!.TargetFormat);
@@ -1476,7 +1420,7 @@ public partial class UserDataStoreTests
         Assert.Equal(("pptx", "preset.pdf_slides"), (slides.TargetFormat, slides.NameKey));
         Assert.Equal("pdf-split", presets[presets.IndexOf(slides) - 1].Id); // where a new library has it
         var pdf = profiles.Single(p => p.Id == "pdf").PresetIds;
-        Assert.Equal(HwpRemovedTests.WithoutHwp(BuiltInData.ProfilesSchema58()).Single(p => p.Id == "pdf").PresetIds, pdf);
+        Assert.Equal(Model3dIcnsRemovedTests.AsSchema83(BuiltInData.ProfilesSchema58()).Single(p => p.Id == "pdf").PresetIds, pdf);
         Assert.Equal(pdf.IndexOf("to-docx") + 1, pdf.IndexOf("pdf-slides"));
         Assert.DoesNotContain("to-tiff", pdf);
         Assert.NotNull(presets.SingleOrDefault(p => p.Id == "to-tiff")); // still a preset to add again
@@ -1656,7 +1600,7 @@ public partial class UserDataStoreTests
         Assert.Equal(("pdf", PdfCompression.Ebook), (compress.TargetFormat, compress.Pdf.Compression));
         Assert.Equal("pdf-split", presets[presets.IndexOf(compress) - 1].Id); // where a new library has it
         Assert.DoesNotContain(profiles, p => p.PresetIds.Contains("compress-pdf"));
-        Assert.Equal(HwpRemovedTests.WithoutHwp(BuiltInData.ProfilesSchema58()).Single(p => p.Id == "pdf").PresetIds, profiles.Single(p => p.Id == "pdf").PresetIds);
+        Assert.Equal(Model3dIcnsRemovedTests.AsSchema83(BuiltInData.ProfilesSchema58()).Single(p => p.Id == "pdf").PresetIds, profiles.Single(p => p.Id == "pdf").PresetIds);
         Assert.False(SettingsMigrations.ApplyToLibrary(17, presets, profiles)); // once only
     }
 

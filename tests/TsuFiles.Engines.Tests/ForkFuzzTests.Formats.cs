@@ -8,33 +8,11 @@ using TsuFiles.Engines.Archives;
 using TsuFiles.Engines.Geo;
 using TsuFiles.Engines.Magick;
 using TsuFiles.Engines.Media;
-using TsuFiles.Engines.Models3D;
 
 namespace TsuFiles.Engines.Tests;
 
 public sealed partial class ForkFuzzTests
 {
-    [Theory]
-    [InlineData("stl")]
-    [InlineData("ply")]
-    [InlineData("obj")]
-    [InlineData("glb")]
-    [InlineData("3mf")]
-    public void Model_readers_survive_mutations(string format)
-    {
-        var folder = Directory.CreateDirectory(Path.Combine(_folder, "seed-" + format)).FullName;
-        var seed = File.ReadAllBytes(ModelBuilders.Save(ModelBuilders.Cube(), folder, "cube", format));
-        FuzzFile(format, seed, path => ModelBuilders.Load(path, format));
-    }
-
-    [Fact]
-    public void Fbx_parser_survives_mutations()
-    {
-        var path = Path.Combine(_folder, "seed.fbx");
-        FbxBuilder.WriteBinary(path, FbxBuilder.CubeScene());
-        FuzzFile("fbx", File.ReadAllBytes(path), p => FbxFormat.Read(p, null, CancellationToken.None));
-    }
-
     [Fact]
     public void Fit_reader_survives_mutations()
     {
