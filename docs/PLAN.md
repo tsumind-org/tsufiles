@@ -390,6 +390,32 @@ Nghiệm thu: số đo trước/sau trong PLAN; ADR cho thư viện mới; THREA
       `og-image.png` theo trả lời của bộ quy ước
 - [ ] `npm run build`, `check:a11y`, `check:theme`, `check:perf` xanh; deploy tầng 0 + kiểm production
 
+## Phase CN2 - Cập nhật một chạm + vị trí cài đặt chuẩn (phiếu DP-0003, trước bản phát hành kế)
+
+Bộ quy ước v13.22.0+: `APP_INTEGRITY.md` mục 2.7 + 8.1, `INSTALL_LOCATIONS.md`. Đối chiếu 04/12/2026: bảng ở `docs/ARCHITECTURE.md`
+mục "Vị trí cài đặt và dữ liệu". Luồng cập nhật hiện tại (`UpdateService`): tải bộ cài ⇒ SHA-256 theo `SHA256SUMS` ⇒ chữ ký khoá
+updater ⇒ phiên bản lớn hơn ⇒ Authenticode cùng nhà phát hành ⇒ chạy `Setup /SILENT /NORESTART` (hiện cửa sổ tiến trình của Setup;
+bản cài theo máy hiện UAC); lỗi tải mở trang tải trong trình duyệt. Thứ tự kiểm đã đúng mục 2.7 bước 2.
+
+- [ ] 👤 Quyết định: cài theo người dùng làm mặc định ⇒ mất menu tầng trên Windows 11 (gói thưa cần phạm vi máy) cho tới khi có chứng
+      chỉ ký tin cậy (SignPath, 📅 01/2027). Phương án đề xuất: mặc định theo người dùng, giữ `/ALLUSERS` cho ai cần menu Windows 11.
+- [ ] CN2a - Setup: mặc định `InstallScope.User`; cài mới vào `%LOCALAPPDATA%\Programs\TsuMIND\TsuFiles`, lối tắt
+      `Start Menu\Programs\TsuMIND\TsuFiles.lnk`; bản cập nhật giữ thư mục cũ (`PreviousInstall`); bản theo máy hiện có giữ phạm vi
+      tới khi người dùng cài lại (không tự hạ quyền giữa chừng). Test `TsuFiles.Setup.Tests` (sandbox).
+- [ ] CN2b - Dữ liệu (PR riêng, `INSTALL_LOCATIONS.md` mục 6): `%APPDATA%\TsuMIND\TsuFiles` chép từ `%APPDATA%\TsuFiles` lần chạy
+      đầu (theo khuôn `LegacyDataMigration`, ghi dấu, giữ chỗ cũ tới TM11); nhật ký sang `%LOCALAPPDATA%\TsuMIND\TsuFiles\Logs`; engine
+      sang `%LOCALAPPDATA%\TsuMIND\TsuFiles\Data\engines` (vài GB ⇒ đổi tên thư mục cùng ổ thay vì chép đôi, lùi về chép khi lỗi;
+      ghi lý do). CLI (`CliHost`), Setup (`SetupPaths`), gói Explorer (`TITLE_FILE` trong `TsuFilesExplorerMenu.c`) đọc cùng chỗ.
+      Test nâng cấp từ `v2.4.1-vn.1` (`MUST`).
+- [ ] CN2c - Cập nhật một chạm (mục 2.7): tiến trình tải + Huỷ trong chính hộp cập nhật; Setup chạy `/VERYSILENT` (không cửa sổ);
+      lưu và mở lại đúng màn hình sau khởi động lại; lỗi ⇒ một câu + **Thử lại** + liên kết **Tải thủ công** (không tự mở trình
+      duyệt); bản cài qua winget/Scoop ⇒ gọi trình quản lý gói, không ghi đè. Test năm ca (a)-(e) trong `TsuFiles.App.Tests`.
+- [ ] CN2d - Kênh: manifest winget `Scope: user` + `InstallerSwitches` im lặng; trang `/tai-ve/` ghi rõ cài theo người dùng.
+- [ ] CN2e - `app-integrity.json` (làm cùng INT1 đợt 2): `install_scope: "per-user"`, `silent_update: true` chỉ khi CN2c + test xong.
+
+Nghiệm thu: Setup/App/Core tests xanh; test nâng cấp 2.4.1 → bản mới giữ đủ cài đặt/preset/lịch sử; cổng 5e đạt (không LƯU Ý
+`install_scope`/`silent_update`); kiểm tay trên Windows thật: cài không UAC, cập nhật không cửa sổ Setup, gỡ không xoá dữ liệu.
+
 ## Phase chờ bên ngoài (giữ ở TM7b)
 
 - TM7XR: đồng bộ bộ quy ước v10.10.0 khi `tsumind-standards` có tag.

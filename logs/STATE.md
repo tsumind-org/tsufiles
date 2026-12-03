@@ -15,6 +15,9 @@
       ADR-0003). Rủi ro: không có thì không lên winget / CI deploy dừng sau 01/01.
 - [ ] **C - tầng 0/1 Cloudflare**: secret Environment `production` + `~/.config/tsumind/cloudflare-tsumind-workers.env` (AGENTS.md B.1).
 - [ ] **DỪNG - ruleset**: ruleset duyệt (phiếu `20261116-01` mục 2) + RQ1 ruleset ADR-0011 (phiên điều phối áp).
+- [ ] **DỪNG - CODEOWNERS** (DP-0002): duyệt + gộp PR #222 (`chu-so-huu` → `maintainers`, 0 lỗi CODEOWNERS trên nhánh). Rủi ro: thấp.
+- [ ] **C - quyết định** (Phase CN2): cài theo người dùng làm mặc định ⇒ mất menu tầng trên Windows 11 tới khi có chứng chỉ ký
+      tin cậy; đề xuất mặc định theo người dùng, giữ `/ALLUSERS` cho ai cần menu đó.
 - [ ] **C - pháp lý**: rà câu chữ `/privacy/`, `/terms/` (LEGAL_COMPLIANCE mục 7 O7, luật sư rà lần cuối).
 - [ ] **C - quyết định**: WEB2 - bỏ khối Linux ở `/tai-ve/` hay giữ lệnh cài 2.4.1 kèm nhãn "tạm dừng" (`docs/PLAN.md` Phase WEB2).
 - [ ] **C - thiết bị**: thử thật nút "Gửi bằng Lotus Share" trên Windows (#119, cài cả hai app).
@@ -30,11 +33,11 @@
       mục (2) chờ phiếu con.
 - [ ] ⚡ TIẾP THEO: (1) TG4 XONG 04/12 (G4a-G4f #214-#219, schema 84-89; số đo trong `docs/PLAN.md`). Kế: TG5 (tăng cường
       văn phòng - chủ dự án nhắc lại 03/12: ưu tiên PNG, JPG, WEBP, DOC, DOCX, XLS, XLSX, PDF cho nhân viên văn phòng VN). (2) Phase WEB2 chuẩn hoá website. Rồi INT1 đợt 2. NB1R còn: đo chế độ máy bay + proxy trên Windows trước phát hành.
-- [ ] DP-0001 (phiếu `logs/handover/20261203_DP-0001.tsufiles_so-dang-ky-dinh-danh.md`, bộ quy ước v13.15.0 ADR-0017): từ 04/12
-      phiếu mới cấp mã bằng `tsu-phieu moi <LOAI> <chu-de>` (dạng KN-0007), cổng 5k; sync bộ quy ước rồi điền "Kết quả" phiếu.
-- [ ] KN5R (phiếu `logs/handover/20261203-KN5R-*.md`, hạn 10/12): sync bộ quy ước 13.10.0; cổng 5j TRƯỢT vì
-      `windows-arm64-native.yml` còn trigger `pull_request` ⇒ bỏ, giữ `workflow_dispatch` + `inputs.arm64`; mục 2.3-2.5 đối chiếu
-      (ADR-0010, `docs/vi/PHAT-TRIEN.md`, bộ so sánh `tools/do-chat-luong/`). Sửa workflow = tệp nhạy cảm, PR riêng.
+- [ ] 04/12 sync bộ quy ước v13.23.1 (nhánh `chore/sync-standards-13.23.1`): gộp SAU PR #221 (KN5R: ARM64 chỉ chạy tay, xoá
+      `portable.yml`; cổng 5j) - rebase nhánh sync lên `main` rồi mở PR. Phiếu DP-0001 + KN5R đã điền kết quả (ĐÓNG); DP-0002 chờ 👤
+      #222 (ruleset đã đổi tên `main-protection` 04/12); DP-0003 ⇒ Phase CN2. Phiếu mới: `python3 -I .standards/scripts/tsu-phieu.py moi <LOAI> <chu-de>`.
+- [ ] Phase CN2 (`docs/PLAN.md`, phiếu DP-0003, hạn: trước bản phát hành kế): cài theo người dùng `TsuMIND\TsuFiles`, chép dữ liệu,
+      cập nhật một chạm (mục 2.7), `app-integrity.json` `install_scope`/`silent_update`. Chờ 👤 quyết định menu Windows 11 cho CN2a.
 - [ ] HH1 (03/12): `## Kế hoạch huy hiệu` ở `docs/PLAN.md` + mục lục `docs/certification/README.md`; hồ sơ BP 16719 sửa
       `homepage_url` → `files.tsumind.com` (đã nộp). 👤 chốt 03/12 (chi phí 0) - HD4R đã áp (#208). Còn: C1 silver; soạn C4.
 - [ ] RQ1: Code-Review/Branch-Protection chờ điều phối áp ruleset ADR-0011 (phần repo xong: #201, #207).

@@ -1,7 +1,10 @@
-# CHÍNH SÁCH SẢN PHẨM TOÀN HỆ TSUMIND (v5.3.0)
+# CHÍNH SÁCH SẢN PHẨM TOÀN HỆ TSUMIND (v5.4.0)
 
 > Áp dụng cho MỌI phần mềm / tool / app / trò chơi / website sản phẩm của hệ sinh thái TsuMIND, ở mọi giai đoạn xây
 > dựng và phát triển. Quyết định của chủ dự án ngày **19/11/2026**. Tài liệu này nói **sản phẩm phải như thế nào**;
+> **v5.4.0** (03/12/2026, bộ quy ước v13.10.0, phiếu `KN5`): mục 2 - Windows một target `x64` (ARM64 chỉ ngoại lệ a/b/c, ADR-0009
+> mục 2.2.1); mục 2.2 tinh gọn không đổi lấy độ chính xác.
+>
 > **v5.3.0** (03/12/2026, bộ quy ước v13.7.0, phiếu `KN-tsutmylink`): mục 7.1 N2 - dữ liệu nhập (gói cấu hình, tệp, QR) chỉ **gợi ý**
 > bật tính năng có mạng, cờ thật do người dùng chọn (ADR-0008 mục 2.3 điểm 3).
 >
@@ -38,7 +41,7 @@
 ## Mục lục
 
 1. Mặc định khi cài lần đầu: ngôn ngữ và giao diện theo hệ thống
-2. Nền tảng: thứ tự ưu tiên và kế hoạch iOS
+2. Nền tảng: thứ tự ưu tiên và kế hoạch iOS (2.2: tinh gọn không đổi lấy độ chính xác)
 3. Không quảng cáo - chỉ gói Pro và Ủng hộ (3.7: Pro là gói tự nguyện ủng hộ tác giả; 3.8: không thông báo làm phiền)
 4. Huy hiệu Pro / Ủng hộ
 5. Website của từng sản phẩm: hình ảnh và video
@@ -77,7 +80,7 @@ mục 5.3 + ADR-0009.
 | Nền tảng | Trạng thái 02/12/2026 | Việc |
 | --- | --- | --- |
 | Website sản phẩm | Cloudflare Pages/Workers 0 đồng | Luôn có, mục 5.1 |
-| Windows | Microsoft Store cá nhân 0 đồng; winget/Scoop | Ưu tiên 1: `.exe` + winget/Scoop + (tuỳ chọn) MSIX Store |
+| Windows | Microsoft Store cá nhân 0 đồng; winget/Scoop | Ưu tiên 1: `.exe` + winget/Scoop + (tuỳ chọn) MSIX Store. **Một target `x64`** - ARM64 chỉ khi ngoại lệ (driver, thành phần nạp vào tiến trình ARM64 gốc, tải nặng có số đo) + ADR repo + chủ dự án duyệt (ADR-0009 2.2.1) |
 | Android | Có **Google Play Console** | Ưu tiên 2, sau cổng Windows. Tài khoản cá nhân mới phải **thử nghiệm kín** trước bản chính thức (`STORE_SUBMISSION.md` 4.1) |
 | Linux | Có kho APT/RPM ký GPG | **Dừng** (trừ Lotus Share). Gói đã phát hành giữ, bản kê `paused: true` |
 | macOS, iOS | Chưa có Mac, chưa có Apple Developer Program | **Dừng ngay**: không dựng, không CI `macos-*`, không phát hành. Bản đã phát hành giữ, `paused: true` |
@@ -88,6 +91,13 @@ Quy trình kỹ thuật cũ (dựng `.ipa` không ký trên CI macOS, thử iPho
 [`APPLE_CICD.md`](APPLE_CICD.md), `STORE_SUBMISSION.md` 4.3, `DISTRIBUTION_TRUST.md` 1.2 - **chỉ dùng sau khi** chủ dự án ấn định ngày
 cho sản phẩm đó (ADR-0009 mục 4). Trước đó chỉ giữ khả năng chuyển: lõi không phụ thuộc nền tảng, bundle id chốt sẵn, không API riêng
 của Apple ở lõi. `MUST NOT` chứng chỉ doanh nghiệp, dịch vụ "ký IPA" bên thứ ba, phân phối `.ipa` cho người khác cài.
+
+### 2.2. Tinh gọn nhưng không đổi lấy độ chính xác (v5.4.0, phiếu `KN5`)
+
+Ưu tiên thời gian xây dựng/phát triển, **trừ** độ chính xác của sản phẩm: sản phẩm có chuyển đổi/xuất định dạng `MUST` giữ đúng chữ,
+đường kẻ, hình, bố cục như tệp gốc; mọi tối ưu build/gói chạy bộ so sánh trước/sau trên tệp mẫu thật, kết quả đổi ⇒ không gộp
+(`TESTING_QUALITY.md` mục 10). Mỗi cặp định dạng một đường chuyển chính; bỏ tính năng ngoài đối tượng mục tiêu; bỏ tính năng người dùng
+đang thấy ⇒ di trú cài đặt + CHANGELOG + website (`TESTING_QUALITY.md` mục 11).
 
 ## 3. Không quảng cáo - chỉ gói Pro và Ủng hộ
 
@@ -164,7 +174,7 @@ Theo thứ tự, TRƯỚC nút thanh toán:
    - en: "TsuMIND apps are free; projects labelled OPEN publish their source code on GitHub. TsuMIND Pro is optional:
      choose Pro to support the author in maintaining and developing the project, and your account gets the extra
      benefits below."
-   - (v1.4.1, chủ dự án duyệt 25/11/2026) thay câu "Mọi ứng dụng TsuDEV miễn phí và mã nguồn mở" vì có dự án PRIVATE
+   - (v1.4.1, chủ dự án duyệt 25/11/2026) thay câu (tên cũ) "Mọi ứng dụng TsuDEV miễn phí và mã nguồn mở" vì có dự án PRIVATE
      (mục 3.7.7). Mọi nơi hiển thị câu này `MUST` dùng nguyên văn mới.
 2. Danh sách quyền lợi **đang hoạt động thật** (Q1-Q2; quyền lợi chưa làm xong `MUST NOT` hiện).
 3. Điều khoản kỳ hạn nguyên văn mục 7.5 + liên kết **Chính sách thanh toán, hoàn tiền và khiếu nại**

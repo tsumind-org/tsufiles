@@ -656,6 +656,29 @@ and standalone shell scripts (`install.sh`, `uninstall.sh`).
 - **Uninstallation**: `uninstall.sh` removes the application directory, desktop launcher, and `~/.local/bin/tsufiles` symlink
   after verifying the `.filee-package` marker. User settings and converted files are kept.
 
+## Vị trí cài đặt và dữ liệu (bộ quy ước `INSTALL_LOCATIONS.md`)
+
+Đối chiếu 04/12/2026 (phiếu `DP-0003.tsufiles`, bộ quy ước v13.23.1) giữa bản đang phát hành `v2.4.1-vn.1` (= `main`) và
+`INSTALL_LOCATIONS.md` mục 2-3. Công cụ đóng gói: bộ cài riêng `src/TsuFiles.Setup` (không Velopack/MSIX); đường dẫn lấy qua
+`Environment.GetFolderPath` (`SetupPaths.Real`, `UserDataStore.DefaultDirectory`, `EngineEnvironment`), không ghép cứng.
+
+| Loại | Hiện tại (2.4.1) | Chuẩn | Kết luận |
+| --- | --- | --- | --- |
+| Phạm vi cài | Mặc định **theo máy** (`SetupOptions.Scope = Machine`, Program Files, cần UAC); `/CURRENTUSER` cài theo người dùng | Theo người dùng, không UAC (`MUST`) | LỆCH - Phase CN2 |
+| Chương trình | `C:\Program Files\TsuFiles` hoặc `%LOCALAPPDATA%\Programs\TsuFiles` | `%LOCALAPPDATA%\Programs\TsuMIND\TsuFiles` (`SHOULD`) | LỆCH - Phase CN2 (cài mới; bản cập nhật giữ thư mục cũ) |
+| Dữ liệu người dùng | `%APPDATA%\TsuFiles` (settings, presets, profiles, history) | `%APPDATA%\TsuMIND\TsuFiles` (`MUST`) | LỆCH - Phase CN2 (chép lần chạy đầu, mục 6) |
+| Dữ liệu lớn gắn máy | `%LOCALAPPDATA%\TsuFiles\engines` (engine tải về, có thể vài GB) | `%LOCALAPPDATA%\TsuMIND\TsuFiles\Data` (`MAY`, ghi lý do) | LỆCH - Phase CN2; lý do để ở `%LOCALAPPDATA%`: lớn, gắn máy, không roaming |
+| Nhật ký | `%APPDATA%\TsuFiles\logs` (giữ 7 ngày) | `%LOCALAPPDATA%\TsuMIND\TsuFiles\Logs` | LỆCH - Phase CN2 (không cần chép) |
+| Tệp làm việc | `%TEMP%\TsuFiles` | bộ đệm `%LOCALAPPDATA%\TsuMIND\TsuFiles\Cache` | Chấp nhận: tệp tạm của một lần chuyển đổi, không cần giữ (luật 4 chỉ cấm `%TEMP%` cho dữ liệu cần giữ) |
+| Lối tắt | `Start Menu\Programs\TsuFiles.lnk` (gốc) | `Start Menu\Programs\TsuMIND\TsuFiles.lnk` (`SHOULD`) | LỆCH nhẹ - Phase CN2 |
+| Gỡ cài đặt | giữ `%APPDATA%\TsuFiles` trừ khi người dùng chọn xoá (`Uninstaller`) | mặc định KHÔNG xoá dữ liệu | ĐẠT |
+| Bản di động | `/PORTABLE=1`, gói `.zip` | `MAY`, khai rõ trên trang tải | ĐẠT |
+| Registry | `HKCU`/`HKLM` theo phạm vi cài (menu chuột phải, khởi động, gỡ cài đặt) | chỉ `HKCU\Software\TsuMIND\<Sp>` cho cấu hình nhỏ; cấm `HKLM` | LỆCH theo phạm vi máy - hết khi cài theo người dùng |
+
+Ràng buộc đã biết: menu tầng trên Windows 11 (gói thưa `TsuFilesExplorerMenu`) hiện chỉ cài ở phạm vi máy (`Program.cs`
+`modernMenu`); cài theo người dùng sẽ mất menu này cho tới khi đăng ký được gói theo người dùng (cần chứng chỉ ký tin cậy) -
+quyết định của chủ dự án ở Phase CN2.
+
 ## Nền tảng theo giai đoạn
 
 Theo bộ quy ước ADR-0009 (thứ tự nền tảng TUYỆT ĐỐI Website → Windows → Android, `v12.0.0`; phiếu UT1 02/12/2026) và
