@@ -250,10 +250,14 @@ check bắt buộc, không ra gói vì rhwp ARM64 chưa ghim); build cục bộ 
       tay ARM64 ở `docs/vi/PHAT-TRIEN.md`; ngoại lệ phải làm ARM64 ở ADR-0010 mục 2.5 - PR riêng (workflow, 👤 duyệt)
 - [x] Xoá `magick-native-macos.yml` (khôi phục: `git show 156ddf4b:...`, ADR-0010 mục 2.3) - cùng PR
 - [x] Phiếu cho bộ quy ước: `tsumind-standards` `logs/handover/20261203-KN5_mot-target-x64-vong-lap-debug-uu-tien-chinh-xac.md`
-- [ ] Đo thời gian từng bước `build-core` + `release.yml` (restore, fetch engines/fonts, Zig, test) và bỏ bước không phục vụ gói
-      Windows; cache NuGet theo lock file nếu chưa có
-- [ ] Rà công cụ `tools/` không còn dùng (vd. `fetch-engines-linux.sh` khi Linux dừng): giữ nếu cần cho ngày nối lại (ADR-0008), xoá
-      phần thật sự chết - mỗi mục ghi lý do trong PR
+- [x] Đo từng bước (run 47014063942, 03/12): `build-core` 11,9 phút = restore 36 s, `dotnet format` 146 s, build 70 s, Explorer
+      menu 65 s, test 308 s, kiểm trình cài 52 s; ui-tests 5,7-5,9 phút (restore 40-55 s). Sửa: `dotnet format` sang job Linux
+      `format` chạy song song (check `build` chờ nó), cache NuGet theo `**/packages.lock.json` (`--locked-mode` đối chiếu
+      contentHash). `release.yml` cố ý KHÔNG cache (bản phát hành không nhận gì từ cache dùng chung) - cùng PR #200
+- [x] Rà `tools/` + `build/` (03/12): mọi tệp đều có nơi gọi - không xoá. `fetch-engines-linux.sh` (dựng/test trên WSL, README),
+      `build/check-macho-minos.py` (nhánh macOS của `build-portable.ps1`, ADR-0008 giữ cho ngày nối lại), `do-chat-luong/sosanh.py`
+      (bộ so sánh độ chính xác TG3 G5), `qr/doi-chieu-qr.py` (sinh dữ liệu đối chiếu `QrCodeTests`, chạy tay). Quét mã chết: 994
+      kiểu trong `src/`, không kiểu nào chỉ xuất hiện ở chỗ khai báo (trừ 3 lớp extension dùng qua phương thức)
 - [x] Rà phiếu TG1: G3a/G3b/G4 đã xong (#135, #158, schema 80-82). Chủ dự án uỷ quyền chọn phương án tối ưu (03/12/2026) ⇒ chốt
       Phase **TG3** dưới (bỏ 3D, Ảnh → 3D, ICNS; gói nhẹ G5; tài liệu G6). Giữ rhwp (bộ dựng PDF giữ bố cục của tài liệu)
 
@@ -272,6 +276,40 @@ bỏ phần không thuộc mục tiêu đó vì mỗi engine thêm là thêm ma 
 
 Nghiệm thu: build 0 cảnh báo, test Engines/Core/Cli lọc vùng sửa, `dotnet format`, i18n, `doi-ten --kiem`, CI xanh; kết quả chuyển
 đổi các bộ mẫu văn phòng không đổi (so sánh trước/sau).
+
+## Phase TG4 - Bỏ định dạng/tính năng ngách ngoài văn phòng (rà sâu 03/12/2026, chủ dự án yêu cầu)
+
+Mục tiêu sản phẩm (chủ dự án 03/12): công cụ dùng hằng ngày cho người dùng văn phòng, ưu tiên chuyển đổi PDF/DOC/DOCX/XLS/XLSX.
+Rà toàn bộ `FormatRegistry` (~300 định dạng), 23 thư mục engine (72k dòng), cửa sổ công cụ của App. Giữ nguyên nhóm TG1 đã
+chốt giữ (ảnh phổ biến, PDF, văn phòng, nén, email, P7M, dữ liệu, phụ đề, metadata, FFmpeg, OCR, CAD/Geo cho địa chính, chia
+sẻ điện thoại). Bỏ phần có mã riêng mà không phục vụ văn phòng (mỗi mục: mã, test, fixture, i18n, `docs/ENGINES.md`, preset
+di trú bằng schema mới, CLI trả lỗi rõ + giữ khoá JSON):
+
+- [ ] Gói game: Minecraft `mcpack/mcaddon/mcworld/mctemplate`, Modrinth `mrpack` (`Archives/GamePacks.cs` + nhánh đóng gói)
+- [ ] Thêu Tajima `dst` (`Vector/DstEmbroidery.cs`); dao động ký FreeMASTER (`Data/FreeMasterText.cs`); đuôi ANSYS `wbpz`
+- [ ] Đồng hồ thể thao Garmin `fit` (`Geo/FitFormat.cs`) - Geo giữ GeoJSON/KML/KMZ/GPX/Shapefile cho địa chính
+- [ ] Ảnh chuyên ngành có bộ đọc riêng: thiên văn FITS (`Magick/Fits*.cs`, 580 dòng), y khoa DICOM (`Magick/Dicom.cs`), Krita `kra`,
+      iPhone `livp`, Photo CD `pcd` (định dạng Magick đọc sẵn không có mã riêng: để nguyên, chỉ rà khi gọn danh sách)
+- [ ] Tạo Live Photo/Motion Photo (thử nghiệm, `Media/LivePhotoWriter.cs`, `MotionPhoto.cs`, ~950 dòng) - giữ trích video từ ảnh động
+- [ ] Sách điện tử ngách: KEPUB (Kobo), truyện tranh `cbz/cbr/cb7/cbt/cbc`, `htmlz/txtz`, `azw4` - giữ EPUB/MOBI/AZW3/FB2
+- [ ] Nén tiếng Hàn `alz`, `egg` (`Archives/AlzReader.cs`, `EggReader.cs`) - cùng lý do bỏ HWP ở G3a
+- [ ] Đo trước/sau: dòng mã Engines, số định dạng, thời gian test Engines, kích thước gói
+
+Nghiệm thu: như TG3; `FormatRegistry` không còn định dạng không có đường chuyển; ghi chú phát hành liệt kê định dạng đã bỏ.
+
+## Phase TG5 - Tăng cường chuyển đổi văn phòng PDF/DOC/DOCX/XLS/XLSX (đề xuất 03/12/2026)
+
+Rà 03/12: DOCX/XLSX/XLS/ODS/PPTX → PDF và mọi thứ → DOCX đã dựng sẵn; **DOC, PPT, RTF (định dạng cũ rất phổ biến ở công sở VN)
+vẫn cần Microsoft Office đã cài (`Office/MicrosoftOfficeConverter.cs`, COM) hoặc LibreOffice tải thêm ~350 MB**; tiếng Việt qua rhwp chỉ được bù khoảng chữ (rhwp không có bảng độ rộng ngoài Latin-1).
+
+- [ ] Đo độ chính xác tiếng Việt DOCX/XLSX → PDF trên bộ mẫu văn phòng (`tools/do-chat-luong/sosanh.py`, so với Word/Excel)
+- [ ] Nghiên cứu bộ đọc DOC/RTF dựng sẵn (.NET, giấy phép MIT/BSD, an toàn bộ nhớ, fuzz) để DOC/RTF → DOCX/PDF không cần
+      LibreOffice - ADR trước khi chọn thư viện
+- [ ] PDF → DOCX/XLSX: đo trên văn bản hành chính (Nghị định 30/2020 thể thức), bảng biểu nhiều trang
+- [ ] `docs/ENGINES.md` còn ghi "Microsoft Office ... never used" - lệch với `MicrosoftOfficeConverter` (#133): sửa cùng G6
+- [ ] Hồ sơ trên trang chủ App: nhóm "Văn phòng" (PDF ↔ Word/Excel, gộp/tách/nén PDF, in bảng tính) lên đầu
+
+Nghiệm thu: số đo trước/sau trong PLAN; ADR cho thư viện mới; THREAT_MODEL cập nhật nếu thêm bộ đọc tệp không tin cậy.
 
 ## Phase WEB2 - Chuẩn hoá toàn diện files.tsumind.com (03/12/2026, chủ dự án yêu cầu)
 

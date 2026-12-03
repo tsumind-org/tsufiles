@@ -12,6 +12,10 @@
       sẽ cần rà theo phiếu con); (2) cập nhật một chạm, Windows cài theo người dùng `%LOCALAPPDATA%\Programs\TsuMIND\<Sp>`;
       (3) Phase TM-L đổi thư mục `~/projects/tsudev-*` → `tsumind-*` (symlink tên cũ). Mục (1) đã làm ở Phase NB1R (#198);
       mục (2) chờ phiếu con.
+- [ ] ⚡ 03/12 TG2 XONG phần mã: thêm vào PR #200 job `format` Linux song song + cache NuGet (đường dài nhất kỳ vọng ~9,5 phút thay
+      11,9); rà `tools/`/`build/` không có tệp chết; rà sâu tính năng ⇒ lập Phase TG4 (bỏ định dạng ngách: gói game, thêu DST,
+      FreeMASTER, Garmin FIT, FITS/DICOM/KRA/LIVP, tạo Live Photo, KEPUB/truyện tranh, ALZ/EGG) + TG5 (tăng cường DOC/RTF/PDF/
+      DOCX/XLSX cho văn phòng). Thứ tự: #200 duyệt → TG3 → TG4 → TG5.
 - [ ] ⚡ TIẾP THEO: (1) PR #198 NB1R - CI xanh thì 👤 duyệt (chạm `ForkDefaults.cs` + ADR-0009 E5 cần chủ dự án duyệt), gộp; còn đo
       chế độ máy bay + proxy trên Windows trước phát hành. (2) PR #200 TG2 (một target win-x64, ARM64 chỉ chạy tay, xoá magick-native-macos.yml, ADR-0010) - workflow ⇒ 👤 duyệt; TG2 còn đo bước build-core/release + rà `tools/`, rồi Phase TG3 (bỏ 3D/ICNS, gói nhẹ), (3) Phase WEB2 chuẩn hoá website
       (`docs/PLAN.md`, có mục 👤 chọn). Rồi INT1 đợt 2 (bộ quy ước đã ở v12.3.0, #197).
