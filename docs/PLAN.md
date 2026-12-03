@@ -208,7 +208,7 @@ Phiếu `logs/handover/20261202-UT1_*.md`, [ADR-0008](adr/0008-tam-dung-linux.md
 - [x] `phien-ban.json` `platforms.{linux,macos}.paused: true` (bản đã cài bỏ qua - test `VersionGateTests`; `check-dist.mjs` kiểm)
 - [x] Website (trang chủ, Tải về, FAQ), README vi/en, CHANGELOG, ARCHITECTURE, AGENTS B.1, PHAT-HANH, CAP-NHAT-BAT-BUOC
 - [x] Chủ dự án duyệt + gộp #193; job "Deploy production" (run 46923638202) đưa website lên, `phien-ban.json` production có `paused`
-- [ ] Sync bộ quy ước `v12.0.0` khi tsumind-standards#190 có thẻ; cổng 5g đạt
+- [x] Sync bộ quy ước `v12.3.0` (#197); cổng 5g đạt
 
 Nghiệm thu: CI không còn job Linux đóng gói; Windows xanh; website build + `check-dist` đạt.
 
@@ -234,9 +234,38 @@ tan chậm. Quy trình: `docs/vi/SU-CO-CI.md`.
 - [ ] Đường nhanh: PR chỉ sửa `docs/`, `logs/`, `.standards/`, `*.md` chạy job nhẹ (lint + check-standards) mà vẫn thoả
       check bắt buộc `build` (sửa job `changes` trong `ci.yml` - workflow, chủ dự án duyệt)
 - [ ] Đo và rút ngắn CI đầy đủ: thời gian từng job, chia/thu gọn test giao diện Windows, cache build; mục tiêu < 40 phút
+      (đo 03/12: PR ~12 phút đường dài nhất; phần còn lại chuyển Phase TG2)
 
 Nghiệm thu: PR chỉ tài liệu xanh < 10 phút; CI đầy đủ < 40 phút; script chạy đúng cả lúc GitHub sự cố (thoát 2) và sau
 khôi phục (kích lại + có run).
+
+## Phase TG2 - Tinh gọn build theo thứ tự nền tảng Website → Windows (03/12/2026, chủ dự án yêu cầu)
+
+Số đo 03/12/2026: CI của PR có đường dài nhất `build-core` 11,8 phút (ui-tests 3 mảnh 4,6-8,6 phút, `metadata (linux-x64)` 2,7) - đã
+dưới mục tiêu 40 phút của CI1 nếu không kẹt hàng đợi; job `build (win-arm64)` 33,9 phút chạy trên MỌI lần đẩy `main` (không phải
+check bắt buộc, không ra gói vì rhwp ARM64 chưa ghim); build cục bộ cả solution 7 phút.
+
+- [ ] `build (win-arm64)`: chỉ chạy tay/hằng tuần (`workflow_dispatch` + `schedule`) tới khi `release.yml` có gói ARM64 - bớt 34 phút
+      runner mỗi lần gộp (workflow = tệp nhạy cảm, 👤 duyệt)
+- [ ] Xoá `magick-native-macos.yml` (macOS dừng, ADR-0009 bộ quy ước; dựng lại từ lịch sử git khi macOS quay lại) - 👤 duyệt
+- [ ] Đo thời gian từng bước `build-core` + `release.yml` (restore, fetch engines/fonts, Zig, test) và bỏ bước không phục vụ gói
+      Windows; cache NuGet theo lock file nếu chưa có
+- [ ] Rà công cụ `tools/` không còn dùng (vd. `fetch-engines-linux.sh` khi Linux dừng): giữ nếu cần cho ngày nối lại (ADR-0008), xoá
+      phần thật sự chết - mỗi mục ghi lý do trong PR
+- [ ] Rà tính năng ít giá trị còn lại theo phiếu TG1 (`logs/handover/20261126-TG1_*.md`) - 👤 chốt danh sách trước khi bỏ
+      (bỏ tính năng là thay đổi người dùng thấy: CHANGELOG + website)
+
+Nghiệm thu: CI PR < 15 phút ổn định; không job dài chạy mỗi lần gộp mà không ra sản phẩm; `check-standards.sh` đạt.
+
+## Phase WEB2 - Chuẩn hoá toàn diện files.tsumind.com (03/12/2026, chủ dự án yêu cầu)
+
+- [ ] `website/scripts/cai-bang-lenh.mjs`: bỏ nguồn Homebrew (macOS dừng, cask đóng băng); kho APT/RPM `pkg.tsudev.com` (tên cũ,
+      Linux dừng ở 2.4.1) - 👤 chọn: bỏ khối Linux hay giữ lệnh cài 2.4.1 kèm nhãn "tạm dừng"; đổi sang `pkg.tsumind.com` khi kho có
+      tên mới (TM11). Bớt 2 lượt tải mạng lúc build
+- [ ] `/tai-ve/` dòng nhắc `pkg.tsudev.com` theo quyết định trên
+- [ ] Đối chiếu `PRODUCT_POLICY.md` 5.1 + `DESIGN_SYSTEM.md` + `BRAND_ASSETS.md` (bộ quy ước v12.3.0) từng mục; `og.png` ↔
+      `og-image.png` theo trả lời của bộ quy ước
+- [ ] `npm run build`, `check:a11y`, `check:theme`, `check:perf` xanh; deploy tầng 0 + kiểm production
 
 ## Phase chờ bên ngoài (giữ ở TM7b)
 
