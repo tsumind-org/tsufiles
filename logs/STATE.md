@@ -13,7 +13,7 @@
       (3) Phase TM-L đổi thư mục `~/projects/tsudev-*` → `tsumind-*` (symlink tên cũ). Mục (1) đã làm ở Phase NB1R (#198);
       mục (2) chờ phiếu con.
 - [ ] ⚡ TIẾP THEO: (1) PR #198 NB1R - CI xanh thì 👤 duyệt (chạm `ForkDefaults.cs` + ADR-0009 E5 cần chủ dự án duyệt), gộp; còn đo
-      chế độ máy bay + proxy trên Windows trước phát hành. (2) Phase TG2 tinh gọn build, (3) Phase WEB2 chuẩn hoá website
+      chế độ máy bay + proxy trên Windows trước phát hành. (2) PR #200 TG2 (một target win-x64, ARM64 chỉ chạy tay, xoá magick-native-macos.yml, ADR-0010) - workflow ⇒ 👤 duyệt; TG2 còn đo bước build-core/release + rà `tools/`, rồi Phase TG3 (bỏ 3D/ICNS, gói nhẹ), (3) Phase WEB2 chuẩn hoá website
       (`docs/PLAN.md`, có mục 👤 chọn). Rồi INT1 đợt 2 (bộ quy ước đã ở v12.3.0, #197).
 - [ ] 👤 NN1-W: rà câu chữ `/privacy/` (đã sửa theo NB1R ở #198), `/terms/` (LEGAL_COMPLIANCE mục 7 O7). #189 đã gộp.
 - [ ] Phase TM7b (`docs/PLAN.md`): phần chờ mở khoá bên ngoài - email `security@tsumind.com` (TM10), B10 updater + gói
@@ -24,7 +24,7 @@
       Chờ CI: `.standards/scripts/ci-cho.sh <PR>` chạy nền (thay `tools/kich-lai-ci.sh`, phiếu KN1). Repo là fork ⇒ đã đặt
       `gh repo set-default tsumind-org/tsufiles` (không thì `ci-cho.sh` chọn nhầm `KnifeLemon/Filee`).
 - [ ] Tồn kỹ thuật:
-  - Gói Windows ARM64 chưa có trong `release.yml` (chỉ win-x64); engine ARM64 đã ở `tsumind-org/tsufiles-assets` (UQ2).
+  - ARM64: chủ dự án chốt chỉ một target win-x64 (ADR-0010, #200); ARM64 chạy tay `docs/vi/PHAT-TRIEN.md`. Phiếu KN5 gửi bộ quy ước.
   - `PACKAGING.md` 4.1 muốn một `SHA256SUMS` gộp mọi tệp: chỉ THÊM tệp gộp mới ở bản phát hành kế, không đổi tên/định
     dạng tệp hiện có (trình cập nhật đọc chúng); ghi vào `docs/vi/PHAT-HANH.md`.
   - `tools/thuong-hieu/tao-tai-san.py` có thể ghi `tsufiles.ico` không tất định (phiếu `20261125-02` mục 2.4) - kiểm.
