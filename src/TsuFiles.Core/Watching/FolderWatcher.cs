@@ -245,7 +245,7 @@ public sealed class FolderWatcher : IAsyncDisposable
     }
 
     /// <summary>True for files a watch folder never converts: temporary, hidden or system files, backups of the previous
-    /// save ("sketch.kra~"), unknown formats, anything inside the output or originals folder, and names the rule's
+    /// save ("notes.txt~"), unknown formats, anything inside the output or originals folder, and names the rule's
     /// <see cref="WatchRule.Include"/> leaves out.</summary>
     public static bool ShouldIgnore(string path, WatchRule rule)
     {

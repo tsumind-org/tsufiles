@@ -185,13 +185,13 @@ public sealed class Preset
     /// <summary>
     /// True if converting a <paramref name="sourceFormat"/> file takes the video of a Live / Motion Photo instead of a
     /// video of the still picture: the target is one of <see cref="MediaOptions.MotionPhotoTargets"/> and the source one
-    /// of <see cref="MediaOptions.MotionPhotoSources"/>, with <see cref="MediaOptions.ExtractMotionPhoto"/> on. A LIVP
-    /// (an iPhone photo and its MOV in one ZIP) always gives its video. Other pictures (GIF, PNG, …) convert as usual.
+    /// of <see cref="MediaOptions.MotionPhotoSources"/>, with <see cref="MediaOptions.ExtractMotionPhoto"/> on. Other
+    /// pictures (GIF, PNG, …) convert as usual.
     /// </summary>
     public bool ExtractsMotionOf(string sourceFormat) =>
         MediaOptions.MotionPhotoTargets.Contains(TargetFormat)
         && MediaOptions.MotionPhotoSources.Contains(sourceFormat)
-        && (Media.ExtractMotionPhoto || sourceFormat == "livp");
+        && Media.ExtractMotionPhoto;
 
     /// <summary>
     /// True if converting a <paramref name="sourceFormat"/> file makes a Live / Motion Photo of a short clip
@@ -445,15 +445,6 @@ public enum TiffCompression
     None,
     Lzw,
     Zip,
-}
-
-/// <summary>What a FITS astronomy picture becomes in a TIFF (<see cref="ImageOptions.FitsTiff"/>).</summary>
-public enum FitsTiffMode
-{
-    /// <summary>The data as it is, at the file's own bit depth: for further processing.</summary>
-    Linear,
-    /// <summary>Automatically stretched like a capture program's preview, at the file's own bit depth.</summary>
-    Stretched,
 }
 
 /// <summary>How "Pixelate / blur" covers the parts of a picture it hides (<see cref="ImageOptions.HideStyle"/>).</summary>
@@ -900,19 +891,6 @@ public sealed class ImageOptions
     /// <summary><see cref="JoinGap"/> within its limits (a hand-edited preset file may hold anything).</summary>
     [JsonIgnore]
     public int JoinSpacing => Math.Clamp(JoinGap, 0, MaxJoinGap);
-
-    /// <summary>
-    /// FITS → TIFF: the data as it is (the default) or stretched. Either way the TIFF follows the file's BITPIX: 8 and
-    /// 16 bits stay so, 32-bit integer and floating-point data become 32-bit floating point.
-    /// </summary>
-    [JsonConverter(typeof(LenientEnumJsonConverter<FitsTiffMode>))]
-    public FitsTiffMode FitsTiff { get; set; }
-
-    /// <summary>
-    /// FITS → any other picture (stretched automatically): a raw frame of a colour camera becomes colour with the Bayer
-    /// pattern in its header. Off keeps it mono. Mono cameras and three-plane colour files are not affected.
-    /// </summary>
-    public bool FitsDebayer { get; set; } = true;
 
     /// <summary>Icon sizes embedded in an ICO file.</summary>
     public List<int> IcoSizes { get; set; } = [256, 128, 64, 48, 32, 16];
@@ -1366,10 +1344,9 @@ public sealed class MediaOptions
 
     /// <summary>
     /// Photos that can hold a video (<see cref="ExtractMotionPhoto"/>): Android Motion Photos (JPEG with the video
-    /// appended, HEIC / AVIF with an <c>mpvd</c> box), iPhone Live Photos (a JPEG or HEIC with its MOV next to it) and
-    /// LIVP packages.
+    /// appended, HEIC / AVIF with an <c>mpvd</c> box), iPhone Live Photos (a JPEG or HEIC with its MOV next to it).
     /// </summary>
-    public static readonly IReadOnlyList<string> MotionPhotoSources = ["jpg", "heic", "avif", "livp"];
+    public static readonly IReadOnlyList<string> MotionPhotoSources = ["jpg", "heic", "avif"];
 
     /// <summary>
     /// MP4 / MOV: a Live / Motion Photo becomes its video (with sound) instead of a video of the still picture. Only

@@ -288,6 +288,7 @@ public sealed class UserDataStore
         SettingsMigrations.RemoveHwp(Presets, bundle.Profiles); // the library itself has none since schema 82
         SettingsMigrations.Remove3dIcns(Presets, bundle.Profiles); // nor 3D models and ICNS since schema 83
         SettingsMigrations.RemoveNicheG4a(Presets, bundle.Profiles); // nor game packs, DST, FIT, WBPZ since schema 84
+        SettingsMigrations.RemoveNicheG4b(bundle.Profiles); // nor FITS, DICOM, KRA, LIVP, Photo CD since schema 85
         // Mixed-selection profiles stay mixed: several may exist, and the catch-all is the first one with nothing
         // checked, so an imported one added at the end never replaces ours.
         foreach (var profile in bundle.Profiles)
@@ -847,8 +848,8 @@ internal static class SettingsMigrations
             changed |= Offer(presets, profiles, "archives", "zip-all", "extract");
         // v29: "Extract live video" (the video of a Live / Motion Photo as MP4), after "Extract frames" as in a new
         //      library, on no donut: the images donut is full. Present already but saved since by a TsuFiles before 29:
-        //      that one dropped the option and left a plain MP4 preset, so it is put back. The images donut learns
-        //      ".livp" (iPhone Live Photos downloaded from iCloud) unless a donut of the user already takes it.
+        //      that one dropped the option and left a plain MP4 preset, so it is put back. The images donut learned
+        //      ".livp" too until schema 85 took iPhone LIVP packages out of TsuFiles.
         if (from < 29)
         {
             foreach (var motion in BuiltInData.MotionPhotoPresets())
@@ -866,7 +867,6 @@ internal static class SettingsMigrations
                 presets.Insert(at < 0 ? presets.Count : at + 1, motion);
                 changed = true;
             }
-            changed |= LearnExtensions(profiles, out _, ["livp"]);
         }
         // v30: every donut gets a back face, which Tab (or the mouse wheel) flips the open donut to. A built-in donut
         //      whose front as read is still exactly the new default front gets the new default back face (except
@@ -987,10 +987,8 @@ internal static class SettingsMigrations
                 changed = true;
             }
         }
-        // v43: FITS astronomy pictures (.fits, .fts) learn the images donut; custom claims stay put. (Schema 43 may be
-        //      renumbered if another change takes it first.)
-        if (from < 43)
-            changed |= LearnExtensions(profiles, out _, ["fits", "fts"]);
+        // v43: FITS astronomy pictures (.fits, .fts) learned the images donut. Schema 85 took them out of TsuFiles: nothing
+        //      to learn any more, so a repeated migration stays a no-op.
         // v44: CRI USM game videos (.usm) learn the video donut; custom claims stay put.
         if (from < 44)
             changed |= LearnExtensions(profiles, out _, ["usm"]);
@@ -1085,10 +1083,10 @@ internal static class SettingsMigrations
             presets.InsertRange(hide < 0 ? presets.Count : hide + 1, BuiltInData.AnnotatePresets());
             changed = true;
         }
-        // v61: Dart and HiveQL sources (#980, #997) learn the text donut, Krita files (#903) the images donut; custom
-        //      claims stay put.
+        // v61: Dart and HiveQL sources (#980, #997) learn the text donut (and Krita files learned the images donut until
+        //      schema 85); custom claims stay put.
         if (from < 61)
-            changed |= LearnExtensions(profiles, out _, ["dart", "hql", "kra"]);
+            changed |= LearnExtensions(profiles, out _, ["dart", "hql"]);
         // v62: Minecraft packs and Modrinth modpacks (#824, #898) joined the library and the archives donut. Schema 84
         //      took them out of TsuFiles: this step adds nothing any more, so a repeated migration stays a no-op.
         // v63: "Pages per sheet" (#737): its group and presets join the library after the PDF "Edit" group (no donut gets
@@ -1107,10 +1105,8 @@ internal static class SettingsMigrations
         //      another change takes it first.)
         if (from < 65)
             changed |= LearnExtensions(profiles, out _, ["dbml"]);
-        // v66: Krita's backups (.kra~, #1077) learn the images donut; custom claims stay put. (Schema 66 may be renumbered
-        //      if another change takes it first.)
-        if (from < 66)
-            changed |= LearnExtensions(profiles, out _, ["kra~"]);
+        // v66: Krita's backups (.kra~, #1077) learned the images donut. Schema 85 took Krita files out of TsuFiles: nothing
+        //      to learn any more.
         // v67: FLIC animations (.flc, .fli, #940) learn the video donut; custom claims stay put. (Schema 67 may be
         //      renumbered if another change takes it first.)
         if (from < 67)
@@ -1195,8 +1191,29 @@ internal static class SettingsMigrations
         //      converts them.
         if (from < 84)
             changed |= RemoveNicheG4a(presets, profiles);
+        // v85 (TsuFiles, phiếu TG4 G4b): specialist pictures with readers of their own (FITS astronomy, DICOM medical
+        //      scans, Krita KRA, iPhone LIVP packages) and Kodak Photo CD are no formats of TsuFiles. Donuts forget their
+        //      extensions; no built-in preset targets them.
+        if (from < 85)
+            changed |= RemoveNicheG4b(profiles);
         return changed;
     }
+
+    /// <summary>
+    /// Schema 85 on a library, or on a bundle as it is imported: the extensions of the formats removed in phiếu TG4 G4b
+    /// leave every donut. Returns true when something changed.
+    /// </summary>
+    internal static bool RemoveNicheG4b(List<ToolbarProfile> profiles)
+    {
+        var changed = false;
+        foreach (var profile in profiles)
+            changed |= profile.Extensions.RemoveAll(NicheG4bExtensions.Contains) > 0;
+        return changed;
+    }
+
+    /// <summary>Extensions of the formats removed in schema 85 (phiếu TG4 G4b).</summary>
+    internal static readonly HashSet<string> NicheG4bExtensions =
+        new(["fits", "fts", "dcm", "dicom", "kra", "kra~", "livp", "pcd"], StringComparer.OrdinalIgnoreCase);
 
     /// <summary>
     /// Schema 84 on a library, or on a bundle as it is imported (a bundle from an older TsuFiles isn't migrated):

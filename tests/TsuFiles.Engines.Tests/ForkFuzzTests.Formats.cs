@@ -42,26 +42,6 @@ public sealed partial class ForkFuzzTests
         });
     }
 
-    [Theory]
-    [InlineData(false, false)]
-    [InlineData(true, true)]
-    public void Dicom_reader_survives_mutations(bool implicitVr, bool nested)
-    {
-        var seed = new DicomBuilder { Width = 16, Height = 8, ImplicitVr = implicitVr, NestedSequence = nested }.Build();
-        FuzzFile("dcm", seed, path => Dicom.TryRead(path)?.Dispose());
-    }
-
-    [Fact]
-    public void Fits_reader_survives_mutations()
-    {
-        static byte[] Block(string text) => Encoding.ASCII.GetBytes(text.PadRight((text.Length + 2879) / 2880 * 2880));
-        var header = string.Concat(new[] { "SIMPLE  =                    T", "BITPIX  =                    8", "NAXIS   =                    2",
-            "NAXIS1  =                    8", "NAXIS2  =                    4", "END" }.Select(card => card.PadRight(80)));
-        var data = new byte[2880];
-        for (var i = 0; i < 32; i++) data[i] = (byte)(i * 8);
-        FuzzFile("fits", [.. Block(header), .. data], path => Fits.Read(path, CancellationToken.None));
-    }
-
     [Fact]
     public void Apng_reader_survives_mutations()
     {

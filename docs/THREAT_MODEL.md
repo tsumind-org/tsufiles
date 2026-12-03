@@ -121,7 +121,8 @@ dự án, lọc theo tên lớp nên mục tiêu mới tự vào workflow).
 | STL, PLY, OBJ, GLB, 3MF, FBX | Bỏ cùng định dạng (schema 83, 03/12/2026) |
 | FIT (GPS) | Bỏ cùng định dạng (schema 84, 03/12/2026) |
 | ALZ, EGG | Có (02/12/2026) |
-| DICOM, FITS, APNG | Có (02/12/2026). Lượt đầu 5.000 vòng tìm ra 2 lỗi đã sửa: APNG khung khổng lồ/quá cao làm treo (trần 64 MP, cạnh 16.384), EGG độ dài tên 32 bit cấp phát 1,8 GiB (trần 64 KB); giữ làm test hồi quy |
+| DICOM, FITS | Bỏ cùng định dạng (schema 85, 03/12/2026) |
+| APNG | Có (02/12/2026). Lượt đầu 5.000 vòng tìm ra 2 lỗi đã sửa: APNG khung khổng lồ/quá cao làm treo (trần 64 MP, cạnh 16.384), EGG độ dài tên 32 bit cấp phát 1,8 GiB (trần 64 KB); giữ làm test hồi quy |
 | Hộp MP4/MOV (`MovieBoxes`, Motion/Live Photo) | Có (02/12/2026) |
 | Shapefile (PolyLine, Polygon, MultiPoint, PointZ) + DBF | Có (02/12/2026) |
 | Bố cục XLS (`XlsLayout`: tệp compound + bản ghi BIFF) | Có (02/12/2026). `XlsLayout.Read` nuốt cả `IndexOutOfRange`, nên fuzz gọi thẳng `WorkbookStream`/`Parse` |

@@ -1245,20 +1245,6 @@ public class WhatsNewMedia
                 window.Close();
             }
 
-            // A new format: a Krita picture.
-            var (krita, kritaVm) = OpenDonut([@"C:\Art\castle.kra"], clickMode: true);
-            try
-            {
-                krita.DonutControl.PlayOpenAnimation();
-                Run(clip, krita, 0.4);
-                Highlight(krita, kritaVm, 0);
-                clip.Add(Capture(krita), 1400);
-            }
-            finally
-            {
-                krita.Close();
-            }
-
             // Two new languages.
             foreach (var language in new[] { "it", "id" })
             {
