@@ -126,7 +126,6 @@ public static class BuiltInData
         .. PdfSlidesPresets(),
         .. FramePresets(),
         .. MotionPhotoPresets(),
-        .. LivePhotoPresets(),
         .. ClipPresets(),
         .. CropVideoPresets(),
         .. MediaToolPresets(),
@@ -181,16 +180,6 @@ public static class BuiltInData
     public static List<Preset> MotionPhotoPresets() =>
     [
         new() { Id = "extract-motion", NameKey = "preset.extract_motion", TargetFormat = "mp4", Media = { ExtractMotionPhoto = true } },
-    ];
-
-    /// <summary>
-    /// A clip of a video as an iPhone Live Photo (a JPG and a MOV) or an Android Motion Photo (added in settings schema
-    /// 31), on the back of the video donut after "Extract frames".
-    /// </summary>
-    public static List<Preset> LivePhotoPresets() =>
-    [
-        new() { Id = "live-photo-iphone", NameKey = "preset.live_photo_iphone", TargetFormat = "jpg", Media = { LivePhoto = LivePhotoKind.Apple } },
-        new() { Id = "motion-photo-android", NameKey = "preset.motion_photo_android", TargetFormat = "jpg", Media = { LivePhoto = LivePhotoKind.Android } },
     ];
 
     /// <summary>
@@ -805,7 +794,7 @@ public static class BuiltInData
             PresetIds = ["to-mp4", "mp4-720", "mp4-hevc", "to-webm", "to-mov", "to-gif", "to-mp3", "extract-subtitles", "to-mkv", "to-avi"],
             // Every frame as pictures is on no front (a long video gives thousands of files): behind a flip, a drop that
             // misses its slice doesn't start it. Live / Motion Photos of a clip are there too, and "Cut a clip" first
-            // (in place of FLAC, which stays in the library).
+            // (in place of FLAC, which stays in the library). Schema 86 takes the Live / Motion Photo slots out again.
             BackPresetIds = ["tool-clip", "mp4-av1", "to-webp", "extract-frames-png", "extract-frames-jpg", "live-photo-iphone", "motion-photo-android",
                 "extract-audio", "to-wav", "compress-video", "merge-videos", "zip-all"],
         },

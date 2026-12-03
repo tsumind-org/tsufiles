@@ -53,7 +53,7 @@ public partial class UserDataStoreTests
             // The receiving library is part of the input, not a new installation's changing defaults.
             var library = Schema58Library();
             store.Profiles.Clear();
-            store.Profiles.AddRange(Model3dIcnsRemovedTests.AsSchema83(library.Profiles)); // as schemas 82 and 83 left it
+            store.Profiles.AddRange(LivePhotoCreationRemovedTests.AsSchema86(library.Profiles)); // as schemas 82, 83 and 86 left it
             store.Presets.Clear();
             store.Presets.AddRange(library.Presets);
             var bundlePath = Path.Combine(dir.Path, "bundle.json");
@@ -77,8 +77,9 @@ public partial class UserDataStoreTests
             "UserWithoutBack" => UserWithoutBackKept(),
             _ => Schema58Library(),
         };
-        // Schemas 82 and 83 then take HWP, 3D models and ICNS away (written out in Model3dIcnsRemovedTests.AsSchema83).
-        Assert.Equal(JsonSerializer.Serialize(Model3dIcnsRemovedTests.AsSchema83(expected.Profiles), TsuFilesJsonContext.Default.ListToolbarProfile),
+        // Schemas 82, 83 and 86 then take HWP, 3D models, ICNS and the Live / Motion Photo slots away (written out in
+        // LivePhotoCreationRemovedTests.AsSchema86).
+        Assert.Equal(JsonSerializer.Serialize(LivePhotoCreationRemovedTests.AsSchema86(expected.Profiles), TsuFilesJsonContext.Default.ListToolbarProfile),
             JsonSerializer.Serialize(store.Profiles, TsuFilesJsonContext.Default.ListToolbarProfile));
         Assert.Equal(JsonSerializer.Serialize(expected.Presets, TsuFilesJsonContext.Default.ListPreset),
             JsonSerializer.Serialize(store.Presets, TsuFilesJsonContext.Default.ListPreset));

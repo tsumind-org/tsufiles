@@ -201,18 +201,6 @@ public class PresetSizeRangeTests
             (editor.ImageMinSize, editor.ImageMaxSize) = (600, 500);
             Pump();
             Assert.False(editor.IsValid);
-
-            // A Live / Motion Photo hides the image card: savable, without the minimum; the maximum as before.
-            editor.LivePhotoChoice = editor.LivePhotoKinds.First(k => k.Value != LivePhotoKind.None);
-            Pump();
-            Assert.True(editor.IsValid);
-            Assert.True(save.IsEnabled);
-            Assert.True(editor.Apply());
-            Assert.Equal((0.0, 0.5), (preset.Image.MinSizeMb, preset.Image.MaxSizeMb));
-
-            editor.LivePhotoChoice = editor.LivePhotoKinds.Single(k => k.Value == LivePhotoKind.None);
-            Pump();
-            Assert.False(editor.IsValid);
             Assert.NotNull(editor.SizeRangeError);
         });
     }

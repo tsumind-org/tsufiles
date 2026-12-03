@@ -204,8 +204,8 @@ public partial class UserDataStoreTests
         Assert.Contains("dat", upgraded.Profiles.Single(p => p.Id == "video").Extensions);
         Assert.DoesNotContain("wbpz", upgraded.Profiles.Single(p => p.Id == "archives").Extensions); // schema 84
         Assert.Equal(AppSettings.CurrentSchemaVersion, upgraded.Settings.SchemaVersion);
-        Assert.Equal(LivePhotoKind.Apple, upgraded.FindPreset("live-photo-iphone")!.Media.LivePhoto);
-        Assert.Equal(LivePhotoKind.Android, upgraded.FindPreset("motion-photo-android")!.Media.LivePhoto);
+        Assert.Null(upgraded.FindPreset("live-photo-iphone")); // schema 86
+        Assert.Null(upgraded.FindPreset("motion-photo-android"));
 
         // After upgrading, deliberately removing an extension must survive another load.
         text.Extensions.Remove("log");
@@ -812,7 +812,7 @@ public partial class UserDataStoreTests
 
         // The same donuts as a new install, less HWP (schema 82 takes away what schema 7 added).
         Assert.DoesNotContain(presets, p => p.Id == "to-hwp");
-        foreach (var expected in Model3dIcnsRemovedTests.AsSchema83(BuiltInData.ProfilesSchema58()))
+        foreach (var expected in LivePhotoCreationRemovedTests.AsSchema86(BuiltInData.ProfilesSchema58()))
             Assert.Equal(expected.PresetIds, profiles.Single(p => p.Id == expected.Id).PresetIds);
         Assert.False(SettingsMigrations.ApplyToLibrary(6, presets, profiles)); // once only
     }
@@ -1012,7 +1012,7 @@ public partial class UserDataStoreTests
         Assert.Contains("fods", profiles.Single(p => p.Id == "spreadsheets").Extensions);
         Assert.Contains("otp", profiles.Single(p => p.Id == "presentations").Extensions);
         Assert.Contains("fodg", profiles.Single(p => p.Id == "vector").Extensions);
-        foreach (var expected in Model3dIcnsRemovedTests.AsSchema83(BuiltInData.ProfilesSchema58()))
+        foreach (var expected in LivePhotoCreationRemovedTests.AsSchema86(BuiltInData.ProfilesSchema58()))
             Assert.Equal(expected.PresetIds, profiles.Single(p => p.Id == expected.Id).PresetIds);
         Assert.False(SettingsMigrations.ApplyToLibrary(10, presets, profiles)); // once only
     }
@@ -1057,7 +1057,7 @@ public partial class UserDataStoreTests
         Assert.False(SettingsMigrations.ApplyToLibrary(23, presets, profiles)); // once only
 
         // A donut of the user that already opens .potm files keeps them.
-        profiles = Model3dIcnsRemovedTests.AsSchema83(BuiltInData.ProfilesSchema58());
+        profiles = LivePhotoCreationRemovedTests.AsSchema86(BuiltInData.ProfilesSchema58());
         profiles.Single(p => p.Id == "presentations").Extensions.Remove("potm");
         profiles.Insert(0, new ToolbarProfile { Id = "templates", Name = "Templates", Extensions = ["potm"] });
         Assert.False(SettingsMigrations.ApplyToLibrary(23, presets, profiles));
@@ -1208,49 +1208,6 @@ public partial class UserDataStoreTests
     }
 
     [Fact]
-    public void Version_30_libraries_get_the_live_photo_presets_after_extract_live_video_and_behind_the_video_donut()
-    {
-        // As written with schema 30: no Live / Motion Photo presets, and the video donut's back face without them.
-        var presets = BuiltInData.CreatePresets();
-        presets.RemoveAll(p => p.Id is "live-photo-iphone" or "motion-photo-android");
-        var profiles = BuiltInData.ProfilesSchema58();
-        var video = profiles.Single(p => p.Id == "video");
-        video.BackPresetIds!.RemoveAll(id => id is "live-photo-iphone" or "motion-photo-android");
-
-        Assert.True(SettingsMigrations.ApplyToLibrary(30, presets, profiles));
-
-        var iphone = presets.Single(p => p.Id == "live-photo-iphone");
-        var android = presets.Single(p => p.Id == "motion-photo-android");
-        Assert.Equal((LivePhotoKind.Apple, "jpg"), (iphone.Media.LivePhoto, iphone.TargetFormat));
-        Assert.Equal((LivePhotoKind.Android, "jpg"), (android.Media.LivePhoto, android.TargetFormat));
-        // Where a new library has them, on no donut.
-        Assert.Equal(BuiltInData.CreatePresets().Select(p => p.Id), presets.Select(p => p.Id));
-        Assert.Equal("extract-motion", presets[presets.IndexOf(iphone) - 1].Id);
-        Assert.DoesNotContain(profiles, p => p.PresetIds.Contains("live-photo-iphone") || p.PresetIds.Contains("motion-photo-android"));
-        // Behind the video donut as in a new one, after "Extract frames".
-        Assert.Equal(BuiltInData.ProfilesSchema58().Single(p => p.Id == "video").BackPresetIds, video.BackPresetIds);
-        Assert.False(SettingsMigrations.ApplyToLibrary(30, presets, profiles)); // once only
-
-        // A back face the user filled up stays as it is.
-        var full = BuiltInData.ProfilesSchema58();
-        var fullBack = full.Single(p => p.Id == "video").BackPresetIds!;
-        fullBack.RemoveAll(id => id is "live-photo-iphone" or "motion-photo-android");
-        while (fullBack.Count < ToolbarProfile.MaxSlices)
-            fullBack.Add("to-mp3");
-        var before = fullBack.ToList();
-        SettingsMigrations.ApplyToLibrary(30, BuiltInData.CreatePresets(), full);
-        Assert.Equal(before, fullBack);
-
-        // Back from an older Filee, which dropped the option it didn't know: the preset makes Live Photos again.
-        iphone.Media.LivePhoto = LivePhotoKind.None;
-        iphone.Name = "My Live Photo";
-        Assert.True(SettingsMigrations.ApplyToLibrary(30, presets, profiles));
-        Assert.Equal(LivePhotoKind.Apple, iphone.Media.LivePhoto);
-        Assert.Equal("My Live Photo", iphone.Name);
-        Assert.Single(presets, p => p.Id == "live-photo-iphone");
-    }
-
-    [Fact]
     public void Version_35_libraries_learn_icalendar_extensions_and_preset_without_overriding_user_choices()
     {
         using var fullDir = new TempDir();
@@ -1319,25 +1276,6 @@ public partial class UserDataStoreTests
         Assert.DoesNotContain(upgradedDeleted.Profiles, p => p.Id == "data");
         Assert.DoesNotContain(upgradedDeleted.Profiles.SelectMany(p => p.Extensions), e => e is "ics" or "ical");
         Assert.Single(upgradedDeleted.Presets, p => p.Id == "to-ics");
-    }
-
-    [Fact]
-    public void Live_photo_options_survive_saving_and_unknown_kinds_read_as_none()
-    {
-        var preset = new Preset
-        {
-            TargetFormat = "heic",
-            Media = { LivePhoto = LivePhotoKind.Apple, LivePhotoStart = 2.5, LivePhotoLength = 2, LivePhotoCover = 0.5 },
-        };
-        var json = System.Text.Json.JsonSerializer.Serialize(preset, TsuFilesJsonContext.Default.Preset);
-        Assert.Contains("\"livePhoto\": \"Apple\"", json);
-        var read = System.Text.Json.JsonSerializer.Deserialize(json, TsuFilesJsonContext.Default.Preset)!;
-        Assert.Equal((LivePhotoKind.Apple, 2.5, 2.0, 0.5),
-            (read.Media.LivePhoto, read.Media.LivePhotoStart, read.Media.LivePhotoLength, read.Media.LivePhotoCover));
-
-        // A kind of a newer Filee: still one preset that loads, as a plain conversion.
-        var future = System.Text.Json.JsonSerializer.Deserialize(json.Replace("\"Apple\"", "\"Hologram\""), TsuFilesJsonContext.Default.Preset)!;
-        Assert.Equal(LivePhotoKind.None, future.Media.LivePhoto);
     }
 
     [Fact]
@@ -1419,7 +1357,7 @@ public partial class UserDataStoreTests
         Assert.Equal(("pptx", "preset.pdf_slides"), (slides.TargetFormat, slides.NameKey));
         Assert.Equal("pdf-split", presets[presets.IndexOf(slides) - 1].Id); // where a new library has it
         var pdf = profiles.Single(p => p.Id == "pdf").PresetIds;
-        Assert.Equal(Model3dIcnsRemovedTests.AsSchema83(BuiltInData.ProfilesSchema58()).Single(p => p.Id == "pdf").PresetIds, pdf);
+        Assert.Equal(LivePhotoCreationRemovedTests.AsSchema86(BuiltInData.ProfilesSchema58()).Single(p => p.Id == "pdf").PresetIds, pdf);
         Assert.Equal(pdf.IndexOf("to-docx") + 1, pdf.IndexOf("pdf-slides"));
         Assert.DoesNotContain("to-tiff", pdf);
         Assert.NotNull(presets.SingleOrDefault(p => p.Id == "to-tiff")); // still a preset to add again
@@ -1599,7 +1537,7 @@ public partial class UserDataStoreTests
         Assert.Equal(("pdf", PdfCompression.Ebook), (compress.TargetFormat, compress.Pdf.Compression));
         Assert.Equal("pdf-split", presets[presets.IndexOf(compress) - 1].Id); // where a new library has it
         Assert.DoesNotContain(profiles, p => p.PresetIds.Contains("compress-pdf"));
-        Assert.Equal(Model3dIcnsRemovedTests.AsSchema83(BuiltInData.ProfilesSchema58()).Single(p => p.Id == "pdf").PresetIds, profiles.Single(p => p.Id == "pdf").PresetIds);
+        Assert.Equal(LivePhotoCreationRemovedTests.AsSchema86(BuiltInData.ProfilesSchema58()).Single(p => p.Id == "pdf").PresetIds, profiles.Single(p => p.Id == "pdf").PresetIds);
         Assert.False(SettingsMigrations.ApplyToLibrary(17, presets, profiles)); // once only
     }
 

@@ -2776,52 +2776,6 @@ public class RenderTests
         Assert.False(preset.Media.ExtractMotionPhoto);
     }
 
-    [AvaloniaTheory]
-    [InlineData("en")]
-    [InlineData("ko")]
-    [InlineData("ja")]
-    [InlineData("zh-CN")]
-    [InlineData("ru")]
-    [InlineData("ar")]
-    [InlineData("pt-PT")]
-    [InlineData("pt-BR")]
-    [InlineData("fr")]
-    public void Live_photo_options_render_for_jpg_and_heic_and_save_only_there(string language)
-    {
-        TestServices.EnsureInitialized(language);
-        var preset = TsuFiles.Core.Presets.BuiltInData.LivePhotoPresets().First();
-        var vm = new PresetEditorViewModel(preset, AppHost.Get<ILocalizer>());
-        Assert.True(vm.ShowLivePhotoChoice);
-        Assert.True(vm.IsLivePhoto);
-        Assert.False(vm.ShowImage);
-        Assert.False(vm.ShowSaveEveryFrame);
-        Assert.Equal(3, vm.LivePhotoKinds.Count);
-        var window = new PresetEditorWindow { DataContext = vm, Height = 980 };
-        window.Show();
-        Pump();
-        Save(window, $"preset-live-photo-{language}.png");
-        window.Close();
-
-        // HEIC is an iPhone's: no Motion Photo there.
-        vm.Target = vm.Targets.Single(t => t.Value == "heic");
-        Assert.Equal(2, vm.LivePhotoKinds.Count);
-        Assert.True(vm.IsLivePhoto);
-        vm.LivePhotoCodecChoice = vm.LivePhotoCodecs.Single(c => c.Value == TsuFiles.Core.Presets.VideoCodec.Hevc);
-        vm.LivePhotoLength = 60;
-        Assert.True(vm.Apply());
-        Assert.Equal(("heic", TsuFiles.Core.Presets.LivePhotoKind.Apple), (preset.TargetFormat, preset.Media.LivePhoto));
-        Assert.Equal(TsuFiles.Core.Presets.VideoCodec.Hevc, preset.Media.VideoCodec);
-        Assert.Equal(TsuFiles.Core.Presets.MediaOptions.MaxLivePhotoLength, preset.Media.LivePhotoLength);
-
-        // A kind left behind by a target that can't be one saves nothing.
-        var restored = new PresetEditorViewModel(preset, AppHost.Get<ILocalizer>());
-        restored.Target = restored.Targets.Single(t => t.Value == "png");
-        Assert.False(restored.ShowLivePhotoChoice);
-        Assert.True(restored.ShowImage);
-        Assert.True(restored.Apply());
-        Assert.Equal(TsuFiles.Core.Presets.LivePhotoKind.None, preset.Media.LivePhoto);
-    }
-
     public static TheoryData<string, bool> ClipLooks => new()
     {
         { "en", false }, { "en", true }, { "ru", false }, { "ru", true }, { "ar", false }, { "ar", true }, { "ja", false }, { "hi", true },

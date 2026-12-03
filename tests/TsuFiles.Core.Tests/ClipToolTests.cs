@@ -133,7 +133,6 @@ public class ClipToolTests
         tool.Name = "Highlights";
         tool.Media.ExactCut = true;
         tool.Media.Quality = MediaQuality.Small;
-        tool.Media.LivePhoto = LivePhotoKind.Apple; // a hand-edited file: never a Live Photo of the clip
 
         var conversion = ClipTool.ConversionOf(tool, "mkv", new ClipRange(12.5, 42.5));
 
@@ -145,7 +144,6 @@ public class ClipToolTests
         Assert.Equal((12.5, 42.5), (part.Start, part.End));
         Assert.True(conversion.Media.ExactCut);
         Assert.Equal(MediaQuality.Small, conversion.Media.Quality);
-        Assert.Equal(LivePhotoKind.None, conversion.Media.LivePhoto);
         Assert.Equal(("tool-clip", "Highlights", "{name}_clip"), (conversion.Id, conversion.Name, conversion.Output.FileNamePattern));
         Assert.True(conversion.CutsClipOf("mp4"));
         Assert.False(conversion.CutsClipOf("mp3")); // only videos
@@ -199,7 +197,7 @@ public class ClipToolTests
     {
         var presets = BuiltInData.CreatePresets();
         var clip = presets.Single(p => p.Id == "tool-clip");
-        Assert.Equal("motion-photo-android", presets[presets.IndexOf(clip) - 1].Id);
+        Assert.Equal("extract-motion", presets[presets.IndexOf(clip) - 1].Id);
         var video = BuiltInData.CreateProfiles().Single(p => p.Id == "video");
         Assert.Equal("tool-clip", video.BackPresetIds![0]);
         Assert.DoesNotContain("tool-clip", video.PresetIds);
@@ -223,7 +221,8 @@ public class ClipToolTests
 
         Assert.Equal(BuiltInData.CreatePresets().Select(p => p.Id), presets.Select(p => p.Id));
         Assert.True(presets.Single(p => p.Id == "tool-clip").IsClipTool);
-        Assert.Equal(BuiltInData.ProfilesSchema58().Single(p => p.Id == "video").BackPresetIds, video.BackPresetIds);
+        Assert.Equal(LivePhotoCreationRemovedTests.AsSchema86(BuiltInData.ProfilesSchema58()).Single(p => p.Id == "video").BackPresetIds,
+            video.BackPresetIds); // schema 86 takes the Live / Motion Photo slots away
         Assert.False(SettingsMigrations.ApplyToLibrary(44, presets, profiles)); // once only
 
         // A full back face makes room by giving up FLAC; one the user filled up without FLAC, or with the tool on the
@@ -231,6 +230,7 @@ public class ClipToolTests
         var withFlac = BuiltInData.ProfilesSchema58();
         var withFlacBack = withFlac.Single(p => p.Id == "video").BackPresetIds!;
         withFlacBack.Remove("tool-clip");
+        withFlacBack.RemoveAll(LivePhotoCreationRemovedTests.Removed.Contains); // schema 86 would take them away
         withFlacBack.Add("to-flac");
         while (withFlacBack.Count < ToolbarProfile.MaxSlices)
             withFlacBack.Add("to-mp3");
@@ -242,6 +242,7 @@ public class ClipToolTests
         var full = BuiltInData.ProfilesSchema58();
         var fullBack = full.Single(p => p.Id == "video").BackPresetIds!;
         fullBack.Remove("tool-clip");
+        fullBack.RemoveAll(LivePhotoCreationRemovedTests.Removed.Contains);
         while (fullBack.Count < ToolbarProfile.MaxSlices)
             fullBack.Add("to-mp3");
         var before = fullBack.ToList();

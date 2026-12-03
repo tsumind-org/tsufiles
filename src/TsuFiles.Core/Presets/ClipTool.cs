@@ -44,7 +44,6 @@ public static class ClipTool
         // Only the clip: none of the other things a video preset can make of a video.
         preset.Media.SaveEveryFrame = false;
         preset.Media.ExtractMotionPhoto = false;
-        preset.Media.LivePhoto = LivePhotoKind.None;
         preset.Media.Clip = clip.Clone();
         return preset;
     }

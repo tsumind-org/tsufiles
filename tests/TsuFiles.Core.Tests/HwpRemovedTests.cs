@@ -65,7 +65,7 @@ public class HwpRemovedTests
         Assert.Contains(presets, p => p.Id == "my-hwp"); // the user's own preset stays, as with schema 79 and 81
         Assert.DoesNotContain(profiles, p => p.Id == "hwp");
         Assert.All(profiles, p => Assert.DoesNotContain(p.PresetIds.Concat(p.BackPresetIds ?? []), id => id is "to-hwpx" or "to-hwp"));
-        Assert.Equal(Model3dIcnsRemovedTests.AsSchema83(BuiltInData.ProfilesSchema58()).Select(p => p.Id), profiles.Select(p => p.Id));
+        Assert.Equal(LivePhotoCreationRemovedTests.AsSchema86(BuiltInData.ProfilesSchema58()).Select(p => p.Id), profiles.Select(p => p.Id));
         Assert.False(SettingsMigrations.ApplyToLibrary(82, presets, profiles));
     }
 

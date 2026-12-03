@@ -322,7 +322,13 @@ di trú bằng schema mới, CLI trả lỗi rõ + giữ khoá JSON):
       `FitsRendering`, `Krita`, `TiffWriter` (chỉ FITS dùng) + đọc gói LIVP trong `LivePhotoSource`; bỏ tuỳ chọn preset `FitsTiff`/
       `FitsDebayer` (tệp preset cũ còn khoá này vẫn nạp được). Trích video Live Photo từ JPG/HEIC + MOV cạnh ảnh giữ nguyên.
       Test: Core 1291 xanh, Cli 94 xanh, Engines lọc vùng sửa 366 xanh (7 đỏ do FFmpeg 8.0.1/ExifTool của WSL, lỗi môi trường)
-- [ ] Tạo Live Photo/Motion Photo (thử nghiệm, `Media/LivePhotoWriter.cs`, `MotionPhoto.cs`, ~950 dòng) - giữ trích video từ ảnh động
+- [x] Tạo Live Photo/Motion Photo (thử nghiệm, `Media/LivePhotoWriter.cs`, `MotionPhoto.cs`, ~950 dòng) - giữ trích video từ ảnh động
+      G4c (nhánh `feat/tg4c-bo-tao-live-photo`, 03/12): schema 86 (`RemoveLivePhotoCreation`, áp cả khi nhập gói; bước v31 không còn
+      thêm lại), preset `live-photo-iphone`/`motion-photo-android` rời thư viện + mặt sau donut video; xoá `LivePhotoWriter`, phần ghi
+      của `MotionPhoto` (`WriteAsync`, XMP) và `AppleLivePhoto` (`MakerNote`, `TagMovie`), edge/step/route `LivePhoto`,
+      `MediaOptions.LivePhoto*`, `LivePhotoKind`, thẻ "Live / Motion Photo" của trình sửa preset + 17 khoá i18n (src -829 dòng,
+      tổng -1499). Tệp preset cũ còn khoá `livePhoto` vẫn nạp được (thành một khung hình tĩnh). Test: Core 1294, Cli 94, App lọc
+      42 xanh; Engines lọc 206 xanh (5 đỏ FFmpeg 8.0.1 của WSL không giải mã âm thanh - lỗi môi trường như G4b)
 - [ ] Sách điện tử ngách: KEPUB (Kobo), truyện tranh `cbz/cbr/cb7/cbt/cbc`, `htmlz/txtz`, `azw4` - giữ EPUB/MOBI/AZW3/FB2
 - [ ] Nén tiếng Hàn `alz`, `egg` (`Archives/AlzReader.cs`, `EggReader.cs`) - cùng lý do bỏ HWP ở G3a
 - [ ] Định dạng còn trong registry mà không còn đường chuyển (markup chỉ Pandoc đọc: rst, tex, org, adoc, typ, mediawiki, dbk,

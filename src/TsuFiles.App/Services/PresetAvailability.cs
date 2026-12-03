@@ -256,12 +256,11 @@ public sealed class PresetAvailability
                 return true; // merged as it is
             var frames = preset.SavesFramesOf(f.Id);
             var motion = preset.ExtractsMotionOf(f.Id);
-            var live = preset.MakesLivePhotoOf(f.Id);
             var ocr = preset.RecognizesTextOf(f.Id);
             if (!turns)
-                return planner.CanConvert(f.Id, target, frames, motionPhoto: motion, livePhoto: live, ocr: ocr);
+                return planner.CanConvert(f.Id, target, frames, motionPhoto: motion, ocr: ocr);
             // Rotate / flip: a route only counts when an engine on it turns images (not a PDF or a video copied).
-            if (planner.Plan(f.Id, target, frames, motionPhoto: motion, livePhoto: live, ocr: ocr) is not { } route)
+            if (planner.Plan(f.Id, target, frames, motionPhoto: motion, ocr: ocr) is not { } route)
                 return false;
             if (route.FirstTransformStep() >= 0)
                 return true;

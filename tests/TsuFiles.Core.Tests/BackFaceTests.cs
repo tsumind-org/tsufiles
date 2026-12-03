@@ -143,7 +143,8 @@ public partial class BackFaceTests
 
         foreach (var profile in profiles.Where(p => p != mine && p.Id != "folders"))
         {
-            var expected = Schema58(profile.Id).BackPresetIds!.Where(id => id != "to-gif");
+            // Schema 86 then takes the Live / Motion Photo slots away.
+            var expected = Schema58(profile.Id).BackPresetIds!.Where(id => id is not ("to-gif" or "live-photo-iphone" or "motion-photo-android"));
             Assert.Equal(expected, profile.BackPresetIds);
         }
         Assert.Null(mine.BackPresetIds); // the store gives it an empty one (below)
@@ -212,9 +213,9 @@ public partial class BackFaceTests
             if (schema == 29 && expected.Id == "images")
                 backFace = ["tool-crop", "rotate", "remove-background", "trim-transparent", "merge-images", "compress-image", "half-size",
                     "tool-image-edit", "remove-metadata", "zip-all"];
-            if (schema == 29 && expected.Id == "video")
+            if (schema == 29 && expected.Id == "video") // the Live / Motion Photo slots of v31 leave again with schema 86
                 backFace = ["tool-clip", "crop-video", "compress-video", "merge-videos", "remove-metadata", "mp4-av1", "extract-frames-png",
-                    "live-photo-iphone", "motion-photo-android", "extract-audio", "zip-all"];
+                    "extract-audio", "zip-all"];
             Assert.Equal(backFace, profile.BackPresetIds);
         }
         Assert.Equal(AppSettings.CurrentSchemaVersion, back.Settings.SchemaVersion);
@@ -248,7 +249,7 @@ public partial class BackFaceTests
         Assert.Equal(["to-mp4", "mp4-720", "mp4-hevc", "to-mov", "to-gif", "to-mp3", "extract-subtitles"],
             Profile(back, "video").PresetIds);
         Assert.Equal(["tool-clip", "crop-video", "compress-video", "merge-videos", "remove-metadata", "mp4-av1", "extract-frames-png",
-            "live-photo-iphone", "motion-photo-android", "extract-audio", "zip-all"], Profile(back, "video").BackPresetIds);
+            "extract-audio", "zip-all"], Profile(back, "video").BackPresetIds); // v31's Live / Motion Photo slots left with schema 86
         Assert.DoesNotContain(back.Profiles, p => p.Id == "hwp"); // schema 82
     }
 
