@@ -301,7 +301,7 @@ bỏ phần không thuộc mục tiêu đó vì mỗi engine thêm là thêm ma 
 Nghiệm thu: build 0 cảnh báo, test Engines/Core/Cli lọc vùng sửa, `dotnet format`, i18n, `doi-ten --kiem`, CI xanh; kết quả chuyển
 đổi các bộ mẫu văn phòng không đổi (so sánh trước/sau).
 
-## Phase TG4 - Bỏ định dạng/tính năng ngách ngoài văn phòng (rà sâu 03/12/2026, chủ dự án yêu cầu)
+## Phase TG4 - Bỏ định dạng/tính năng ngách ngoài văn phòng (rà sâu 03/12/2026, chủ dự án yêu cầu) - XONG 04/12/2026
 
 Mục tiêu sản phẩm (chủ dự án 03/12): công cụ dùng hằng ngày cho người dùng văn phòng, ưu tiên chuyển đổi PDF/DOC/DOCX/XLS/XLSX.
 Rà toàn bộ `FormatRegistry` (~300 định dạng), 23 thư mục engine (72k dòng), cửa sổ công cụ của App. Giữ nguyên nhóm TG1 đã
@@ -341,12 +341,28 @@ di trú bằng schema mới, CLI trả lỗi rõ + giữ khoá JSON):
       quy EGG (src -963 dòng). Test: Core 1303, Cli 94, Engines lọc Archive/Fuzz 80 xanh
 - [x] Định dạng còn trong registry mà không còn đường chuyển (markup chỉ Pandoc đọc: rst, tex, org, adoc, typ, mediawiki, dbk,
       ipynb, textile, man, opml; sách calibre: lit, lrf, chm, pdb...) + dọn `docs/ENGINES.md` khỏi Pandoc/calibre/Java (gỡ ở TG1 G1/G3)
-      G4f (nhánh `feat/tg4f-don-registry`, 04/12): schema 89 (`RemoveUnconvertibleFormats`, áp cả khi nhập gói), 20 định dạng rời
+      G4f (#219, 04/12): schema 89 (`RemoveUnconvertibleFormats`, áp cả khi nhập gói), 20 định dạng rời
       registry (236 → 216; General 85 → 84, Specialist 87 → 76, Legacy 47 → 39); MOBI/AZW3 thành chỉ-đọc (cạnh P7M từng che lỗi
       này) + preset `to-mobi`/`to-azw3` rời thư viện và mọi donut. Test bất biến mới `RegistryCoverageTests`: mọi định dạng là nguồn
       của một cạnh, mọi định dạng ghi được là đích của một cạnh (trừ phong bì P7M). ENGINES.md: mục Calibre/Pandoc thành "(removed)".
       Test: Core 1307, Cli 94, Engines lọc 144, App lọc 183 xanh
-- [ ] Đo trước/sau: dòng mã Engines, số định dạng, thời gian test Engines, kích thước gói
+- [x] Đo trước/sau: dòng mã Engines, số định dạng, thời gian test Engines, kích thước gói
+      Đo 04/12, mốc `ab2e9167` (trước #214) → `e2b77408` (sau #219):
+
+      | Chỉ số | Trước TG4 | Sau TG4 |
+      | --- | --- | --- |
+      | Định dạng trong `FormatRegistry` (trừ `folder`) | 259 | 216 |
+      | Dòng mã `src/TsuFiles.Engines` (`*.cs`) | 67 853 | 63 586 (-6,3%) |
+      | Tệp `*.cs` của Engines | 248 | 232 |
+      | Dòng mã `tests/` | 106 322 | 102 989 |
+      | Ca test Engines (`[Fact]`/`[Theory]`) | 1 609 | 1 495 |
+      | Job CI `build-core` (PR có mã: #212 → #219) | 10 phút 11 giây | 6 phút 33 giây (dao động runner, chỉ tham khảo) |
+      | `TsuFiles.Engines.dll` (win-x64 ReadyToRun) | 7 100 KB | 6 720 KB |
+      | Thư mục publish win-x64 (App + Cli) / zip | 191 MB / 84 MB | 191 MB / 84 MB |
+
+      Gói không nhỏ đi đáng kể: phần lớn dung lượng là runtime .NET, SkiaSharp, Magick.Native, PDFium (đã gọn ở TG3). Lợi ích
+      chính là bề mặt tấn công nhỏ hơn (bỏ 9 bộ đọc tệp không tin cậy tự viết: DICOM, FITS, KRA, DST, FIT, ALZ, EGG, bzip2,
+      LIVP) và danh sách định dạng chỉ còn những gì chuyển được (`RegistryCoverageTests` giữ bất biến này).
 
 Nghiệm thu: như TG3; `FormatRegistry` không còn định dạng không có đường chuyển; ghi chú phát hành liệt kê định dạng đã bỏ.
 
