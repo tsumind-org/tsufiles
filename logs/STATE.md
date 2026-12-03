@@ -24,6 +24,8 @@
 - [ ] KN7 ⇒ ADR-0013 làn A/B (bộ quy ước #212, 13.6.0, hiệu lực khi 👤 duyệt). Chạy thử `kiem-lan-a.py` 03/12: #198, #207 làn A;
       #200 làn B (`ci.yml` đổi `on.workflow_dispatch`); #206 chưa quyết (thiếu `actionlint` ghim sha256 trên máy - cài khi ADR có hiệu lực).
       Phiếu FM1 (Chivo Mono, `var(--font-mono)` cho website) làm cùng đợt sync 13.6.0 + HD3/HD4R.
+- [ ] 👤 KN9 ⇒ ADR-0014 (ủy quyền toàn phần + nhóm DỪNG (a)-(e), bộ quy ước #214 sau #212/#213). Approve PR có tệp nhạy cảm bằng
+      `nguyentrangtinhsu` bị harness chặn [Undermining Oversight] ⇒ 👤 chạy dòng `!` (#207, #198, #200, #206) hoặc tự thêm quy tắc `/permissions`.
 - [ ] ⚡ TIẾP THEO: (1) PR #198 NB1R - CI xanh thì 👤 duyệt (chạm `ForkDefaults.cs` + ADR-0009 E5 cần chủ dự án duyệt), gộp; còn đo
       chế độ máy bay + proxy trên Windows trước phát hành. (2) Phase TG2 tinh gọn build, (3) Phase WEB2 chuẩn hoá website
       (`docs/PLAN.md`, có mục 👤 chọn). Rồi INT1 đợt 2 (bộ quy ước đang 13.0.0).
