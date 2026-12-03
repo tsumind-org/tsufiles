@@ -28,7 +28,7 @@
       sẽ cần rà theo phiếu con); (2) cập nhật một chạm, Windows cài theo người dùng `%LOCALAPPDATA%\Programs\TsuMIND\<Sp>`;
       (3) Phase TM-L đổi thư mục `~/projects/tsudev-*` → `tsumind-*` (symlink tên cũ). Mục (1) đã làm ở Phase NB1R (#198);
       mục (2) chờ phiếu con.
-- [ ] ⚡ TIẾP THEO: (1) FM1 - website tự host Chivo Mono + `var(--font-mono)` (PR riêng, sau PR sync 13.8.0); cài `actionlint`
+- [ ] ⚡ TIẾP THEO: (1) cài `actionlint`
       ghim sha256 cho `kiem-lan-a.py` (ADR-0013). (2) Phase TG3 (bỏ 3D/ICNS, gói nhẹ) → TG4 (bỏ định dạng ngách) → TG5 (tăng cường
       văn phòng). (3) Phase WEB2 chuẩn hoá website. Rồi INT1 đợt 2. NB1R còn: đo chế độ máy bay + proxy trên Windows trước phát hành.
 - [ ] HH1 (03/12): `## Kế hoạch huy hiệu` ở `docs/PLAN.md` + mục lục `docs/certification/README.md`; hồ sơ BP 16719 sửa
@@ -81,7 +81,7 @@
 ## Đã hoàn thành (mới nhất trên cùng)
 
 - 03/12/2026 - Sync bộ quy ước v13.0.0 → v13.8.0 (cổng đạt, 10 lưu ý cũ). Phiếu KN9R: mục `## Chờ chủ dự án` đầu STATE (nhóm C/DỪNG),
-  `AGENTS.md` B.4 trỏ quy trình gộp 6.3.1 + ADR-0014; repo không có tệp cấu hình quyền riêng. Đóng HD3 (mục 4), HD4R (mục 5); FM1 mục 1.
+  `AGENTS.md` B.4 trỏ quy trình gộp 6.3.1 + ADR-0014; repo không có tệp cấu hình quyền riêng. Đóng HD3 (mục 4), HD4R (mục 5), FM1 (website đã có Chivo Mono từ STD50, kiểm production).
 
 - 03/12/2026 - Gộp #198 (NB1R), #200 + #206 (gộp sau cùng; TG2 xong: một target win-x64, format song song, release chia UI test), #207 (RQ1
   `.gitleaksignore`, thay #202) - 👤 Approve. HD3: định danh git repo = `tsumind-tsudev` (noreply 291851597), viết lại tác giả

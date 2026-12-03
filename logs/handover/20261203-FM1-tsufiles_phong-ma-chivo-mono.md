@@ -3,7 +3,7 @@
 - **Mã phiếu**: 20261203-FM1-tsufiles (`HD` - đổi hợp đồng dùng chung: trường `fontMono` mới trong lớp bản sắc)
 - **Từ**: `tsumind-org/tsumind-standards` (phiên `tsudev-standards`) - **Đến**: `tsumind-org/tsufiles` (`~/projects/tsufiles`)
 - **Thời điểm**: 03/12/2026
-- **Trạng thái**: ĐANG LÀM (mục 1 xong 03/12/2026; mục 2-4 PR website riêng)
+- **Trạng thái**: ĐÓNG (03/12/2026)
 - **Ưu tiên / hạn**: thấp - làm cùng lần sync bộ quy ước `13.6.0` (sau khi chủ dự án duyệt PR phát hành)
 - **Chuẩn**: bộ quy ước `13.6.0` - `docs/DESIGN_SYSTEM.md` v4.4.0 mục 4.1, `tokens/products/files.json` (`"fontMono": "Chivo Mono"`)
 
@@ -17,11 +17,11 @@ hoạ tiết, font tiêu đề quyết - không đổi.
 ## 2. Việc cần làm (chỉ repo này)
 
 - [x] 1. Sync bộ quy ước `13.6.0` (đã sync `13.8.0`) (`tokens/products.css` mới có `--font-mono` cho `files`).
-- [ ] 2. website TsuFiles: tự host Chivo Mono, dùng `var(--font-mono)` cho lệnh cài/thông số.
-- [ ] 3. Tự host `chivo-mono-400-700-{latin,latin-ext,vietnamese}.woff2` + `OFL-ChivoMono.txt` (chép từ `~/projects/tsuguard/website/public/fonts/`);
+- [x] 2. website TsuFiles: tự host Chivo Mono, dùng `var(--font-mono)` cho lệnh cài/thông số.
+- [x] 3. Tự host `chivo-mono-400-700-{latin,latin-ext,vietnamese}.woff2` + `OFL-ChivoMono.txt` (chép từ `~/projects/tsuguard/website/public/fonts/`);
       subset `vietnamese` `MUST` có (thiếu ⇒ vỡ dấu). Preload chỉ khi phông mã ở màn đầu. Không gọi Google Fonts lúc chạy.
-- [ ] 4. Kiểm: trang có lệnh cài hiển thị số 0 trơn, chữ có dấu trong khối mã đúng ("xử lý"); cổng axe/check-dist của repo xanh.
-- [ ] 5. App desktop có vùng mã/terminal: theo cùng giá trị (`DESIGN_SYSTEM.md` mục 4.1 điểm cuối) - không bắt buộc nếu chỉ hiện phiên bản.
+- [x] 4. Kiểm: trang có lệnh cài hiển thị số 0 trơn, chữ có dấu trong khối mã đúng ("xử lý"); cổng axe/check-dist của repo xanh.
+- [x] 5. (không bắt buộc - App không có vùng mã/terminal riêng) App desktop có vùng mã/terminal: theo cùng giá trị (`DESIGN_SYSTEM.md` mục 4.1 điểm cuối) - không bắt buộc nếu chỉ hiện phiên bản.
 
 ## 4. Bài học rút ra
 
@@ -34,6 +34,6 @@ hoạ tiết, font tiêu đề quyết - không đổi.
 
 ## 7. Kết quả (phiên nhận điền)
 
-- **Đã làm**:
-- **Ngày**:
+- **Đã làm**: (1) sync `13.8.0` (#210). (2)-(3) đã có từ STD50 (c2925394): `website/src/styles/fonts-mono.css` tự host Chivo Mono 400/600 subset latin, latin-ext, vietnamese + `public/fonts/OFL-ChivoMono.txt`; `site.css` dùng `var(--font-mono)` cho `code/pre/kbd`, nhãn, lệnh cài, mã băm. (4) production `files.tsumind.com` 03/12: woff2 vietnamese + OFL 200, CSS có `Chivo Mono`. (5) không áp dụng bắt buộc.
+- **Ngày**: 03/12/2026
 - **Ghi chú cho phiên gửi**:
