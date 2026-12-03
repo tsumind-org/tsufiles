@@ -12,6 +12,10 @@
       sẽ cần rà theo phiếu con); (2) cập nhật một chạm, Windows cài theo người dùng `%LOCALAPPDATA%\Programs\TsuMIND\<Sp>`;
       (3) Phase TM-L đổi thư mục `~/projects/tsudev-*` → `tsumind-*` (symlink tên cũ). Mục (1) đã làm ở Phase NB1R (#198);
       mục (2) chờ phiếu con.
+- [ ] 🔴 RQ1 (hạn 05/12/2026 10:44, phiếu `logs/handover/20261203-RQ1-tsufiles_ra-quet-sau-bao-mat.md` mục 7 đã điền): PR #201
+      (sync v13.0.0, `overrides.ws`, THREAT_MODEL 6.1) + #202 (`.gitleaksignore`, tệp cổng ⇒ 👤 duyệt). Còn: CI xanh → Approve/gộp (ADR-0005; `.standards/` có thể
+      là tệp nhạy cảm ⇒ 👤) → dismiss #29 (false positive), #18 + #19 (won't fix) kèm trích THREAT_MODEL 6.1 → chờ Scorecard đóng #28,
+      #31 → `gh-ra-quet.sh --cong` → phiếu ĐÃ XONG + SendMessage điều phối. Ruleset ADR-0011: điều phối áp (đã báo điều kiện).
 - [ ] ⚡ TIẾP THEO: (1) PR #198 NB1R - CI xanh thì 👤 duyệt (chạm `ForkDefaults.cs` + ADR-0009 E5 cần chủ dự án duyệt), gộp; còn đo
       chế độ máy bay + proxy trên Windows trước phát hành. (2) Phase TG2 tinh gọn build, (3) Phase WEB2 chuẩn hoá website
       (`docs/PLAN.md`, có mục 👤 chọn). Rồi INT1 đợt 2 (bộ quy ước đã ở v12.3.0, #197).
