@@ -668,7 +668,7 @@ Theo bộ quy ước ADR-0009 (thứ tự nền tảng TUYỆT ĐỐI Website �
 - **Đã phát hành, giữ nguyên, không gỡ** (điểm 4): Windows x64 (bộ cài, portable, winget, Scoop; máy ARM chạy qua giả lập), Linux
   (`.tar.gz` + `install.sh`, kho APT/RPM ký GPG), macOS 13+ (`.dmg`, Homebrew cask; bản xem trước). Linux và macOS **tạm
   dừng**: bản cuối `v2.4.1-vn.1`, không nhận cập nhật mới (ghi rõ trên trang Tải về; `phien-ban.json` `platforms.*.paused`).
-  Mã `src/TsuFiles.Platform.{Linux,MacOS}`, `installer/macos`, `portable.yml` (chỉ chạy tay) giữ để khỏi dựng lại khi bật lại;
+  Mã `src/TsuFiles.Platform.{Linux,MacOS}`, `installer/macos`, giữ để khỏi dựng lại khi bật lại; `portable.yml` đã xoá 04/12/2026, khôi phục theo [ADR-0008](adr/0008-tam-dung-linux.md) mục 2.1;
   `magick-native-macos.yml` đã xoá, khôi phục từ lịch sử git ([ADR-0010](adr/0010-chi-mot-target-windows-x64.md) mục 2.3).
 - **CI**: dựng + test Windows x64 (target phát hành duy nhất, ADR-0010); bản ARM64 chỉ dựng khi chạy tay (`docs/vi/PHAT-TRIEN.md`); runner Linux chỉ chạy test (`metadata-linux`, `fuzz.yml`), không dựng gói. Không
   job dựng Linux/macOS cho tới khi chủ dự án ấn định ngày.

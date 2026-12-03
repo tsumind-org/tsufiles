@@ -54,8 +54,8 @@
 - Không có tệp nhị phân thực thi trong repo; không có mã bị làm rối, base64 lớn, `Invoke-Expression`, hay tải-rồi-chạy.
 - Không có telemetry/analytics. Kết nối mạng duy nhất: GitHub API (cập nhật), nguồn tải engine (có SHA-256),
   Ollama tại `127.0.0.1:11434` (tùy chọn, cục bộ; đã bỏ 27/11/2026 cùng AI cục bộ, phiếu TG1 G3b).
-- Duy nhất một chỗ `curl | sh` trong CI (`portable.yml`, cài rustup chính thức qua HTTPS/TLS1.2) - chấp nhận được, chỉ
-  chạy trên runner GitHub.
+- CI không còn `curl | sh`: `rustup-init` tải theo phiên bản ghim + SHA-256 (`windows-arm64-native.yml`); `portable.yml` đã xoá
+  khi tạm dừng Linux (ADR-0008).
 - Kết luận: **an toàn để fork và phát triển**.
 
 ## 6. Lộ trình gia cố tiếp theo

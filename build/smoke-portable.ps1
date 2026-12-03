@@ -1,7 +1,7 @@
 # Checks a portable package the way a user gets it: verifies the archive checksum, unpacks it and runs the CLI,
 # rhwp and 7-Zip from it, including a conversion through rhwp (TXT -> PDF). On Linux it also loads
 # the X11 input hook back end (libuiohook-xrecord.so) to prove its libraries and glibc requirement resolve.
-# Used by .github/workflows/portable.yml on the build machine and on the oldest supported Ubuntu.
+# Used by .github/workflows/portable.yml (removed while Linux is paused, ADR-0008) on the build machine and on the oldest supported Ubuntu.
 #
 # In GitHub Actions it sets TSUFILES_SMOKE_APP (the desktop app, for build/smoke-launch-app.py) and TSUFILES_SMOKE_PACKAGE
 # (the unpacked package folder).
