@@ -40,7 +40,12 @@
 - [ ] Phase CN2 (`docs/PLAN.md`, phiếu DP-0003, hạn: trước bản phát hành kế): cài theo người dùng `TsuMIND\TsuFiles`, chép dữ liệu,
       cập nhật một chạm (mục 2.7), `app-integrity.json` `install_scope`/`silent_update`. 👤 chốt 04/12: theo người dùng + giữ
       `/ALLUSERS`. CN2a xong trên nhánh `feat/cn2a-cai-theo-nguoi-dung` (PR chạm `build/sign-release.ps1` - chỉ đường dẫn hộp cát
-      ⇒ nhóm DỪNG ký/phát hành, chờ chủ dự án duyệt). Kế: CN2b (PR riêng, chép dữ liệu + test nâng cấp từ 2.4.1).
+      ⇒ nhóm DỪNG ký/phát hành, chờ chủ dự án duyệt). CN2b xong 04/12 trên nhánh `feat/cn2b-du-lieu-tsumind` (PR xếp trên #224,
+      tự chuyển nền về `main` khi #224 gộp; Core 1316/1316, test nâng cấp 2.4.1 `UpgradeFrom241Tests`; Setup tests chỉ chạy
+      ở CI Windows). Kế: CN2c (cập nhật một chạm). Kiểm tay Windows thật trước phát hành: nâng cấp từ 2.4.1 giữ cài đặt,
+      menu Explorer (`TITLE_FILE` mới) vẫn hiện tiêu đề.
+- [ ] Phiếu DP-0005 (`logs/handover/20261204_DP-0005.tsufiles_lien-tuc-khoa-ky.md`, hạn 18/12): tuyên bố liên tục khoá ký
+      updater - cần sync bộ quy ước >= 13.25.0 trước; bước ký là PR nhóm DỪNG (chủ dự án).
 - [ ] HH1 (03/12): `## Kế hoạch huy hiệu` ở `docs/PLAN.md` + mục lục `docs/certification/README.md`; hồ sơ BP 16719 sửa
       `homepage_url` → `files.tsumind.com` (đã nộp). 👤 chốt 03/12 (chi phí 0) - HD4R đã áp (#208). Còn: C1 silver; soạn C4.
 - [ ] RQ1: Code-Review/Branch-Protection chờ điều phối áp ruleset ADR-0011 (phần repo xong: #201, #207).
