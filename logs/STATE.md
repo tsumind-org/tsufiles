@@ -36,8 +36,8 @@
       #222 (ruleset đã đổi tên `main-protection` 04/12); DP-0003 ⇒ Phase CN2. Phiếu mới: `python3 -I .standards/scripts/tsu-phieu.py moi <LOAI> <chu-de>`.
 - [ ] Phase CN2 (`docs/PLAN.md`, phiếu DP-0003, hạn: trước bản phát hành kế): cài theo người dùng `TsuMIND\TsuFiles`, chép dữ liệu,
       cập nhật một chạm (mục 2.7), `app-integrity.json` `install_scope`/`silent_update`. 👤 chốt 04/12: theo người dùng + giữ
-      `/ALLUSERS`. CN2a gộp 04/12 (#224, chủ dự án duyệt). CN2b: PR #225 (dữ liệu, nhật ký, engine sang
-      `TsuMIND\TsuFiles`, test nâng cấp `UpgradeFrom241Tests`), duyệt qua `duyet-pr.py`. Kế: CN2c (cập nhật một chạm). Kiểm tay Windows thật trước phát hành: nâng cấp từ 2.4.1 giữ cài đặt,
+      `/ALLUSERS`. CN2a gộp 04/12 (#224, chủ dự án duyệt). CN2b gộp 04/12 (#225, `2ffd1919`, duyệt qua
+      `duyet-pr.py`; CI, Bảo mật, Website trên `main` xanh). ⚡ Kế: CN2c (cập nhật một chạm). Kiểm tay Windows thật trước phát hành: nâng cấp từ 2.4.1 giữ cài đặt,
       menu Explorer (`TITLE_FILE` mới) vẫn hiện tiêu đề.
 - [ ] Phiếu DP-0006 (`logs/handover/20261204_DP-0006.tsufiles_goi-winget-scoop-tsumind.md`, soạn trước 18/12): manifest winget
       `tsumind.TsuFiles`; đổi mã trên PR winget #477194 chờ chủ dự án.
