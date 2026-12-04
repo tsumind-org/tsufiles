@@ -16,8 +16,6 @@
 - [ ] **C - tầng 0/1 Cloudflare**: secret Environment `production` + `~/.config/tsumind/cloudflare-tsumind-workers.env` (AGENTS.md B.1).
 - [ ] **DỪNG - ruleset**: ruleset duyệt (phiếu `20261116-01` mục 2) + RQ1 ruleset ADR-0011 (phiên điều phối áp).
 - [ ] **DỪNG - CODEOWNERS** (DP-0002): duyệt + gộp PR #222 (`chu-so-huu` → `maintainers`, 0 lỗi CODEOWNERS trên nhánh). Rủi ro: thấp.
-- [ ] **C - quyết định** (Phase CN2): cài theo người dùng làm mặc định ⇒ mất menu tầng trên Windows 11 tới khi có chứng chỉ ký
-      tin cậy; đề xuất mặc định theo người dùng, giữ `/ALLUSERS` cho ai cần menu đó.
 - [ ] **C - pháp lý**: rà câu chữ `/privacy/`, `/terms/` (LEGAL_COMPLIANCE mục 7 O7, luật sư rà lần cuối).
 - [ ] **C - quyết định**: WEB2 - bỏ khối Linux ở `/tai-ve/` hay giữ lệnh cài 2.4.1 kèm nhãn "tạm dừng" (`docs/PLAN.md` Phase WEB2).
 - [ ] **C - thiết bị**: thử thật nút "Gửi bằng Lotus Share" trên Windows (#119, cài cả hai app).
@@ -37,7 +35,9 @@
       `portable.yml`; cổng 5j) - rebase nhánh sync lên `main` rồi mở PR. Phiếu DP-0001 + KN5R đã điền kết quả (ĐÓNG); DP-0002 chờ 👤
       #222 (ruleset đã đổi tên `main-protection` 04/12); DP-0003 ⇒ Phase CN2. Phiếu mới: `python3 -I .standards/scripts/tsu-phieu.py moi <LOAI> <chu-de>`.
 - [ ] Phase CN2 (`docs/PLAN.md`, phiếu DP-0003, hạn: trước bản phát hành kế): cài theo người dùng `TsuMIND\TsuFiles`, chép dữ liệu,
-      cập nhật một chạm (mục 2.7), `app-integrity.json` `install_scope`/`silent_update`. Chờ 👤 quyết định menu Windows 11 cho CN2a.
+      cập nhật một chạm (mục 2.7), `app-integrity.json` `install_scope`/`silent_update`. 👤 chốt 04/12: theo người dùng + giữ
+      `/ALLUSERS`. CN2a xong trên nhánh `feat/cn2a-cai-theo-nguoi-dung` (PR chạm `build/sign-release.ps1` - chỉ đường dẫn hộp cát
+      ⇒ nhóm DỪNG ký/phát hành, chờ chủ dự án duyệt). Kế: CN2b (PR riêng, chép dữ liệu + test nâng cấp từ 2.4.1).
 - [ ] HH1 (03/12): `## Kế hoạch huy hiệu` ở `docs/PLAN.md` + mục lục `docs/certification/README.md`; hồ sơ BP 16719 sửa
       `homepage_url` → `files.tsumind.com` (đã nộp). 👤 chốt 03/12 (chi phí 0) - HD4R đã áp (#208). Còn: C1 silver; soạn C4.
 - [ ] RQ1: Code-Review/Branch-Protection chờ điều phối áp ruleset ADR-0011 (phần repo xong: #201, #207).

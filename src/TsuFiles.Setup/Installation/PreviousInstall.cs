@@ -23,6 +23,17 @@ public sealed record PreviousInstall(
 {
     public static Hive HiveOf(InstallScope scope) => scope == InstallScope.Machine ? Hive.LocalMachine : Hive.CurrentUser;
 
+    /// <summary>
+    /// TsuFiles (INSTALL_LOCATIONS.md mục 1, Phase CN2a): phạm vi của lần cài này. /ALLUSERS hoặc /CURRENTUSER thì theo đó;
+    /// không có thì theo bản đang cài (bản theo máy giữ phạm vi tới khi người dùng tự cài lại - không đổi phạm vi giữa
+    /// chừng một lần cập nhật), chưa cài thì theo người dùng.
+    /// </summary>
+    public static InstallScope ScopeFor(ISetupRegistry registry, InstallScope? asked) =>
+        asked
+        ?? (Find(registry, InstallScope.User) is not null ? InstallScope.User
+            : Find(registry, InstallScope.Machine) is not null ? InstallScope.Machine
+            : InstallScope.User);
+
     /// <summary>The installed TsuFiles for <paramref name="scope"/>, or null (also when its entry points to nothing).</summary>
     public static PreviousInstall? Find(ISetupRegistry registry, InstallScope scope)
     {

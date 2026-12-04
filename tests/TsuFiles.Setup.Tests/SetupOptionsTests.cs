@@ -62,7 +62,7 @@ public class SetupOptionsTests
     [Fact]
     public void Scope_portable_and_logging()
     {
-        Assert.Equal(InstallScope.Machine, SetupOptions.Parse([]).Scope);
+        Assert.Null(SetupOptions.Parse([]).Scope); // TsuFiles (CN2a): PreviousInstall.ScopeFor decides
         Assert.Equal(InstallScope.Machine, SetupOptions.Parse(["/CURRENTUSER", "/ALLUSERS"]).Scope);
         Assert.True(SetupOptions.Parse(["/PORTABLE=1"]).Portable);
         Assert.False(SetupOptions.Parse(["/PORTABLE=0"]).Portable);

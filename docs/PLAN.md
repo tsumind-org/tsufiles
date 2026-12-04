@@ -397,9 +397,9 @@ mục "Vị trí cài đặt và dữ liệu". Luồng cập nhật hiện tại
 updater ⇒ phiên bản lớn hơn ⇒ Authenticode cùng nhà phát hành ⇒ chạy `Setup /SILENT /NORESTART` (hiện cửa sổ tiến trình của Setup;
 bản cài theo máy hiện UAC); lỗi tải mở trang tải trong trình duyệt. Thứ tự kiểm đã đúng mục 2.7 bước 2.
 
-- [ ] 👤 Quyết định: cài theo người dùng làm mặc định ⇒ mất menu tầng trên Windows 11 (gói thưa cần phạm vi máy) cho tới khi có chứng
+- [x] 👤 Quyết định (chủ dự án chốt 04/12/2026: phương án đề xuất): cài theo người dùng làm mặc định ⇒ mất menu tầng trên Windows 11 (gói thưa cần phạm vi máy) cho tới khi có chứng
       chỉ ký tin cậy (SignPath, 📅 01/2027). Phương án đề xuất: mặc định theo người dùng, giữ `/ALLUSERS` cho ai cần menu Windows 11.
-- [ ] CN2a - Setup: mặc định `InstallScope.User`; cài mới vào `%LOCALAPPDATA%\Programs\TsuMIND\TsuFiles`, lối tắt
+- [x] CN2a (nhánh `feat/cn2a-cai-theo-nguoi-dung`; không cờ thì `PreviousInstall.ScopeFor`, bản cập nhật giữ lối tắt ở gốc nếu có) - Setup: mặc định `InstallScope.User`; cài mới vào `%LOCALAPPDATA%\Programs\TsuMIND\TsuFiles`, lối tắt
       `Start Menu\Programs\TsuMIND\TsuFiles.lnk`; bản cập nhật giữ thư mục cũ (`PreviousInstall`); bản theo máy hiện có giữ phạm vi
       tới khi người dùng cài lại (không tự hạ quyền giữa chừng). Test `TsuFiles.Setup.Tests` (sandbox).
 - [ ] CN2b - Dữ liệu (PR riêng, `INSTALL_LOCATIONS.md` mục 6): `%APPDATA%\TsuMIND\TsuFiles` chép từ `%APPDATA%\TsuFiles` lần chạy

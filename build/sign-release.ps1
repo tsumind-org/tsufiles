@@ -106,7 +106,7 @@ function Invoke-Setup([string]$exe) {
 }
 Write-Host 'install the signed Setup into a sandbox'
 Invoke-Setup $setup
-$installed = Join-Path $sandbox 'Program Files\TsuFiles'
+$installed = Join-Path $sandbox 'LocalAppData\Programs\TsuMIND\TsuFiles' # Phase CN2a: theo người dùng
 foreach ($file in 'TsuFiles.exe', 'tsufiles-cli.exe', 'uninstall.exe', 'engines\rhwp\rhwp.exe') {
     $signature = Get-AuthenticodeSignature (Join-Path $installed $file)
     if ($signature.Status -ne 'Valid') { throw "$file is not signed after installing ($($signature.Status))." }

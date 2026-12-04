@@ -44,7 +44,10 @@ public class InstallerTests
         Assert.Equal(@"contextmenu,contextmenu\top,startup,cli", Value(SetupNames.TasksValue));
 
         // Start menu, PATH (REG_EXPAND_SZ), no desktop shortcut by default.
-        Assert.True(File.Exists(Path.Combine(bench.Paths.CommonStartMenu, SetupNames.ShortcutName))); // TsuFiles: tên hiển thị
+        // TsuFiles (Phase CN2a): Start menu\TsuMIND\TsuFiles.lnk, not at the top; the folder is <Programs>\TsuMIND\TsuFiles.
+        Assert.True(File.Exists(Path.Combine(bench.Paths.VendorStartMenu(InstallScope.Machine), SetupNames.ShortcutName)));
+        Assert.False(File.Exists(Path.Combine(bench.Paths.CommonStartMenu, SetupNames.ShortcutName)));
+        Assert.Equal(Path.Combine(bench.Paths.ProgramFiles, "TsuMIND", "TsuFiles"), folder);
         Assert.False(File.Exists(Path.Combine(bench.Paths.CommonDesktop, SetupNames.ShortcutName))); // TsuFiles: tên hiển thị
         var path = registry.Get(Hive.LocalMachine, SetupNames.MachineEnvironmentKey, "Path")!;
         Assert.True(path.Expandable);
@@ -248,7 +251,7 @@ public class InstallerTests
             .ToDictionary(n => n, n => bench.Registry.Get(Hive.LocalMachine, Key, n)!.Value);
         File.WriteAllText(Path.Combine(bench.AppFolder, "TsuFiles.exe"), "Filee 3");
         bench.MakeSetup("3.0.0");
-        File.Delete(Path.Combine(bench.Paths.CommonStartMenu, SetupNames.ShortcutName)); // TsuFiles: tên hiển thị
+        File.Delete(Path.Combine(bench.Paths.VendorStartMenu(InstallScope.Machine), SetupNames.ShortcutName)); // TsuFiles (CN2a)
 
         // The Start menu shortcut can't be written: everything after the file swap fails.
         bench.System.OnCreateShortcut = _ => throw new IOException("Access denied (test)");
@@ -290,6 +293,7 @@ public class InstallerTests
         using var bench = new SetupBench();
         Assert.True(bench.Install(bench.Choices() with { NoIcons = true }).Succeeded);
         Assert.False(File.Exists(Path.Combine(bench.Paths.CommonStartMenu, SetupNames.ShortcutName))); // TsuFiles: tên hiển thị
+        Assert.False(Directory.Exists(bench.Paths.VendorStartMenu(InstallScope.Machine))); // TsuFiles (CN2a)
 
         using var portable = new SetupBench();
         var folder = portable.Temp.Sub("Portable Filee");
@@ -313,9 +317,41 @@ public class InstallerTests
         Assert.True(bench.Registry.KeyExists(Hive.CurrentUser, Key));
         Assert.False(bench.Registry.KeyExists(Hive.LocalMachine, Key));
         Assert.True(PathVariable.IsOnPath(bench.Registry, InstallScope.User, Path.Combine(folder, "cli")));
-        Assert.True(File.Exists(Path.Combine(bench.Paths.UserStartMenu, SetupNames.ShortcutName))); // TsuFiles: tên hiển thị
+        Assert.True(File.Exists(Path.Combine(bench.Paths.UserStartMenu, "TsuMIND", SetupNames.ShortcutName))); // TsuFiles (CN2a)
+        Assert.Equal(Path.Combine(bench.Paths.LocalAppData, "Programs", "TsuMIND", "TsuFiles"), folder);
         Assert.Equal(InstallScope.User, InstallRecord.Read(folder)!.Scope);
         Assert.NotNull(PreviousInstall.Find(bench.Registry, InstallScope.User));
+    }
+
+    [Fact]
+    public void An_update_keeps_its_start_menu_shortcut_at_the_top()
+    {
+        // TsuFiles (Phase CN2a): a shortcut of a version before CN2a stays where it is (moving it may lose a pin).
+        using var bench = new SetupBench();
+        Assert.True(bench.Install().Succeeded);
+        var vendor = Path.Combine(bench.Paths.VendorStartMenu(InstallScope.Machine), SetupNames.ShortcutName);
+        var top = Path.Combine(bench.Paths.CommonStartMenu, SetupNames.ShortcutName);
+        File.Move(vendor, top);
+        Directory.Delete(Path.GetDirectoryName(vendor)!);
+        bench.MakeSetup("3.0.0");
+
+        Assert.True(bench.Install().Succeeded);
+
+        Assert.True(File.Exists(top));
+        Assert.False(Directory.Exists(Path.GetDirectoryName(vendor)));
+    }
+
+    [Fact]
+    public void A_rolled_back_new_install_leaves_no_empty_tsumind_folders()
+    {
+        using var bench = new SetupBench();
+        bench.System.OnCreateShortcut = _ => throw new IOException("Access denied (test)");
+
+        var result = bench.Install(previous: null);
+
+        Assert.False(result.Succeeded);
+        Assert.False(Directory.Exists(Path.Combine(bench.Paths.ProgramFiles, "TsuMIND")));
+        Assert.False(Directory.Exists(bench.Paths.VendorStartMenu(InstallScope.Machine)));
     }
 
     [Fact]

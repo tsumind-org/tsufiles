@@ -531,7 +531,7 @@ applied by `WindowsPlatformServices.SetContextMenu` at start-up and whenever set
   (`src/TsuFiles.ExplorerMenu`, plain C, no C runtime) declared by the sparse package `FileeExplorerMenu.msix`
   (`ExplorerMenuPackage.CreateManifest`: `desktop4:FileExplorerContextMenus`, `desktop5:ItemType Type="*"`,
   `com:SurrogateServer`, `uap10:AllowExternalContent`, `AppListEntry="none"`). Both files ship next to TsuFiles.exe and the
-  package's external location is the install folder (`C:\Program Files\TsuFiles` for a new install; an update keeps the folder of 2.4.0-vn.*).
+  package's external location is the install folder (`C:\Program Files\TsuMIND\TsuFiles` for a new all-users install, `/ALLUSERS`; an update keeps its folder).
   - The package is **unsigned** (publisher contains `OID.2.25.311729368913984317654407730594956997722=1`; TsuFiles has no
     code-signing certificate). Windows only registers an unsigned package with executable content **with
     administrator rights** (it installs it for all users); a per-user attempt fails with 0x80073D2B "an unsigned
@@ -598,6 +598,9 @@ have no semibold) instead of the app's embedded Noto fonts.
   uninstaller copied out of Setup.exe (`CopyProgramTo`) point to it again, so `uninstall.exe` is signed too. The code is trim- and AOT-safe
   (compiled bindings, source-generated P/Invoke and COM); Native AOT would need the MSVC linker on the build machine
   and still couldn't link SkiaSharp's native libraries in.
+- **Scope** (Phase CN2a): `/ALLUSERS` or `/CURRENTUSER` decides; with neither, the scope of the TsuFiles already
+  installed (an all-users one stays so on update, never changing scope halfway), else this user
+  (`PreviousInstall.ScopeFor`). The elevated copy is passed `/ALLUSERS`, since its HKCU may belong to another account.
 - **Rights**: Setup starts unelevated (asInvoker) and, for an install for all users, starts itself again with
   administrator rights (one UAC prompt) and waits. The elevated copy writes what to start at the end into a file
   (`/LAUNCHFILE`), and the unelevated one starts TsuFiles from it as the signed-in user. Elevated without such a parent
@@ -664,20 +667,20 @@ and standalone shell scripts (`install.sh`, `uninstall.sh`).
 
 | Loại | Hiện tại (2.4.1) | Chuẩn | Kết luận |
 | --- | --- | --- | --- |
-| Phạm vi cài | Mặc định **theo máy** (`SetupOptions.Scope = Machine`, Program Files, cần UAC); `/CURRENTUSER` cài theo người dùng | Theo người dùng, không UAC (`MUST`) | LỆCH - Phase CN2 |
-| Chương trình | `C:\Program Files\TsuFiles` hoặc `%LOCALAPPDATA%\Programs\TsuFiles` | `%LOCALAPPDATA%\Programs\TsuMIND\TsuFiles` (`SHOULD`) | LỆCH - Phase CN2 (cài mới; bản cập nhật giữ thư mục cũ) |
+| Phạm vi cài | CN2a: mặc định **theo người dùng** (`PreviousInstall.ScopeFor`); bản theo máy đang có giữ phạm vi khi cập nhật; `/ALLUSERS` cài theo máy (menu tầng trên Windows 11) | Theo người dùng, không UAC (`MUST`) | ĐẠT cho bản cài mới (CN2a); bản theo máy cũ chuyển khi người dùng cài lại |
+| Chương trình | CN2a: cài mới `%LOCALAPPDATA%\Programs\TsuMIND\TsuFiles` (`/ALLUSERS`: `C:\Program Files\TsuMIND\TsuFiles`); bản cập nhật giữ thư mục cũ | `%LOCALAPPDATA%\Programs\TsuMIND\TsuFiles` (`SHOULD`) | ĐẠT (CN2a) |
 | Dữ liệu người dùng | `%APPDATA%\TsuFiles` (settings, presets, profiles, history) | `%APPDATA%\TsuMIND\TsuFiles` (`MUST`) | LỆCH - Phase CN2 (chép lần chạy đầu, mục 6) |
 | Dữ liệu lớn gắn máy | `%LOCALAPPDATA%\TsuFiles\engines` (engine tải về, có thể vài GB) | `%LOCALAPPDATA%\TsuMIND\TsuFiles\Data` (`MAY`, ghi lý do) | LỆCH - Phase CN2; lý do để ở `%LOCALAPPDATA%`: lớn, gắn máy, không roaming |
 | Nhật ký | `%APPDATA%\TsuFiles\logs` (giữ 7 ngày) | `%LOCALAPPDATA%\TsuMIND\TsuFiles\Logs` | LỆCH - Phase CN2 (không cần chép) |
 | Tệp làm việc | `%TEMP%\TsuFiles` | bộ đệm `%LOCALAPPDATA%\TsuMIND\TsuFiles\Cache` | Chấp nhận: tệp tạm của một lần chuyển đổi, không cần giữ (luật 4 chỉ cấm `%TEMP%` cho dữ liệu cần giữ) |
-| Lối tắt | `Start Menu\Programs\TsuFiles.lnk` (gốc) | `Start Menu\Programs\TsuMIND\TsuFiles.lnk` (`SHOULD`) | LỆCH nhẹ - Phase CN2 |
+| Lối tắt | CN2a: cài mới `Start Menu\Programs\TsuMIND\TsuFiles.lnk`; bản cập nhật có lối tắt ở gốc giữ chỗ đó (dời có thể mất mục đã ghim); gỡ xoá cả hai, xoá thư mục `TsuMIND` khi rỗng | `Start Menu\Programs\TsuMIND\TsuFiles.lnk` (`SHOULD`) | ĐẠT (CN2a) |
 | Gỡ cài đặt | giữ `%APPDATA%\TsuFiles` trừ khi người dùng chọn xoá (`Uninstaller`) | mặc định KHÔNG xoá dữ liệu | ĐẠT |
 | Bản di động | `/PORTABLE=1`, gói `.zip` | `MAY`, khai rõ trên trang tải | ĐẠT |
 | Registry | `HKCU`/`HKLM` theo phạm vi cài (menu chuột phải, khởi động, gỡ cài đặt) | chỉ `HKCU\Software\TsuMIND\<Sp>` cho cấu hình nhỏ; cấm `HKLM` | LỆCH theo phạm vi máy - hết khi cài theo người dùng |
 
-Ràng buộc đã biết: menu tầng trên Windows 11 (gói thưa `TsuFilesExplorerMenu`) hiện chỉ cài ở phạm vi máy (`Program.cs`
-`modernMenu`); cài theo người dùng sẽ mất menu này cho tới khi đăng ký được gói theo người dùng (cần chứng chỉ ký tin cậy) -
-quyết định của chủ dự án ở Phase CN2.
+Ràng buộc đã biết: menu tầng trên Windows 11 (gói thưa `TsuFilesExplorerMenu`) chỉ cài ở phạm vi máy (`Program.cs`
+`modernMenu`). Chủ dự án chốt 04/12/2026 (Phase CN2): mặc định theo người dùng (mất menu tầng trên, mục cũ vẫn ở "Show more
+options") cho tới khi có chứng chỉ ký tin cậy; ai cần menu đó cài bằng `Setup /ALLUSERS`.
 
 ## Nền tảng theo giai đoạn
 
