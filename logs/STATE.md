@@ -16,6 +16,9 @@
 - [ ] **C - tầng 0/1 Cloudflare**: secret Environment `production` + `~/.config/tsumind/cloudflare-tsumind-workers.env` (AGENTS.md B.1).
 - [ ] **DỪNG - ruleset**: ruleset duyệt (phiếu `20261116-01` mục 2) + RQ1 ruleset ADR-0011 (phiên điều phối áp).
 - [ ] **DỪNG - CODEOWNERS** (DP-0002): duyệt + gộp PR #222 (`chu-so-huu` → `maintainers`, 0 lỗi CODEOWNERS trên nhánh). Rủi ro: thấp.
+- [ ] **DỪNG - ký/phát hành** (CN2a): duyệt + gộp PR #224 (CI xanh, Setup tests 163/163 trên Windows). Chạm `build/sign-release.ps1`
+      chỉ ở đường dẫn hộp cát `$installed` (bước cài thử sau khi ký), không đổi bước ký/khoá. Rủi ro: thấp; chưa gộp thì bản
+      phát hành kế còn cài theo máy.
 - [ ] **C - pháp lý**: rà câu chữ `/privacy/`, `/terms/` (LEGAL_COMPLIANCE mục 7 O7, luật sư rà lần cuối).
 - [ ] **C - quyết định**: WEB2 - bỏ khối Linux ở `/tai-ve/` hay giữ lệnh cài 2.4.1 kèm nhãn "tạm dừng" (`docs/PLAN.md` Phase WEB2).
 - [ ] **C - thiết bị**: thử thật nút "Gửi bằng Lotus Share" trên Windows (#119, cài cả hai app).
