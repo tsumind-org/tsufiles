@@ -1,6 +1,8 @@
 // The folders Setup reads and writes besides the install folder. A /SANDBOX run and the tests put all of them into a
 // scratch folder.
 
+using TsuFiles.Core.Settings;
+
 namespace TsuFiles.Setup.Platform;
 
 /// <param name="ProgramFiles">Default parent of a per-machine install (Inno Setup's {autopf}).</param>
@@ -9,8 +11,10 @@ namespace TsuFiles.Setup.Platform;
 /// <param name="UserStartMenu">This user's Start menu programs folder.</param>
 /// <param name="CommonDesktop">All users' desktop.</param>
 /// <param name="UserDesktop">This user's desktop.</param>
-/// <param name="AppData">%APPDATA%: TsuFiles's settings are in AppData\TsuFiles (2.4.0-vn.*: AppData\Filee).</param>
-/// <param name="LocalAppData">%LocalAppData%: downloaded engines (LocalAppData\TsuFiles\engines), TsuFiles 1.1's Velopack copy.</param>
+/// <param name="AppData">%APPDATA%: TsuFiles's settings are in AppData\TsuMIND\TsuFiles (CN2b; 2.4.1: AppData\TsuFiles,
+/// 2.4.0-vn.*: AppData\Filee).</param>
+/// <param name="LocalAppData">%LocalAppData%: logs and downloaded engines (LocalAppData\TsuMIND\TsuFiles), TsuFiles 1.1's
+/// Velopack copy.</param>
 /// <param name="Temp">Setup's temporary files.</param>
 /// <param name="SystemFolder">System32 (the Microsoft C++ runtime, if installed).</param>
 public sealed record SetupPaths(
@@ -25,17 +29,31 @@ public sealed record SetupPaths(
     string Temp,
     string SystemFolder)
 {
-    /// <summary>TsuFiles's settings folder (UserDataStore.DefaultDirectory without TSUFILES_DATA_DIR).</summary>
-    public string SettingsFolder => Path.Combine(AppData, TsuFiles.Core.ForkDefaults.DataFolderName);
-
-    /// <summary>Downloaded engines (EngineEnvironment.DownloadRoot).</summary>
-    public string EnginesFolder => Path.Combine(LocalAppData, TsuFiles.Core.ForkDefaults.DataFolderName, "engines");
+    /// <summary>TsuFiles's settings folder (UserDataStore.DefaultDirectory without TSUFILES_DATA_DIR, once copied).</summary>
+    public string SettingsFolder => DataLocations.UserDataFolder(AppData, publisherLayout: true);
 
     /// <summary>
-    /// TsuFiles: engine đã tải của bản 2.4.0-vn.* (LocalAppData\Filee\engines). TsuFiles 2.4.1 chuyển sang
-    /// <see cref="EnginesFolder"/> ở lần chạy đầu (LegacyDataMigration); Setup cập nhật chạy trước lần đó.
+    /// TsuFiles: thư mục dữ liệu của bản 2.4.1 (AppData\TsuFiles). Ứng dụng chép sang <see cref="SettingsFolder"/> ở lần
+    /// chạy đầu và giữ bản này tới TM11 (CN2b); gỡ cài đặt kèm "xoá cài đặt" xoá cả hai.
     /// </summary>
-    public string LegacyEnginesFolder => Path.Combine(LocalAppData, TsuFiles.Core.ForkDefaults.LegacyDataFolderName, "engines");
+    public string LegacySettingsFolder => DataLocations.LegacyUserDataFolder(AppData);
+
+    /// <summary>Logs (UserDataStore.DefaultLogDirectory without TSUFILES_DATA_DIR).</summary>
+    public string LogsFolder => DataLocations.LogFolder(AppData, LocalAppData, publisherLayout: true);
+
+    /// <summary>Downloaded engines (EngineEnvironment.DownloadRoot).</summary>
+    public string EnginesFolder => DataLocations.EnginesFolder(LocalAppData, publisherLayout: true);
+
+    /// <summary>
+    /// TsuFiles: engine đã tải của bản trước, mới nhất trước - 2.4.1 (LocalAppData\TsuFiles\engines), 2.4.0-vn.*
+    /// (LocalAppData\Filee\engines). Ứng dụng chuyển sang <see cref="EnginesFolder"/> ở lần chạy đầu
+    /// (LegacyDataMigration); Setup cập nhật chạy trước lần đó.
+    /// </summary>
+    public IReadOnlyList<string> LegacyEnginesFolders =>
+    [
+        DataLocations.LegacyEnginesFolder(LocalAppData),
+        Path.Combine(LocalAppData, TsuFiles.Core.ForkDefaults.LegacyDataFolderName, DataLocations.EnginesFolderName),
+    ];
 
     public string StartMenu(InstallScope scope) => scope == InstallScope.Machine ? CommonStartMenu : UserStartMenu;
 

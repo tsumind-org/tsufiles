@@ -2,7 +2,7 @@
 
 TsuFiles's own colours can be replaced with a `theme.json` file in the folder that holds `settings.json`:
 
-- Windows: `%APPDATA%\TsuFiles\theme.json`
+- Windows: `%APPDATA%\TsuMIND\TsuFiles\theme.json` (2.4.1 and earlier: `%APPDATA%\TsuFiles\theme.json`)
 - Linux: `~/.config/TsuFiles/theme.json`
 - macOS: `~/Library/Application Support/TsuFiles/theme.json`
 - With `TSUFILES_DATA_DIR` set: `theme.json` in that folder

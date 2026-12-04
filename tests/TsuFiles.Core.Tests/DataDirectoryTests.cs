@@ -19,7 +19,9 @@ public class DataDirectoryTests
 
             Environment.SetEnvironmentVariable(UserDataStore.DirectoryVariable, null);
             Assert.Null(UserDataStore.OverrideDirectory);
-            Assert.Equal(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "TsuFiles"),
+            // CN2b: Windows %APPDATA%\TsuMIND\TsuFiles (chỗ của 2.4.1 khi máy chưa chép xong); bố cục: UpgradeFrom241Tests.
+            Assert.Equal(DataLocations.ResolveUserDataFolder(
+                    Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), OperatingSystem.IsWindows()),
                 UserDataStore.DefaultDirectory);
         }
         finally

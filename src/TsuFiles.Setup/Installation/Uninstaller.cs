@@ -6,7 +6,7 @@
 //     other programs), removes the Explorer menu package if it is still there; a TsuFiles that can't be ended stops the
 //     uninstall here, before anything is deleted;
 //  3. removes the shortcuts, the PATH entry, the files of uninstall.json, the install folder and the uninstall entry;
-//  4. deletes the settings (%APPDATA%\TsuFiles) only when the user asked for it: by default they stay for a reinstall.
+//  4. deletes the settings (%APPDATA%\TsuMIND\TsuFiles) only when the user asked for it: by default they stay for a reinstall.
 // A file Windows keeps in use (FileeExplorerMenu.dll loaded by Explorer, the running uninstall.exe) is moved out of
 // the folder into the trash folder and deleted at the next restart, so the folder itself goes now. With the trash on
 // another volume it is renamed in place; without administrator rights Windows won't delete that one at the restart, so
@@ -143,8 +143,13 @@ public sealed class Uninstaller(SetupContext context)
         progress?.Report(new SetupProgress(SetupStep.Removing, 0.95));
         if (deleteSettings)
         {
-            Log.Info($"Deleting the settings in {context.Paths.SettingsFolder}");
-            FileSwap.DeleteTree(context.Paths.SettingsFolder, System, Log);
+            // TsuFiles (CN2b): cả bản 2.4.1 ứng dụng giữ lại khi chép sang TsuMIND\TsuFiles, và nhật ký.
+            foreach (var data in new[] { context.Paths.SettingsFolder, context.Paths.LegacySettingsFolder, context.Paths.LogsFolder })
+            {
+                Log.Info($"Deleting the settings in {data}");
+                FileSwap.DeleteTree(data, System, Log);
+            }
+            RemoveEmptyPublisherFolders(context.Paths);
         }
 
         releaseUninstaller?.Invoke();
@@ -355,6 +360,31 @@ public sealed class Uninstaller(SetupContext context)
     /// The folder and the ones in it go after the files that are deleted at the next restart. Anything else in them
     /// (the user's own files) keeps them.
     /// </summary>
+    /// <summary>
+    /// TsuFiles (CN2b): bỏ các thư mục cha đã trống của dữ liệu (TsuMIND\TsuFiles\Data, TsuMIND\TsuFiles, TsuMIND) ở
+    /// AppData và LocalAppData. Thư mục TsuMIND còn sản phẩm khác thì ở lại.
+    /// </summary>
+    private static void RemoveEmptyPublisherFolders(SetupPaths paths)
+    {
+        var folders = new[]
+        {
+            Path.GetDirectoryName(paths.EnginesFolder)!, Path.GetDirectoryName(paths.LogsFolder)!,
+            Path.GetDirectoryName(paths.SettingsFolder)!, Path.GetDirectoryName(Path.GetDirectoryName(paths.LogsFolder)!)!,
+        };
+        foreach (var folder in folders)
+        {
+            try
+            {
+                if (Directory.Exists(folder) && !Directory.EnumerateFileSystemEntries(folder).Any())
+                    Directory.Delete(folder);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                // Còn bị giữ: để lại thư mục trống.
+            }
+        }
+    }
+
     private void DeleteFolderAtRestart(string folder, List<string> later)
     {
         if (!Directory.Exists(folder) || Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories)

@@ -402,7 +402,7 @@ bản cài theo máy hiện UAC); lỗi tải mở trang tải trong trình duy�
 - [x] CN2a (nhánh `feat/cn2a-cai-theo-nguoi-dung`; không cờ thì `PreviousInstall.ScopeFor`, bản cập nhật giữ lối tắt ở gốc nếu có) - Setup: mặc định `InstallScope.User`; cài mới vào `%LOCALAPPDATA%\Programs\TsuMIND\TsuFiles`, lối tắt
       `Start Menu\Programs\TsuMIND\TsuFiles.lnk`; bản cập nhật giữ thư mục cũ (`PreviousInstall`); bản theo máy hiện có giữ phạm vi
       tới khi người dùng cài lại (không tự hạ quyền giữa chừng). Test `TsuFiles.Setup.Tests` (sandbox).
-- [ ] CN2b - Dữ liệu (PR riêng, `INSTALL_LOCATIONS.md` mục 6): `%APPDATA%\TsuMIND\TsuFiles` chép từ `%APPDATA%\TsuFiles` lần chạy
+- [x] CN2b (nhánh `feat/cn2b-du-lieu-tsumind`, PR #225) - Dữ liệu (PR riêng, `INSTALL_LOCATIONS.md` mục 6): `%APPDATA%\TsuMIND\TsuFiles` chép từ `%APPDATA%\TsuFiles` lần chạy
       đầu (theo khuôn `LegacyDataMigration`, ghi dấu, giữ chỗ cũ tới TM11); nhật ký sang `%LOCALAPPDATA%\TsuMIND\TsuFiles\Logs`; engine
       sang `%LOCALAPPDATA%\TsuMIND\TsuFiles\Data\engines` (vài GB ⇒ đổi tên thư mục cùng ổ thay vì chép đôi, lùi về chép khi lỗi;
       ghi lý do). CLI (`CliHost`), Setup (`SetupPaths`), gói Explorer (`TITLE_FILE` trong `TsuFilesExplorerMenu.c`) đọc cùng chỗ.

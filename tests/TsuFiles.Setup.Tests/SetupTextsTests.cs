@@ -156,7 +156,10 @@ public partial class SetupTextsTests
     {
         Assert.SkipUnless(OperatingSystem.IsWindows(), "The installer uses Windows settings and engine paths.");
         Assert.Equal(EngineEnvironment.DownloadRoot, SetupPaths.Real().EnginesFolder);
-        Assert.Equal(TsuFiles.Core.Settings.UserDataStore.DefaultDirectory, SetupPaths.Real().SettingsFolder);
+        // Chỗ mới (CN2b); UserDataStore.DefaultDirectory còn là chỗ của 2.4.1 tới khi ứng dụng chép xong.
+        var appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+        Assert.Equal(TsuFiles.Core.Settings.DataLocations.UserDataFolder(appData, publisherLayout: true), SetupPaths.Real().SettingsFolder);
+        Assert.Equal(TsuFiles.Core.Settings.UserDataStore.DefaultLogDirectory, SetupPaths.Real().LogsFolder);
     }
 
     [GeneratedRegex(@"\{DynamicResource ([\w.]+)\}")]

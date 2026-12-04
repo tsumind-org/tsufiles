@@ -53,7 +53,7 @@ body:
       label: Log
       description: |
         The last lines of the newest `tsufiles-<date>.log`.
-        Windows: `%APPDATA%\TsuFiles\logs`
+        Windows: `%LOCALAPPDATA%\TsuMIND\TsuFiles\Logs` (2.4.1 and earlier: `%APPDATA%\TsuFiles\logs`)
         macOS: `~/Library/Application Support/TsuFiles/logs`
         Linux: `~/.config/TsuFiles/logs`
       render: text

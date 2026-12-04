@@ -49,10 +49,21 @@ public class UninstallerTests
     {
         var (bench, record) = Installed();
         using var _ = bench;
-        bench.Temp.Write(Path.Combine(Path.GetRelativePath(bench.Temp.Path, bench.Paths.SettingsFolder), @"logs\filee.log"));
+        string Rel(string folder) => Path.GetRelativePath(bench.Temp.Path, folder);
+        bench.Temp.Write(Path.Combine(Rel(bench.Paths.SettingsFolder), "settings.json"), "{}");
+        // TsuFiles (CN2b): bản 2.4.1 ứng dụng giữ lại sau khi chép, và nhật ký ở LocalAppData\TsuMIND\TsuFiles\Logs.
+        bench.Temp.Write(Path.Combine(Rel(bench.Paths.LegacySettingsFolder), @"logs\filee.log"));
+        bench.Temp.Write(Path.Combine(Rel(bench.Paths.LogsFolder), "tsufiles-20261204.log"));
+        // Sản phẩm TsuMIND khác dùng chung thư mục nhà phát hành ở LocalAppData.
+        var other = bench.Temp.Write(Path.Combine(Rel(bench.Paths.LocalAppData), @"TsuMIND\TsuCwico\settings.json"), "{}");
         new Uninstaller(bench.Context).Run(bench.InstallFolder, record, deleteSettings: true, bench.Temp.Sub("trash"));
         Assert.False(Directory.Exists(bench.Paths.SettingsFolder));
-        // Only Filee's folder: %APPDATA% itself stays.
+        Assert.False(Directory.Exists(bench.Paths.LegacySettingsFolder));
+        Assert.False(Directory.Exists(bench.Paths.LogsFolder));
+        Assert.False(Directory.Exists(Path.Combine(bench.Paths.AppData, "TsuMIND")));
+        Assert.False(Directory.Exists(Path.Combine(bench.Paths.LocalAppData, "TsuMIND", "TsuFiles")));
+        Assert.True(File.Exists(other));
+        // Only TsuFiles's folders: %APPDATA% itself stays.
         Assert.True(Directory.Exists(bench.Paths.AppData));
     }
 

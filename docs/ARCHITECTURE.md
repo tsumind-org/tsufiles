@@ -10,7 +10,7 @@
  context    │ Home drop zone ─────────────────────────────┘                                      │
  menu       │                                              ▼                                      │
             │                                    ConversionService ──► ToastWindow (progress)     │
-            │ MainWindow (settings pages) ◄──► UserDataStore (JSON in %APPDATA%\TsuFiles)            │
+            │ MainWindow (settings pages) ◄──► UserDataStore (JSON in %APPDATA%\TsuMIND\TsuFiles)    │
             └──────────────────────────────────────────────┬──────────────────────────────────────┘
                                                            ▼
             ┌──────────────────────────── TsuFiles.Core ───────────────────────────────────────────┐
@@ -543,7 +543,7 @@ applied by `WindowsPlatformServices.SetContextMenu` at start-up and whenever set
     don't need a new prompt: the DLL is loaded from the install folder and updated with the app. Bump it only when the
     manifest changes; the page then offers to add the entry again ("Outdated").
   - The DLL shows the entry only for files (not folders or items inside ZIP folders) and only while
-    `%APPDATA%\TsuFiles\explorer-menu.txt` exists. The app writes the title in the UI language there while the setting is
+    `%APPDATA%\TsuMIND\TsuFiles\explorer-menu.txt` exists. The app writes the title in the UI language there while the setting is
     on and deletes it when the setting is off, so switching the setting takes effect without re-registering. While the
     package is registered the classic verb is removed (Windows lists packaged commands under "Show more options" too).
   - Invoke starts `TsuFiles.exe --convert "<path>"…` next to the DLL and returns at once. Selections longer than a
@@ -669,18 +669,25 @@ and standalone shell scripts (`install.sh`, `uninstall.sh`).
 | --- | --- | --- | --- |
 | Phạm vi cài | CN2a: mặc định **theo người dùng** (`PreviousInstall.ScopeFor`); bản theo máy đang có giữ phạm vi khi cập nhật; `/ALLUSERS` cài theo máy (menu tầng trên Windows 11) | Theo người dùng, không UAC (`MUST`) | ĐẠT cho bản cài mới (CN2a); bản theo máy cũ chuyển khi người dùng cài lại |
 | Chương trình | CN2a: cài mới `%LOCALAPPDATA%\Programs\TsuMIND\TsuFiles` (`/ALLUSERS`: `C:\Program Files\TsuMIND\TsuFiles`); bản cập nhật giữ thư mục cũ | `%LOCALAPPDATA%\Programs\TsuMIND\TsuFiles` (`SHOULD`) | ĐẠT (CN2a) |
-| Dữ liệu người dùng | `%APPDATA%\TsuFiles` (settings, presets, profiles, history) | `%APPDATA%\TsuMIND\TsuFiles` (`MUST`) | LỆCH - Phase CN2 (chép lần chạy đầu, mục 6) |
-| Dữ liệu lớn gắn máy | `%LOCALAPPDATA%\TsuFiles\engines` (engine tải về, có thể vài GB) | `%LOCALAPPDATA%\TsuMIND\TsuFiles\Data` (`MAY`, ghi lý do) | LỆCH - Phase CN2; lý do để ở `%LOCALAPPDATA%`: lớn, gắn máy, không roaming |
-| Nhật ký | `%APPDATA%\TsuFiles\logs` (giữ 7 ngày) | `%LOCALAPPDATA%\TsuMIND\TsuFiles\Logs` | LỆCH - Phase CN2 (không cần chép) |
+| Dữ liệu người dùng | CN2b: `%APPDATA%\TsuMIND\TsuFiles` (settings, presets, profiles, history); bản 2.4.1 ở `%APPDATA%\TsuFiles` được CHÉP lần chạy đầu và giữ tới TM11 | `%APPDATA%\TsuMIND\TsuFiles` (`MUST`) | ĐẠT (CN2b) |
+| Dữ liệu lớn gắn máy | CN2b: `%LOCALAPPDATA%\TsuMIND\TsuFiles\Data\engines` (engine tải về); bản 2.4.1 ở `%LOCALAPPDATA%\TsuFiles\engines` được CHUYỂN (đổi tên thư mục) | `%LOCALAPPDATA%\TsuMIND\TsuFiles\Data` (`MAY`, ghi lý do) | ĐẠT (CN2b); lý do để ở `%LOCALAPPDATA%`: vài GB, gắn máy, không roaming; chuyển thay vì chép vì tải lại được, chép đôi tốn vài GB |
+| Nhật ký | CN2b: `%LOCALAPPDATA%\TsuMIND\TsuFiles\Logs` (giữ 7 ngày); nhật ký cũ không chép | `%LOCALAPPDATA%\TsuMIND\TsuFiles\Logs` | ĐẠT (CN2b) |
 | Tệp làm việc | `%TEMP%\TsuFiles` | bộ đệm `%LOCALAPPDATA%\TsuMIND\TsuFiles\Cache` | Chấp nhận: tệp tạm của một lần chuyển đổi, không cần giữ (luật 4 chỉ cấm `%TEMP%` cho dữ liệu cần giữ) |
 | Lối tắt | CN2a: cài mới `Start Menu\Programs\TsuMIND\TsuFiles.lnk`; bản cập nhật có lối tắt ở gốc giữ chỗ đó (dời có thể mất mục đã ghim); gỡ xoá cả hai, xoá thư mục `TsuMIND` khi rỗng | `Start Menu\Programs\TsuMIND\TsuFiles.lnk` (`SHOULD`) | ĐẠT (CN2a) |
-| Gỡ cài đặt | giữ `%APPDATA%\TsuFiles` trừ khi người dùng chọn xoá (`Uninstaller`) | mặc định KHÔNG xoá dữ liệu | ĐẠT |
+| Gỡ cài đặt | giữ dữ liệu trừ khi người dùng chọn xoá (`Uninstaller`); chọn xoá thì xoá cả bản mới, bản 2.4.1 còn giữ và nhật ký, bỏ thư mục `TsuMIND` khi rỗng | mặc định KHÔNG xoá dữ liệu | ĐẠT |
 | Bản di động | `/PORTABLE=1`, gói `.zip` | `MAY`, khai rõ trên trang tải | ĐẠT |
 | Registry | `HKCU`/`HKLM` theo phạm vi cài (menu chuột phải, khởi động, gỡ cài đặt) | chỉ `HKCU\Software\TsuMIND\<Sp>` cho cấu hình nhỏ; cấm `HKLM` | LỆCH theo phạm vi máy - hết khi cài theo người dùng |
 
 Ràng buộc đã biết: menu tầng trên Windows 11 (gói thưa `TsuFilesExplorerMenu`) chỉ cài ở phạm vi máy (`Program.cs`
 `modernMenu`). Chủ dự án chốt 04/12/2026 (Phase CN2): mặc định theo người dùng (mất menu tầng trên, mục cũ vẫn ở "Show more
 options") cho tới khi có chứng chỉ ký tin cậy; ai cần menu đó cài bằng `Setup /ALLUSERS`.
+
+Chuyển dữ liệu (CN2b, `INSTALL_LOCATIONS.md` mục 6; mã: `Core/Settings/DataLocations.cs`, `LegacyDataMigration.cs`): chạy đầu
+`Main` của ứng dụng và dòng lệnh. Dữ liệu người dùng chép vào thư mục tạm cạnh chỗ mới, kiểm cùng danh sách tệp + cỡ, ghi dấu
+`.tsumind-chep-tu-2.4.1`, rồi đổi tên một lần (ứng dụng và dòng lệnh chạy cùng lúc thì chỉ một bản thắng). Chỉ chép khi chỗ
+mới chưa có/trống; chép chưa xong thì `DataLocations.ResolveUserDataFolder` trả chỗ cũ để ứng dụng không ghi vào chỗ mới và
+lần sau chép lại. Gói Explorer (`TITLE_FILE`) đọc `%APPDATA%\TsuMIND\TsuFiles\explorer-menu.txt`. Linux, macOS (tạm dừng,
+ADR-0008) giữ chỗ của 2.4.1 - đổi khi mở lại, theo bảng `INSTALL_LOCATIONS.md` mục 2. `TSUFILES_DATA_DIR` không chuyển gì.
 
 ## Nền tảng theo giai đoạn
 

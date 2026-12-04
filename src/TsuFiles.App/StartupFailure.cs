@@ -12,7 +12,7 @@ internal static class StartupFailure
     {
         try
         {
-            var logs = Path.Combine(UserDataStore.DefaultDirectory, "logs");
+            var logs = UserDataStore.DefaultLogDirectory;
             Directory.CreateDirectory(logs);
             File.AppendAllText(Path.Combine(logs, $"{Services.FileLoggerProvider.Prefix}{DateTime.Now:yyyyMMdd}.log"),
                 $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} [Error] Startup: {message}{Environment.NewLine}{exception}{Environment.NewLine}");
