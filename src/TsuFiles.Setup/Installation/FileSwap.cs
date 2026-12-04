@@ -130,6 +130,25 @@ public sealed class FileSwap(string installFolder, string workFolder, ISetupSyst
         }
     }
 
+    /// <summary>
+    /// TsuFiles (Phase CN2a): <paramref name="folder"/> nằm trong thư mục chung <see cref="SetupNames.VendorFolder"/> (chương trình,
+    /// Start menu) thì xoá thư mục chung đó khi đã rỗng - các sản phẩm TsuMIND khác dùng chung nên chỉ xoá khi rỗng.
+    /// </summary>
+    public static void RemoveEmptyVendorFolder(string folder)
+    {
+        var parent = Path.GetDirectoryName(Path.TrimEndingDirectorySeparator(folder));
+        if (parent is null || !Path.GetFileName(parent).Equals(SetupNames.VendorFolder, StringComparison.OrdinalIgnoreCase))
+            return;
+        try
+        {
+            if (Directory.Exists(parent) && !Directory.EnumerateFileSystemEntries(parent).Any())
+                Directory.Delete(parent);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+        }
+    }
+
     /// <summary>Removes empty folders below <paramref name="root"/> (not the root itself).</summary>
     public static void RemoveEmptyFolders(string root, string? keep = null)
     {

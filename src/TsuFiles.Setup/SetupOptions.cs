@@ -13,9 +13,11 @@
 //   /TASKS="a,b"            exactly these options; /MERGETASKS="a,!b" changes the defaults. "!" unticks, "*" ticks
 //                           the children too. Names: contextmenu, contextmenu\top, startup, cli, desktopicon
 //   /NOICONS                no Start menu and desktop shortcuts
-//   /ALLUSERS               install for all users into Program Files (the default; needs administrator rights)
-//   /CURRENTUSER            install for this user only into %LocalAppData%\Programs (no administrator rights; the
-//                           Windows 11 top-level menu needs them and is left out)
+//   /ALLUSERS               install for all users into Program Files\TsuMIND\TsuFiles (needs administrator rights; the
+//                           only way to the Windows 11 top-level menu until Setup has a trusted signing certificate)
+//   /CURRENTUSER            install for this user only into %LocalAppData%\Programs\TsuMIND\TsuFiles (no administrator
+//                           rights; the Windows 11 top-level menu is left out). Neither switch: the scope of the TsuFiles
+//                           already installed (an all-users one stays so), else this user (TsuFiles: INSTALL_LOCATIONS.md)
 //   /PORTABLE=1             only unpack TsuFiles into /DIR (no uninstaller, registry, shortcuts or PATH)
 //   /LOG, /LOG="file"       Setup always logs (%TEMP%\TsuFiles-Setup-*.log); /LOG= names the file
 //   /COMPONENTS= /TYPE= /GROUP= /PASSWORD= /LOADINF= /SAVEINF=   accepted and ignored (TsuFiles has none of these)
@@ -48,10 +50,10 @@ public enum SetupUi
 /// <summary>Where TsuFiles goes and who it is installed for.</summary>
 public enum InstallScope
 {
-    /// <summary>All users, Program Files, HKLM (administrator rights).</summary>
+    /// <summary>All users, Program Files, HKLM (administrator rights; /ALLUSERS).</summary>
     Machine,
 
-    /// <summary>This user, %LocalAppData%\Programs, HKCU.</summary>
+    /// <summary>This user, %LocalAppData%\Programs, HKCU (no administrator rights; the default of a new install).</summary>
     User,
 }
 
@@ -65,7 +67,8 @@ public sealed record SetupOptions
     public string? Tasks { get; init; }
     public string? MergeTasks { get; init; }
     public bool NoIcons { get; init; }
-    public InstallScope Scope { get; init; } = InstallScope.Machine;
+    /// <summary>/ALLUSERS or /CURRENTUSER; null: neither (<see cref="Installation.PreviousInstall.ScopeFor"/> decides).</summary>
+    public InstallScope? Scope { get; init; }
     public bool Portable { get; init; }
     public string? LogFile { get; init; }
     public bool ForceCloseApplications { get; init; } = true;

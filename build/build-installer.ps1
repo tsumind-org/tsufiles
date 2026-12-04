@@ -166,7 +166,7 @@ if ($CheckOnly) {
             throw "$(Split-Path $exe -Leaf) $arguments failed with exit code $($process.ExitCode)"
         }
     }
-    $installed = Join-Path $sandbox 'Program Files\TsuFiles'
+    $installed = Join-Path $sandbox 'LocalAppData\Programs\TsuMIND\TsuFiles' # Phase CN2a: theo người dùng
     Invoke-Setup $setupExe @('/MERGETASKS=desktopicon')
     foreach ($file in 'TsuFiles.exe', 'cli\tsufiles.cmd', 'engines\rhwp\rhwp.exe', 'uninstall.exe', 'uninstall.json') {
         if (-not (Test-Path (Join-Path $installed $file))) { throw "Setup did not install $file" }
@@ -174,7 +174,8 @@ if ($CheckOnly) {
     $registry = Get-Content (Join-Path $sandbox 'registry.json') -Raw
     if ($registry -notmatch 'C8686E06-8327-40A2-B0F7-3DEDD61D9248\}_is1' -or $registry -notmatch 'uninstall\.exe') { throw 'Setup did not write the uninstall entry' }
     # TsuFiles: lối tắt mang tên hiển thị (SetupNames.ShortcutName, ADR-0001).
-    if (-not (Test-Path (Join-Path $sandbox 'Public\Desktop\TsuFiles.lnk'))) { throw 'Setup did not create the desktop shortcut' }
+    if (-not (Test-Path (Join-Path $sandbox 'Desktop\TsuFiles.lnk'))) { throw 'Setup did not create the desktop shortcut' }
+    if (-not (Test-Path (Join-Path $sandbox 'AppData\Start Menu\Programs\TsuMIND\TsuFiles.lnk'))) { throw 'Setup did not create the Start menu shortcut' }
     Invoke-Setup $setupExe @()
     Invoke-Setup (Join-Path $installed 'uninstall.exe') @()
     if (Test-Path $installed) { throw "The uninstaller left $installed" }

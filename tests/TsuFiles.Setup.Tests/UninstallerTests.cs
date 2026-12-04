@@ -33,6 +33,9 @@ public class UninstallerTests
         Assert.Contains("unregister-menu", bench.System.Calls);
         Assert.False(Directory.Exists(bench.InstallFolder));
         Assert.False(File.Exists(Path.Combine(bench.Paths.CommonStartMenu, SetupNames.ShortcutName))); // TsuFiles: tên hiển thị
+        // TsuFiles (Phase CN2a): the shared TsuMIND folders go once empty.
+        Assert.False(Directory.Exists(bench.Paths.VendorStartMenu(InstallScope.Machine)));
+        Assert.False(Directory.Exists(Path.Combine(bench.Paths.ProgramFiles, "TsuMIND")));
         Assert.False(File.Exists(Path.Combine(bench.Paths.CommonDesktop, SetupNames.ShortcutName))); // TsuFiles: tên hiển thị
         Assert.False(bench.Registry.KeyExists(Hive.LocalMachine, SetupNames.UninstallKey));
         var path = bench.Registry.Get(Hive.LocalMachine, SetupNames.MachineEnvironmentKey, "Path")!;
@@ -478,6 +481,22 @@ public class UninstallerTests
         Assert.Null(InstallRecord.Read(temp.Path));
         Assert.Null(InstallRecord.Read(temp.Sub("missing")));
     }
+
+    [Fact]
+    public void Another_tsumind_product_keeps_the_shared_folders()
+    {
+        // TsuFiles (Phase CN2a): Programs\TsuMIND and Start menu\TsuMIND are shared with other TsuMIND products.
+        var (bench, record) = Installed();
+        using var _ = bench;
+        var other = bench.Temp.Write(Path.Combine(Path.GetRelativePath(bench.Temp.Path, bench.Paths.ProgramFiles), "TsuMIND", "TsuCwico", "TsuCwico.exe"), "x");
+        var otherShortcut = bench.Temp.Write(Path.Combine(Path.GetRelativePath(bench.Temp.Path, bench.Paths.VendorStartMenu(InstallScope.Machine)), "TsuCwico.lnk"), "x");
+
+        new Uninstaller(bench.Context).Run(bench.InstallFolder, record, deleteSettings: false, bench.Temp.Sub("trash"));
+
+        Assert.False(Directory.Exists(bench.InstallFolder));
+        Assert.True(File.Exists(other));
+        Assert.True(File.Exists(otherShortcut));
+    }
 }
 
 public class PreviousInstallTests
@@ -490,6 +509,25 @@ public class PreviousInstallTests
         registry.SetString(Hive.LocalMachine, SetupNames.UninstallKey, "InstallLocation", temp.Sub("gone") + "\\");
         Assert.Null(PreviousInstall.Find(registry, InstallScope.Machine));
         Assert.Null(PreviousInstall.Find(new MemoryRegistry(), InstallScope.Machine));
+    }
+
+    [Fact]
+    public void Without_a_switch_the_scope_is_the_installed_ones_else_this_user()
+    {
+        // TsuFiles (Phase CN2a, INSTALL_LOCATIONS.md mục 1): per user by default; an all-users TsuFiles stays so on update.
+        using var temp = new TempFolder();
+        temp.Write(@"machine\TsuFiles.exe");
+        temp.Write(@"user\TsuFiles.exe");
+        var registry = new MemoryRegistry();
+        Assert.Equal(InstallScope.User, PreviousInstall.ScopeFor(registry, asked: null));
+        Assert.Equal(InstallScope.Machine, PreviousInstall.ScopeFor(registry, InstallScope.Machine));
+
+        registry.SetString(Hive.LocalMachine, SetupNames.UninstallKey, "InstallLocation", temp.Sub("machine") + "\\");
+        Assert.Equal(InstallScope.Machine, PreviousInstall.ScopeFor(registry, asked: null));
+        Assert.Equal(InstallScope.User, PreviousInstall.ScopeFor(registry, InstallScope.User));
+
+        registry.SetString(Hive.CurrentUser, SetupNames.UninstallKey, "InstallLocation", temp.Sub("user") + "\\");
+        Assert.Equal(InstallScope.User, PreviousInstall.ScopeFor(registry, asked: null));
     }
 
     [Fact]

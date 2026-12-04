@@ -41,8 +41,19 @@ public sealed record SetupPaths(
 
     public string Desktop(InstallScope scope) => scope == InstallScope.Machine ? CommonDesktop : UserDesktop;
 
+    /// <summary>
+    /// TsuFiles (INSTALL_LOCATIONS.md mục 2, Phase CN2a): thư mục Start menu của hệ TsuMIND, nơi lối tắt của bản cài mới nằm.
+    /// Bản cập nhật có lối tắt ở gốc <see cref="StartMenu"/> (trước CN2a) giữ chỗ đó: dời đi có thể mất mục đã ghim.
+    /// </summary>
+    public string VendorStartMenu(InstallScope scope) => Path.Combine(StartMenu(scope), Installation.SetupNames.VendorFolder);
+
+    /// <summary>
+    /// TsuFiles (INSTALL_LOCATIONS.md mục 2, Phase CN2a): bản cài mới vào <c>&lt;Programs&gt;\TsuMIND\TsuFiles</c>; bản cập nhật
+    /// giữ thư mục của nó (<see cref="Installation.PreviousInstall.Folder"/>).
+    /// </summary>
     public string DefaultInstallFolder(InstallScope scope) =>
-        Path.Combine(scope == InstallScope.Machine ? ProgramFiles : UserPrograms, TsuFiles.Core.ForkDefaults.DataFolderName); // TsuFiles 2.4.1: new installs; an update stays in its folder
+        Path.Combine(scope == InstallScope.Machine ? ProgramFiles : UserPrograms, Installation.SetupNames.VendorFolder,
+            TsuFiles.Core.ForkDefaults.DataFolderName);
 
     /// <summary>This PC's folders.</summary>
     public static SetupPaths Real()

@@ -160,7 +160,7 @@ To try the installer locally run `pwsh build/build-installer.ps1` (output in `Re
 engines, the C++ runtime and the Zig toolchain for the Explorer menu into `build/.cache`; run `build/fetch-fonts.ps1`
 first). `pwsh build/build-installer.ps1 -CheckOnly` builds Setup around a stub app and installs, updates and
 uninstalls it in a sandbox. To run the real Setup without touching your PC, give it a scratch folder:
-`tsudev-files-X.Y.Z-win-Setup.exe /SANDBOX=D:\scratch` (registry, Program Files, Start menu, desktop, PATH and `%APPDATA%`
+`tsudev-files-X.Y.Z-win-Setup.exe /SANDBOX=D:\scratch` (registry, program folders, Start menu, desktop, PATH and `%APPDATA%`
 all go into that folder; no administrator rights are asked for and TsuFiles is not started). Setup's texts are the
 `installer.*` keys of the app's translation files; its engine page uses the app's engine names. See
 [Architecture](docs/ARCHITECTURE.md#windows-installer).

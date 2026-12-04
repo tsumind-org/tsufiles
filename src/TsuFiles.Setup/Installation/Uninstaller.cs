@@ -100,6 +100,10 @@ public sealed class Uninstaller(SetupContext context)
             foreach (var legacy in SetupNames.LegacyShortcutNames) // TsuFiles
                 DeleteFile(Path.Combine(shortcut, legacy), trash, later, stuck);
         }
+        // TsuFiles (Phase CN2a): Start menu\TsuMIND\TsuFiles.lnk, and the TsuMIND folder when nothing else is in it.
+        var vendorShortcut = Path.Combine(context.Paths.VendorStartMenu(record.Scope), SetupNames.ShortcutName);
+        DeleteFile(vendorShortcut, trash, later, stuck);
+        FileSwap.RemoveEmptyVendorFolder(vendorShortcut);
         if (PathVariable.Set(Registry, record.Scope, Path.Combine(folder, SetupNames.CliFolder), present: false))
         {
             System.BroadcastEnvironmentChange();
@@ -159,6 +163,7 @@ public sealed class Uninstaller(SetupContext context)
             Log.Warn($"{folder} stays: {ex.Message}");
             DeleteFolderAtRestart(folder, later);
         }
+        FileSwap.RemoveEmptyVendorFolder(folder); // TsuFiles (Phase CN2a): <Programs>\TsuMIND
         if (_kept.Count > 0)
         {
             Log.Warn($"Stay until they are deleted by hand: {string.Join(", ", _kept)}");

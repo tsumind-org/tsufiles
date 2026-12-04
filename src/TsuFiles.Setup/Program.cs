@@ -1,7 +1,8 @@
 // Entry point of Setup (tsudev-files-<version>-win-Setup.exe, which carries a payload) and of the uninstaller (uninstall.exe,
 // the same program without one). SetupStart tells them apart, and from a Setup.exe whose download didn't finish.
 //
-// Rights: the program starts without administrator rights (asInvoker). An install for all users starts itself again
+// Rights: the program starts without administrator rights (asInvoker) and installs for this user unless told /ALLUSERS or
+// an all-users TsuFiles is installed already (TsuFiles, Phase CN2a). An install for all users starts itself again
 // with them (one UAC prompt) and waits; the elevated copy writes what to start at the end into a file, and this
 // unelevated one starts TsuFiles as the signed-in user: TsuFiles must not run elevated (Windows blocks drag and drop from
 // Explorer into elevated windows). The uninstaller first copies itself to %TEMP% and runs from there (with
@@ -103,14 +104,19 @@ internal static class Program
     private static int Install(string[] args, SetupOptions options, string exe, SetupPayload payload, SetupPaths paths, string? sandbox,
         SetupLog log, SetupTexts texts)
     {
-        var scope = options.Scope;
+        var context = CreateContext(sandbox, paths, log);
+        // TsuFiles (Phase CN2a): no /ALLUSERS or /CURRENTUSER: the installed TsuFiles's scope, else this user.
+        var scope = options.Portable ? options.Scope ?? InstallScope.User : PreviousInstall.ScopeFor(context.Registry, options.Scope);
+        if (options.Scope is null && !options.Portable)
+            log.Info($"Scope: {(scope == InstallScope.Machine ? "all users (as the installed TsuFiles)" : "this user")}");
         if (!options.Portable && sandbox is null && scope == InstallScope.Machine && !NativeMethods.IsElevated())
         {
             payload.Dispose();
-            return RunElevated(exe, args, log, launchFile: Path.Combine(Path.GetTempPath(), $"TsuFiles-Setup-{Guid.NewGuid():N}.launch"));
+            // The elevated copy may be another account (its HKCU differs): it is told the scope rather than finding it.
+            string[] elevatedArgs = options.Scope is null ? [.. args, "/ALLUSERS"] : args;
+            return RunElevated(exe, elevatedArgs, log, launchFile: Path.Combine(Path.GetTempPath(), $"TsuFiles-Setup-{Guid.NewGuid():N}.launch"));
         }
 
-        var context = CreateContext(sandbox, paths, log);
         var previous = options.Portable ? null : PreviousInstall.Find(context.Registry, scope);
         if (options.Language is null && previous?.Language is { } recorded)
             texts.SetLanguage(recorded);

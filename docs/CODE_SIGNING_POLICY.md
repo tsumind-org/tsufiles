@@ -60,8 +60,9 @@ architecture: [files.tsumind.com/bao-mat/kien-truc/](https://files.tsumind.com/b
 
 ## System changes and uninstall
 
-By default the installer installs for all users into `Program Files` (administrator rights); the user can choose
-"this user only" (`%LocalAppData%\Programs`, no administrator rights). It adds Start Menu shortcuts and, by the user's
+By default the installer installs for the current user only into `%LocalAppData%\Programs\TsuMIND\TsuFiles` (no
+administrator rights); `Setup /ALLUSERS` installs for all users into `Program Files\TsuMIND\TsuFiles` (administrator
+rights), and an existing all-users installation stays so when it is updated. It adds Start Menu shortcuts and, by the user's
 choice in the installer, a desktop shortcut, the Explorer context menu entry (on Windows 11 the top-level entry is a
 sparse MSIX package built from this repository), start with Windows and the `tsufiles` command on the PATH. It
 registers a standard uninstall entry (Settings, Apps). It does not install services or drivers. Uninstalling removes the

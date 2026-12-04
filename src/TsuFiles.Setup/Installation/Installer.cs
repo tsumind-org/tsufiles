@@ -151,7 +151,10 @@ public sealed class Installer(SetupContext context, SetupPayload payload)
                     swap.Cleanup();
             }
             if (createdFolder)
+            {
                 DeleteIfEmpty(folder);
+                FileSwap.RemoveEmptyVendorFolder(folder); // TsuFiles (Phase CN2a)
+            }
             return new InstallResult(null, warnings, ex, RolledBack: changing);
         }
     }
@@ -259,13 +262,28 @@ public sealed class Installer(SetupContext context, SetupPayload payload)
         WriteUninstallEntry(hive, folder, choices);
 
         // Shortcuts.
-        var startMenu = Path.Combine(Paths.StartMenu(choices.Scope), SetupNames.ShortcutName);
+        // TsuFiles (Phase CN2a): Start menu\TsuMIND\TsuFiles.lnk; an update whose shortcut is at the top keeps it there.
+        var topStartMenu = Path.Combine(Paths.StartMenu(choices.Scope), SetupNames.ShortcutName);
+        var startMenu = update && File.Exists(topStartMenu)
+            ? topStartMenu
+            : Path.Combine(Paths.VendorStartMenu(choices.Scope), SetupNames.ShortcutName);
         var desktop = Path.Combine(Paths.Desktop(choices.Scope), SetupNames.ShortcutName);
         var exe = Path.Combine(folder, SetupNames.AppExe);
         if (!choices.NoIcons)
         {
             if (!File.Exists(startMenu))
-                undo.Push(("Start menu shortcut", () => File.Delete(startMenu)));
+            {
+                var folderCreated = !Directory.Exists(Path.GetDirectoryName(startMenu));
+                undo.Push(("Start menu shortcut", UndoStartMenu));
+                Directory.CreateDirectory(Path.GetDirectoryName(startMenu)!);
+
+                void UndoStartMenu()
+                {
+                    File.Delete(startMenu);
+                    if (folderCreated)
+                        FileSwap.RemoveEmptyVendorFolder(startMenu);
+                }
+            }
             System.CreateShortcut(startMenu, exe, folder, SetupNames.DisplayName); // TsuFiles: tên hiển thị
         }
         if (choices.Tasks.DesktopIcon && !choices.NoIcons)

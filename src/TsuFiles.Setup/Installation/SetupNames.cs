@@ -31,6 +31,9 @@ public static class SetupNames
 
     // TsuFiles: nhà phát hành của bản fork.
     public const string Publisher = "TsuMIND";
+
+    /// <summary>TsuFiles (INSTALL_LOCATIONS.md mục 1.4): thư mục chung của hệ TsuMIND cho chương trình và lối tắt Start menu.</summary>
+    public const string VendorFolder = Publisher;
     public const string AppExe = "TsuFiles.exe";
 
     /// <summary>TsuFiles 2.4.0-vn.* (and Filee): the app was Filee.exe. Setup still closes, cleans up and takes it over.</summary>
