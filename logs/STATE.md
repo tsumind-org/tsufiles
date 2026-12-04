@@ -19,6 +19,8 @@
 - [ ] **DỪNG - ký/phát hành** (CN2a): duyệt + gộp PR #224 (CI xanh, Setup tests 163/163 trên Windows). Chạm `build/sign-release.ps1`
       chỉ ở đường dẫn hộp cát `$installed` (bước cài thử sau khi ký), không đổi bước ký/khoá. Rủi ro: thấp; chưa gộp thì bản
       phát hành kế còn cài theo máy.
+- Sau khi #224 gộp: agent gộp tiếp PR #225 (CN2b, CI xanh 04/12, nền tự chuyển về `main`; không gộp vào nhánh #224 để không chèn
+  mã vào PR đang chờ duyệt). Câu về thư mục dữ liệu ở `/privacy/` (#225) rà cùng dòng pháp lý dưới.
 - [ ] **C - pháp lý**: rà câu chữ `/privacy/`, `/terms/` (LEGAL_COMPLIANCE mục 7 O7, luật sư rà lần cuối).
 - [ ] **C - quyết định**: WEB2 - bỏ khối Linux ở `/tai-ve/` hay giữ lệnh cài 2.4.1 kèm nhãn "tạm dừng" (`docs/PLAN.md` Phase WEB2).
 - [ ] **C - thiết bị**: thử thật nút "Gửi bằng Lotus Share" trên Windows (#119, cài cả hai app).
