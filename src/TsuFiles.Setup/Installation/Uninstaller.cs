@@ -6,7 +6,7 @@
 //     other programs), removes the Explorer menu package if it is still there; a TsuFiles that can't be ended stops the
 //     uninstall here, before anything is deleted;
 //  3. removes the shortcuts, the PATH entry, the files of uninstall.json, the install folder and the uninstall entry;
-//  4. deletes the settings (%APPDATA%\TsuFiles) only when the user asked for it: by default they stay for a reinstall.
+//  4. deletes the settings (%APPDATA%\TsuMIND\TsuFiles) only when the user asked for it: by default they stay for a reinstall.
 // A file Windows keeps in use (FileeExplorerMenu.dll loaded by Explorer, the running uninstall.exe) is moved out of
 // the folder into the trash folder and deleted at the next restart, so the folder itself goes now. With the trash on
 // another volume it is renamed in place; without administrator rights Windows won't delete that one at the restart, so

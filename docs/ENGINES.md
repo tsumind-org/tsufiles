@@ -86,8 +86,8 @@ they can be installed or removed later in Settings → *Engines*. A conversion t
   name the oldest macOS it runs on (`minimumMacOS`); an older Mac isn't offered it.
 - `EngineInstaller` verifies the SHA-256 before unpacking and unpacks into a staging folder that replaces the
   engine folder only when complete. Redirects to mirrors (even plain HTTP) are followed, because the hash decides.
-- Engines go to `%LOCALAPPDATA%\TsuFiles\engines`: outside the app folder, so updates keep them, and inside TsuFiles's
-  install root, so uninstalling removes them.
+- Engines go to `%LOCALAPPDATA%\TsuMIND\TsuFiles\Data\engines`: outside the app folder, so updates keep them;
+  uninstalling removes them (`UninstallCleanup`).
 - LibreOffice comes as an MSI and is unpacked with an administrative install (`msiexec /a`): files only,
   no registry entries, no admin rights. LibreOffice's help, gallery and most dictionaries are removed afterwards
   (~500 MB). msiexec gets the real paths of the package, the target and its log: the Windows Installer service won't
@@ -1150,7 +1150,7 @@ bundled with the installer), never a 7-Zip installed on the PC. It runs as a sep
 
 ## LibreOffice
 
-- Each parallel worker gets its own profile under `%APPDATA%\TsuFiles\libreoffice-profiles` (LibreOffice silently
+- Each parallel worker gets its own profile under `%APPDATA%\TsuMIND\TsuFiles\libreoffice-profiles` (LibreOffice silently
   fails when two conversions share a profile).
 - Before every start the profile's `user/registrymodifications.xcu` gets TsuFiles's settings (`LibreOfficeProfile`): no
   macros (`MacroSecurityLevel` 3, `DisableMacrosExecution`, no trusted locations), Word and Excel VBA not executable,

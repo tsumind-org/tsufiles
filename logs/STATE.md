@@ -44,6 +44,8 @@
       tự chuyển nền về `main` khi #224 gộp; Core 1316/1316, test nâng cấp 2.4.1 `UpgradeFrom241Tests`; Setup tests chỉ chạy
       ở CI Windows). Kế: CN2c (cập nhật một chạm). Kiểm tay Windows thật trước phát hành: nâng cấp từ 2.4.1 giữ cài đặt,
       menu Explorer (`TITLE_FILE` mới) vẫn hiện tiêu đề.
+- [ ] Phiếu DP-0006 (`logs/handover/20261204_DP-0006.tsufiles_goi-winget-scoop-tsumind.md`, soạn trước 18/12): manifest winget
+      `tsumind.TsuFiles`; đổi mã trên PR winget #477194 chờ chủ dự án.
 - [ ] Phiếu DP-0005 (`logs/handover/20261204_DP-0005.tsufiles_lien-tuc-khoa-ky.md`, hạn 18/12): tuyên bố liên tục khoá ký
       updater - cần sync bộ quy ước >= 13.25.0 trước; bước ký là PR nhóm DỪNG (chủ dự án).
 - [ ] HH1 (03/12): `## Kế hoạch huy hiệu` ở `docs/PLAN.md` + mục lục `docs/certification/README.md`; hồ sơ BP 16719 sửa
