@@ -49,9 +49,10 @@ internal static class Program
     {
         Options = CommandLine.Parse(args);
         PreloadedStore = null;
-        // TsuFiles (ADR-0003 T3b): dữ liệu của bản 2.4.0-vn.* nằm ở thư mục "Filee"; chuyển trước khi ghi gì vào chỗ mới.
+        // TsuFiles: dữ liệu của bản 2.4.0-vn.* ("Filee") và 2.4.1 (%APPDATA%\TsuFiles) sang chỗ hiện tại (ADR-0003 T3b, CN2b);
+        // làm trước khi ghi gì vào chỗ mới.
         var migrated = LegacyDataMigration.Run();
-        Log = StartupDiagnostics.CreateEarlyLogger(Path.Combine(UserDataStore.DefaultDirectory, "logs"), out var earlyStoreLogger);
+        Log = StartupDiagnostics.CreateEarlyLogger(UserDataStore.DefaultLogDirectory, out var earlyStoreLogger);
         foreach (var step in migrated)
             Log.LogInformation("Moved data from {From} to {To}: {Outcome}", step.From, step.To, step.Outcome);
         StartupDiagnostics.LogUnhandledExceptions(Log);

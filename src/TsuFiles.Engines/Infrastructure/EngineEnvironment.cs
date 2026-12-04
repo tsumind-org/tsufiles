@@ -21,16 +21,18 @@ public sealed class EngineEnvironment(string dataDirectory)
 
     /// <summary>
     /// Per-user folder for engines downloaded on demand (see <see cref="EngineInstaller"/>):
-    /// %LOCALAPPDATA%\TsuFiles\engines. It is outside the app folder, so app updates keep it, and inside TsuFiles's
-    /// install root, so uninstalling removes it. With TSUFILES_DATA_DIR set (<see cref="UserDataStore.DirectoryVariable"/>)
-    /// it is the engines folder in there.
+    /// %LOCALAPPDATA%\TsuMIND\TsuFiles\Data\engines on Windows (CN2b; 2.4.1: %LOCALAPPDATA%\TsuFiles\engines, moved by
+    /// LegacyDataMigration), &lt;LocalApplicationData&gt;/TsuFiles/engines elsewhere. It is outside the app folder, so app
+    /// updates keep it; uninstalling removes it (UninstallCleanup). With TSUFILES_DATA_DIR set
+    /// (<see cref="UserDataStore.DirectoryVariable"/>) it is the engines folder in there.
     /// </summary>
     public static string DownloadRoot { get; set; } = DefaultDownloadRoot(UserDataStore.OverrideDirectory);
 
     internal static string DefaultDownloadRoot(string? dataDirectoryOverride) =>
         dataDirectoryOverride is not null
-            ? Path.Combine(dataDirectoryOverride, "engines")
-            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), TsuFiles.Core.ForkDefaults.DataFolderName, "engines");
+            ? Path.Combine(dataDirectoryOverride, DataLocations.EnginesFolderName)
+            : DataLocations.EnginesFolder(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                DataLocations.UsesPublisherLayout);
 
     /// <summary>
     /// Finds an engine directory (<c>engines/&lt;name&gt;</c>): next to the executable (bundled with the installer),

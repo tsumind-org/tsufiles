@@ -37,11 +37,21 @@ public sealed class UserDataStore
     public static string? OverrideDirectory => DirectoryFrom(Environment.GetEnvironmentVariable(DirectoryVariable));
 
     /// <summary>
-    /// Default data directory: %APPDATA%\TsuFiles on Windows, ~/Library/Application Support/TsuFiles on macOS, or the
-    /// folder in <see cref="DirectoryVariable"/>. TsuFiles 2.4.0-vn.* used "Filee" (see LegacyDataMigration).
+    /// Default data directory: %APPDATA%\TsuMIND\TsuFiles on Windows (CN2b; 2.4.1 used %APPDATA%\TsuFiles, which stays
+    /// in use until LegacyDataMigration has copied it), ~/Library/Application Support/TsuFiles on macOS, or the folder in
+    /// <see cref="DirectoryVariable"/>. TsuFiles 2.4.0-vn.* used "Filee" (see LegacyDataMigration and DataLocations).
     /// </summary>
     public static string DefaultDirectory =>
-        OverrideDirectory ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), ForkDefaults.DataFolderName);
+        OverrideDirectory ?? DataLocations.ResolveUserDataFolder(DataLocations.AppData, DataLocations.UsesPublisherLayout);
+
+    /// <summary>
+    /// Log folder: %LOCALAPPDATA%\TsuMIND\TsuFiles\Logs on Windows (CN2b), the "logs" folder in the data directory
+    /// elsewhere and with <see cref="DirectoryVariable"/>.
+    /// </summary>
+    public static string DefaultLogDirectory =>
+        OverrideDirectory is { } overridden
+            ? Path.Combine(overridden, DataLocations.LegacyLogsFolderName)
+            : DataLocations.LogFolder(DataLocations.AppData, DataLocations.LocalAppData, DataLocations.UsesPublisherLayout);
 
     internal static string? DirectoryFrom(string? value) =>
         string.IsNullOrWhiteSpace(value) ? null : Path.TrimEndingDirectorySeparator(Path.GetFullPath(value.Trim()));

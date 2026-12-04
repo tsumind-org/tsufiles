@@ -31,7 +31,9 @@ public static class AppHost
         var services = new ServiceCollection();
 
         services.AddLogging(b => b
-            .AddProvider(new FileLoggerProvider(Path.Combine(dataDir, "logs")))
+            .AddProvider(new FileLoggerProvider(dataDirectory is null
+                ? UserDataStore.DefaultLogDirectory
+                : Path.Combine(dataDirectory, DataLocations.LegacyLogsFolderName)))
             .SetMinimumLevel(LogLevel.Information));
 
         services.AddSingleton(sp => preloadedStore ?? new UserDataStore(dataDir, sp.GetRequiredService<ILogger<UserDataStore>>()));

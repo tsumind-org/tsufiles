@@ -1,4 +1,5 @@
-// Minimal file logger: %APPDATA%\TsuFiles\logs\tsufiles-yyyyMMdd.log, keeps the last 7 days.
+// Minimal file logger: %LOCALAPPDATA%\TsuMIND\TsuFiles\Logs\tsufiles-yyyyMMdd.log (UserDataStore.DefaultLogDirectory;
+// 2.4.1: %APPDATA%\TsuFiles\logs), keeps the last 7 days.
 
 using Microsoft.Extensions.Logging;
 

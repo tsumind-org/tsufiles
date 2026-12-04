@@ -23,7 +23,11 @@ public sealed class EngineInstallerTests : IDisposable
     public void A_separate_data_folder_keeps_its_own_engines()
     {
         Assert.Equal(Path.Combine(_root, "engines"), EngineEnvironment.DefaultDownloadRoot(_root));
-        Assert.Equal(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "TsuFiles", "engines"),
+        // CN2b: Windows LocalAppData\TsuMIND\TsuFiles\Data\engines; Linux/macOS (tạm dừng) giữ chỗ của 2.4.1.
+        var local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+        Assert.Equal(OperatingSystem.IsWindows()
+                ? Path.Combine(local, "TsuMIND", "TsuFiles", "Data", "engines")
+                : Path.Combine(local, "TsuFiles", "engines"),
             EngineEnvironment.DefaultDownloadRoot(null));
     }
 

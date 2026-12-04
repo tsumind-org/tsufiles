@@ -450,7 +450,7 @@ public sealed partial class UpdateService : ObservableObject
             var targetInstallDir = LinuxInstallDirectoryOverride ?? GetLinuxInstallDirectory();
             var newExe = Path.Combine(targetInstallDir, AppExecutable);
             var currentPid = Environment.ProcessId;
-            var logDir = Path.Combine(UserDataStore.DefaultDirectory, "logs");
+            var logDir = UserDataStore.DefaultLogDirectory;
             Directory.CreateDirectory(logDir);
             var logFile = Path.Combine(logDir, $"{FileLoggerProvider.Prefix}{DateTime.Now:yyyyMMdd}.log");
             var markerFile = FailureMarkerPathOverride ?? Path.Combine(UserDataStore.DefaultDirectory, ".update-failed");
