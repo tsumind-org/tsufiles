@@ -2,36 +2,36 @@
 # uỷ quyền tự gộp PR do chính phiên agent mở (01/12/2026), không dùng --admin. Mọi thay đổi tệp này cần chủ dự án duyệt.
 
 # Chính tệp này, quy trình CI/phát hành, cấu hình GitHub (workflow có quyền ghi Release, ký, OIDC).
-/.github/ @tsumind-org/chu-so-huu
+/.github/ @tsumind-org/maintainers
 # Định danh fork, URL cập nhật, khoá công khai, cổng phiên bản, kiểm chữ ký cập nhật và Authenticode.
-/Directory.Build.props @tsumind-org/chu-so-huu
-/Directory.Build.targets @tsumind-org/chu-so-huu
-/src/TsuFiles.Core/ForkDefaults.cs @tsumind-org/chu-so-huu
-/src/TsuFiles.Core/Updates/ @tsumind-org/chu-so-huu
-/src/TsuFiles.App/Services/UpdateService.cs @tsumind-org/chu-so-huu
-/src/TsuFiles.App/Services/UpdateSignature.cs @tsumind-org/chu-so-huu
-/src/TsuFiles.Platform.Windows/Authenticode.cs @tsumind-org/chu-so-huu
-/website/public/phien-ban.json @tsumind-org/chu-so-huu
+/Directory.Build.props @tsumind-org/maintainers
+/Directory.Build.targets @tsumind-org/maintainers
+/src/TsuFiles.Core/ForkDefaults.cs @tsumind-org/maintainers
+/src/TsuFiles.Core/Updates/ @tsumind-org/maintainers
+/src/TsuFiles.App/Services/UpdateService.cs @tsumind-org/maintainers
+/src/TsuFiles.App/Services/UpdateSignature.cs @tsumind-org/maintainers
+/src/TsuFiles.Platform.Windows/Authenticode.cs @tsumind-org/maintainers
+/website/public/phien-ban.json @tsumind-org/maintainers
 # Chuỗi cung ứng: phụ thuộc NuGet, SDK, script build/ký/tải engine, bộ cài, gói phân phối.
-/Directory.Packages.props @tsumind-org/chu-so-huu
-/global.json @tsumind-org/chu-so-huu
-/build/ @tsumind-org/chu-so-huu
-/installer/ @tsumind-org/chu-so-huu
-/packaging/ @tsumind-org/chu-so-huu
-/engines/ @tsumind-org/chu-so-huu
-/tools/signpath/ @tsumind-org/chu-so-huu
-/tools/sign-checksums-vn.sh @tsumind-org/chu-so-huu
-/tools/fetch-engines-linux.sh @tsumind-org/chu-so-huu
+/Directory.Packages.props @tsumind-org/maintainers
+/global.json @tsumind-org/maintainers
+/build/ @tsumind-org/maintainers
+/installer/ @tsumind-org/maintainers
+/packaging/ @tsumind-org/maintainers
+/engines/ @tsumind-org/maintainers
+/tools/signpath/ @tsumind-org/maintainers
+/tools/sign-checksums-vn.sh @tsumind-org/maintainers
+/tools/fetch-engines-linux.sh @tsumind-org/maintainers
 # Bản quyền, giấy phép, chính sách bảo mật.
-/LICENSE @tsumind-org/chu-so-huu
-/THIRD-PARTY-NOTICES.md @tsumind-org/chu-so-huu
-/SECURITY.md @tsumind-org/chu-so-huu
-/docs/CODE_SIGNING_POLICY.md @tsumind-org/chu-so-huu
-/docs/adr/ @tsumind-org/chu-so-huu
+/LICENSE @tsumind-org/maintainers
+/THIRD-PARTY-NOTICES.md @tsumind-org/maintainers
+/SECURITY.md @tsumind-org/maintainers
+/docs/CODE_SIGNING_POLICY.md @tsumind-org/maintainers
+/docs/adr/ @tsumind-org/maintainers
 # Kênh ủng hộ (số tài khoản, mã QR) và công cụ sinh mã - chống tráo tài khoản nhận tiền.
-/website/src/data/ung-ho.json @tsumind-org/chu-so-huu
-/website/src/lib/ung-ho.ts @tsumind-org/chu-so-huu
-/website/public/ung-ho/ @tsumind-org/chu-so-huu
-/tools/ung-ho/ @tsumind-org/chu-so-huu
+/website/src/data/ung-ho.json @tsumind-org/maintainers
+/website/src/lib/ung-ho.ts @tsumind-org/maintainers
+/website/public/ung-ho/ @tsumind-org/maintainers
+/tools/ung-ho/ @tsumind-org/maintainers
 # Cấu hình triển khai website (tài khoản Cloudflare, route tên miền).
-/website/wrangler.jsonc @tsumind-org/chu-so-huu
+/website/wrangler.jsonc @tsumind-org/maintainers
