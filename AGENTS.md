@@ -39,7 +39,7 @@ xuất tại repo `tsumind-standards` theo `.standards/docs/SYNC.md` mục 1.
 
 - **Loại**: phần mềm desktop (Windows/Linux/macOS) + công cụ dòng lệnh
 - **Stack**: C# / .NET 10, Avalonia 12; tách hẳn (hard fork, [ADR-0002](docs/adr/0002-hard-fork-doi-ten-toan-bo-tsudev.md))
-  từ `KnifeLemon/Filee` (MIT - giữ thông báo bản quyền gốc trong `LICENSE`). Kiến trúc: `docs/ARCHITECTURE.md`;
+  từ `KnifeLemon/Filee` (MIT - thông báo bản quyền gốc giữ nguyên văn trong `THIRD-PARTY-NOTICES.md`). Kiến trúc: `docs/ARCHITECTURE.md`;
   bảo mật: `docs/vi/KIEN-TRUC-BAO-MAT.md`
 - **Thứ tự nền tảng** (bộ quy ước ADR-0009, repo [ADR-0008](docs/adr/0008-tam-dung-linux.md)): Website → Windows; Linux, macOS
   TẠM DỪNG ở 2.4.1 (không dựng/phát hành, `portable.yml` đã xoá, khôi phục theo ADR-0008 mục 2.1), ngày làm lại chờ chủ dự án. Chi tiết: `docs/ARCHITECTURE.md`

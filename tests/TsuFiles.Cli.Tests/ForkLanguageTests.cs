@@ -42,7 +42,7 @@ public sealed class ForkLanguageTests
     {
         var text = Help.Text(null, language);
         Assert.StartsWith("TsuFiles (", text.TrimStart());
-        Assert.DoesNotContain("KnifeLemon", text); // chủ dự án 16/11/2026: tên cũ chỉ còn ở thông báo bản quyền (LICENSE)
+        Assert.DoesNotContain("KnifeLemon", text); // chủ dự án 16/11/2026: tên cũ chỉ còn ở thông báo bản quyền (THIRD-PARTY-NOTICES.md)
         Assert.Contains("tsufiles ", text); // ADR-0003: lệnh đổi thành tsufiles, không bí danh filee
         Assert.DoesNotContain("filee ", text);
         Assert.DoesNotMatch(@"(?<![\\/.])\bFilee\b(?![./\\])", text);
