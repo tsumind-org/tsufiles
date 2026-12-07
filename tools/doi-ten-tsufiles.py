@@ -109,6 +109,11 @@ def main() -> int:
     if args[:1] == ["--tep"]:
         print(f"đã sửa {fix_content(args[1:])} tệp")
         return 0
+    if args:
+        # Cờ lạ (vd. --help) không được rơi xuống chế độ đổi tên toàn repo (git mv hàng loạt) - bẫy gặp 08/12/2026.
+        print(__doc__)
+        print(f"Cờ không hỗ trợ: {' '.join(args)} (có: --kiem, --tep <tệp...>, hoặc không cờ để đổi tên toàn repo)", file=sys.stderr)
+        return 2
 
     moves = [(p, new_path(p)) for p in tracked() if new_path(p) != p]
     for old, new in moves:

@@ -8,14 +8,10 @@
 
 > ADR-0014 bộ quy ước mục 2.5-2.6 (phiếu KN9R, phân nhóm 03/12/2026). Nhóm A agent tự làm, không ghi ở đây. Mỗi dòng: việc - rủi ro - lệnh.
 
-- [ ] **C - quyền Claude Code**: thêm quy tắc `/permissions` hẹp theo `.standards/templates/claude-permissions.json` (Approve bằng
-      `nguyentrangtinhsu` + `gh pr merge <n> --merge`, không `--admin`). Chưa có ⇒ Approve PR tệp nhạy cảm bị chặn `[Undermining
-      Oversight]`, agent đưa dòng `!`. Rủi ro: thấp (mẫu đã chặn `--admin`).
 - [ ] **C - token**: `WINGET_TOKEN` (winget, C5 Kế hoạch huy hiệu); 18/12/2026 tạo token CI thay `tsufiles-ci-20261202` (hết 01/01/2027,
       ADR-0003). Rủi ro: không có thì không lên winget / CI deploy dừng sau 01/01.
 - [ ] **C - tầng 0/1 Cloudflare**: secret Environment `production` + `~/.config/tsumind/cloudflare-tsumind-workers.env` (AGENTS.md B.1).
 - [ ] **DỪNG - ruleset**: ruleset duyệt (phiếu `20261116-01` mục 2) + RQ1 ruleset ADR-0011 (phiên điều phối áp).
-- [ ] **DỪNG - CODEOWNERS** (DP-0002): duyệt + gộp PR #222 (`chu-so-huu` → `maintainers`, 0 lỗi CODEOWNERS trên nhánh). Rủi ro: thấp.
 - [ ] **C - pháp lý**: rà câu chữ `/privacy/` (kèm câu về thư mục dữ liệu, #225), `/terms/` (LEGAL_COMPLIANCE mục 7 O7, luật sư rà lần cuối).
 - [ ] **C - quyết định**: WEB2 - bỏ khối Linux ở `/tai-ve/` hay giữ lệnh cài 2.4.1 kèm nhãn "tạm dừng" (`docs/PLAN.md` Phase WEB2).
 - [ ] **C - thiết bị**: thử thật nút "Gửi bằng Lotus Share" trên Windows (#119, cài cả hai app).
@@ -31,13 +27,16 @@
       mục (2) chờ phiếu con.
 - [ ] ⚡ TIẾP THEO: (1) TG4 XONG 04/12 (G4a-G4f #214-#219, schema 84-89; số đo trong `docs/PLAN.md`). Kế: TG5 (tăng cường
       văn phòng - chủ dự án nhắc lại 03/12: ưu tiên PNG, JPG, WEBP, DOC, DOCX, XLS, XLSX, PDF cho nhân viên văn phòng VN). (2) Phase WEB2 chuẩn hoá website. Rồi INT1 đợt 2. NB1R còn: đo chế độ máy bay + proxy trên Windows trước phát hành.
-- [ ] 04/12 sync bộ quy ước v13.23.1 (nhánh `chore/sync-standards-13.23.1`): gộp SAU PR #221 (KN5R: ARM64 chỉ chạy tay, xoá
-      `portable.yml`; cổng 5j) - rebase nhánh sync lên `main` rồi mở PR. Phiếu DP-0001 + KN5R đã điền kết quả (ĐÓNG); DP-0002 chờ 👤
-      #222 (ruleset đã đổi tên `main-protection` 04/12); DP-0003 ⇒ Phase CN2. Phiếu mới: `python3 -I .standards/scripts/tsu-phieu.py moi <LOAI> <chu-de>`.
+- [ ] 08/12 (phiên tsufiles-8f): bộ quy ước v13.54.0 gộp (#226, làn C, rà độc lập ĐẠT); `duyet-pr.py` làn C ADR-0024 chạy được trên
+      máy (không còn thoát 3). Bản quyền (HD-0009 + HD-0046 mục 4): PR #227 - `LICENSE` chỉ TsuMIND, bản quyền Filee nguyên văn sang
+      `THIRD-PARTY-NOTICES.md`, hai tệp rời trong bản Windows. Phiếu: HD-0007 xong phần cổng (CI `security.yml` đã chạy
+      `NAMING_LEGACY=full NAMING_STRICT=1`, đạt); HD-0009 còn đổi chữ Filee ở mã/tài liệu ngoài định danh tương thích (740 dòng, phần lớn
+      test + định danh giữ theo ADR-0003 - Phase riêng, `NAMING_OLD` chưa có trong `check-naming.sh` v13.54.0); HD-0018 (chỉ tiếng Việt)
+      làm ở bản phát hành kế. Phiếu mới: `python3 -I .standards/scripts/tsu-phieu.py moi <LOAI> <chu-de>`.
 - [ ] Phase CN2 (`docs/PLAN.md`, phiếu DP-0003, hạn: trước bản phát hành kế): cài theo người dùng `TsuMIND\TsuFiles`, chép dữ liệu,
       cập nhật một chạm (mục 2.7), `app-integrity.json` `install_scope`/`silent_update`. 👤 chốt 04/12: theo người dùng + giữ
       `/ALLUSERS`. CN2a gộp 04/12 (#224, chủ dự án duyệt). CN2b: PR #225 (dữ liệu, nhật ký, engine sang
-      `TsuMIND\TsuFiles`, test nâng cấp `UpgradeFrom241Tests`), duyệt qua `duyet-pr.py`. Kế: CN2c (cập nhật một chạm). Kiểm tay Windows thật trước phát hành: nâng cấp từ 2.4.1 giữ cài đặt,
+      `TsuMIND\TsuFiles`, test nâng cấp `UpgradeFrom241Tests`), duyệt qua `duyet-pr.py`. Kế: CN2c (cập nhật một chạm) - khảo sát mã 08/12, chia CN2c-1..4 trong `docs/PLAN.md`, làm từ CN2c-1. Kiểm tay Windows thật trước phát hành: nâng cấp từ 2.4.1 giữ cài đặt,
       menu Explorer (`TITLE_FILE` mới) vẫn hiện tiêu đề.
 - [ ] Phiếu DP-0006 (`logs/handover/20261204_DP-0006.tsufiles_goi-winget-scoop-tsumind.md`, soạn trước 18/12): manifest winget
       `tsumind.TsuFiles`; đổi mã trên PR winget #477194 chờ chủ dự án.

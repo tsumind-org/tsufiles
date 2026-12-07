@@ -410,6 +410,26 @@ bản cài theo máy hiện UAC); lỗi tải mở trang tải trong trình duy�
 - [ ] CN2c - Cập nhật một chạm (mục 2.7): tiến trình tải + Huỷ trong chính hộp cập nhật; Setup chạy `/VERYSILENT` (không cửa sổ);
       lưu và mở lại đúng màn hình sau khởi động lại; lỗi ⇒ một câu + **Thử lại** + liên kết **Tải thủ công** (không tự mở trình
       duyệt); bản cài qua winget/Scoop ⇒ gọi trình quản lý gói, không ghi đè. Test năm ca (a)-(e) trong `TsuFiles.App.Tests`.
+      Khảo sát 08/12/2026 (đọc mã, chưa sửa) - chia 4 PR nhỏ, làm theo thứ tự:
+  - [ ] CN2c-1 Huỷ + lỗi (chỉ App): `UpdateAsync(CancellationToken)` + `CancelUpdate()` (CTS riêng, xoá `.part`, `Step = Idle`);
+        `UpdateFailed` → `WindowService.ShowUpdateFailedAsync` (~dòng 858) KHÔNG mở trang tải nữa - đặt `FailureText` một câu theo giai đoạn (`download`/`verify`/`start`) + lệnh
+        `RetryCommand`, `ManualDownloadUrl` = `LatestReleaseUrl`; `UpdateProgressWindow`/`UpdateNoticeWindow` thêm nút Huỷ, Thử lại,
+        liên kết Tải thủ công (chuỗi chỉ `vi.json`, ADR-0021). Test: (b) SHA-256 sai, (c) chữ ký sai, (d) phiên bản ≤ hiện tại, (e) huỷ
+        giữa chừng ⇒ không còn tệp trong `TsuFiles-update` (đã có giả lập `HttpMessageHandler` trong `UpdateServiceTests`).
+  - [ ] CN2c-2 Ngầm + mở lại màn hình: `InstallerArguments = "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART"` (Setup đã có nhánh
+        `SetupUi.VerySilent`, `Program.cs` ~dòng 148). Trước khi chạy Setup, App ghi `update-resume.json` (trang `NavItem.Key` + cửa
+        sổ có đang hiện) vào `UserDataStore.DefaultDirectory`; lúc khởi động có `--whats-new` + tệp còn mới (< 30 phút) ⇒ `ShowMain(key)`
+        thay vì nằm khay, rồi xoá tệp (`App.axaml.cs` ~dòng 397). Setup gọi `TsuFiles --quit` (`Installer.CloseFilee`) - App đã lưu dữ
+        liệu ở đường `--quit`. Test (a): tệp resume ⇒ mở đúng trang.
+  - [ ] CN2c-3 Setup ngầm thất bại: hiện Setup chỉ mở lại app khi thành công ⇒ app đã thoát mà không ai báo. Sửa `Program.cs` Setup:
+        `/VERYSILENT` + thất bại + là bản cập nhật ⇒ ghi dấu `.update-failed` (cùng định dạng nhánh Linux, đường dữ liệu từ
+        `SetupPaths`) rồi mở lại bản cũ (cài nguyên tử - `FileSwap` đã lùi); App đọc bằng `CheckPendingFailure` sẵn có ⇒ hiện câu lỗi +
+        Thử lại. Test `TsuFiles.Setup.Tests` (sandbox).
+  - [ ] CN2c-4 Kênh winget/Scoop: nhận biết thư mục cài (`%LOCALAPPDATA%\Microsoft\WinGet\Packages\…`, `~\scoop\apps\tsufiles\…`) ⇒
+        chạy ngầm `winget upgrade --id <id> --silent --accept-package-agreements --accept-source-agreements` / `scoop update tsufiles`,
+        không tự ghi đè; winget chưa có bản ⇒ "đang chờ kho winget". `<id>` theo phiếu DP-0006 (`tsumind.TsuFiles` khi đổi xong).
+        CLI: `tsufiles update` in đúng lệnh của trình quản lý gói.
+      Kiểm tay trên Windows thật trước phát hành: không UAC, không cửa sổ Setup, mở lại đúng trang.
 - [ ] CN2d - Kênh: manifest winget `Scope: user` + `InstallerSwitches` im lặng; trang `/tai-ve/` ghi rõ cài theo người dùng.
 - [ ] CN2e - `app-integrity.json` (làm cùng INT1 đợt 2): `install_scope: "per-user"`, `silent_update: true` chỉ khi CN2c + test xong.
 
