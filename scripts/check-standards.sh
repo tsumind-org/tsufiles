@@ -231,6 +231,9 @@ if git rev-parse --git-dir >/dev/null 2>&1; then
   #   1. migrations/ - file đã áp dụng là bất biến (lệch checksum).
   #   2. dòng trích dẫn chính ký tự này để định nghĩa quy tắc, nhận diện bằng
   #      mã điểm "U+2014" hoặc "U+2013" ghi trên cùng dòng.
+  #   4. (13.44.1, XD-0011) bó Sigstore `*.sigstore.json` do cosign sinh: checkpoint Rekor là "signed note" có dòng chữ ký
+  #      bắt đầu bằng U+2014, thuộc dữ liệu đã ký - sửa là bó hỏng. Miễn theo ĐUÔI + nội dung: tệp phải mang mediaType
+  #      `application/vnd.dev.sigstore.bundle`, nên đổi tên tệp thường thành .sigstore.json không lách được.
   DASH_SKIP='^(migrations/|.*/migrations/|assets/brand/)'
 
   # Ngoại lệ 3 (v3.3.0) - dòng kế thừa NGUYÊN VĂN từ upstream ở repo fork.
@@ -242,6 +245,29 @@ if git rev-parse --git-dir >/dev/null 2>&1; then
   #   - Em-dash do fork tự thêm (dòng mới, hay sửa một dòng kế thừa) vẫn TRƯỢT như thường.
   UP_SET=""
   UP_EXEMPT_FILE="$(mktemp)"
+  SIG_EXEMPT_FILE="$(mktemp)"
+  # Bó hợp lệ = JSON đúng, .mediaType bắt đầu bằng application/vnd.dev.sigstore.bundle, và sau khi bỏ các chuỗi
+  # verificationMaterial.tlogEntries[*].inclusionProof.checkpoint.envelope thì không còn gạch dài nào. Thiếu python3
+  # ⇒ không miễn (đóng an toàn).
+  is_sigstore_bundle() {
+    [[ "$1" == *.sigstore.json ]] || return 1
+    command -v python3 >/dev/null 2>&1 || return 1
+    python3 -I - "$1" <<'PYEOF' 2>/dev/null
+import json, sys
+try:
+    b = json.load(open(sys.argv[1], encoding="utf-8"))
+    if not str(b.get("mediaType", "")).startswith("application/vnd.dev.sigstore.bundle"):
+        sys.exit(1)
+    for e in b.get("verificationMaterial", {}).get("tlogEntries", []) or []:
+        cp = (e.get("inclusionProof") or {}).get("checkpoint")
+        if isinstance(cp, dict) and "envelope" in cp:
+            cp["envelope"] = ""
+    rest = json.dumps(b, ensure_ascii=False)
+    sys.exit(1 if ("\u2014" in rest or "\u2013" in rest) else 0)
+except Exception:
+    sys.exit(1)
+PYEOF
+  }
   if [[ $IS_CENTRAL == 0 && -f .standards-upstream ]]; then
     up_repo="$(sed -n 's/^repo=\([A-Za-z0-9_.-]*\/[A-Za-z0-9_.-]*\)[[:space:]]*$/\1/p' .standards-upstream | head -1)"
     up_ref="$(sed -n 's/^ref=\([0-9a-f]\{40\}\)[[:space:]]*$/\1/p' .standards-upstream | head -1)"
@@ -274,6 +300,7 @@ if git rev-parse --git-dir >/dev/null 2>&1; then
     kept=""
     while IFS= read -r f; do
       [[ -z "$f" ]] && continue
+      if is_sigstore_bundle "$f"; then printf '%s\n' "$f" >> "$SIG_EXEMPT_FILE"; continue; fi
       lines="$(grep -F -- "$ch" "$f" | grep -vF "$code" || true)"
       [[ -z "$lines" ]] && continue
       if [[ -n "$UP_SET" ]]; then
@@ -328,7 +355,9 @@ if git rev-parse --git-dir >/dev/null 2>&1; then
     [[ "$n_ex" -gt 0 ]] && warn "miễn $n_ex dòng gạch dài kế thừa nguyên văn từ upstream (AGENTS.md mục 7.1, ngoại lệ 3)"
     rm -f "$UP_SET"
   fi
-  rm -f "$UP_EXEMPT_FILE"
+  n_sig="$(sort -u "$SIG_EXEMPT_FILE" | grep -c . || true)"
+  [[ "$n_sig" -gt 0 ]] && warn "miễn $n_sig bó Sigstore (*.sigstore.json, bất biến byte) khỏi quét gạch dài (AGENTS.md mục 7.1, ngoại lệ 4)"
+  rm -f "$UP_EXEMPT_FILE" "$SIG_EXEMPT_FILE"
 fi
 
 # ------------------------------------------------------------------
@@ -547,6 +576,14 @@ for wf in .github/workflows/*.yml .github/workflows/*.yaml; do
   grep -qE '^\s*pull_request\s*:|^on:\s*\[?.*\bpull_request\b' "$wf" || continue
   grep -qE '^\s*workflow_dispatch\s*:|^on:\s*\[.*\bworkflow_dispatch\b' "$wf" || pr_khong_dispatch+="$wf "
 done
+# Bản trung tâm: mẫu workflow repo con chép nguyên văn cũng phải tự đạt mục này (phiếu LO-0012).
+if [[ -f docs/SYNC.md && -d templates ]]; then
+  while IFS= read -r -d '' wf; do
+    grep -qE '^\s*pull_request\s*:|^on:\s*\[?.*\bpull_request\b' "$wf" || continue
+    grep -qE '^\s*workflow_dispatch\s*:|^on:\s*\[.*\bworkflow_dispatch\b' "$wf" && continue
+    fail "mẫu workflow chạy cho pull_request mà thiếu workflow_dispatch: $wf - repo con chép nguyên văn sẽ trượt mục này"
+  done < <(find templates -name '*.yml' -print0 -o -name '*.yaml' -print0)
+fi
 if [[ -n "$pr_khong_dispatch" ]]; then
   warn "workflow chạy cho pull_request mà thiếu workflow_dispatch: ${pr_khong_dispatch% } - thêm 'workflow_dispatch:' để ci-cho.sh kích lại được khi GitHub sự cố"
 else
@@ -688,13 +725,22 @@ BQ_STD="$STD_DIR/templates/ban-quyen"
 if [[ $IS_CENTRAL == 0 && -f scripts/bao-ve-ban-quyen.mjs && -f "$BQ_STD/bao-ve-ban-quyen.mjs" ]]; then
   echo
   echo "5d. Cổng bảo vệ bản quyền (templates/ban-quyen, ADR-0001)"
-  bq_lech=""
+  bq_lech=""; bq_ghim=""
+  # Chuẩn hoá dòng `uses: <owner>/<action>@<ref> # <phiên bản>` thành `@GHIM` trước khi so (LO-0022): Dependabot repo con nâng
+  # SHA action (chỉ SHA đủ 40 hex; @main/@v7 vẫn lệch) không bị báo lệch; tên action vẫn so nguyên văn, mọi dòng khác vẫn phải khớp từng ký tự.
+  bq_chuan() { sed -E 's#^([[:space:]]*-?[[:space:]]*uses:[[:space:]]*[A-Za-z0-9_.-]+/[A-Za-z0-9_./-]+)@[0-9a-f]{40}([[:space:]]+\#.*)?$#\1@GHIM#' "$1"; }
   for pair in "bao-ve-ban-quyen.mjs:scripts/bao-ve-ban-quyen.mjs" "bao-ve-ban-quyen.test.mjs:scripts/bao-ve-ban-quyen.test.mjs" \
               "bao-ve-ban-quyen.yml:.github/workflows/bao-ve-ban-quyen.yml" "bao-ve-ban-quyen-tu-kiem.yml:.github/workflows/bao-ve-ban-quyen-tu-kiem.yml"; do
     src="$BQ_STD/${pair%%:*}"; dst="${pair#*:}"
     [[ -f "$src" ]] || continue
-    cmp -s "$src" "$dst" 2>/dev/null || bq_lech+="$dst "
+    cmp -s "$src" "$dst" 2>/dev/null && continue
+    if [[ "$src" == *.yml && -f "$dst" ]] && cmp -s <(bq_chuan "$src") <(bq_chuan "$dst"); then
+      bq_ghim+="$dst "
+    else
+      bq_lech+="$dst "
+    fi
   done
+  if [[ -n "$bq_ghim" ]]; then printf '  GHI CHÚ %s\n' "cổng bản quyền chỉ khác ghim action (Dependabot nâng): ${bq_ghim}- chấp nhận; đối chiếu SHA với thẻ khi rà PR"; fi
   if [[ -n "$bq_lech" ]]; then
     warn "cổng bản quyền lệch bản chuẩn: ${bq_lech}- nâng theo $BQ_STD/README.md (PR riêng, chủ dự án duyệt)"
   else
@@ -810,6 +856,18 @@ if [[ $IS_CENTRAL == 1 ]]; then
         fail "templates/claude-permissions.json có quy tắc lỗi - chạy: python3 scripts/kiem-quyen-claude.py --tep templates/claude-permissions.json"
       fi
     fi
+    if [[ -f scripts/test-kiem-lien-tuc-khoa.py ]]; then
+      if python3 -I scripts/test-kiem-lien-tuc-khoa.py >/dev/null 2>&1; then
+        pass "kiem-lien-tuc-khoa.py: Ed25519 (RFC 8032), minisign/Tauri, OpenPGP, khuôn tuyên bố - mọi ca kiểm thử đạt (DISTRIBUTION_TRUST 2.1)"
+      else
+        fail "kiem-lien-tuc-khoa.py trượt kiểm thử - chạy: python3 -I scripts/test-kiem-lien-tuc-khoa.py"
+      fi
+      if python3 -I scripts/kiem-lien-tuc-khoa.py --nhap templates/lien-tuc-khoa/ma-san-pham.json >/dev/null 2>&1; [[ $? -eq 3 ]]; then
+        pass "templates/lien-tuc-khoa/ma-san-pham.json: mẫu tuyên bố đúng khuôn (bản nháp chưa ký)"
+      else
+        fail "mẫu tuyên bố liên tục khoá sai khuôn - chạy: python3 scripts/kiem-lien-tuc-khoa.py --nhap templates/lien-tuc-khoa/ma-san-pham.json"
+      fi
+    fi
     if [[ -f scripts/agent-hooks/test-ap-mau-quyen.py ]]; then
       if python3 -I scripts/agent-hooks/test-ap-mau-quyen.py >/dev/null 2>&1; then
         pass "ap-mau-quyen.py: gộp mẫu có kiểm khuôn, dọn QUA-RONG, --kiem chỉ đọc, idempotent - mọi ca đạt (HD-0002)"
@@ -822,6 +880,13 @@ if [[ $IS_CENTRAL == 1 ]]; then
         pass "duyet-pr.py: rào chắn tự Approve (ADR-0015) - mọi ca kiểm thử đạt"
       else
         fail "duyet-pr.py trượt kiểm thử - chạy: python3 scripts/agent-hooks/test-duyet-pr.py"
+      fi
+    fi
+    if [[ -f scripts/agent-hooks/test-duyet-moi-truong.py ]]; then
+      if python3 scripts/agent-hooks/test-duyet-moi-truong.py >/dev/null 2>&1; then
+        pass "duyet-moi-truong.py: rào chắn tự duyệt Environment (ADR-0022) - mọi ca kiểm thử đạt"
+      else
+        fail "duyet-moi-truong.py trượt kiểm thử - chạy: python3 scripts/agent-hooks/test-duyet-moi-truong.py"
       fi
     fi
   else
