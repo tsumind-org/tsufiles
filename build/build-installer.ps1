@@ -107,6 +107,11 @@ elseif (-not $PublishDir) {
 $PublishDir = (Resolve-Path $PublishDir).Path
 if (-not (Test-Path (Join-Path $PublishDir 'TsuFiles.exe'))) { throw "TsuFiles.exe is missing in $PublishDir" }
 if (-not $CheckOnly) {
+    # MIT notices as plain files next to TsuFiles.exe, in the Setup payload and the portable zip (NAMING_CONVENTION
+    # 21.3: LICENSE names TsuMIND, THIRD-PARTY-NOTICES.md keeps the original Filee notice verbatim; both MUST ship).
+    foreach ($notice in 'LICENSE', 'THIRD-PARTY-NOTICES.md') {
+        Copy-Item -LiteralPath (Join-Path $root $notice) -Destination $PublishDir -Force
+    }
     # Without them rhwp fails on PCs without the Visual C++ Redistributable (#248). They go into the payload
     # and the portable zip; Setup checks again after unpacking (RuntimeCheck) on the user's PC.
     $required = if ($Runtime -eq 'win-x64') { 'vcruntime140.dll', 'engines\rhwp\msvcp140.dll', 'engines\rhwp\vcruntime140.dll' } else { @() }
