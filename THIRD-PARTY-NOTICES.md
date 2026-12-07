@@ -1,7 +1,36 @@
 # Third-party notices
 
-Filee is MIT-licensed. It uses and redistributes the following third-party software.
+TsuFiles is MIT-licensed. It uses and redistributes the following third-party software.
 Each component remains under its own license.
+
+## Filee (original project)
+
+TsuFiles is a hard fork of Filee (https://github.com/KnifeLemon/Filee) and still contains most of its source code.
+Filee's copyright notice and license, reproduced verbatim as the MIT License requires:
+
+```text
+MIT License
+
+Copyright (c) 2026 Myeonggu Kim (KnifeLemon) and Filee contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
 
 ## Libraries (NuGet)
 
@@ -17,7 +46,7 @@ Each component remains under its own license.
 | PDFtoImage | MIT | https://github.com/sungaila/PDFtoImage |
 | PDFium (bblanchon.PDFium) | BSD-3-Clause / Apache-2.0 | https://pdfium.googlesource.com/pdfium |
 | SkiaSharp | MIT | https://github.com/mono/SkiaSharp |
-| Svg.Skia (incl. Svg, ShimSkiaSharp, ExCSS; text shaping in `Filee.Engines/Vector/OutlinedTextPlayback.cs` adapted from it) | MIT | https://github.com/wieslawsoltes/Svg.Skia |
+| Svg.Skia (incl. Svg, ShimSkiaSharp, ExCSS; text shaping in `TsuFiles.Engines/Vector/OutlinedTextPlayback.cs` adapted from it) | MIT | https://github.com/wieslawsoltes/Svg.Skia |
 | HarfBuzzSharp | MIT | https://github.com/mono/SkiaSharp |
 | SharpCompress (zstd decompression for engine downloads; RAR, 7z and TAR comics) | MIT | https://github.com/adamhathcock/sharpcompress |
 | Markdig | BSD-2-Clause | https://github.com/xoofx/markdig |
@@ -39,10 +68,10 @@ Each component remains under its own license.
 | Microsoft.Extensions.* | MIT | https://github.com/dotnet/runtime |
 
 libuiohook (the native input hook inside SharpHook) is the fork https://github.com/TolikPylypchuk/libuiohook, licensed
-under the GNU LGPL-3.0 (`COPYING.LESSER.md` in its repository). Filee loads SharpHook's unmodified build of it
+under the GNU LGPL-3.0 (`COPYING.LESSER.md` in its repository). TsuFiles loads SharpHook's unmodified build of it
 dynamically; you may replace those libraries with your own build of libuiohook.
 
-Used by the tests only (not redistributed): DocumentFormat.OpenXml (Open XML SDK, MIT, https://github.com/dotnet/Open-XML-SDK) validates the DOCX files Filee writes.
+Used by the tests only (not redistributed): DocumentFormat.OpenXml (Open XML SDK, MIT, https://github.com/dotnet/Open-XML-SDK) validates the DOCX files TsuFiles writes.
 
 ## Engines
 
@@ -52,9 +81,9 @@ Bundled with the installer:
 |---|---|---|
 | rhwp | MIT | https://github.com/edwardkim/rhwp |
 | 7-Zip (console: `7z.exe`, `7z.dll`) | GNU LGPL-2.1-or-later; parts of `7z.dll`: LGPL with the unRAR license restriction, BSD-3-Clause, BSD-2-Clause | https://www.7-zip.org |
-| Microsoft Visual C++ Redistributable (Windows: next to `Filee.exe` and `rhwp.exe`, conda-forge `vc14_runtime`) | Microsoft Visual C++ Redistributable license | https://github.com/conda-forge/vc-feedstock |
+| Microsoft Visual C++ Redistributable (Windows: next to `TsuFiles.exe` and `rhwp.exe`, conda-forge `vc14_runtime`) | Microsoft Visual C++ Redistributable license | https://github.com/conda-forge/vc-feedstock |
 
-The Linux packages contain an rhwp built by Filee's CI from the unmodified source of the same release (tag `v0.8.7`,
+The Linux packages contain an rhwp built by TsuFiles' CI from the unmodified source of the same release (tag `v0.8.7`,
 commit `1a76570e833917d15817415a53c09ad61ab3203f`, `cargo build --release --locked --bin rhwp` on Ubuntu 22.04), so it
 runs on older Linux systems than rhwp's own Linux build. The Windows ARM64 build contains an rhwp built the same way
 on Windows ARM64 (with the C runtime linked statically), as rhwp has no ARM64 release. Both are under the same MIT
@@ -62,11 +91,11 @@ license; its `LICENSE` is next to them (`engines/rhwp`). Windows x64 and macOS u
 
 7-Zip is Copyright (C) 1999-2026 Igor Pavlov; its `License.txt` is installed next to it (`engines/7zip`). The RAR
 decompression code in `7z.dll` is under the unRAR license restriction: it may be used to unpack RAR archives, but not
-to develop a RAR (WinRAR) compatible archiver or to re-create the RAR compression algorithm. Filee only reads RAR
+to develop a RAR (WinRAR) compatible archiver or to re-create the RAR compression algorithm. TsuFiles only reads RAR
 files. Source code: https://github.com/ip7z/7zip.
 
 Downloaded from their official release pages when the user chooses to install them
-(pinned in `src/Filee.Engines/Infrastructure/engines.json`):
+(pinned in `src/TsuFiles.Engines/Infrastructure/engines.json`):
 
 | Component | License | Project |
 |---|---|---|
@@ -92,9 +121,9 @@ Downloaded from their official release pages when the user chooses to install th
 
 These programs run as separate processes. Their source code is available from the linked projects.
 
-## Windows 11 Explorer menu (FileeExplorerMenu.dll)
+## Windows 11 Explorer menu (TsuFilesExplorerMenu.dll)
 
-The DLL is Filee's own C code, compiled with the Zig toolchain (a build tool, not shipped) against the mingw-w64
+The DLL is TsuFiles' own C code, compiled with the Zig toolchain (a build tool, not shipped) against the mingw-w64
 Windows headers, without a C runtime. Pieces of these projects that can end up in the binary:
 
 | Component | License | Project |
@@ -104,10 +133,10 @@ Windows headers, without a C runtime. Pieces of these projects that can end up i
 
 ## Installer
 
-`Filee-<version>-win-Setup.exe` is Filee's own installer (`src/Filee.Setup`, MIT like the app). It contains the
+`tsudev-files-<version>-win-Setup.exe` is TsuFiles' own installer (`src/TsuFiles.Setup`, MIT like the app). It contains the
 .NET runtime, Avalonia, SkiaSharp, HarfBuzzSharp, CommunityToolkit.Mvvm and SharpCompress (LZMA) listed in this file,
 the x86 branch filter of the LZMA SDK (public domain, Igor Pavlov, https://www.7-zip.org/sdk.html), and the published
-app as its payload. Filee 1.x's installer was built with Inno Setup, which is no longer used.
+app as its payload. Filee 1.x's installer (the original project) was built with Inno Setup, which is no longer used.
 
 ## Fonts and icons
 
