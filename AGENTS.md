@@ -85,7 +85,7 @@ dotnet run --project src/TsuFiles.Cli -- help # TSUFILES_LANG=en để xem tiế
   `.standards/scripts/ci-cho.sh` (chạy nền một lần); GitHub đang sự cố thì ghi STATE và làm việc khác. Không `--admin`, không bypass ruleset.
 - Gộp PR: PR của máy (`.standards/scripts/kiem-tai-khoan-may.sh --pr <n> --repo tsumind-org/tsufiles` thoát 0) agent tự làm trọn
   tới gộp theo `.standards/docs/AGENT_PROTOCOL.md` mục 6.3 + ADR-0024 bộ quy ước: `python3 ~/.claude/hooks/duyet-pr.py --repo
-  tsumind-org/tsufiles --pr <n> --da-ra "..." [--ra-doc-lap "..."] --gop` chạy ĐỨNG RIÊNG. Làn C (giấy phép/NOTICE/dòng bản quyền,
+  tsumind-org/tsufiles --pr <n> --da-ra "..." [--ra-doc-lap "..."] --gop` chạy ĐỨNG RIÊNG. Làn C (giấy phép/NOTICE/dòng bản quyền, cổng bản quyền/`nguoi_duyet`, kênh ủng hộ,
   workflow, cổng, CODEOWNERS/ruleset, cấu hình ký/updater/deploy, Dependabot MAJOR) thêm `--ra-doc-lap` = kết luận subagent opus rà
   độc lập toàn diff. Giữ 4 rào chắn: không đọc/in bí mật; không tạo/xoay/đọc khoá ký + khoá updater; không `--admin`/bypass/force-push
   `main`, CI xanh; cảnh báo bảo mật sửa rồi mới đóng. Đổi loại giấy phép/chủ sở hữu bản quyền vẫn hỏi chủ dự án trước.

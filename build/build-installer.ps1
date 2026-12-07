@@ -108,7 +108,7 @@ $PublishDir = (Resolve-Path $PublishDir).Path
 if (-not (Test-Path (Join-Path $PublishDir 'TsuFiles.exe'))) { throw "TsuFiles.exe is missing in $PublishDir" }
 if (-not $CheckOnly) {
     # MIT notices as plain files next to TsuFiles.exe, in the Setup payload and the portable zip (NAMING_CONVENTION
-    # 21.3: LICENSE names TsuMIND, THIRD-PARTY-NOTICES.md keeps the original Filee notice verbatim; both MUST ship).
+    # 21.3: LICENSE names TsuMIND, THIRD-PARTY-NOTICES.md keeps the KnifeLemon/Filee notice verbatim; both MUST ship).
     foreach ($notice in 'LICENSE', 'THIRD-PARTY-NOTICES.md') {
         Copy-Item -LiteralPath (Join-Path $root $notice) -Destination $PublishDir -Force
     }

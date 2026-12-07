@@ -412,7 +412,7 @@ bản cài theo máy hiện UAC); lỗi tải mở trang tải trong trình duy�
       duyệt); bản cài qua winget/Scoop ⇒ gọi trình quản lý gói, không ghi đè. Test năm ca (a)-(e) trong `TsuFiles.App.Tests`.
       Khảo sát 08/12/2026 (đọc mã, chưa sửa) - chia 4 PR nhỏ, làm theo thứ tự:
   - [ ] CN2c-1 Huỷ + lỗi (chỉ App): `UpdateAsync(CancellationToken)` + `CancelUpdate()` (CTS riêng, xoá `.part`, `Step = Idle`);
-        `Fail` KHÔNG gọi `OpenDownloadPage` nữa - đặt `FailureText` một câu theo giai đoạn (`download`/`verify`/`start`) + lệnh
+        `UpdateFailed` → `WindowService.ShowUpdateFailedAsync` (~dòng 858) KHÔNG mở trang tải nữa - đặt `FailureText` một câu theo giai đoạn (`download`/`verify`/`start`) + lệnh
         `RetryCommand`, `ManualDownloadUrl` = `LatestReleaseUrl`; `UpdateProgressWindow`/`UpdateNoticeWindow` thêm nút Huỷ, Thử lại,
         liên kết Tải thủ công (chuỗi chỉ `vi.json`, ADR-0021). Test: (b) SHA-256 sai, (c) chữ ký sai, (d) phiên bản ≤ hiện tại, (e) huỷ
         giữa chừng ⇒ không còn tệp trong `TsuFiles-update` (đã có giả lập `HttpMessageHandler` trong `UpdateServiceTests`).
