@@ -79,6 +79,12 @@ def rewrite(text: str) -> tuple[str, int]:
 
 
 def main() -> int:
+    # Cờ lạ (vd. --help) từng làm script chạy chế độ SỬA và đổi sai câu "dự án gốc Filee" (08/12/2026): từ chối thay vì đoán.
+    unknown = [arg for arg in sys.argv[1:] if arg != "--kiem"]
+    if unknown:
+        print(__doc__)
+        print(f"Cờ không hỗ trợ: {' '.join(unknown)} (chỉ có --kiem)", file=sys.stderr)
+        return 2
     check = "--kiem" in sys.argv[1:]
     total = 0
     for path in [p for p in git("ls-files", "-z").split("\0") if p and eligible(p)]:
