@@ -1,10 +1,13 @@
-# TÀI SẢN THƯƠNG HIỆU (v4.6.0)
+# TÀI SẢN THƯƠNG HIỆU (v4.8.0)
 
 > Logo, dấu hiệu thu gọn, wordmark, favicon và icon ứng dụng của hệ sinh thái
 > TsuMIND: bản gốc nằm ở đâu, sinh ra bằng gì, dùng dấu hiệu nào ở cỡ nào.
 >
 > Màu giao diện nằm ở [`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md), không phải ở đây.
 > Tài liệu này nói về **hình ảnh nhận diện** và **màu của chính dấu hiệu**.
+>
+> **v4.7.0** (04/12/2026, bộ quy ước v13.24.0, phiếu KN-0006 từ tsuscan): mục 15 điểm 2 thêm mẫu Python một script (Real-ESRGAN + khử
+> pha trộn nền + Pillow + `--check` chỉ thư viện chuẩn) và bẫy thu nhỏ alpha/`monochrome`; điểm 4 ngoại lệ logo minh hoạ có quầng sáng.
 
 ## 1. Bản gốc chính thức và nơi sinh tài sản
 
@@ -14,7 +17,7 @@
 
 Hệ sinh thái đã có sẵn một dây chuyền hoàn chỉnh, đặt tại repo website:
 
-| Thứ | Đường dẫn (repo `tsudev-org/tsudev`) |
+| Thứ | Đường dẫn (repo `tsumind-org/tsumind`) |
 | --- | --- |
 | **Bản gốc** | `packages/brand/source/logo-tsudev.png` - `1254x1254`, cú + chữ "tsudev" trên nền đen (từ 13/11/2026) |
 | **Dây chuyền sinh** | `packages/brand/build-assets.js` (xoá nền đen, mọi cỡ `fit: contain` - không biến dạng) |
@@ -211,6 +214,9 @@ việc để dành làm sau.
   repo khác rồi phóng to.
 - Siêu dữ liệu khai báo các tài sản này (`<link rel="icon">`, `manifest`,
   Open Graph) `MUST` theo [`ECOSYSTEM_IDENTITY.md`](ECOSYSTEM_IDENTITY.md) mục 2.
+- Ảnh chia sẻ `SHOULD` nặng dưới 300 KB (Zalo/Messenger bỏ hoặc cắt ảnh nặng) và URL
+  trong `og:image` `SHOULD` mang `?v=<phiên bản ảnh>`, đổi mỗi khi ảnh đổi: ứng dụng
+  chat giữ bộ nhớ đệm ảnh theo URL rất lâu (v4.8.0, phiếu `KN-0033` mục 12 từ wedding-sumy).
 - Thiếu tài sản nào thì `MUST` mở việc trong `logs/STATE.md` của repo đó **trước**
   khi phát hành, không phải sau.
 
@@ -234,11 +240,11 @@ Sản phẩm desktop thay danh sách trên bằng danh sách icon của nền t�
 ### 12.3. Thương hiệu mẹ là MỘT, bản sắc sản phẩm là RIÊNG (từ v5.0.0)
 
 - Logo TsuMIND là một, `MUST NOT` vẽ biến thể "cho hợp với sản phẩm này". Nơi nó xuất hiện (chân trang, khối "nhà
-  làm", thẻ trên tsudev.com/apps) giữ đúng logo và màu chữ ở mục 5, ở MỌI sản phẩm.
+  làm", thẻ trên tsumind.com/apps) giữ đúng logo và màu chữ ở mục 5, ở MỌI sản phẩm.
 - Sản phẩm `MAY` có logo riêng khi chủ dự án duyệt (mục 15) và `MUST` có bản sắc riêng (màu nhấn, bố cục, bo góc,
   hoạ tiết, font tiêu đề) theo `DESIGN_SYSTEM.md` mục 1.2 - khai ở repo này, có cổng kiểm chống trùng. Bảng màu
   riêng tự khai tại repo con, ngoài lớp bản sắc, vẫn là lỗi.
-- **Liên kết về tsudev.com (từ v4.1.0).** Mọi phần mềm/app/tool có liên kết tới `tsudev.com` (chân trang, Giới thiệu,
+- **Liên kết về tsumind.com (từ v4.1.0).** Mọi phần mềm/app/tool có liên kết tới `tsumind.com` (chân trang, Giới thiệu,
   Tài khoản, Ủng hộ) `MUST` đặt **dấu hiệu TsuMIND** (logo mục 2, ≥ 16px, kèm `alt="TsuMIND"`) ngay trước chữ liên kết,
   không chỉ chữ trơn. Trang web của sản phẩm `MUST` có đủ favicon mục 12 của **chính sản phẩm**; dấu hiệu TsuMIND nằm
   trong khối "nhà làm" ở chân trang.
@@ -293,6 +299,16 @@ Một sản phẩm `MAY` có logo riêng thay logo thương hiệu mẹ khi **ch
    - `website/scripts/brand-assets.mjs` (Node + sharp; tsucwico, tsuswico, tsucontact) - chế độ `tile` cho
      logo vẽ sẵn trên ô nền đặc (giữ nền, bo góc) và `no-white` cho logo nền trắng (flood fill từ mép, khử nhân với trắng);
    - `tools/brand/build_brand.py` + `assets/brand/brand.json` (tsudev-trafficmonitor) - logo nền đen.
+   - `tools/brand/make_master.py` + `tools/brand/build_brand.py` + `assets/brand/brand.json` + `assets/brand/MANIFEST.json` (tsuscan,
+     Python - cho repo không có Node/sharp): `make_master.py` cắt vùng dấu hiệu theo toạ độ trong `brand.json`, phóng x4 Real-ESRGAN
+     `anime6b` (kiểm SHA-256 trọng số, `torch.load(weights_only=True)`), khử pha trộn nền đơn sắc như mục 16.1 (giữ quầng sáng bán trong
+     suốt), bản `-light` pha điểm ảnh gần trắng sang màu nền gốc; `build_brand.py` dùng Pillow ≥ 11 (tự có AVIF/WebP/ICO nhiều lớp/ICNS)
+     sinh đủ bảng mục 12.1 + Android adaptive (có `monochrome`), iOS (không alpha), macOS (lưới 824/1024), `.ico` 7 lớp, web Flutter,
+     asset 1x/2x/3x. **`--check` chỉ dùng thư viện chuẩn**: so SHA-256 nguồn + công cụ + tệp sinh với `MANIFEST.json`, báo thiếu/lệch/
+     rỗng/thừa ⇒ CI không cần Pillow và không phụ thuộc tính tất định của bộ mã hoá ảnh giữa các phiên bản (mẫu `SHOULD` cho repo mới).
+   - **Bẫy khi sinh** (`MUST` tránh): thu nhỏ ảnh có alpha bằng LANCZOS trên màu CHƯA nhân alpha ⇒ viền tối quanh nét - nhân alpha trước,
+     thu nhỏ, khử nhân sau. Icon Android `monochrome` chỉ dùng alpha ⇒ quầng sáng (alpha thấp) loang thành vệt trắng - cắt alpha dưới
+     ~0,45 cho riêng lớp `monochrome`.
 3. Đủ bộ tài sản bắt buộc ở mục 12 (favicon.ico 7 lớp, apple-touch nền đặc, PWA + maskable riêng, og-image) và icon
    ứng dụng desktop (`assets/brand/app/`), web phục vụ `<picture>` AVIF → WebP → PNG.
 4. **Logo dùng trên GIAO DIỆN (website, danh bạ, header, favicon) `MUST` nền trong suốt và là SVG** (từ v4.2.0, chủ dự
@@ -302,9 +318,13 @@ Một sản phẩm `MAY` có logo riêng thay logo thương hiệu mẹ khi **ch
    đổi sang màu nền gốc của logo), mỗi màu ≥ 3:1 với nền; `mark-adaptive.svg` (theo `prefers-color-scheme`) làm
    `favicon.svg`. Logo nền trắng: xoá vùng nền NỐI LIỀN mép ảnh (`no-white`). Icon ỨNG DỤNG của hệ điều hành
    (`.ico`, Android launcher, `.icns`, apple-touch, maskable) vẫn là ô nền đặc theo quy ước nền tảng - sinh từ SVG.
-5. Giữ liên kết về hệ sinh thái (chân trang dẫn về tsudev.com với logo thương hiệu mẹ - `ECOSYSTEM_IDENTITY.md`). Khối "nhà
+   **Ngoại lệ logo minh hoạ** (v4.7.0, cùng kết luận mục 16.1): logo có quầng sáng, chuyển sắc, độ sâu mà vector hoá tự động làm mất
+   (so mắt bản SVG với master; SVG nặng hàng trăm KB là dấu hiệu) ⇒ dùng **raster nền trong suốt**: master ≥ 1,5 lần cỡ icon lớn nhất,
+   web phục vụ `<picture>` AVIF → WebP → PNG đa cỡ (`srcset` theo mật độ điểm ảnh), favicon `.ico` + PNG. Ghi lý do + bằng chứng (kích
+   thước SVG, ảnh so sánh) trong tài liệu brand của repo. Có tệp vector gốc ⇒ quay về SVG.
+5. Giữ liên kết về hệ sinh thái (chân trang dẫn về tsumind.com với logo thương hiệu mẹ - `ECOSYSTEM_IDENTITY.md`). Khối "nhà
    làm" trong giao diện app (logo + chữ thương hiệu mẹ) giữ logo thương hiệu mẹ, không thay bằng logo sản phẩm.
-6. Báo phiên repo `tsumind` URL logo trên website sản phẩm để danh bạ tsudev.com/apps lấy từ đó
+6. Báo phiên repo `tsumind` URL logo trên website sản phẩm để danh bạ tsumind.com/apps lấy từ đó
    (`packages/brand/build-eco-icons.js`).
 
 Ảnh gốc `SHOULD` có cạnh ngắn từ 1024px hoặc là SVG; ảnh nhỏ hơn thì bản 512/1024 là phóng to - ghi nợ trong repo.

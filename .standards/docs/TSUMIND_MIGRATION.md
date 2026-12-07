@@ -15,6 +15,9 @@
 
 ---
 
+> **04/12/2026 (chủ dự án)**: chưa có người dùng thật nào cài sản phẩm ⇒ đổi thẳng, không cần bản cầu nối hay thời gian chạy song song.
+> `NAMING_CONVENTION.md` mục 21 thắng phần cầu nối trong tài liệu này.
+
 ## Mục lục
 
 0. Nguyên tắc bắt buộc cho mọi agent
@@ -142,7 +145,7 @@ chỉ thêm việc chuyển đổi: `AGENTS.md`, `SECURITY_BASELINE.md` (Zero Se
 | Android | `applicationId` mới `com.tsumind.<x>`, cùng keystore. Đã có trên cửa hàng: lập listing mới, gỡ listing cũ sau TM11 | Cài app mới; bản cuối ID cũ hiện thông báo một lần trỏ sang app mới (không quảng cáo: chỉ khi mở app) |
 | iOS/macOS | Bundle ID mới, App ID mới trên Apple Developer (`APPLE_CICD.md`) | Như Android |
 | Windows (MSIX/Velopack/Inno) | Tên gói, AppUserModelID, thư mục `%AppData%\TsuMIND\<Sp>`, registry `HKCU\Software\TsuMIND\<Sp>` mới. Lần chạy đầu: chép dữ liệu từ thư mục/registry cũ nếu chỗ mới trống, ghi dấu đã chuyển, không xoá chỗ cũ tới TM11 | Bản cầu nối cuối của kênh cũ cài bản ID mới |
-| winget | Nộp ID mới `tsumind.<TênChuẩn>`; ID cũ giữ bản cầu nối cuối, sau TM11 mở PR gỡ | `winget upgrade` ID cũ ra bản cầu nối |
+| winget | Nộp ID mới `tsumind.<TênChuẩn>` kèm bản cầu nối ở ID cũ (`PACKAGING.md` mục 2.3); manifest ID cũ giữ, không xoá | `winget upgrade` ID cũ ra bản cầu nối |
 | Scoop | Manifest mới theo slug; manifest cũ giữ, trỏ cùng bản và ghi `notes` đổi tên | |
 | Homebrew | `formula_renames.json` / `cask_renames.json` + `tap_migrations.json` | `brew upgrade` tự theo |
 | APT/RPM | Gói mới theo slug; gói cũ thành gói chuyển tiếp (transitional, `Depends`/`Obsoletes` gói mới). Tệp nguồn `tsumind.list`/`tsumind.repo`, khoá `tsumind.gpg` (cùng khoá); giữ tệp cũ tới TM11 | `apt upgrade` tự theo |
