@@ -179,6 +179,44 @@ public sealed class UpdateOneTouchTests : IDisposable
         Assert.IsType<IOException>(updates.LastError);
     }
 
+    // CN2c-2: hỏi lưu/chờ chuyển đổi xong TRƯỚC khi Setup đóng app (2.7 bước 4) - chạy sau mọi bước kiểm, trước Setup.
+    [Fact]
+    public async Task Before_install_runs_after_the_checks_and_before_setup()
+    {
+        var installer = RandomNumberGenerator.GetBytes(10_000);
+        var updates = Windows(new Release(installer, Sums(installer), signWith: _key), installer.Length);
+        var order = new List<string>();
+        updates.BeforeInstall = () =>
+        {
+            order.Add(File.Exists(Path.Combine(_folder, Setup)) ? "before (verified)" : "before (no file)");
+            return Task.FromResult(true);
+        };
+        updates.StartProcess = psi =>
+        {
+            order.Add("setup");
+            return null;
+        };
+
+        await updates.UpdateAsync(TestContext.Current.CancellationToken);
+
+        Assert.Equal(["before (verified)", "setup"], order);
+    }
+
+    [Fact]
+    public async Task User_who_keeps_working_stops_the_update_without_leftovers()
+    {
+        var installer = RandomNumberGenerator.GetBytes(10_000);
+        var updates = Windows(new Release(installer, Sums(installer), signWith: _key), installer.Length);
+        updates.BeforeInstall = () => Task.FromResult(false);
+
+        await updates.UpdateAsync(TestContext.Current.CancellationToken);
+
+        Assert.Equal(UpdateStep.Idle, updates.Step);
+        Assert.Empty(_started);
+        Assert.Empty(Directory.GetFiles(_folder));
+        Assert.Equal(0, _failedEvents);
+    }
+
     [Fact]
     public void Cancel_without_an_update_does_nothing()
     {

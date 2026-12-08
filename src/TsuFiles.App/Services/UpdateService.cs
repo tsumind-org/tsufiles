@@ -65,10 +65,17 @@ public sealed partial class UpdateService : ObservableObject
     private const int ErrorCancelled = 1223;
 
     /// <summary>
-    /// Setup without the wizard: only its progress window shows. Updates keep the earlier choices anyway, and Setup
-    /// starts TsuFiles again when it is done.
+    /// Setup with no window at all (APP_INTEGRITY.md 2.7 bước 3): no wizard, no progress window, no message box. Updates
+    /// keep the earlier choices anyway, and Setup starts TsuFiles again when it is done (--background --whats-new), which
+    /// reopens what was on screen (<see cref="UpdateResume"/>).
     /// </summary>
-    internal const string InstallerArguments = "/SILENT /NORESTART";
+    internal const string InstallerArguments = "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART";
+
+    /// <summary>
+    /// Runs after the installer is downloaded and verified, right before it starts (Setup closes TsuFiles): the app asks
+    /// about unsaved edits and running conversions, and saves what is on screen. False stops the update (back to idle).
+    /// </summary>
+    public Func<Task<bool>>? BeforeInstall { get; set; }
 
     private readonly ILogger<UpdateService> _log;
     private readonly HttpClient _http;
@@ -462,6 +469,15 @@ public sealed partial class UpdateService : ObservableObject
                 return;
             }
             // Huỷ pressed after the last byte (or while the publisher was checked): the installer is not started.
+            cancellationToken.ThrowIfCancellationRequested();
+            // Unsaved edits are saved or given up, by the user, BEFORE the installer closes TsuFiles (2.7 bước 4).
+            if (BeforeInstall is { } before && !await before())
+            {
+                DeleteDownloads(folder);
+                _log.LogInformation("Update stopped before the installer: the user kept working");
+                Step = UpdateStep.Idle;
+                return;
+            }
             cancellationToken.ThrowIfCancellationRequested();
 
             Process? setup;

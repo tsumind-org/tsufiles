@@ -586,6 +586,8 @@
   "update.failure.Start": "The installer could not be started; the version you use still works.",
   "update.failure.Install": "The update could not be installed, so TsuFiles kept the version you use.",
   "update.manual_download": "Download manually",
+  "update.confirm_unsaved": "The Metadata window has unsaved changes. Press OK to discard them and update now, or Cancel to go back and save first.",
+  "update.confirm_busy": "TsuFiles is converting files. Press OK to stop and update now, or Cancel to wait until the conversion is done.",
   "update.level.Required": "Required update",
   "update.level.Recommended": "Recommended update",
   "update.level.Optional": "Optional update",
