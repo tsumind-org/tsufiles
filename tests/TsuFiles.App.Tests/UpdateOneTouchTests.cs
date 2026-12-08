@@ -217,6 +217,38 @@ public sealed class UpdateOneTouchTests : IDisposable
         Assert.Equal(0, _failedEvents);
     }
 
+    // Rà độc lập PR #230: bộ cài bị thay trong %TEMP% lúc hộp hỏi đang mở ⇒ không chạy Setup.
+    [Fact]
+    public async Task Installer_replaced_while_the_question_is_open_is_not_run()
+    {
+        var installer = RandomNumberGenerator.GetBytes(10_000);
+        var updates = Windows(new Release(installer, Sums(installer), signWith: _key), installer.Length);
+        updates.BeforeInstall = () =>
+        {
+            File.WriteAllText(Path.Combine(_folder, Setup), "not the verified installer");
+            return Task.FromResult(true);
+        };
+
+        await updates.UpdateAsync(TestContext.Current.CancellationToken);
+
+        AssertStopped(updates, UpdateFailure.Verify);
+    }
+
+    [Fact]
+    public async Task Failing_preparation_stops_the_update_cleanly()
+    {
+        var installer = RandomNumberGenerator.GetBytes(10_000);
+        var updates = Windows(new Release(installer, Sums(installer), signWith: _key), installer.Length);
+        updates.BeforeInstall = () => throw new InvalidOperationException("owner window is closing");
+
+        await updates.UpdateAsync(TestContext.Current.CancellationToken);
+
+        Assert.Equal(UpdateStep.Idle, updates.Step);
+        Assert.False(updates.IsBusy);
+        Assert.Empty(_started);
+        Assert.Empty(Directory.GetFiles(_folder));
+    }
+
     [Fact]
     public void Cancel_without_an_update_does_nothing()
     {

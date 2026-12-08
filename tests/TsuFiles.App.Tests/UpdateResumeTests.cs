@@ -7,6 +7,7 @@ using TsuFiles.App.ViewModels;
 
 namespace TsuFiles.App.Tests;
 
+[Collection("MainWindow")] // dùng chung cửa sổ chính với các test MainWindow*
 public sealed class UpdateResumeTests : IDisposable
 {
     private static readonly DateTimeOffset Now = new(2026, 12, 8, 10, 0, 0, TimeSpan.Zero);
@@ -78,6 +79,7 @@ public sealed class UpdateResumeTests : IDisposable
     [AvaloniaFact]
     public void New_version_reopens_the_page_that_was_open()
     {
+        TestServices.EnsureInitialized("vi");
         var windows = AppHost.Get<WindowService>();
         windows.ShowMain("watch");
         Assert.Equal(new UpdateResume("watch", true), windows.CurrentView());
@@ -99,6 +101,7 @@ public sealed class UpdateResumeTests : IDisposable
     [AvaloniaFact]
     public void Update_from_the_tray_stays_in_the_tray()
     {
+        TestServices.EnsureInitialized("vi");
         UpdateResume.Save(_dir, new UpdateResume(null, WindowShown: false), DateTimeOffset.UtcNow);
         Assert.False(AppHost.Get<WindowService>().ResumeAfterUpdate(_dir));
     }
