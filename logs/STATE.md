@@ -25,13 +25,16 @@
       sẽ cần rà theo phiếu con); (2) cập nhật một chạm, Windows cài theo người dùng `%LOCALAPPDATA%\Programs\TsuMIND\<Sp>`;
       (3) Phase TM-L đổi thư mục `~/projects/tsudev-*` → `tsumind-*` (symlink tên cũ). Mục (1) đã làm ở Phase NB1R (#198);
       mục (2) chờ phiếu con.
-- [ ] ⚡ TIẾP THEO: (1) TG4 XONG 04/12 (G4a-G4f #214-#219, schema 84-89; số đo trong `docs/PLAN.md`). Kế: TG5 (tăng cường
+- [ ] ⚡ TIẾP THEO (09/12): CN2 còn CN2e (cùng INT1 đợt 2) + kiểm tay Windows thật ⇒ chọn Phase kế: DT2 (tên Filee, `docs/PLAN.md`),
+      TG5 hoặc INT1 đợt 2. Cũ: (1) TG4 XONG 04/12 (G4a-G4f #214-#219, schema 84-89; số đo trong `docs/PLAN.md`). Kế: TG5 (tăng cường
       văn phòng - chủ dự án nhắc lại 03/12: ưu tiên PNG, JPG, WEBP, DOC, DOCX, XLS, XLSX, PDF cho nhân viên văn phòng VN). (2) Phase WEB2 chuẩn hoá website. Rồi INT1 đợt 2. NB1R còn: đo chế độ máy bay + proxy trên Windows trước phát hành.
 - [ ] 08/12 (phiên tiếp CN2): rà sâu HD-0061 lần đầu (`logs/RA_QUET.md`, bộ quy ước sync v13.62.0): 2 vi phạm - (1) job "Deploy production"
       của `website.yml` đỏ từ 07/12 vì `files.tsudev.com` nay trả 301 (chuyển hướng tầng zone, D-18): bước kiểm đổi sang "mới 200, cũ 301
       về đúng tên mới"; (2) Scorecard Branch-Protection điểm 5 là trần ADR-0011 - lý do ở `docs/THREAT_MODEL.md` 6.1, phiếu XD-0034 gửi bộ
       quy ước (đề xuất `--cong` bỏ qua khi ruleset đạt RQ1). Còn chỉ báo: 10 phiếu MỞ > 7 ngày, 51 nhánh xa đã gộp chưa xoá. Gộp #235. KN-0035 xong phần đo: cổng `NAMING_OLD` đỏ 1169
-      dòng thật (mẫu `filee(?!x|ntr|rr|dit)`, phiếu KN-0039 gửi bộ quy ước về dương tính giả) ⇒ lập Phase DT2 (`docs/PLAN.md`). Bộ quy ước v13.64.0 (XD-0034, KN-0039 đóng): rà sâu 23:17 08/12 = 0 vi phạm.
+      dòng thật (mẫu `filee(?!x|ntr|rr|dit)`, phiếu KN-0039 gửi bộ quy ước về dương tính giả) ⇒ lập Phase DT2 (`docs/PLAN.md`). Bộ quy ước v13.64.0 (XD-0034, KN-0039 đóng): rà sâu 23:17 08/12 = 0 vi phạm. Gộp #238 (sync 13.64.0), #237 (CN2d), #239 (CI: job metadata
+      tải FFmpeg ghim từ `engines.json` thay `apt-get` - kho Ubuntu runner chậm làm treo 30 phút; nay 2m33s, 89 test, 0 bỏ qua). Phiếu KN-0041
+      (thấp) gửi bộ quy ước.
 - [ ] 08/12 (phiên tsufiles-8f): bộ quy ước v13.54.0 gộp (#226, làn C, rà độc lập ĐẠT); `duyet-pr.py` làn C ADR-0024 chạy được trên
       máy (không còn thoát 3). Bản quyền (HD-0009 + HD-0046 mục 4): PR #227 - `LICENSE` chỉ TsuMIND, bản quyền Filee nguyên văn sang
       `THIRD-PARTY-NOTICES.md`, hai tệp rời trong bản Windows. Phiếu: HD-0007 xong phần cổng (CI `security.yml` đã chạy
