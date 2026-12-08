@@ -11,12 +11,15 @@
 - CN2c-2 PR #230: `InstallerArguments = "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART"`; móc `UpdateService.BeforeInstall`
   (`WindowService.PrepareForUpdateAsync`: hỏi khi Siêu dữ liệu chưa lưu / đang chuyển đổi, ghi `update-resume.json`), kiểm lại SHA-256 +
   Authenticode sau hộp hỏi; `ResumeAfterUpdate` lúc khởi động `--whats-new`. Test `UpdateResumeTests` (ca (a)).
-- Cả hai PR làn C: rà độc lập subagent opus ĐẠT, mọi phát hiện Trung bình/Thấp đã sửa trong chính PR.
+- CN2c-3 gộp #231 (phiên tsufiles-8g): `InstallResult.ClosedApp`/`Reopen`, `FailedUpdate` (Plan + /LAUNCHFILE dòng 3
+  `update-failed`), `UpdateFailureMarker`; App `SetupEnded`, bỏ `ShowUpdateRolledBackAsync`. Giới hạn: Setup tự chạy nâng quyền
+  không qua /LAUNCHFILE chỉ ghi nhật ký (không ghi dấu vào thư mục người dùng).
+- Cả ba PR làn C: rà độc lập subagent opus ĐẠT, mọi phát hiện Trung bình/Thấp đã sửa trong chính PR.
 
 ## 2. Việc tiếp (theo thứ tự)
 
-1. Nếu #230 chưa gộp: CI xanh ⇒ duyệt + gộp qua `duyet-pr.py` (làn C, rà độc lập đã ĐẠT - xem mô tả commit ec90ebb0).
-2. CN2c-3 (`docs/PLAN.md`): `/VERYSILENT` thất bại ⇒ hiện app đã thoát (`Installer.CloseFilee` gọi `--quit`) mà không ai báo, Setup không mở lại
+1. ~~#230~~ đã gộp.
+2. ~~CN2c-3~~ XONG #231: (`docs/PLAN.md`): `/VERYSILENT` thất bại ⇒ hiện app đã thoát (`Installer.CloseFilee` gọi `--quit`) mà không ai báo, Setup không mở lại
    bản cũ (`Program.cs` ~dòng 149-185 chỉ `StartApp` khi `Succeeded`). Sửa: là bản cập nhật + thất bại ⇒ ghi `.update-failed` vào thư mục dữ
    liệu (đường từ `SetupPaths`, định dạng như nhánh Linux trong `UpdateService`) rồi mở lại bản cũ `--background`; App:
    `CheckPendingFailure` đã đặt `Failure = Install`. Đổi luôn `WindowService.ShowUpdateRolledBackAsync` (còn tự mở trình duyệt) sang
@@ -28,5 +31,7 @@
 ## 3. Bài học
 
 - AKB `LES-20261208-1334-7691`: catch ngoài cùng khi có Huỷ phải là `catch (Exception) when (cts.IsCancellationRequested)`.
+- `TsuFiles.Setup.Tests` dùng `SetupBench` chỉ chạy trên Windows (CI); tách logic thuần để kiểm cục bộ (AKB `LES-20261208-1725-ebc0`).
+- `gh pr checks --watch` ngay sau push có thể thoát 0 khi mới có check GitGuardian: dùng `.standards/scripts/ci-cho.sh <PR>`.
 - Test Avalonia dùng `AppHost` phải gọi `TestServices.EnsureInitialized(...)` + `[Collection("MainWindow")]`, không thì đỏ khi lọc chạy riêng.
 - `ci-cho.sh` có thể chạy tới trần 5400 s dù check đã xong: dùng `gh pr checks <n> --watch --fail-fast` chạy nền.
