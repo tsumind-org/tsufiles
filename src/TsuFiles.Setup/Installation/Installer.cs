@@ -56,7 +56,7 @@ public sealed class Installer(SetupContext context, SetupPayload payload)
             var velopack = !choices.Portable && VelopackInstall.Exists(Paths);
 
             progress?.Report(new SetupProgress(SetupStep.Closing, 0.08));
-            closedApp = CloseFilee(folder, choices.ForceClose, velopack);
+            CloseFilee(folder, choices.ForceClose, velopack, ref closedApp);
             cancellation.ThrowIfCancellationRequested();
 
             if (velopack)
@@ -159,7 +159,7 @@ public sealed class Installer(SetupContext context, SetupPayload payload)
             // TsuFiles (CN2c-3): Setup closed the version the user had; the files are back (or never changed), so it can run again.
             var oldExe = SetupNames.AppExeIn(folder);
             var reopen = update && closedApp && File.Exists(oldExe) ? new LaunchRequest(oldExe, ReopenArguments) : null;
-            return new InstallResult(null, warnings, ex, RolledBack: changing, Reopen: reopen);
+            return new InstallResult(null, warnings, ex, RolledBack: changing, Reopen: reopen, ClosedApp: update && closedApp);
         }
     }
 
@@ -227,14 +227,15 @@ public sealed class Installer(SetupContext context, SetupPayload payload)
     /// Asks TsuFiles to exit (it saves first and waits for running conversions to stop), then ends whatever still runs
     /// from the install folder (tsufiles-cli, an engine), like Inno Setup's CloseApplications did.
     /// </summary>
-    /// <returns>Whether TsuFiles was asked to exit (its program is in the folder).</returns>
-    private bool CloseFilee(string folder, bool force, bool velopack)
+    /// <param name="closedApp">TsuFiles (CN2c-3): set to true before TsuFiles, which was running, is asked to exit (so an error
+    /// after that still reopens it), back to false when it is still running at the end.</param>
+    private void CloseFilee(string folder, bool force, bool velopack, ref bool closedApp)
     {
         var exe = SetupNames.AppExeIn(folder); // TsuFiles: Filee.exe of 2.4.0-vn.* until this update swaps it
 
-        var asked = File.Exists(exe);
-        if (asked)
+        if (File.Exists(exe))
         {
+            closedApp = System.ProgramsIn(folder).Any(p => SetupNames.IsAppExe(p.Path));
             var code = System.RunAndWait(exe, "--quit", QuitTimeout);
             Log.Info($"TsuFiles --quit: exit code {code}");
         }
@@ -242,18 +243,19 @@ public sealed class Installer(SetupContext context, SetupPayload payload)
         if (velopack)
             running.AddRange(System.ProgramsIn(VelopackInstall.Root(Paths)));
         if (running.Count == 0)
-            return asked;
+            return;
         if (!force)
         {
             Log.Warn($"Still running, left alone (/NOCLOSEAPPLICATIONS): {string.Join(", ", running.Select(p => p.Path))}");
-            return asked;
+            closedApp &= !running.Any(p => SetupNames.IsAppExe(p.Path));
+            return;
         }
         foreach (var program in running)
         {
             Log.Info($"Ending {program.Path} ({program.Id})");
             System.Kill(program.Id);
         }
-        return asked;
+        closedApp &= !System.ProgramsIn(folder).Any(p => SetupNames.IsAppExe(p.Path));
     }
 
     private void RemoveLeftoverWorkFolders(string folder)

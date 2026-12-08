@@ -14,20 +14,40 @@ namespace TsuFiles.Setup.Tests;
 
 public class UpdateFailureTests
 {
-    [Fact]
-    public void A_failed_update_reopens_the_version_kept_in_the_tray()
+    /// <summary>2.0.0 cài sẵn; bản 3.0.0 hỏng ở bước lối tắt Start menu (sau khi đã đổi tệp) ⇒ lùi.</summary>
+    private static SetupBench FailingUpdate(bool appRunning = true, bool quits = true)
     {
-        using var bench = new SetupBench();
+        var bench = new SetupBench();
         Assert.True(bench.Install().Succeeded);
+        bench.System.Calls.Clear();
         File.WriteAllText(Path.Combine(bench.AppFolder, "TsuFiles.exe"), "Filee 3");
         bench.MakeSetup("3.0.0");
         File.Delete(Path.Combine(bench.Paths.VendorStartMenu(InstallScope.Machine), SetupNames.ShortcutName));
         bench.System.OnCreateShortcut = _ => throw new IOException("Access denied (test)");
+        if (appRunning)
+            bench.System.Running.Add(new RunningProgram(4242, Path.Combine(bench.InstallFolder, SetupNames.AppExe)));
+        bench.System.Run = (_, arguments) =>
+        {
+            if (quits && arguments == "--quit")
+                bench.System.Running.Clear();
+            return 0;
+        };
+        return bench;
+    }
 
-        var result = bench.Install(previous: PreviousInstall.Find(bench.Registry, InstallScope.Machine)!);
+    private static InstallResult Update(SetupBench bench, bool forceClose = true) =>
+        bench.Install(bench.Choices() with { ForceClose = forceClose }, PreviousInstall.Find(bench.Registry, InstallScope.Machine)!);
+
+    [Fact]
+    public void A_failed_update_reopens_the_version_kept_in_the_tray()
+    {
+        using var bench = FailingUpdate();
+
+        var result = Update(bench);
 
         Assert.False(result.Succeeded);
         Assert.True(result.RolledBack);
+        Assert.True(result.ClosedApp);
         Assert.Contains("run TsuFiles.exe --quit", bench.System.Calls);
         var reopen = Assert.IsType<LaunchRequest>(result.Reopen);
         Assert.Equal(Path.Combine(bench.InstallFolder, "TsuFiles.exe"), reopen.Executable);
@@ -35,6 +55,49 @@ public class UpdateFailureTests
         var options = CommandLine.Parse(reopen.Arguments.Split(' '));
         Assert.True(options.Background);
         Assert.False(options.WhatsNew);
+    }
+
+    [Fact]
+    public void A_tsufiles_that_was_not_running_stays_closed()
+    {
+        // Vd. winget/Scoop nâng cấp ngầm khi app đang tắt: không tự bật app kèm hộp lỗi.
+        using var bench = FailingUpdate(appRunning: false);
+
+        var result = Update(bench);
+
+        Assert.False(result.Succeeded);
+        Assert.False(result.ClosedApp);
+        Assert.Null(result.Reopen);
+        Assert.Equal((false, null), FailedUpdate.Plan(result, silent: true, canShowMessages: false));
+    }
+
+    [Fact]
+    public void A_tsufiles_left_running_is_not_reopened()
+    {
+        // /NOCLOSEAPPLICATIONS và app không thoát: nó vẫn chạy, tự nhận mã thoát của Setup.
+        using var bench = FailingUpdate(quits: false);
+
+        var result = Update(bench, forceClose: false);
+
+        Assert.False(result.ClosedApp);
+        Assert.Null(result.Reopen);
+    }
+
+    [Fact]
+    public void An_error_right_after_quit_still_reopens_tsufiles()
+    {
+        using var bench = FailingUpdate();
+        bench.System.Run = (_, arguments) =>
+        {
+            bench.System.Running.Clear(); // app đã thoát
+            throw new IOException("Waiting failed (test)");
+        };
+
+        var result = Update(bench);
+
+        Assert.False(result.Succeeded);
+        Assert.True(result.ClosedApp);
+        Assert.NotNull(result.Reopen);
     }
 
     [Fact]
@@ -69,6 +132,61 @@ public class UpdateFailureTests
 
         Assert.False(result.Succeeded);
         Assert.Null(result.Reopen);
+    }
+
+    [Theory]
+    [InlineData(true, false, true, true)] // cập nhật trong app: /VERYSILENT /SUPPRESSMSGBOXES
+    [InlineData(true, true, false, true)] // /VERYSILENT, /SILENT: hộp lỗi đã báo, chỉ mở lại
+    [InlineData(false, false, false, false)] // trình hướng dẫn: trang lỗi đã báo, người dùng tự chọn
+    public void What_setup_does_after_a_failed_update(bool silent, bool canShowMessages, bool marker, bool reopens)
+    {
+        var kept = new LaunchRequest(@"C:\Programs\TsuMIND\TsuFiles\TsuFiles.exe", Installer.ReopenArguments);
+        var failed = new InstallResult(null, [], new IOException("x"), RolledBack: true, Reopen: kept, ClosedApp: true);
+
+        var (leaveMarker, reopen) = FailedUpdate.Plan(failed, silent, canShowMessages);
+
+        Assert.Equal(marker, leaveMarker);
+        Assert.Equal(reopens ? kept : null, reopen);
+    }
+
+    [Fact]
+    public void A_lost_program_still_gets_the_marker()
+    {
+        // Lùi không trả lại được TsuFiles.exe: không mở được gì, nhưng lần chạy sau vẫn biết cập nhật đã hỏng.
+        var failed = new InstallResult(null, [], new IOException("x"), RolledBack: true, Reopen: null, ClosedApp: true);
+        Assert.Equal((true, null), FailedUpdate.Plan(failed, silent: true, canShowMessages: false));
+        Assert.Equal((false, null), FailedUpdate.Plan(new InstallResult(null, []), silent: true, canShowMessages: false));
+        Assert.Equal((false, null), FailedUpdate.Plan(null, silent: true, canShowMessages: false));
+    }
+
+    [Theory]
+    [InlineData(SetupNames.AppExe)]
+    [InlineData(SetupNames.LegacyAppExe)] // 2.4.0-vn.* cài cho mọi người dùng, giữ lại sau lần cập nhật hỏng
+    public void The_elevated_setup_hands_the_failure_to_the_one_that_started_it(string program)
+    {
+        using var temp = new TempFolder();
+        var exe = temp.Write(program, "Filee 2");
+        var lines = FailedUpdate.LaunchFileLines(new LaunchRequest(exe, Installer.ReopenArguments), updateFailed: true);
+
+        var (launch, updateFailed) = FailedUpdate.ReadLaunchFile(lines);
+
+        Assert.True(updateFailed);
+        Assert.Equal(new LaunchRequest(exe, "--background"), launch);
+        // Không mở gì (/NOLAUNCH hoặc bản cũ mất) mà vẫn ghi dấu.
+        Assert.Equal((null, true), FailedUpdate.ReadLaunchFile(FailedUpdate.LaunchFileLines(null, updateFailed: true)));
+        // Cài đặt thành công: như trước, không cờ.
+        Assert.False(FailedUpdate.ReadLaunchFile(FailedUpdate.LaunchFileLines(new LaunchRequest(exe, "--whats-new"), false)).UpdateFailed);
+    }
+
+    [Fact]
+    public void The_launch_file_starts_only_tsufiles()
+    {
+        using var temp = new TempFolder();
+        var other = temp.Write("cmd.exe", "x");
+        Assert.Null(FailedUpdate.ReadLaunchFile([other, "/c whoami", "update-failed"]).Launch);
+        Assert.Null(FailedUpdate.ReadLaunchFile([SetupNames.AppExe, ""]).Launch); // đường tương đối
+        Assert.Null(FailedUpdate.ReadLaunchFile([temp.Sub("missing", SetupNames.AppExe), ""]).Launch);
+        Assert.False(FailedUpdate.ReadLaunchFile([other, "", "update-failed "]).UpdateFailed);
     }
 
     [Fact]

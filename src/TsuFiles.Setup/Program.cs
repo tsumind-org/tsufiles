@@ -115,7 +115,7 @@ internal static class Program
             payload.Dispose();
             // The elevated copy may be another account (its HKCU differs): it is told the scope rather than finding it.
             string[] elevatedArgs = options.Scope is null ? [.. args, "/ALLUSERS"] : args;
-            return RunElevated(exe, elevatedArgs, log, launchFile: Path.Combine(Path.GetTempPath(), $"TsuFiles-Setup-{Guid.NewGuid():N}.launch"));
+            return RunElevated(exe, elevatedArgs, paths, log, launchFile: Path.Combine(Path.GetTempPath(), $"TsuFiles-Setup-{Guid.NewGuid():N}.launch"));
         }
 
         var previous = options.Portable ? null : PreviousInstall.Find(context.Registry, scope);
@@ -170,17 +170,26 @@ internal static class Program
         {
             Tell(options, SetupMessages.Error(texts, failed.Error!) + Environment.NewLine + Environment.NewLine + log.File, NativeMethods.MB_ICONERROR);
         }
-        if (result is { Succeeded: false, Reopen: { } reopen } && options.IsSilent)
+        var (leaveMarker, reopen) = FailedUpdate.Plan(result, options.IsSilent, options.CanShowMessages);
+        if (leaveMarker || reopen is not null)
         {
-            // TsuFiles (CN2c-3): the app's own update (/VERYSILENT /SUPPRESSMSGBOXES) closed TsuFiles and failed; nobody saw
-            // a message. The version kept says so when it starts again (UpdateService.CheckPendingFailure).
-            if (!options.CanShowMessages)
-                UpdateFailureMarker.Write(UpdateFailureMarker.FolderFor(paths, sandbox is null ? UserDataStore.OverrideDirectory : paths.SettingsFolder),
-                    log.File, log);
-            if (options.NoLaunch || sandbox is not null)
+            // TsuFiles (CN2c-3): the update closed TsuFiles and failed. The version kept starts again; after the app's own
+            // update (/VERYSILENT /SUPPRESSMSGBOXES), where nobody saw a message, it says so (UpdateService.CheckPendingFailure).
+            var start = options.NoLaunch || sandbox is not null ? null : reopen;
+            if (reopen is not null && start is null)
                 log.Info($"Not starting the kept TsuFiles ({(sandbox is null ? "/NOLAUNCH" : "sandbox")}): {reopen.Executable} {reopen.Arguments}");
-            else
-                StartApp(reopen, options.LaunchFile, log);
+            // Elevated: the Setup that asked for administrator rights writes the marker and starts TsuFiles as the user.
+            var handedOver = sandbox is null && options.LaunchFile is { } launchFile && HandOver(launchFile, start, leaveMarker, log);
+            if (!handedOver)
+            {
+                if (leaveMarker && sandbox is null && NativeMethods.IsElevated())
+                    log.Warn($"Running as administrator: no {UpdateFailureMarker.FileName} in the user's folder");
+                else if (leaveMarker)
+                    UpdateFailureMarker.Write(UpdateFailureMarker.FolderFor(paths, sandbox is null ? UserDataStore.OverrideDirectory : paths.SettingsFolder),
+                        log.File, log);
+                if (start is not null)
+                    StartApp(start, launchFile: null, log);
+            }
         }
         if (result is { Succeeded: true } && options.Ui == SetupUi.Silent)
         {
@@ -252,7 +261,7 @@ internal static class Program
             return code;
         }
         if (needsAdmin)
-            return RunElevated(exe, args, log, launchFile: null);
+            return RunElevated(exe, args, paths, log, launchFile: null);
 
         // Phase 2: from a copy in %TEMP%.
         var fromTemp = Path.GetFileName(exeFolder).StartsWith("TsuFiles-Uninstall-", StringComparison.OrdinalIgnoreCase);
@@ -343,7 +352,7 @@ internal static class Program
     /// Starts this program again with administrator rights and waits. With <paramref name="launchFile"/>, starts what
     /// the elevated copy wrote into it afterwards, as the signed-in user.
     /// </summary>
-    private static int RunElevated(string exe, string[] args, SetupLog log, string? launchFile)
+    private static int RunElevated(string exe, string[] args, SetupPaths paths, SetupLog log, string? launchFile)
     {
         var childArgs = args.Where(a => !HasName(a, "/LAUNCHFILE") && !HasName(a, "/LOG"))
             .Concat(launchFile is null ? [] : [$"/LAUNCHFILE={launchFile}"])
@@ -356,9 +365,14 @@ internal static class Program
             {
                 var lines = File.ReadAllLines(launchFile);
                 File.Delete(launchFile);
-                if (lines.Length >= 1 && Path.GetFileName(lines[0]).Equals(SetupNames.AppExe, StringComparison.OrdinalIgnoreCase) && File.Exists(lines[0]))
-                    Start(new LaunchRequest(lines[0], lines.Length > 1 ? lines[1] : ""), log);
-                else
+                // TsuFiles (CN2c-3): Filee.exe too (the kept 2.4.0-vn.* after a failed update), and the failed-update marker,
+                // written here with the user's rights into the user's folder.
+                var (launch, updateFailed) = FailedUpdate.ReadLaunchFile(lines);
+                if (updateFailed)
+                    UpdateFailureMarker.Write(UpdateFailureMarker.FolderFor(paths, UserDataStore.OverrideDirectory), log.File, log);
+                if (launch is not null)
+                    Start(launch, log);
+                else if (lines.Length >= 1 && lines[0].Length > 0)
                     log.Warn($"Not starting what {launchFile} names");
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -414,6 +428,23 @@ internal static class Program
     /// Starts TsuFiles as the signed-in user: through the unelevated Setup that started this one (the launch file), else
     /// with Explorer's token when this Setup is elevated, else directly.
     /// </summary>
+    /// <summary>TsuFiles (CN2c-3): the elevated Setup tells the one that started it what to do after a failed update.</summary>
+    private static bool HandOver(string launchFile, LaunchRequest? launch, bool updateFailed, SetupLog log)
+    {
+        try
+        {
+            File.WriteAllLines(launchFile, FailedUpdate.LaunchFileLines(launch, updateFailed));
+            log.Info($"After the failed update, the unelevated Setup {(launch is null ? "does not start TsuFiles" : "starts the kept TsuFiles")}" +
+                     (updateFailed ? " and leaves the marker" : ""));
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            log.Warn($"Could not write {launchFile}: {ex.Message}");
+            return false;
+        }
+    }
+
     private static void StartApp(LaunchRequest launch, string? launchFile, SetupLog log)
     {
         if (launchFile is not null)
