@@ -26,6 +26,13 @@ PACKAGE = ROOT / "packaging" / "package.json"
 MANIFEST_VERSION = "1.12.0"
 SCHEMA = "https://aka.ms/winget-manifest.{kind}.1.12.0.schema.json"
 DEFAULT_LOCALE = "vi-VN"  # ADR-0021 bộ quy ước: sản phẩm chỉ tiếng Việt
+# Giá trị ReturnResponse winget 1.12 cho phép (schema installer).
+RETURN_RESPONSES = {
+    "packageInUse", "packageInUseByApplication", "installInProgress", "fileInUse", "missingDependency", "diskFull",
+    "insufficientMemory", "invalidParameter", "noNetwork", "contactSupport", "rebootRequiredToFinish",
+    "rebootRequiredForInstall", "rebootInitiated", "cancelledByUser", "alreadyInstalled", "downgrade", "blockedByPolicy",
+    "systemNotSupported", "custom",
+}
 
 
 class Loi(Exception):
@@ -57,11 +64,11 @@ def sinh(pk: dict, tag: str, sums: dict[str, str]) -> tuple[str, dict[str, str]]
     if not re.fullmatch(r"[A-Za-z0-9-]+\.[A-Za-z0-9.-]+", ident):
         raise Loi(f"package.json: mã winget không hợp lệ: {ident!r}")
     rel = pk["release"]
-    m = re.fullmatch(rel["tagRegex"].replace("(?<", "(?P<"), tag)
-    if not m:
+    # Nhóm có tên kiểu .NET/JS (?<ten>...) sang Python (?P<ten>...); không đụng lookbehind (?<= / (?<!.
+    if not re.fullmatch(re.sub(r"\(\?<(?=[A-Za-z_])", "(?P<", rel["tagRegex"]), tag):
         raise Loi(f"thẻ {tag!r} không khớp release.tagRegex")
+    # Setup ghi DisplayVersion = nguyên thẻ bỏ "v" (release.yml truyền GITHUB_REF_NAME.TrimStart('v'), vd. 2.4.1-vn.1).
     tag_version = tag[1:] if tag.startswith("v") else tag
-    numeric = m.group("version")
 
     asset = pk["assets"]["windows-x64-installer"]
     wg = asset.get("winget")
@@ -72,6 +79,8 @@ def sinh(pk: dict, tag: str, sums: dict[str, str]) -> tuple[str, dict[str, str]]
     if not sha:
         raise Loi(f"SHA256SUMS không có {file_name}")
     url = f"https://github.com/{rel['repo']}/releases/download/{tag}/{file_name}"
+    license_url = f"https://github.com/{rel['repo']}/blob/main/LICENSE"
+    notes_url = f"https://github.com/{rel['repo']}/releases/tag/{tag}"
     publisher, name = ident.split(".", 1)
     loc = pk["description"]["vi"]
     hdr = "# Sinh tự động từ packaging/package.json bởi tools/winget-manifest.py - không sửa tay.\n"
@@ -88,14 +97,16 @@ def sinh(pk: dict, tag: str, sums: dict[str, str]) -> tuple[str, dict[str, str]]
         f"ManifestVersion: {MANIFEST_VERSION}\n"
     )
     sw = wg["switches"]
-    codes = "".join(
-        f"- InstallerReturnCode: {c['code']}\n  ReturnResponse: {c['response']}\n" for c in wg.get("returnCodes", [])
-    )
+    codes = ""
+    for c in wg.get("returnCodes", []):
+        if not isinstance(c.get("code"), int) or c.get("response") not in RETURN_RESPONSES:
+            raise Loi(f"package.json: returnCodes không hợp lệ: {c!r}")
+        codes += f"- InstallerReturnCode: {c['code']}\n  ReturnResponse: {c['response']}\n"
     files[f"{ident}.installer.yaml"] = head("installer") + (
         f"PackageIdentifier: {ident}\n"
         f"PackageVersion: {q(tag_version)}\n"
         f"InstallerType: exe\n"
-        f"Scope: {wg['scope']}\n"
+        f"Scope: {q(wg['scope'])}\n"
         f"InstallModes:\n- interactive\n- silent\n- silentWithProgress\n"
         f"InstallerSwitches:\n"
         f"  Silent: {q(sw['silent'])}\n"
@@ -106,11 +117,11 @@ def sinh(pk: dict, tag: str, sums: dict[str, str]) -> tuple[str, dict[str, str]]
         f"AppsAndFeaturesEntries:\n"
         f"- DisplayName: {q(wg['displayName'])}\n"
         f"  Publisher: {q(wg['publisher'])}\n"
-        f"  DisplayVersion: {q(numeric)}\n"
+        f"  DisplayVersion: {q(tag_version)}\n"
         f"  ProductCode: {q(wg['productCode'])}\n"
         f"Installers:\n"
         f"- Architecture: x64\n"
-        f"  InstallerUrl: {url}\n"
+        f"  InstallerUrl: {q(url)}\n"
         f"  InstallerSha256: {sha}\n"
         f"ManifestType: installer\n"
         f"ManifestVersion: {MANIFEST_VERSION}\n"
@@ -122,11 +133,11 @@ def sinh(pk: dict, tag: str, sums: dict[str, str]) -> tuple[str, dict[str, str]]
         f"Publisher: {q(wg['publisher'])}\n"
         f"PublisherUrl: https://tsumind.com\n"
         f"PackageName: {q(wg['displayName'])}\n"
-        f"PackageUrl: {pk['homepage']}\n"
-        f"License: {pk['license']}\n"
-        f"LicenseUrl: https://github.com/{rel['repo']}/blob/main/LICENSE\n"
+        f"PackageUrl: {q(pk['homepage'])}\n"
+        f"License: {q(pk['license'])}\n"
+        f"LicenseUrl: {q(license_url)}\n"
         f"ShortDescription: {q(loc)}\n"
-        f"ReleaseNotesUrl: https://github.com/{rel['repo']}/releases/tag/{tag}\n"
+        f"ReleaseNotesUrl: {q(notes_url)}\n"
         f"ManifestType: defaultLocale\n"
         f"ManifestVersion: {MANIFEST_VERSION}\n"
     )
@@ -151,7 +162,7 @@ def tu_kiem() -> int:
     loi = []
     inst = files[f"{pk['winget']}.installer.yaml"]
     for can in (
-        "Scope: user", "InstallerType: exe", f"InstallerSha256: {sha.upper()}", 'DisplayVersion: "9.8.7"',
+        'Scope: "user"', "InstallerType: exe", f"InstallerSha256: {sha.upper()}", 'DisplayVersion: "9.8.7-vn.2"',
         '"/VERYSILENT /SUPPRESSMSGBOXES /NORESTART"', f"/releases/download/{tag}/{name}",
     ):
         if can not in inst:

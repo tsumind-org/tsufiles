@@ -432,7 +432,7 @@ bản cài theo máy hiện UAC); lỗi tải mở trang tải trong trình duy�
       Kiểm tay trên Windows thật trước phát hành: không UAC, không cửa sổ Setup, mở lại đúng trang.
 - [x] CN2d - Kênh: manifest winget `Scope: user` + `InstallerSwitches` im lặng; trang `/tai-ve/` ghi rõ cài theo người dùng.
       (08/12: `tools/winget-manifest.py` sinh 3 tệp từ `packaging/package.json` - mã `tsumind.TsuFiles`, Setup.exe, `ProductCode`
-      `{C8686E06-…}_is1`, `AppsAndFeaturesEntries` `DisplayVersion` dạng số, mã thoát 2 = huỷ; `--kiem` chạy ở CI `security.yml`;
+      `{C8686E06-…}_is1`, `AppsAndFeaturesEntries` `DisplayVersion` = thẻ bỏ `v` (Setup ghi nguyên `2.4.1-vn.1`), mã thoát 2 = huỷ; `--kiem` chạy ở CI `security.yml`;
       `winget validate` đạt với bản 2.4.1-vn.1. Trang `/tai-ve/` chỉ hiện đoạn cài theo người dùng khi bản mới nhất > 2.4.1.
       Còn ngoài repo: nộp `winget-pkgs` chờ 👤 DP-0006 G8 + `WINGET_TOKEN`; thử `winget install --manifest` trên Windows Sandbox.)
 - [ ] CN2e - `app-integrity.json` (làm cùng INT1 đợt 2): `install_scope: "per-user"`, `silent_update: true` chỉ khi CN2c + test xong.

@@ -95,7 +95,9 @@
    phát hành; `toiThieu` chỉ nâng khi chủ dự án duyệt), PR, gộp, rồi chủ dự án deploy website
    (phiên điều phối chạy `tools/deploy-website.sh` - `website/README.md`). Chi tiết: [CAP-NHAT-BAT-BUOC.md](CAP-NHAT-BAT-BUOC.md).
 8. **Manifest winget** (Phase CN2d, mã `tsumind.TsuFiles`): sinh từ `packaging/package.json` - bộ cài Setup.exe, `Scope: user`,
-   im lặng `/VERYSILENT /SUPPRESSMSGBOXES /NORESTART`, không ép `/CURRENTUSER`/`/ALLUSERS` (máy cài theo máy giữ phạm vi):
+   im lặng `/VERYSILENT /SUPPRESSMSGBOXES /NORESTART`, không ép `/CURRENTUSER`/`/ALLUSERS` (máy cài theo máy giữ phạm vi: Setup tự
+   nâng quyền nên `winget upgrade` vẫn hiện UAC; từ chối ⇒ mã 2 = `cancelledByUser`). `DisplayVersion` = nguyên thẻ bỏ `v`
+   (`2.4.1-vn.1`), đúng giá trị Setup ghi vào mục gỡ cài đặt:
 
    ```bash
    python3 -I tools/winget-manifest.py --tag "v$V" --sums "$D/tsudev-files-$V-SHA256SUMS.txt" --ra "$D/winget"
