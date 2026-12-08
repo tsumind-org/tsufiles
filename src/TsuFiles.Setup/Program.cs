@@ -424,10 +424,6 @@ internal static class Program
     private static bool HasName(string arg, string name) =>
         arg.Equals(name, StringComparison.OrdinalIgnoreCase) || arg.StartsWith(name + "=", StringComparison.OrdinalIgnoreCase);
 
-    /// <summary>
-    /// Starts TsuFiles as the signed-in user: through the unelevated Setup that started this one (the launch file), else
-    /// with Explorer's token when this Setup is elevated, else directly.
-    /// </summary>
     /// <summary>TsuFiles (CN2c-3): the elevated Setup tells the one that started it what to do after a failed update.</summary>
     private static bool HandOver(string launchFile, LaunchRequest? launch, bool updateFailed, SetupLog log)
     {
@@ -445,6 +441,10 @@ internal static class Program
         }
     }
 
+    /// <summary>
+    /// Starts TsuFiles as the signed-in user: through the unelevated Setup that started this one (the launch file), else
+    /// with Explorer's token when this Setup is elevated, else directly.
+    /// </summary>
     private static void StartApp(LaunchRequest launch, string? launchFile, SetupLog log)
     {
         if (launchFile is not null)
