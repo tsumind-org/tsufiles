@@ -52,8 +52,10 @@ public enum UpdateFailure
     Start,
     /// <summary>The installer ran but failed, and the version in use was kept (the marker of the previous run).</summary>
     Install,
-    /// <summary>The package manager (winget) has no newer version yet: its repository is behind the release (CN2c-4).</summary>
+    /// <summary>The package manager (winget, Scoop) has no newer version yet: its repository is behind the release (CN2c-4).</summary>
     Pending,
+    /// <summary>A Scoop copy installed for all users: the user runs the package manager's command as administrator (CN2c-4).</summary>
+    Manual,
 }
 
 public sealed partial class UpdateService : ObservableObject
@@ -881,6 +883,7 @@ public sealed partial class UpdateService : ObservableObject
         "start" => UpdateFailure.Start,
         "install" => UpdateFailure.Install,
         "pending" => UpdateFailure.Pending,
+        "manual" => UpdateFailure.Manual,
         "release" => UpdateFailure.Download,
         _ when ex is UpdateVerificationException or InvalidDataException => UpdateFailure.Verify,
         _ => UpdateFailure.Download,

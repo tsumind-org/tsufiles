@@ -585,6 +585,7 @@
   "update.failure.Verify": "The download did not pass the safety check, so it was not installed.",
   "update.failure.Start": "The installer could not be started; the version you use still works.",
   "update.failure.Install": "The update could not be installed, so TsuFiles kept the version you use.",
+  "update.failure.Manual": "This copy was installed for all users with Scoop; open PowerShell as administrator and run {0} to update it.",
   "update.failure.Pending": "The new version is not in the {0} repository yet; try again later, the version you use still works.",
   "update.manual_download": "Download manually",
   "update.confirm_unsaved": "The Metadata window has unsaved changes. Press OK to discard them and update now, or Cancel to go back and save first.",

@@ -636,10 +636,14 @@ have no semibold) instead of the app's embedded Noto fonts.
 
 - **Scoop and winget copies** (Phase CN2c-4): a copy under `<root>\apps\<name>\…` next to a Scoop `shims` folder, or
   under `…\WinGet\Packages\<id>_<source>` (a portable winget package), is detected from its folder
-  (`PackageManagerInstall`, Core) and never overwritten. Update asks winget first (`winget list --upgrade-available`; nothing
-  yet ⇒ `UpdateFailure.Pending`, TsuFiles stays open), asks about unsaved edits, then starts a hidden, detached PowerShell
-  that waits for TsuFiles to exit, runs `scoop update` / `winget upgrade` silently and starts TsuFiles again; when the version
-  did not change it leaves `.update-failed` (`pending`, or the path of its log) like Setup does (CN2c-3). Values reach the
+  (`PackageManagerInstall`, Core) and never overwritten. Update asks winget first (`winget list --upgrade-available`, by the
+  absolute path of the App Installer alias, never a bare name the current folder could answer; nothing yet ⇒
+  `UpdateFailure.Pending`, TsuFiles stays open), asks about unsaved edits, then starts a hidden, detached PowerShell that
+  waits for TsuFiles to exit (still running after 120 s ⇒ marker, nothing updated), runs `scoop update` / `winget upgrade`
+  silently and starts TsuFiles again. An unchanged version leaves `.update-failed` like Setup does (CN2c-3): `pending` when
+  the manager exited 0 (or winget said 0x8A15002B), else the path of its log; a missing program after the update leaves
+  the marker and starts nothing. A Scoop copy installed for all users needs administrator rights: Update only names the
+  command (`UpdateFailure.Manual`). Values reach the
   script through environment variables only. A winget package of `Setup.exe` lives in the normal install folder: Setup
   updates it and winget reads the new version back from the uninstall entry. `tsufiles update [--json]` prints the right
   command and changes nothing.

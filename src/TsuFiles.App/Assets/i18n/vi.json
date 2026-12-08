@@ -585,6 +585,7 @@
   "update.failure.Verify": "Bản tải về không qua được bước kiểm tra an toàn nên chưa được cài.",
   "update.failure.Start": "Không khởi chạy được trình cài đặt, phiên bản đang dùng vẫn chạy bình thường.",
   "update.failure.Install": "Không cài được bản cập nhật nên TsuFiles giữ lại phiên bản bạn đang dùng.",
+  "update.failure.Manual": "Bản này được cài chung cho mọi người dùng bằng Scoop, hãy mở PowerShell bằng quyền quản trị và chạy lệnh {0} để cập nhật.",
   "update.failure.Pending": "Bản mới đang chờ lên kho {0}, hãy thử lại sau, phiên bản đang dùng vẫn chạy bình thường.",
   "update.manual_download": "Tải thủ công",
   "update.confirm_unsaved": "Cửa sổ Siêu dữ liệu còn thay đổi chưa lưu. Nhấn OK để bỏ các thay đổi đó và cập nhật ngay, hoặc Hủy để quay lại lưu trước.",

@@ -37,10 +37,16 @@ public static class UpdateTexts
     /// <summary>The one sentence for a failed update (APP_INTEGRITY.md 2.7 bước 5), by where it stopped.</summary>
     public static string FailureKey(UpdateFailure failure) => $"update.failure.{failure}";
 
-    /// <summary>The sentence of <see cref="FailureKey"/>; "Pending" names the package manager whose repository is behind.</summary>
-    public static string FailureText(UpdateService updates, ILocalizer loc) => updates.Failure == UpdateFailure.Pending
-        ? loc.Format("update.failure.Pending", updates.Package?.ManagerName ?? "winget")
-        : loc[FailureKey(updates.Failure)];
+    /// <summary>
+    /// The sentence of <see cref="FailureKey"/>; "Pending" names the package manager whose repository is behind, "Manual" the
+    /// command to run.
+    /// </summary>
+    public static string FailureText(UpdateService updates, ILocalizer loc) => updates.Failure switch
+    {
+        UpdateFailure.Pending => loc.Format("update.failure.Pending", updates.Package?.ManagerName ?? "winget"),
+        UpdateFailure.Manual => loc.Format("update.failure.Manual", updates.Package?.Command ?? ""),
+        _ => loc[FailureKey(updates.Failure)],
+    };
 
     /// <summary>
     /// What the update changes in the app's language, one "• " line per change, newest version first (at most

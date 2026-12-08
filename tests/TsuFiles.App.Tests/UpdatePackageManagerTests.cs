@@ -36,7 +36,7 @@ public sealed class UpdatePackageManagerTests : IDisposable
         await updates.UpdateAsync(TestContext.Current.CancellationToken);
 
         var (file, arguments) = Assert.Single(_ran);
-        Assert.Equal("winget", file);
+        Assert.Equal(@"C:\fake\WindowsApps\winget.exe", file); // đường tuyệt đối, không tìm trong thư mục hiện hành
         Assert.Equal(PackageManagerInstall.WingetCheckArguments("tsumind.TsuFiles"), arguments);
         Assert.Equal(1, asked);
         var psi = Assert.Single(_started);
@@ -80,9 +80,21 @@ public sealed class UpdatePackageManagerTests : IDisposable
     }
 
     [Fact]
-    public async Task Scoop_skips_the_check_and_passes_the_global_switch()
+    public async Task Missing_winget_alias_is_a_start_failure_without_running_anything()
     {
-        var updates = Create(Scoop with { Global = true });
+        var updates = Create(Winget, wingetInstalled: false);
+
+        await updates.UpdateAsync(TestContext.Current.CancellationToken);
+
+        Assert.Equal(UpdateFailure.Start, updates.Failure);
+        Assert.Empty(_ran);
+        Assert.Empty(_started);
+    }
+
+    [Fact]
+    public async Task Scoop_skips_the_check_and_hands_over()
+    {
+        var updates = Create(Scoop);
 
         await updates.UpdateAsync(TestContext.Current.CancellationToken);
 
@@ -90,8 +102,22 @@ public sealed class UpdatePackageManagerTests : IDisposable
         var psi = Assert.Single(_started);
         Assert.Equal("Scoop", psi.Environment["TSUFILES_UPDATE_MANAGER"]);
         Assert.Equal("tsufiles", psi.Environment["TSUFILES_UPDATE_PACKAGE"]);
-        Assert.Equal("1", psi.Environment["TSUFILES_UPDATE_GLOBAL"]);
+        Assert.Equal("0", psi.Environment["TSUFILES_UPDATE_GLOBAL"]);
         Assert.Equal(1, _shutdowns);
+    }
+
+    // Cài chung cần quyền quản trị: không chạy gì, nói lệnh cần gõ.
+    [Fact]
+    public async Task Global_scoop_copy_only_names_the_command()
+    {
+        var updates = Create(Scoop with { Global = true });
+
+        await updates.UpdateAsync(TestContext.Current.CancellationToken);
+
+        Assert.Equal(UpdateStep.Failed, updates.Step);
+        Assert.Equal(UpdateFailure.Manual, updates.Failure);
+        Assert.Empty(_started);
+        Assert.Equal(0, _shutdowns);
     }
 
     // Người dùng chọn tiếp tục làm việc ở hộp hỏi lưu ⇒ không gì chạy, TsuFiles không đóng.
@@ -176,8 +202,39 @@ public sealed class UpdatePackageManagerTests : IDisposable
         Assert.Equal("", psi.Environment["TSUFILES_UPDATE_FROM"]);
     }
 
+    // T5: chạy thật script (Windows PowerShell) với scoop/winget GIẢ đặt đầu PATH; chương trình "mở lại" là whoami.exe
+    // (có phiên bản tệp, không đổi) hoặc một đường không tồn tại (không đọc được phiên bản).
+    [Theory]
+    [InlineData("Winget", -1978335189, true, "pending")]        // 0x8A15002B: kho winget chưa có bản
+    [InlineData("Scoop", 0, true, "pending")]                   // Scoop thoát 0, phiên bản không đổi: bucket chưa có
+    [InlineData("Scoop", 1, true, "log")]                       // phiên bản không đổi kèm mã lỗi
+    [InlineData("Winget", 5, true, "log")]                      // winget lỗi
+    [InlineData("Scoop", 0, false, "log")]                      // tệp chương trình mất sau cập nhật
+    public async Task Script_leaves_the_right_marker(string manager, int exit, bool appExists, string expected)
+    {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "Windows PowerShell only.");
+        var fakes = Path.Combine(_folder, "bin");
+        Directory.CreateDirectory(fakes);
+        File.WriteAllText(Path.Combine(fakes, manager.ToLowerInvariant() + ".cmd"), $"@echo fake %*\r\n@exit /b {exit}\r\n");
+        var app = appExists ? Path.Combine(Environment.SystemDirectory, "whoami.exe") : Path.Combine(_folder, "missing", "TsuFiles.exe");
+        var marker = Path.Combine(_folder, "data", ".update-failed");
+        var log = Path.Combine(_folder, "p.log");
+        var psi = UpdateService.PackageUpdateStartInfo(new PackageManagerInstall(Enum.Parse<PackageManager>(manager), "tsufiles.test", false, _folder),
+            processId: 0x7FFFFFFC, app, "2.5.0", marker, log); // PID không tồn tại (0 là tiến trình Idle của Windows)
+        psi.Environment["PATH"] = fakes + ";" + Environment.GetEnvironmentVariable("PATH");
+        psi.WorkingDirectory = _folder;
+
+        using var run = Process.Start(psi)!;
+        await run.WaitForExitAsync(TestContext.Current.CancellationToken).WaitAsync(TimeSpan.FromMinutes(2), TestContext.Current.CancellationToken);
+
+        Assert.True(File.Exists(marker), "phải để dấu .update-failed");
+        var text = File.ReadAllText(marker).Trim();
+        Assert.Equal(expected == "pending" ? UpdateService.PendingMarker : log, text);
+        Assert.Contains("fake", File.ReadAllText(log));
+    }
+
     private UpdateService Create(PackageManagerInstall package, int wingetExit = 0, Exception? wingetError = null,
-        Exception? startError = null, Func<Task<bool>>? before = null)
+        Exception? startError = null, Func<Task<bool>>? before = null, bool wingetInstalled = true)
     {
         var updates = new UpdateService(NullLogger<UpdateService>.Instance)
         {
@@ -186,6 +243,8 @@ public sealed class UpdatePackageManagerTests : IDisposable
             TargetPlatform = "win",
             WindowsUpdateFolder = _folder,
             FailureMarkerPathOverride = Path.Combine(_folder, "marker"),
+            WingetPath = @"C:\fake\WindowsApps\winget.exe",
+            FileExists = _ => wingetInstalled,
             RunHiddenAsync = (file, arguments, _) =>
             {
                 _ran.Add((file, arguments));

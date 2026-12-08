@@ -118,7 +118,8 @@ en: Links dragged from a browser (without the file) are no longer downloaded by 
   khi cài, TsuFiles hỏi lưu Siêu dữ liệu đang sửa; bộ cài chạy ngầm không cửa sổ rồi mở lại đúng trang bạn đang xem. Cài
   ngầm thất bại thì bản cũ tự mở lại và báo lỗi. Bản cài qua **Scoop** hoặc **winget** (dạng portable) không bị ghi đè:
   nút Cập nhật đóng TsuFiles, gọi `scoop update` / `winget upgrade` ngầm rồi mở lại; kho winget chưa có bản mới thì báo
-  "đang chờ kho winget" và TsuFiles không đóng. Lệnh mới `tsufiles update [--json]` in đúng lệnh cập nhật của bản đang dùng.
+  "đang chờ kho winget" và TsuFiles không đóng (Scoop chỉ biết sau khi chạy: TsuFiles mở lại và báo "đang chờ kho Scoop").
+  Bản Scoop cài chung (`--global`) cần quyền quản trị: TsuFiles chỉ nói lệnh cần chạy. Lệnh mới `tsufiles update [--json]` in đúng lệnh cập nhật của bản đang dùng.
 - Dữ liệu tuyệt đối ở thiết bị (bộ quy ước ADR-0008, phiếu NB1R): mọi đường mạng khai trong `network-egress.json`. Kéo liên
   kết từ trình duyệt chỉ tải khi bạn bật ô mới ở Cài đặt → Chung (ngoại lệ E5, ADR-0009); bỏ ô "Cho phép liên kết tới máy
   tính này và mạng nội bộ" (giờ luôn chặn); yêu cầu tải mang User-Agent chung `TsuMIND/TsuFiles`. Nút tìm phông mở Google

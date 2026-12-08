@@ -42,17 +42,35 @@ public sealed partial class UpdateService
     /// <summary>Chạy một chương trình ẩn và trả mã thoát (test thay).</summary>
     internal Func<string, IReadOnlyList<string>, CancellationToken, Task<int>> RunHiddenAsync { get; init; } = RunHiddenProcessAsync;
 
+    /// <summary>
+    /// winget.exe theo đường tuyệt đối (bí danh App Installer của người dùng): gọi tên trần qua CreateProcess sẽ tìm cả thư mục
+    /// hiện hành trước PATH, nơi có thể có một winget.exe lạ (vd. thư mục Tải về). Test thay.
+    /// </summary>
+    internal string WingetPath { get; init; } =
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Microsoft", "WindowsApps", "winget.exe");
+
+    /// <summary>Kiểm tệp tồn tại (test thay).</summary>
+    internal Func<string, bool> FileExists { get; init; } = File.Exists;
+
     private async Task UpdateThroughPackageManagerAsync(PackageManagerInstall package, CancellationToken cancellationToken)
     {
+        // Bản Scoop cài chung cần quyền quản trị: PowerShell ẩn không nâng quyền được, nên chỉ nói lệnh cần chạy.
+        if (package.Global)
+        {
+            Fail("manual", new InvalidOperationException($"{package.Command} needs administrator rights"));
+            return;
+        }
         Step = UpdateStep.Installing;
         if (package.Manager == PackageManager.Winget)
         {
             int exit;
             try
             {
+                if (!FileExists(WingetPath))
+                    throw new InvalidOperationException($"{WingetPath} is missing");
                 using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
                 timeout.CancelAfter(PackageCheckTimeout);
-                exit = await RunHiddenAsync("winget", PackageManagerInstall.WingetCheckArguments(package.PackageId), timeout.Token);
+                exit = await RunHiddenAsync(WingetPath, PackageManagerInstall.WingetCheckArguments(package.PackageId), timeout.Token);
             }
             catch (Exception ex) when (ex is Win32Exception or InvalidOperationException or OperationCanceledException
                                        && !cancellationToken.IsCancellationRequested)
@@ -145,16 +163,33 @@ public sealed partial class UpdateService
         text.Length is > 0 and <= 32 && text.All(c => char.IsAsciiDigit(c) || c == '.');
 
     /// <summary>
-    /// Bước 3 (chạy sau khi TsuFiles thoát). Thất bại khi: winget trả mã khác 0 (0x8A15002B "không có bản áp dụng" ⇒
-    /// <c>pending</c>); phiên bản tệp (ProductVersion) không đổi; hoặc không đọc được phiên bản và mã thoát khác 0. Mã thoát
-    /// của Scoop không đáng tin (có thể là của lệnh git bên trong), nên với Scoop phiên bản trước/sau là thước đo chính.
+    /// Bước 3 (chạy sau khi TsuFiles thoát). <c>pending</c> khi winget trả 0x8A15002B ("không có bản áp dụng") hoặc trình quản
+    /// lý gói thoát 0 mà phiên bản tệp (ProductVersion) không đổi (Scoop: kho chưa có bản mới); đường nhật ký khi winget trả
+    /// mã khác 0, khi tệp mất phiên bản, khi không đọc được phiên bản mà mã thoát khác 0, hoặc phiên bản không đổi kèm mã lỗi.
+    /// Mã thoát của Scoop không đáng tin (có thể là của lệnh git bên trong), nên phiên bản trước/sau là thước đo chính.
+    /// TsuFiles không thoát trong 120 s hoặc tệp chương trình mất sau cập nhật ⇒ để dấu, không mở thêm bản nào.
     /// </summary>
     internal const string PackageUpdateScript = """
         $ErrorActionPreference = 'Continue'
         $app = $env:TSUFILES_UPDATE_APP
         $log = $env:TSUFILES_UPDATE_LOG
         function Get-AppVersion { try { (Get-Item -LiteralPath $app -ErrorAction Stop).VersionInfo.ProductVersion } catch { '' } }
-        try { Wait-Process -Id ([int]$env:TSUFILES_UPDATE_PID) -Timeout 120 -ErrorAction Stop } catch { }
+        function Set-Marker($text) {
+            try {
+                [IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($env:TSUFILES_UPDATE_MARKER)) | Out-Null
+                [IO.File]::WriteAllText($env:TSUFILES_UPDATE_MARKER + '.tmp', $text + "`n")
+                Move-Item -LiteralPath ($env:TSUFILES_UPDATE_MARKER + '.tmp') -Destination $env:TSUFILES_UPDATE_MARKER -Force
+            } catch { }
+        }
+        # TsuFiles chưa thoát sau 120 s (hộp thoại còn mở): không cập nhật (tệp còn bị khoá), không mở thêm bản thứ hai.
+        if (Get-Process -Id ([int]$env:TSUFILES_UPDATE_PID) -ErrorAction SilentlyContinue) {
+            Wait-Process -Id ([int]$env:TSUFILES_UPDATE_PID) -Timeout 120 -ErrorAction SilentlyContinue
+            if (Get-Process -Id ([int]$env:TSUFILES_UPDATE_PID) -ErrorAction SilentlyContinue) {
+                'TsuFiles did not exit within 120 s; nothing was updated.' | Out-File -LiteralPath $log -Encoding utf8
+                Set-Marker $log
+                exit 1
+            }
+        }
         $before = Get-AppVersion
         $code = 0
         try {
@@ -175,13 +210,15 @@ public sealed partial class UpdateService
         $known = [bool]($before -or $after)
         $marker = $null
         if ($winget -and $code -eq -1978335189) { $marker = 'pending' }
-        elseif (($winget -and $code -ne 0) -or ($known -and $before -eq $after) -or (-not $known -and $code -ne 0)) { $marker = $log }
+        elseif (($winget -and $code -ne 0) -or ($before -and -not $after) -or (-not $known -and $code -ne 0)) { $marker = $log }
+        elseif ($known -and $before -eq $after) { $marker = if ($code -eq 0) { 'pending' } else { $log } }
+        if (-not (Test-Path -LiteralPath $app)) {
+            # Không còn gì để mở lại (giải nén hỏng): để dấu cho lần người dùng mở TsuFiles kế tiếp.
+            Set-Marker $log
+            exit 1
+        }
         if ($marker) {
-            try {
-                [IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($env:TSUFILES_UPDATE_MARKER)) | Out-Null
-                [IO.File]::WriteAllText($env:TSUFILES_UPDATE_MARKER + '.tmp', $marker + "`n")
-                Move-Item -LiteralPath ($env:TSUFILES_UPDATE_MARKER + '.tmp') -Destination $env:TSUFILES_UPDATE_MARKER -Force
-            } catch { }
+            Set-Marker $marker
             Start-Process -FilePath $app -ArgumentList '--background'
         } elseif ($env:TSUFILES_UPDATE_FROM) {
             Start-Process -FilePath $app -ArgumentList '--background', ('--whats-new=' + $env:TSUFILES_UPDATE_FROM)
