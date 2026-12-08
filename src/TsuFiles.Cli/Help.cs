@@ -26,6 +26,9 @@ internal static class Help
                      "With --json, prints the same as JSON (for scripts and other programs).\n",
         "engines" => Engines,
         "share" => Share,
+        "update" => "Usage: tsufiles update [--json]\n\nSays how to update this copy: the command of the package manager that installed it\n" +
+                    "(Scoop, winget), Update in the app for a copy installed by Setup, or the download page.\n" +
+                    "Checks nothing online and changes nothing.\n",
         _ => General,
     };
 
@@ -39,6 +42,9 @@ internal static class Help
                      "Với --json, in cùng nội dung dưới dạng JSON (cho script và chương trình khác).\n",
         "engines" => EnginesVi,
         "share" => ShareVi,
+        "update" => "Cách dùng: tsufiles update [--json]\n\nCho biết cách cập nhật bản đang dùng: lệnh của trình quản lý gói đã cài nó\n" +
+                    "(Scoop, winget), nút Cập nhật trong ứng dụng với bản cài bằng Setup, hoặc trang tải.\n" +
+                    "Không kiểm tra trên mạng, không thay đổi gì.\n",
         _ => GeneralVi,
     };
 
@@ -78,6 +84,7 @@ internal static class Help
           tsufiles engines [--json]
           tsufiles engines (install | remove) <engine> [--json]
           tsufiles share [<tệp...>] [-o <thư mục nhận>]
+          tsufiles update [--json]
           tsufiles help [<lệnh>]
           tsufiles version
 
@@ -183,6 +190,7 @@ internal static class Help
           tsufiles engines [--json]
           tsufiles engines (install | remove) <engine> [--json]
           tsufiles share [<files...>] [-o <receive folder>]
+          tsufiles update [--json]
           tsufiles help [<command>]
           tsufiles version
 

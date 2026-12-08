@@ -2,7 +2,8 @@
 // installed copy "Update" downloads the new installer, checks it against the release's SHA256SUMS file and that the
 // publisher who signed this copy signed it too (Authenticode), and runs it;
 // Setup closes TsuFiles, updates it in place (settings are kept) and starts it again. A portable copy, a copy run from
-// source, or a failed download opens a download page instead. The check works in every build.
+// source, or a failed download opens a download page instead; a copy of Scoop or winget is updated by its package manager
+// (UpdateService.PackageManager.cs). The check works in every build.
 // An official build also carries the public half of TsuFiles's update key: the SHA256SUMS file must then be signed with
 // it (UpdateSignature), on every platform, and a Windows installer must come from the publisher the build names.
 
@@ -51,6 +52,10 @@ public enum UpdateFailure
     Start,
     /// <summary>The installer ran but failed, and the version in use was kept (the marker of the previous run).</summary>
     Install,
+    /// <summary>The package manager (winget, Scoop) has no newer version yet: its repository is behind the release (CN2c-4).</summary>
+    Pending,
+    /// <summary>A Scoop copy installed for all users: the user runs the package manager's command as administrator (CN2c-4).</summary>
+    Manual,
 }
 
 public sealed partial class UpdateService : ObservableObject
@@ -382,7 +387,7 @@ public sealed partial class UpdateService : ObservableObject
     {
         if (IsBusy)
             return;
-        if (!InstallsItself)
+        if (Package is null && !InstallsItself)
         {
             OpenDownloadPage();
             return;
@@ -392,7 +397,10 @@ public sealed partial class UpdateService : ObservableObject
         Failure = UpdateFailure.None;
         try
         {
-            await UpdateCoreAsync(cancel.Token);
+            if (Package is { } package)
+                await UpdateThroughPackageManagerAsync(package, cancel.Token);
+            else
+                await UpdateCoreAsync(cancel.Token);
         }
         // Huỷ (APP_INTEGRITY.md 2.7 bước 1, test (e)): back to where the user was, no temporary file left behind. Any
         // exception once Huỷ was pressed ends here, also a check that failed at the same moment (e.g. the revocation
@@ -874,6 +882,8 @@ public sealed partial class UpdateService : ObservableObject
     {
         "start" => UpdateFailure.Start,
         "install" => UpdateFailure.Install,
+        "pending" => UpdateFailure.Pending,
+        "manual" => UpdateFailure.Manual,
         "release" => UpdateFailure.Download,
         _ when ex is UpdateVerificationException or InvalidDataException => UpdateFailure.Verify,
         _ => UpdateFailure.Download,
@@ -904,9 +914,11 @@ public sealed partial class UpdateService : ObservableObject
             return false;
 
         string? logPath = null;
+        var pending = false;
         try
         {
             var content = File.ReadAllText(markerPath).Trim();
+            pending = content == PendingMarker;
             if (!string.IsNullOrWhiteSpace(content)
                 && Path.IsPathRooted(content)
                 && !content.Any(char.IsControl)
@@ -933,7 +945,7 @@ public sealed partial class UpdateService : ObservableObject
 
         LastFailureLogPath = logPath;
         _log.LogWarning("In-app update failed during previous run. Log: {LogPath}", logPath ?? "(unknown)");
-        Failure = UpdateFailure.Install;
+        Failure = pending ? UpdateFailure.Pending : UpdateFailure.Install;
         Step = UpdateStep.Failed;
         return true;
     }

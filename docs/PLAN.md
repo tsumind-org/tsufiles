@@ -407,7 +407,7 @@ bản cài theo máy hiện UAC); lỗi tải mở trang tải trong trình duy�
       sang `%LOCALAPPDATA%\TsuMIND\TsuFiles\Data\engines` (vài GB ⇒ đổi tên thư mục cùng ổ thay vì chép đôi, lùi về chép khi lỗi;
       ghi lý do). CLI (`CliHost`), Setup (`SetupPaths`), gói Explorer (`TITLE_FILE` trong `TsuFilesExplorerMenu.c`) đọc cùng chỗ.
       Test nâng cấp từ `v2.4.1-vn.1` (`MUST`).
-- [ ] CN2c - Cập nhật một chạm (mục 2.7): tiến trình tải + Huỷ trong chính hộp cập nhật; Setup chạy `/VERYSILENT` (không cửa sổ);
+- [x] CN2c - Cập nhật một chạm (mục 2.7, xong CN2c-1..4 08/12; còn kiểm tay Windows thật ở Nghiệm thu): tiến trình tải + Huỷ trong chính hộp cập nhật; Setup chạy `/VERYSILENT` (không cửa sổ);
       lưu và mở lại đúng màn hình sau khởi động lại; lỗi ⇒ một câu + **Thử lại** + liên kết **Tải thủ công** (không tự mở trình
       duyệt); bản cài qua winget/Scoop ⇒ gọi trình quản lý gói, không ghi đè. Test năm ca (a)-(e) trong `TsuFiles.App.Tests`.
       Khảo sát 08/12/2026 (đọc mã, chưa sửa) - chia 4 PR nhỏ, làm theo thứ tự:
@@ -425,7 +425,7 @@ bản cài theo máy hiện UAC); lỗi tải mở trang tải trong trình duy�
         `/VERYSILENT` + thất bại + là bản cập nhật ⇒ ghi dấu `.update-failed` (cùng định dạng nhánh Linux, đường dữ liệu từ
         `SetupPaths`) rồi mở lại bản cũ (cài nguyên tử - `FileSwap` đã lùi); App đọc bằng `CheckPendingFailure` sẵn có ⇒ hiện câu lỗi +
         Thử lại. Test `TsuFiles.Setup.Tests` (sandbox).
-  - [ ] CN2c-4 Kênh winget/Scoop: nhận biết thư mục cài (`%LOCALAPPDATA%\Microsoft\WinGet\Packages\…`, `~\scoop\apps\tsufiles\…`) ⇒
+  - [x] CN2c-4 (nhánh `feat/cn2c4-winget-scoop`, 08/12: `PackageManagerInstall` (Core) nhận biết theo thư mục; `UpdateService.PackageManager.cs` - winget hỏi `list --upgrade-available` trước (chưa có ⇒ `UpdateFailure.Pending`, không đóng), PowerShell ẩn tách rời chờ TsuFiles thoát, chạy trình quản lý gói, dấu `.update-failed` (`pending` hoặc nhật ký) rồi mở lại; CLI `tsufiles update [--json]`; test `PackageManagerInstallTests`, `UpdatePackageManagerTests`, `UpdateCommandTests`. Gói winget dạng Setup.exe nằm ở thư mục cài thường: Setup tự cập nhật, winget đọc lại phiên bản từ mục gỡ cài đặt. Rà độc lập opus ĐẠT, đã sửa: winget theo đường tuyệt đối, Scoop chưa có bản ⇒ `pending`, chờ thoát quá 120 s / mất tệp ⇒ dấu, Scoop `--global` ⇒ `UpdateFailure.Manual`, test chạy thật script trên Windows. Giới hạn còn lại: lúc hỏi winget (tối đa 2 phút) chưa có nút Huỷ) Kênh winget/Scoop: nhận biết thư mục cài (`%LOCALAPPDATA%\Microsoft\WinGet\Packages\…`, `~\scoop\apps\tsufiles\…`) ⇒
         chạy ngầm `winget upgrade --id <id> --silent --accept-package-agreements --accept-source-agreements` / `scoop update tsufiles`,
         không tự ghi đè; winget chưa có bản ⇒ "đang chờ kho winget". `<id>` theo phiếu DP-0006 (`tsumind.TsuFiles` khi đổi xong).
         CLI: `tsufiles update` in đúng lệnh của trình quản lý gói.

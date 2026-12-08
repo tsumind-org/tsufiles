@@ -38,6 +38,8 @@ vi: Windows có Microsoft Office: Word, Excel, PowerPoint sang PDF do chính Off
 en: Windows with Microsoft Office: Word, Excel and PowerPoint files go to PDF through Office itself, with Office's exact layout, page breaks and print areas
 vi: Không tự bật cửa sổ "Có gì mới" sau khi cập nhật nữa (xem ở mục Giới thiệu); Cài đặt có mục Tài khoản, không nhắc đăng nhập
 en: The "What's new" window no longer opens by itself after an update (find it in About); Settings has an Account section, with no sign-in prompts
+vi: Cập nhật một chạm: tải có Huỷ, cài ngầm không cửa sổ rồi mở lại đúng trang; bản cài qua Scoop/winget cập nhật bằng chính trình quản lý gói
+en: One-touch update: the download can be cancelled, Setup runs without a window and reopens the page you were on; Scoop/winget copies update through their package manager
 vi: Gọn nhẹ hơn: giao diện, bộ cài và dòng lệnh chỉ còn tiếng Việt và tiếng Anh; gói cài nhỏ hơn khoảng 35 MB
 en: Leaner: the app, the installer and the CLI now ship Vietnamese and English only; the package is about 35 MB smaller
 vi: Gói cài Windows nhỏ thêm khoảng 12 MB (bản nén 97 → 85 MB), mở cửa sổ nhanh như trước
@@ -111,6 +113,13 @@ en: Links dragged from a browser (without the file) are no longer downloaded by 
 
 ### Chi tiết (tiếng Việt)
 
+- **Cập nhật một chạm** (Phase CN2c, `APP_INTEGRITY.md` mục 2.7): hộp cập nhật hiện tiến trình tải và có nút Huỷ (xoá
+  bản tải dở); lỗi ở bước nào cũng chỉ một câu kèm **Thử lại** và liên kết **Tải thủ công**, không tự mở trình duyệt. Trước
+  khi cài, TsuFiles hỏi lưu Siêu dữ liệu đang sửa; bộ cài chạy ngầm không cửa sổ rồi mở lại đúng trang bạn đang xem. Cài
+  ngầm thất bại thì bản cũ tự mở lại và báo lỗi. Bản cài qua **Scoop** hoặc **winget** (dạng portable) không bị ghi đè:
+  nút Cập nhật đóng TsuFiles, gọi `scoop update` / `winget upgrade` ngầm rồi mở lại; kho winget chưa có bản mới thì báo
+  "đang chờ kho winget" và TsuFiles không đóng (Scoop chỉ biết sau khi chạy: TsuFiles mở lại và báo "đang chờ kho Scoop").
+  Bản Scoop cài chung (`--global`) cần quyền quản trị: TsuFiles chỉ nói lệnh cần chạy. Lệnh mới `tsufiles update [--json]` in đúng lệnh cập nhật của bản đang dùng.
 - Dữ liệu tuyệt đối ở thiết bị (bộ quy ước ADR-0008, phiếu NB1R): mọi đường mạng khai trong `network-egress.json`. Kéo liên
   kết từ trình duyệt chỉ tải khi bạn bật ô mới ở Cài đặt → Chung (ngoại lệ E5, ADR-0009); bỏ ô "Cho phép liên kết tới máy
   tính này và mạng nội bộ" (giờ luôn chặn); yêu cầu tải mang User-Agent chung `TsuMIND/TsuFiles`. Nút tìm phông mở Google

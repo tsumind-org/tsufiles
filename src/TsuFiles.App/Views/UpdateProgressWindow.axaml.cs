@@ -104,7 +104,7 @@ public partial class UpdateProgressWindow : Window
             case UpdateStep.Failed:
                 ProgressBar.IsVisible = false;
                 PercentText.Text = "";
-                StatusText.Text = _loc[UpdateTexts.FailureKey(_updates.Failure)];
+                StatusText.Text = UpdateTexts.FailureText(_updates, _loc);
                 break;
 
             case UpdateStep.Idle:
