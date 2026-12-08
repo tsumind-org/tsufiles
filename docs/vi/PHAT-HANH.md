@@ -92,8 +92,10 @@
 6. Bản cài cũ sẽ nhận cập nhật: tải SHA256SUMS -> kiểm chữ ký ECDSA -> kiểm số phiên bản mới hơn -> tải bộ cài ->
    kiểm SHA-256 -> cài. Sai bất kỳ bước nào thì từ chối và mở trang phát hành.
 7. **Sau khi** bản phát hành đã công khai: sửa `website/public/phien-ban.json` (`phienBan`, `moiNhat` = số build vừa
-   phát hành; `toiThieu` chỉ nâng khi chủ dự án duyệt), PR, gộp, rồi chủ dự án deploy website
-   (phiên điều phối chạy `tools/deploy-website.sh` - `website/README.md`). Chi tiết: [CAP-NHAT-BAT-BUOC.md](CAP-NHAT-BAT-BUOC.md).
+   phát hành; `toiThieu` chỉ nâng khi chủ dự án duyệt), PR, gộp - job "Deploy production" của `website.yml` (tầng 0) tự
+   deploy. Ngay lúc bấm Publish, `website-sau-phat-hanh.yml` đã kích `website.yml` trên `main` để `/tai-ve/`, trang chủ, `/nhat-ky/`
+   build lại với bản mới (chúng đọc GitHub Releases lúc build); kiểm `https://files.tsumind.com/tai-ve/` hiện đúng số bản.
+   Dự phòng khi CI hỏng: `tools/deploy-website.sh` (`website/README.md`). Chi tiết: [CAP-NHAT-BAT-BUOC.md](CAP-NHAT-BAT-BUOC.md).
 8. **Manifest winget** (Phase CN2d, mã `tsumind.TsuFiles`): sinh từ `packaging/package.json` - bộ cài Setup.exe, `Scope: user`,
    im lặng `/VERYSILENT /SUPPRESSMSGBOXES /NORESTART`, không ép `/CURRENTUSER`/`/ALLUSERS` (máy cài theo máy giữ phạm vi: Setup tự
    nâng quyền nên `winget upgrade` vẫn hiện UAC; từ chối ⇒ mã 2 = `cancelledByUser`). `DisplayVersion` = nguyên thẻ bỏ `v`

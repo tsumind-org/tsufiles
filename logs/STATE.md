@@ -10,7 +10,12 @@
 
 - [ ] **C - token**: `WINGET_TOKEN` (winget, C5 Kế hoạch huy hiệu); 18/12/2026 tạo token CI thay `tsufiles-ci-20261202` (hết 01/01/2027,
       ADR-0003). Rủi ro: không có thì không lên winget / CI deploy dừng sau 01/01.
-- [ ] **C - tầng 0/1 Cloudflare**: secret Environment `production` + `~/.config/tsumind/cloudflare-tsumind-workers.env` (AGENTS.md B.1).
+- [ ] **C - tầng 1 Cloudflare**: `~/.config/tsumind/cloudflare-tsumind-workers.env` (dự phòng khi CI hỏng; tầng 0 Environment `production`
+      ĐÃ CÓ - deploy CI chạy xanh 08/12 16:22, bản Worker `0a7f9034`).
+- [ ] **C - phát hành bản kế** (09/12): web vẫn hiện 2.4.1 vì CHƯA phát hành bản nào từ 2.4.1-vn.1 (14/11; `main` hơn 447 commit,
+      `<Version>` vẫn 2.4.1) - CN2, TG3, TG4, cập nhật một chạm chỉ ở `main`. Bước ký `SHA256SUMS` + Publish là của chủ dự án
+      (`docs/vi/PHAT-HANH.md` mục 3). Trước đó agent còn: kiểm tay Windows thật (nâng cấp từ 2.4.1), đo máy bay/proxy (NB1R),
+      DP-0005 (hạn 18/12), HD-0018 bỏ EN, HD9R/INT1 đợt 2 ⇒ agent lập Phase REL1 gom các việc này.
 - [ ] **DỪNG - ruleset**: ruleset duyệt (phiếu `20261116-01` mục 2) + RQ1 ruleset ADR-0011 (phiên điều phối áp).
 - [ ] **C - pháp lý**: rà câu chữ `/privacy/` (kèm câu về thư mục dữ liệu, #225), `/terms/` (LEGAL_COMPLIANCE mục 7 O7, luật sư rà lần cuối).
 - [ ] **C - quyết định**: WEB2 - bỏ khối Linux ở `/tai-ve/` hay giữ lệnh cài 2.4.1 kèm nhãn "tạm dừng" (`docs/PLAN.md` Phase WEB2).
@@ -25,6 +30,8 @@
       sẽ cần rà theo phiếu con); (2) cập nhật một chạm, Windows cài theo người dùng `%LOCALAPPDATA%\Programs\TsuMIND\<Sp>`;
       (3) Phase TM-L đổi thư mục `~/projects/tsudev-*` → `tsumind-*` (symlink tên cũ). Mục (1) đã làm ở Phase NB1R (#198);
       mục (2) chờ phiếu con.
+- [ ] 09/12: website không tự build lại khi Publish bản phát hành (`/tai-ve/` đọc GitHub Releases lúc build, `website.yml` chỉ chạy
+      khi sửa `website/**`) ⇒ thêm `website-sau-phat-hanh.yml` (release published ⇒ kích `website.yml` trên `main`), PHAT-HANH mục 7.
 - [ ] ⚡ TIẾP THEO (09/12): CN2 còn CN2e (cùng INT1 đợt 2) + kiểm tay Windows thật ⇒ chọn Phase kế: DT2 (tên Filee, `docs/PLAN.md`),
       TG5 hoặc INT1 đợt 2. Cũ: (1) TG4 XONG 04/12 (G4a-G4f #214-#219, schema 84-89; số đo trong `docs/PLAN.md`). Kế: TG5 (tăng cường
       văn phòng - chủ dự án nhắc lại 03/12: ưu tiên PNG, JPG, WEBP, DOC, DOCX, XLS, XLSX, PDF cho nhân viên văn phòng VN). (2) Phase WEB2 chuẩn hoá website. Rồi INT1 đợt 2. NB1R còn: đo chế độ máy bay + proxy trên Windows trước phát hành.

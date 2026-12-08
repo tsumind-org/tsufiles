@@ -1,0 +1,28 @@
+name: Website sau phát hành
+
+# Trang /tai-ve/, trang chủ và /nhat-ky/ lấy "bản mới nhất" từ GitHub Releases LÚC BUILD. Phát hành (chủ dự án
+# bấm Publish bản nháp sau khi ký SHA256SUMS) không đổi tệp nào trong website/ nên website.yml không tự chạy: website
+# đứng ở bản cũ tới lần sửa website kế (sự cố 09/12/2026: 2.4.1 trên web suốt từ 14/11).
+#
+# Không thêm trigger `release` thẳng vào website.yml: sự kiện release chạy với ref là thẻ, Environment `production`
+# chỉ nhận nhánh main nên job deploy sẽ bị từ chối. Ở đây chỉ kích website.yml trên main (workflow_dispatch - sự kiện
+# GITHUB_TOKEN được phép kích); build, kiểm, deploy và cổng Environment vẫn nằm nguyên trong website.yml.
+on:
+  release:
+    types: [published]
+
+permissions: {}
+
+jobs:
+  kich-website:
+    if: ${{ !github.event.release.prerelease && !github.event.release.draft }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: write  # chỉ để kích workflow_dispatch của website.yml
+    steps:
+      - name: Kích build + deploy website trên main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: gh workflow run website.yml --ref main -R "$REPO"
