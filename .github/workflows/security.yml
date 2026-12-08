@@ -108,6 +108,8 @@ jobs:
         with:
           python-version: '3.12'
       - run: python3 -I tools/check_i18n_vi.py
+      # CN2d: manifest winget sinh từ packaging/package.json (Scope user, im lặng, không ép phạm vi)
+      - run: python3 -I tools/winget-manifest.py --kiem
 
   # TsuFiles: cổng kiểm quy ước tsumind-standards (v3.3.0). Dòng em-dash kế thừa nguyên văn từ upstream được miễn
   # theo .standards-upstream; STANDARDS_VERIFY_UPSTREAM=1 tải `ref` từ github.com/KnifeLemon/Filee để chống khai giả.
