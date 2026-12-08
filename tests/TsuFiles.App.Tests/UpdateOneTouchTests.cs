@@ -143,6 +143,42 @@ public sealed class UpdateOneTouchTests : IDisposable
         Assert.Single(_started);
     }
 
+    // Huỷ trong lúc kiểm Authenticode (mạng chậm) rồi bước kiểm ném lỗi: vẫn về Idle, không ngoại lệ lọt ra, bấm lại được.
+    [Fact]
+    public async Task Cancel_while_a_check_fails_still_returns_to_idle()
+    {
+        var installer = RandomNumberGenerator.GetBytes(10_000);
+        UpdateService? updates = null;
+        updates = Windows(new Release(installer, Sums(installer), signWith: _key), installer.Length, signerOf: (path, _) =>
+        {
+            if (path == "TsuFiles.exe")
+                return UpdateServiceTests.Publisher;
+            updates!.CancelUpdate();
+            return null; // bộ cài không ký ⇒ CheckPublisher ném UpdateVerificationException
+        });
+
+        await updates.UpdateAsync(TestContext.Current.CancellationToken);
+
+        Assert.Equal(UpdateStep.Idle, updates.Step);
+        Assert.False(updates.IsBusy);
+        Assert.Empty(Directory.GetFiles(_folder));
+        Assert.Empty(_started);
+        Assert.Equal(0, _failedEvents);
+    }
+
+    // Tải bị cắt ngang (nhận thiếu byte) ⇒ lỗi Download, không sót .part.
+    [Fact]
+    public async Task Cut_off_download_leaves_no_part_file()
+    {
+        var installer = RandomNumberGenerator.GetBytes(10_000);
+        var updates = Windows(new Release(installer, Sums(installer), signWith: _key), installer.Length + 500);
+
+        await updates.UpdateAsync(TestContext.Current.CancellationToken);
+
+        AssertStopped(updates, UpdateFailure.Download);
+        Assert.IsType<IOException>(updates.LastError);
+    }
+
     [Fact]
     public void Cancel_without_an_update_does_nothing()
     {
@@ -195,7 +231,8 @@ public sealed class UpdateOneTouchTests : IDisposable
         Assert.True(!Directory.Exists(_folder) || Directory.GetFiles(_folder).Length == 0, "không sót tệp tạm");
     }
 
-    private UpdateService Windows(Release network, long size, string name = Setup)
+    private UpdateService Windows(Release network, long size, string name = Setup,
+        Func<string, bool, TsuFiles.Platform.Windows.AuthenticodeSigner?>? signerOf = null)
     {
         var updates = new UpdateService(NullLogger<UpdateService>.Instance, network)
         {
@@ -204,7 +241,9 @@ public sealed class UpdateOneTouchTests : IDisposable
             WindowsUpdateFolder = _folder,
             UpdatePublicKey = Convert.ToBase64String(_key.ExportSubjectPublicKeyInfo()),
             ExpectedPublisher = null,
-            OwnProgram = null, // bản dựng từ mã nguồn không ký: chỉ kiểm chữ ký SHA256SUMS + SHA-256
+            // Mặc định như bản dựng từ mã nguồn không ký: chỉ kiểm chữ ký SHA256SUMS + SHA-256.
+            OwnProgram = signerOf is null ? null : "TsuFiles.exe",
+            SignerOf = signerOf ?? ((_, _) => null),
             StartProcess = psi =>
             {
                 _started.Add(psi);

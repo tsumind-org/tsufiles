@@ -384,13 +384,15 @@ public sealed partial class UpdateService : ObservableObject
         {
             await UpdateCoreAsync(cancel.Token);
         }
-        catch (OperationCanceledException) when (cancel.IsCancellationRequested)
+        // Huỷ (APP_INTEGRITY.md 2.7 bước 1, test (e)): back to where the user was, no temporary file left behind. Any
+        // exception once Huỷ was pressed ends here, also a check that failed at the same moment (e.g. the revocation
+        // check of a slow network): nothing is installed either way, and Step must not stay at Downloading.
+        // The Linux workspace is removed where it is made.
+        catch (Exception ex) when (cancel.IsCancellationRequested)
         {
-            // Huỷ (APP_INTEGRITY.md 2.7 bước 1, test (e)): back to where the user was, no temporary file left behind.
-            // The Linux workspace is removed where it is made.
             if (TargetPlatform == "win")
                 DeleteDownloads(WindowsUpdateFolder);
-            _log.LogInformation("Update cancelled during the download");
+            _log.LogInformation("Update cancelled during the download ({Error})", ex.GetType().Name);
             Step = UpdateStep.Idle;
         }
         finally
@@ -454,6 +456,8 @@ public sealed partial class UpdateService : ObservableObject
                                            or InvalidDataException or UnauthorizedAccessException
                                        && !cancellationToken.IsCancellationRequested)
             {
+                // A cut-off or stalled download leaves its .part behind otherwise (APP_INTEGRITY.md 2.7 bước 2).
+                DeleteDownloads(folder);
                 Fail("download", ex);
                 return;
             }
