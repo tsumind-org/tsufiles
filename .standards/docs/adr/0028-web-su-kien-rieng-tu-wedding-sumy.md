@@ -32,7 +32,8 @@ không vừa, vì E5 đòi tính năng tắt mặc định và đích do ngườ
    - Chỉ thu dữ liệu tối thiểu cho sự kiện. Mỗi loại dữ liệu có hạn lưu (vd. lượt xem trang 7 ngày). Có trang chính sách quyền riêng tư
      và luồng yêu cầu xoá thông tin. Tuân thủ `LEGAL_COMPLIANCE.md` (Luật 91/2025, NĐ 356/2025).
    - Khai `network-egress.json` đủ mọi đích máy chủ gọi ra (cơ sở dữ liệu, bộ nhớ đệm, email, chống bot, tra IP, ảnh QR) kèm mục đích.
-     Đích mới `MUST` cập nhật tệp này trong cùng PR.
+     Đích mới `MUST` cập nhật tệp này trong cùng PR. Khuôn (`v13.57.0`, phiếu XD-0026): `"kind": "event-web"`, `"adr"` trỏ tài liệu riêng của
+     repo nhắc ADR-0028, đích khai ở `"server_egress"` (ADR-0008 mục 2.6 điểm 5, mẫu `templates/network-egress.event-web.json`).
    - Mọi bí mật chỉ ở máy chủ. Client không có bí mật. Khoá HMAC tách theo mục đích.
 3. **Riêng tư tối đa** (`MUST`): repo GitHub để Private. Website trả `X-Robots-Tag: noindex, nofollow` và có `robots.txt` chặn toàn bộ.
    Không liệt kê ở `tsumind.com/apps`, không gửi phiếu `WEB`. Nhận diện TsuMIND chỉ có dòng chân trang "Thiết kế bởi TsuMIND" và metadata.
@@ -58,9 +59,13 @@ không vừa, vì E5 đòi tính năng tắt mặc định và đích do ngườ
 
 ## 4. Repo thuộc loại này
 
-| Repo | Chủ dự án duyệt | Xét lại |
-| --- | --- | --- |
-| `tsumind-tsudev/sumy-wedding` | 08/12/2026 | sau 01/07/2027 |
+| Repo | `product` trong `network-egress.json` | Chủ dự án duyệt | Xét lại |
+| --- | --- | --- | --- |
+| `tsumind-tsudev/sumy-wedding` | `wedding-sumy` | 08/12/2026 | sau 01/07/2027 |
+
+Cổng `check-network-egress.sh` chỉ nhận `"kind": "event-web"` khi `product` có ở cột 2 bảng này (đọc từ bộ quy ước, `v13.57.0`). Thêm dòng
+`MUST` có chủ dự án duyệt. Mục này chỉ có đúng một bảng. Cổng không biết repo đang chạy là repo nào, nên người rà PR đổi `network-egress.json` sang
+`event-web` `MUST` đối chiếu repo đó với cột 1.
 
 ## 5. Phương án đã loại
 

@@ -3,7 +3,7 @@
 | Mục | Giá trị |
 |---|---|
 | Tên tài liệu | TsuMIND Naming Convention (TMNC) |
-| Phiên bản | 1.8.1 (bộ quy ước `v13.50.1`: mục 13 trình định dạng dời chú thích, `project.pbxproj` - qulythuchi). 1.8.0 (bộ quy ước `v13.49.0`: mục 13 miễn trừ hẹp nhất, `NAMING_MAX` - phiếu KN-0029). 1.7.0 (bộ quy ước `v13.37.0`: mục 3.3, 11.6 tên/tagline tiếng Anh thành tuỳ chọn - ADR-0021). 1.6.0 (bộ quy ước `v13.33.0`: mục 21.3 tên cũ của sản phẩm và dự án gốc - phiếu HD-0009). 1.5.0 (bộ quy ước `v13.27.0`: mục 21 ưu tiên TsuMIND + `tsumind.com` - phiếu HD-0006). 1.4.0 (bộ quy ước `v13.20.0`: mục 20 định danh kỹ thuật tiếng Anh, team `maintainers` - phiếu TEN1). 1.3.0 (bộ quy ước `v13.15.0`: mục 19 không gian định danh theo ADR-0017; 10.2 thêm loại nhánh `perf`, `sec`). 1.2.0 (bộ quy ước `v12.2.0`: 6.2 thư mục dự án theo ADR-0010). 1.1.1 - `v11.1.1` (14.2 tệp UTF-16) |
+| Phiên bản | 1.8.2 (bộ quy ước `v13.56.0`: mục 21.3 kiểm cổng thật đỏ trước khi nghiệm thu, câu nguồn gốc kèm `<chủ>/<repo>` - phiếu KN-0035). 1.8.1 (bộ quy ước `v13.50.1`: mục 13 trình định dạng dời chú thích, `project.pbxproj` - qulythuchi). 1.8.0 (bộ quy ước `v13.49.0`: mục 13 miễn trừ hẹp nhất, `NAMING_MAX` - phiếu KN-0029). 1.7.0 (bộ quy ước `v13.37.0`: mục 3.3, 11.6 tên/tagline tiếng Anh thành tuỳ chọn - ADR-0021). 1.6.0 (bộ quy ước `v13.33.0`: mục 21.3 tên cũ của sản phẩm và dự án gốc - phiếu HD-0009). 1.5.0 (bộ quy ước `v13.27.0`: mục 21 ưu tiên TsuMIND + `tsumind.com` - phiếu HD-0006). 1.4.0 (bộ quy ước `v13.20.0`: mục 20 định danh kỹ thuật tiếng Anh, team `maintainers` - phiếu TEN1). 1.3.0 (bộ quy ước `v13.15.0`: mục 19 không gian định danh theo ADR-0017; 10.2 thêm loại nhánh `perf`, `sec`). 1.2.0 (bộ quy ước `v12.2.0`: 6.2 thư mục dự án theo ADR-0010). 1.1.1 - `v11.1.1` (14.2 tệp UTF-16) |
 | Trạng thái | Bắt buộc áp dụng (Normative) |
 | Phạm vi | Mọi dự án, repo, website, ứng dụng, thư viện, script, pipeline thuộc hệ sinh thái TsuMIND |
 | Đối tượng | Lập trình viên, kỹ sư DevOps, người viết tài liệu, **và mọi AI agent/coding agent** |
@@ -693,6 +693,9 @@ phép, dòng bản quyền của chính chủ dự án (`tsudev` → `TsuMIND`).
 
 **Kiểm**: `NAMING_OLD='Filee' .standards/scripts/check-naming.sh` (nhiều tên ngăn bằng `|`). Lệnh bỏ qua `LICENSE*`, `NOTICE*`,
 `THIRD-PARTY-NOTICES*` và dòng có chữ `Copyright`; phần còn lại được giữ theo điểm 2, 3 thì khai ở `allowlist-legacy.txt`.
+Thêm `NAMING_STRICT=1` để lệnh thoát 1 khi còn dòng vi phạm; trước khi lấy lệnh làm tiêu chí nghiệm thu, thử thêm một dòng chứa tên cũ - cổng
+`MUST` đỏ (phiếu KN-0035). Câu ghi nguồn gốc theo điểm 2 `SHOULD` kèm `<chủ>/<repo>` của dự án gốc (vd. "dựa trên `localsend/localsend`") để
+công cụ đổi tên hàng loạt nhận ra và bỏ qua.
 
 ## 18. Quản trị tài liệu
 
@@ -708,6 +711,7 @@ phép, dòng bản quyền của chính chủ dự án (`tsudev` → `TsuMIND`).
 ### Lịch sử thay đổi
 | Phiên bản | Ngày | Nội dung |
 |---|---|---|
+| 1.8.2 | 2026-12-08 | Mục 21.3: thử cổng `NAMING_OLD` đỏ thật trước khi nghiệm thu; câu nguồn gốc kèm `<chủ>/<repo>` (phiếu KN-0035). |
 | 1.8.0 | 2026-12-06 | Mục 13: miễn trừ hẹp nhất (dòng > tệp > mẫu nội dung), cấm mẫu allowlist theo định danh vĩnh viễn; `NAMING_MAX` (phiếu KN-0029). |
 | 1.7.0 | 2026-12-04 | Mục 3.3, 11.6: tên/tagline tiếng Anh thành tuỳ chọn (ADR-0021). |
 | 1.6.0 | 2026-12-04 | Mục 21.3: gặp tên cũ của sản phẩm, kể cả tên dự án gốc, thì đổi sang tên hệ TsuMIND; giữ bản quyền tác giả gốc (phiếu HD-0009). |

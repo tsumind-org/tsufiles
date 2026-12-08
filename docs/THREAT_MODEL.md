@@ -153,6 +153,9 @@ do dự án upstream của chúng fuzz (nhiều dự án ở OSS-Fuzz); TsuFiles
 
 Rà 03/12/2026 (phiếu `logs/handover/20261203-RQ1-tsufiles_ra-quet-sau-bao-mat.md`). Chỉ dismiss cảnh báo có dòng ở bảng dưới;
 Scorecard Code-Review/Branch-Protection KHÔNG dismiss (ADR-0011 bộ quy ước - phiên điều phối áp ruleset 1 người duyệt).
+Rà sâu 08/12/2026 (HD-0061): ruleset `main-protection` đã đúng RQ1 (1 người duyệt, `bypass_actors = 0`); Branch-Protection còn điểm 5 với
+đúng hai dòng "1 người duyệt" và "up-to-date branches tắt" - trần của ADR-0011, ruleset thuộc nhóm DỪNG nên repo không tự nâng. Chấp nhận ở
+mức repo; `gh-ra-quet.sh --cong` vẫn đếm là vi phạm cho tới khi bộ quy ước xử lý phiếu XD-0034.
 
 | Cảnh báo | Kết luận | Xử lý |
 | --- | --- | --- |

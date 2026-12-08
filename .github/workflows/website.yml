@@ -117,18 +117,24 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: npx wrangler deploy
-      - name: Kiểm mọi host trả 200
+      # Host mới trả 200; tên miền cũ *.tsudev.com chỉ còn 301 (quy tắc chuyển hướng tầng zone, D-18) về đúng
+      # host *.tsumind.com tương ứng - giữ custom domain để tên cũ còn DNS + chứng chỉ cho chuyển hướng.
+      - name: Kiểm mọi host (mới 200, cũ 301 sang tên mới)
         if: steps.co.outputs.co == '1'
         run: |
           loi=0
           for h in $(sed -n 's/.*"pattern":[[:space:]]*"\([^"]*\)".*/\1/p' wrangler.jsonc); do
-            ma=000
+            case "$h" in
+              *.tsudev.com) mong="301 https://${h%.tsudev.com}.tsumind.com/" ;;
+              *) mong="200 " ;;
+            esac
+            kq=000
             for _ in 1 2 3 4 5 6; do
-              ma=$(curl -sI -o /dev/null -w '%{http_code}' --max-time 15 "https://$h/" || true)
-              [ "$ma" = 200 ] && break
+              kq=$(curl -sI -o /dev/null -w '%{http_code} %{redirect_url}' --max-time 15 "https://$h/" || true)
+              [ "$kq" = "$mong" ] && break
               sleep 20
             done
-            echo "https://$h/ -> $ma"
-            [ "$ma" = 200 ] || loi=1
+            echo "https://$h/ -> $kq (mong: $mong)"
+            [ "$kq" = "$mong" ] || loi=1
           done
           exit "$loi"

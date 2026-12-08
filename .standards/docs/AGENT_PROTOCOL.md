@@ -1,8 +1,11 @@
-# GIAO THỨC LÀM VIỆC CỦA AGENT (v2.32.1)
+# GIAO THỨC LÀM VIỆC CỦA AGENT (v2.33.0)
 
 > Tài liệu này mô tả **cách vận hành một phiên làm việc** cho cả lập trình viên
 > và agent AI: mở phiên, khóa file, bàn giao, đóng phiên. Quy ước nội dung nằm ở
 > các tài liệu khác; đây là quy trình.
+>
+> **v2.33.0** (08/12/2026, bộ quy ước v13.62.0, HD-0061): mục 2 - lần rà sâu repo (`logs/RA_QUET.md`) quá 3 ngày ⇒ `MUST` chạy
+> `gh-ra-quet.sh --sau --cong --ghi-nhat-ky` trước khi mở Phase mới (`SECURITY_BASELINE.md` mục 4.5.1); hook đầu phiên nhắc `[RQ-dinh-ky]`.
 >
 > **v2.32.1** (06/12/2026, bộ quy ước v13.50.2, LO-0020): mục 6.3.1 điểm 2 - `duyet-pr.py` thoát 4 nêu nguyên dòng `NGOÀI MÁY:`/`GỢI Ý:`
 > của `kiem-tai-khoan-may.sh --pr` (sha, tác giả, email không gắn tài khoản); repo đặt `user.email` riêng phải dùng email noreply của `agent`.
@@ -121,6 +124,10 @@ bàn giao -> nhận việc -> khóa file -> mới bắt đầu sửa.
 Phiếu bàn giao gồm cả **phiếu trao đổi liên dự án gửi tới repo này** (mục 7.2): phiếu `MỞ` trong `logs/handover/` mà
 phiên khác để lại `MUST` được đọc, xử lý hoặc xếp vào hàng đợi `STATE.md` ngay trong phiên, và trả lời ở mục
 "Kết quả" của phiếu.
+
+**Rà sâu định kỳ** (MUST, HD-0061): dòng mới nhất của `logs/RA_QUET.md` quá 3 ngày hoặc chưa có (hook nhắc `[RQ-dinh-ky]`) ⇒ chạy
+`.standards/scripts/gh-ra-quet.sh --sau --cong --ghi-nhat-ky` trước khi mở Phase mới và xử lý mọi phát hiện theo
+[`SECURITY_BASELINE.md`](SECURITY_BASELINE.md) mục 4.5.1.
 
 Repo sản phẩm chưa có phiếu `RA_SOAT_DANG_NHAP` cho bộ quy ước MAJOR hiện hành: `MUST` làm bước tự kiểm một cổng đăng
 nhập ở [`AUTH_AND_ACCOUNT.md`](AUTH_AND_ACCOUNT.md) mục 2.1.
