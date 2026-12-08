@@ -257,6 +257,25 @@ public sealed class UpdateOneTouchTests : IDisposable
         Assert.Equal(UpdateStep.Idle, updates.Step);
     }
 
+    // CN2c-3: Setup kết thúc khi TsuFiles còn chạy (lỗi trước khi đóng app, vd. gói hỏng, thiếu dung lượng) ⇒ câu lỗi + Thử lại,
+    // không còn coi như người dùng huỷ.
+    [Theory]
+    [InlineData(0, UpdateStep.Idle, UpdateFailure.None, 0)]
+    [InlineData(2, UpdateStep.Cancelled, UpdateFailure.None, 0)]
+    [InlineData(1, UpdateStep.Failed, UpdateFailure.Install, 1)]
+    [InlineData(4, UpdateStep.Failed, UpdateFailure.Install, 1)]
+    public void Setup_exit_code_decides_what_the_dialog_shows(int exitCode, UpdateStep step, UpdateFailure failure, int failedEvents)
+    {
+        var updates = new UpdateService(NullLogger<UpdateService>.Instance, new Release([], [], signWith: null));
+        updates.UpdateFailed += (_, _) => _failedEvents++;
+
+        updates.SetupEnded(exitCode);
+
+        Assert.Equal(step, updates.Step);
+        Assert.Equal(failure, updates.Failure);
+        Assert.Equal(failedEvents, _failedEvents);
+    }
+
     [Theory]
     [InlineData("download", typeof(HttpRequestException), UpdateFailure.Download)]
     [InlineData("download", typeof(IOException), UpdateFailure.Download)]
@@ -265,6 +284,7 @@ public sealed class UpdateOneTouchTests : IDisposable
     [InlineData("download", typeof(UpdateVerificationException), UpdateFailure.Verify)]
     [InlineData("release", typeof(InvalidDataException), UpdateFailure.Download)] // bản phát hành thiếu bộ cài
     [InlineData("start", typeof(InvalidOperationException), UpdateFailure.Start)]
+    [InlineData("install", typeof(InvalidOperationException), UpdateFailure.Install)] // CN2c-3: Setup thoát với lỗi
     public void Failure_sentence_follows_the_stage(string stage, Type error, UpdateFailure expected)
     {
         var ex = error == typeof(UpdateVerificationException)

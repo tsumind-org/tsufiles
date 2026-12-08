@@ -291,9 +291,10 @@ public partial class App : Application
         };
         updates.UpdateFailed += async (_, _) => await AppHost.Get<WindowService>().ShowUpdateFailedAsync();
         updates.BeforeInstall = () => AppHost.Get<WindowService>().PrepareForUpdateAsync();
-        // The last run's update failed after TsuFiles closed (Linux): the installer rolled back and started this copy.
+        // The last run's update failed after TsuFiles closed (Setup /VERYSILENT on Windows - CN2c-3 -, install.sh on Linux): the
+        // installer kept this version and started it. The update dialog says so, with Retry and the manual link.
         if (updates.CheckPendingFailure(store.Directory))
-            Dispatcher.UIThread.Post(async () => await AppHost.Get<WindowService>().ShowUpdateRolledBackAsync(updates.LastFailureLogPath));
+            Dispatcher.UIThread.Post(async () => await AppHost.Get<WindowService>().ShowUpdateFailedAsync());
         updates.StartPeriodicChecks(() => store.Settings.CheckForUpdates, TimeSpan.FromSeconds(20));
         DispatcherTimer.RunOnce(() => NotifyEngineUpdates(store), TimeSpan.FromSeconds(25));
     }

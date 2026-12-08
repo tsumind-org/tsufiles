@@ -12,6 +12,7 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using Avalonia;
+using TsuFiles.Core.Settings;
 using TsuFiles.Setup.Installation;
 using TsuFiles.Setup.Payload;
 using TsuFiles.Setup.Platform;
@@ -168,6 +169,18 @@ internal static class Program
         if (result is { Succeeded: false } failed && options.IsSilent)
         {
             Tell(options, SetupMessages.Error(texts, failed.Error!) + Environment.NewLine + Environment.NewLine + log.File, NativeMethods.MB_ICONERROR);
+        }
+        if (result is { Succeeded: false, Reopen: { } reopen } && options.IsSilent)
+        {
+            // TsuFiles (CN2c-3): the app's own update (/VERYSILENT /SUPPRESSMSGBOXES) closed TsuFiles and failed; nobody saw
+            // a message. The version kept says so when it starts again (UpdateService.CheckPendingFailure).
+            if (!options.CanShowMessages)
+                UpdateFailureMarker.Write(UpdateFailureMarker.FolderFor(paths, sandbox is null ? UserDataStore.OverrideDirectory : paths.SettingsFolder),
+                    log.File, log);
+            if (options.NoLaunch || sandbox is not null)
+                log.Info($"Not starting the kept TsuFiles ({(sandbox is null ? "/NOLAUNCH" : "sandbox")}): {reopen.Executable} {reopen.Arguments}");
+            else
+                StartApp(reopen, options.LaunchFile, log);
         }
         if (result is { Succeeded: true } && options.Ui == SetupUi.Silent)
         {
