@@ -15,7 +15,7 @@
 - [ ] **C - phát hành bản kế** (09/12): web vẫn hiện 2.4.1 vì CHƯA phát hành bản nào từ 2.4.1-vn.1 (14/11; `main` hơn 447 commit,
       `<Version>` vẫn 2.4.1) - CN2, TG3, TG4, cập nhật một chạm chỉ ở `main`. Bước ký `SHA256SUMS` + Publish là của chủ dự án
       (`docs/vi/PHAT-HANH.md` mục 3). Trước đó agent còn: kiểm tay Windows thật (nâng cấp từ 2.4.1), đo máy bay/proxy (NB1R),
-      DP-0005 (hạn 18/12), HD-0018 bỏ EN, HD9R/INT1 đợt 2 ⇒ agent lập Phase REL1 gom các việc này.
+      DP-0005 (hạn 18/12), HD-0018 bỏ EN, HD9R/INT1 đợt 2 ⇒ gom ở Phase REL1 (`docs/PLAN.md`).
 - [ ] **DỪNG - ruleset**: ruleset duyệt (phiếu `20261116-01` mục 2) + RQ1 ruleset ADR-0011 (phiên điều phối áp).
 - [ ] **C - pháp lý**: rà câu chữ `/privacy/` (kèm câu về thư mục dữ liệu, #225), `/terms/` (LEGAL_COMPLIANCE mục 7 O7, luật sư rà lần cuối).
 - [ ] **C - quyết định**: WEB2 - bỏ khối Linux ở `/tai-ve/` hay giữ lệnh cài 2.4.1 kèm nhãn "tạm dừng" (`docs/PLAN.md` Phase WEB2).
@@ -32,7 +32,9 @@
       mục (2) chờ phiếu con.
 - [ ] 09/12: website không tự build lại khi Publish bản phát hành (`/tai-ve/` đọc GitHub Releases lúc build, `website.yml` chỉ chạy
       khi sửa `website/**`) ⇒ thêm `website-sau-phat-hanh.yml` (release published ⇒ kích `website.yml` trên `main`), PHAT-HANH mục 7.
-- [ ] ⚡ TIẾP THEO (09/12): CN2 còn CN2e (cùng INT1 đợt 2) + kiểm tay Windows thật ⇒ chọn Phase kế: DT2 (tên Filee, `docs/PLAN.md`),
+- [ ] ⚡⚡ TIẾP THEO (09/12, chủ dự án yêu cầu): **Phase REL1** phát hành bản kế (`docs/PLAN.md`) - làm R0 (khuôn `26.M.DDNN`, test updater
+      2.4.x nhận bản mới, giữ bộ tệp tên cũ) trước. #241 gộp: website tự build lại khi Publish.
+- [ ] Cũ (09/12): CN2 còn CN2e (cùng INT1 đợt 2) + kiểm tay Windows thật ⇒ chọn Phase kế: DT2 (tên Filee, `docs/PLAN.md`),
       TG5 hoặc INT1 đợt 2. Cũ: (1) TG4 XONG 04/12 (G4a-G4f #214-#219, schema 84-89; số đo trong `docs/PLAN.md`). Kế: TG5 (tăng cường
       văn phòng - chủ dự án nhắc lại 03/12: ưu tiên PNG, JPG, WEBP, DOC, DOCX, XLS, XLSX, PDF cho nhân viên văn phòng VN). (2) Phase WEB2 chuẩn hoá website. Rồi INT1 đợt 2. NB1R còn: đo chế độ máy bay + proxy trên Windows trước phát hành.
 - [ ] 08/12 (phiên tiếp CN2): rà sâu HD-0061 lần đầu (`logs/RA_QUET.md`, bộ quy ước sync v13.62.0): 2 vi phạm - (1) job "Deploy production"

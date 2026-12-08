@@ -460,6 +460,58 @@ Engines 148, Platform 122, Setup 121, Cli 15), `src/` ~150, `installer/linux` + 
 
 Nghiệm thu: lệnh cổng với mẫu trên thoát 0 ở CI chế độ nghiêm; build + test xanh; mọi dòng giữ có lý do trong allowlist.
 
+## Phase REL1 - Phát hành bản kế (bản đầu khuôn `26.M.DDNN`, cài theo người dùng, cập nhật một chạm) (lập 09/12/2026)
+
+Bối cảnh: bản cuối `v2.4.1-vn.1` (14/11/2026); `main` hơn 447 commit chưa phát hành (CN2, TG3, TG4, NB1R...) nên website,
+Scoop và người dùng đứng ở 2.4.1. Mọi phiếu ghi "trước/cùng bản phát hành kế" gom vào đây. Mỗi nhóm một PR; nhóm R0-R4 làm theo
+thứ tự, R5 là PR phát hành. Bước ký `SHA256SUMS` + Publish là của 👤 (`docs/vi/PHAT-HANH.md` mục 3 bước 4-5).
+
+**R0 - Khuôn phiên bản V1 bước 5** (phiếu `20261117-V1`, `VERSIONING.md` 2.2-2.4; tsuswico/tsutramon đã chuyển):
+- [ ] Test chứng minh updater ĐÃ CÀI 2.4.0-vn.1 và 2.4.1-vn.1 (`UpdateService.IsNewer/TryParse`, mã của đúng hai thẻ đó) coi
+      `v26.M.DDNN` là mới hơn và nhận bộ tệp tên cũ - không chứng minh được ⇒ bản cầu nối + ADR
+- [ ] `<Version>` `YY.M.DDNN`, FileVersion `YY.M.DDNN.0`, `ForkDefaults.BuildNumber` 3; `packaging/package.json` `tagRegex` nhận
+      `v26.M.DDNN` (bỏ hậu tố `-vn.N`); tiêu đề Release `TsuFiles <ver>`; Giới thiệu + `--version` ghi "Dựa trên Filee 2.4.x"
+- [ ] Tên tệp khuôn mới `tsufiles_<ver>_windows-x64[-setup|-portable].<ext>` + **giữ thêm bộ tệp tên cũ** `tsudev-files-<ver>-win-Setup.exe`,
+      `-win-Portable.zip`, `-SHA256SUMS.txt` (+ `.sig`) cho updater 2.4.x; `release.yml`, `tools/winget-manifest.py`, Scoop
+      (`checkver`/`autoupdate` ở `tsumind-org/scoop-bucket` - phiếu nếu repo khác), `/tai-ve/`, khối "Cài bằng lệnh" đổi CÙNG PR (2.4 điểm 4)
+- [ ] Thêm tệp gộp `SHA256SUMS` (PACKAGING 4.1) - chỉ THÊM, không đổi tệp updater đọc
+
+**R1 - Chỉ tiếng Việt** (phiếu HD-0018, ADR-0021): PR riêng `refactor(i18n): chỉ giữ tiếng Việt (ADR-0021)`
+- [ ] Lần chạy đầu luôn `vi`, bỏ mục chọn Ngôn ngữ, lựa chọn đã lưu `en` ⇒ `vi`; giữ tệp dịch upstream (fork); CLI `TSUFILES_LANG`
+      theo phiếu; CHANGELOG/ghi chú phát hành bỏ `### English summary` (sửa `PHAT-HANH.md` mục 3 bước 1 cho khớp)
+- [ ] Website: `lang="vi"`, gỡ `hreflang` (sửa mục "Lệch có lý do" ở `docs/ARCHITECTURE.md`), `/en/*` ⇒ 301
+
+**R2 - Cổng phiên bản + toàn vẹn** (INT1 đợt 2, HD9R, CN2e; `APP_INTEGRITY.md` 2.1-2.7, 8.1):
+- [ ] Cổng phiên bản theo bản kê chung (`platforms` + `paused`), modal khoá, chuyển tiếp `website/public/phien-ban.json` (2.5)
+- [ ] Huy hiệu chấm than vàng/đỏ (HD9R: ghép biểu tượng, khay/thanh tác vụ/trong app; `k` từ `recent`, không thêm lượt mạng; test 0/1/≥2/thiếu)
+- [ ] `app-integrity.json`: `install_scope: "per-user"`, `silent_update: true`, `update_gate.badge`; cổng 5e ĐẠT
+
+**R3 - Liên tục khoá ký** (phiếu DP-0005, hạn **18/12/2026**):
+- [ ] Kiểm kê khoá ký tự quản (updater ECDSA chính + dự phòng); soạn `docs/key-continuity/tsufiles.json` từ khoá CÔNG KHAI đã phát
+      hành, vân tay bằng `--van-tay`; bước ký tuyên bố là việc 👤 (agent không chạm khoá bí mật); `kiem-lien-tuc-khoa.py` thoát 0 ⇒ phiếu `WEB`
+
+**R4 - Kiểm bản ứng viên trên Windows thật** (bộ nhớ agent "Windows test files"; `PHAT-HANH.md` mục 3 bước 1):
+- [ ] Bản ứng viên từ `workflow_dispatch`/artifact CI: nâng cấp từ 2.4.1 đã cài theo máy giữ cài đặt, dữ liệu sang `TsuMIND\TsuFiles`;
+      cài mới theo người dùng `%LOCALAPPDATA%\Programs\TsuMIND\TsuFiles`; menu Explorer (`TITLE_FILE`) hiện tiêu đề
+- [ ] Chế độ máy bay + đo proxy (NB1R): 0 yêu cầu ngoài E1-E5; ghi kết quả vào PR phát hành
+- [ ] Cập nhật một chạm: Setup thường, `/VERYSILENT`, thất bại ⇒ mở lại bản cũ; một bản Scoop thật cập nhật qua `scoop update`
+
+**R5 - PR phát hành + phát hành**:
+- [ ] CHANGELOG `## <ver>` (khối `<!-- update -->` + chi tiết tiếng Việt), `dotnet test` đủ 6 dự án, `check_i18n_vi.py`,
+      `check-network-egress.sh`, `check-standards.sh`, rà sâu HD-0061 = 0 vi phạm; PR làn C có rà độc lập opus
+- [ ] Gắn thẻ `v<ver>` ⇒ `release.yml` tạo bản nháp; agent kiểm đủ tệp (khuôn mới + bộ tên cũ, chứng thực, SBOM, VirusTotal C7)
+- [ ] 👤 ký `SHA256SUMS*` (`tools/sign-checksums-vn.sh`) + Publish ⇒ `website-sau-phat-hanh.yml` (#241) dựng lại website
+- [ ] Sau Publish: `/tai-ve/` hiện đúng số bản; `gh attestation verify` (C3); `phien-ban.json` (`moiNhat`); Scoop bucket lên bản mới;
+      winget chỉ khi có `WINGET_TOKEN` + DP-0006 G8; phiếu `WEB` tới `tsumind-org/tsumind` (phiên bản, tải về); thử updater
+      2.4.1 thật nhận bản mới
+
+**Phụ thuộc 👤**: ký + Publish (R5); ký tuyên bố liên tục khoá (R3); quyết định WEB2 khối Linux (ảnh hưởng `/tai-ve/` ở R0 -
+mặc định nếu chưa chốt: giữ nguyên khối Linux 2.4.1 như hiện nay). Không chặn bởi: `WINGET_TOKEN` (winget đi sau), SignPath (C6).
+
+Nghiệm thu: thẻ mới nhất khớp `^v\d{2}\.\d{1,2}\.\d{4}$`; Release đã Publish đủ `.sig` + chứng thực; `files.tsumind.com/tai-ve/`, Scoop,
+màn Giới thiệu, `tsufiles --version` cùng một số bản; bản 2.4.1 đã cài tự nhận và cài bản mới (thử thật); STATE + phiếu V1, HD-0018,
+HD9R, INT1, DP-0005, NB1R điền Kết quả.
+
 ## Phase chờ bên ngoài (giữ ở TM7b)
 
 - TM7XR: đồng bộ bộ quy ước v10.10.0 khi `tsumind-standards` có tag.
