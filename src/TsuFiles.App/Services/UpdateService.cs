@@ -65,10 +65,20 @@ public sealed partial class UpdateService : ObservableObject
     private const int ErrorCancelled = 1223;
 
     /// <summary>
-    /// Setup without the wizard: only its progress window shows. Updates keep the earlier choices anyway, and Setup
-    /// starts TsuFiles again when it is done.
+    /// Setup with no window at all (APP_INTEGRITY.md 2.7 bước 3): no wizard, no progress window, no message box. Updates
+    /// keep the earlier choices anyway, and Setup starts TsuFiles again when it is done (--background --whats-new), which
+    /// reopens what was on screen (<see cref="UpdateResume"/>).
     /// </summary>
-    internal const string InstallerArguments = "/SILENT /NORESTART";
+    internal const string InstallerArguments = "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART";
+
+    /// <summary>
+    /// Runs after the installer is downloaded and verified, right before it starts (Setup closes TsuFiles): the app asks
+    /// about unsaved edits and running conversions, and saves what is on screen. False stops the update (back to idle).
+    /// </summary>
+    public Func<Task<bool>>? BeforeInstall { get; set; }
+
+    /// <summary>The SHA-256 (from the signed checksum file) of the installer <see cref="DownloadInstallerAsync"/> last returned.</summary>
+    private string? _verifiedSha256;
 
     private readonly ILogger<UpdateService> _log;
     private readonly HttpClient _http;
@@ -463,6 +473,50 @@ public sealed partial class UpdateService : ObservableObject
             }
             // Huỷ pressed after the last byte (or while the publisher was checked): the installer is not started.
             cancellationToken.ThrowIfCancellationRequested();
+            // Unsaved edits are saved or given up, by the user, BEFORE the installer closes TsuFiles (2.7 bước 4).
+            if (BeforeInstall is { } before)
+            {
+                bool goOn;
+                try
+                {
+                    goOn = await before();
+                }
+                catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
+                {
+                    _log.LogWarning(ex, "Preparing for the update failed: the update stops");
+                    goOn = false;
+                }
+                if (!goOn)
+                {
+                    DeleteDownloads(folder);
+                    _log.LogInformation("Update stopped before the installer: the user kept working");
+                    Step = UpdateStep.Idle;
+                    return;
+                }
+                cancellationToken.ThrowIfCancellationRequested();
+                // The question may stay open for minutes: check the file again, so the installer that runs is the one
+                // that was verified (nothing replaced it in %TEMP% meanwhile).
+                try
+                {
+                    await Task.Run(async () =>
+                    {
+                        if (await Sha256Async(installer, cancellationToken) != _verifiedSha256)
+                        {
+                            TryDelete(installer);
+                            throw new InvalidDataException($"{Path.GetFileName(installer)} changed after it was verified");
+                        }
+                        CheckPublisher(installer);
+                    }, cancellationToken);
+                }
+                catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException
+                                               && !cancellationToken.IsCancellationRequested)
+                {
+                    DeleteDownloads(folder);
+                    Fail("download", ex);
+                    return;
+                }
+                cancellationToken.ThrowIfCancellationRequested();
+            }
 
             Process? setup;
             try
@@ -607,8 +661,10 @@ public sealed partial class UpdateService : ObservableObject
         Directory.CreateDirectory(folder);
         var target = Path.Combine(folder, installer.Name);
         // Downloaded already (Update pressed again after a declined prompt): reuse it if it is still intact.
+        _verifiedSha256 = null;
         if (File.Exists(target) && await Sha256Async(target, cancellationToken) == expected)
         {
+            _verifiedSha256 = expected;
             progress?.Report(100);
             return target;
         }
@@ -625,6 +681,7 @@ public sealed partial class UpdateService : ObservableObject
             throw new InvalidDataException($"{installer.Name}: SHA-256 {actual} does not match {expected}");
         }
         File.Move(partial, target, overwrite: true);
+        _verifiedSha256 = expected;
         return target;
     }
 

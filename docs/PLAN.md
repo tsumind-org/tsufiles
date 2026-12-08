@@ -416,7 +416,7 @@ bản cài theo máy hiện UAC); lỗi tải mở trang tải trong trình duy�
         `RetryCommand`, `ManualDownloadUrl` = `LatestReleaseUrl`; `UpdateProgressWindow`/`UpdateNoticeWindow` thêm nút Huỷ, Thử lại,
         liên kết Tải thủ công (chuỗi chỉ `vi.json`, ADR-0021). Test: (b) SHA-256 sai, (c) chữ ký sai, (d) phiên bản ≤ hiện tại, (e) huỷ
         giữa chừng ⇒ không còn tệp trong `TsuFiles-update` (đã có giả lập `HttpMessageHandler` trong `UpdateServiceTests`).
-  - [ ] CN2c-2 Ngầm + mở lại màn hình: `InstallerArguments = "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART"` (Setup đã có nhánh
+  - [x] CN2c-2 (nhánh `feat/cn2c2-ngam-mo-lai`, 08/12: `UpdateResume` + `WindowService.PrepareForUpdateAsync`/`ResumeAfterUpdate`, móc `UpdateService.BeforeInstall` hỏi khi Siêu dữ liệu chưa lưu hoặc đang chuyển đổi TRƯỚC Setup; test `UpdateResumeTests`) Ngầm + mở lại màn hình: `InstallerArguments = "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART"` (Setup đã có nhánh
         `SetupUi.VerySilent`, `Program.cs` ~dòng 148). Trước khi chạy Setup, App ghi `update-resume.json` (trang `NavItem.Key` + cửa
         sổ có đang hiện) vào `UserDataStore.DefaultDirectory`; lúc khởi động có `--whats-new` + tệp còn mới (< 30 phút) ⇒ `ShowMain(key)`
         thay vì nằm khay, rồi xoá tệp (`App.axaml.cs` ~dòng 397). Setup gọi `TsuFiles --quit` (`Installer.CloseFilee`) - App đã lưu dữ

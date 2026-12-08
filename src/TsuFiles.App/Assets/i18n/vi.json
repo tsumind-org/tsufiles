@@ -586,6 +586,8 @@
   "update.failure.Start": "Không khởi chạy được trình cài đặt, phiên bản đang dùng vẫn chạy bình thường.",
   "update.failure.Install": "Không cài được bản cập nhật nên TsuFiles giữ lại phiên bản bạn đang dùng.",
   "update.manual_download": "Tải thủ công",
+  "update.confirm_unsaved": "Cửa sổ Siêu dữ liệu còn thay đổi chưa lưu. Nhấn OK để bỏ các thay đổi đó và cập nhật ngay, hoặc Hủy để quay lại lưu trước.",
+  "update.confirm_busy": "TsuFiles đang chuyển đổi tệp. Nhấn OK để dừng và cập nhật ngay, hoặc Hủy để chờ chuyển đổi xong rồi cập nhật.",
   "update.level.Required": "Bản cập nhật bắt buộc",
   "update.level.Recommended": "Bản cập nhật khuyến nghị",
   "update.level.Optional": "Bản cập nhật tùy chọn",

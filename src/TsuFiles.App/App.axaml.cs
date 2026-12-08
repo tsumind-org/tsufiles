@@ -290,6 +290,7 @@ public partial class App : Application
             AppHost.Get<WindowService>().ShowUpdateNotice(version);
         };
         updates.UpdateFailed += async (_, _) => await AppHost.Get<WindowService>().ShowUpdateFailedAsync();
+        updates.BeforeInstall = () => AppHost.Get<WindowService>().PrepareForUpdateAsync();
         // The last run's update failed after TsuFiles closed (Linux): the installer rolled back and started this copy.
         if (updates.CheckPendingFailure(store.Directory))
             Dispatcher.UIThread.Post(async () => await AppHost.Get<WindowService>().ShowUpdateRolledBackAsync(updates.LastFailureLogPath));
@@ -394,7 +395,9 @@ public partial class App : Application
 
         var store = AppHost.Get<UserDataStore>();
         ApplyInstallerChoices(options, store);
-        if (!options.Background || options.ShowSettings || !firstLaunch)
+        // Started by Setup after an in-app update: back on the page that was open when Update was pressed.
+        var resumed = firstLaunch && options.WhatsNew && AppHost.Get<WindowService>().ResumeAfterUpdate(store.Directory);
+        if (!resumed && (!options.Background || options.ShowSettings || !firstLaunch))
             AppHost.Get<WindowService>().ShowMain(store.Settings.FirstRunCompleted ? null : "home");
 
         if (options.InstallEngines is { } engines)

@@ -858,6 +858,55 @@ public sealed class WindowService(ILocalizer loc, IServiceProvider services, Mem
     }
 
     /// <summary>
+    /// Right before the installer closes TsuFiles (<see cref="UpdateService.BeforeInstall"/>): unsaved Metadata edits and
+    /// running conversions are the user's to give up, so ask; then save what is on screen for the new version
+    /// (<see cref="UpdateResume"/>). False: the user keeps working, the update stops.
+    /// </summary>
+    public async Task<bool> PrepareForUpdateAsync()
+    {
+        Window? owner = _updateProgress is { IsVisible: true } progress ? progress
+            : _main is { IsVisible: true } main ? main
+            : _updateNotice;
+        if (_metadataWindow?.DataContext is MetadataViewModel { HasChanges: true }
+            && !await ShowMessageAsync(owner, loc["update.confirm_unsaved"], destructive: false, withCancel: true))
+            return false;
+        var conversions = services.GetRequiredService<ConversionService>();
+        if (conversions.Jobs.Any(j => j.Job.State is JobState.Queued or JobState.Running)
+            && !await ShowMessageAsync(owner, loc["update.confirm_busy"], destructive: false, withCancel: true))
+            return false;
+        try
+        {
+            UpdateResume.Save(services.GetRequiredService<UserDataStore>().Directory, CurrentView(), DateTimeOffset.UtcNow);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // Only the page to reopen is lost: the update goes on.
+            services.GetService<ILogger<WindowService>>()?.LogWarning(ex, "Could not save the screen to reopen after the update");
+        }
+        return true;
+    }
+
+    /// <summary>What is on screen now: the main window's page, and whether it is open (not in the tray).</summary>
+    internal UpdateResume CurrentView()
+    {
+        var main = _main is { IsReleased: false } m ? m : null;
+        var page = (main?.DataContext as MainWindowViewModel)?.SelectedItem?.Key;
+        return new UpdateResume(page, main is { IsVisible: true });
+    }
+
+    /// <summary>
+    /// First start after an in-app update (--whats-new): opens the main window on the page it had, when it was open
+    /// (APP_INTEGRITY.md 2.7 bước 4). True when it did; the saved state is used once.
+    /// </summary>
+    public bool ResumeAfterUpdate(string dataDirectory)
+    {
+        if (UpdateResume.Take(dataDirectory, DateTimeOffset.UtcNow) is not { WindowShown: true } resume)
+            return false;
+        ShowMain(resume.Page);
+        return true;
+    }
+
+    /// <summary>
     /// The last run's in-app update (Linux) failed while installing and the installer put the old version back: say so,
     /// with the log that has the details, then open the website to download the new version there.
     /// </summary>
