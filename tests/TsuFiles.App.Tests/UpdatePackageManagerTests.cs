@@ -23,8 +23,15 @@ public sealed class UpdatePackageManagerTests : IDisposable
 
     public void Dispose()
     {
-        if (Directory.Exists(_folder))
-            Directory.Delete(_folder, recursive: true);
+        try
+        {
+            if (Directory.Exists(_folder))
+                Directory.Delete(_folder, recursive: true);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // Chương trình script mở lại (whoami.exe) có thể chưa thoát hẳn: thư mục tạm, để hệ thống dọn.
+        }
     }
 
     [Fact]
@@ -222,7 +229,7 @@ public sealed class UpdatePackageManagerTests : IDisposable
         var psi = UpdateService.PackageUpdateStartInfo(new PackageManagerInstall(Enum.Parse<PackageManager>(manager), "tsufiles.test", false, _folder),
             processId: 0x7FFFFFFC, app, "2.5.0", marker, log); // PID không tồn tại (0 là tiến trình Idle của Windows)
         psi.Environment["PATH"] = fakes + ";" + Environment.GetEnvironmentVariable("PATH");
-        psi.WorkingDirectory = _folder;
+        // WorkingDirectory giữ %TEMP% như bản thật: chương trình script mở lại thừa hưởng nó, không khoá thư mục của test.
 
         using var run = Process.Start(psi)!;
         await run.WaitForExitAsync(TestContext.Current.CancellationToken).WaitAsync(TimeSpan.FromMinutes(2), TestContext.Current.CancellationToken);
