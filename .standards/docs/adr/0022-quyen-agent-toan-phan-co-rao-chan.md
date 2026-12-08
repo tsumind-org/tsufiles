@@ -62,6 +62,14 @@ Mọi agent được tự duyệt `pending_deployments` của MỌI Environment 
 
 Không thuộc ủy quyền: chạm khoá riêng, tạo/xoay khoá ký, minisign khoá ngoại tuyến, sửa Environment (người duyệt, bí mật, nhánh được phép).
 
+**Điều kiện cấu hình Environment** (bổ sung `v13.63.0`, phiếu KN-0038): công cụ chỉ duyệt được khi GitHub trả `current_user_can_approve: true`
+cho tài khoản agent, tức Environment phải (a) có `tsumind-tsudev` (hoặc team chứa nó) trong **Required reviewers**, và (b)
+`prevent_self_review: false` - agent thường chính là người đẩy thẻ/gộp PR kích hoạt lượt chạy. Khuôn cũ tạo Environment chỉ một người duyệt
+`nguyentrangtinhsu` + `prevent_self_review: true` (vd. `tao-khoa-*.sh` ở repo sản phẩm) làm công cụ luôn trượt ở điểm này - đó là đường lùi
+"tắt ủy quyền" ở mục 3, không phải lỗi công cụ. Đổi người duyệt Environment ký vẫn **không thuộc ủy quyền agent**: chủ dự án chốt riêng từng
+repo, ghi ADR repo kèm đường lùi (tiền lệ ADR-0013 tsutmylink). Kiểm ngay bằng `duyet-moi-truong.py --thu` khi vừa tạo Environment, không đợi
+tới lượt phát hành. Khi trượt, công cụ CHỈ ĐỌC `GET /repos/<o/r>/environments/<tên>` và in người duyệt hiện có + `prevent_self_review` + điểm vướng.
+
 ### 2.3. Cổng `pull_request_target` sau Approve
 
 Required check chạy bằng `pull_request_target` (cổng bản quyền) đã chạy trước lượt Approve ⇒ agent tự `gh run rerun <id>` rồi gộp theo
