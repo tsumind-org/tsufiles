@@ -110,7 +110,6 @@ gh pr list -R "$R" --state open --limit 100 --json number,title,author,createdAt
 DO=$(jq '[group_by(.workflowName)[]|map(select(.status=="completed"))|.[0]|select(.!=null)|select(.conclusion=="failure")]|length' "$TMP/run.json")
 CS=$(dem cs 'length'); DB=$(dem db 'length'); SS=$(dem ss 'length')
 jqn() { jq -r --arg now "$BAY_GIO" "$2" "$1" 2>/dev/null || echo "-"; }
-[ -f "$TMP/cs.json" ] && CS_CAO_CU=$(jqn "$TMP/cs.json" "[.[]|select((.rule.security_severity_level//\"\")|test(\"high|critical\"))|select((.created_at|$TUOI) > $NGAY_TRAN)]|length") || CS_CAO_CU="-"
 [ -f "$TMP/db.json" ] && DB_CAO_CU=$(jqn "$TMP/db.json" "[.[]|select(.security_advisory.severity|test(\"high|critical\"))|select((.created_at|$TUOI) > $NGAY_TRAN)]|length") || DB_CAO_CU="-"
 PR_BOT=$(jq '[.[]|select(.author.login|test("dependabot"))]|length' "$TMP/pr.json")
 PR_BOT_CU=$(jqn "$TMP/pr.json" "[.[]|select(.author.login|test(\"dependabot\"))|select((.createdAt|$TUOI) > $NGAY_TRAN)]|length")
@@ -125,6 +124,21 @@ if [ -f "$TMP/rulesets.json" ]; then
   done
 fi
 cfg() { dem repo ".security_and_analysis.$1.status // \"-\""; }
+# XD-0034: Scorecard `BranchProtectionID` chạm trần thiết kế ADR-0011 (1 người duyệt, không bật "up-to-date") - không sửa được ở repo.
+# Chỉ khi ruleset nhánh mặc định ĐẠT RQ1 (>= 1 người duyệt, bypass_actors đọc được và = 0) mới tách nó khỏi vi phạm --cong, vẫn in "chỉ báo".
+# `CodeReviewID` KHÔNG miễn: nó đo lịch sử commit thật (đẩy thẳng, gộp không duyệt) - là vi phạm sửa được.
+RQ1_DAT=0
+case "$DUYET" in ''|*[!0-9]*) ;; *) [ "$DUYET" -ge 1 ] && [ "$BYPASS" = 0 ] && RQ1_DAT=1 ;; esac
+TRAN_LOC='(((.tool.name//"")=="Scorecard") and ((.rule.id//"")=="BranchProtectionID"))'
+CS_TRAN="-"
+if [ -f "$TMP/cs.json" ]; then
+  if [ "$RQ1_DAT" = 1 ]; then
+    CS_CAO_CU=$(jqn "$TMP/cs.json" "[.[]|select((.rule.security_severity_level//\"\")|test(\"high|critical\"))|select((.created_at|$TUOI) > $NGAY_TRAN)|select($TRAN_LOC|not)]|length")
+    CS_TRAN=$(jqn "$TMP/cs.json" "[.[]|select($TRAN_LOC)]|length")
+  else
+    CS_CAO_CU=$(jqn "$TMP/cs.json" "[.[]|select((.rule.security_severity_level//\"\")|test(\"high|critical\"))|select((.created_at|$TUOI) > $NGAY_TRAN)]|length")
+  fi
+else CS_CAO_CU="-"; fi
 
 [ "$DO" != "0" ] && VI_PHAM+=("workflow đỏ trên $BR: $DO")
 case "$SS" in -|0) ;; *) VI_PHAM+=("secret scanning mở: $SS (HARD STOP 4(c))") ;; esac
@@ -239,6 +253,7 @@ else
   echo; echo "-- Workflow ở lượt hoàn tất gần nhất trên $BR (failure = ĐỎ): $DO đỏ"
   jq -r 'group_by(.workflowName)[]|map(select(.status=="completed"))|.[0]|select(.!=null)|"\(.conclusion)\t\(.workflowName)\t\(.databaseId)"' "$TMP/run.json"
   echo; echo "-- Code scanning mở: $CS (cao/nghiêm trọng quá hạn: $CS_CAO_CU)"
+  case "$CS_TRAN" in -|0) ;; *) echo "   chỉ báo (XD-0034): $CS_TRAN cảnh báo Scorecard BranchProtectionID không tính vi phạm - ruleset đạt RQ1, phần còn lại là trần ADR-0011" ;; esac
   [ -f "$TMP/cs.json" ] && jq -r '.[]|"\(.number) \(.tool.name) \(.rule.security_severity_level // .rule.severity) \(.rule.id) \(.most_recent_instance.location.path):\(.most_recent_instance.location.start_line)"' "$TMP/cs.json" || cat "$TMP/cs.err" 2>/dev/null
   echo; echo "-- Dependabot mở: $DB (cao/nghiêm trọng quá hạn: $DB_CAO_CU)"
   [ -f "$TMP/db.json" ] && jq -r '.[]|"\(.number) \(.security_advisory.severity) \(.dependency.package.name) \(.dependency.manifest_path) \(.security_advisory.ghsa_id)"' "$TMP/db.json" || cat "$TMP/db.err" 2>/dev/null

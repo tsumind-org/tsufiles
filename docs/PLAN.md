@@ -451,7 +451,8 @@ Engines 148, Platform 122, Setup 121, Cli 15), `src/` ~150, `installer/linux` + 
 - [ ] DT2a - Khai phần GIỮ trong `allowlist-legacy.txt` (mẫu hẹp, có chú thích lý do): định danh tương thích bản đã cài 2.4.0-vn.* (thư mục
       dữ liệu `Filee`, dấu `.filee-package`/`com.filee.app`, `filee-cli`, tiền tố `Filee-convert-`, nhật ký `filee-*.log`, tên bộ cài cũ
       `Filee-*-Setup.exe` mà updater đọc), `.gitleaksignore`, `installer/linux|macos` (đóng băng 2.4.1), chú thích nguồn `KnifeLemon/Filee`.
-      Thêm bước cổng vào `security.yml` ở chế độ cảnh báo (chưa `STRICT`).
+      Thêm bước cổng vào `security.yml` ở chế độ cảnh báo (chưa `STRICT`). Bộ quy ước >= 13.64.0: `check-naming.sh` tự đọc
+      `naming-old.txt` ở gốc repo - CHỈ tạo tệp này ở DT2d (tạo sớm thì cổng CI `NAMING_STRICT=1` hiện có đỏ ngay); DT2a truyền `NAMING_OLD`.
 - [ ] DT2b - `src/`: đổi định danh nội bộ + chú thích (`fileeExe`, `fileeDir`, `CloseFilee`, `FileeExplorerMenu` nếu không phải tên DLL đã
       đăng ký với Explorer...). Build + toàn bộ test xanh.
 - [ ] DT2c - `tests/`: đổi tên biến, dữ liệu thử, tên test (chia PR theo dự án test). Giữ chuỗi mô phỏng dữ liệu cũ khi test chính là ca nâng cấp.
