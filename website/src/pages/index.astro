@@ -1,6 +1,6 @@
 ---
 import Trang from '../layouts/Trang.astro';
-import { banMoiNhat, REPO_URL, SITE } from '../lib/noi-dung';
+import { banMoiNhat, laBoCaiWindows, REPO_URL, SITE } from '../lib/noi-dung';
 // Sinh lúc build bởi scripts/cai-bang-lenh.mjs (phiếu 20261114-02) - không sửa tay.
 import caiBangLenh from '../data/cai-bang-lenh.generated.json';
 
@@ -8,7 +8,7 @@ import caiBangLenh from '../data/cai-bang-lenh.generated.json';
 // chọn hệ điều hành khác hoặc chép lệnh cài - nằm ngay màn đầu, căn giữa; ảnh ứng dụng và giới thiệu xếp phía dưới.
 const ban = await banMoiNhat();
 const mb = (b: number) => `${(b / 1024 / 1024).toFixed(0)} MB`;
-const setupWin = ban?.goi.find((g) => g.ten.endsWith('-win-Setup.exe'));
+const setupWin = ban?.goi.find(laBoCaiWindows);
 const heKhac = [
   { ten: 'macOS (chip Apple)', neo: 'goi-osx-arm64' },
   { ten: 'macOS (Intel)', neo: 'goi-osx-x64' },

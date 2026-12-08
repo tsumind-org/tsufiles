@@ -75,9 +75,14 @@ public static class ForkDefaults
     /// <summary>
     /// Số build nguyên, tăng 1 ở MỖI bản phát hành (bắt buộc cập nhật so số này với "moiNhat"/"toiThieu" trong
     /// files.tsumind.com/phien-ban.json, xem Updates/VersionGate.cs và docs/vi/CAP-NHAT-BAT-BUOC.md).
-    /// 1 = 2.4.0-vn.1 (bản đầu, chưa có cơ chế), 2 = bản phát hành kế tiếp (2.4.1).
+    /// 1 = 2.4.0-vn.1 (bản đầu, chưa có cơ chế), 2 = 2.4.1-vn.1, 3 = bản đầu khuôn YY.M.DDNN (Phase REL1).
     /// </summary>
-    public const int BuildNumber = 2;
+    public const int BuildNumber = 3;
+
+    /// <summary>
+    /// Bản Filee gốc làm nền (VERSIONING.md 2.3: ghi ở màn Giới thiệu và <c>--version</c>, KHÔNG nhét vào chuỗi phiên bản).
+    /// </summary>
+    public const string UpstreamBaseVersion = "2.4.0";
 
     /// <summary>Tên của dự án gốc; còn là tên tệp chạy và khóa registry tới khi T3b đổi xong (ADR-0003).</summary>
     public const string UpstreamName = "Filee";

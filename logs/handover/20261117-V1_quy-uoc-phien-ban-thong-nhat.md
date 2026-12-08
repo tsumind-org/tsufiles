@@ -92,4 +92,11 @@ Tám kiểu đặt thẻ cùng tồn tại, khó so sánh/đối chiếu phiên 
     => Bản đầu tiên theo khuôn mới PHẢI đính kèm thêm bộ tệp tên cũ `tsudev-files-26.M.DDNN-win-Setup.exe`,
     `tsudev-files-26.M.DDNN-SHA256SUMS.txt` (+ `.sig`) và bản Linux tương ứng, ít nhất tới khi 2.4.x hết dùng.
   - `packaging/package.json` `tagRegex` đang đòi hậu tố `-vn.N`: đổi cùng PR chuyển phiên bản.
+- **tsufiles - 09/12/2026 (Phase REL1 R0, bước 5 phần repo)**: `tests/TsuFiles.App.Tests/LegacyUpdaterCompatTests.cs` chép nguyên văn
+  `IsNewer/TryParse/FindFiles/VersionInName` của hai thẻ và chứng minh: `v26.M.DDNN` (ca biên tháng 1, ngày 01, NN 01/99) mới hơn
+  2.4.0/2.4.1; trong Release hai bộ tên, updater cũ chọn đúng `tsudev-files-<ver>-win-Setup.exe` + `-SHA256SUMS.txt` ⇒ KHÔNG cần
+  bản cầu nối. Mã: `<Version>` 26.12.0901 (thẻ ghi đè), FileVersion/AssemblyVersion `YY.M.DDNN.0`, `BuildNumber` 3, `tagRegex` mới,
+  tên tệp khuôn mới + giữ bộ tên cũ (`ReleaseNames.cs`, `build-installer.ps1`, `release.yml` dừng khi thiếu tệp), tệp gộp
+  `SHA256SUMS.txt`, Giới thiệu/`--version` "Dựa trên Filee 2.4.0", winget-manifest, website `/tai-ve/`. Linux tạm dừng (ADR-0008)
+  nên không đính kèm bản Linux. Scoop: phiếu HD-0063 ở `tsumind-org/scoop-bucket` (áp sau Publish). Còn: gắn thẻ + Publish (R5).
 

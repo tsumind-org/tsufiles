@@ -4,6 +4,7 @@
 // cancelled, 2 wrong arguments or a missing input, 3 nothing to convert.
 
 using System.Text.Json;
+using TsuFiles.Core;
 using TsuFiles.Core.Conversion;
 using TsuFiles.Core.Formats;
 using TsuFiles.Core.Localization;
@@ -39,6 +40,8 @@ internal static class Cli
                 return Success;
             case "version":
                 output.WriteLine($"tsufiles {Help.Version}");
+                // VERSIONING.md 2.3: bản Filee gốc làm nền ở dòng riêng (không qua T(): Brand() sẽ đổi chữ "Filee").
+                output.WriteLine((CliLanguage.IsVietnamese ? "Dựa trên " : "Based on ") + $"{ForkDefaults.UpstreamName} {ForkDefaults.UpstreamBaseVersion}");
                 return Success;
             case "share":
                 return await ShareCommand.RunAsync(options, output, errors, cancellationToken);

@@ -5,7 +5,7 @@ Bộ cài Setup.exe, cài theo người dùng (Scope: user), im lặng bằng th
 máy đã cài theo máy (/ALLUSERS) phải được Setup giữ phạm vi cũ (PreviousInstall.ScopeFor), không sinh mục cài thứ hai.
 
 Dùng:
-  python3 -I tools/winget-manifest.py --tag v2.4.2-vn.1 --sums <tệp SHA256SUMS> --ra <thư mục>
+  python3 -I tools/winget-manifest.py --tag v26.12.1001 --sums <tệp SHA256SUMS> --ra <thư mục>
       ghi <thư mục>/manifests/<chữ đầu>/<nhà phát hành>/<tên>/<phiên bản>/ (3 tệp: version, installer, locale vi-VN)
   python3 -I tools/winget-manifest.py --kiem
       tự kiểm với dữ liệu giả (không mạng, không ghi ra ngoài thư mục tạm), thoát 0 khi đạt
@@ -67,7 +67,7 @@ def sinh(pk: dict, tag: str, sums: dict[str, str]) -> tuple[str, dict[str, str]]
     # Nhóm có tên kiểu .NET/JS (?<ten>...) sang Python (?P<ten>...); không đụng lookbehind (?<= / (?<!.
     if not re.fullmatch(re.sub(r"\(\?<(?=[A-Za-z_])", "(?P<", rel["tagRegex"]), tag):
         raise Loi(f"thẻ {tag!r} không khớp release.tagRegex")
-    # Setup ghi DisplayVersion = nguyên thẻ bỏ "v" (release.yml truyền GITHUB_REF_NAME.TrimStart('v'), vd. 2.4.1-vn.1).
+    # Setup ghi DisplayVersion = nguyên thẻ bỏ "v" (release.yml truyền GITHUB_REF_NAME.TrimStart('v'), vd. 26.12.1001).
     tag_version = tag[1:] if tag.startswith("v") else tag
 
     asset = pk["assets"]["windows-x64-installer"]
@@ -155,23 +155,23 @@ def ghi(out: Path, folder: str, files: dict[str, str]) -> Path:
 
 def tu_kiem() -> int:
     pk = json.loads(PACKAGE.read_text(encoding="utf-8"))
-    tag = "v9.8.7-vn.2"
+    tag = "v27.1.0102"
     name = pk["assets"]["windows-x64-installer"]["file"].replace("{tagVersion}", tag[1:])
     sha = "ab" * 32
     folder, files = sinh(pk, tag, doc_sums(f"{'cd' * 32}  khac.zip\n{sha} *{name}\n"))
     loi = []
     inst = files[f"{pk['winget']}.installer.yaml"]
     for can in (
-        'Scope: "user"', "InstallerType: exe", f"InstallerSha256: {sha.upper()}", 'DisplayVersion: "9.8.7-vn.2"',
+        'Scope: "user"', "InstallerType: exe", f"InstallerSha256: {sha.upper()}", 'DisplayVersion: "27.1.0102"',
         '"/VERYSILENT /SUPPRESSMSGBOXES /NORESTART"', f"/releases/download/{tag}/{name}",
     ):
         if can not in inst:
             loi.append(f"installer thiếu: {can}")
     if "/CURRENTUSER" in inst or "/ALLUSERS" in inst:
         loi.append("installer không được ép phạm vi (/CURRENTUSER, /ALLUSERS)")
-    if not folder.endswith("/9.8.7-vn.2") or len(files) != 3:
+    if not folder.endswith("/27.1.0102") or len(files) != 3:
         loi.append(f"thư mục/tệp sai: {folder} {sorted(files)}")
-    for bad_tag, bad_sums in (("2.4.2", f"{sha}  {name}"), (tag, f"{sha}  khac.exe"), (tag, "khong-phai-sha  x")):
+    for bad_tag, bad_sums in (("27.1.0102", f"{sha}  {name}"), ("v2.4.2-vn.1", f"{sha}  {name}"), (tag, f"{sha}  khac.exe"), (tag, "khong-phai-sha  x")):
         try:
             sinh(pk, bad_tag, doc_sums(bad_sums))
             loi.append(f"phải từ chối: {bad_tag} / {bad_sums[:20]}")

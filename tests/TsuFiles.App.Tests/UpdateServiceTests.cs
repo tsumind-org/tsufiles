@@ -78,51 +78,51 @@ public class UpdateServiceTests
 
     // ───────── In-app update: find, download and verify the installer ─────────
 
-    private const string Base = "https://example.test/v9.9.9/";
+    private const string Base = "https://example.test/v99.9.9/";
 
     [Fact]
     public void Release_files_are_the_installer_and_the_checksums()
     {
         using var release = JsonDocument.Parse($$"""
-            {"tag_name": "v9.9.9", "assets": [
-              {"name": "Filee-9.9.9-SHA256SUMS.txt", "size": 189, "browser_download_url": "{{Base}}Filee-9.9.9-SHA256SUMS.txt"},
-              {"name": "Filee-9.9.9-win-Portable.zip", "size": 5, "browser_download_url": "{{Base}}Filee-9.9.9-win-Portable.zip"},
-              {"name": "Filee-9.9.9-win-Setup.exe", "size": 1234, "browser_download_url": "{{Base}}Filee-9.9.9-win-Setup.exe"}
+            {"tag_name": "v99.9.9", "assets": [
+              {"name": "Filee-99.9.9-SHA256SUMS.txt", "size": 189, "browser_download_url": "{{Base}}Filee-99.9.9-SHA256SUMS.txt"},
+              {"name": "Filee-99.9.9-win-Portable.zip", "size": 5, "browser_download_url": "{{Base}}Filee-99.9.9-win-Portable.zip"},
+              {"name": "Filee-99.9.9-win-Setup.exe", "size": 1234, "browser_download_url": "{{Base}}Filee-99.9.9-win-Setup.exe"}
             ]}
             """);
 
         var (installer, checksums) = UpdateService.FindFiles(release.RootElement);
 
-        Assert.Equal(new UpdateService.ReleaseFile("Filee-9.9.9-win-Setup.exe", Base + "Filee-9.9.9-win-Setup.exe", 1234), installer);
-        Assert.Equal("Filee-9.9.9-SHA256SUMS.txt", checksums?.Name);
+        Assert.Equal(new UpdateService.ReleaseFile("Filee-99.9.9-win-Setup.exe", Base + "Filee-99.9.9-win-Setup.exe", 1234), installer);
+        Assert.Equal("Filee-99.9.9-SHA256SUMS.txt", checksums?.Name);
     }
 
     [Fact]
     public void Release_files_picks_windows_installer_and_exact_checksums_even_when_linux_and_mac_are_present()
     {
         using var release = JsonDocument.Parse($$"""
-            {"tag_name": "v9.9.9", "assets": [
-              {"name": "Filee-9.9.9-linux-arm64-SHA256SUMS.txt", "size": 189, "browser_download_url": "{{Base}}Filee-9.9.9-linux-arm64-SHA256SUMS.txt"},
-              {"name": "Filee-9.9.9-linux-x64-SHA256SUMS.txt", "size": 189, "browser_download_url": "{{Base}}Filee-9.9.9-linux-x64-SHA256SUMS.txt"},
-              {"name": "Filee-9.9.9-osx-arm64-SHA256SUMS.txt", "size": 189, "browser_download_url": "{{Base}}Filee-9.9.9-osx-arm64-SHA256SUMS.txt"},
-              {"name": "Filee-9.9.9-osx-x64-SHA256SUMS.txt", "size": 189, "browser_download_url": "{{Base}}Filee-9.9.9-osx-x64-SHA256SUMS.txt"},
-              {"name": "Filee-9.9.9-SHA256SUMS.txt", "size": 189, "browser_download_url": "{{Base}}Filee-9.9.9-SHA256SUMS.txt"},
-              {"name": "Filee-9.9.9-win-Portable.zip", "size": 5000, "browser_download_url": "{{Base}}Filee-9.9.9-win-Portable.zip"},
-              {"name": "Filee-9.9.9-win-Setup.exe", "size": 6000, "browser_download_url": "{{Base}}Filee-9.9.9-win-Setup.exe"}
+            {"tag_name": "v99.9.9", "assets": [
+              {"name": "Filee-99.9.9-linux-arm64-SHA256SUMS.txt", "size": 189, "browser_download_url": "{{Base}}Filee-99.9.9-linux-arm64-SHA256SUMS.txt"},
+              {"name": "Filee-99.9.9-linux-x64-SHA256SUMS.txt", "size": 189, "browser_download_url": "{{Base}}Filee-99.9.9-linux-x64-SHA256SUMS.txt"},
+              {"name": "Filee-99.9.9-osx-arm64-SHA256SUMS.txt", "size": 189, "browser_download_url": "{{Base}}Filee-99.9.9-osx-arm64-SHA256SUMS.txt"},
+              {"name": "Filee-99.9.9-osx-x64-SHA256SUMS.txt", "size": 189, "browser_download_url": "{{Base}}Filee-99.9.9-osx-x64-SHA256SUMS.txt"},
+              {"name": "Filee-99.9.9-SHA256SUMS.txt", "size": 189, "browser_download_url": "{{Base}}Filee-99.9.9-SHA256SUMS.txt"},
+              {"name": "Filee-99.9.9-win-Portable.zip", "size": 5000, "browser_download_url": "{{Base}}Filee-99.9.9-win-Portable.zip"},
+              {"name": "Filee-99.9.9-win-Setup.exe", "size": 6000, "browser_download_url": "{{Base}}Filee-99.9.9-win-Setup.exe"}
             ]}
             """);
 
         var (installer, checksums) = UpdateService.FindFiles(release.RootElement);
-        Assert.Equal("Filee-9.9.9-win-Setup.exe", installer?.Name);
-        Assert.Equal("Filee-9.9.9-SHA256SUMS.txt", checksums?.Name);
+        Assert.Equal("Filee-99.9.9-win-Setup.exe", installer?.Name);
+        Assert.Equal("Filee-99.9.9-SHA256SUMS.txt", checksums?.Name);
     }
 
     [Fact]
     public void Release_without_files_or_with_plain_http_links_has_no_installer()
     {
-        using var empty = JsonDocument.Parse("""{"tag_name": "v9.9.9"}""");
+        using var empty = JsonDocument.Parse("""{"tag_name": "v99.9.9"}""");
         using var http = JsonDocument.Parse("""
-            {"assets": [{"name": "Filee-9.9.9-win-Setup.exe", "size": 1, "browser_download_url": "http://example.test/a.exe"}]}
+            {"assets": [{"name": "Filee-99.9.9-win-Setup.exe", "size": 1, "browser_download_url": "http://example.test/a.exe"}]}
             """);
 
         Assert.Equal((null, null), UpdateService.FindFiles(empty.RootElement));
@@ -133,12 +133,12 @@ public class UpdateServiceTests
     public void Checksum_lines_are_matched_by_file_name()
     {
         var hash = new string('A', 64);
-        var sums = $"{new string('1', 64)}  Filee-9.9.9-win-Portable.zip\r\n{hash}  Filee-9.9.9-win-Setup.exe\r\n";
+        var sums = $"{new string('1', 64)}  Filee-99.9.9-win-Portable.zip\r\n{hash}  Filee-99.9.9-win-Setup.exe\r\n";
 
-        Assert.Equal(hash.ToLowerInvariant(), UpdateService.ParseChecksum(sums, "Filee-9.9.9-win-Setup.exe"));
-        Assert.Equal(hash.ToLowerInvariant(), UpdateService.ParseChecksum($"{hash} *Filee-9.9.9-win-Setup.exe", "Filee-9.9.9-win-Setup.exe"));
-        Assert.Null(UpdateService.ParseChecksum(sums, "Filee-9.9.8-win-Setup.exe"));
-        Assert.Null(UpdateService.ParseChecksum("tooshort  Filee-9.9.9-win-Setup.exe", "Filee-9.9.9-win-Setup.exe"));
+        Assert.Equal(hash.ToLowerInvariant(), UpdateService.ParseChecksum(sums, "Filee-99.9.9-win-Setup.exe"));
+        Assert.Equal(hash.ToLowerInvariant(), UpdateService.ParseChecksum($"{hash} *Filee-99.9.9-win-Setup.exe", "Filee-99.9.9-win-Setup.exe"));
+        Assert.Null(UpdateService.ParseChecksum(sums, "Filee-99.9.8-win-Setup.exe"));
+        Assert.Null(UpdateService.ParseChecksum("tooshort  Filee-99.9.9-win-Setup.exe", "Filee-99.9.9-win-Setup.exe"));
     }
 
     [Fact]
@@ -148,12 +148,12 @@ public class UpdateServiceTests
         var network = new FakeRelease(installer, Sha256(installer));
         var updates = Updates(network, installer.Length);
         var folder = TempFolder();
-        File.WriteAllText(Path.Combine(folder, "Filee-9.9.8-win-Setup.exe"), "an older download");
+        File.WriteAllText(Path.Combine(folder, "Filee-99.9.8-win-Setup.exe"), "an older download");
         var progress = new List<int>();
 
         var path = await updates.DownloadInstallerAsync(folder, new SyncProgress(progress.Add), TestContext.Current.CancellationToken);
 
-        Assert.Equal(Path.Combine(folder, "Filee-9.9.9-win-Setup.exe"), path);
+        Assert.Equal(Path.Combine(folder, "Filee-99.9.9-win-Setup.exe"), path);
         Assert.Equal(installer, File.ReadAllBytes(path));
         Assert.Equal([path], Directory.GetFiles(folder)); // the older download and the .part file are gone
         Assert.Equal(100, progress[^1]);
@@ -191,7 +191,7 @@ public class UpdateServiceTests
     public async Task Checksum_file_without_the_installer_fails()
     {
         var installer = RandomNumberGenerator.GetBytes(1_000);
-        var updates = Updates(new FakeRelease(installer, Sha256(installer), sumsName: "Filee-9.9.8-win-Setup.exe"), installer.Length);
+        var updates = Updates(new FakeRelease(installer, Sha256(installer), sumsName: "Filee-99.9.8-win-Setup.exe"), installer.Length);
 
         await Assert.ThrowsAsync<InvalidDataException>(() =>
             updates.DownloadInstallerAsync(TempFolder(), null, TestContext.Current.CancellationToken));
@@ -221,7 +221,7 @@ public class UpdateServiceTests
     [Fact]
     public void Installer_signed_by_the_same_publisher_is_kept()
     {
-        var path = Path.Combine(TempFolder(), "Filee-9.9.9-win-Setup.exe");
+        var path = Path.Combine(TempFolder(), "Filee-99.9.9-win-Setup.exe");
         File.WriteAllText(path, "setup");
 
         Signed(Publisher, Publisher).CheckPublisher(path);
@@ -232,7 +232,7 @@ public class UpdateServiceTests
     [Fact]
     public void Installer_signed_with_a_renewed_certificate_of_the_same_publisher_is_kept()
     {
-        var path = Path.Combine(TempFolder(), "Filee-9.9.9-win-Setup.exe");
+        var path = Path.Combine(TempFolder(), "Filee-99.9.9-win-Setup.exe");
         File.WriteAllText(path, "setup");
 
         Signed(Publisher, Publisher with { KeySha256 = new string('b', 64) }).CheckPublisher(path);
@@ -246,7 +246,7 @@ public class UpdateServiceTests
     [InlineData(null)] // not signed, or signed with a certificate Windows does not trust
     public void Installer_signed_by_anyone_else_is_thrown_away(string? who)
     {
-        var path = Path.Combine(TempFolder(), "Filee-9.9.9-win-Setup.exe");
+        var path = Path.Combine(TempFolder(), "Filee-99.9.9-win-Setup.exe");
         File.WriteAllText(path, "setup");
         var signer = who switch
         {
@@ -264,7 +264,7 @@ public class UpdateServiceTests
     {
         // Offline or behind a proxy, the signature is fine but the certificate authority can't be asked: the
         // installer is still thrown away, and the log says why instead of blaming the publisher.
-        var path = Path.Combine(TempFolder(), "Filee-9.9.9-win-Setup.exe");
+        var path = Path.Combine(TempFolder(), "Filee-99.9.9-win-Setup.exe");
         File.WriteAllText(path, "setup");
         var updates = new UpdateService(NullLogger<UpdateService>.Instance, new FakeNetwork("no network"))
         {
@@ -301,7 +301,7 @@ public class UpdateServiceTests
     public void Unsigned_copy_keeps_to_the_checksum()
     {
         // Built from source: there is no publisher to compare with, so the installer is not refused for its signature.
-        var path = Path.Combine(TempFolder(), "Filee-9.9.9-win-Setup.exe");
+        var path = Path.Combine(TempFolder(), "Filee-99.9.9-win-Setup.exe");
         File.WriteAllText(path, "setup");
 
         Signed(null, null).CheckPublisher(path);
@@ -344,8 +344,8 @@ public class UpdateServiceTests
     private static UpdateService Updates(FakeRelease network, long installerSize)
     {
         var updates = new UpdateService(NullLogger<UpdateService>.Instance, network);
-        updates.UseRelease(new UpdateService.ReleaseFile("Filee-9.9.9-win-Setup.exe", Base + "Filee-9.9.9-win-Setup.exe", installerSize),
-            new UpdateService.ReleaseFile("Filee-9.9.9-SHA256SUMS.txt", Base + "Filee-9.9.9-SHA256SUMS.txt", 100));
+        updates.UseRelease(new UpdateService.ReleaseFile("Filee-99.9.9-win-Setup.exe", Base + "Filee-99.9.9-win-Setup.exe", installerSize),
+            new UpdateService.ReleaseFile("Filee-99.9.9-SHA256SUMS.txt", Base + "Filee-99.9.9-SHA256SUMS.txt", 100));
         return updates;
     }
 
@@ -365,7 +365,7 @@ public class UpdateServiceTests
     }
 
     /// <summary>Serves a release's checksum file and installer.</summary>
-    private sealed class FakeRelease(byte[] installer, string hash, string sumsName = "Filee-9.9.9-win-Setup.exe",
+    private sealed class FakeRelease(byte[] installer, string hash, string sumsName = "Filee-99.9.9-win-Setup.exe",
         HttpStatusCode installerStatus = HttpStatusCode.OK) : HttpMessageHandler
     {
         public int InstallerRequests { get; private set; }
@@ -376,7 +376,7 @@ public class UpdateServiceTests
             if (url.EndsWith("SHA256SUMS.txt", StringComparison.Ordinal))
                 return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
                 {
-                    Content = new StringContent($"{new string('1', 64)}  Filee-9.9.9-win-Portable.zip\n{hash}  {sumsName}\n", Encoding.ASCII),
+                    Content = new StringContent($"{new string('1', 64)}  Filee-99.9.9-win-Portable.zip\n{hash}  {sumsName}\n", Encoding.ASCII),
                 });
             if (url.EndsWith("-win-Setup.exe", StringComparison.Ordinal))
             {
@@ -407,17 +407,17 @@ public class UpdateServiceTests
     [AvaloniaFact] // the check publishes its answer on the UI thread
     public async Task Update_installs_the_release_that_is_latest_now_not_the_one_found_earlier()
     {
-        // An earlier check found 9.9.9; 9.9.10 came out before Update was pressed.
-        var updates = new UpdateService(NullLogger<UpdateService>.Instance, new LatestRelease("v9.9.10")) { TargetPlatform = "win" };
-        updates.UseRelease(new UpdateService.ReleaseFile("Filee-9.9.9-win-Setup.exe", Base + "Filee-9.9.9-win-Setup.exe", 1),
-            new UpdateService.ReleaseFile("Filee-9.9.9-SHA256SUMS.txt", Base + "Filee-9.9.9-SHA256SUMS.txt", 1));
+        // An earlier check found 99.9.9; 99.9.10 came out before Update was pressed.
+        var updates = new UpdateService(NullLogger<UpdateService>.Instance, new LatestRelease("v99.9.10")) { TargetPlatform = "win" };
+        updates.UseRelease(new UpdateService.ReleaseFile("Filee-99.9.9-win-Setup.exe", Base + "Filee-99.9.9-win-Setup.exe", 1),
+            new UpdateService.ReleaseFile("Filee-99.9.9-SHA256SUMS.txt", Base + "Filee-99.9.9-SHA256SUMS.txt", 1));
         var announced = 0;
         updates.UpdateFound += (_, _) => announced++;
 
         Assert.True(await updates.RefreshAsync(announce: false));
 
-        Assert.Equal("Filee-9.9.10-win-Setup.exe", updates.Installer!.Name);
-        Assert.Equal("9.9.10", updates.LatestVersion);
+        Assert.Equal("Filee-99.9.10-win-Setup.exe", updates.Installer!.Name);
+        Assert.Equal("99.9.10", updates.LatestVersion);
         Assert.Equal(0, announced); // no second notice while updating
     }
 
@@ -617,12 +617,12 @@ public class UpdateServiceTests
     {
         var tarBytes = CreateTarGz(writer =>
         {
-            AddFileEntry(writer, "Filee-9.9.9-linux-x64/TsuFiles", "#!/bin/sh\nexit 0\n");
-            AddFileEntry(writer, "Filee-9.9.9-linux-x64/install.sh", "#!/bin/sh\nexit 0\n");
-            AddFileEntry(writer, "Filee-9.9.9-linux-x64/filee.png", "png data");
+            AddFileEntry(writer, "Filee-99.9.9-linux-x64/TsuFiles", "#!/bin/sh\nexit 0\n");
+            AddFileEntry(writer, "Filee-99.9.9-linux-x64/install.sh", "#!/bin/sh\nexit 0\n");
+            AddFileEntry(writer, "Filee-99.9.9-linux-x64/filee.png", "png data");
         });
         var hash = Sha256(tarBytes);
-        var network = new FakeLinuxRelease(tarBytes, hash, "Filee-9.9.9-linux-x64.tar.gz", "9.9.9");
+        var network = new FakeLinuxRelease(tarBytes, hash, "Filee-99.9.9-linux-x64.tar.gz", "99.9.9");
 
         var mockInstallDir = TempFolder();
 
@@ -633,8 +633,8 @@ public class UpdateServiceTests
             LinuxInstallDirectoryOverride = mockInstallDir,
         };
         updates.UseRelease(
-            new UpdateService.ReleaseFile("Filee-9.9.9-linux-x64.tar.gz", Base + "Filee-9.9.9-linux-x64.tar.gz", tarBytes.Length),
-            new UpdateService.ReleaseFile("Filee-9.9.9-linux-x64-SHA256SUMS.txt", Base + "Filee-9.9.9-linux-x64-SHA256SUMS.txt", 100));
+            new UpdateService.ReleaseFile("Filee-99.9.9-linux-x64.tar.gz", Base + "Filee-99.9.9-linux-x64.tar.gz", tarBytes.Length),
+            new UpdateService.ReleaseFile("Filee-99.9.9-linux-x64-SHA256SUMS.txt", Base + "Filee-99.9.9-linux-x64-SHA256SUMS.txt", 100));
 
         var processes = new List<ProcessStartInfo>();
         var shutdownRequested = false;
@@ -673,12 +673,12 @@ public class UpdateServiceTests
     {
         var tarBytes = CreateTarGz(writer =>
         {
-            AddFileEntry(writer, "Filee-9.9.9-linux-x64/TsuFiles", "#!/bin/sh\nexit 0\n");
-            AddFileEntry(writer, "Filee-9.9.9-linux-x64/install.sh", "#!/bin/sh\nexit 0\n");
-            AddFileEntry(writer, "Filee-9.9.9-linux-x64/filee.png", "png data");
+            AddFileEntry(writer, "Filee-99.9.9-linux-x64/TsuFiles", "#!/bin/sh\nexit 0\n");
+            AddFileEntry(writer, "Filee-99.9.9-linux-x64/install.sh", "#!/bin/sh\nexit 0\n");
+            AddFileEntry(writer, "Filee-99.9.9-linux-x64/filee.png", "png data");
         });
         var hash = Sha256(tarBytes);
-        var network = new FakeLinuxRelease(tarBytes, hash, "Filee-9.9.9-linux-x64.tar.gz", "9.9.9");
+        var network = new FakeLinuxRelease(tarBytes, hash, "Filee-99.9.9-linux-x64.tar.gz", "99.9.9");
 
         var mockInstallDir = TempFolder();
 
@@ -689,8 +689,8 @@ public class UpdateServiceTests
             LinuxInstallDirectoryOverride = mockInstallDir,
         };
         updates.UseRelease(
-            new UpdateService.ReleaseFile("Filee-9.9.9-linux-x64.tar.gz", Base + "Filee-9.9.9-linux-x64.tar.gz", tarBytes.Length),
-            new UpdateService.ReleaseFile("Filee-9.9.9-linux-x64-SHA256SUMS.txt", Base + "Filee-9.9.9-linux-x64-SHA256SUMS.txt", 100));
+            new UpdateService.ReleaseFile("Filee-99.9.9-linux-x64.tar.gz", Base + "Filee-99.9.9-linux-x64.tar.gz", tarBytes.Length),
+            new UpdateService.ReleaseFile("Filee-99.9.9-linux-x64-SHA256SUMS.txt", Base + "Filee-99.9.9-linux-x64-SHA256SUMS.txt", 100));
 
         var failedCount = 0;
         updates.UpdateFailed += (_, _) => failedCount++;
@@ -841,8 +841,8 @@ public class UpdateServiceTests
                              | UnixFileMode.GroupRead | UnixFileMode.GroupExecute | UnixFileMode.OtherRead | UnixFileMode.OtherExecute;
             var setgidMode = UnixFileMode.SetGroup | UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute
                              | UnixFileMode.GroupRead | UnixFileMode.GroupExecute | UnixFileMode.OtherRead | UnixFileMode.OtherExecute;
-            AddFileEntry(writer, "Filee-9.9.9-linux-x64/TsuFiles", "#!/bin/sh\nexit 0\n", setuidMode);
-            AddFileEntry(writer, "Filee-9.9.9-linux-x64/install.sh", "#!/bin/sh\nexit 0\n", setgidMode);
+            AddFileEntry(writer, "Filee-99.9.9-linux-x64/TsuFiles", "#!/bin/sh\nexit 0\n", setuidMode);
+            AddFileEntry(writer, "Filee-99.9.9-linux-x64/install.sh", "#!/bin/sh\nexit 0\n", setgidMode);
         });
         var archiveFile = Path.Combine(TempFolder(), "payload.tar.gz");
         File.WriteAllBytes(archiveFile, tarBytes);
@@ -1148,7 +1148,7 @@ public class UpdateServiceTests
         writer.WriteEntry(entry);
     }
 
-    private sealed class FakeLinuxRelease(byte[] archive, string hash, string sumsArtifact = "Filee-9.9.9-linux-x64.tar.gz", string version = "9.9.9") : HttpMessageHandler
+    private sealed class FakeLinuxRelease(byte[] archive, string hash, string sumsArtifact = "Filee-99.9.9-linux-x64.tar.gz", string version = "99.9.9") : HttpMessageHandler
     {
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {

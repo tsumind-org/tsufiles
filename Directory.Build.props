@@ -20,7 +20,14 @@
          restore của bản vá khẩn; mức cao/nghiêm trọng (NU1903/NU1904) là lỗi. Dependabot + Scorecard theo dõi cả hai. -->
     <WarningsNotAsErrors>$(WarningsNotAsErrors);NU1901;NU1902</WarningsNotAsErrors>
 
-    <Version>2.4.1</Version>
+    <!-- TsuFiles: khuôn YY.M.DDNN (bộ quy ước VERSIONING.md 2.1-2.2, Phase REL1 R0) từ bản sau 2.4.1-vn.1; bản phát hành lấy
+         phiên bản từ thẻ (release.yml truyền -p:Version), giá trị ở đây chỉ cho bản tự dựng. Updater 2.4.x đã cài coi
+         26.M.DDNN là mới hơn (tests/TsuFiles.App.Tests/LegacyUpdaterCompatTests.cs). FileVersion/AssemblyVersion 4 phần
+         YY.M.DDNN.0, bỏ hậu tố -beta.N/-rc.N. -->
+    <Version>26.12.0901</Version>
+    <TsuFilesVersionCore>$([System.Text.RegularExpressions.Regex]::Match('$(Version)', '^\d+\.\d+\.\d+').Value)</TsuFilesVersionCore>
+    <FileVersion>$(TsuFilesVersionCore).0</FileVersion>
+    <AssemblyVersion>$(TsuFilesVersionCore).0</AssemblyVersion>
     <!-- TsuFiles: tên hiển thị trong thuộc tính tệp (ProductName); tệp chạy ứng dụng là TsuFiles từ bản 2.4.1 (ADR-0003 T3b). -->
     <Product>TsuFiles</Product>
     <!-- TsuFiles: siêu dữ liệu nhà phát hành theo ECOSYSTEM_IDENTITY 2.3 (Company, Copyright). Thông báo bản

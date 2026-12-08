@@ -199,8 +199,23 @@ if ($Portable) {
     $files += $zip
 }
 
-# Checksums for people who verify their download.
+# TsuFiles (REL1 R0, VERSIONING.md 2.2 + 2.4): x64 còn mang bộ tên khuôn mới (src/TsuFiles.Core/ReleaseNames.cs) - cùng nội dung,
+# chép từ bộ tên cũ ở trên. Bộ tên cũ GIỮ cho trình cập nhật 2.4.x đã cài (chỉ tìm -win-Setup.exe + -SHA256SUMS.txt).
+$allSums = @()
+if ($Runtime -eq 'win-x64') {
+    $newSetup = Join-Path $OutputDir "tsufiles_$($Version)_windows-x64-setup.exe"
+    Copy-Item -LiteralPath $setupExe -Destination $newSetup -Force
+    $files += $newSetup
+    if ($Portable) {
+        $newZip = Join-Path $OutputDir "tsufiles_$($Version)_windows-x64-portable.zip"
+        Copy-Item -LiteralPath $zip -Destination $newZip -Force
+        $files += $newZip
+    }
+    $allSums += Join-Path $OutputDir 'SHA256SUMS.txt'
+}
+
+# Checksums for people who verify their download. Both files list every package (old and new names).
 $sums = Join-Path $OutputDir $(if ($Runtime -eq 'win-x64') { "tsudev-files-$Version-SHA256SUMS.txt" } else { "$prefix-SHA256SUMS.txt" })
-$files | ForEach-Object { "$((Get-FileHash $_ -Algorithm SHA256).Hash.ToLowerInvariant())  $(Split-Path $_ -Leaf)" } |
-    Set-Content $sums -Encoding ascii
-Get-Item ($files + $sums) | Format-Table Name, Length
+$lines = $files | ForEach-Object { "$((Get-FileHash $_ -Algorithm SHA256).Hash.ToLowerInvariant())  $(Split-Path $_ -Leaf)" }
+foreach ($file in @($sums) + $allSums) { $lines | Set-Content $file -Encoding ascii }
+Get-Item ($files + $sums + $allSums) | Format-Table Name, Length

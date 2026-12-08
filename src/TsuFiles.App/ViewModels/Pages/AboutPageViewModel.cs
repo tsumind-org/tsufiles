@@ -4,6 +4,7 @@ using Avalonia.Platform;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using TsuFiles.App.Services;
+using TsuFiles.Core;
 using TsuFiles.Core.Localization;
 using TsuFiles.Core.Settings;
 
@@ -24,6 +25,8 @@ public sealed partial class AboutPageViewModel : ObservableObject, IDisposable
         _whatsNew = whatsNew;
         Version = loc.Format("about.version", UpdateService.CurrentVersion);
         VersionBadge = "v" + UpdateService.CurrentVersion;
+        // VERSIONING.md 2.3: bản Filee gốc làm nền ("Dựa trên Filee 2.4.0"); tên đi qua tham số để Brand() không đổi nó.
+        BasedOn = loc.Format("about.based_on", $"{ForkDefaults.UpstreamName} {ForkDefaults.UpstreamBaseVersion}");
         if (whatsNew?.Latest is { } deck)
             WhatsNewText = loc.Format("whats_new.about_link", deck.DisplayVersion);
         _checkForUpdates = store.Settings.CheckForUpdates;
@@ -32,6 +35,9 @@ public sealed partial class AboutPageViewModel : ObservableObject, IDisposable
     }
 
     public string Version { get; }
+
+    /// <summary>"Dựa trên Filee 2.4.0".</summary>
+    public string BasedOn { get; }
 
     /// <summary>The version as shown in the pill next to the name ("v2.3.0"); the "v" is not translated.</summary>
     public string VersionBadge { get; }

@@ -1215,6 +1215,7 @@
   "common.search": "Search",
   "common.retry": "Retry",
   "about.version": "Version {0}",
+  "about.based_on": "Based on {0}",
   "about.license": "TsuFiles is free software under the MIT license.",
   "about.notices": "Third-party notices",
   "about.github": "GitHub repository",

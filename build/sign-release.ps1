@@ -95,7 +95,10 @@ finally {
 
 # TsuFiles: tệp phát hành mang tên hiển thị (ForkDefaults.ReleaseFilePrefix).
 $setup = Join-Path $out "tsudev-files-$Version-win-Setup.exe"
-$files = @($setup, (Join-Path $out "tsudev-files-$Version-win-Portable.zip"), (Join-Path $out "tsudev-files-$Version-SHA256SUMS.txt"))
+# REL1 R0: cùng bộ tên khuôn mới mà build-installer.ps1 chép ra (src/TsuFiles.Core/ReleaseNames.cs).
+$files = @($setup, (Join-Path $out "tsudev-files-$Version-win-Portable.zip"), (Join-Path $out "tsudev-files-$Version-SHA256SUMS.txt"),
+    (Join-Path $out "tsufiles_$($Version)_windows-x64-setup.exe"), (Join-Path $out "tsufiles_$($Version)_windows-x64-portable.zip"),
+    (Join-Path $out 'SHA256SUMS.txt'))
 foreach ($file in $files) { if (-not (Test-Path $file)) { throw "$file was not written." } }
 
 # The signed Setup still finds its payload, and what it installs is signed, the uninstaller too.
@@ -121,7 +124,7 @@ if ($UpdateKey) {
     $sums = Join-Path $work 'sums'
     New-Item -ItemType Directory -Force -Path $sums | Out-Null
     Invoke-Checked 'gh release download' { gh release download $tag --pattern '*SHA256SUMS.txt' --dir $sums --clobber }
-    Copy-Item (Join-Path $out "tsudev-files-$Version-SHA256SUMS.txt") $sums -Force
+    Copy-Item (Join-Path $out "tsudev-files-$Version-SHA256SUMS.txt"), (Join-Path $out 'SHA256SUMS.txt') $sums -Force
     $signatures = @(& (Join-Path $PSScriptRoot 'sign-checksums.ps1') -Folder $sums -PrivateKeyPath $UpdateKey -PublicKey $publicKey)
 }
 
@@ -135,7 +138,9 @@ if ($publicKey) {
     if ($unsigned.Count) { throw "Not signed on the draft of ${tag}: $($unsigned -join ', '). Run again with -UpdateKey." }
 }
 if ($Publish) {
-    Invoke-Checked 'gh release edit' { gh release edit $tag --draft=false --latest }
+    # Bản thử (-beta.N/-rc.N) không được thành Latest: updater đọc /releases/latest (VERSIONING.md 2.2).
+    $latest = if ($Version -like '*-*') { '--prerelease' } else { '--latest' }
+    Invoke-Checked 'gh release edit' { gh release edit $tag --draft=false $latest }
     Write-Host "published $tag"
 }
 else {

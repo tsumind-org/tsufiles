@@ -113,6 +113,12 @@ en: Links dragged from a browser (without the file) are no longer downloaded by 
 
 ### Chi tiết (tiếng Việt)
 
+- **Số phiên bản theo ngày** (Phase REL1 R0, bộ quy ước `VERSIONING.md` 2.2): từ bản này phiên bản là `YY.M.DDNN` (ví dụ
+  `26.12.1001` = bản đầu ngày 10/12/2026), thẻ `v26.12.1001`; màn Giới thiệu và `tsufiles --version` ghi thêm "Dựa trên Filee
+  2.4.0". Tệp tải về đổi tên thành `tsufiles_<phiên bản>_windows-x64-setup.exe`, `tsufiles_<phiên bản>_windows-x64-portable.zip`
+  và một tệp kiểm `SHA256SUMS.txt` (ký kèm `.sig`). Release vẫn có thêm bộ tên cũ `tsudev-files-<phiên bản>-win-Setup.exe`,
+  `-win-Portable.zip`, `-SHA256SUMS.txt` cùng nội dung để bản 2.4.0/2.4.1 đã cài tự nhận bản mới (test chứng minh trên đúng mã
+  trình cập nhật của hai bản đó).
 - **Cập nhật một chạm** (Phase CN2c, `APP_INTEGRITY.md` mục 2.7): hộp cập nhật hiện tiến trình tải và có nút Huỷ (xoá
   bản tải dở); lỗi ở bước nào cũng chỉ một câu kèm **Thử lại** và liên kết **Tải thủ công**, không tự mở trình duyệt. Trước
   khi cài, TsuFiles hỏi lưu Siêu dữ liệu đang sửa; bộ cài chạy ngầm không cửa sổ rồi mở lại đúng trang bạn đang xem. Cài
