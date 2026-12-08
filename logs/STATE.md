@@ -27,6 +27,10 @@
       mục (2) chờ phiếu con.
 - [ ] ⚡ TIẾP THEO: (1) TG4 XONG 04/12 (G4a-G4f #214-#219, schema 84-89; số đo trong `docs/PLAN.md`). Kế: TG5 (tăng cường
       văn phòng - chủ dự án nhắc lại 03/12: ưu tiên PNG, JPG, WEBP, DOC, DOCX, XLS, XLSX, PDF cho nhân viên văn phòng VN). (2) Phase WEB2 chuẩn hoá website. Rồi INT1 đợt 2. NB1R còn: đo chế độ máy bay + proxy trên Windows trước phát hành.
+- [ ] 08/12 (phiên tiếp CN2): rà sâu HD-0061 lần đầu (`logs/RA_QUET.md`, bộ quy ước sync v13.62.0): 2 vi phạm - (1) job "Deploy production"
+      của `website.yml` đỏ từ 07/12 vì `files.tsudev.com` nay trả 301 (chuyển hướng tầng zone, D-18): bước kiểm đổi sang "mới 200, cũ 301
+      về đúng tên mới"; (2) Scorecard Branch-Protection điểm 5 là trần ADR-0011 - lý do ở `docs/THREAT_MODEL.md` 6.1, phiếu XD-0034 gửi bộ
+      quy ước (đề xuất `--cong` bỏ qua khi ruleset đạt RQ1). Còn chỉ báo: 10 phiếu MỞ > 7 ngày, 51 nhánh xa đã gộp chưa xoá.
 - [ ] 08/12 (phiên tsufiles-8f): bộ quy ước v13.54.0 gộp (#226, làn C, rà độc lập ĐẠT); `duyet-pr.py` làn C ADR-0024 chạy được trên
       máy (không còn thoát 3). Bản quyền (HD-0009 + HD-0046 mục 4): PR #227 - `LICENSE` chỉ TsuMIND, bản quyền Filee nguyên văn sang
       `THIRD-PARTY-NOTICES.md`, hai tệp rời trong bản Windows. Phiếu: HD-0007 xong phần cổng (CI `security.yml` đã chạy

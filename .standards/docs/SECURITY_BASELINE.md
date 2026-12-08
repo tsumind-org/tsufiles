@@ -1,4 +1,4 @@
-# CHUẨN BẢO MẬT BẮT BUỘC - mọi project/tool/phần mềm TsuMIND (v3.20.0)
+# CHUẨN BẢO MẬT BẮT BUỘC - mọi project/tool/phần mềm TsuMIND (v3.22.0)
 
 > **Bất khả xâm phạm.** File này là chuẩn tối thiểu, không phải danh sách gợi ý.
 >
@@ -217,9 +217,30 @@ mở quá 7 ngày; workflow nhánh mặc định xanh; ruleset đúng mẫu ADR-
    `non_provider_patterns`/`validity_checks` `disabled` là trạng thái chấp nhận (mục 11.1).
 7. **Báo về**: số "sau" từng loại + PR vào "Kết quả" phiếu con `RQ1`, nhắn phiên điều phối; điều phối ghi `logs/RQ1_TRACKER.md`.
 
-**Cổng định kỳ**: phiên điều phối chạy `gh-ra-quet.sh --tom-tat --cong` cho mọi repo hằng tuần (`--kiem` của điều phối; workflow lịch
-chỉ khi chủ dự án duyệt token đọc chéo repo). Thoát 4 (cảnh báo cao/nghiêm trọng mở > 7 ngày, PR Dependabot > 7 ngày, workflow đỏ,
-secret mở) ⇒ phiếu `LO` cho repo đó.
+**Cổng định kỳ** (lưới thứ hai, sau mục 4.5.1): phiên điều phối chạy `gh-ra-quet.sh --tom-tat --cong` cho mọi repo hằng tuần (`--kiem`
+của điều phối; workflow lịch chỉ khi chủ dự án duyệt token đọc chéo repo). Thoát 4 (cảnh báo cao/nghiêm trọng mở > 7 ngày, PR Dependabot
+> 7 ngày, workflow đỏ, secret mở, `logs/RA_QUET.md` trên nhánh mặc định chưa có hoặc dòng mới nhất > 14 ngày) ⇒ phiếu `LO` cho repo đó.
+
+### 4.5.1. Agent mỗi repo tự rà sâu định kỳ 3 ngày (MUST - HD-0061, chủ dự án 08/12/2026, v3.22.0)
+
+Chủ dự án chỉ đạo: mọi agent của mọi dự án tự rà soát và xử lý TẤT CẢ vấn đề đang tồn tại trong repo GitHub của dự án mình, suốt quá trình
+xây dựng - không chờ cổng tuần của phiên điều phối.
+
+1. **Khi nào**: trong phiên làm việc ở repo, nếu lần rà sâu gần nhất (`logs/RA_QUET.md`) quá **3 ngày** hoặc chưa từng ⇒ chạy
+   `.standards/scripts/gh-ra-quet.sh --sau --cong --ghi-nhat-ky` **TRƯỚC khi mở Phase mới** (Phase đang dở thì làm ngay sau mốc nguyên tử
+   kế). Hook `SessionStart` (`phase-context.py`) nhắc dòng `[RQ-dinh-ky]` ở đầu phiên, chỉ đọc tệp cục bộ.
+2. **Phạm vi** (`--sau`): workflow đỏ nhánh mặc định, code scanning, Dependabot alerts, secret scanning (chỉ đếm), PR mở (Dependabot kể cả
+   MAJOR), ruleset/`bypass_actors`, cấu hình bảo mật, tên cũ trong siêu dữ liệu repo; cục bộ: audit theo stack (`npm`/`cargo`/`dotnet`/
+   `flutter`) - **audit bắt cả lỗ hổng Dependabot không báo**, `--cong` tính vi phạm lỗ hổng npm cao/nghiêm trọng có bản vá và mọi lỗ hổng
+   `cargo audit`; `gitleaks` toàn lịch sử + `tsuguard`; phiếu `logs/handover/` MỞ quá 7 ngày và nhánh xa đã gộp chưa xoá (chỉ báo).
+3. **Nhật ký**: `--ghi-nhat-ky` ghi một dòng `| HH:mm DD/MM/YYYY | <số vi phạm> | <tóm tắt> |` vào `logs/RA_QUET.md` (giữ 30 dòng, không sửa
+   tay), commit cùng PR/commit kế của phiên. Ghi cả khi có vi phạm: dòng là bằng chứng đã rà, số vi phạm là việc còn nợ.
+4. **Xử lý mọi phát hiện** theo mục 4.5 điểm 2-6: sửa trong PR riêng (làn duyệt ADR-0024), hoặc rủi ro không sửa được ở mức repo ⇒ ghi lý
+   do vào `docs/THREAT_MODEL.md`. Dòng mới nhất còn vi phạm ⇒ hook nhắc tới khi lần rà sau sạch. Bị chặn (quyền, repo khác) ⇒ phiếu `XD`
+   (`AGENT_PROTOCOL.md` mục 7.2 điểm 8); bí mật lộ ⇒ HARD STOP 12.1 điểm 4(c).
+5. **Không dùng workflow lịch tạo issue** thay cho mục này: `GITHUB_TOKEN` không đọc được Dependabot alerts/secret scanning, cần token dài
+   hạn đặt trong repo (trái ADR-0003 và nguyên tắc tối thiểu quyền), và workflow không tự sửa. Repo lâu không có phiên do cổng tuần bắt
+   (ngưỡng 14 ngày ở trên); vi phạm 2 tuần liền ⇒ phiên điều phối mở phiếu `LO`.
 
 ---
 
@@ -734,6 +755,25 @@ mạng ngoài danh sách ⇒ dừng, báo chủ dự án (thay đổi làm yếu
    việc của chủ dự án.
 4. **Chế độ quyền**: `defaultMode` không phải `bypassPermissions`; agent không đổi chế độ. Thay đổi quyền máy ghi một dòng STATE của phiên
    điều phối (ai, khi nào, quy tắc nào) để hậu kiểm.
+
+### 12.10. Bot và workflow theo lịch hỏng âm thầm - giám sát + gỡ khoá có đối chiếu (MUST - KN-0032, 08/12/2026, v3.21.0)
+
+Sự cố 05/12/2026: deploy key của bot excavator (scoop-bucket) và bot cập nhật (homebrew-tap) bị gỡ khỏi repo trong khi secret
+`BOT_DEPLOY_KEY` còn; excavator đỏ 5 lượt liên tiếp suốt 2,5 ngày mà không PR, không check bắt buộc nào báo. Áp mọi repo của hệ.
+
+1. **Giám sát chủ động**: máy agent chạy `lich-do.py --org tsumind-org --ghi` ít nhất mỗi ngày (timer user `tsumind-lich-do`,
+   `scripts/agent-hooks/README.md`), chỉ đọc GitHub. Công cụ báo `LICH_DO` (workflow có `schedule` đỏ >= 2 lượt liên tiếp trên nhánh
+   mặc định; lượt nào xanh trên nhánh đó, kể cả chạy tay, cũng ngắt chuỗi) và `KHOA_MAT` (workflow dùng `ssh-key`/`ssh-private-key` =
+   `${{ secrets.X }}` mà repo không còn deploy key). Hook đầu phiên đọc bộ đệm (không gọi mạng) và nhắc dòng `[12.10]` ở đúng repo đó;
+   phiên điều phối thấy mọi mục + được nhắc khi bộ đệm cũ hơn 72 giờ.
+2. **Có dòng `[12.10]` ⇒ xử lý trong phiên**: repo mình thì sửa ngay (`AGENT_PROTOCOL.md` mục 6.6); repo khác thì lập phiếu `LO` ở repo đó.
+   Tạo lại deploy key: sinh khoá trong thư mục tạm `700`, `gh api repos/<o>/<r>/keys -F key=@<tệp .pub> -F read_only=<đúng nhu cầu>`,
+   `gh secret set <TÊN> --env <env> < <tệp khoá riêng>`, `shred -u` ngay; không in khoá (12.1). `title` ghi tên bot + ngày.
+3. **Trước khi gỡ deploy key hoặc xoá secret** (dọn khoá, xoay khoá, đổi tên/chuyển repo): `MUST` đối chiếu workflow nào đang dùng nó
+   (`git grep -nE 'ssh-key|ssh-private-key|secrets\.<TÊN>' .github/workflows`) và secret nào giữ khoá riêng tương ứng; gỡ cả cặp hoặc
+   thay cả cặp trong cùng một lần, ghi dòng STATE. Secret còn mà khoá công khai đã gỡ (hoặc ngược lại) là trạng thái hỏng, không phải "dọn dở".
+4. **Bot đang dừng** (ví dụ kênh phát hành của nền tảng tạm dừng theo ADR-0009): `KHOA_MAT` vẫn phải xử lý - tạo lại khoá nếu bot sẽ
+   chạy lại, hoặc xoá secret mồ côi + `gh workflow disable` kèm lý do trong STATE; không để cặp lệch.
 
 ## 13. Tài liệu liên quan
 
