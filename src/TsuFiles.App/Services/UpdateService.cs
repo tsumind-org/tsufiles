@@ -33,10 +33,24 @@ public enum UpdateStep
     Downloading,
     /// <summary>The installer is running (it shows its own progress window and closes TsuFiles).</summary>
     Installing,
-    /// <summary>The update did not work; the download page was opened instead.</summary>
+    /// <summary>The update did not work: <see cref="UpdateService.Failure"/> says where; the running copy is untouched.</summary>
     Failed,
     /// <summary>The user said no to the administrator prompt, or closed Setup.</summary>
     Cancelled,
+}
+
+/// <summary>Where an in-app update stopped (APP_INTEGRITY.md 2.7 bước 5: one sentence per stage, then Retry or a manual download).</summary>
+public enum UpdateFailure
+{
+    None,
+    /// <summary>The network, the disk (full, file locked) or the release (no installer) let the download down.</summary>
+    Download,
+    /// <summary>The checksum, the update key's signature, the version or the publisher did not match.</summary>
+    Verify,
+    /// <summary>The installer could not be started.</summary>
+    Start,
+    /// <summary>The installer ran but failed, and the version in use was kept (the marker of the previous run).</summary>
+    Install,
 }
 
 public sealed partial class UpdateService : ObservableObject
@@ -221,6 +235,18 @@ public sealed partial class UpdateService : ObservableObject
 
     public bool IsBusy => Step is UpdateStep.Downloading or UpdateStep.Installing;
 
+    /// <summary>Where the last update stopped, while <see cref="Step"/> is <see cref="UpdateStep.Failed"/>.</summary>
+    [ObservableProperty] private UpdateFailure _failure;
+
+    /// <summary>The page for "Tải thủ công" when an update fails: the latest release, opened only when the user asks.</summary>
+    public static string ManualDownloadUrl => LatestReleaseUrl;
+
+    /// <summary>Where a Windows update downloads the installer (a test points it elsewhere).</summary>
+    internal string WindowsUpdateFolder { get; init; } = Path.Combine(Path.GetTempPath(), "TsuFiles-update");
+
+    /// <summary>Cancels the update in progress (<see cref="CancelUpdate"/>); null when there is none.</summary>
+    private CancellationTokenSource? _updateCancel;
+
     /// <summary>Raised on the UI thread when a check finds a newer version than before.</summary>
     public event EventHandler<string>? UpdateFound;
 
@@ -342,7 +368,7 @@ public sealed partial class UpdateService : ObservableObject
     /// What every "Update" button does. An installed copy downloads, verifies and runs the new installer; anything
     /// else (portable, run from source, the release has no installer) opens a download page. Safe to call twice.
     /// </summary>
-    public async Task UpdateAsync()
+    public async Task UpdateAsync(CancellationToken cancellationToken = default)
     {
         if (IsBusy)
             return;
@@ -351,11 +377,56 @@ public sealed partial class UpdateService : ObservableObject
             OpenDownloadPage();
             return;
         }
+        using var cancel = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        _updateCancel = cancel;
+        Failure = UpdateFailure.None;
+        try
+        {
+            await UpdateCoreAsync(cancel.Token);
+        }
+        catch (OperationCanceledException) when (cancel.IsCancellationRequested)
+        {
+            // Huỷ (APP_INTEGRITY.md 2.7 bước 1, test (e)): back to where the user was, no temporary file left behind.
+            // The Linux workspace is removed where it is made.
+            if (TargetPlatform == "win")
+                DeleteDownloads(WindowsUpdateFolder);
+            _log.LogInformation("Update cancelled during the download");
+            Step = UpdateStep.Idle;
+        }
+        finally
+        {
+            _updateCancel = null;
+        }
+    }
+
+    /// <summary>
+    /// "Huỷ" in the update dialog: stops the download (the installer is never started once it is pressed). Does nothing
+    /// once the installer runs, nor when no update is in progress.
+    /// </summary>
+    public void CancelUpdate()
+    {
+        if (Step == UpdateStep.Downloading)
+            _updateCancel?.Cancel();
+    }
+
+    /// <summary>Removes every file of an unfinished or cancelled download (the installer and its <c>.part</c>).</summary>
+    private void DeleteDownloads(string folder)
+    {
+        if (!Directory.Exists(folder))
+            return;
+        foreach (var file in Directory.EnumerateFiles(folder))
+            TryDelete(file);
+    }
+
+    private async Task UpdateCoreAsync(CancellationToken cancellationToken)
+    {
         // The release found by the last check (up to hours ago) may have a newer one after it: ask again, so Update
         // installs the latest release rather than the one announced earlier. Offline, the earlier answer is used.
         Step = UpdateStep.Downloading;
         DownloadPercent = 0;
-        if (await RefreshAsync(announce: false) && !IsUpdateAvailable)
+        var refreshed = await RefreshAsync(announce: false, cancellationToken);
+        cancellationToken.ThrowIfCancellationRequested();
+        if (refreshed && !IsUpdateAvailable)
         {
             _log.LogInformation("Update: already on the latest release");
             Step = UpdateStep.Idle;
@@ -369,21 +440,25 @@ public sealed partial class UpdateService : ObservableObject
 
         if (TargetPlatform == "win")
         {
-            var folder = Path.Combine(Path.GetTempPath(), "TsuFiles-update");
+            var folder = WindowsUpdateFolder;
             string installer;
             try
             {
                 var progress = new Progress<int>(percent => DownloadPercent = percent);
-                installer = await DownloadInstallerAsync(folder, progress);
+                installer = await DownloadInstallerAsync(folder, progress, cancellationToken);
                 // WinVerifyTrust hashes the whole installer and may ask the certificate authority about revocation.
-                await Task.Run(() => CheckPublisher(installer));
+                await Task.Run(() => CheckPublisher(installer), cancellationToken);
             }
+            // A stalled download ends in TaskCanceledException too, but without Huỷ: that one is a failure.
             catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or IOException
-                                           or InvalidDataException or UnauthorizedAccessException)
+                                           or InvalidDataException or UnauthorizedAccessException
+                                       && !cancellationToken.IsCancellationRequested)
             {
                 Fail("download", ex);
                 return;
             }
+            // Huỷ pressed after the last byte (or while the publisher was checked): the installer is not started.
+            cancellationToken.ThrowIfCancellationRequested();
 
             Process? setup;
             try
@@ -422,12 +497,15 @@ public sealed partial class UpdateService : ObservableObject
             {
                 workspace = CreateSecureWorkspace();
                 var progress = new Progress<int>(percent => DownloadPercent = percent);
-                installer = await DownloadInstallerAsync(workspace, progress);
+                installer = await DownloadInstallerAsync(workspace, progress, cancellationToken);
+                cancellationToken.ThrowIfCancellationRequested();
             }
-            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or IOException
+            catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or IOException
                                            or InvalidDataException or UnauthorizedAccessException)
             {
                 DeleteSecureWorkspace(workspace);
+                if (cancellationToken.IsCancellationRequested)
+                    throw;
                 Fail("download", ex);
                 return;
             }
@@ -695,8 +773,9 @@ public sealed partial class UpdateService : ObservableObject
     internal Exception? LastError { get; private set; }
 
     /// <summary>
-    /// Raised on the UI thread when an installed copy could not download or start the new installer. The app says so
-    /// and, once the user presses OK, opens <see cref="WebsiteUrl"/> (<see cref="OpenDownloadPage"/>).
+    /// Raised on the UI thread when an installed copy could not download, verify or start the new installer. The app
+    /// shows one sentence (<see cref="Failure"/>) with Retry and a manual download link; it never opens a browser by
+    /// itself (APP_INTEGRITY.md 2.7 bước 5).
     /// </summary>
     public event EventHandler? UpdateFailed;
 
@@ -704,8 +783,31 @@ public sealed partial class UpdateService : ObservableObject
     {
         LastError = ex;
         _log.LogWarning(ex, "In-app update failed ({Stage})", stage);
+        Failure = FailureOf(stage, ex);
         Step = UpdateStep.Failed;
         UpdateFailed?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>Which sentence a failure gets: a check that refused the download is not a network problem.</summary>
+    internal static UpdateFailure FailureOf(string stage, Exception ex) => stage switch
+    {
+        "start" => UpdateFailure.Start,
+        "release" => UpdateFailure.Download,
+        _ when ex is UpdateVerificationException or InvalidDataException => UpdateFailure.Verify,
+        _ => UpdateFailure.Download,
+    };
+
+    /// <summary>Opens <see cref="ManualDownloadUrl"/>: only from the "Tải thủ công" link the user clicked.</summary>
+    public void OpenManualDownload()
+    {
+        try
+        {
+            Process.Start(new ProcessStartInfo(ManualDownloadUrl) { UseShellExecute = true });
+        }
+        catch (Exception ex) when (ex is Win32Exception or InvalidOperationException)
+        {
+            _log.LogWarning(ex, "Could not open {Url}", ManualDownloadUrl);
+        }
     }
 
     /// <summary>
@@ -749,6 +851,7 @@ public sealed partial class UpdateService : ObservableObject
 
         LastFailureLogPath = logPath;
         _log.LogWarning("In-app update failed during previous run. Log: {LogPath}", logPath ?? "(unknown)");
+        Failure = UpdateFailure.Install;
         Step = UpdateStep.Failed;
         return true;
     }

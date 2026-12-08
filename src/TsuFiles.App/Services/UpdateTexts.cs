@@ -28,10 +28,13 @@ public static class UpdateTexts
     {
         UpdateStep.Downloading => loc.Format("update.downloading", updates.DownloadPercent),
         UpdateStep.Installing => loc["update.installing"],
-        UpdateStep.Failed => loc["update.failed"],
+        UpdateStep.Failed => loc[FailureKey(updates.Failure)],
         UpdateStep.Cancelled => loc["update.cancelled"],
         _ => null,
     };
+
+    /// <summary>The one sentence for a failed update (APP_INTEGRITY.md 2.7 bước 5), by where it stopped.</summary>
+    public static string FailureKey(UpdateFailure failure) => $"update.failure.{failure}";
 
     /// <summary>
     /// What the update changes in the app's language, one "• " line per change, newest version first (at most
@@ -49,5 +52,5 @@ public static class UpdateTexts
     /// <summary>True for property changes that alter the texts above.</summary>
     public static bool Affects(string? propertyName) =>
         propertyName is nameof(UpdateService.LatestVersion) or nameof(UpdateService.Step) or nameof(UpdateService.DownloadPercent)
-            or nameof(UpdateService.Notes);
+            or nameof(UpdateService.Notes) or nameof(UpdateService.Failure);
 }

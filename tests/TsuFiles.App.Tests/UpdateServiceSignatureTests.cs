@@ -156,7 +156,7 @@ public class UpdateServiceSignatureTests
             return null;
         };
 
-        await updates.UpdateAsync();
+        await updates.UpdateAsync(TestContext.Current.CancellationToken);
 
         Assert.Equal(UpdateStep.Failed, updates.Step);
         Assert.IsType<UpdateVerificationException>(updates.LastError);

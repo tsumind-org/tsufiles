@@ -845,17 +845,16 @@ public sealed class WindowService(ILocalizer loc, IServiceProvider services, Mem
     public Task MessageAsync(Window? owner, string message) => ShowMessageAsync(owner, message, destructive: false, withCancel: false);
 
     /// <summary>
-    /// The in-app update failed: say so (that it wasn't TsuFiles's, when the check refused it), then open the website to
-    /// download the new version there.
+    /// The in-app update failed. The notice card, when it is open, shows the sentence with Retry and the manual link
+    /// itself; otherwise the progress dialog stays open with them. No browser opens unless the user clicks the link
+    /// (APP_INTEGRITY.md 2.7 bước 5).
     /// </summary>
-    public async Task ShowUpdateFailedAsync()
+    public Task ShowUpdateFailedAsync()
     {
-        _updateNotice?.Close();
-        _updateProgress?.Close();
-        var updates = services.GetRequiredService<UpdateService>();
-        var message = updates.LastError is UpdateVerificationException ? "update.unverified_alert" : "update.failed_alert";
-        await MessageAsync(_main is { IsVisible: true } main ? main : null, loc[message]);
-        updates.OpenDownloadPage();
+        if (_updateNotice is { IsVisible: true })
+            return Task.CompletedTask;
+        ShowUpdateProgress(services.GetRequiredService<UpdateService>());
+        return Task.CompletedTask;
     }
 
     /// <summary>

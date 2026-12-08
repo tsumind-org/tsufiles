@@ -24,7 +24,6 @@ public partial class UpdateNoticeWindow : Window
         _updates = updates;
         _loc = loc;
         TitleText.Text = title;
-        DownloadText.Text = loc[UpdateTexts.ButtonKey];
         Motion.Track(this);
         SizeChanged += (_, _) => PlaceBottomRight();
         updates.PropertyChanged += OnUpdatesChanged;
@@ -50,6 +49,11 @@ public partial class UpdateNoticeWindow : Window
     }
 
     private void OnClose(object? sender, RoutedEventArgs e) => Close();
+
+    /// <summary>Huỷ: stops the download and deletes it; the card shows its buttons again.</summary>
+    private void OnCancel(object? sender, RoutedEventArgs e) => _updates?.CancelUpdate();
+
+    private void OnManualDownload(object? sender, RoutedEventArgs e) => _updates?.OpenManualDownload();
 
     private void OnUpdatesChanged(object? sender, PropertyChangedEventArgs e)
     {
@@ -87,6 +91,11 @@ public partial class UpdateNoticeWindow : Window
         Progress.IsVisible = _updates.Step == UpdateStep.Downloading;
         Progress.Value = _updates.DownloadPercent;
         Buttons.IsVisible = !_updates.IsBusy;
+        CancelButton.IsVisible = _updates.Step == UpdateStep.Downloading;
+        // After a failure the main button tries again; the link is the way around it (APP_INTEGRITY.md 2.7 bước 5).
+        var failed = _updates.Step == UpdateStep.Failed;
+        DownloadText.Text = _loc[failed ? "common.retry" : UpdateTexts.ButtonKey];
+        ManualLink.IsVisible = failed;
     }
 
     /// <summary>A brush of the current light or dark theme (DangerBrush and the text colours depend on it).</summary>
