@@ -30,7 +30,8 @@
 - [ ] 08/12 (phiên tiếp CN2): rà sâu HD-0061 lần đầu (`logs/RA_QUET.md`, bộ quy ước sync v13.62.0): 2 vi phạm - (1) job "Deploy production"
       của `website.yml` đỏ từ 07/12 vì `files.tsudev.com` nay trả 301 (chuyển hướng tầng zone, D-18): bước kiểm đổi sang "mới 200, cũ 301
       về đúng tên mới"; (2) Scorecard Branch-Protection điểm 5 là trần ADR-0011 - lý do ở `docs/THREAT_MODEL.md` 6.1, phiếu XD-0034 gửi bộ
-      quy ước (đề xuất `--cong` bỏ qua khi ruleset đạt RQ1). Còn chỉ báo: 10 phiếu MỞ > 7 ngày, 51 nhánh xa đã gộp chưa xoá.
+      quy ước (đề xuất `--cong` bỏ qua khi ruleset đạt RQ1). Còn chỉ báo: 10 phiếu MỞ > 7 ngày, 51 nhánh xa đã gộp chưa xoá. Gộp #235. KN-0035 xong phần đo: cổng `NAMING_OLD` đỏ 1169
+      dòng thật (mẫu `filee(?!x|ntr|rr|dit)`, phiếu KN-0039 gửi bộ quy ước về dương tính giả) ⇒ lập Phase DT2 (`docs/PLAN.md`).
 - [ ] 08/12 (phiên tsufiles-8f): bộ quy ước v13.54.0 gộp (#226, làn C, rà độc lập ĐẠT); `duyet-pr.py` làn C ADR-0024 chạy được trên
       máy (không còn thoát 3). Bản quyền (HD-0009 + HD-0046 mục 4): PR #227 - `LICENSE` chỉ TsuMIND, bản quyền Filee nguyên văn sang
       `THIRD-PARTY-NOTICES.md`, hai tệp rời trong bản Windows. Phiếu: HD-0007 xong phần cổng (CI `security.yml` đã chạy
