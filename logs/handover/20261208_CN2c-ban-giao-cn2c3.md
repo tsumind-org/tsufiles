@@ -1,6 +1,6 @@
 # Bàn giao Phase CN2c - còn CN2c-3, CN2c-4
 
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÓNG (08/12/2026, CN2c-4 gộp #233)
 - **Ngày**: 08/12/2026 - phiên tsufiles-8f (dừng ở ngưỡng ngữ cảnh)
 - **Kế hoạch**: `docs/PLAN.md` Phase CN2 mục CN2c-1..4
 
@@ -24,7 +24,7 @@
    liệu (đường từ `SetupPaths`, định dạng như nhánh Linux trong `UpdateService`) rồi mở lại bản cũ `--background`; App:
    `CheckPendingFailure` đã đặt `Failure = Install`. Đổi luôn `WindowService.ShowUpdateRolledBackAsync` (còn tự mở trình duyệt) sang
    hộp tiến trình trạng thái Failed (Thử lại + Tải thủ công), bỏ `update.rolled_back_alert`. Test `TsuFiles.Setup.Tests` (sandbox).
-3. CN2c-4: winget/Scoop - xem `docs/PLAN.md`.
+3. ~~CN2c-4~~ XONG #233 (phiên tsufiles-8h): `PackageManagerInstall`, `UpdateService.PackageManager.cs`, CLI `tsufiles update`.
 4. Phiếu KN-0035 (bộ quy ước v13.56.0, đã hẹn phiên tsudev-standards-f5): chạy lại tiêu chí HD-0009 với `NAMING_OLD` + thêm một dòng sai để
    chắc cổng đỏ, ghi kết quả vào phiếu HD-0009.
 
@@ -35,3 +35,6 @@
 - `gh pr checks --watch` ngay sau push có thể thoát 0 khi mới có check GitGuardian: dùng `.standards/scripts/ci-cho.sh <PR>`.
 - Test Avalonia dùng `AppHost` phải gọi `TestServices.EnsureInitialized(...)` + `[Collection("MainWindow")]`, không thì đỏ khi lọc chạy riêng.
 - `ci-cho.sh` có thể chạy tới trần 5400 s dù check đã xong: dùng `gh pr checks <n> --watch --fail-fast` chạy nền.
+- Script PowerShell sinh từ C#: kiểm cú pháp + chạy thật với scoop/winget giả qua `powershell.exe` của Windows từ WSL (AKB
+  `LES-20261208-2036-6aa1`); test chạy script trên runner Windows không được đặt `WorkingDirectory` vào thư mục tạm của test
+  (chương trình mở lại thừa hưởng và khoá thư mục, `Dispose` đỏ).
