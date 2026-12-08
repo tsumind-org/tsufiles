@@ -3,6 +3,7 @@
 using System.Buffers.Binary;
 using System.Text.Json;
 using System.Xml.Linq;
+using TsuFiles.Core;
 using TsuFiles.Core.Conversion;
 using TsuFiles.Core.Formats;
 using TsuFiles.Core.Localization;
@@ -558,6 +559,7 @@ public sealed class CliTests : IDisposable
         (code, output, _) = await Run("--version");
         Assert.Equal(Cli.Success, code);
         Assert.StartsWith("tsufiles ", output);
+        Assert.Contains($"Filee {ForkDefaults.UpstreamBaseVersion}", output);
     }
 
     [Fact]

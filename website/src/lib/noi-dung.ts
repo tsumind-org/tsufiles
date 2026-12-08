@@ -118,11 +118,15 @@ export function changelogMoiNhat(soMuc: number): string {
 // Bản phát hành
 
 export interface GoiTai { nenTang: string; ten: string; url: string; sha256: string; kichThuoc: number; loai: string }
+
+/** Bộ cài Windows x64 (nút tải chính). */
+export const laBoCaiWindows = (g: GoiTai) => g.nenTang === 'win-x64' && g.loai === 'Bộ cài';
 export interface BanPhatHanh { tag: string; phienBan: string; ngay: string; url: string; goi: GoiTai[]; tepSums: { ten: string; url: string }[] }
 
 /** Nền tảng theo hậu tố tên tệp (build/build-installer.ps1, build/build-portable.ps1). Thứ tự = thứ tự hiển thị. */
 export const NEN_TANG: { ma: string; ten: string; mau: RegExp }[] = [
-  { ma: 'win-x64', ten: 'Windows 10/11 (x64)', mau: /-win-(Setup\.exe|Portable\.zip)$/ },
+  // Từ 26.M.DDNN: khuôn tsufiles_<ver>_windows-x64-setup.exe (VERSIONING 2.2) + bộ tên cũ cho trình cập nhật 2.4.x.
+  { ma: 'win-x64', ten: 'Windows 10/11 (x64)', mau: /(-win-(Setup\.exe|Portable\.zip)|_windows-x64-(setup\.exe|portable\.zip))$/ },
   { ma: 'win-arm64', ten: 'Windows 11 trên ARM (ARM64)', mau: /-win-arm64-(Setup\.exe|Portable\.zip)$/ },
   { ma: 'osx-arm64', ten: 'macOS 13+ chip Apple (M1 trở lên)', mau: /-osx-arm64\.(dmg|tar\.gz)$/ },
   { ma: 'osx-x64', ten: 'macOS 13+ chip Intel', mau: /-osx-x64\.(dmg|tar\.gz)$/ },
@@ -130,9 +134,14 @@ export const NEN_TANG: { ma: string; ten: string; mau: RegExp }[] = [
   { ma: 'linux-arm64', ten: 'Linux ARM64 (Ubuntu 22.04+)', mau: /-linux-arm64\.tar\.gz$/ },
 ];
 
+/** Tệp khuôn mới (VERSIONING 2.2): `tsufiles_<phiên bản>_<os>-<arch>-<loại>.<đuôi>`. */
+const KHUON_MOI = /^tsufiles_[^_]+_[a-z]+-[a-z0-9]+(-[a-z]+)?\.[a-z.]+$/;
+/** Tệp kiểm gộp của khuôn mới. */
+export const TEP_SUMS = 'SHA256SUMS.txt';
+
 function loaiGoi(ten: string): string {
-  if (ten.endsWith('-Setup.exe')) return 'Bộ cài';
-  if (ten.endsWith('-Portable.zip')) return 'Bản di động (ZIP)';
+  if (/-setup\.exe$/i.test(ten)) return 'Bộ cài';
+  if (/-portable\.zip$/i.test(ten)) return 'Bản di động (ZIP)';
   if (ten.endsWith('.dmg')) return 'Ảnh đĩa (DMG)';
   return 'Gói nén (tar.gz, có install.sh)';
 }
@@ -164,17 +173,21 @@ export function banMoiNhat(): Promise<BanPhatHanh | null> {
     }
     const goi: GoiTai[] = [];
     for (const nt of NEN_TANG) {
-      for (const a of r.assets.filter((x) => nt.mau.test(x.name))) {
+      const khop = r.assets.filter((x) => nt.mau.test(x.name));
+      // Bản có cả hai bộ tên: chỉ hiện khuôn mới (bộ tên cũ cùng nội dung, chỉ để trình cập nhật 2.4.x đọc).
+      const moi = khop.filter((x) => KHUON_MOI.test(x.name));
+      for (const a of moi.length > 0 ? moi : khop) {
         goi.push({ nenTang: nt.ma, ten: a.name, url: a.browser_download_url, sha256: bang.get(a.name) ?? '', kichThuoc: a.size, loai: loaiGoi(a.name) });
       }
     }
+    const sumsMoi = tepSums.filter((s) => s.name === TEP_SUMS);
     return {
       tag: r.tag_name,
       phienBan: r.tag_name.replace(/^v/, ''),
       ngay: r.published_at.slice(0, 10).split('-').reverse().join('/'),
       url: r.html_url,
       goi,
-      tepSums: tepSums.map((s) => ({ ten: s.name, url: s.browser_download_url })),
+      tepSums: (sumsMoi.length > 0 ? sumsMoi : tepSums).map((s) => ({ ten: s.name, url: s.browser_download_url })),
     };
   })();
   return boNho;

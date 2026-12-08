@@ -40,12 +40,17 @@
 
 ## 2. Số phiên bản
 
-- Trình cập nhật chỉ nhận bản có số phiên bản **lớn hơn** bản đang chạy (đọc từ tên tệp `tsudev-files-<x.y.z>-...`).
-- `Version` trong `Directory.Build.props`, nhãn git `v<x.y.z>`; mục `## <x.y.z>` trong `CHANGELOG.md` thành ghi chú
-  phát hành.
-- Khi gộp upstream lên phiên bản mới, lấy theo số của upstream; bản sửa riêng của fork giữa hai lần gộp tăng số vá
-  (ví dụ 2.4.0 -> 2.4.1).
-- **Số build** `ForkDefaults.BuildNumber` tăng 1 ở MỖI bản phát hành (1 = 2.4.0-vn.1, 2 = 2.4.1, ...): bắt buộc cập
+- Khuôn `YY.M.DDNN` (bộ quy ước `VERSIONING.md` 2.1-2.2, Phase REL1 R0) từ bản sau `2.4.1-vn.1`: thẻ `v26.12.1001`, mục
+  `## 26.12.1001` trong `CHANGELOG.md` thành ghi chú phát hành, tiêu đề Release `TsuFiles 26.12.1001`. Bản Filee gốc làm nền
+  (`ForkDefaults.UpstreamBaseVersion`) chỉ ghi ở màn Giới thiệu và `tsufiles --version` ("Dựa trên Filee 2.4.0"), KHÔNG nhét vào
+  chuỗi phiên bản. Thẻ cũ `v2.4.x-vn.N` không đổi tên, không xoá (2.4 điểm 1).
+- Trình cập nhật chỉ nhận bản có số phiên bản **lớn hơn** bản đang chạy (đọc từ tên tệp). Mỗi Release mang HAI bộ tên cùng
+  nội dung (`src/TsuFiles.Core/ReleaseNames.cs`): khuôn mới `tsufiles_<ver>_windows-x64-setup.exe`, `-portable.zip`, tệp gộp
+  `SHA256SUMS.txt`; và bộ tên cũ `tsudev-files-<ver>-win-Setup.exe`, `-win-Portable.zip`, `-SHA256SUMS.txt` mà trình cập nhật
+  2.4.x đã cài chỉ đọc (`tests/TsuFiles.App.Tests/LegacyUpdaterCompatTests.cs` chứng minh nó coi `v26.M.DDNN` là mới hơn).
+  `release.yml` dừng nếu thiếu một trong sáu tệp.
+- `Version` trong `Directory.Build.props` chỉ cho bản tự dựng; bản phát hành lấy từ thẻ.
+- **Số build** `ForkDefaults.BuildNumber` tăng 1 ở MỖI bản phát hành (1 = 2.4.0-vn.1, 2 = 2.4.1, 3 = bản đầu khuôn mới, ...): bắt buộc cập
   nhật so số này, không so chuỗi phiên bản ([CAP-NHAT-BAT-BUOC.md](CAP-NHAT-BAT-BUOC.md)).
 
 ## 3. Các bước phát hành (chưa có chứng thư Authenticode)
@@ -62,15 +67,16 @@
    cầu chỉ tới máy chủ trong `network-egress.json` (`update_hosts`) hoặc đúng địa chỉ đã kéo (E5). Ghi kết quả vào
    ghi chú PR phát hành.
 2. Mở PR vào `main`, chờ CI + workflow "Bảo mật" xanh, merge.
-3. Gắn nhãn và đẩy: `git tag v2.4.1-vn.1 && git push origin v2.4.1-vn.1` (khuôn `v<x.y.z>-vn.<n>` của
-   `packaging/package.json`; mục CHANGELOG phải là `## 2.4.1-vn.1` - release.yml lấy ghi chú theo đúng tên thẻ).
+3. Gắn nhãn và đẩy: `git tag v26.12.1001 && git push origin v26.12.1001` (khuôn `vYY.M.DDNN` của `packaging/package.json`,
+   `NN` đếm trong ngày từ `01`; mục CHANGELOG phải là `## 26.12.1001` - release.yml lấy ghi chú theo đúng tên thẻ và từ chối
+   thẻ lệch khuôn).
    Workflow `release.yml` build, test, đóng gói Windows (Linux tạm dừng, [ADR-0008](../adr/0008-tam-dung-linux.md);
    macOS tạm dừng, [ADR-0005](../adr/0005-tam-dung-phat-hanh-macos.md)) và tạo **bản nháp** (draft) kèm các tệp
    `*SHA256SUMS*.txt`. Bản Windows chưa ký Authenticode (SmartScreen sẽ cảnh báo lần đầu).
 4. Trên WSL, ký các tệp checksum và tải chữ ký lên bản nháp:
 
    ```bash
-   V=2.4.1-vn.1; D=$(mktemp -d)
+   V=26.12.1001; D=$(mktemp -d)
    gh release download "v$V" -R tsumind-org/tsufiles -p '*SHA256SUMS*.txt' -D "$D"
    tools/sign-checksums-vn.sh "$D"/*SHA256SUMS*.txt
    gh release upload "v$V" -R tsumind-org/tsufiles "$D"/*.sig
@@ -99,10 +105,10 @@
 8. **Manifest winget** (Phase CN2d, mã `tsumind.TsuFiles`): sinh từ `packaging/package.json` - bộ cài Setup.exe, `Scope: user`,
    im lặng `/VERYSILENT /SUPPRESSMSGBOXES /NORESTART`, không ép `/CURRENTUSER`/`/ALLUSERS` (máy cài theo máy giữ phạm vi: Setup tự
    nâng quyền nên `winget upgrade` vẫn hiện UAC; từ chối ⇒ mã 2 = `cancelledByUser`). `DisplayVersion` = nguyên thẻ bỏ `v`
-   (`2.4.1-vn.1`), đúng giá trị Setup ghi vào mục gỡ cài đặt:
+   (`26.12.1001`), đúng giá trị Setup ghi vào mục gỡ cài đặt:
 
    ```bash
-   python3 -I tools/winget-manifest.py --tag "v$V" --sums "$D/tsudev-files-$V-SHA256SUMS.txt" --ra "$D/winget"
+   python3 -I tools/winget-manifest.py --tag "v$V" --sums "$D/SHA256SUMS.txt" --ra "$D/winget"
    ```
 
    Kiểm trên Windows: `winget validate --manifest <thư mục vừa in>`. Nộp vào `microsoft/winget-pkgs` (lần đầu ở mã mới, rồi

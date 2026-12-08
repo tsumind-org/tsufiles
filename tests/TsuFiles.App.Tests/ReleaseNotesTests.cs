@@ -85,8 +85,8 @@ public class ReleaseNotesTests
 
         Assert.True(await updates.RefreshAsync(announce: false));
 
-        Assert.Equal("9.9.11", updates.LatestVersion);
-        Assert.Equal(["9.9.11", "9.9.10"], updates.Notes.Select(n => n.Version));
+        Assert.Equal("99.9.11", updates.LatestVersion);
+        Assert.Equal(["99.9.11", "99.9.10"], updates.Notes.Select(n => n.Version));
         Assert.True(updates.IsRequired);
         Assert.Contains("• Bản sửa quan trọng", UpdateTexts.Changes(updates, new VietnameseOnly()));
     }
@@ -99,7 +99,7 @@ public class ReleaseNotesTests
         public event EventHandler? LanguageChanged { add { } remove { } }
     }
 
-    /// <summary>GitHub with 9.9.11 as the latest release, 9.9.10 required, a draft and an older release.</summary>
+    /// <summary>GitHub with 999.9.11 as the latest release, 999.9.10 required, a draft and an older release.</summary>
     private sealed class Releases : HttpMessageHandler
     {
         private static object Release(string tag, string body, bool draft = false) =>
@@ -109,13 +109,13 @@ public class ReleaseNotesTests
         {
             var path = request.RequestUri!.AbsolutePath;
             object? answer = path.EndsWith("/releases/latest", StringComparison.Ordinal)
-                ? Release("v9.9.11", "<!-- update\nlevel: optional\nvi: Tính năng mới\n-->")
+                ? Release("v99.9.11", "<!-- update\nlevel: optional\nvi: Tính năng mới\n-->")
                 : path.EndsWith("/releases", StringComparison.Ordinal)
                     ? new[]
                     {
-                        Release("v9.9.12", "<!-- update\nlevel: optional\n-->", draft: true),
-                        Release("v9.9.11", "<!-- update\nlevel: optional\nvi: Tính năng mới\n-->"),
-                        Release("v9.9.10", "<!-- update\nlevel: required\nvi: Bản sửa quan trọng\n-->"),
+                        Release("v99.9.12", "<!-- update\nlevel: optional\n-->", draft: true),
+                        Release("v99.9.11", "<!-- update\nlevel: optional\nvi: Tính năng mới\n-->"),
+                        Release("v99.9.10", "<!-- update\nlevel: required\nvi: Bản sửa quan trọng\n-->"),
                         Release("v1.0.0", "old"),
                     }
                     : null;

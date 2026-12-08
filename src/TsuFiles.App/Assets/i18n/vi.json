@@ -1215,6 +1215,7 @@
   "common.search": "Tìm kiếm",
   "common.retry": "Thử lại",
   "about.version": "Phiên bản {0}",
+  "about.based_on": "Dựa trên {0}",
   "about.license": "TsuFiles là phần mềm tự do theo giấy phép MIT.",
   "about.notices": "Thông báo của bên thứ ba",
   "about.github": "Kho lưu trữ GitHub",

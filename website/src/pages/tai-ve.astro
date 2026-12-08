@@ -1,6 +1,6 @@
 ---
 import Trang from '../layouts/Trang.astro';
-import { banMoiNhat, NEN_TANG, RELEASES_URL, REPO, REPO_URL } from '../lib/noi-dung';
+import { banMoiNhat, laBoCaiWindows, NEN_TANG, RELEASES_URL, REPO, REPO_URL, TEP_SUMS } from '../lib/noi-dung';
 // Sinh lúc build bởi scripts/cai-bang-lenh.mjs từ catalog của các kho gói (phiếu 20261114-02) - không sửa tay.
 import caiBangLenh from '../data/cai-bang-lenh.generated.json';
 
@@ -16,7 +16,10 @@ const nhomLenh = HE.map((h) => ({ ...h, kenh: caiBangLenh.kenh.filter((k) => k.h
 // CN2a: bộ cài mặc định theo người dùng từ bản SAU 2.4.1 - chỉ hiện câu này khi bản mới nhất đã có thay đổi đó.
 const [, a = '0', b = '0', c = '0'] = /^v(\d+)\.(\d+)\.(\d+)/.exec(ban?.tag ?? '') ?? [];
 const caiTheoNguoiDung = Number(a) * 1e6 + Number(b) * 1e3 + Number(c) > 2_004_001;
-const vd = ban?.goi.find((g) => g.ten.endsWith('-win-Setup.exe'))?.ten ?? 'tsudev-files-<phiên bản>-win-Setup.exe';
+const vd = ban?.goi.find(laBoCaiWindows)?.ten ?? 'tsufiles_<phiên bản>_windows-x64-setup.exe';
+const vdDiDong = ban?.goi.find((g) => g.nenTang === 'win-x64' && g.loai !== 'Bộ cài')?.ten ?? 'tsufiles_<phiên bản>_windows-x64-portable.zip';
+// Bản 2.4.1 (trước khuôn 26.M.DDNN) có tệp kiểm theo từng nền tảng; từ bản sau có một tệp gộp SHA256SUMS.txt.
+const sums = ban?.tepSums.some((s) => s.ten === TEP_SUMS) ? TEP_SUMS : 'tsudev-files-*-SHA256SUMS.txt';
 ---
 <Trang tieuDe="Tải về" moTa="Tải TsuFiles cho Windows (Linux, macOS tạm dừng ở bản 2.4.1); mã SHA-256 của từng gói, cách kiểm tra tệp và hướng dẫn cài đặt từng hệ điều hành." duongDan="/tai-ve/">
   <div class="khung tai-lieu">
@@ -80,7 +83,7 @@ const vd = ban?.goi.find((g) => g.ten.endsWith('-win-Setup.exe'))?.ten ?? 'tsude
                     <p class="goi__loai">{g.loai}</p>
                     <p class="goi__ten">{g.ten} · {mb(g.kichThuoc)}</p>
                   </div>
-                  <a class={`nut ${g.ten.endsWith('-win-Setup.exe') ? 'nut--chinh' : 'nut--phu'}`} href={g.url}>Tải về<span class="an-di"> {g.ten}</span></a>
+                  <a class={`nut ${laBoCaiWindows(g) ? 'nut--chinh' : 'nut--phu'}`} href={g.url}>Tải về<span class="an-di"> {g.ten}</span></a>
                   {g.sha256 && <p class="goi__bam">SHA-256: {g.sha256}</p>}
                 </div>
               ))}
@@ -92,7 +95,7 @@ const vd = ban?.goi.find((g) => g.ten.endsWith('-win-Setup.exe'))?.ten ?? 'tsude
           <table>
             <thead><tr><th scope="col">Hệ điều hành</th><th scope="col">Gói</th></tr></thead>
             <tbody>
-              <tr><td>Windows 10/11 x64</td><td><code>-win-Setup.exe</code> (bộ cài) hoặc <code>-win-Portable.zip</code> (di động)</td></tr>
+              <tr><td>Windows 10/11 x64</td><td><code>_windows-x64-setup.exe</code> (bộ cài) hoặc <code>_windows-x64-portable.zip</code> (di động)</td></tr>
               <tr><td>Windows 11 trên ARM</td><td>Dùng bản x64 ở trên; Windows 11 tự chạy qua giả lập (chưa có menu chuột phải trong Explorer)</td></tr>
               <tr><td>macOS 13+ (Apple, Intel)</td><td>Tạm dừng, bản cuối 2.4.1 (<a href="#macos">chi tiết</a>)</td></tr>
               <tr><td>Linux x64, ARM64</td><td>Tạm dừng, bản cuối 2.4.1 (<a href="#linux">chi tiết</a>)</td></tr>
@@ -103,11 +106,11 @@ const vd = ban?.goi.find((g) => g.ten.endsWith('-win-Setup.exe'))?.ten ?? 'tsude
       <p>Không chắc máy Windows dùng bản nào? Mở <strong>Cài đặt, Hệ thống, Giới thiệu</strong>, xem dòng <em>Loại hệ thống</em>. Phần lớn máy dùng bản <strong>x64</strong>. Trên Mac, menu Apple, <strong>Giới thiệu về máy Mac</strong> cho biết chip Apple hay Intel.</p>
 
       <h2 id="kiem-tra">Kiểm tra tệp trước khi chạy</h2>
-      <p>Mỗi bản phát hành có tệp <code>*SHA256SUMS.txt</code> chứa mã SHA-256 của từng gói, kèm chữ ký <code>.sig</code>. So mã của tệp bạn tải với mã ở trên hoặc trong tệp đó.</p>
+      <p>Mỗi bản phát hành có tệp <code>{sums}</code> chứa mã SHA-256 của từng gói, kèm chữ ký <code>.sig</code>. So mã của tệp bạn tải với mã ở trên hoặc trong tệp đó.</p>
       <p>Windows (PowerShell):</p>
       <pre tabindex="0"><code>{`Get-FileHash .\\${vd} -Algorithm SHA256`}</code></pre>
       <p>macOS, Linux (đặt tệp SHA256SUMS cùng thư mục):</p>
-      <pre tabindex="0"><code>sha256sum -c --ignore-missing tsudev-files-*-SHA256SUMS.txt     # macOS: shasum -a 256 -c</code></pre>
+      <pre tabindex="0"><code>{`sha256sum -c --ignore-missing ${sums}     # macOS: shasum -a 256 -c`}</code></pre>
       <div class="chu-y">
         <p><strong>Chỉ tải từ trang này hoặc từ <a href={`${REPO_URL}/releases`} target="_blank" rel="noopener noreferrer">github.com/{REPO}</a>.</strong> Mọi trang khác tự xưng "bản chính thức" đều không liên quan tới TsuMIND.</p>
         <p>Bản Windows hiện chưa có chứng thư Authenticode nên SmartScreen có thể cảnh báo ở lần chạy đầu: chọn <em>Thông tin thêm</em>, rồi <em>Vẫn chạy</em> sau khi đã kiểm SHA-256. Trình cập nhật chỉ nhận bản phát hành ký bằng khóa của TsuFiles; tệp tải từ nơi khác bị từ chối. Quy trình ký mã Windows: <a href="/code-signing-policy/" lang="en">Code signing policy</a>.</p>
@@ -115,9 +118,9 @@ const vd = ban?.goi.find((g) => g.ten.endsWith('-win-Setup.exe'))?.ten ?? 'tsude
 
       <h2 id="windows">Cài trên Windows 10/11</h2>
       <ol>
-        <li>Chạy <code>tsudev-files-&lt;phiên bản&gt;-win-Setup.exe</code>. Bộ cài bằng tiếng Việt, không cần cài thêm gì.</li>
+        <li>Chạy <code>{vd}</code>. Bộ cài bằng tiếng Việt, không cần cài thêm gì.</li>
         <li>Chọn các tùy chọn: menu chuột phải trong Explorer, chạy khi đăng nhập, lệnh <code>tsufiles</code>, engine tùy chọn.</li>
-        <li>Hoặc dùng bản di động: giải nén <code>-win-Portable.zip</code> vào một thư mục cố định rồi chạy <code>TsuFiles.exe</code>.</li>
+        <li>Hoặc dùng bản di động: giải nén <code>{vdDiDong}</code> vào một thư mục cố định rồi chạy <code>TsuFiles.exe</code>.</li>
       </ol>
       {caiTheoNguoiDung && <p>Bộ cài mặc định <strong>cài cho riêng tài khoản đang dùng</strong> vào <code>%LOCALAPPDATA%\Programs\TsuMIND\TsuFiles</code>: không cần quyền quản trị, không hiện hộp UAC, và các lần cập nhật sau chạy ngầm. Cần cài cho mọi tài khoản trên máy (có menu chuột phải ở tầng trên của Windows 11) thì chạy bộ cài với tham số <code>/ALLUSERS</code> bằng quyền quản trị. Máy đã cài cho mọi tài khoản thì bản cập nhật giữ nguyên chế độ đó.</p>}
       <p>Cài im lặng cho nhiều máy: bộ cài nhận tham số của Inno Setup, ví dụ <code>/VERYSILENT /SUPPRESSMSGBOXES</code>.</p>

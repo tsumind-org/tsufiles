@@ -466,15 +466,16 @@ Bối cảnh: bản cuối `v2.4.1-vn.1` (14/11/2026); `main` hơn 447 commit ch
 Scoop và người dùng đứng ở 2.4.1. Mọi phiếu ghi "trước/cùng bản phát hành kế" gom vào đây. Mỗi nhóm một PR; nhóm R0-R4 làm theo
 thứ tự, R5 là PR phát hành. Bước ký `SHA256SUMS` + Publish là của 👤 (`docs/vi/PHAT-HANH.md` mục 3 bước 4-5).
 
-**R0 - Khuôn phiên bản V1 bước 5** (phiếu `20261117-V1`, `VERSIONING.md` 2.2-2.4; tsuswico/tsutramon đã chuyển):
-- [ ] Test chứng minh updater ĐÃ CÀI 2.4.0-vn.1 và 2.4.1-vn.1 (`UpdateService.IsNewer/TryParse`, mã của đúng hai thẻ đó) coi
+**R0 - Khuôn phiên bản V1 bước 5** (phiếu `20261117-V1`, `VERSIONING.md` 2.2-2.4; tsuswico/tsutramon đã chuyển) - XONG 09/12 (PR R0;
+không cần bản cầu nối; Scoop qua phiếu HD-0063 ở `scoop-bucket`, áp sau Publish):
+- [x] Test chứng minh updater ĐÃ CÀI 2.4.0-vn.1 và 2.4.1-vn.1 (`UpdateService.IsNewer/TryParse`, mã của đúng hai thẻ đó) coi
       `v26.M.DDNN` là mới hơn và nhận bộ tệp tên cũ - không chứng minh được ⇒ bản cầu nối + ADR
-- [ ] `<Version>` `YY.M.DDNN`, FileVersion `YY.M.DDNN.0`, `ForkDefaults.BuildNumber` 3; `packaging/package.json` `tagRegex` nhận
+- [x] `<Version>` `YY.M.DDNN`, FileVersion `YY.M.DDNN.0`, `ForkDefaults.BuildNumber` 3; `packaging/package.json` `tagRegex` nhận
       `v26.M.DDNN` (bỏ hậu tố `-vn.N`); tiêu đề Release `TsuFiles <ver>`; Giới thiệu + `--version` ghi "Dựa trên Filee 2.4.x"
-- [ ] Tên tệp khuôn mới `tsufiles_<ver>_windows-x64[-setup|-portable].<ext>` + **giữ thêm bộ tệp tên cũ** `tsudev-files-<ver>-win-Setup.exe`,
+- [x] Tên tệp khuôn mới `tsufiles_<ver>_windows-x64[-setup|-portable].<ext>` + **giữ thêm bộ tệp tên cũ** `tsudev-files-<ver>-win-Setup.exe`,
       `-win-Portable.zip`, `-SHA256SUMS.txt` (+ `.sig`) cho updater 2.4.x; `release.yml`, `tools/winget-manifest.py`, Scoop
       (`checkver`/`autoupdate` ở `tsumind-org/scoop-bucket` - phiếu nếu repo khác), `/tai-ve/`, khối "Cài bằng lệnh" đổi CÙNG PR (2.4 điểm 4)
-- [ ] Thêm tệp gộp `SHA256SUMS` (PACKAGING 4.1) - chỉ THÊM, không đổi tệp updater đọc
+- [x] Thêm tệp gộp `SHA256SUMS` (PACKAGING 4.1) - chỉ THÊM, không đổi tệp updater đọc
 
 **R1 - Chỉ tiếng Việt** (phiếu HD-0018, ADR-0021): PR riêng `refactor(i18n): chỉ giữ tiếng Việt (ADR-0021)`
 - [ ] Lần chạy đầu luôn `vi`, bỏ mục chọn Ngôn ngữ, lựa chọn đã lưu `en` ⇒ `vi`; giữ tệp dịch upstream (fork); CLI `TSUFILES_LANG`

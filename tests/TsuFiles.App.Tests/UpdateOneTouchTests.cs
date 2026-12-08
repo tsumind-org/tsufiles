@@ -12,9 +12,9 @@ namespace TsuFiles.App.Tests;
 
 public sealed class UpdateOneTouchTests : IDisposable
 {
-    private const string Base = "https://example.test/v9.9.9/";
-    private const string Setup = "Filee-9.9.9-win-Setup.exe";
-    private const string SumsName = "Filee-9.9.9-SHA256SUMS.txt";
+    private const string Base = "https://example.test/v99.9.9/";
+    private const string Setup = "Filee-99.9.9-win-Setup.exe";
+    private const string SumsName = "Filee-99.9.9-SHA256SUMS.txt";
 
     private readonly string _folder = Path.Combine(Path.GetTempPath(), "tsufiles-cn2c-" + Guid.NewGuid().ToString("N"));
     private readonly ECDsa _key = ECDsa.Create(ECCurve.NamedCurves.nistP256);

@@ -10,18 +10,18 @@
   },
   "release": {
     "repo": "tsumind-org/tsufiles",
-    "tagRegex": "^v(?<version>\\d+\\.\\d+\\.\\d+)-(?<revision>vn\\.\\d+)$",
-    "sums": "tsudev-files-{tagVersion}-SHA256SUMS.txt"
+    "tagRegex": "^v(?<version>\\d{2}\\.[1-9]\\d?\\.[0-3]\\d{3})$",
+    "sums": "SHA256SUMS.txt"
   },
   "assets": {
     "windows-x64": {
-      "file": "tsudev-files-{tagVersion}-win-Portable.zip",
+      "file": "tsufiles_{tagVersion}_windows-x64-portable.zip",
       "kind": "portable",
       "bin": "tsufiles-cli.exe",
       "gui": "TsuFiles.exe"
     },
     "windows-x64-installer": {
-      "file": "tsudev-files-{tagVersion}-win-Setup.exe",
+      "file": "tsufiles_{tagVersion}_windows-x64-setup.exe",
       "kind": "installer",
       "winget": {
         "scope": "user",

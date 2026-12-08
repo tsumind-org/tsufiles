@@ -22,6 +22,7 @@ using System.Text.RegularExpressions;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.Extensions.Logging;
+using TsuFiles.Core;
 using TsuFiles.Core.Settings;
 using TsuFiles.Platform.Windows;
 
@@ -721,9 +722,10 @@ public sealed partial class UpdateService : ObservableObject
         _log.LogInformation("{Name} is signed with TsuFiles's update key", checksums.Name);
     }
 
-    /// <summary>"Filee-2.4.0-win-Setup.exe" → 2.4.0.</summary>
-    // TsuFiles: bản fork phát hành "tsudev-files-2.4.0-win-Setup.exe" (từ 2.4.1: "tsufiles-..."); vẫn nhận tên cũ.
-    [GeneratedRegex(@"^(?:Filee|tsudev-files|tsufiles)-(\d+\.\d+\.\d+)-")]
+    /// <summary>"Filee-2.4.0-win-Setup.exe" → 2.4.0, "tsufiles_26.12.0901_windows-x64-setup.exe" → 26.12.0901.</summary>
+    // TsuFiles: bản fork phát hành "tsudev-files-2.4.0-win-Setup.exe" (từ 2.4.1: "tsufiles-..."), từ 26.M.DDNN thêm khuôn
+    // "tsufiles_<ver>_..." (ReleaseNames); vẫn nhận tên cũ.
+    [GeneratedRegex(@"^(?:(?:Filee|tsudev-files|tsufiles)-|tsufiles_)(\d+\.\d+\.\d+)[-_]")]
     private static partial Regex VersionInName();
 
     /// <summary>
@@ -975,6 +977,10 @@ public sealed partial class UpdateService : ObservableObject
         var isLinux = target.StartsWith("linux-", StringComparison.OrdinalIgnoreCase);
         var expectedInstallerSuffix = isLinux ? $"-{target}.tar.gz" : "-win-Setup.exe";
         var expectedChecksumsSuffix = isLinux ? $"-{target}-SHA256SUMS.txt" : "-SHA256SUMS.txt";
+        // TsuFiles (REL1 R0, VERSIONING.md 2.2): từ bản 26.M.DDNN Release mang thêm bộ tên khuôn mới
+        // (tsufiles_<ver>_windows-x64-setup.exe + SHA256SUMS.txt, ReleaseNames); có đủ cặp đó thì dùng, không thì bộ tên cũ
+        // (bản 2.4.x đã cài chỉ đọc bộ tên cũ - tests LegacyUpdaterCompatTests).
+        ReleaseFile? newInstaller = null, newChecksums = null;
 
         foreach (var asset in assets.EnumerateArray())
         {
@@ -984,7 +990,15 @@ public sealed partial class UpdateService : ObservableObject
             if (name.Length == 0 || !url.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
                 continue;
 
-            if (name.EndsWith(expectedInstallerSuffix, StringComparison.OrdinalIgnoreCase))
+            if (!isLinux && ReleaseNames.IsSetup(name))
+            {
+                newInstaller = new ReleaseFile(name, url, size);
+            }
+            else if (!isLinux && name.Equals(ReleaseNames.Checksums, StringComparison.Ordinal))
+            {
+                newChecksums = new ReleaseFile(name, url, size);
+            }
+            else if (name.EndsWith(expectedInstallerSuffix, StringComparison.OrdinalIgnoreCase))
             {
                 installer = new ReleaseFile(name, url, size);
             }
@@ -997,7 +1011,7 @@ public sealed partial class UpdateService : ObservableObject
                 checksums = new ReleaseFile(name, url, size);
             }
         }
-        return (installer, checksums);
+        return newInstaller is not null && newChecksums is not null ? (newInstaller, newChecksums) : (installer, checksums);
     }
 
     private const UnixFileMode RwxMask =
