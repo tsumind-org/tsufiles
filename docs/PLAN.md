@@ -436,6 +436,25 @@ bản cài theo máy hiện UAC); lỗi tải mở trang tải trong trình duy�
 Nghiệm thu: Setup/App/Core tests xanh; test nâng cấp 2.4.1 → bản mới giữ đủ cài đặt/preset/lịch sử; cổng 5e đạt (không LƯU Ý
 `install_scope`/`silent_update`); kiểm tay trên Windows thật: cài không UAC, cập nhật không cửa sổ Setup, gỡ không xoá dữ liệu.
 
+## Phase DT2 - Hết tên cũ Filee ngoài định danh tương thích (phiếu HD-0009 + KN-0035, đo 08/12/2026)
+
+Đo 08/12/2026 (bộ quy ước v13.62.0): `NAMING_OLD='Filee' NAMING_STRICT=1 .standards/scripts/check-naming.sh` đỏ 1199 dòng. Quét không phân
+biệt hoa/thường theo chuỗi con nên ~30 dòng là dương tính giả (`FileExists`, `AddFileEntry`, `MoveFileEx`, `RebuildProfileEditor`,
+`SEM_NOOPENFILEERRORBOX`) - dùng mẫu `NAMING_OLD='filee(?!x|ntr|rr|dit)'` (còn 1169 dòng thật). Phân bố: test ~900 (App 330, Core 165,
+Engines 148, Platform 122, Setup 121, Cli 15), `src/` ~150, `installer/linux` + `macos` 71 (tạm dừng ở 2.4.1, ADR-0008), `.gitleaksignore` 21
+(vân tay chứa đường dẫn), `docs/ARCHITECTURE.md` 14. Không tìm-thay hàng loạt (phiếu HD-0009 mục 2).
+
+- [ ] DT2a - Khai phần GIỮ trong `allowlist-legacy.txt` (mẫu hẹp, có chú thích lý do): định danh tương thích bản đã cài 2.4.0-vn.* (thư mục
+      dữ liệu `Filee`, dấu `.filee-package`/`com.filee.app`, `filee-cli`, tiền tố `Filee-convert-`, nhật ký `filee-*.log`, tên bộ cài cũ
+      `Filee-*-Setup.exe` mà updater đọc), `.gitleaksignore`, `installer/linux|macos` (đóng băng 2.4.1), chú thích nguồn `KnifeLemon/Filee`.
+      Thêm bước cổng vào `security.yml` ở chế độ cảnh báo (chưa `STRICT`).
+- [ ] DT2b - `src/`: đổi định danh nội bộ + chú thích (`fileeExe`, `fileeDir`, `CloseFilee`, `FileeExplorerMenu` nếu không phải tên DLL đã
+      đăng ký với Explorer...). Build + toàn bộ test xanh.
+- [ ] DT2c - `tests/`: đổi tên biến, dữ liệu thử, tên test (chia PR theo dự án test). Giữ chuỗi mô phỏng dữ liệu cũ khi test chính là ca nâng cấp.
+- [ ] DT2d - Tài liệu (`docs/`, README), rồi bật `NAMING_STRICT=1` cho `NAMING_OLD` trong CI; thử thêm một dòng `Filee` mới ⇒ cổng đỏ (KN-0035).
+
+Nghiệm thu: lệnh cổng với mẫu trên thoát 0 ở CI chế độ nghiêm; build + test xanh; mọi dòng giữ có lý do trong allowlist.
+
 ## Phase chờ bên ngoài (giữ ở TM7b)
 
 - TM7XR: đồng bộ bộ quy ước v10.10.0 khi `tsumind-standards` có tag.
