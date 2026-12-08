@@ -94,6 +94,18 @@
 7. **Sau khi** bản phát hành đã công khai: sửa `website/public/phien-ban.json` (`phienBan`, `moiNhat` = số build vừa
    phát hành; `toiThieu` chỉ nâng khi chủ dự án duyệt), PR, gộp, rồi chủ dự án deploy website
    (phiên điều phối chạy `tools/deploy-website.sh` - `website/README.md`). Chi tiết: [CAP-NHAT-BAT-BUOC.md](CAP-NHAT-BAT-BUOC.md).
+8. **Manifest winget** (Phase CN2d, mã `tsumind.TsuFiles`): sinh từ `packaging/package.json` - bộ cài Setup.exe, `Scope: user`,
+   im lặng `/VERYSILENT /SUPPRESSMSGBOXES /NORESTART`, không ép `/CURRENTUSER`/`/ALLUSERS` (máy cài theo máy giữ phạm vi: Setup tự
+   nâng quyền nên `winget upgrade` vẫn hiện UAC; từ chối ⇒ mã 2 = `cancelledByUser`). `DisplayVersion` = nguyên thẻ bỏ `v`
+   (`2.4.1-vn.1`), đúng giá trị Setup ghi vào mục gỡ cài đặt:
+
+   ```bash
+   python3 -I tools/winget-manifest.py --tag "v$V" --sums "$D/tsudev-files-$V-SHA256SUMS.txt" --ra "$D/winget"
+   ```
+
+   Kiểm trên Windows: `winget validate --manifest <thư mục vừa in>`. Nộp vào `microsoft/winget-pkgs` (lần đầu ở mã mới, rồi
+   `komac update`) chỉ sau khi chủ dự án chốt đổi mã trên PR #477194 (phiếu DP-0006 G8) và có `WINGET_TOKEN`; thử cài bằng
+   `winget install --manifest` trên Windows Sandbox trước khi nộp (`PACKAGING.md` 2.3 điểm 4).
 
 ## 4. Khi có chứng thư Authenticode
 

@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "name": "tsudev-files",
-  "winget": "tsudev.Files",
+  "winget": "tsumind.TsuFiles",
   "homepage": "https://files.tsumind.com",
   "license": "MIT",
   "description": {
@@ -22,7 +22,23 @@
     },
     "windows-x64-installer": {
       "file": "tsudev-files-{tagVersion}-win-Setup.exe",
-      "kind": "installer"
+      "kind": "installer",
+      "winget": {
+        "scope": "user",
+        "switches": {
+          "silent": "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART",
+          "silentWithProgress": "/SILENT /SUPPRESSMSGBOXES /NORESTART"
+        },
+        "returnCodes": [
+          {
+            "code": 2,
+            "response": "cancelledByUser"
+          }
+        ],
+        "productCode": "{C8686E06-8327-40A2-B0F7-3DEDD61D9248}_is1",
+        "displayName": "TsuFiles",
+        "publisher": "TsuMIND"
+      }
     }
   },
   "linux": {

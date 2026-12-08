@@ -13,6 +13,9 @@ const HE = [
   { ma: 'linux', ten: 'Linux (tạm dừng, bản 2.4.1)' },
 ] as const;
 const nhomLenh = HE.map((h) => ({ ...h, kenh: caiBangLenh.kenh.filter((k) => k.he === h.ma) })).filter((h) => h.kenh.length > 0);
+// CN2a: bộ cài mặc định theo người dùng từ bản SAU 2.4.1 - chỉ hiện câu này khi bản mới nhất đã có thay đổi đó.
+const [, a = '0', b = '0', c = '0'] = /^v(\d+)\.(\d+)\.(\d+)/.exec(ban?.tag ?? '') ?? [];
+const caiTheoNguoiDung = Number(a) * 1e6 + Number(b) * 1e3 + Number(c) > 2_004_001;
 const vd = ban?.goi.find((g) => g.ten.endsWith('-win-Setup.exe'))?.ten ?? 'tsudev-files-<phiên bản>-win-Setup.exe';
 ---
 <Trang tieuDe="Tải về" moTa="Tải TsuFiles cho Windows (Linux, macOS tạm dừng ở bản 2.4.1); mã SHA-256 của từng gói, cách kiểm tra tệp và hướng dẫn cài đặt từng hệ điều hành." duongDan="/tai-ve/">
@@ -116,6 +119,7 @@ const vd = ban?.goi.find((g) => g.ten.endsWith('-win-Setup.exe'))?.ten ?? 'tsude
         <li>Chọn các tùy chọn: menu chuột phải trong Explorer, chạy khi đăng nhập, lệnh <code>tsufiles</code>, engine tùy chọn.</li>
         <li>Hoặc dùng bản di động: giải nén <code>-win-Portable.zip</code> vào một thư mục cố định rồi chạy <code>TsuFiles.exe</code>.</li>
       </ol>
+      {caiTheoNguoiDung && <p>Bộ cài mặc định <strong>cài cho riêng tài khoản đang dùng</strong> vào <code>%LOCALAPPDATA%\Programs\TsuMIND\TsuFiles</code>: không cần quyền quản trị, không hiện hộp UAC, và các lần cập nhật sau chạy ngầm. Cần cài cho mọi tài khoản trên máy (có menu chuột phải ở tầng trên của Windows 11) thì chạy bộ cài với tham số <code>/ALLUSERS</code> bằng quyền quản trị. Máy đã cài cho mọi tài khoản thì bản cập nhật giữ nguyên chế độ đó.</p>}
       <p>Cài im lặng cho nhiều máy: bộ cài nhận tham số của Inno Setup, ví dụ <code>/VERYSILENT /SUPPRESSMSGBOXES</code>.</p>
       <p>Ứng dụng không mở (không cửa sổ, không báo lỗi) trên Windows 10 lâu ngày chưa cập nhật? Xem <a href="/huong-dan/#khong-mo-duoc-tren-windows">cách xử lý</a>.</p>
 
