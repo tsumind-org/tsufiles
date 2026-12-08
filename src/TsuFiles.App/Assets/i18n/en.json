@@ -577,8 +577,6 @@
   "update.blocked_message_version": "This version of TsuFiles is no longer supported. Download and install TsuFiles {0} to keep using it.",
   "update.blocked_download": "Download the new version",
   "update.blocked_quit": "Quit",
-  "update.rolled_back_alert": "Couldn't install the update, so TsuFiles kept the version you had.\nPress OK to open github.com/tsumind-org/tsufiles/releases and download the new version there.",
-  "update.rolled_back_log": "Details are in the log: {0}",
   "update.cancelled": "Update cancelled. Press Update again to install it.",
   "update.failure.None": "Could not update.",
   "update.failure.Download": "The update could not be downloaded; check your connection and try again.",

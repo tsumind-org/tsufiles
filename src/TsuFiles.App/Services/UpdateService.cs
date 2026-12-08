@@ -541,9 +541,10 @@ public sealed partial class UpdateService : ObservableObject
                 return;
 
             using (setup)
+            {
                 await setup.WaitForExitAsync();
-            _log.LogInformation("Installer ended with exit code {Code}", setup.ExitCode);
-            Step = setup.ExitCode == 0 ? UpdateStep.Idle : UpdateStep.Cancelled;
+                SetupEnded(setup.ExitCode);
+            }
             return;
         }
 
@@ -840,6 +841,25 @@ public sealed partial class UpdateService : ObservableObject
     /// </summary>
     public event EventHandler? UpdateFailed;
 
+    /// <summary>Setup's exit code (Program.cs: 0 done, 2 cancelled, 1 could not start, 4 failed).</summary>
+    internal const int SetupExitCancelled = 2;
+
+    /// <summary>
+    /// TsuFiles (CN2c-3): Setup ended while this TsuFiles still runs: it failed before closing it (the package, the disk
+    /// space), or was cancelled. A failure gets the sentence with Retry like any other (APP_INTEGRITY.md 2.7 bước 5);
+    /// one after Setup closed TsuFiles reaches the version kept through <see cref="CheckPendingFailure"/>.
+    /// </summary>
+    internal void SetupEnded(int exitCode)
+    {
+        _log.LogInformation("Installer ended with exit code {Code}", exitCode);
+        if (exitCode == 0)
+            Step = UpdateStep.Idle;
+        else if (exitCode == SetupExitCancelled)
+            Step = UpdateStep.Cancelled;
+        else
+            Fail("install", new InvalidOperationException($"Setup ended with exit code {exitCode}"));
+    }
+
     private void Fail(string stage, Exception ex)
     {
         LastError = ex;
@@ -853,6 +873,7 @@ public sealed partial class UpdateService : ObservableObject
     internal static UpdateFailure FailureOf(string stage, Exception ex) => stage switch
     {
         "start" => UpdateFailure.Start,
+        "install" => UpdateFailure.Install,
         "release" => UpdateFailure.Download,
         _ when ex is UpdateVerificationException or InvalidDataException => UpdateFailure.Verify,
         _ => UpdateFailure.Download,

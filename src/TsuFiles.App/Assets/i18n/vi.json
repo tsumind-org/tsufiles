@@ -577,8 +577,6 @@
   "update.blocked_message_version": "Phiên bản TsuFiles này không còn được hỗ trợ. Hãy tải và cài TsuFiles {0} để tiếp tục sử dụng.",
   "update.blocked_download": "Tải bản mới",
   "update.blocked_quit": "Thoát",
-  "update.rolled_back_alert": "Không thể cài đặt bản cập nhật, nên TsuFiles giữ lại phiên bản bạn đang dùng.\nNhấn OK để mở github.com/tsumind-org/tsufiles/releases và tải xuống phiên bản mới tại đó.",
-  "update.rolled_back_log": "Chi tiết có trong nhật ký: {0}",
   "update.cancelled": "Đã hủy cập nhật. Nhấn Cập nhật lần nữa để cài đặt.",
   "update.failure.None": "Không thể cập nhật.",
   "update.failure.Download": "Không tải được bản cập nhật, hãy kiểm tra kết nối mạng rồi thử lại.",

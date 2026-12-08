@@ -47,6 +47,13 @@ public static class SetupNames
         return !File.Exists(exe) && File.Exists(legacy) ? legacy : exe;
     }
 
+    /// <summary>TsuFiles (CN2c-3): <paramref name="path"/> is the app (TsuFiles.exe, or Filee.exe of 2.4.0-vn.*).</summary>
+    public static bool IsAppExe(string path)
+    {
+        var name = Path.GetFileName(path);
+        return name.Equals(AppExe, StringComparison.OrdinalIgnoreCase) || name.Equals(LegacyAppExe, StringComparison.OrdinalIgnoreCase);
+    }
+
     /// <summary>The uninstaller next to TsuFiles.exe (UpdateService.IsInstalled looks for it).</summary>
     public const string UninstallerExe = "uninstall.exe";
 

@@ -421,7 +421,7 @@ bản cài theo máy hiện UAC); lỗi tải mở trang tải trong trình duy�
         sổ có đang hiện) vào `UserDataStore.DefaultDirectory`; lúc khởi động có `--whats-new` + tệp còn mới (< 30 phút) ⇒ `ShowMain(key)`
         thay vì nằm khay, rồi xoá tệp (`App.axaml.cs` ~dòng 397). Setup gọi `TsuFiles --quit` (`Installer.CloseFilee`) - App đã lưu dữ
         liệu ở đường `--quit`. Test (a): tệp resume ⇒ mở đúng trang.
-  - [ ] CN2c-3 Setup ngầm thất bại: hiện Setup chỉ mở lại app khi thành công ⇒ app đã thoát mà không ai báo. Sửa `Program.cs` Setup:
+  - [x] CN2c-3 (nhánh `feat/cn2c3-cai-ngam-that-bai`, 08/12: `InstallResult.Reopen` + `UpdateFailureMarker`, App `SetupEnded` (mã thoát ≠ 0/2 ⇒ `Failure = Install`), bỏ `ShowUpdateRolledBackAsync` + `update.rolled_back_*` (không tự mở trình duyệt); test `UpdateFailureTests`, `Setup_exit_code_decides_what_the_dialog_shows`; rà độc lập opus ĐẠT lượt 2. Giới hạn có chủ đích: Setup tự chạy nâng quyền không qua `/LAUNCHFILE` (app chạy bằng quyền quản trị) chỉ ghi nhật ký, không ghi dấu vào thư mục người dùng) Setup ngầm thất bại: hiện Setup chỉ mở lại app khi thành công ⇒ app đã thoát mà không ai báo. Sửa `Program.cs` Setup:
         `/VERYSILENT` + thất bại + là bản cập nhật ⇒ ghi dấu `.update-failed` (cùng định dạng nhánh Linux, đường dữ liệu từ
         `SetupPaths`) rồi mở lại bản cũ (cài nguyên tử - `FileSwap` đã lùi); App đọc bằng `CheckPendingFailure` sẵn có ⇒ hiện câu lỗi +
         Thử lại. Test `TsuFiles.Setup.Tests` (sandbox).

@@ -44,6 +44,7 @@ public sealed class Installer(SetupContext context, SetupPayload payload)
         var undo = new Stack<(string What, Action Action)>();
         var changing = false;
         var createdFolder = false;
+        var closedApp = false;
         try
         {
             progress?.Report(new SetupProgress(SetupStep.Verifying, 0));
@@ -55,7 +56,7 @@ public sealed class Installer(SetupContext context, SetupPayload payload)
             var velopack = !choices.Portable && VelopackInstall.Exists(Paths);
 
             progress?.Report(new SetupProgress(SetupStep.Closing, 0.08));
-            CloseFilee(folder, choices.ForceClose, velopack);
+            CloseFilee(folder, choices.ForceClose, velopack, ref closedApp);
             cancellation.ThrowIfCancellationRequested();
 
             if (velopack)
@@ -155,7 +156,10 @@ public sealed class Installer(SetupContext context, SetupPayload payload)
                 DeleteIfEmpty(folder);
                 FileSwap.RemoveEmptyVendorFolder(folder); // TsuFiles (Phase CN2a)
             }
-            return new InstallResult(null, warnings, ex, RolledBack: changing);
+            // TsuFiles (CN2c-3): Setup closed the version the user had; the files are back (or never changed), so it can run again.
+            var oldExe = SetupNames.AppExeIn(folder);
+            var reopen = update && closedApp && File.Exists(oldExe) ? new LaunchRequest(oldExe, ReopenArguments) : null;
+            return new InstallResult(null, warnings, ex, RolledBack: changing, Reopen: reopen, ClosedApp: update && closedApp);
         }
     }
 
@@ -181,6 +185,12 @@ public sealed class Installer(SetupContext context, SetupPayload payload)
         : $"--install-engines={string.Join(',', choices.Engines)} " +
           $"--start-with-windows={OnOff(choices.Tasks.Startup)} --context-menu={OnOff(choices.Tasks.ContextMenu)}" +
           (choices.LanguagePicked ? $" --language={choices.Language}" : "");
+
+    /// <summary>
+    /// TsuFiles (CN2c-3): the version kept after a failed update starts again in the tray, where the update left it; it
+    /// tells what happened itself (<see cref="UpdateFailureMarker"/>).
+    /// </summary>
+    public const string ReopenArguments = "--background";
 
     private static string OnOff(bool value) => value ? "on" : "off";
 
@@ -217,12 +227,15 @@ public sealed class Installer(SetupContext context, SetupPayload payload)
     /// Asks TsuFiles to exit (it saves first and waits for running conversions to stop), then ends whatever still runs
     /// from the install folder (tsufiles-cli, an engine), like Inno Setup's CloseApplications did.
     /// </summary>
-    private void CloseFilee(string folder, bool force, bool velopack)
+    /// <param name="closedApp">TsuFiles (CN2c-3): set to true before TsuFiles, which was running, is asked to exit (so an error
+    /// after that still reopens it), back to false when it is still running at the end.</param>
+    private void CloseFilee(string folder, bool force, bool velopack, ref bool closedApp)
     {
         var exe = SetupNames.AppExeIn(folder); // TsuFiles: Filee.exe of 2.4.0-vn.* until this update swaps it
 
         if (File.Exists(exe))
         {
+            closedApp = System.ProgramsIn(folder).Any(p => SetupNames.IsAppExe(p.Path));
             var code = System.RunAndWait(exe, "--quit", QuitTimeout);
             Log.Info($"TsuFiles --quit: exit code {code}");
         }
@@ -234,6 +247,7 @@ public sealed class Installer(SetupContext context, SetupPayload payload)
         if (!force)
         {
             Log.Warn($"Still running, left alone (/NOCLOSEAPPLICATIONS): {string.Join(", ", running.Select(p => p.Path))}");
+            closedApp &= !running.Any(p => SetupNames.IsAppExe(p.Path));
             return;
         }
         foreach (var program in running)
@@ -241,6 +255,7 @@ public sealed class Installer(SetupContext context, SetupPayload payload)
             Log.Info($"Ending {program.Path} ({program.Id})");
             System.Kill(program.Id);
         }
+        closedApp &= !System.ProgramsIn(folder).Any(p => SetupNames.IsAppExe(p.Path));
     }
 
     private void RemoveLeftoverWorkFolders(string folder)
