@@ -324,10 +324,19 @@ jobs:
         with:
           global-json-file: global.json
 
+      # FFmpeg ghim trong engines.json (cùng bản sản phẩm tải, SHA-256) từ GitHub Releases - không qua apt: 08/12/2026 kho Ubuntu của
+      # runner chậm tới mức `apt-get update` quá 150 s ba lần liền và hai lượt treo trọn 30 phút.
       - name: FFmpeg for the video test
+        timeout-minutes: 10
         run: |
-          sudo apt-get update
-          sudo apt-get install -y ffmpeg
+          set -euo pipefail
+          read -r url sha256 < <(jq -r '.platforms."linux-x64".components.ffmpeg | "\(.url) \(.sha256)"' src/TsuFiles.Engines/Infrastructure/engines.json)
+          curl -fsSL --retry 3 --max-time 300 -o "$RUNNER_TEMP/ffmpeg.tar.xz" "$url"
+          echo "$sha256  $RUNNER_TEMP/ffmpeg.tar.xz" | sha256sum --check
+          mkdir "$RUNNER_TEMP/ffmpeg"
+          tar -xJf "$RUNNER_TEMP/ffmpeg.tar.xz" -C "$RUNNER_TEMP/ffmpeg" --strip-components=1
+          ban=$("$RUNNER_TEMP/ffmpeg/bin/ffmpeg" -hide_banner -version); echo "${ban%%$'\n'*}"
+          echo "$RUNNER_TEMP/ffmpeg/bin" >> "$GITHUB_PATH"
 
       - name: Fetch ExifTool
         run: |
