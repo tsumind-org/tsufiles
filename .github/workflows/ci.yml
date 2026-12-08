@@ -324,10 +324,20 @@ jobs:
         with:
           global-json-file: global.json
 
+      # Máy chủ apt của runner có lúc treo (08/12/2026: hai lượt treo trọn 30 phút ở bước này): mỗi lần thử có trần 4 phút, tối đa 3 lần,
+      # và cả bước có trần 15 phút để job không chạm timeout-minutes mà mất luôn kết quả test.
       - name: FFmpeg for the video test
+        timeout-minutes: 15
         run: |
-          sudo apt-get update
-          sudo apt-get install -y ffmpeg
+          apt_opts=(-o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30)
+          for lan in 1 2 3; do
+            if timeout 240 sudo apt-get "${apt_opts[@]}" update && timeout 240 sudo apt-get "${apt_opts[@]}" install -y ffmpeg; then
+              exit 0
+            fi
+            echo "::warning::apt-get lần $lan không xong, thử lại"
+            sleep 15
+          done
+          exit 1
 
       - name: Fetch ExifTool
         run: |
