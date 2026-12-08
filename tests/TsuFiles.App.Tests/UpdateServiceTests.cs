@@ -391,16 +391,17 @@ public class UpdateServiceTests
     [Fact]
     public async Task A_failed_update_is_reported_instead_of_opening_a_page_right_away()
     {
-        // Installed copy, but the release offers no installer to download: the app shows an alert first and opens
-        // the website only after OK (WindowService.ShowUpdateFailedAsync).
+        // Installed copy, but the release offers no installer to download: the app shows one sentence with Retry and a
+        // manual download link (WindowService.ShowUpdateFailedAsync); it does not open a browser by itself.
         var updates = new UpdateService(NullLogger<UpdateService>.Instance, new FakeNetwork("no network")) { InstallsItself = true };
         var reported = 0;
         updates.UpdateFailed += (_, _) => reported++;
 
-        await updates.UpdateAsync();
+        await updates.UpdateAsync(TestContext.Current.CancellationToken);
 
         Assert.Equal(1, reported);
         Assert.Equal(UpdateStep.Failed, updates.Step);
+        Assert.Equal(UpdateFailure.Download, updates.Failure);
     }
 
     [AvaloniaFact] // the check publishes its answer on the UI thread
@@ -645,7 +646,7 @@ public class UpdateServiceTests
             return null;
         };
 
-        await updates.UpdateAsync();
+        await updates.UpdateAsync(TestContext.Current.CancellationToken);
 
         Assert.Equal(UpdateStep.Installing, updates.Step);
         Assert.Single(processes);
@@ -700,7 +701,7 @@ public class UpdateServiceTests
         updates.StartProcess = psi =>
             throw new Win32Exception("Cannot spawn helper process");
 
-        await updates.UpdateAsync();
+        await updates.UpdateAsync(TestContext.Current.CancellationToken);
 
         Assert.Equal(UpdateStep.Failed, updates.Step);
         Assert.Equal(1, failedCount);

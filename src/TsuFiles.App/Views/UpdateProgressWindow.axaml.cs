@@ -39,6 +39,18 @@ public partial class UpdateProgressWindow : Window
 
     private void OnClose(object? sender, RoutedEventArgs e) => Close();
 
+    /// <summary>Huỷ: stops the download and deletes it; the window closes when the update is back to idle.</summary>
+    private void OnCancel(object? sender, RoutedEventArgs e) => _updates?.CancelUpdate();
+
+    /// <summary>Thử lại: the same update again, in this window.</summary>
+    private async void OnRetry(object? sender, RoutedEventArgs e)
+    {
+        if (_updates is not null)
+            await _updates.UpdateAsync();
+    }
+
+    private void OnManualDownload(object? sender, RoutedEventArgs e) => _updates?.OpenManualDownload();
+
     private void OnUpdatesChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (UpdateTexts.Affects(e.PropertyName))
@@ -57,6 +69,12 @@ public partial class UpdateProgressWindow : Window
 
         if (_updates.LatestVersion is { } ver)
             VersionText.Text = _loc.Format("general.update_available", ver);
+
+        var step = _updates.Step;
+        CancelButton.IsVisible = step == UpdateStep.Downloading;
+        ActionButton.IsVisible = step != UpdateStep.Downloading;
+        RetryButton.IsVisible = step is UpdateStep.Failed or UpdateStep.Cancelled;
+        ManualLink.IsVisible = step == UpdateStep.Failed;
 
         switch (_updates.Step)
         {
@@ -86,7 +104,7 @@ public partial class UpdateProgressWindow : Window
             case UpdateStep.Failed:
                 ProgressBar.IsVisible = false;
                 PercentText.Text = "";
-                StatusText.Text = _loc["update.failed"];
+                StatusText.Text = _loc[UpdateTexts.FailureKey(_updates.Failure)];
                 break;
 
             case UpdateStep.Idle:
