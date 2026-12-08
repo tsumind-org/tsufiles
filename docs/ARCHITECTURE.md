@@ -634,6 +634,16 @@ have no semibold) instead of the app's embedded Noto fonts.
   runs the real Setup with a registry file and all folders inside `<folder>`; `build-installer.ps1 -CheckOnly` (CI)
   installs, updates and uninstalls that way.
 
+- **Scoop and winget copies** (Phase CN2c-4): a copy under `<root>\apps\<name>\…` next to a Scoop `shims` folder, or
+  under `…\WinGet\Packages\<id>_<source>` (a portable winget package), is detected from its folder
+  (`PackageManagerInstall`, Core) and never overwritten. Update asks winget first (`winget list --upgrade-available`; nothing
+  yet ⇒ `UpdateFailure.Pending`, TsuFiles stays open), asks about unsaved edits, then starts a hidden, detached PowerShell
+  that waits for TsuFiles to exit, runs `scoop update` / `winget upgrade` silently and starts TsuFiles again; when the version
+  did not change it leaves `.update-failed` (`pending`, or the path of its log) like Setup does (CN2c-3). Values reach the
+  script through environment variables only. A winget package of `Setup.exe` lives in the normal install folder: Setup
+  updates it and winget reads the new version back from the uninstall entry. `tsufiles update [--json]` prints the right
+  command and changes nothing.
+
 ## Linux installer and updates
 
 On Linux, TsuFiles is distributed as a self-contained archive (`tsudev-files-<version>-<rid>.tar.gz` for `linux-x64` and

@@ -38,7 +38,7 @@ public partial class UpdateNoticeWindow : Window
     {
         if (_updates is null)
             return;
-        if (!UpdateService.IsInstalled)
+        if (!UpdateService.UpdatesItself)
         {
             _updates.OpenDownloadPage();
             Close();
