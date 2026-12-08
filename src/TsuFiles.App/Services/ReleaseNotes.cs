@@ -91,7 +91,7 @@ public static class ReleaseNotes
             .Select(r => (Version: UpdateService.TryParse(r.Tag, out var v) ? v : new Version(), r.Tag, r.Body))
             .GroupBy(r => r.Version)
             .OrderByDescending(g => g.Key)
-            .Select(g => Parse(g.Key.ToString(3), g.First().Body))
+            .Select(g => Parse(UpdateService.Normalize(g.First().Tag), g.First().Body))
             .ToList();
     }
 

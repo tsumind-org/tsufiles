@@ -106,6 +106,24 @@ public sealed partial class LegacyUpdaterCompatTests
         Assert.Equal("tsudev-files-2.4.1-vn.1-SHA256SUMS.txt", checksums?.Name);
     }
 
+    [Theory]
+    [InlineData("v26.12.0901", "26.12.0901")]
+    [InlineData("v27.1.0101", "27.1.0101")]
+    [InlineData("v26.12.1001-beta.1", "26.12.1001")]
+    [InlineData("v2.4.1-vn.1", "2.4.1")]
+    [InlineData("v1.2", "1.2.0")]
+    public void Shown_version_keeps_the_characters_of_the_tag(string tag, string shown)
+    {
+        Assert.Equal(shown, UpdateService.Normalize(tag));
+    }
+
+    [Fact]
+    public void Release_notes_keep_the_leading_zero()
+    {
+        var notes = ReleaseNotes.Between([("v26.12.0902", null), ("v26.12.0901", null), ("v2.4.1-vn.1", null)], "2.4.1", "26.12.0902");
+        Assert.Equal(["26.12.0902", "26.12.0901"], notes.Select(n => n.Version));
+    }
+
     [Fact]
     public void Release_files_are_named_by_the_shared_rule()
     {

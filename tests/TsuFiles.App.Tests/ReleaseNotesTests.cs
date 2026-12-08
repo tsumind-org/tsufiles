@@ -99,7 +99,7 @@ public class ReleaseNotesTests
         public event EventHandler? LanguageChanged { add { } remove { } }
     }
 
-    /// <summary>GitHub with 999.9.11 as the latest release, 999.9.10 required, a draft and an older release.</summary>
+    /// <summary>GitHub with 99.9.11 as the latest release, 99.9.10 required, a draft and an older release.</summary>
     private sealed class Releases : HttpMessageHandler
     {
         private static object Release(string tag, string body, bool draft = false) =>

@@ -282,7 +282,9 @@ jobs:
           $notesFile = Join-Path $env:RUNNER_TEMP 'notes.md'
           Set-Content $notesFile ($parts -join "`n`n") -Encoding utf8
           # TsuFiles: tiêu đề bản phát hành mang tên hiển thị của fork.
-          gh release create $env:GITHUB_REF_NAME --draft --title "TsuFiles $version" --notes-file $notesFile --verify-tag @files
+          # Bản thử (-beta.N/-rc.N, VERSIONING.md 2.2) là Pre-release: /releases/latest bỏ qua nên updater (kể cả 2.4.x) không tự cài.
+          $pre = @(if ($version -like '*-*') { '--prerelease' })
+          gh release create $env:GITHUB_REF_NAME --draft @pre --title "TsuFiles $version" --notes-file $notesFile --verify-tag @files
 
   # TsuFiles: quét VirusTotal bản NHÁP trước khi công bố (phiếu 20261122-AV1, DISTRIBUTION_TRUST mục 3). Workflow dùng
   # chung của tsumind-org ghim SHA; có engine gắn cờ ⇒ giữ nháp + báo đỏ. Chưa có secret VT_API_KEY ⇒ job xanh, ghi

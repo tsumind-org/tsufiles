@@ -138,7 +138,9 @@ if ($publicKey) {
     if ($unsigned.Count) { throw "Not signed on the draft of ${tag}: $($unsigned -join ', '). Run again with -UpdateKey." }
 }
 if ($Publish) {
-    Invoke-Checked 'gh release edit' { gh release edit $tag --draft=false --latest }
+    # Bản thử (-beta.N/-rc.N) không được thành Latest: updater đọc /releases/latest (VERSIONING.md 2.2).
+    $latest = if ($Version -like '*-*') { '--prerelease' } else { '--latest' }
+    Invoke-Checked 'gh release edit' { gh release edit $tag --draft=false $latest }
     Write-Host "published $tag"
 }
 else {

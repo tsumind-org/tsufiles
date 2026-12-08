@@ -49,6 +49,9 @@
   `SHA256SUMS.txt`; và bộ tên cũ `tsudev-files-<ver>-win-Setup.exe`, `-win-Portable.zip`, `-SHA256SUMS.txt` mà trình cập nhật
   2.4.x đã cài chỉ đọc (`tests/TsuFiles.App.Tests/LegacyUpdaterCompatTests.cs` chứng minh nó coi `v26.M.DDNN` là mới hơn).
   `release.yml` dừng nếu thiếu một trong sáu tệp.
+  Ký `SHA256SUMS.txt` và `tsudev-files-<ver>-SHA256SUMS.txt` bằng **khoá chính** (2.4.x chỉ tin khoá chính) và kiểm đủ hai `.sig`
+  trên bản nháp trước khi Publish - workflow không kiểm được `.sig` vì bước ký là việc tay. Thẻ `-beta.N`/`-rc.N` thành Pre-release
+  (không thành Latest, updater không tự cài).
 - `Version` trong `Directory.Build.props` chỉ cho bản tự dựng; bản phát hành lấy từ thẻ.
 - **Số build** `ForkDefaults.BuildNumber` tăng 1 ở MỖI bản phát hành (1 = 2.4.0-vn.1, 2 = 2.4.1, 3 = bản đầu khuôn mới, ...): bắt buộc cập
   nhật so số này, không so chuỗi phiên bản ([CAP-NHAT-BAT-BUOC.md](CAP-NHAT-BAT-BUOC.md)).

@@ -36,6 +36,7 @@
       `LegacyUpdaterCompatTests` chứng minh updater 2.4.0/2.4.1 nhận `v26.M.DDNN` + bộ tên cũ, không cần bản cầu nối; phiếu HD-0063 gửi
       `scoop-bucket`, áp sau Publish). Kế: R1 (chỉ tiếng Việt, HD-0018). Test Setup `PayloadTests`/`InstallerTests` đỏ trên WSL do thư
       mục tạm fixture (không liên quan R0) - CI Windows quyết định. #241 gộp: website tự build lại khi Publish.
+      Bộ quy ước v13.66.0 đóng KN-0041 (miễn BranchProtectionID chặt hơn, cảnh báo NAMING_OLD rỗng) ⇒ đồng bộ v13.66.0 ở lượt sync kế.
 - [ ] Cũ (09/12): CN2 còn CN2e (cùng INT1 đợt 2) + kiểm tay Windows thật ⇒ chọn Phase kế: DT2 (tên Filee, `docs/PLAN.md`),
       TG5 hoặc INT1 đợt 2. Cũ: (1) TG4 XONG 04/12 (G4a-G4f #214-#219, schema 84-89; số đo trong `docs/PLAN.md`). Kế: TG5 (tăng cường
       văn phòng - chủ dự án nhắc lại 03/12: ưu tiên PNG, JPG, WEBP, DOC, DOCX, XLS, XLSX, PDF cho nhân viên văn phòng VN). (2) Phase WEB2 chuẩn hoá website. Rồi INT1 đợt 2. NB1R còn: đo chế độ máy bay + proxy trên Windows trước phát hành.

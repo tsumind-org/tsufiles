@@ -1503,5 +1503,15 @@ public sealed partial class UpdateService : ObservableObject
         return true;
     }
 
-    private static string Normalize(string tag) => TryParse(tag, out var version) ? version.ToString(3) : tag;
+    /// <summary>
+    /// The version a tag shows to the user: "v26.12.0901" → "26.12.0901" (VERSIONING.md 2.5: the same characters as the tag, the
+    /// About page and the file names, so the leading zero of DDNN stays), "v2.4.1-vn.1" → "2.4.1", "v1.2" → "1.2.0".
+    /// </summary>
+    internal static string Normalize(string tag)
+    {
+        if (!TryParse(tag, out var version))
+            return tag;
+        var core = tag.Trim().TrimStart('v', 'V').Split('-', '+')[0];
+        return core.Split('.').Length == 3 ? core : version.ToString(3);
+    }
 }
