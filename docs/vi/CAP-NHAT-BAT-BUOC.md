@@ -77,7 +77,7 @@ qua khoá `platforms`, nên nâng `toiThieu` lên 3 sẽ khoá cả bản Linux/
 
 1. Tăng `ForkDefaults.BuildNumber` thêm 1 ([PHAT-HANH.md](PHAT-HANH.md) mục 3).
 2. **Sau khi** Release đã Publish: nâng `latest` của từng kênh qua `POST https://tsumind.com/api/pipeline/versions/tsufiles/<kênh>`
-   (header `x-versions-token`, secret `VERSIONS_RAISE_TOKEN` của Environment `release` - chủ dự án đặt); máy chủ tự đo URL tải được rồi
+   (header `x-versions-token`, secret `TSU_VERSIONS_TOKEN` của Environment `versions` - chỉ `main` + thẻ `v*`; giá trị = `VERSIONS_RAISE_TOKEN` của máy chủ); máy chủ tự đo URL tải được rồi
    mới ký. `github` ngay sau Publish; `scoop` khi bucket đã lên; `winget` khi kho winget đã duyệt. Lần đầu: phiếu `WEB` báo website chính
    đo `versions.json`.
 3. Cùng lúc: sửa `phienBan`, `moiNhat` trong `website/public/phien-ban.json` (mục 3), PR, gộp - website tự deploy.

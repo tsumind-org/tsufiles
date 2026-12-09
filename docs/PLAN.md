@@ -508,7 +508,8 @@ không cần bản cầu nối; Scoop qua phiếu HD-0063 ở `scoop-bucket`, á
 - [ ] CHANGELOG `## <ver>` (khối `<!-- update -->` + chi tiết tiếng Việt), `dotnet test` đủ 6 dự án, `check_i18n_vi.py`,
       `check-network-egress.sh`, `check-standards.sh`, rà sâu HD-0061 = 0 vi phạm; PR làn C có rà độc lập opus
 - [ ] `release.yml`: sau Publish gọi `POST https://tsumind.com/api/pipeline/versions/tsufiles/github` (và `scoop` khi bucket lên), header
-      `x-versions-token` từ secret `VERSIONS_RAISE_TOKEN` (Environment `release`, 👤 đặt) - XD-0040; báo WEB-0015 lần đầu; cập nhật
+      `x-versions-token` từ secret `TSU_VERSIONS_TOKEN` (Environment `versions`, chỉ `main` + thẻ `v*`, ĐÃ ĐẶT 09/12 - cùng mẫu tsudisk
+      `release.yml` job `environment: versions`) - XD-0040; báo WEB-0015 lần đầu; cập nhật
       `update_gate.since` trong `app-integrity.json` = thẻ thật
 - [ ] Gắn thẻ `v<ver>` ⇒ `release.yml` tạo bản nháp; agent kiểm đủ tệp (khuôn mới + bộ tên cũ, chứng thực, SBOM, VirusTotal C7)
 - [ ] 👤 ký `SHA256SUMS*` (`tools/sign-checksums-vn.sh`) + Publish ⇒ `website-sau-phat-hanh.yml` (#241) dựng lại website
