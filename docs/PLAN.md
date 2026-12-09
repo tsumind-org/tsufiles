@@ -486,10 +486,13 @@ không cần bản cầu nối; Scoop qua phiếu HD-0063 ở `scoop-bucket`, á
 - [x] Website: `lang="vi"`, gỡ `hreflang` (sửa mục "Lệch có lý do" ở `docs/ARCHITECTURE.md`), `/en/*` ⇒ 301
       (`public/_redirects`; `check-dist.mjs` kiểm `lang="vi"`, không `hreflang`, có hai dòng 301)
 
-**R2 - Cổng phiên bản + toàn vẹn** (INT1 đợt 2, HD9R, CN2e; `APP_INTEGRITY.md` 2.1-2.7, 8.1):
-- [ ] Cổng phiên bản theo bản kê chung (`platforms` + `paused`), modal khoá, chuyển tiếp `website/public/phien-ban.json` (2.5)
+**R2 - Cổng phiên bản + toàn vẹn** (INT1 đợt 2, HD9R, CN2e; `APP_INTEGRITY.md` 2.1-2.7, 8.1) - R2a XONG 09/12 (#246), còn R2b huy hiệu:
+- [x] Cổng phiên bản theo bản kê chung (`platforms` + `paused`), modal khoá, chuyển tiếp `website/public/phien-ban.json` (2.5)
+      (#246: `Core/Updates/ManifestGate` + `ForcedUpdateService`, Xuất dữ liệu, rà độc lập opus ĐẠT; bản kê chỉ cấp kênh, URL có số bản,
+      nâng qua `POST /api/pipeline/versions` - phiếu XD-0040; mục `tsufiles` chưa có trong bản kê tới R5 - WEB-0015 MỞ)
 - [ ] Huy hiệu chấm than vàng/đỏ (HD9R: ghép biểu tượng, khay/thanh tác vụ/trong app; `k` từ `recent`, không thêm lượt mạng; test 0/1/≥2/thiếu)
 - [ ] `app-integrity.json`: `install_scope: "per-user"`, `silent_update: true`, `update_gate.badge`; cổng 5e ĐẠT
+      (tệp đã có từ #246, 5e còn LƯU Ý thiếu `update_gate.badge` ⇒ R2b)
 
 **R3 - Liên tục khoá ký** (phiếu DP-0005, hạn **18/12/2026**):
 - [ ] Kiểm kê khoá ký tự quản (updater ECDSA chính + dự phòng); soạn `docs/key-continuity/tsufiles.json` từ khoá CÔNG KHAI đã phát
@@ -504,6 +507,9 @@ không cần bản cầu nối; Scoop qua phiếu HD-0063 ở `scoop-bucket`, á
 **R5 - PR phát hành + phát hành**:
 - [ ] CHANGELOG `## <ver>` (khối `<!-- update -->` + chi tiết tiếng Việt), `dotnet test` đủ 6 dự án, `check_i18n_vi.py`,
       `check-network-egress.sh`, `check-standards.sh`, rà sâu HD-0061 = 0 vi phạm; PR làn C có rà độc lập opus
+- [ ] `release.yml`: sau Publish gọi `POST https://tsumind.com/api/pipeline/versions/tsufiles/github` (và `scoop` khi bucket lên), header
+      `x-versions-token` từ secret `VERSIONS_RAISE_TOKEN` (Environment `release`, 👤 đặt) - XD-0040; báo WEB-0015 lần đầu; cập nhật
+      `update_gate.since` trong `app-integrity.json` = thẻ thật
 - [ ] Gắn thẻ `v<ver>` ⇒ `release.yml` tạo bản nháp; agent kiểm đủ tệp (khuôn mới + bộ tên cũ, chứng thực, SBOM, VirusTotal C7)
 - [ ] 👤 ký `SHA256SUMS*` (`tools/sign-checksums-vn.sh`) + Publish ⇒ `website-sau-phat-hanh.yml` (#241) dựng lại website
 - [ ] Sau Publish: `/tai-ve/` hiện đúng số bản; `gh attestation verify` (C3); `phien-ban.json` (`moiNhat`); Scoop bucket lên bản mới;
