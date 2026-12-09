@@ -33,3 +33,5 @@
 ^[^:]*:[0-9]*:.*tsudev\.com
 # B10 gói: winget tsudev.Files / tsudev.TsuFiles, Scoop bucket tsudev
 ^[^:]*:[0-9]*:.*\(tsudev\.\(Files\|TsuFiles\)\|scoop install tsudev/\)
+# REL1 R3 (DP-0005): tuyên bố liên tục khoá BẮT BUỘC ghi tên cũ (rename.brand_from "TsuDEV", khuôn templates/lien-tuc-khoa)
+^docs/key-continuity/tsufiles\.json:[0-9]*:
