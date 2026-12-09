@@ -31,8 +31,8 @@ riêng cho mỗi bản - chỉ báo khi lần đầu chạy để tsumind đo `v
   không có thì dùng `latest` cấp kênh - chạy đúng với mục chỉ cấp kênh, không cần đổi mã. Test `ManifestGateTests` có cả hai dạng.
 - URL: `github` = `.../releases/tag/v<V>`, `scoop` = URL tệp `.../releases/download/v<V>/tsufiles_<V>_windows-x64-portable.zip`.
   Ghi ở `docs/vi/CAP-NHAT-BAT-BUOC.md` mục 1 + 4 và `docs/vi/PHAT-HANH.md` bước 7 (cùng PR R2a).
-- Nâng phiên bản: bước `POST /api/pipeline/versions/tsufiles/<kênh>` thêm vào `release.yml` ở REL1 R5 (cần 👤 `VERSIONS_RAISE_TOKEN` trong
-  Environment `release`, ghi ở STATE "Chờ chủ dự án"). Lần đầu chạy sẽ báo website chính qua phiếu WEB-0015 (giữ MỞ).
+- Nâng phiên bản: bước `POST /api/pipeline/versions/tsufiles/<kênh>` thêm vào `release.yml` ở REL1 R5 (secret `TSU_VERSIONS_TOKEN` ở Environment
+  `versions` - chủ dự án đã đặt 09/12/2026). Lần đầu chạy sẽ báo website chính qua phiếu WEB-0015 (giữ MỞ).
 - Linux/macOS: khi có bản MỚI đọc bản kê ⇒ phiếu `HD` tới tsumind làm Phase cấp nền tảng trước.
 
 ## 4. Bài học rút ra
