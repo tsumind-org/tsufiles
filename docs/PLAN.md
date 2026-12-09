@@ -558,7 +558,7 @@ Phiếu `logs/handover/20261125-BQ1_trang-ban-quyen-tac-gia-contributors.md` (M�
 - [x] Dữ liệu ảnh đại diện/tên người đóng góp là dữ liệu công khai GitHub; ghi rõ nguồn + cách yêu cầu gỡ trên trang; `/privacy/` nếu cần
 - [ ] Phiếu `WEB` tới `tsumind-org/tsumind` (dòng ngắn trên thẻ app tsumind.com); điền Kết quả BQ1
       - 10/12: XONG phần trang (PR feat/bq1-trang-ban-quyen): 85 người đóng góp (lọc bot + tài khoản công cụ trợ lý), 2 phiên bản,
-        88 ảnh 64px (~452 KB) ở `website/public/anh/tac-gia/`; `/privacy/` thêm một mục; a11y/theme/perf/check-dist đạt.
+        85 ảnh 64px (~428 KB, không tải ảnh tài khoản chủ dự án) ở `website/public/anh/tac-gia/`; `/privacy/` thêm một mục; a11y/theme/perf/check-dist đạt.
         Workflow `.github/workflows/tac-gia.yml` ở PR riêng (làn C); repo tắt "Actions tạo PR" ⇒ đẩy nhánh `tu-dong/tac-gia` +
         link compare (AKB DEC-20261125-1630-cfb3), kích `ci`/`security`/`website` bằng workflow_dispatch trên nhánh.
 

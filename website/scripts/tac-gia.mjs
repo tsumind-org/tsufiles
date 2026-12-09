@@ -39,7 +39,7 @@ async function goi(url, kieu = 'json') {
   for (let lan = 1; ; lan++) {
     try {
       const headers = { 'user-agent': 'tsufiles-website-build', 'x-github-api-version': '2022-11-28' };
-      if (url.startsWith(API)) {
+      if (url.startsWith(`${API}/`)) {
         headers.accept = 'application/vnd.github+json';
         if (TOKEN) headers.authorization = `Bearer ${TOKEN}`;
       }
@@ -82,7 +82,20 @@ for (const [khoa, repo] of [['goc', REPO_GOC], ['tsufiles', REPO]]) {
 }
 if (!nguoi.size) dung('không có người đóng góp nào');
 
-// 2. Tên hiển thị (hồ sơ công khai) + ảnh đại diện tự lưu.
+// 2. Các phiên bản TsuFiles (bản gốc chỉ liên kết trang Releases của Filee) - lấy TRƯỚC khi ghi ảnh để lỗi ở đây
+// không để lại ảnh mới/xoá ảnh cũ mà JSON cũ còn trỏ tới.
+const phatHanh = (await tatCa(`/repos/${REPO}/releases`)).filter((r) => !r.draft && r.published_at);
+const moiNhat = (await goi(`${API}/repos/${REPO}/releases/latest`)).tag_name;
+const phienBan = phatHanh
+  .sort((a, b) => b.published_at.localeCompare(a.published_at))
+  .map((r) => {
+    if (!/^v[0-9][0-9A-Za-z.+-]*$/.test(r.tag_name)) dung(`tag lạ ${JSON.stringify(r.tag_name)}`);
+    if (!String(r.html_url).startsWith(`https://github.com/${REPO}/releases/tag/`)) dung(`html_url lạ ${r.html_url}`);
+    return { tag: r.tag_name, ngay: ngay(r.published_at), url: r.html_url, moiNhat: r.tag_name === moiNhat, thuNghiem: !!r.prerelease };
+  });
+if (!phienBan.some((p) => p.moiNhat)) dung(`bản mới nhất ${moiNhat} không có trong danh sách`);
+
+// 3. Tên hiển thị (hồ sơ công khai) + ảnh đại diện tự lưu - chỉ người được hiện trên trang (không tài khoản chủ dự án).
 mkdirSync(THU_MUC_ANH, { recursive: true });
 const DUOI = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/gif': 'gif', 'image/webp': 'webp' };
 const laAnh = (b) => b.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) // PNG
@@ -91,6 +104,10 @@ const laAnh = (b) => b.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47
   || (b.subarray(0, 4).toString('latin1') === 'RIFF' && b.subarray(8, 12).toString('latin1') === 'WEBP');
 const giuAnh = new Set();
 for (const n of nguoi.values()) {
+  if (CHU_DU_AN.has(n.login)) {
+    delete n.avatar;
+    continue;
+  }
   const ho = await goi(`${API}/users/${n.login}`);
   n.ten = typeof ho.name === 'string' && ho.name.trim() ? ho.name.trim().replace(/\s+/g, ' ').slice(0, 80) : n.login;
   const url = new URL(String(n.avatar));
@@ -105,19 +122,6 @@ for (const n of nguoi.values()) {
   if (!existsSync(tep) || !readFileSync(tep).equals(du)) writeFileSync(tep, du);
   delete n.avatar;
 }
-for (const t of readdirSync(THU_MUC_ANH)) if (!giuAnh.has(t)) rmSync(join(THU_MUC_ANH, t));
-
-// 3. Các phiên bản TsuFiles (bản gốc chỉ liên kết trang Releases của Filee).
-const phatHanh = (await tatCa(`/repos/${REPO}/releases`)).filter((r) => !r.draft && r.published_at);
-const moiNhat = (await goi(`${API}/repos/${REPO}/releases/latest`)).tag_name;
-const phienBan = phatHanh
-  .sort((a, b) => b.published_at.localeCompare(a.published_at))
-  .map((r) => {
-    if (!/^v[0-9][0-9A-Za-z.+-]*$/.test(r.tag_name)) dung(`tag lạ ${JSON.stringify(r.tag_name)}`);
-    if (!String(r.html_url).startsWith(`https://github.com/${REPO}/releases/tag/`)) dung(`html_url lạ ${r.html_url}`);
-    return { tag: r.tag_name, ngay: ngay(r.published_at), url: r.html_url, moiNhat: r.tag_name === moiNhat, thuNghiem: !!r.prerelease };
-  });
-if (!phienBan.some((p) => p.moiNhat)) dung(`bản mới nhất ${moiNhat} không có trong danh sách`);
 
 // 4. Ghi (không ghi thời điểm tải: tệp chỉ đổi khi dữ liệu đổi).
 const tong = (n) => n.commit.goc + n.commit.tsufiles;
@@ -135,5 +139,7 @@ const duLieu = {
   phienBan,
   releasesGoc: `https://github.com/${REPO_GOC}/releases`,
 };
+// Xoá ảnh thừa ngay trước khi ghi JSON (mọi bước có thể lỗi đã qua).
+for (const t of readdirSync(THU_MUC_ANH)) if (!giuAnh.has(t)) rmSync(join(THU_MUC_ANH, t));
 writeFileSync(OUT, JSON.stringify(duLieu, null, 2) + '\n');
 console.log(`[tac-gia] ${duLieu.soNguoiDongGop} người đóng góp, ${phienBan.length} phiên bản (mới nhất ${moiNhat}), ${giuAnh.size} ảnh`);
