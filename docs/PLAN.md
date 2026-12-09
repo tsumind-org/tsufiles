@@ -494,6 +494,14 @@ không cần bản cầu nối; Scoop qua phiếu HD-0063 ở `scoop-bucket`, á
 - [ ] `app-integrity.json`: `install_scope: "per-user"`, `silent_update: true`, `update_gate.badge`; cổng 5e ĐẠT
       (tệp đã có từ #246, 5e còn LƯU Ý thiếu `update_gate.badge` ⇒ R2b)
 
+**R2c - Cổng cài đặt + cập nhật một chạm** (phiếu HD-0074, bộ quy ước 13.70.0 KN-0049; `check-standards.sh` 5e TRƯỢT từ **23/12/2026**):
+- [ ] Đồng bộ bộ quy ước 13.64.0 → 13.70.0 (`scripts/sync-standards.sh`), xử lý cổng mới nếu đỏ
+- [ ] `app-integrity.json` thêm `update_gate.silent_test` trỏ test 6 ca (ứng viên: `tests/TsuFiles.App.Tests/UpdateOneTouchTests.cs`; đối chiếu đủ
+      (a)-(f) `APP_INTEGRITY.md` 2.7, thiếu ca nào thì thêm test)
+- [ ] `release.yml` chạy `.standards/scripts/check-install-update.sh` TRƯỚC bước tạo Release (làn C: rà độc lập opus); script thoát 0 trên `main`
+- [ ] Rà phần cổng không đọc được (.NET/Inno): cài theo người dùng, dữ liệu `%APPDATA%\TsuMIND\TsuFiles`, cập nhật không mở trình duyệt, đúng
+      kiến trúc; điền Kết quả HD-0074
+
 **R3 - Liên tục khoá ký** (phiếu DP-0005, hạn **18/12/2026**):
 - [ ] Kiểm kê khoá ký tự quản (updater ECDSA chính + dự phòng); soạn `docs/key-continuity/tsufiles.json` từ khoá CÔNG KHAI đã phát
       hành, vân tay bằng `--van-tay`; bước ký tuyên bố là việc 👤 (agent không chạm khoá bí mật); `kiem-lien-tuc-khoa.py` thoát 0 ⇒ phiếu `WEB`
