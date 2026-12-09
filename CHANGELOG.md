@@ -30,6 +30,7 @@ vi: Màu Cú đêm theo bộ nhận diện chuẩn TsuDEV: tím logo cú #A970FF
 vi: Windows có Microsoft Office: Word, Excel, PowerPoint sang PDF do chính Office xuất, bố cục, ngắt trang, vùng in giống hệt Office
 vi: Không tự bật cửa sổ "Có gì mới" sau khi cập nhật nữa (xem ở mục Giới thiệu); Cài đặt có mục Tài khoản, không nhắc đăng nhập
 vi: Cập nhật một chạm: tải có Huỷ, cài ngầm không cửa sổ rồi mở lại đúng trang; bản cài qua Scoop/winget cập nhật bằng chính trình quản lý gói
+vi: Có phiên bản mới thì TsuFiles yêu cầu cập nhật ngay (kiểm bằng bản kê có chữ ký của tsumind.com); màn yêu cầu luôn có nút Xuất dữ liệu
 vi: Gọn nhẹ hơn: bỏ 20 ngôn ngữ giao diện cùng font nhúng của chúng; gói cài nhỏ hơn khoảng 35 MB
 vi: Gói cài Windows nhỏ thêm khoảng 12 MB (bản nén 97 → 85 MB), mở cửa sổ nhanh như trước
 vi: Nhận dạng chữ (OCR) mặc định đọc tiếng Việt; preset bạn tự đặt ngôn ngữ vẫn giữ nguyên
@@ -54,6 +55,12 @@ vi: Kéo liên kết (không kèm tệp) từ trình duyệt: mặc định khô
 
 ### Chi tiết (tiếng Việt)
 
+- **Cổng phiên bản theo bản kê chung** (Phase REL1 R2, bộ quy ước `APP_INTEGRITY.md` 2.2): TsuFiles đọc bản kê phiên bản có
+  chữ ký Ed25519 của `tsumind.com` (khi mở, mỗi 6 giờ, khi quay lại sau 30 phút ở nền; chỉ gửi `X-Tsu-App`). Có bản mới trên
+  kênh của bản đang chạy (GitHub, Scoop, winget) ⇒ dừng dịch vụ nền và hiện màn "Cần cập nhật ứng dụng" không đóng được, hai nút
+  **Cập nhật ngay** (cập nhật một chạm ngay trong màn) và **Xuất dữ liệu** (zip cài đặt, mẫu, hồ sơ, lịch sử kèm SHA-256). Bản
+  kê sai chữ ký, hết hạn, cũ hơn bản đã đệm hoặc mất mạng không bao giờ khoá. Thay cơ chế riêng `phien-ban.json` (đường đó vẫn
+  phục vụ bản 2.4.1 đã cài). Chi tiết: `docs/vi/CAP-NHAT-BAT-BUOC.md`.
 - **Số phiên bản theo ngày** (Phase REL1 R0, bộ quy ước `VERSIONING.md` 2.2): từ bản này phiên bản là `YY.M.DDNN` (ví dụ
   `26.12.1001` = bản đầu ngày 10/12/2026), thẻ `v26.12.1001`; màn Giới thiệu và `tsufiles --version` ghi thêm "Dựa trên Filee
   2.4.0". Tệp tải về đổi tên thành `tsufiles_<phiên bản>_windows-x64-setup.exe`, `tsufiles_<phiên bản>_windows-x64-portable.zip`

@@ -13,6 +13,8 @@
 ^docs/PLAN\.md:
 
 # --- Tên do bên thứ ba quy định / bất khả xâm phạm ---
+# Đường dẫn bản kê phiên bản chung do tsumind.com phát (APP_INTEGRITY 2.1, khoá ghim trong app - đổi là gãy cổng phiên bản)
+^[^:]*:[0-9]*:.*\.well-known/tsudev/versions
 # Tài khoản GitHub của chủ dự án
 ^[^:]*:[0-9]*:.*tsudev-tsudev
 ^[^:]*:[0-9]*:.*tsumind-tsudev

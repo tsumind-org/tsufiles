@@ -516,6 +516,9 @@ public sealed class WindowService(ILocalizer loc, IServiceProvider services, Mem
     /// </summary>
     public void ShowMain(string? page = null)
     {
+        // TsuFiles: đang bị cổng phiên bản khoá ⇒ chỉ đưa modal lên (APP_INTEGRITY 2.2: không còn gì khác để bấm).
+        if (services.GetService<ForcedUpdateService>()?.ActivateIfBlocked() == true)
+            return;
         if (_openingMain)
         {
             _openingMainPage = page ?? _openingMainPage;
@@ -564,6 +567,12 @@ public sealed class WindowService(ILocalizer loc, IServiceProvider services, Mem
         placement.ApplyTo(main);
         if (page is null && placement.Page.Length > 0)
             model.Navigate(placement.Page);
+        // TsuFiles: quay lại sau ≥ 30 phút ở nền ⇒ kiểm lại bản kê phiên bản (APP_INTEGRITY 2.2).
+        if (services.GetService<ForcedUpdateService>() is { } gate)
+        {
+            main.Deactivated += (_, _) => gate.OnDeactivated();
+            main.Activated += (_, _) => gate.OnActivated();
+        }
         main.Closing += (_, _) =>
         {
             // While it is still on screen: the release closes it hidden, when its position may no longer be known.

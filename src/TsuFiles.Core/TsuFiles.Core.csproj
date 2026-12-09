@@ -9,6 +9,8 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- Ed25519 cho bản kê phiên bản chung (APP_INTEGRITY 2.1); .NET 10 chưa có Ed25519 trong BCL - cùng gói với tsudisk. -->
+    <PackageReference Include="BouncyCastle.Cryptography" />
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
   </ItemGroup>
 
