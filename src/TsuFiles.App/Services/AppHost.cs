@@ -77,6 +77,7 @@ public static class AppHost
         services.AddSingleton<TrayService>();
         services.AddSingleton<UpdateService>();
         services.AddSingleton<ForcedUpdateService>(); // TsuFiles: cổng phiên bản (bản kê chung có chữ ký)
+        services.AddSingleton<UpdateBadgeService>(); // TsuFiles: huy hiệu "bản cũ" vàng/đỏ (APP_INTEGRITY 2.6)
         services.AddSingleton<MemoryTrimmer>();
         services.AddSingleton<WindowService>();
         services.AddSingleton<WhatsNewService>();

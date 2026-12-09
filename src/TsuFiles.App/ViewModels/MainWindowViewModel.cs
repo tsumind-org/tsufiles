@@ -64,6 +64,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         _store = store;
         _isNavCollapsed = store.Settings.NavCollapsed;
         Updates = updates;
+        Badge = (UpdateBadgeService)services.GetService(typeof(UpdateBadgeService))!;
         updates.PropertyChanged += OnUpdatesChanged;
         RefreshVersionTexts();
         Items =
@@ -91,6 +92,9 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     }
 
     public IReadOnlyList<NavItem> Items { get; }
+
+    /// <summary>TsuFiles: huy hiệu "bản cũ" trên logo đầu thanh điều hướng (APP_INTEGRITY 2.6).</summary>
+    public UpdateBadgeService Badge { get; }
 
     /// <summary>The navigation shows only icons (with tooltips), as the user left it (<see cref="AppSettings.NavCollapsed"/>).</summary>
     [ObservableProperty]

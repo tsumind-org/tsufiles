@@ -49,3 +49,8 @@ Chủ dự án chốt 03/12/2026 (qua tsuguard): app chưa lên bản mới nh�
 - **Đã làm**: tiếp nhận; repo chưa có cổng phiên bản (mục 2.2) ⇒ ghi vào `logs/STATE.md` (Chờ phiếu toàn hệ, cạnh INT1 đợt 2), làm cùng cổng.
 - **Ngày**: 03/12/2026
 - **Ghi chú cho phiên gửi**: phiếu giữ MỞ tới khi huy hiệu + cổng 5e đạt.
+- **Đã làm (09/12/2026, REL1 R2b)**: ghép huy hiệu (`src/TsuFiles.App/Assets/UpdateBadge`, kèm `-hc`), khay + overlay thanh tác vụ
+  (`ITaskbarList3::SetOverlayIcon`, chuỗi mô tả = nhãn) + logo trong app; `k` từ `recent` (lõi `GateDecision.Badge`, R2a), không thêm lượt
+  mạng; test 4 ca ở `tests/TsuFiles.Core.Tests/ManifestGateTests.cs`; `app-integrity.json` `update_gate.badge`; cổng 5e ĐẠT. Thông báo hệ
+  điều hành: TsuFiles không gửi thông báo cập nhật qua hệ điều hành (chỉ thẻ trong app) ⇒ không áp. Phiếu giữ MỞ tới khi kiểm mắt trên
+  Windows thật (REL1 R4) rồi đóng.

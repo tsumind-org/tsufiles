@@ -486,13 +486,15 @@ không cần bản cầu nối; Scoop qua phiếu HD-0063 ở `scoop-bucket`, á
 - [x] Website: `lang="vi"`, gỡ `hreflang` (sửa mục "Lệch có lý do" ở `docs/ARCHITECTURE.md`), `/en/*` ⇒ 301
       (`public/_redirects`; `check-dist.mjs` kiểm `lang="vi"`, không `hreflang`, có hai dòng 301)
 
-**R2 - Cổng phiên bản + toàn vẹn** (INT1 đợt 2, HD9R, CN2e; `APP_INTEGRITY.md` 2.1-2.7, 8.1) - R2a XONG 09/12 (#246), còn R2b huy hiệu:
+**R2 - Cổng phiên bản + toàn vẹn** (INT1 đợt 2, HD9R, CN2e; `APP_INTEGRITY.md` 2.1-2.7, 8.1) - R2a XONG 09/12 (#246), R2b XONG phần repo 09/12 (PR R2b):
 - [x] Cổng phiên bản theo bản kê chung (`platforms` + `paused`), modal khoá, chuyển tiếp `website/public/phien-ban.json` (2.5)
       (#246: `Core/Updates/ManifestGate` + `ForcedUpdateService`, Xuất dữ liệu, rà độc lập opus ĐẠT; bản kê chỉ cấp kênh, URL có số bản,
       nâng qua `POST /api/pipeline/versions` - phiếu XD-0040; mục `tsufiles` chưa có trong bản kê tới R5 - WEB-0015 MỞ)
-- [ ] Huy hiệu chấm than vàng/đỏ (HD9R: ghép biểu tượng, khay/thanh tác vụ/trong app; `k` từ `recent`, không thêm lượt mạng; test 0/1/≥2/thiếu)
-- [ ] `app-integrity.json`: `install_scope: "per-user"`, `silent_update: true`, `update_gate.badge`; cổng 5e ĐẠT
-      (tệp đã có từ #246, 5e còn LƯU Ý thiếu `update_gate.badge` ⇒ R2b)
+- [x] Huy hiệu chấm than vàng/đỏ (HD9R: ghép biểu tượng, khay/thanh tác vụ/trong app; `k` từ `recent`, không thêm lượt mạng; test 0/1/≥2/thiếu)
+      (`Assets/UpdateBadge` sinh bằng `ghep-huy-hieu.mjs` + `-hc`; `UpdateBadgeService` nghe `ForcedUpdateService.Checked`; khay đổi biểu
+      tượng + tooltip = nhãn nguyên văn; overlay `TaskbarOverlay` (ITaskbarList3) mọi cửa sổ có nút thanh tác vụ, kể cả modal khoá; logo
+      đầu thanh điều hướng + trang Giới thiệu; tương phản cao ⇒ `-hc`. Còn kiểm mắt trên Windows thật ở R4)
+- [x] `app-integrity.json`: `install_scope: "per-user"`, `silent_update: true`, `update_gate.badge`; cổng 5e ĐẠT (R2b)
 
 **R2c - Cổng cài đặt + cập nhật một chạm** (phiếu HD-0074, bộ quy ước 13.70.0 KN-0049; `check-standards.sh` 5e TRƯỢT từ **23/12/2026**):
 - [ ] Đồng bộ bộ quy ước 13.64.0 → 13.70.0 (`scripts/sync-standards.sh`), xử lý cổng mới nếu đỏ
@@ -509,6 +511,7 @@ không cần bản cầu nối; Scoop qua phiếu HD-0063 ở `scoop-bucket`, á
 **R4 - Kiểm bản ứng viên trên Windows thật** (bộ nhớ agent "Windows test files"; `PHAT-HANH.md` mục 3 bước 1):
 - [ ] Bản ứng viên từ `workflow_dispatch`/artifact CI: nâng cấp từ 2.4.1 đã cài theo máy giữ cài đặt, dữ liệu sang `TsuMIND\TsuFiles`;
       cài mới theo người dùng `%LOCALAPPDATA%\Programs\TsuMIND\TsuFiles`; menu Explorer (`TITLE_FILE`) hiện tiêu đề
+- [ ] Huy hiệu (R2b): bản ứng viên giả lập chậm 1 / 2 bản ⇒ khay, overlay thanh tác vụ, logo vàng/đỏ; bật High Contrast ⇒ bản `-hc`
 - [ ] Chế độ máy bay + đo proxy (NB1R): 0 yêu cầu ngoài E1-E5; ghi kết quả vào PR phát hành
 - [ ] Cập nhật một chạm: Setup thường, `/VERYSILENT`, thất bại ⇒ mở lại bản cũ; một bản Scoop thật cập nhật qua `scoop update`
 
