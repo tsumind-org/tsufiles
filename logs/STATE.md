@@ -36,7 +36,7 @@
       `LegacyUpdaterCompatTests` chứng minh updater 2.4.0/2.4.1 nhận `v26.M.DDNN` + bộ tên cũ, không cần bản cầu nối; phiếu HD-0063 gửi
       `scoop-bucket`, áp sau Publish). R2a XONG 09/12 - gộp #246 (cổng phiên bản theo bản kê chung có chữ ký, modal khoá + Xuất dữ liệu, `app-integrity.json`; rà độc lập
       opus lần 1 KHÔNG ĐẠT 5 mục ⇒ sửa ⇒ ĐẠT; phiếu WEB-0015 gửi tsumind, XD-0040 chốt bản kê chỉ cấp kênh + URL có số bản + nâng qua API;
-      AKB LES-20261209-1722-0225/-69bb). Secret `TSU_VERSIONS_TOKEN` (Environment `versions`, `main` + `v*`) chủ dự án đặt 09/12 - dùng ở R5. **Kế: R2b** huy hiệu vàng/đỏ (ghép biểu tượng `ghep-huy-hieu.mjs`, khay, overlay thanh tác vụ
+      AKB LES-20261209-1722-0225/-69bb). Secret `TSU_VERSIONS_TOKEN` (Environment `versions`, `main` + `v*`) chủ dự án đặt 09/12 - dùng ở R5. Phiếu gửi 09/12 (chủ dự án ủy quyền chọn phương án toàn hệ): KN-0050 tới bộ quy ước (bắt buộc tự nâng bản kê trong CI, Environment `versions`, cổng 5e, script thiết lập) + HD-0065 tới tsumind (bí mật nâng bản kê riêng từng sản phẩm, OIDC dài hạn). **Kế: R2b** huy hiệu vàng/đỏ (ghép biểu tượng `ghep-huy-hieu.mjs`, khay, overlay thanh tác vụ
       `ITaskbarList3`, trong app; mức đã có ở `GateDecision.Badge`; `update_gate.badge` ⇒ cổng 5e ĐẠT). R1 XONG 09/12 - gộp #244 (chỉ tiếng Việt, phiếu HD-0018 điền Kết quả; làn C vì SponsorTests, rà độc lập opus ĐẠT; kèm rút gọn
       nhãn donut vi "Nửa cỡ", "Lấy video" cho vừa lát 50 px). Dọn ở PR sau (mức thấp, rà độc lập): mã chết chọn ngôn ngữ trong Setup
       (`SetupViewModel.Languages/SelectedLanguage/_languagePicked`, `Installer.cs` nối `--language=`, test đi kèm); SponsorTests nên quét
