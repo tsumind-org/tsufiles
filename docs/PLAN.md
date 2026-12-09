@@ -540,6 +540,27 @@ Nghiệm thu: thẻ mới nhất khớp `^v\d{2}\.\d{1,2}\.\d{4}$`; Release đã
 màn Giới thiệu, `tsufiles --version` cùng một số bản; bản 2.4.1 đã cài tự nhận và cài bản mới (thử thật); STATE + phiếu V1, HD-0018,
 HD9R, INT1, DP-0005, NB1R điền Kết quả.
 
+## Phase BQ1 - Trang Bản quyền: tác giả, đồng tác giả, contributors, các phiên bản (lập 10/12/2026)
+
+Phiếu `logs/handover/20261125-BQ1_trang-ban-quyen-tac-gia-contributors.md` (MỞ từ 25/11; chủ dự án nhắc lại 10/12). Hiện
+`website/src/pages/ban-quyen.astro` chỉ có giấy phép MIT + bên thứ ba. Ưu tiên: làm TRƯỚC R2c (R2c hạn 23/12 vẫn kịp).
+
+- [ ] Script `website/scripts/tac-gia.mjs`: GitHub REST `GET /repos/{o}/{r}/contributors` (`KnifeLemon/Filee` + `tsumind-org/tsufiles`)
+      và `/releases` (tsufiles; bản gốc chỉ liên kết), lọc bot (`[bot]`, dependabot, github-actions), gộp trùng tài khoản; ghi
+      `website/src/data/tac-gia.generated.json` (tên, liên kết hồ sơ, số commit theo repo, ảnh đại diện tự lưu/không gọi GitHub lúc
+      người dùng mở trang - CSP + ADR-0008: chỉ tệp tĩnh cùng nguồn); dựng không mạng ⇒ dùng JSON đã commit (giống `cai-bang-lenh`)
+- [ ] Trang `/ban-quyen/` thêm, trên khối giấy phép: Tác giả (TsuMIND - Nguyễn Trang Tình Sử, repo `tsumind-org/tsufiles`), Đồng tác
+      giả (tác giả gốc KnifeLemon/Filee theo THIRD-PARTY-NOTICES), Contributors (cả hai repo), Các phiên bản (thẻ, ngày DD/MM/YYYY,
+      liên kết ghi chú, đánh dấu mới nhất); dòng ngắn `Tác giả: TsuMIND + N người đóng góp` (N = khác chủ dự án, đếm cả repo gốc);
+      giữ nguyên LICENSE/THIRD-PARTY-NOTICES (chỉ bổ sung). Sáng/Tối/Hệ thống, AA, `check-a11y`/`check-theme`/`check-dist` đạt
+- [ ] Workflow hằng tuần (`schedule` + `workflow_dispatch`, `contents: write` + `pull-requests: write` tối thiểu, action ghim SHA,
+      `GITHUB_TOKEN`) chạy script, mở PR khi JSON đổi - làn C (rà độc lập opus)
+- [ ] Dữ liệu ảnh đại diện/tên người đóng góp là dữ liệu công khai GitHub; ghi rõ nguồn + cách yêu cầu gỡ trên trang; `/privacy/` nếu cần
+- [ ] Phiếu `WEB` tới `tsumind-org/tsumind` (dòng ngắn trên thẻ app tsumind.com); điền Kết quả BQ1
+
+Nghiệm thu: `files.tsumind.com/ban-quyen/` hiện đủ 4 khối từ JSON đã commit, không yêu cầu mạng ngoài lúc xem; workflow tuần chạy
+xanh bằng `workflow_dispatch`; phiếu BQ1 HOÀN THÀNH.
+
 ## Phase chờ bên ngoài (giữ ở TM7b)
 
 - TM7XR: đồng bộ bộ quy ước v10.10.0 khi `tsumind-standards` có tag.

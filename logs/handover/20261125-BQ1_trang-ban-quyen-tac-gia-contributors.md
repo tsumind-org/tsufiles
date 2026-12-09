@@ -1,6 +1,6 @@
 # PHIẾU BQ1 - Trang "Bản quyền": tác giả, đồng tác giả, contributors, các phiên bản
 
-- **Mã phiếu**: 20261125-BQ1 - **Từ**: phiên `tsudev-7d` (repo tsudev), 25/11/2026 - **Trạng thái**: MỞ
+- **Mã phiếu**: 20261125-BQ1 - **Từ**: phiên `tsudev-7d` (repo tsudev), 25/11/2026 - **Trạng thái**: ĐANG XỬ LÝ
 - **Phiếu gốc**: `~/projects/tsudev/logs/handover/20261125-ECO1_nhan-open-private-ho-so-ung-ho-go-pro.md` (mục 1.2, 5)
 - **Yêu cầu chủ dự án (25/11/2026)**: minh bạch quyền tác giả - người dùng phân biệt được sản phẩm do cá nhân/cộng đồng
   xây; đáp ứng điều khoản giấy phép và pháp luật về quyền tác giả.
@@ -25,3 +25,5 @@
 ## Kết quả xử lý
 
 - 25/11/2026 - tsudev-7d: mở phiếu.
+- 10/12/2026 - tsufiles-c6: tiếp nhận lời nhắc (chủ dự án nhắc lại 10/12). Trang `/ban-quyen/` hiện chỉ có giấy phép + bên thứ ba ⇒
+  lập **Phase BQ1** trong `docs/PLAN.md` (script dữ liệu + 4 khối + workflow tuần), làm trước REL1 R2c. Trạng thái: ĐANG XỬ LÝ.
