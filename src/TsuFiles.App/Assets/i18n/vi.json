@@ -382,7 +382,7 @@
   "clip.cannot_play": "Không thể phát đoạn này",
 
   "preset.half_size": "Nửa kích thước",
-  "preset.half_size.donut": "Nửa kích thước",
+  "preset.half_size.donut": "Nửa cỡ",
   "preset.image_edit": "Chỉnh sửa ảnh",
   "preset.image_edit.donut": "Chỉnh sửa ảnh",
   "image_edit.count": "{0} ảnh",
@@ -1473,7 +1473,7 @@
   "whats_new.2_3_0.fields.text": "Tắt các lĩnh vực bạn không làm, như CAD, 3D hay phông chữ, trong Cài đặt → Lĩnh vực. Định dạng của chúng sẽ biến mất khỏi vòng tròn và các danh sách.",
   "whats_new.2_3_0.more.title": "Và thêm một chút nữa",
   "whats_new.2_3_0.more.text": "Sao chép hoặc di chuyển vào thư mục, cắt phối cảnh, tệp CMYK để in, tệp Krita và Minecraft, cùng tiếng Ý, tiếng Indonesia và tiếng Việt.",
-  "preset.extract_motion.donut": "Trích xuất video",
+  "preset.extract_motion.donut": "Lấy video",
   "presets.copy_to_folder": "Sao chép vào thư mục",
   "presets.copy_hint": "Sao chép tệp và thư mục mà không chuyển đổi. Bản gốc được giữ tại chỗ; tên đã tồn tại sẽ được thêm số.",
   "presets.copy_choose_folder": "Chọn một thư mục đích, hoặc Luôn hỏi.",

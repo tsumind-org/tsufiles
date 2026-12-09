@@ -34,7 +34,7 @@ public class SupportersTests
         var folder = Path.Combine(RepoRoot, "src", "TsuFiles.App", "Assets", "Sponsors");
         var list = Supporters.Parse(File.ReadAllText(Path.Combine(folder, "sponsors.json")));
 
-        foreach (var readme in new[] { "README.md", "README.en.md" })
+        foreach (var readme in new[] { "README.md" })
         {
             var text = File.ReadAllText(Path.Combine(RepoRoot, readme));
             Assert.Contains("<!-- sponsors: src/TsuFiles.App/Assets/Sponsors/sponsors.json -->", text);

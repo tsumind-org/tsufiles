@@ -107,16 +107,13 @@ public class DonutLabelPlacementTests
         Assert.Equal("Merge PDF", DonutMenu.KeepKoreanWords("Merge PDF"));
     }
 
+    // TsuFiles (ADR-0021): Portuguese is no longer shipped; the actions must fit in Vietnamese, the only UI language.
     [AvaloniaTheory]
-    [InlineData("pt-PT", "preset.half_size")]
-    [InlineData("pt-BR", "preset.half_size")]
-    [InlineData("pt-PT", "preset.trace_line_art")]
-    [InlineData("pt-BR", "preset.trace_line_art")]
-    [InlineData("pt-PT", "preset.trace_svg")]
-    [InlineData("pt-BR", "preset.trace_svg")]
-    [InlineData("pt-PT", "preset.extract_motion")]
-    [InlineData("pt-BR", "preset.extract_motion")]
-    public void Portuguese_image_actions_fit_the_two_line_slice_label(string language, string key)
+    [InlineData("vi", "preset.half_size")]
+    [InlineData("vi", "preset.trace_line_art")]
+    [InlineData("vi", "preset.trace_svg")]
+    [InlineData("vi", "preset.extract_motion")]
+    public void Image_actions_fit_the_two_line_slice_label(string language, string key)
     {
         TestServices.EnsureInitialized(language);
         var loc = AppHost.Get<LocalizationService>();

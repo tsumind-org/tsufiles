@@ -32,7 +32,7 @@ public class SponsorTests
     public void No_funding_link_points_to_the_original_project()
     {
         var root = TestPaths.RepoRoot;
-        var files = new[] { ".github/FUNDING.yml", "README.md", "README.en.md", "website/src/data/ung-ho.json" };
+        var files = new[] { ".github/FUNDING.yml", "README.md", "website/src/data/ung-ho.json" };
         foreach (var file in files)
         {
             var text = File.ReadAllText(Path.Combine(root, file));
