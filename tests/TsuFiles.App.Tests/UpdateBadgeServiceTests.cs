@@ -40,15 +40,38 @@ public sealed class UpdateBadgeServiceTests
         {
             foreach (var hc in new[] { false, true })
             {
-                foreach (var kind in new[] { "ico", "64.png", "128.png" })
+                foreach (var kind in new[] { "ico", "48.png", "128.png" })
                     Assert.True(AssetLoader.Exists(new Uri(UpdateBadgeService.AssetPath(level, hc, kind)!)), $"{level} {hc} {kind}");
                 Assert.True(AssetLoader.Exists(new Uri(UpdateBadgeService.OverlayPath(level, hc)!)), $"overlay {level} {hc}");
             }
         }
         Assert.Null(UpdateBadgeService.AssetPath(BadgeLevel.None, false, "ico"));
         Assert.Null(UpdateBadgeService.OverlayPath(BadgeLevel.None, true));
-        Assert.EndsWith("UpdateBadge/tsufiles-critical-hc-64.png", UpdateBadgeService.AssetPath(BadgeLevel.Critical, true, "64.png"));
+        Assert.EndsWith("UpdateBadge/tsufiles-critical-hc-48.png", UpdateBadgeService.AssetPath(BadgeLevel.Critical, true, "48.png"));
         Assert.EndsWith("UpdateBadge/badge-update-warning.ico", UpdateBadgeService.OverlayPath(BadgeLevel.Warning, false));
+    }
+
+    [AvaloniaTheory]
+    [InlineData(BadgeLevel.None, false, "Icons/tsufiles.ico")]
+    [InlineData(BadgeLevel.None, true, "Icons/tsufiles.ico")]
+    [InlineData(BadgeLevel.Warning, false, "UpdateBadge/tsufiles-warning.ico")]
+    [InlineData(BadgeLevel.Warning, true, "UpdateBadge/tsufiles-warning-hc.ico")]
+    [InlineData(BadgeLevel.Critical, false, "UpdateBadge/tsufiles-critical.ico")]
+    [InlineData(BadgeLevel.Critical, true, "UpdateBadge/tsufiles-critical-hc.ico")]
+    public void The_tray_icon_is_the_file_of_the_level(BadgeLevel level, bool highContrast, string expected)
+    {
+        TestServices.EnsureInitialized("vi");
+        var badge = new UpdateBadgeService(NullLogger<UpdateBadgeService>.Instance) { Level = level, HighContrast = highContrast };
+        using var icon = badge.OpenTrayIcon();
+        using var file = AssetLoader.Open(new Uri("avares://TsuFiles/Assets/" + expected));
+        Assert.Equal(Bytes(file), Bytes(icon));
+    }
+
+    private static byte[] Bytes(Stream stream)
+    {
+        using var copy = new MemoryStream();
+        stream.CopyTo(copy);
+        return copy.ToArray();
     }
 
     [AvaloniaFact]

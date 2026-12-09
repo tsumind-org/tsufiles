@@ -84,7 +84,7 @@ public sealed class TrayService(UserDataStore store, ILocalizer loc, IPlatformSe
         // TsuFiles (APP_INTEGRITY 2.6): đang có huy hiệu ⇒ tooltip là nhãn trợ năng nguyên văn.
         _tray.ToolTipText = badge.Label ?? (store.Settings.Paused
             ? loc["triggers.paused"]
-            : loc.Format("tray.tooltip", drag is null ? "—" : GestureText.Modifiers(drag.Modifiers)));
+            : loc.Format("tray.tooltip", drag is null ? "-" : GestureText.Modifiers(drag.Modifiers)));
     }
 
     private void RefreshIcon()

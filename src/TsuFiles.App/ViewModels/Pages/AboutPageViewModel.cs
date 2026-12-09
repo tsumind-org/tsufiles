@@ -44,10 +44,7 @@ public sealed partial class AboutPageViewModel : ObservableObject, IDisposable
     public UpdateBadgeService? Badge { get; }
 
     /// <summary>Logo cạnh tên: đã ghép huy hiệu khi chậm bản.</summary>
-    public Avalonia.Media.IImage Logo => Badge?.LargeLogo ?? PlainLogo.Value;
-
-    private static readonly Lazy<Avalonia.Media.Imaging.Bitmap> PlainLogo =
-        new(() => new Avalonia.Media.Imaging.Bitmap(AssetLoader.Open(new Uri("avares://TsuFiles/Assets/Icons/tsufiles.png"))));
+    public Avalonia.Media.IImage Logo => Badge?.LargeLogo ?? UpdateBadgeService.PlainLogo;
 
     private void OnBadgeChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {

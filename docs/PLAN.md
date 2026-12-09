@@ -511,7 +511,9 @@ không cần bản cầu nối; Scoop qua phiếu HD-0063 ở `scoop-bucket`, á
 **R4 - Kiểm bản ứng viên trên Windows thật** (bộ nhớ agent "Windows test files"; `PHAT-HANH.md` mục 3 bước 1):
 - [ ] Bản ứng viên từ `workflow_dispatch`/artifact CI: nâng cấp từ 2.4.1 đã cài theo máy giữ cài đặt, dữ liệu sang `TsuMIND\TsuFiles`;
       cài mới theo người dùng `%LOCALAPPDATA%\Programs\TsuMIND\TsuFiles`; menu Explorer (`TITLE_FILE`) hiện tiêu đề
-- [ ] Huy hiệu (R2b): bản ứng viên giả lập chậm 1 / 2 bản ⇒ khay, overlay thanh tác vụ, logo vàng/đỏ; bật High Contrast ⇒ bản `-hc`
+- [ ] Huy hiệu (R2b): bản ứng viên giả lập chậm 1 / 2 bản ⇒ khay, overlay thanh tác vụ, logo vàng/đỏ; bật High Contrast ⇒ bản `-hc`;
+      ẩn xuống khay rồi mở lại, khởi động lại Explorer, chạy quyền quản trị ⇒ overlay vẫn còn. Logo trong app chỉ thấy khi
+      modal đang chờ hàng đợi (khoá thì cửa sổ khác ẩn) ⇒ xem lúc đang chuyển đổi một tệp lớn
 - [ ] Chế độ máy bay + đo proxy (NB1R): 0 yêu cầu ngoài E1-E5; ghi kết quả vào PR phát hành
 - [ ] Cập nhật một chạm: Setup thường, `/VERYSILENT`, thất bại ⇒ mở lại bản cũ; một bản Scoop thật cập nhật qua `scoop update`
 

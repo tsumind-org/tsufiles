@@ -12,8 +12,22 @@ public static partial class TaskbarOverlay
     private static readonly Guid CLSID_TaskbarList = new("56FDF344-FD6D-11D0-958A-006097C9A090");
     private const int SM_CXSMICON = 49;
     private const uint IconVersion = 0x00030000;
+    private const uint MSGFLT_ALLOW = 1;
 
     private static ITaskbarList3? _taskbar;
+    private static uint _buttonCreated;
+
+    /// <summary>Thông điệp "nút thanh tác vụ của cửa sổ này vừa được tạo" (số do Windows cấp lúc chạy).</summary>
+    [SupportedOSPlatform("windows")]
+    public static bool IsButtonCreated(uint message) => ButtonCreated() is var created and not 0 && message == created;
+
+    /// <summary>TsuFiles chạy quyền quản trị, Explorer thì không: UIPI chặn thông điệp trên nếu cửa sổ không cho phép.</summary>
+    [SupportedOSPlatform("windows")]
+    public static bool AllowButtonCreated(nint hwnd) =>
+        hwnd != 0 && ButtonCreated() is var created and not 0 && ChangeWindowMessageFilterEx(hwnd, created, MSGFLT_ALLOW, 0);
+
+    private static uint ButtonCreated() =>
+        _buttonCreated != 0 ? _buttonCreated : _buttonCreated = RegisterWindowMessage("TaskbarButtonCreated");
 
     /// <summary>
     /// Đặt (hoặc gỡ, khi <paramref name="ico"/> null) huy hiệu trên nút thanh tác vụ của cửa sổ. False khi Windows không nhận
@@ -46,7 +60,8 @@ public static partial class TaskbarOverlay
                 DestroyIcon(icon);
             }
         }
-        catch (Exception e) when (e is COMException or InvalidCastException or EntryPointNotFoundException)
+        // HRESULT lỗi của COM thành nhiều loại ngoại lệ (.NET đổi E_NOTIMPL, E_ACCESSDENIED... sang loại riêng): bắt hết.
+        catch (Exception)
         {
             return false;
         }
@@ -82,6 +97,13 @@ public static partial class TaskbarOverlay
         fixed (byte* bits = image)
             return CreateIconFromResourceEx(bits, (uint)image.Length, 1, IconVersion, size, size, 0);
     }
+
+    [LibraryImport("user32.dll", EntryPoint = "RegisterWindowMessageW", StringMarshalling = StringMarshalling.Utf16)]
+    private static partial uint RegisterWindowMessage(string name);
+
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool ChangeWindowMessageFilterEx(nint hwnd, uint message, uint action, nint filterStatus);
 
     [LibraryImport("user32.dll")]
     private static partial uint GetDpiForWindow(nint hwnd);

@@ -92,12 +92,17 @@ public sealed class TrayServiceTests
 
                 badge.Level = BadgeLevel.Warning;
                 Assert.Equal("Có phiên bản mới - cần cập nhật", icon.ToolTipText);
-                Assert.NotSame(plainIcon, icon.Icon);
+                var warningIcon = icon.Icon;
+                Assert.NotSame(plainIcon, warningIcon); // đúng tệp nào: UpdateBadgeServiceTests (headless không đọc lại được biểu tượng)
 
                 badge.Level = BadgeLevel.Critical;
                 Assert.Equal("Đã cũ nhiều phiên bản - cần cập nhật ngay", icon.ToolTipText);
 
+                var criticalIcon = icon.Icon;
+                Assert.NotSame(warningIcon, criticalIcon);
+
                 badge.Level = BadgeLevel.None;
+                Assert.NotSame(criticalIcon, icon.Icon);
                 Assert.Equal(plainTip, icon.ToolTipText);
             }
             finally

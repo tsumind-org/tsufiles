@@ -10,6 +10,7 @@ using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
+using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.Extensions.Logging;
 using TsuFiles.Core.Updates;
@@ -45,11 +46,14 @@ public sealed partial class UpdateBadgeService : ObservableObject
     /// <summary>Nhãn trợ năng nguyên văn (tooltip, tên đọc màn hình, mô tả overlay); null khi không huy hiệu.</summary>
     public string? Label => UpdateRequiredText.BadgeLabel(Level);
 
-    /// <summary>Logo 64 px (đầu thanh điều hướng, hiện 30 px).</summary>
-    public IImage Logo => Load(AssetPath(Level, HighContrast, "64.png") ?? Plain + ".png");
+    /// <summary>Logo 48 px (đầu thanh điều hướng, hiện 30 px): cỡ lớn nhất dùng huy hiệu rút gọn cho huy hiệu ≤ 24 px.</summary>
+    public IImage Logo => Load(AssetPath(Level, HighContrast, "48.png") ?? Plain + ".png");
 
     /// <summary>Logo 128 px (trang Giới thiệu, hiện 72 px).</summary>
     public IImage LargeLogo => Load(AssetPath(Level, HighContrast, "128.png") ?? Plain + ".png");
+
+    /// <summary>Logo không huy hiệu.</summary>
+    public static IImage PlainLogo => Load(Plain + ".png");
 
     /// <summary>Biểu tượng khay: đã ghép huy hiệu, hoặc biểu tượng thường.</summary>
     public Stream OpenTrayIcon() => AssetLoader.Open(new Uri(AssetPath(Level, HighContrast, "ico") ?? Plain + ".ico"));
@@ -92,7 +96,11 @@ public sealed partial class UpdateBadgeService : ObservableObject
             Apply(last);
         if (OperatingSystem.IsWindows())
         {
-            Window.WindowOpenedEvent.AddClassHandler<Window>((window, _) => Track(window), RoutingStrategies.Direct);
+            Window.WindowOpenedEvent.AddClassHandler<Window>((window, _) =>
+            {
+                if (OperatingSystem.IsWindows())
+                    Track(window);
+            }, RoutingStrategies.Direct);
             if (app.ApplicationLifetime is Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime desktop)
                 foreach (var window in desktop.Windows)
                     Track(window);
@@ -117,12 +125,28 @@ public sealed partial class UpdateBadgeService : ObservableObject
 
     partial void OnHighContrastChanged(bool value) => RefreshOverlays();
 
+    /// <summary>
+    /// Ẩn xuống khay rồi mở lại, hay Explorer khởi động lại, đều tạo nút thanh tác vụ MỚI không còn overlay: đặt lại mỗi khi
+    /// Windows báo TaskbarButtonCreated (trước thông điệp đó SetOverlayIcon không có nút để gắn) và mỗi lần cửa sổ mở.
+    /// </summary>
+    [SupportedOSPlatform("windows")]
     private void Track(Window window)
     {
-        if (!window.ShowInTaskbar || !_windows.Add(window))
+        if (!window.ShowInTaskbar)
             return;
-        window.Closed += (_, _) => _windows.Remove(window);
-        if (HasBadge && OperatingSystem.IsWindows())
+        if (_windows.Add(window))
+        {
+            window.Closed += (_, _) => _windows.Remove(window);
+            if (window.TryGetPlatformHandle() is { Handle: var hwnd })
+                TaskbarOverlay.AllowButtonCreated(hwnd);
+            Win32Properties.AddWndProcHookCallback(window, (nint _, uint message, nint _, nint _, ref bool _) =>
+            {
+                if (HasBadge && TaskbarOverlay.IsButtonCreated(message))
+                    Dispatcher.UIThread.Post(() => SetOverlay(window));
+                return 0;
+            });
+        }
+        if (HasBadge)
             SetOverlay(window);
     }
 
@@ -155,9 +179,10 @@ public sealed partial class UpdateBadgeService : ObservableObject
     {
         lock (Bitmaps)
         {
-            if (!Bitmaps.TryGetValue(uri, out var bitmap))
-                Bitmaps[uri] = bitmap = new Bitmap(AssetLoader.Open(new Uri(uri)));
-            return bitmap;
+            if (Bitmaps.TryGetValue(uri, out var bitmap))
+                return bitmap;
+            using var stream = AssetLoader.Open(new Uri(uri));
+            return Bitmaps[uri] = new Bitmap(stream);
         }
     }
 }
