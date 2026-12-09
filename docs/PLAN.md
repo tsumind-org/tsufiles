@@ -545,18 +545,22 @@ HD9R, INT1, DP-0005, NB1R điền Kết quả.
 Phiếu `logs/handover/20261125-BQ1_trang-ban-quyen-tac-gia-contributors.md` (MỞ từ 25/11; chủ dự án nhắc lại 10/12). Hiện
 `website/src/pages/ban-quyen.astro` chỉ có giấy phép MIT + bên thứ ba. Ưu tiên: làm TRƯỚC R2c (R2c hạn 23/12 vẫn kịp).
 
-- [ ] Script `website/scripts/tac-gia.mjs`: GitHub REST `GET /repos/{o}/{r}/contributors` (`KnifeLemon/Filee` + `tsumind-org/tsufiles`)
+- [x] Script `website/scripts/tac-gia.mjs`: GitHub REST `GET /repos/{o}/{r}/contributors` (`KnifeLemon/Filee` + `tsumind-org/tsufiles`)
       và `/releases` (tsufiles; bản gốc chỉ liên kết), lọc bot (`[bot]`, dependabot, github-actions), gộp trùng tài khoản; ghi
       `website/src/data/tac-gia.generated.json` (tên, liên kết hồ sơ, số commit theo repo, ảnh đại diện tự lưu/không gọi GitHub lúc
       người dùng mở trang - CSP + ADR-0008: chỉ tệp tĩnh cùng nguồn); dựng không mạng ⇒ dùng JSON đã commit (giống `cai-bang-lenh`)
-- [ ] Trang `/ban-quyen/` thêm, trên khối giấy phép: Tác giả (TsuMIND - Nguyễn Trang Tình Sử, repo `tsumind-org/tsufiles`), Đồng tác
+- [x] Trang `/ban-quyen/` thêm, trên khối giấy phép: Tác giả (TsuMIND - Nguyễn Trang Tình Sử, repo `tsumind-org/tsufiles`), Đồng tác
       giả (tác giả gốc KnifeLemon/Filee theo THIRD-PARTY-NOTICES), Contributors (cả hai repo), Các phiên bản (thẻ, ngày DD/MM/YYYY,
       liên kết ghi chú, đánh dấu mới nhất); dòng ngắn `Tác giả: TsuMIND + N người đóng góp` (N = khác chủ dự án, đếm cả repo gốc);
       giữ nguyên LICENSE/THIRD-PARTY-NOTICES (chỉ bổ sung). Sáng/Tối/Hệ thống, AA, `check-a11y`/`check-theme`/`check-dist` đạt
 - [ ] Workflow hằng tuần (`schedule` + `workflow_dispatch`, `contents: write` + `pull-requests: write` tối thiểu, action ghim SHA,
       `GITHUB_TOKEN`) chạy script, mở PR khi JSON đổi - làn C (rà độc lập opus)
-- [ ] Dữ liệu ảnh đại diện/tên người đóng góp là dữ liệu công khai GitHub; ghi rõ nguồn + cách yêu cầu gỡ trên trang; `/privacy/` nếu cần
+- [x] Dữ liệu ảnh đại diện/tên người đóng góp là dữ liệu công khai GitHub; ghi rõ nguồn + cách yêu cầu gỡ trên trang; `/privacy/` nếu cần
 - [ ] Phiếu `WEB` tới `tsumind-org/tsumind` (dòng ngắn trên thẻ app tsumind.com); điền Kết quả BQ1
+      - 10/12: XONG phần trang (PR feat/bq1-trang-ban-quyen): 85 người đóng góp (lọc bot + tài khoản công cụ trợ lý), 2 phiên bản,
+        85 ảnh 64px (~428 KB, không tải ảnh tài khoản chủ dự án) ở `website/public/anh/tac-gia/`; `/privacy/` thêm một mục; a11y/theme/perf/check-dist đạt.
+        Workflow `.github/workflows/tac-gia.yml` ở PR riêng (làn C); repo tắt "Actions tạo PR" ⇒ đẩy nhánh `tu-dong/tac-gia` +
+        link compare (AKB DEC-20261125-1630-cfb3), kích `ci`/`security`/`website` bằng workflow_dispatch trên nhánh.
 
 Nghiệm thu: `files.tsumind.com/ban-quyen/` hiện đủ 4 khối từ JSON đã commit, không yêu cầu mạng ngoài lúc xem; workflow tuần chạy
 xanh bằng `workflow_dispatch`; phiếu BQ1 HOÀN THÀNH.

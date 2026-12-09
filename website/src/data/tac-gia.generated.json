@@ -1,0 +1,884 @@
+{
+  "nguon": [
+    "https://github.com/KnifeLemon/Filee",
+    "https://github.com/tsumind-org/tsufiles"
+  ],
+  "tacGia": {
+    "commit": 580,
+    "taiKhoan": [
+      "nguyentrangtinhsu",
+      "tsudev-tsudev",
+      "tsumind-tsudev"
+    ]
+  },
+  "dongTacGia": {
+    "id": 13937016,
+    "login": "KnifeLemon",
+    "commit": {
+      "goc": 1986,
+      "tsufiles": 1363
+    },
+    "ten": "Myeonggu Kim",
+    "anh": "/anh/tac-gia/13937016.png"
+  },
+  "soNguoiDongGop": 85,
+  "nguoiDongGop": [
+    {
+      "id": 153299123,
+      "login": "adnan-bhaldar",
+      "commit": {
+        "goc": 285,
+        "tsufiles": 181
+      },
+      "ten": "Adnan Bhaldar",
+      "anh": "/anh/tac-gia/153299123.png"
+    },
+    {
+      "id": 168519979,
+      "login": "cre8ive-marketing",
+      "commit": {
+        "goc": 160,
+        "tsufiles": 114
+      },
+      "ten": "Cre8ive Marketing",
+      "anh": "/anh/tac-gia/168519979.jpg"
+    },
+    {
+      "id": 180237232,
+      "login": "SeoJCalive",
+      "commit": {
+        "goc": 126,
+        "tsufiles": 104
+      },
+      "ten": "1e8Doggy",
+      "anh": "/anh/tac-gia/180237232.png"
+    },
+    {
+      "id": 234531296,
+      "login": "lightscape-jm",
+      "commit": {
+        "goc": 105,
+        "tsufiles": 40
+      },
+      "ten": "Jeff Mottle",
+      "anh": "/anh/tac-gia/234531296.jpg"
+    },
+    {
+      "id": 228027721,
+      "login": "Marouane-elfadli",
+      "commit": {
+        "goc": 79,
+        "tsufiles": 56
+      },
+      "ten": "marouane el fadli",
+      "anh": "/anh/tac-gia/228027721.jpg"
+    },
+    {
+      "id": 11444904,
+      "login": "Blackspirits",
+      "commit": {
+        "goc": 59,
+        "tsufiles": 59
+      },
+      "ten": "BlackSpirits",
+      "anh": "/anh/tac-gia/11444904.jpg"
+    },
+    {
+      "id": 128176424,
+      "login": "YusufMntm",
+      "commit": {
+        "goc": 100,
+        "tsufiles": 0
+      },
+      "ten": "Yusuf MANTAM",
+      "anh": "/anh/tac-gia/128176424.png"
+    },
+    {
+      "id": 61928763,
+      "login": "gtxPrime",
+      "commit": {
+        "goc": 42,
+        "tsufiles": 42
+      },
+      "ten": "Garvit Sharma",
+      "anh": "/anh/tac-gia/61928763.jpg"
+    },
+    {
+      "id": 152961571,
+      "login": "gianabif14",
+      "commit": {
+        "goc": 33,
+        "tsufiles": 33
+      },
+      "ten": "Gian Abi Firdaus",
+      "anh": "/anh/tac-gia/152961571.jpg"
+    },
+    {
+      "id": 84403078,
+      "login": "rohitLovesKrishna",
+      "commit": {
+        "goc": 34,
+        "tsufiles": 30
+      },
+      "ten": "Rohit Ambawata",
+      "anh": "/anh/tac-gia/84403078.jpg"
+    },
+    {
+      "id": 95626020,
+      "login": "Tatto05",
+      "commit": {
+        "goc": 26,
+        "tsufiles": 26
+      },
+      "ten": "Tatto05",
+      "anh": "/anh/tac-gia/95626020.png"
+    },
+    {
+      "id": 42956795,
+      "login": "arielsrossi",
+      "commit": {
+        "goc": 21,
+        "tsufiles": 21
+      },
+      "ten": "arielsrossi",
+      "anh": "/anh/tac-gia/42956795.png"
+    },
+    {
+      "id": 174914134,
+      "login": "Perricheno",
+      "commit": {
+        "goc": 20,
+        "tsufiles": 20
+      },
+      "ten": "Perricheno",
+      "anh": "/anh/tac-gia/174914134.png"
+    },
+    {
+      "id": 222025665,
+      "login": "Feraris20",
+      "commit": {
+        "goc": 24,
+        "tsufiles": 6
+      },
+      "ten": "Feraris20",
+      "anh": "/anh/tac-gia/222025665.png"
+    },
+    {
+      "id": 16633480,
+      "login": "Mustafa1p",
+      "commit": {
+        "goc": 15,
+        "tsufiles": 15
+      },
+      "ten": "Mustafa Ali",
+      "anh": "/anh/tac-gia/16633480.jpg"
+    },
+    {
+      "id": 195990789,
+      "login": "Stamina9",
+      "commit": {
+        "goc": 15,
+        "tsufiles": 13
+      },
+      "ten": "Stamina9",
+      "anh": "/anh/tac-gia/195990789.jpg"
+    },
+    {
+      "id": 41564379,
+      "login": "Ugoyo",
+      "commit": {
+        "goc": 28,
+        "tsufiles": 0
+      },
+      "ten": "Ugo SIMON",
+      "anh": "/anh/tac-gia/41564379.png"
+    },
+    {
+      "id": 1078556,
+      "login": "smjrifle",
+      "commit": {
+        "goc": 13,
+        "tsufiles": 13
+      },
+      "ten": "smjrifle",
+      "anh": "/anh/tac-gia/1078556.jpg"
+    },
+    {
+      "id": 107137294,
+      "login": "flexeykinDev",
+      "commit": {
+        "goc": 11,
+        "tsufiles": 11
+      },
+      "ten": "Oleksii",
+      "anh": "/anh/tac-gia/107137294.jpg"
+    },
+    {
+      "id": 190297702,
+      "login": "yavuzmeteafsar",
+      "commit": {
+        "goc": 12,
+        "tsufiles": 7
+      },
+      "ten": "Yavuz Mete Afşar",
+      "anh": "/anh/tac-gia/190297702.jpg"
+    },
+    {
+      "id": 182499274,
+      "login": "Alenbosh",
+      "commit": {
+        "goc": 10,
+        "tsufiles": 7
+      },
+      "ten": "Manish Rajak",
+      "anh": "/anh/tac-gia/182499274.png"
+    },
+    {
+      "id": 111563519,
+      "login": "RionHwang0",
+      "commit": {
+        "goc": 16,
+        "tsufiles": 0
+      },
+      "ten": "Rion Hwang",
+      "anh": "/anh/tac-gia/111563519.png"
+    },
+    {
+      "id": 48661966,
+      "login": "mohamedelghazali",
+      "commit": {
+        "goc": 15,
+        "tsufiles": 0
+      },
+      "ten": "Mohamed El Ghazali",
+      "anh": "/anh/tac-gia/48661966.jpg"
+    },
+    {
+      "id": 202804169,
+      "login": "1644ye",
+      "commit": {
+        "goc": 7,
+        "tsufiles": 7
+      },
+      "ten": "1644ye",
+      "anh": "/anh/tac-gia/202804169.png"
+    },
+    {
+      "id": 132911026,
+      "login": "AzrielTheHellrazor",
+      "commit": {
+        "goc": 7,
+        "tsufiles": 7
+      },
+      "ten": "Mehmet Göktuğ Karoğlu",
+      "anh": "/anh/tac-gia/132911026.jpg"
+    },
+    {
+      "id": 57872034,
+      "login": "mahaveergurjar",
+      "commit": {
+        "goc": 6,
+        "tsufiles": 6
+      },
+      "ten": "Mahaveer Gurjar",
+      "anh": "/anh/tac-gia/57872034.jpg"
+    },
+    {
+      "id": 96926757,
+      "login": "nimazerobit",
+      "commit": {
+        "goc": 6,
+        "tsufiles": 6
+      },
+      "ten": "Nima Keshavarz",
+      "anh": "/anh/tac-gia/96926757.jpg"
+    },
+    {
+      "id": 134874017,
+      "login": "amanvir-singh",
+      "commit": {
+        "goc": 5,
+        "tsufiles": 5
+      },
+      "ten": "amanvir-singh",
+      "anh": "/anh/tac-gia/134874017.png"
+    },
+    {
+      "id": 65463913,
+      "login": "fluentmoheshwar",
+      "commit": {
+        "goc": 5,
+        "tsufiles": 5
+      },
+      "ten": "Moheshwar Amarnath Biswas",
+      "anh": "/anh/tac-gia/65463913.jpg"
+    },
+    {
+      "id": 26645712,
+      "login": "ltsammy",
+      "commit": {
+        "goc": 10,
+        "tsufiles": 0
+      },
+      "ten": "Peter",
+      "anh": "/anh/tac-gia/26645712.jpg"
+    },
+    {
+      "id": 79605208,
+      "login": "PramudithaN",
+      "commit": {
+        "goc": 10,
+        "tsufiles": 0
+      },
+      "ten": "Pramuditha Nadun",
+      "anh": "/anh/tac-gia/79605208.jpg"
+    },
+    {
+      "id": 162600900,
+      "login": "choksi2212",
+      "commit": {
+        "goc": 4,
+        "tsufiles": 4
+      },
+      "ten": "Manas Choksi",
+      "anh": "/anh/tac-gia/162600900.jpg"
+    },
+    {
+      "id": 245494865,
+      "login": "devohmycode",
+      "commit": {
+        "goc": 4,
+        "tsufiles": 4
+      },
+      "ten": "dcodeur",
+      "anh": "/anh/tac-gia/245494865.jpg"
+    },
+    {
+      "id": 88694166,
+      "login": "KAPPI1925",
+      "commit": {
+        "goc": 4,
+        "tsufiles": 4
+      },
+      "ten": "Kamalesh Kanna",
+      "anh": "/anh/tac-gia/88694166.png"
+    },
+    {
+      "id": 61956680,
+      "login": "LouisChen-TW",
+      "commit": {
+        "goc": 4,
+        "tsufiles": 4
+      },
+      "ten": "Louis",
+      "anh": "/anh/tac-gia/61956680.png"
+    },
+    {
+      "id": 7658026,
+      "login": "pleguen",
+      "commit": {
+        "goc": 4,
+        "tsufiles": 4
+      },
+      "ten": "Pierre",
+      "anh": "/anh/tac-gia/7658026.jpg"
+    },
+    {
+      "id": 222959247,
+      "login": "Saad-elnagar",
+      "commit": {
+        "goc": 4,
+        "tsufiles": 4
+      },
+      "ten": "Saad",
+      "anh": "/anh/tac-gia/222959247.jpg"
+    },
+    {
+      "id": 124468925,
+      "login": "Armone0",
+      "commit": {
+        "goc": 3,
+        "tsufiles": 3
+      },
+      "ten": "Armone",
+      "anh": "/anh/tac-gia/124468925.jpg"
+    },
+    {
+      "id": 160726565,
+      "login": "ashishpavan1819",
+      "commit": {
+        "goc": 6,
+        "tsufiles": 0
+      },
+      "ten": "Renikuntla Ashish Pavan",
+      "anh": "/anh/tac-gia/160726565.png"
+    },
+    {
+      "id": 311959550,
+      "login": "Frotart",
+      "commit": {
+        "goc": 6,
+        "tsufiles": 0
+      },
+      "ten": "Ahamed Rashad Mohamed Rameez",
+      "anh": "/anh/tac-gia/311959550.png"
+    },
+    {
+      "id": 15892411,
+      "login": "mendax-iitm",
+      "commit": {
+        "goc": 3,
+        "tsufiles": 3
+      },
+      "ten": "mendax-iitm",
+      "anh": "/anh/tac-gia/15892411.png"
+    },
+    {
+      "id": 264851452,
+      "login": "yanscholze",
+      "commit": {
+        "goc": 3,
+        "tsufiles": 3
+      },
+      "ten": "Yan Augusto Scholze",
+      "anh": "/anh/tac-gia/264851452.jpg"
+    },
+    {
+      "id": 113895247,
+      "login": "AkiVonAkira",
+      "commit": {
+        "goc": 2,
+        "tsufiles": 2
+      },
+      "ten": "Kayzel",
+      "anh": "/anh/tac-gia/113895247.jpg"
+    },
+    {
+      "id": 64429409,
+      "login": "IPedrax",
+      "commit": {
+        "goc": 2,
+        "tsufiles": 2
+      },
+      "ten": "IPedrax",
+      "anh": "/anh/tac-gia/64429409.png"
+    },
+    {
+      "id": 101616132,
+      "login": "MMNHHK",
+      "commit": {
+        "goc": 2,
+        "tsufiles": 2
+      },
+      "ten": "MMNHHK",
+      "anh": "/anh/tac-gia/101616132.png"
+    },
+    {
+      "id": 75166987,
+      "login": "Nitjsefnie",
+      "commit": {
+        "goc": 2,
+        "tsufiles": 2
+      },
+      "ten": "Peter Z",
+      "anh": "/anh/tac-gia/75166987.png"
+    },
+    {
+      "id": 172928065,
+      "login": "raulsokacheski",
+      "commit": {
+        "goc": 2,
+        "tsufiles": 2
+      },
+      "ten": "Raul Sokacheski",
+      "anh": "/anh/tac-gia/172928065.jpg"
+    },
+    {
+      "id": 180141406,
+      "login": "Sadeepa11",
+      "commit": {
+        "goc": 2,
+        "tsufiles": 2
+      },
+      "ten": "Sadeepa Sri Rohanasinghe",
+      "anh": "/anh/tac-gia/180141406.png"
+    },
+    {
+      "id": 174009190,
+      "login": "sh-ayu",
+      "commit": {
+        "goc": 2,
+        "tsufiles": 2
+      },
+      "ten": "紗湯",
+      "anh": "/anh/tac-gia/174009190.jpg"
+    },
+    {
+      "id": 8458911,
+      "login": "skyhilam",
+      "commit": {
+        "goc": 2,
+        "tsufiles": 2
+      },
+      "ten": "skyhilam",
+      "anh": "/anh/tac-gia/8458911.jpg"
+    },
+    {
+      "id": 203541788,
+      "login": "Sudo-Bannawat",
+      "commit": {
+        "goc": 2,
+        "tsufiles": 2
+      },
+      "ten": "Bannawat Thongbai",
+      "anh": "/anh/tac-gia/203541788.png"
+    },
+    {
+      "id": 9565322,
+      "login": "wavever",
+      "commit": {
+        "goc": 2,
+        "tsufiles": 2
+      },
+      "ten": "wavever 深海",
+      "anh": "/anh/tac-gia/9565322.png"
+    },
+    {
+      "id": 41006577,
+      "login": "adgjmptw2",
+      "commit": {
+        "goc": 3,
+        "tsufiles": 0
+      },
+      "ten": "MINE",
+      "anh": "/anh/tac-gia/41006577.png"
+    },
+    {
+      "id": 15842542,
+      "login": "zhangkom",
+      "commit": {
+        "goc": 3,
+        "tsufiles": 0
+      },
+      "ten": "zhang.kom",
+      "anh": "/anh/tac-gia/15842542.jpg"
+    },
+    {
+      "id": 277483682,
+      "login": "allamitsamara-cmd",
+      "commit": {
+        "goc": 1,
+        "tsufiles": 1
+      },
+      "ten": "allamitsamara-cmd",
+      "anh": "/anh/tac-gia/277483682.png"
+    },
+    {
+      "id": 108870453,
+      "login": "amebaleon",
+      "commit": {
+        "goc": 1,
+        "tsufiles": 1
+      },
+      "ten": "amebaleon",
+      "anh": "/anh/tac-gia/108870453.png"
+    },
+    {
+      "id": 214590287,
+      "login": "Bddgc",
+      "commit": {
+        "goc": 1,
+        "tsufiles": 1
+      },
+      "ten": "Byron Castillo",
+      "anh": "/anh/tac-gia/214590287.gif"
+    },
+    {
+      "id": 169967362,
+      "login": "Bortlesboat",
+      "commit": {
+        "goc": 1,
+        "tsufiles": 1
+      },
+      "ten": "Andrew Barnes",
+      "anh": "/anh/tac-gia/169967362.jpg"
+    },
+    {
+      "id": 243224260,
+      "login": "Cafunw",
+      "commit": {
+        "goc": 1,
+        "tsufiles": 1
+      },
+      "ten": "Cafunw",
+      "anh": "/anh/tac-gia/243224260.png"
+    },
+    {
+      "id": 206608076,
+      "login": "danielcastro-dev",
+      "commit": {
+        "goc": 1,
+        "tsufiles": 1
+      },
+      "ten": "Daniel Castro Brito",
+      "anh": "/anh/tac-gia/206608076.png"
+    },
+    {
+      "id": 338289513,
+      "login": "deinzooshop",
+      "commit": {
+        "goc": 1,
+        "tsufiles": 1
+      },
+      "ten": "deinzooshop",
+      "anh": "/anh/tac-gia/338289513.png"
+    },
+    {
+      "id": 57869841,
+      "login": "dinhkarate",
+      "commit": {
+        "goc": 1,
+        "tsufiles": 1
+      },
+      "ten": "Pham Quang Dinh",
+      "anh": "/anh/tac-gia/57869841.png"
+    },
+    {
+      "id": 333511143,
+      "login": "eric-gpu",
+      "commit": {
+        "goc": 2,
+        "tsufiles": 0
+      },
+      "ten": "Eric",
+      "anh": "/anh/tac-gia/333511143.png"
+    },
+    {
+      "id": 174030451,
+      "login": "ganeshmshetty",
+      "commit": {
+        "goc": 1,
+        "tsufiles": 1
+      },
+      "ten": "Ganesh M",
+      "anh": "/anh/tac-gia/174030451.jpg"
+    },
+    {
+      "id": 191225580,
+      "login": "leishifu666",
+      "commit": {
+        "goc": 1,
+        "tsufiles": 1
+      },
+      "ten": "雷师傅",
+      "anh": "/anh/tac-gia/191225580.png"
+    },
+    {
+      "id": 252238345,
+      "login": "manish0467",
+      "commit": {
+        "goc": 2,
+        "tsufiles": 0
+      },
+      "ten": "Manish",
+      "anh": "/anh/tac-gia/252238345.png"
+    },
+    {
+      "id": 47145541,
+      "login": "mertkayacs",
+      "commit": {
+        "goc": 1,
+        "tsufiles": 1
+      },
+      "ten": "Mert Kaya",
+      "anh": "/anh/tac-gia/47145541.jpg"
+    },
+    {
+      "id": 145819361,
+      "login": "senthan-07",
+      "commit": {
+        "goc": 2,
+        "tsufiles": 0
+      },
+      "ten": "Senthan",
+      "anh": "/anh/tac-gia/145819361.png"
+    },
+    {
+      "id": 71001425,
+      "login": "SunGang-pine",
+      "commit": {
+        "goc": 1,
+        "tsufiles": 1
+      },
+      "ten": "SunGang-pine",
+      "anh": "/anh/tac-gia/71001425.jpg"
+    },
+    {
+      "id": 19848057,
+      "login": "yoamzil",
+      "commit": {
+        "goc": 1,
+        "tsufiles": 1
+      },
+      "ten": "Youness Amzil",
+      "anh": "/anh/tac-gia/19848057.jpg"
+    },
+    {
+      "id": 190391956,
+      "login": "AkshatPal2007",
+      "commit": {
+        "goc": 1,
+        "tsufiles": 0
+      },
+      "ten": "Akshat Pal",
+      "anh": "/anh/tac-gia/190391956.png"
+    },
+    {
+      "id": 338274588,
+      "login": "collodev21",
+      "commit": {
+        "goc": 1,
+        "tsufiles": 0
+      },
+      "ten": "Collodev21",
+      "anh": "/anh/tac-gia/338274588.jpg"
+    },
+    {
+      "id": 91363952,
+      "login": "dal1wg",
+      "commit": {
+        "goc": 1,
+        "tsufiles": 0
+      },
+      "ten": "dalew",
+      "anh": "/anh/tac-gia/91363952.png"
+    },
+    {
+      "id": 140976895,
+      "login": "Golden007-prog",
+      "commit": {
+        "goc": 1,
+        "tsufiles": 0
+      },
+      "ten": "Oikantik Basu",
+      "anh": "/anh/tac-gia/140976895.jpg"
+    },
+    {
+      "id": 185342584,
+      "login": "Jaisuryan-web",
+      "commit": {
+        "goc": 1,
+        "tsufiles": 0
+      },
+      "ten": "Jaisuryan_07",
+      "anh": "/anh/tac-gia/185342584.jpg"
+    },
+    {
+      "id": 98260570,
+      "login": "lBRAHIM8323",
+      "commit": {
+        "goc": 1,
+        "tsufiles": 0
+      },
+      "ten": "Mohammad Ibrahim.",
+      "anh": "/anh/tac-gia/98260570.jpg"
+    },
+    {
+      "id": 160479206,
+      "login": "lingyicute",
+      "commit": {
+        "goc": 1,
+        "tsufiles": 0
+      },
+      "ten": "Yi Ling",
+      "anh": "/anh/tac-gia/160479206.jpg"
+    },
+    {
+      "id": 5303241,
+      "login": "MANICX100",
+      "commit": {
+        "goc": 1,
+        "tsufiles": 0
+      },
+      "ten": "Dan Kendall",
+      "anh": "/anh/tac-gia/5303241.jpg"
+    },
+    {
+      "id": 283240542,
+      "login": "prodbysanya",
+      "commit": {
+        "goc": 1,
+        "tsufiles": 0
+      },
+      "ten": "prodbysanya",
+      "anh": "/anh/tac-gia/283240542.png"
+    },
+    {
+      "id": 363503290,
+      "login": "RubberDuck-OpenSourceTeam",
+      "commit": {
+        "goc": 1,
+        "tsufiles": 0
+      },
+      "ten": "RubberDuck-OpenSourceTeam",
+      "anh": "/anh/tac-gia/363503290.png"
+    },
+    {
+      "id": 33375656,
+      "login": "StatTark",
+      "commit": {
+        "goc": 1,
+        "tsufiles": 0
+      },
+      "ten": "Ahmet Tarık Şahin",
+      "anh": "/anh/tac-gia/33375656.jpg"
+    },
+    {
+      "id": 96289295,
+      "login": "trungduc22",
+      "commit": {
+        "goc": 1,
+        "tsufiles": 0
+      },
+      "ten": "trungduc22",
+      "anh": "/anh/tac-gia/96289295.png"
+    },
+    {
+      "id": 178170117,
+      "login": "wskakuj",
+      "commit": {
+        "goc": 1,
+        "tsufiles": 0
+      },
+      "ten": "wskakuj",
+      "anh": "/anh/tac-gia/178170117.jpg"
+    },
+    {
+      "id": 137247239,
+      "login": "xGARIDx",
+      "commit": {
+        "goc": 1,
+        "tsufiles": 0
+      },
+      "ten": "GARID",
+      "anh": "/anh/tac-gia/137247239.jpg"
+    }
+  ],
+  "phienBan": [
+    {
+      "tag": "v2.4.1-vn.1",
+      "ngay": "14/11/2026",
+      "url": "https://github.com/tsumind-org/tsufiles/releases/tag/v2.4.1-vn.1",
+      "moiNhat": true,
+      "thuNghiem": false
+    },
+    {
+      "tag": "v2.4.0-vn.1",
+      "ngay": "11/11/2026",
+      "url": "https://github.com/tsumind-org/tsufiles/releases/tag/v2.4.0-vn.1",
+      "moiNhat": false,
+      "thuNghiem": false
+    }
+  ],
+  "releasesGoc": "https://github.com/KnifeLemon/Filee/releases"
+}
