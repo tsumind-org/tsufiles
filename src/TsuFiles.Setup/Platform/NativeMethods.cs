@@ -99,15 +99,6 @@ internal static partial class NativeMethods
     [LibraryImport("user32.dll", EntryPoint = "MessageBoxW", StringMarshalling = StringMarshalling.Utf16)]
     public static partial int MessageBox(nint owner, string text, string caption, uint type);
 
-    [LibraryImport("kernel32.dll", EntryPoint = "GetUserDefaultLocaleName", StringMarshalling = StringMarshalling.Utf16)]
-    private static unsafe partial int GetUserDefaultLocaleName(char* name, int length);
-
-    [LibraryImport("kernel32.dll")]
-    private static partial ushort GetUserDefaultUILanguage();
-
-    [LibraryImport("kernel32.dll", EntryPoint = "LCIDToLocaleName")]
-    private static unsafe partial int LCIDToLocaleName(uint locale, char* name, int length, uint flags);
-
     [StructLayout(LayoutKind.Sequential)]
     private struct StartupInfo
     {
@@ -293,15 +284,4 @@ internal static partial class NativeMethods
 
     public static void BroadcastEnvironmentChange() =>
         SendMessageTimeout(HWND_BROADCAST, WM_SETTINGCHANGE, 0, "Environment", SMTO_ABORTIFHUNG, 5000, out _);
-
-    /// <summary>The Windows display language, e.g. "ko-KR" (with InvariantGlobalization .NET can't tell).</summary>
-    public static unsafe string UiLanguage()
-    {
-        var buffer = stackalloc char[85];
-        var length = LCIDToLocaleName(GetUserDefaultUILanguage(), buffer, 85, 0);
-        if (length > 1)
-            return new string(buffer, 0, length - 1);
-        length = GetUserDefaultLocaleName(buffer, 85);
-        return length > 1 ? new string(buffer, 0, length - 1) : "en-US";
-    }
 }

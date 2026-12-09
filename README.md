@@ -46,14 +46,13 @@ lệnh cài Debian/Ubuntu/Fedora ở trên cài bản 2.4.1 đó.
 - Báo lỗi / đề xuất: <https://github.com/tsumind-org/tsufiles/issues>
 - Báo lỗ hổng bảo mật: xem [SECURITY.md](SECURITY.md) (KHÔNG mở issue công khai)
 - Ủng hộ dự án: <https://files.tsumind.com/ung-ho/>
-- English: [README.en.md](README.en.md)
 
 ## Điểm nổi bật
 
 | Hạng mục | TsuFiles |
 | --- | --- |
-| Ngôn ngữ | Lần chạy đầu **theo ngôn ngữ hệ điều hành** (tiếng Việt nếu hệ điều hành dùng tiếng Việt, còn lại tiếng Anh - chỉ hai ngôn ngữ này) cho giao diện, trình cài đặt và dòng lệnh; đổi trong Cài đặt, chọn lại "Mặc định của hệ thống" để theo hệ điều hành |
-| Dòng lệnh `tsufiles` | Tiếng Việt khi hệ thống dùng tiếng Việt, ngoài ra tiếng Anh; `TSUFILES_LANG=vi` / `en` để chọn; khóa JSON ổn định cho script |
+| Ngôn ngữ | **Chỉ tiếng Việt** cho giao diện, trình cài đặt và dòng lệnh, kể cả trên máy đặt ngôn ngữ khác ([ADR-0021 bộ quy ước](.standards/docs/adr/0021-chi-tieng-viet-uu-tien-toc-do.md)) |
+| Dòng lệnh `tsufiles` | Tiếng Việt; khóa JSON ổn định cho script |
 | Cập nhật | Chỉ nhận bản phát hành của `tsumind-org/tsufiles` ký bằng **khóa ECDSA P-256 riêng**; tệp khác bị từ chối |
 | Nhận diện | Logo con cú, kiểu giao diện Cú đêm ([ADR-0003](docs/adr/0003-ten-san-pham-tsufiles.md)) |
 | GitHub Actions | **Ghim theo SHA commit** (chống tag bị sửa) |
@@ -87,7 +86,6 @@ Chạy dòng lệnh từ mã nguồn:
 
 ```bash
 dotnet run --project src/TsuFiles.Cli -- help
-TSUFILES_LANG=en dotnet run --project src/TsuFiles.Cli -- help
 ```
 
 Quy ước làm việc (cho người và agent AI): đọc [AGENTS.md](AGENTS.md) trước tiên.

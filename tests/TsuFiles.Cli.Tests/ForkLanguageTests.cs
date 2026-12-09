@@ -1,5 +1,6 @@
-// TsuFiles: kiểm thử ngôn ngữ dòng lệnh của bản fork. Các test gốc của upstream kiểm câu tiếng Anh, nên module
-// initializer đặt TSUFILES_LANG=en cho cả assembly test; các test dưới đây tự chuyển sang tiếng Việt khi cần.
+// TsuFiles: kiểm thử ngôn ngữ dòng lệnh của bản fork. Sản phẩm luôn tiếng Việt (ADR-0021); các test gốc của upstream kiểm
+// câu tiếng Anh, nên module initializer đặt CliLanguage.Current = "en" cho cả assembly test; các test dưới đây tự chuyển
+// sang tiếng Việt khi cần.
 
 using System.Runtime.CompilerServices;
 
@@ -13,27 +14,15 @@ internal static class CliTestLanguage
 
 public sealed class ForkLanguageTests
 {
-    [Theory]
-    [InlineData("vi", "en-US", "vi")]
-    [InlineData("VI-vn", "en-US", "vi")]
-    [InlineData("en", "vi-VN", "en")]
-    [InlineData("English", "vi-VN", "en")]
-    [InlineData("ko", "vi-VN", "vi")]           // ngoài danh sách trắng → ngôn ngữ hệ thống
-    [InlineData("en;rm -rf /", "en-US", "en")]  // giá trị lạ không bao giờ được dùng nguyên văn
-    [InlineData("en;rm -rf /", "vi-VN", "vi")]
-    public void Language_from_environment_is_whitelisted(string? value, string system, string expected) =>
-        Assert.Equal(expected, CliLanguage.FromEnvironment(value, system));
-
-    // PRODUCT_POLICY mục 1.4: không đặt TSUFILES_LANG ⇒ hệ thống vi → vi, en → en, ngôn ngữ chưa hỗ trợ (ja) → en.
-    [Theory]
-    [InlineData(null, "vi-VN", "vi")]
-    [InlineData("", "vi", "vi")]
-    [InlineData(null, "en-US", "en")]
-    [InlineData(null, "ja-JP", "en")]
-    [InlineData(null, "vin-TZ", "en")]  // Vinza, không phải tiếng Việt
-    [InlineData(null, "", "en")]        // Linux không có LANG: văn hóa bất biến
-    public void Without_tsufiles_lang_the_system_language_decides(string? value, string system, string expected) =>
-        Assert.Equal(expected, CliLanguage.FromEnvironment(value, system));
+    [Fact]
+    public void The_command_line_speaks_vietnamese_whatever_the_system_is_in()
+    {
+        // ADR-0021 (phiếu HD-0018): không dò ngôn ngữ hệ thống, TSUFILES_LANG không còn tác dụng.
+        // CliLanguage.Current khởi tạo bằng ForkDefaults.DefaultLanguage (module initializer của test đổi nó sang "en").
+        Assert.Equal("vi", Core.ForkDefaults.DefaultLanguage);
+        Assert.Equal("vi", new CliTexts(Core.ForkDefaults.DefaultLanguage).Language);
+        Assert.Contains("Cách dùng", Help.Text(null, Core.ForkDefaults.DefaultLanguage));
+    }
 
     [Theory]
     [InlineData("vi")]
@@ -64,7 +53,7 @@ public sealed class ForkLanguageTests
         Assert.Contains("Cách dùng", Help.Text(null, "vi"));
         Assert.Contains("Cách dùng", Help.Text("convert", "vi"));
         Assert.Contains("Cách dùng", Help.Text("watch", "vi"));
-        Assert.Contains("TSUFILES_LANG", Help.Text(null, "vi"));
+        Assert.DoesNotContain("TSUFILES_LANG", Help.Text(null, "vi"));
         Assert.Contains("Usage", Help.Text(null, "en"));
     }
 }

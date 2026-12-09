@@ -87,7 +87,7 @@ public partial class UserDataStoreTests
         var again = new UserDataStore(dir.Path);
         again.Load();
         Assert.Empty(again.Settings.TurnedOffFields);
-        Assert.Equal("en", again.Settings.Language);
+        Assert.Equal("vi", again.Settings.Language); // ADR-0021: lựa chọn "en" đã lưu mở bằng tiếng Việt
         for (var i = 0; i < paths.Length; i++) Assert.Equal(before[i], File.ReadAllBytes(paths[i]));
         Assert.Equal(slots, again.Profiles.Single(p => p.Id == "images").PresetIds);
     }
@@ -443,7 +443,7 @@ public partial class UserDataStoreTests
         var reloaded = new UserDataStore(dir.Path);
         reloaded.Load();
 
-        Assert.Equal("en", reloaded.Settings.Language);
+        Assert.Equal("vi", reloaded.Settings.Language); // ADR-0021: lựa chọn "en" đã lưu mở bằng tiếng Việt
         Assert.Equal("#1D9E75", reloaded.Settings.Theme.Accent);
         Assert.Equal(ModifierKeys.Alt | ModifierKeys.Shift, reloaded.Settings.Triggers[0].Modifiers);
         Assert.Equal(42, reloaded.FindPreset("mine")!.Image.Quality);
@@ -493,19 +493,19 @@ public partial class UserDataStoreTests
         store.Load();
 
         Assert.Equal(AppSettings.CurrentSchemaVersion, store.Settings.SchemaVersion);
-        Assert.Equal("en", store.Settings.Language);
+        Assert.Equal("vi", store.Settings.Language); // ADR-0021: lựa chọn "en" đã lưu mở bằng tiếng Việt
         Assert.True(store.Settings.ShowInDock);
         Assert.True(store.Settings.ShowMenuBarIcon);
         var rewritten = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(path))!.AsObject();
         Assert.Equal(AppSettings.CurrentSchemaVersion, (int?)rewritten["schemaVersion"]);
         Assert.True((bool?)rewritten["showInDock"]);
         Assert.True((bool?)rewritten["showMenuBarIcon"]);
-        Assert.Equal("en", (string?)rewritten["language"]);
+        Assert.Equal("vi", (string?)rewritten["language"]);
 
         var reloaded = new UserDataStore(dir.Path);
         reloaded.Load();
         Assert.Equal(AppSettings.CurrentSchemaVersion, reloaded.Settings.SchemaVersion);
-        Assert.Equal("en", reloaded.Settings.Language);
+        Assert.Equal("vi", reloaded.Settings.Language); // ADR-0021: lựa chọn "en" đã lưu mở bằng tiếng Việt
         Assert.True(reloaded.Settings.ShowInDock);
         Assert.True(reloaded.Settings.ShowMenuBarIcon);
     }
@@ -534,19 +534,19 @@ public partial class UserDataStoreTests
         Assert.Equal(AppSettings.CurrentSchemaVersion, migrated.Settings.SchemaVersion);
         Assert.True(migrated.Settings.ShowInDock);
         Assert.True(migrated.Settings.ShowMenuBarIcon);
-        Assert.Equal("en", migrated.Settings.Language);
+        Assert.Equal("vi", migrated.Settings.Language); // ADR-0021: lựa chọn "en" đã lưu mở bằng tiếng Việt
         Assert.False(File.Exists(path + ".broken"));
 
         var rewritten = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(path))!.AsObject();
         Assert.Equal(AppSettings.CurrentSchemaVersion, (int?)rewritten["schemaVersion"]);
         Assert.True((bool?)rewritten["showInDock"]);
         Assert.True((bool?)rewritten["showMenuBarIcon"]);
-        Assert.Equal("en", (string?)rewritten["language"]);
+        Assert.Equal("vi", (string?)rewritten["language"]);
 
         var reloaded = new UserDataStore(dir.Path);
         reloaded.Load();
         Assert.Equal(AppSettings.CurrentSchemaVersion, reloaded.Settings.SchemaVersion);
-        Assert.Equal("en", reloaded.Settings.Language);
+        Assert.Equal("vi", reloaded.Settings.Language);
         Assert.True(reloaded.Settings.ShowInDock);
         Assert.True(reloaded.Settings.ShowMenuBarIcon);
     }
@@ -576,7 +576,7 @@ public partial class UserDataStoreTests
         var reloaded = new UserDataStore(dir.Path);
         reloaded.Load();
 
-        Assert.Equal("en", reloaded.Settings.Language);
+        Assert.Equal("vi", reloaded.Settings.Language);
         Assert.True(field == "showInDock" ? reloaded.Settings.ShowInDock : reloaded.Settings.ShowMenuBarIcon);
         Assert.False(field == "showInDock" ? reloaded.Settings.ShowMenuBarIcon : reloaded.Settings.ShowInDock);
         Assert.False(File.Exists(path + ".broken"));
@@ -1793,19 +1793,21 @@ public partial class UserDataStoreTests
         Assert.Single(target.Profiles, p => p.IsFallback);
     }
 
-    /// <summary>Phiếu TG1: only Vietnamese and English ship; a language older versions shipped becomes "auto".</summary>
+    /// <summary>ADR-0021 (phiếu HD-0018): every saved language, whatever the schema, opens in Vietnamese.</summary>
     [Theory]
-    [InlineData("ko", "auto")]
-    [InlineData("zh-CN", "auto")]
-    [InlineData("pt-BR", "auto")]
-    [InlineData("vi", "vi")]
-    [InlineData("en", "en")]
-    [InlineData("auto", "auto")]
-    public void A_language_no_longer_shipped_becomes_auto(string saved, string expected)
+    [InlineData("ko", 75)]
+    [InlineData("zh-CN", 75)]
+    [InlineData("pt-BR", 75)]
+    [InlineData("vi", 75)]
+    [InlineData("en", 75)]
+    [InlineData("auto", 75)]
+    [InlineData("en", AppSettings.CurrentSchemaVersion)]
+    [InlineData("auto", AppSettings.CurrentSchemaVersion)]
+    public void Every_saved_language_becomes_vietnamese(string saved, int schema)
     {
-        var settings = new AppSettings { SchemaVersion = 75, Language = saved };
+        var settings = new AppSettings { SchemaVersion = schema, Language = saved };
         SettingsMigrations.Apply(settings);
-        Assert.Equal(expected, settings.Language);
+        Assert.Equal("vi", settings.Language);
         Assert.Equal(AppSettings.CurrentSchemaVersion, settings.SchemaVersion);
     }
 }

@@ -1,0 +1,3 @@
+# Chỉ tiếng Việt (ADR-0021, phiếu HD-0018): đường dẫn tiếng Anh cũ hay đoán chuyển 301 về trang chủ tiếng Việt.
+/en / 301
+/en/* / 301

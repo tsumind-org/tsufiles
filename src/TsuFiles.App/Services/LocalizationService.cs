@@ -15,7 +15,7 @@ namespace TsuFiles.App.Services;
 /// <summary>JSON based localization with live language switching.</summary>
 public sealed class LocalizationService : ILocalizer
 {
-    /// <summary>Languages shipped with TsuFiles: code → native name (shown in the language picker; see AppLanguages).</summary>
+    /// <summary>Translation files shipped with TsuFiles: code → native name (see AppLanguages).</summary>
     public static readonly IReadOnlyList<(string Code, string NativeName)> Languages = AppLanguages.All;
 
     private readonly ResourceDictionary _resources = new();
@@ -57,10 +57,7 @@ public sealed class LocalizationService : ILocalizer
     /// <summary>Registers the string dictionary with the application so XAML can use DynamicResource.</summary>
     public void Attach(Application app) => app.Resources.MergedDictionaries.Add(_resources);
 
-    /// <summary>
-    /// Switches the UI language. <paramref name="setting"/> is a language code or <c>"auto"</c>
-    /// (the OS UI language, falling back to English).
-    /// </summary>
+    /// <summary>Switches the UI language (<see cref="Resolve"/>: Vietnamese unless "en" is asked for explicitly).</summary>
     public void SetLanguage(string setting)
     {
         var code = Resolve(setting);
@@ -89,26 +86,13 @@ public sealed class LocalizationService : ILocalizer
         CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft ? "\u200E" + text + "\u200E" : text;
 
     /// <summary>
-    /// The language the user reads the OS in, taken before <see cref="SetLanguage"/> makes TsuFiles's own the current one.
-    /// Not InstalledUICulture: that is the language Windows was installed in, which stays Polish when the user switches
-    /// the display language to English (or Russian, …) later.
+    /// Maps a language code to a shipped language. TsuFiles speaks Vietnamese only (ADR-0021, phiếu HD-0018): "auto", a
+    /// language no longer shipped and anything unknown are Vietnamese, the OS language is never asked. An explicit "en" is
+    /// still English: the upstream translation stays as the fallback of missing strings, and the inherited tests read it.
+    /// The app never asks for it (UserDataStore.Load turns every saved choice into Vietnamese).
     /// </summary>
-    private static readonly string UserLanguage = CultureInfo.CurrentUICulture.Name;
-
-    /// <summary>Maps "auto" / a culture name to one of the shipped languages.</summary>
     public static string Resolve(string setting) =>
-        // macOS gives an app started from Finder no LANG: its language list comes from the system instead.
-        Resolve(setting, () => TsuFiles.Platform.MacOS.MacOSLocale.PreferredLanguage() ?? UserLanguage);
-
-    /// <summary>Maps "auto" (the OS language <paramref name="osLanguage"/> gives) / a culture name to a shipped language.</summary>
-    internal static string Resolve(string setting, Func<string> osLanguage)
-    {
-        if (!string.Equals(setting, "auto", StringComparison.OrdinalIgnoreCase) &&
-            Languages.Any(l => l.Code.Equals(setting, StringComparison.OrdinalIgnoreCase)))
-            return Languages.First(l => l.Code.Equals(setting, StringComparison.OrdinalIgnoreCase)).Code;
-
-        return AppLanguages.Match(osLanguage());
-    }
+        Languages.FirstOrDefault(l => l.Code.Equals(setting, StringComparison.OrdinalIgnoreCase)).Code ?? AppLanguages.Default;
 
     /// <summary>
     /// Reads a translation file. Missing files yield an empty dictionary (English is used instead).
@@ -128,15 +112,15 @@ public sealed class LocalizationService : ILocalizer
     }
 
     /// <summary>
-    /// One string in the system's language, before Avalonia (and the settings) are loaded: for the messages a launch
-    /// shows when it can't reach the running TsuFiles. Falls back to English, then to the key.
+    /// One string in Vietnamese, before Avalonia (and the settings) are loaded: for the messages a launch shows when it
+    /// can't reach the running TsuFiles. Falls back to English, then to the key.
     /// </summary>
     internal static string EarlyText(string key)
     {
         try
         {
             var loader = new StandardAssetLoader(typeof(LocalizationService).Assembly);
-            var code = Resolve("auto");
+            var code = Resolve(TsuFiles.Core.ForkDefaults.DefaultLanguage);
             if (LoadStrings(code, loader).TryGetValue(key, out var text) || LoadStrings("en", loader).TryGetValue(key, out text))
                 return text;
         }

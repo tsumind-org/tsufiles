@@ -25,91 +25,32 @@ vi: PDF sang Word giữ nguyên bố cục: đường kẻ, khung, màu, hình �
 vi: PDF sang DOCX giữ chữ ký số, con dấu và bảng không viền của văn bản hành chính
 vi: Gửi kết quả sang điện thoại, máy tính khác bằng Lotus Share ngay từ thẻ kết quả (khi đã cài Lotus Share)
 vi: Đóng cửa sổ thì TsuFiles chạy tiếp trong khay hệ thống; icon hiện đúng trên thanh tác vụ Windows
-vi: Bản cài mới dùng ngôn ngữ và chế độ sáng/tối của máy; máy đã cài giữ nguyên lựa chọn đang dùng
-en: Share with your phone: scan a QR code to send and receive files with an iPhone (even an iPhone 8) or Android over Wi-Fi, no app needed
-en: PDF to Word keeps the page layout: lines, boxes, colours, pictures, signatures and stamps where the PDF has them, with editable text
-en: PDF to DOCX keeps digital signatures, stamps and borderless tables of official documents
-en: Send results to a phone or another computer with Lotus Share right from the result card (when Lotus Share is installed)
-en: Closing the window keeps TsuFiles running in the system tray; the Windows taskbar shows the right icon
-en: New installs follow the computer's language and light/dark mode; existing installs keep their choices
+vi: Chỉ tiếng Việt: giao diện, bộ cài và dòng lệnh luôn tiếng Việt; bản cài mới theo chế độ sáng/tối của máy
 vi: Màu Cú đêm theo bộ nhận diện chuẩn TsuDEV: tím logo cú #A970FF (Tối) / #7C3AED (Sáng), viền nút rõ hơn
-en: Night Owl colours follow the TsuDEV design standard: owl purple #A970FF (dark) / #7C3AED (light), clearer button borders
 vi: Windows có Microsoft Office: Word, Excel, PowerPoint sang PDF do chính Office xuất, bố cục, ngắt trang, vùng in giống hệt Office
-en: Windows with Microsoft Office: Word, Excel and PowerPoint files go to PDF through Office itself, with Office's exact layout, page breaks and print areas
 vi: Không tự bật cửa sổ "Có gì mới" sau khi cập nhật nữa (xem ở mục Giới thiệu); Cài đặt có mục Tài khoản, không nhắc đăng nhập
-en: The "What's new" window no longer opens by itself after an update (find it in About); Settings has an Account section, with no sign-in prompts
 vi: Cập nhật một chạm: tải có Huỷ, cài ngầm không cửa sổ rồi mở lại đúng trang; bản cài qua Scoop/winget cập nhật bằng chính trình quản lý gói
-en: One-touch update: the download can be cancelled, Setup runs without a window and reopens the page you were on; Scoop/winget copies update through their package manager
-vi: Gọn nhẹ hơn: giao diện, bộ cài và dòng lệnh chỉ còn tiếng Việt và tiếng Anh; gói cài nhỏ hơn khoảng 35 MB
-en: Leaner: the app, the installer and the CLI now ship Vietnamese and English only; the package is about 35 MB smaller
+vi: Gọn nhẹ hơn: bỏ 20 ngôn ngữ giao diện cùng font nhúng của chúng; gói cài nhỏ hơn khoảng 35 MB
 vi: Gói cài Windows nhỏ thêm khoảng 12 MB (bản nén 97 → 85 MB), mở cửa sổ nhanh như trước
-en: The Windows package is about 12 MB smaller again (zip 97 → 85 MB) and the window opens as fast as before
 vi: Nhận dạng chữ (OCR) mặc định đọc tiếng Việt; preset bạn tự đặt ngôn ngữ vẫn giữ nguyên
-en: Text recognition (OCR) reads Vietnamese by default; presets you set to another language keep it
 vi: Bỏ đọc tệp OFD (định dạng hóa đơn điện tử của Trung Quốc), không dùng ở Việt Nam
-en: OFD files (the Chinese e-invoice format) are no longer read
 vi: Bỏ các công cụ AI cục bộ (phụ đề Whisper, phóng ảnh Upscayl, dịch tài liệu qua Ollama): chậm, cần phần mềm và mô hình ngoài
-en: The local AI tools are gone (Whisper captions, Upscayl upscaling, Ollama translation): slow, and they needed outside software and models
 vi: Bỏ chuyển phông chữ (TTF, OTF, WOFF, EOT, FON), EPS/PS qua Ghostscript và tạo ảnh đĩa ISO; ISO vẫn mở và giải nén được
-en: Font conversion (TTF, OTF, WOFF, EOT, FON), EPS/PS through Ghostscript and making ISO images are gone; ISO images still open and extract
 vi: Bỏ định dạng HWP/HWPX (Hancom, Hàn Quốc) và gói H2Orestart/Java; Word, Excel, PowerPoint, TXT, Markdown, EPUB sang PDF vẫn chạy ngay sau khi cài
-en: HWP/HWPX (the Korean Hancom formats) and the H2Orestart/Java add-on are gone; Word, Excel, PowerPoint, TXT, Markdown and EPUB to PDF still work right after install
 vi: Bỏ mô hình 3D (GLB, glTF, STL, OBJ, 3MF, PLY, FBX), ảnh sang phù điêu 3D và biểu tượng macOS (ICNS): không thuộc công việc văn phòng
-en: 3D models (GLB, glTF, STL, OBJ, 3MF, PLY, FBX), pictures to 3D relief and macOS icons (ICNS) are gone: they are not office work
 vi: Bỏ gói game Minecraft/Modrinth, tệp thêu Tajima (DST), hoạt động Garmin FIT, đuôi ANSYS WBPZ và dữ liệu FreeMASTER: không thuộc công việc văn phòng
-en: Minecraft/Modrinth game packs, Tajima embroidery (DST), Garmin FIT activities, the ANSYS WBPZ extension and FreeMASTER data are gone: they are not office work
 vi: Bỏ ảnh chuyên ngành: thiên văn FITS, y khoa DICOM, Krita (KRA), gói Live Photo iCloud (LIVP) và Kodak Photo CD; ảnh iPhone HEIC/JPG vẫn chuyển và trích video Live Photo như cũ
-en: Specialist pictures are gone: FITS astronomy, DICOM medical scans, Krita (KRA), iCloud Live Photo packages (LIVP) and Kodak Photo CD; iPhone HEIC/JPG photos still convert and give their Live Photo video
 vi: Bỏ tính năng tạo Live Photo (iPhone) và Motion Photo (Android) từ video; trích video từ ảnh Live/Motion Photo vẫn giữ
-en: Making an iPhone Live Photo or Android Motion Photo from a video is gone; taking the video out of one stays
 vi: Bỏ sách điện tử ngách: Kobo KEPUB, truyện tranh (CBZ, CBR, CB7, CBT, CBC), HTMLZ, TXTZ, Kindle AZW4; EPUB, MOBI, AZW3, FB2 vẫn chuyển như cũ
-en: Niche e-book formats are gone: Kobo KEPUB, comic archives (CBZ, CBR, CB7, CBT, CBC), HTMLZ, TXTZ and Kindle AZW4; EPUB, MOBI, AZW3 and FB2 convert as before
 vi: Bỏ giải nén tệp ALZip của Hàn Quốc (ALZ, EGG); ZIP, 7Z, RAR, TAR và các tệp nén khác giải nén như cũ
-en: Korean ALZip archives (ALZ, EGG) are no longer unpacked; ZIP, 7Z, RAR, TAR and the other archives unpack as before
 vi: Bỏ khỏi danh sách định dạng những loại tệp không còn cách chuyển: ngôn ngữ đánh dấu cũ (reStructuredText, LaTeX, Org, AsciiDoc, Typst, MediaWiki, DocBook, Jupyter, Textile, man, OPML) và sách CHM, LIT, LRF, PDB...; MOBI, AZW3 chỉ còn đọc
-en: File types nothing converts any more leave the format list: old markup languages (reStructuredText, LaTeX, Org, AsciiDoc, Typst, MediaWiki, DocBook, Jupyter, Textile, man, OPML) and CHM, LIT, LRF, PDB and similar e-books; MOBI and AZW3 are read only
 vi: Linux và macOS tạm dừng: bản cuối cho hai hệ này là 2.4.1; chỉ bản Windows được phát hành
-en: Linux and macOS are paused: 2.4.1 is their last release; only Windows releases continue
 vi: Bỏ các bộ xử lý trùng lặp (Pandoc, Calibre, Apple Vision, Unhwp): mỗi loại tệp chỉ một cách chuyển, kết quả như nhau trên mọi máy; nhận dạng chữ dùng Tesseract
-en: Duplicate engines are gone (Pandoc, calibre, Apple Vision, Unhwp): one way to convert each file type, the same result on every computer; text recognition uses Tesseract
 vi: PDF scan/ảnh chụp sang Word: chữ nhận dạng sửa được, nằm đúng chỗ trên trang, giữ đường kẻ, bảng, con dấu, chữ ký; nhận chữ đậm, nghiêng, màu chữ
-en: Scanned PDF to Word: recognized text you can edit, in place on the page, with the scan's rules, tables, seals and signatures; bold, italic and text colour detected
 vi: PDF do Excel/Word xuất (phông không nhúng) sang Excel nhận đúng bảng; sang Word chữ không đè lên đường kẻ bảng
-en: PDFs printed from Excel or Word (fonts not embedded) convert to Excel with their tables; to Word, text no longer runs over table rules
 vi: Tệp APNG, EGG hỏng hoặc dựng sẵn để phá không còn làm TsuFiles treo hay chiếm hết bộ nhớ
-en: Damaged or hostile APNG and EGG files no longer hang TsuFiles or use up its memory
 vi: Kéo liên kết (không kèm tệp) từ trình duyệt: mặc định không tải nữa; bật "Tải tệp từ liên kết được kéo thả" ở Cài đặt → Chung nếu cần. Không bao giờ tải từ mạng nội bộ
-en: Links dragged from a browser (without the file) are no longer downloaded by default; turn on "Download files from dragged links" in Settings → General if you need it. Never from the local network
 -->
-
-### English summary
-
-- **Network paths declared** (`network-egress.json`, data stays on the device): downloading a link dragged from a browser is now off by default and never reaches the local network ([ADR-0009](https://github.com/tsumind-org/tsufiles/blob/main/docs/adr/0009-tai-tep-tu-lien-ket-keo-tha-e5.md)); links the app opens in a browser no longer carry font names or file extensions.
-- **macOS development is paused** ([ADR-0005](https://github.com/tsumind-org/tsufiles/blob/main/docs/adr/0005-tam-dung-phat-hanh-macos.md)): this release has no `osx-*` files. The last macOS release is [2.4.1-vn.1](https://github.com/tsumind-org/tsufiles/releases/tag/v2.4.1-vn.1), which stays available; if it announces a newer version, there is nothing to install on a Mac yet. The Homebrew cask stays at 2.4.1.
-- **Linux development is paused** ([ADR-0008](https://github.com/tsumind-org/tsufiles/blob/main/docs/adr/0008-tam-dung-linux.md)): this release has no `linux-*` files, and the APT/RPM repository keeps 2.4.1. The last Linux release is [2.4.1-vn.1](https://github.com/tsumind-org/tsufiles/releases/tag/v2.4.1-vn.1), which stays available and keeps working; if it announces a newer version, there is nothing to install on Linux yet. When Linux resumes has not been set.
-- **Share with your phone** ([ADR-0004](https://github.com/tsumind-org/tsufiles/blob/main/docs/adr/0004-chia-se-giua-thiet-bi-va-ios.md)): turn on **Share with phone** in the sidebar and scan the QR code. The phone's browser sends files to the computer and downloads the files you drop in - iPhone 8 (Safari 16) and newer, Android, other computers. Nothing to install on the phone. Each new device must be allowed on the computer; only local network addresses are accepted, links carry a random 128-bit session code, sharing turns itself off after 15 minutes idle. The connection is plain HTTP inside the local network: use it on trusted Wi-Fi only.
-- **Headless:** `tsufiles share [files...] -o <folder>` serves the same page from the command line and asks before each device connects.
-- **PDF to Word, exact layout (new default):** every page of the DOCX looks like the PDF. The page's drawing (table rules, lines, boxes, fills, pictures) is a 200 dpi picture behind the text, rendered from a copy of the PDF whose text is drawn invisibly; the words sit in borderless text boxes at their place on the paper with the PDF's font, size, colour, bold and italic, each word fitted to its width with letter spacing measured on the font Word uses. Signatures, seals and the stamped number of signed documents float in front. Checked against Microsoft Word on 18 real administrative PDFs (133 pages): the same page count everywhere and 99.8% of the ink in place (the flowing layout reached 82% and moved page breaks). **Preset > PDF to Word layout > Flowing text** (or `--word-layout flowing` on the command line) gives the previous paragraphs, easier to rewrite. Rotated and right-to-left text and glyphs without a Unicode character stay in the picture.
-- **Microsoft Office on Windows:** where Word, Excel or PowerPoint is installed, DOCX·DOC·RTF·ODT, XLSX·XLS·ODS and PPTX·PPT·ODP go to PDF (and old DOC·XLS·PPT to DOCX·XLSX·PPTX) through Office itself, so the PDF is exactly what Office prints: fonts, page breaks, print areas and fit-to-page. Checked on 9 Word and 8 Excel administrative files: page for page the same as Word's and Excel's own export (the built-in/LibreOffice route reached 92% on Word files and lost pages on Excel ones: 96 pages became 4). Macros never run, links to other files are not updated, files are opened read-only and a password-protected file stops instead of waiting on a hidden dialog. A workbook Office cannot finish within 5 minutes (one whose print area spans thousands of pages) or a file it cannot open goes on through LibreOffice or the built-in engines. Without Office nothing changes. (This reverses "TsuFiles never uses software installed on the system" for Office only.)
-- **Scanned PDF to Word, editable and in place:** with text recognition on (**Preset > Recognize text (OCR)**, language Vietnamese, or `--ocr vie` on the command line) and the exact layout, each recognized word becomes text at its place on the page, in Times New Roman at the size its width on the scan gives; the scan stays behind the text with the recognized words' strokes painted out in the paper's colour, so table rules, seals, signatures and pictures are kept and nothing shows twice. Lines with thick strokes become bold, leaning ones italic, and each word takes the colour of its print. Vietnamese recognition uses Tesseract's accurate `tessdata_best` model (12 MB, downloaded on first use). Checked with Microsoft Word on 5 scanned administrative documents (92 pages): the same page count everywhere and 93-99.5% of the ink in place. Recognition is not perfect: proofread names and numbers.
-- **Text recognition reads Vietnamese by default.** New presets, the built-in OCR presets and the preset editor start with Vietnamese (the accurate `tessdata_best` model) instead of English; your own presets with recognition on keep their language.
-- **PDFs printed from Excel or Word** (fonts not embedded, as Office does with Times New Roman): PDF to XLSX, ODS and CSV now find their ruled tables (it used to say the PDF had no tables) and keep a date and the name in the next cell apart; in PDF to Word, text on either side of a table's vertical rule goes in separate text boxes, so a wider font in Word no longer pushes it over the rule.
-- **PDF to DOCX** keeps signature and stamp annotations and turns side-by-side text blocks into borderless tables.
-- **Send with Lotus Share:** when Lotus Share is installed, each result card on Home has a share button that opens Lotus Share with the results ready to send. TsuFiles opens no extra network port for this.
-- **TsuMIND app ids (Linux):** the launcher is now `com.tsumind.tsufiles.desktop` and the GNOME extension `tsufiles-donut@tsumind.com`. `install.sh --upgrade` removes the launcher and extension TsuFiles installed under the old ids (the extension stays on if it was), so nothing shows twice; sign out and in once so GNOME Shell loads the new extension. The next macOS release uses the bundle id `com.tsumind.tsufiles`: macOS asks for the Accessibility and Finder Automation permissions once more, and the previous "start with the system" entry is removed on first launch.
-- **Tray:** closing the window now keeps TsuFiles running in the tray (change it in Settings). The GitHub and Donate buttons left the sidebar.
-- **Language and theme follow the system:** a new install starts in the operating system's language (English when TsuFiles has no translation for it) and in the Night Owl style following the system's light or dark mode. Existing installs keep their language and theme. The CLI and the Linux/macOS install scripts speak Vietnamese on a Vietnamese system and English otherwise; `TSUFILES_LANG=vi` or `en` still chooses.
-- **Vietnamese and English only** (plan TG1): the other 20 UI languages and the fonts embedded for them (Arabic, Indic, Thai, Japanese, Korean, Chinese; about 35 MB) are gone. An install set to one of them opens in Vietnamese on a Vietnamese system and English otherwise; file names in other scripts still show through the system's fonts.
-- **Local AI tools removed** (plan TG1): Whisper captions, the Upscayl upscaler and document translation through Ollama are gone, with their presets, donut slices, engine downloads and the Manage Ollama window. They needed outside software and models, were slow and gave results that differed from one PC to another. Presets you made yourself stay in the library and now convert without the AI step; TsuFiles no longer talks to a local Ollama server.
-- **Smaller Windows package** (plan TG3): only the assemblies TsuFiles needs to open its window are precompiled (ReadyToRun); the rest compile on first use. XML API docs and the unused `Microsoft.DiaSymReader.Native` are no longer packaged. The win-x64 folder goes from 219 to 191 MB, the zip from 97 to 85 MB, and the window still opens in about 4.4 s on Windows 11 (same as before, within noise). Conversion results do not change.
-- **3D models and ICNS removed** (plan TG3): GLB, glTF, STL, OBJ, 3MF, PLY and FBX models, pictures to 3D relief and macOS icons (ICNS) are gone, with their presets, the 3D donut, the 3D models field and the SharpGLTF library; the "3D & CAD" palette tab is now "CAD". Settings move to schema 83; presets you made yourself stay in the library and say that no engine converts them.
-- **Niche formats removed** (plan TG4 G4a): Minecraft packs (MCPACK, MCADDON, MCWORLD, MCTEMPLATE), Modrinth modpacks (MRPACK), Tajima embroidery designs (DST), Garmin FIT activities, the ANSYS Workbench extension `.wbpz` and FreeMASTER oscilloscope TXT → CSV are gone, with their presets. Settings move to schema 84; presets you made yourself stay and say that no engine converts them. Rename a `.wbpz` to `.zip` to unpack it.
-- **Specialist pictures removed** (plan TG4 G4b): FITS astronomy pictures (`.fits`, `.fts`), DICOM medical scans (`.dcm`, `.dicom`), Krita drawings (`.kra`, `.kra~`), iCloud Live Photo packages (`.livp`) and Kodak Photo CD (`.pcd`) are gone, with the preset options *FITS (astronomy) to TIFF* and *Debayer FITS from a colour camera*. Settings move to schema 85: donuts forget these extensions. iPhone HEIC and JPG photos convert as before, and *Extract Live Photo video* still takes the MOV saved next to them. Export from the program that made the file (PNG, TIFF, JPG) to convert it.
-- **Making Live / Motion Photos removed** (plan TG4 G4c): the presets *Live Photo (iPhone)* and *Motion Photo (Android)* and the *A video becomes* choice on JPG and HEIC presets are gone. Settings move to schema 86: the two presets leave the library and the video donut. A preset of your own with that choice now saves one still frame. *Extract Live Photo video* still takes the video out of a Live / Motion Photo.
-- **Niche e-books removed** (plan TG4 G4d): Kobo KEPUB (`.kepub.epub` now opens as the EPUB it is), comic book archives (CBZ, CBR, CB7, CBT, CBC), calibre's HTMLZ / TXTZ and Kindle Print Replica (AZW4) are gone, with the *KEPUB* and *CBZ* presets and PDF → CBZ. Settings move to schema 87: the two presets leave the library and every donut, donuts forget these extensions; presets you made yourself stay and say that no engine converts them. EPUB, MOBI, AZW3, AZW, PRC and FB2 convert as before. A CBZ is a ZIP of pictures: rename it to `.zip` and extract it, or merge the pictures into a PDF.
-- **ALZip archives removed** (plan TG4 G4e): TsuFiles no longer unpacks Korean ALZip archives (ALZ, EGG); its own readers for them and the managed bzip2 decoder only they used are gone. Settings move to schema 88: donuts forget these extensions. ZIP, 7Z, RAR, TAR, lzip and the other archives 7-Zip reads unpack as before. ALZip itself, or Bandizip, still unpacks them.
-- **Formats with no conversion removed** (plan TG4 G4f): the markup languages only Pandoc read (reStructuredText, LaTeX, Org, AsciiDoc, Typst, MediaWiki, DocBook, Jupyter notebooks, Textile, man pages, OPML) and the e-books only calibre read (CHM, LIT, LRF, PDB, PML, RB, SNB, TCR, OEB) had no engine since Pandoc and calibre left; they no longer show in pickers and donuts. MOBI and AZW3 are read only (nothing writes them since calibre left): the *MOBI* and *AZW3* presets leave the library and every donut. Settings move to schema 89; presets you made yourself stay and say that no engine converts them. Markdown, HTML, TXT, EPUB, MOBI, AZW3 and FB2 open as before.
-- **Design standard v5:** the Night Owl palette is read at build time from the TsuDEV design tokens (owl purple #A970FF / #7C3AED, shared surfaces, 3:1 button borders); files.tsudev.com uses the same tokens, the Lexend heading font and the soft corner set, follows the system light/dark mode on first visit and has a new [/security](https://files.tsudev.com/security/) page with third-party-verifiable evidence (SSL Labs, Observatory, Scorecard, Best Practices, VirusTotal).
 
 ### Chi tiết (tiếng Việt)
 
@@ -188,13 +129,15 @@ en: Links dragged from a browser (without the file) are no longer downloaded by 
   lần, mục "Khởi động cùng hệ thống" của bản cũ được dọn ở lần chạy đầu.
 - **Khay hệ thống:** mặc định đóng cửa sổ thì TsuFiles chạy tiếp trong khay (đổi trong Cài đặt). Bỏ nút GitHub và
   Ủng hộ ở thanh bên; icon thanh tác vụ Windows hiện đúng.
-- **Ngôn ngữ và giao diện theo hệ thống:** bản cài mới mở bằng ngôn ngữ của hệ điều hành (chưa có bản dịch thì tiếng
-  Anh) và kiểu Cú đêm theo chế độ sáng/tối của máy. Máy đã cài giữ nguyên ngôn ngữ và giao diện đang dùng. Dòng lệnh và
-  script cài/gỡ Linux/macOS nói tiếng Việt khi hệ thống dùng tiếng Việt, ngoài ra tiếng Anh; `TSUFILES_LANG=vi` hoặc `en`
-  vẫn chọn được.
-- **Chỉ tiếng Việt và tiếng Anh** (phiếu TG1): bỏ 20 ngôn ngữ giao diện khác cùng font nhúng cho chúng (Ả Rập, Ấn,
-  Thái, Nhật, Hàn, Trung; khoảng 35 MB). Máy đang đặt một ngôn ngữ đã bỏ sẽ mở bằng tiếng Việt nếu hệ điều hành dùng
-  tiếng Việt, còn lại tiếng Anh; tên tệp chữ khác vẫn hiện bằng font của hệ điều hành.
+- **Chỉ tiếng Việt** (bộ quy ước ADR-0021, phiếu HD-0018): giao diện, bộ cài và dòng lệnh luôn tiếng Việt, kể cả trên máy
+  đặt ngôn ngữ khác; không dò ngôn ngữ hệ điều hành. Bỏ mục "Ngôn ngữ" trong Cài đặt → Chung và trong bộ cài; lựa chọn
+  "English" hay "Mặc định của hệ thống" đã lưu mở bằng tiếng Việt, không hỏi lại. `TSUFILES_LANG` và `/LANG=` của bộ cài
+  không còn tác dụng (vẫn nhận, không báo lỗi). Website không còn `hreflang`; đường dẫn `/en/...` chuyển về trang chủ.
+- **Giao diện theo hệ thống:** bản cài mới mở bằng kiểu Cú đêm theo chế độ sáng/tối của máy; máy đã cài giữ nguyên giao
+  diện đang dùng.
+- **Bỏ 20 ngôn ngữ giao diện** (phiếu TG1): bỏ các bản dịch khác cùng font nhúng cho chúng (Ả Rập, Ấn, Thái, Nhật, Hàn,
+  Trung; khoảng 35 MB). Máy đang đặt một ngôn ngữ đã bỏ mở bằng tiếng Việt; tên tệp chữ khác vẫn hiện bằng font của hệ
+  điều hành.
 - **Bỏ công cụ AI cục bộ** (phiếu TG1): phụ đề Whisper, phóng ảnh Upscayl và dịch tài liệu qua Ollama không còn, cùng
   preset, lát donut, gói engine tải thêm và cửa sổ Quản lý Ollama. Chúng cần phần mềm và mô hình ngoài, chậm và cho kết
   quả khác nhau giữa các máy. Preset bạn tự tạo vẫn giữ trong thư viện và chuyển đổi không qua bước AI; TsuFiles không

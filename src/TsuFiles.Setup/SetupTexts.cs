@@ -1,5 +1,5 @@
-// Setup's texts: the app's own translation files (src/TsuFiles.App/Assets/i18n, embedded), so Setup speaks every language
-// TsuFiles does in the same words. Setup's own keys start with "installer."; it also uses the app's names of the options
+// Setup's texts: the app's own translation files (src/TsuFiles.App/Assets/i18n, embedded), so Setup speaks Vietnamese in the
+// app's words (ADR-0021; English is the fallback of missing strings). Setup's own keys start with "installer."; it also uses the app's names of the options
 // and engines. Published as resources, so XAML binds them with DynamicResource like the app does.
 
 using System.Globalization;
@@ -47,7 +47,7 @@ public sealed class SetupTexts
 
     public void SetLanguage(string language)
     {
-        Language = Resolve(language, NativeMethodsUiLanguage);
+        Language = Resolve(language);
         _current = Language == "en" ? _english : Load(Language);
         LanguageChanged?.Invoke(this, EventArgs.Empty);
     }
@@ -66,15 +66,12 @@ public sealed class SetupTexts
     }
 
     /// <summary>
-    /// A language code for <paramref name="setting"/>: "vi" or "en" ("vi-VN" → vi), or, for "auto", Windows' display
-    /// language. Any other language (a /LANG=ko of an older script) falls back to English.
+    /// A language code for <paramref name="setting"/>: an explicit shipped code ("vi", "VI", "en"), anything else
+    /// ("auto", /LANG=ko of an older script, nothing) Vietnamese - Windows' display language is not asked (ADR-0021).
     /// </summary>
-    public static string Resolve(string? setting, Func<string> uiLanguage) =>
-        TsuFiles.App.Services.AppLanguages.Match(
-            string.IsNullOrWhiteSpace(setting) || setting.Equals("auto", StringComparison.OrdinalIgnoreCase) ? uiLanguage() : setting);
-
-    private static string NativeMethodsUiLanguage() =>
-        OperatingSystem.IsWindows() ? Platform.NativeMethods.UiLanguage() : CultureInfo.InstalledUICulture.Name;
+    public static string Resolve(string? setting) =>
+        Languages.FirstOrDefault(l => l.Code.Equals(setting, StringComparison.OrdinalIgnoreCase)).Code
+        ?? TsuFiles.App.Services.AppLanguages.Default;
 
     internal static Dictionary<string, string> Load(string code)
     {
