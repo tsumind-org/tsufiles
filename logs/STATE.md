@@ -34,7 +34,10 @@
       khi sửa `website/**`) ⇒ thêm `website-sau-phat-hanh.yml` (release published ⇒ kích `website.yml` trên `main`), PHAT-HANH mục 7.
 - [ ] ⚡⚡ TIẾP THEO (09/12, chủ dự án yêu cầu): **Phase REL1** phát hành bản kế (`docs/PLAN.md`). R0 XONG phần repo 09/12 (PR R0: test
       `LegacyUpdaterCompatTests` chứng minh updater 2.4.0/2.4.1 nhận `v26.M.DDNN` + bộ tên cũ, không cần bản cầu nối; phiếu HD-0063 gửi
-      `scoop-bucket`, áp sau Publish). R1 XONG phần repo 09/12 (PR R1 chỉ tiếng Việt, phiếu HD-0018 điền Kết quả). Kế: R2 (cổng phiên
+      `scoop-bucket`, áp sau Publish). R1 XONG 09/12 - gộp #244 (chỉ tiếng Việt, phiếu HD-0018 điền Kết quả; làn C vì SponsorTests, rà độc lập opus ĐẠT; kèm rút gọn
+      nhãn donut vi "Nửa cỡ", "Lấy video" cho vừa lát 50 px). Dọn ở PR sau (mức thấp, rà độc lập): mã chết chọn ngôn ngữ trong Setup
+      (`SetupViewModel.Languages/SelectedLanguage/_languagePicked`, `Installer.cs` nối `--language=`, test đi kèm); SponsorTests nên quét
+      `README*.md` để bắt README dịch thêm lại; khi làm lại Linux (ADR-0008) đồng bộ `TSUFILES_LANG` của script + `/tai-ve/`. Kế: R2 (cổng phiên
       bản + huy hiệu + `app-integrity.json`). Ghi chú: `doi-ten-tsufiles.py --kiem` thoát 1 vì `LegacyUpdaterCompatTests.cs` (R0) cố ý giữ
       tên tệp cũ `tsudev-files-*` cho updater 2.4.x - CI không chạy `--kiem`; thêm miễn trừ khi sửa công cụ. Test Setup `PayloadTests`/`InstallerTests` đỏ trên WSL do thư
       mục tạm fixture (không liên quan R0) - CI Windows quyết định. #241 gộp: website tự build lại khi Publish.
