@@ -300,20 +300,26 @@ public partial class App : Application
     }
 
     /// <summary>
-    /// TsuFiles: bắt buộc cập nhật (phien-ban.json, xem ForcedUpdateService). Bản quá cũ dừng trình kích hoạt và thư mục
-    /// theo dõi rồi chỉ còn "Tải bản mới" hoặc "Thoát".
+    /// TsuFiles: cổng phiên bản theo bản kê chung có chữ ký (ForcedUpdateService, APP_INTEGRITY 2.2). Có bản mới ⇒ dừng
+    /// trình kích hoạt, thư mục theo dõi, chia sẻ điện thoại rồi khoá bằng modal; đang chuyển đổi thì chờ hàng đợi xong.
     /// </summary>
     private static void CheckMinimumVersion()
     {
         var gate = AppHost.Get<ForcedUpdateService>();
-        gate.Quit = Quit;
+        var queue = AppHost.Get<JobQueue>();
+        gate.IsBusy = () => queue.IsBusy;
+        queue.JobFinished += (_, _) => Dispatcher.UIThread.Post(() =>
+        {
+            if (!queue.IsBusy)
+                gate.OnIdle();
+        });
         gate.StopBackgroundServices = () =>
         {
             AppHost.Get<TriggerService>().Dispose();
             _ = AppHost.Get<WatchFolderService>().DisposeAsync().AsTask();
             _ = AppHost.Get<PhoneShareService>().DisposeAsync().AsTask();
         };
-        Dispatcher.UIThread.Post(async () => await gate.CheckAsync());
+        gate.Start();
     }
 
     /// <summary>

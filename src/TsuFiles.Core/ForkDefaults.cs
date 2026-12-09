@@ -55,8 +55,9 @@ public static class ForkDefaults
     public const string LegacyInstalledName = "tsudev-files";
 
     /// <summary>
-    /// Số build nguyên, tăng 1 ở MỖI bản phát hành (bắt buộc cập nhật so số này với "moiNhat"/"toiThieu" trong
-    /// files.tsumind.com/phien-ban.json, xem Updates/VersionGate.cs và docs/vi/CAP-NHAT-BAT-BUOC.md).
+    /// Số build nguyên, tăng 1 ở MỖI bản phát hành. Bản 2.4.x đã cài so số này với "moiNhat"/"toiThieu" trong
+    /// files.tsumind.com/phien-ban.json (đường cũ giữ theo APP_INTEGRITY 2.5, docs/vi/CAP-NHAT-BAT-BUOC.md); từ bản đầu khuôn
+    /// YY.M.DDNN, ứng dụng đọc bản kê chung có chữ ký (Updates/VersionManifest.cs) và không còn đọc tệp đó.
     /// 1 = 2.4.0-vn.1 (bản đầu, chưa có cơ chế), 2 = 2.4.1-vn.1, 3 = bản đầu khuôn YY.M.DDNN (Phase REL1).
     /// </summary>
     public const int BuildNumber = 3;

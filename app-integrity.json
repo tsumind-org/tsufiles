@@ -1,0 +1,13 @@
+{
+  "v": 1,
+  "product": "tsufiles",
+  "channels": ["github", "scoop", "winget"],
+  "platforms": ["windows", "linux", "macos"],
+  "update_gate": {
+    "since": "26.12.0901",
+    "test": "tests/TsuFiles.App.Tests/VersionGateModalTests.cs"
+  },
+  "legacy_mechanism": "https://files.tsumind.com/phien-ban.json",
+  "install_scope": "per-user",
+  "silent_update": true
+}

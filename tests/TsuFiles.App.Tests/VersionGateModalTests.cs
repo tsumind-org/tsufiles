@@ -1,0 +1,105 @@
+// Phase REL1 R2 - test cổng phát hành "bản cũ thấy yêu cầu cập nhật" (APP_INTEGRITY.md mục 6, 8.1): chạy cổng với phiên bản
+// giả lập thấp hơn trên bản kê thử có chữ ký ⇒ modal khoá hiện, đúng hai nút nguyên văn, không đóng được.
+
+using Avalonia.Controls;
+using Avalonia.Headless.XUnit;
+using Avalonia.LogicalTree;
+using Microsoft.Extensions.Logging.Abstractions;
+using TsuFiles.App.Services;
+using TsuFiles.Core.Localization;
+using TsuFiles.Core.Settings;
+using TsuFiles.Core.Updates;
+using TsuFiles.Tests.Shared;
+
+namespace TsuFiles.App.Tests;
+
+public sealed class VersionGateModalTests
+{
+    private static readonly DateTimeOffset Now = new(2026, 12, 9, 10, 0, 0, TimeSpan.Zero);
+
+    private static (ForcedUpdateService Gate, string Directory) Make(string latest, string current, Func<bool>? busy = null)
+    {
+        TestServices.EnsureInitialized("vi");
+        var directory = System.IO.Directory.CreateTempSubdirectory("tsufiles-gate-").FullName;
+        var store = new UserDataStore(directory);
+        store.Load();
+        var signer = new TestManifestSigner();
+        var json = TestManifestSigner.Manifest(Now.AddHours(-1), ForcedUpdateService.Channel,
+            "{\"latest\":\"" + latest + "\",\"url\":\"https://github.com/tsumind-org/tsufiles/releases/latest\"}");
+        var gate = new ForcedUpdateService(store, AppHost.Get<UpdateService>(), AppHost.Get<ILocalizer>(),
+            NullLogger<ForcedUpdateService>.Instance, new FixedSource(() => signer.Document(json)), signer.Keys, current, () => Now);
+        if (busy is not null)
+            gate.IsBusy = busy;
+        return (gate, directory);
+    }
+
+    [AvaloniaFact]
+    public async Task An_older_build_sees_the_lock_modal_with_the_two_standard_buttons()
+    {
+        var (gate, directory) = Make(latest: "26.12.1501", current: "26.12.0101");
+        var stopped = false;
+        gate.StopBackgroundServices = () => stopped = true;
+        try
+        {
+            var decision = await gate.CheckAsync(TestContext.Current.CancellationToken);
+            Assert.True(decision!.IsLocked);
+            Assert.True(gate.IsBlocked);
+            Assert.True(stopped);
+            var dialog = Assert.IsType<Window>(gate.Dialog);
+            Assert.True(dialog.IsVisible);
+            Assert.True(dialog.Topmost);
+            Assert.Equal("Cần cập nhật ứng dụng", dialog.Title);
+            var texts = dialog.GetLogicalDescendants().OfType<TextBlock>().Select(t => t.Text).ToList();
+            Assert.Contains("Đã có phiên bản 26.12.1501. Để bảo vệ an toàn cho bạn và hệ thống, phiên bản 26.12.0101 không còn được sử dụng. "
+                            + "Vui lòng cập nhật lên phiên bản mới nhất.", texts);
+            var visible = dialog.GetLogicalDescendants().OfType<Button>().Where(b => b.IsVisible).Select(b => b.Content as string).ToList();
+            Assert.Equal(["Xuất dữ liệu", "Cập nhật ngay"], visible);
+
+            dialog.Close();
+            Assert.True(dialog.IsVisible); // nút X / Alt+F4 không đóng được
+        }
+        finally
+        {
+            gate.Dialog?.Close();
+            System.IO.Directory.Delete(directory, true);
+        }
+    }
+
+    [AvaloniaFact]
+    public async Task The_current_build_sees_nothing()
+    {
+        var (gate, directory) = Make(latest: "26.12.0101", current: "26.12.0101");
+        try
+        {
+            var decision = await gate.CheckAsync(TestContext.Current.CancellationToken);
+            Assert.Equal(GateStatus.Ok, decision!.Status);
+            Assert.False(gate.IsBlocked);
+            Assert.Null(gate.Dialog);
+        }
+        finally
+        {
+            System.IO.Directory.Delete(directory, true);
+        }
+    }
+
+    [AvaloniaFact]
+    public async Task While_files_convert_the_modal_waits_for_the_queue()
+    {
+        var busy = true;
+        var (gate, directory) = Make(latest: "26.12.1501", current: "26.12.0101", () => busy);
+        try
+        {
+            await gate.CheckAsync(TestContext.Current.CancellationToken);
+            Assert.True(gate.IsBlocked);
+            Assert.Null(gate.Dialog);
+            busy = false;
+            gate.OnIdle();
+            Assert.NotNull(gate.Dialog);
+        }
+        finally
+        {
+            gate.Dialog?.Close();
+            System.IO.Directory.Delete(directory, true);
+        }
+    }
+}

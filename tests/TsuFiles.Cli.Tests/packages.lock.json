@@ -292,16 +292,17 @@
       "tsufiles-cli": {
         "type": "Project",
         "dependencies": {
-          "TsuFiles.Core": "[2.4.1, )",
-          "TsuFiles.Engines": "[2.4.1, )",
-          "TsuFiles.Platform.Linux": "[2.4.1, )",
-          "TsuFiles.Platform.MacOS": "[2.4.1, )",
-          "TsuFiles.Platform.Windows": "[2.4.1, )"
+          "TsuFiles.Core": "[26.12.901, )",
+          "TsuFiles.Engines": "[26.12.901, )",
+          "TsuFiles.Platform.Linux": "[26.12.901, )",
+          "TsuFiles.Platform.MacOS": "[26.12.901, )",
+          "TsuFiles.Platform.Windows": "[26.12.901, )"
         }
       },
       "tsufiles.core": {
         "type": "Project",
         "dependencies": {
+          "BouncyCastle.Cryptography": "[2.7.0, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.15, )"
         }
       },
@@ -326,26 +327,26 @@
           "Svg.Skia": "[5.1.1, )",
           "System.Security.Cryptography.Pkcs": "[10.0.15, )",
           "Tomlyn": "[2.11.1, )",
-          "TsuFiles.Core": "[2.4.1, )",
+          "TsuFiles.Core": "[26.12.901, )",
           "YamlDotNet": "[18.1.0, )"
         }
       },
       "tsufiles.platform.linux": {
         "type": "Project",
         "dependencies": {
-          "TsuFiles.Core": "[2.4.1, )"
+          "TsuFiles.Core": "[26.12.901, )"
         }
       },
       "tsufiles.platform.macos": {
         "type": "Project",
         "dependencies": {
-          "TsuFiles.Core": "[2.4.1, )"
+          "TsuFiles.Core": "[26.12.901, )"
         }
       },
       "tsufiles.platform.windows": {
         "type": "Project",
         "dependencies": {
-          "TsuFiles.Core": "[2.4.1, )"
+          "TsuFiles.Core": "[26.12.901, )"
         }
       },
       "ACadSharp": {
@@ -359,6 +360,12 @@
         "requested": "[1.11.0, )",
         "resolved": "1.11.0",
         "contentHash": "1wEWfvt74q9RNAgWYLC9lfS1rT/CNfFw2rvjLJTaZEKRJ3qf35iTbwjH15VTQDwv48CjekHQIcVbxuD/GSiWcQ=="
+      },
+      "BouncyCastle.Cryptography": {
+        "type": "CentralTransitive",
+        "requested": "[2.7.0, )",
+        "resolved": "2.7.0",
+        "contentHash": "U+12df8UEWHgBi04YVf/Lgi2dy3SItlIYvHjjEVa/BngCQIzDCDRBk50DDByCfDvSbe5pRNFr3b7UrVK2kMcLw=="
       },
       "ExcelDataReader": {
         "type": "CentralTransitive",

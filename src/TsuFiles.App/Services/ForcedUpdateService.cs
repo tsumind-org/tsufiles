@@ -1,152 +1,321 @@
-// TsuFiles: bắt buộc cập nhật khi mở ứng dụng (chuẩn hệ sinh thái, phiếu 20261112-04; lõi ở Core/Updates/VersionGate.cs).
-// Bản thấp hơn "toiThieu" của files.tsumind.com/phien-ban.json: dừng trình kích hoạt nền và thư mục theo dõi, hiện hộp
-// thoại không đóng được với "Tải bản mới" (mở trang tải cố định) và "Thoát". Bản cũ hơn "moiNhat" nhưng còn dùng được:
-// không hiện thêm gì - thẻ cập nhật sẵn có (UpdateService, nhắc một lần mỗi phiên bản, có "Để sau") đã lo phần đó.
+// TsuFiles (Phase REL1 R2, APP_INTEGRITY.md 2.2, 2.7, I6): cổng phiên bản theo bản kê chung có chữ ký (lõi ở
+// Core/Updates/ManifestGate.cs). Có bản mới trên kênh + nền tảng của bản này ⇒ dừng dịch vụ nền và hiện modal khoá toàn
+// màn không đóng được, đúng hai nút "Cập nhật ngay" (cập nhật một chạm ngay trong modal: tiến trình, Huỷ, Thử lại, Tải
+// thủ công) và "Xuất dữ liệu". Bản kê cũ files.tsumind.com/phien-ban.json chỉ còn cho bản 2.4.x đã cài (mục 2.5).
 
 using System.ComponentModel;
-using System.Diagnostics;
+using System.Net;
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Platform.Storage;
+using Avalonia.Threading;
 using Microsoft.Extensions.Logging;
-using TsuFiles.Core;
 using TsuFiles.Core.Localization;
 using TsuFiles.Core.Settings;
 using TsuFiles.Core.Updates;
 
 namespace TsuFiles.App.Services;
 
-public sealed class ForcedUpdateService(UserDataStore store, ILocalizer loc, ILogger<ForcedUpdateService> log)
+public sealed class ForcedUpdateService
 {
+    private readonly UserDataStore _store;
+    private readonly UpdateService _updates;
+    private readonly ILocalizer _loc;
+    private readonly ILogger<ForcedUpdateService> _log;
+    private readonly ManifestGate _gate;
+    private readonly GateSchedule _schedule;
+    private readonly string _currentVersion;
+    private DispatcherTimer? _timer;
     private Window? _dialog;
 
-    /// <summary>Đang bị chặn (đã hiện hộp thoại bắt buộc cập nhật).</summary>
-    public bool IsBlocked { get; private set; }
-
-    /// <summary>Gọi khi bị chặn để dừng mọi dịch vụ nền (App gắn TriggerService, WatchFolderService).</summary>
-    public Action? StopBackgroundServices { get; set; }
-
-    /// <summary>Thoát ứng dụng (App gắn App.Quit).</summary>
-    public Action? Quit { get; set; }
-
-    /// <summary>
-    /// Kiểm khi mở: chặn ngay theo mức tối thiểu đã lưu (kể cả khi mất mạng), rồi tải tệp phiên bản nếu người dùng bật
-    /// kiểm tra cập nhật. <paramref name="handler"/> chỉ dành cho test.
-    /// </summary>
-    public async Task<VersionGateResult> CheckAsync(HttpMessageHandler? handler = null, Uri? url = null,
-        CancellationToken cancellationToken = default)
+    public ForcedUpdateService(UserDataStore store, UpdateService updates, ILocalizer loc, ILogger<ForcedUpdateService> log)
+        : this(store, updates, loc, log, DefaultSource(), null, UpdateService.CurrentVersion, () => DateTimeOffset.UtcNow)
     {
-        var settings = store.Settings;
-        if (VersionGate.Decide(ForkDefaults.BuildNumber, null, settings.UpdateMinimumBuild) == VersionGateResult.Required)
-        {
-            Block(settings.UpdateMinimumBuild, version: null);
-            return VersionGateResult.Required;
-        }
-        if (!settings.CheckForUpdates)
-            return VersionGateResult.Unknown;
-
-        var file = await VersionGate.FetchAsync(handler, url, cancellationToken);
-        var raised = VersionGate.RaiseMinimum(settings.UpdateMinimumBuild, file);
-        if (raised != settings.UpdateMinimumBuild)
-        {
-            settings.UpdateMinimumBuild = raised;
-            store.SaveSettings();
-        }
-        var result = VersionGate.Decide(ForkDefaults.BuildNumber, file, settings.UpdateMinimumBuild);
-        log.LogInformation("Version gate: build {Build}, latest {Latest}, minimum {Minimum}: {Result}",
-            ForkDefaults.BuildNumber, file?.Latest, settings.UpdateMinimumBuild, result);
-        if (result == VersionGateResult.Required)
-            Block(settings.UpdateMinimumBuild, file?.Version);
-        return result;
     }
 
-    private void Block(int minimum, string? version)
+    /// <summary>Test: nguồn bản kê, khoá thử và phiên bản giả lập (APP_INTEGRITY 6 "bản cũ thấy yêu cầu cập nhật").</summary>
+    internal ForcedUpdateService(UserDataStore store, UpdateService updates, ILocalizer loc, ILogger<ForcedUpdateService> log,
+        IVersionSource source, IReadOnlyDictionary<string, ReadOnlyMemory<byte>>? keys, string currentVersion, Func<DateTimeOffset> clock)
     {
-        if (IsBlocked)
+        _store = store;
+        _updates = updates;
+        _loc = loc;
+        _log = log;
+        _currentVersion = currentVersion;
+        _gate = new ManifestGate(source, new VersionManifestCache(Path.Combine(store.Directory, "ban-ke")), clock, keys);
+        _schedule = new GateSchedule(clock);
+    }
+
+    /// <summary>Kênh của bản này trong bản kê: trình quản lý gói đã cài nó, còn lại là GitHub Release (Setup, bản di động).</summary>
+    public static string Channel => UpdateService.PackageInstall?.Manager switch
+    {
+        PackageManager.Scoop => "scoop",
+        PackageManager.Winget => "winget",
+        _ => "github",
+    };
+
+    public static string Platform => OperatingSystem.IsWindows() ? "windows" : OperatingSystem.IsMacOS() ? "macos" : "linux";
+
+    private static HttpVersionSource DefaultSource()
+    {
+        // Không theo chuyển hướng (địa chỉ cố định, 3xx ⇒ lỗi), không cookie; thời hạn 5 giây do ManifestGate đặt.
+        var http = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false });
+        http.DefaultRequestHeaders.UserAgent.ParseAdd("TsuFiles");
+        return new HttpVersionSource(http, HttpVersionSource.HeaderValue(UpdateService.CurrentVersion, Channel, Platform));
+    }
+
+    /// <summary>Đang bị khoá (đã nhận quyết định khoá).</summary>
+    public bool IsBlocked => _schedule.IsLocked;
+
+    /// <summary>Quyết định của lượt kiểm gần nhất (null trước lượt đầu) - huy hiệu "bản cũ" đọc mức từ đây.</summary>
+    public GateDecision? Last { get; private set; }
+
+    /// <summary>Mỗi lượt kiểm xong (trên luồng giao diện).</summary>
+    public event EventHandler<GateDecision>? Checked;
+
+    /// <summary>Gọi khi khoá để dừng mọi dịch vụ nền (App gắn TriggerService, WatchFolderService, PhoneShareService).</summary>
+    public Action? StopBackgroundServices { get; set; }
+
+    /// <summary>Đang chuyển đổi tệp: modal chờ hàng đợi xong rồi mới hiện (App gắn JobQueue.IsBusy).</summary>
+    public Func<bool> IsBusy { get; set; } = () => false;
+
+    /// <summary>Kiểm khi mở rồi mỗi 6 giờ (APP_INTEGRITY 2.2).</summary>
+    public void Start()
+    {
+        Dispatcher.UIThread.Post(async () => await CheckAsync());
+        if (_timer is not null)
             return;
-        IsBlocked = true;
-        log.LogWarning("Build {Build} is below the minimum {Minimum}: blocking until updated", ForkDefaults.BuildNumber, minimum);
+        _timer = new DispatcherTimer { Interval = GateSchedule.Period };
+        _timer.Tick += async (_, _) => await CheckAsync();
+        _timer.Start();
+    }
+
+    /// <summary>Cửa sổ chính mất focus / ẩn xuống khay.</summary>
+    public void OnDeactivated() => _schedule.Deactivated();
+
+    /// <summary>Cửa sổ chính được kích hoạt: ở nền ≥ 30 phút ⇒ kiểm lại.</summary>
+    public void OnActivated()
+    {
+        if (_schedule.Activated())
+            Dispatcher.UIThread.Post(async () => await CheckAsync());
+    }
+
+    /// <summary>Hàng đợi chuyển đổi vừa xong: hiện modal đang chờ (nếu có).</summary>
+    public void OnIdle()
+    {
+        if (_schedule.Idle() is { } pending)
+            Block(pending);
+    }
+
+    /// <summary>Một lượt kiểm. Lỗi mạng hay bản kê hỏng không bao giờ khoá.</summary>
+    public async Task<GateDecision?> CheckAsync(CancellationToken cancellationToken = default)
+    {
+        if (!_schedule.TryBeginCheck())
+            return null;
+        GateDecision? decision = null;
+        try
+        {
+            decision = await _gate.CheckAsync(Channel, Platform, _currentVersion, cancellationToken);
+            _log.LogInformation("Version gate: {Version} on {Channel}/{Platform}: {Status}, latest {Latest}, behind {Behind}, problem {Problem}, cache {Cache}",
+                _currentVersion, Channel, Platform, decision.Status, decision.Latest, decision.Behind, decision.Problem, decision.FromCache);
+        }
+        finally
+        {
+            var show = _schedule.EndCheck(decision, IsBusy());
+            if (decision is not null)
+            {
+                Last = decision;
+                Checked?.Invoke(this, decision);
+            }
+            if (show is not null)
+                Block(show);
+        }
+        return decision;
+    }
+
+    private void Block(GateDecision decision)
+    {
+        _log.LogWarning("{Version} is older than {Latest} on {Channel}: locking until updated", _currentVersion, decision.Latest, Channel);
         try
         {
             StopBackgroundServices?.Invoke();
         }
         catch (Exception e)
         {
-            log.LogWarning(e, "Could not stop background services before blocking");
+            _log.LogWarning(e, "Could not stop background services before locking");
         }
         if (Application.Current is not null)
-            ShowDialog(version);
+            ShowDialog(decision);
     }
 
-    /// <summary>Hộp thoại không đóng được: chỉ "Tải bản mới" hoặc "Thoát".</summary>
-    internal Window ShowDialog(string? version)
+    /// <summary>
+    /// Modal khoá (APP_INTEGRITY 2.2): toàn cửa sổ, không đóng được (nút X, Alt+F4, Esc), luôn trên cùng, mọi cửa sổ khác
+    /// của TsuFiles ẩn đi (bẫy focus: không còn gì khác để bấm), đọc được bằng trình đọc màn hình.
+    /// </summary>
+    internal Window ShowDialog(GateDecision decision)
     {
-        var message = version is null ? loc["update.blocked_message"] : loc.Format("update.blocked_message_version", version);
-        var download = new Button { Content = loc["update.blocked_download"], IsDefault = true };
-        download.Classes.Add("accent");
-        var quit = new Button { Content = loc["update.blocked_quit"] };
-        var allowClose = false;
+        var current = ReleaseVersion.TryParse(_currentVersion);
+        var title = new TextBlock
+        {
+            Text = UpdateRequiredText.Title,
+            FontSize = 22,
+            FontWeight = FontWeight.Bold,
+            TextWrapping = TextWrapping.Wrap,
+        };
+        var body = new TextBlock { Text = UpdateRequiredText.Body(decision.Latest, current), TextWrapping = TextWrapping.Wrap };
+        var update = new Button { Content = UpdateRequiredText.Primary, IsDefault = true };
+        update.Classes.Add("accent");
+        var export = new Button { Content = UpdateRequiredText.Secondary };
+        var progress = new ProgressBar { Minimum = 0, Maximum = 100, IsVisible = false, ShowProgressText = true };
+        var status = new TextBlock { TextWrapping = TextWrapping.Wrap, IsVisible = false };
+        var cancel = new Button { Content = _loc["common.cancel"], IsVisible = false };
+        var manual = new Button { Content = _loc["update.manual_download"], IsVisible = false };
+        manual.Classes.Add("link");
+        AutomationProperties.SetName(progress, UpdateRequiredText.Primary);
+        AutomationProperties.SetLiveSetting(status, AutomationLiveSetting.Polite);
+
         var dialog = new Window
         {
-            Title = loc["update.blocked_title"],
-            Width = 440,
-            SizeToContent = SizeToContent.Height,
+            Title = UpdateRequiredText.Title,
+            WindowState = WindowState.Maximized,
             CanResize = false,
             CanMinimize = false,
-            WindowStartupLocation = WindowStartupLocation.CenterScreen,
+            WindowDecorations = WindowDecorations.BorderOnly,
             Topmost = true,
             ShowInTaskbar = true,
-            Content = new StackPanel
+            Content = new Border
             {
-                Margin = new Thickness(24),
-                Spacing = 18,
-                Children =
+                Padding = new Thickness(32),
+                Child = new StackPanel
                 {
-                    new TextBlock { Text = loc["update.blocked_title"], FontSize = 18, FontWeight = FontWeight.Bold, TextWrapping = TextWrapping.Wrap },
-                    new TextBlock { Text = message, TextWrapping = TextWrapping.Wrap },
-                    new StackPanel
+                    MaxWidth = 560,
+                    Spacing = 18,
+                    HorizontalAlignment = HorizontalAlignment.Center,
+                    VerticalAlignment = VerticalAlignment.Center,
+                    Children =
                     {
-                        Orientation = Orientation.Horizontal,
-                        HorizontalAlignment = HorizontalAlignment.Right,
-                        Spacing = 8,
-                        Children = { quit, download },
+                        title, body, progress, status,
+                        new StackPanel
+                        {
+                            Orientation = Orientation.Horizontal,
+                            HorizontalAlignment = HorizontalAlignment.Right,
+                            Spacing = 8,
+                            Children = { manual, cancel, export, update },
+                        },
                     },
                 },
             },
         };
-        // Không đóng được bằng nút X, Alt+F4 hay Esc: chỉ "Thoát" mới đóng (và thoát luôn ứng dụng).
+        AutomationProperties.SetName(dialog, UpdateRequiredText.Title);
+        // Chỉ ứng dụng thoát (Thoát ở khay, Setup đóng TsuFiles để cập nhật) hoặc Windows tắt máy mới đóng được modal.
         dialog.Closing += (_, e) =>
         {
-            if (!allowClose)
+            if (e.CloseReason is not (WindowCloseReason.ApplicationShutdown or WindowCloseReason.OSShutdown))
                 e.Cancel = true;
         };
-        download.Click += (_, _) => OpenDownloadPage();
-        quit.Click += (_, _) =>
+        dialog.KeyDown += (_, e) =>
         {
-            allowClose = true;
-            dialog.Close();
-            Quit?.Invoke();
+            if (e.Key == Key.Escape || (e.Key == Key.F4 && e.KeyModifiers.HasFlag(KeyModifiers.Alt)))
+                e.Handled = true;
         };
+
+        void Refresh()
+        {
+            var step = _updates.Step;
+            var downloading = step == UpdateStep.Downloading;
+            progress.IsVisible = downloading || step == UpdateStep.Installing;
+            progress.IsIndeterminate = step == UpdateStep.Installing;
+            progress.Value = _updates.DownloadPercent;
+            var text = UpdateTexts.Status(_updates, _loc);
+            status.Text = text;
+            status.IsVisible = text is not null;
+            cancel.IsVisible = downloading;
+            update.IsEnabled = !_updates.IsBusy;
+            export.IsEnabled = !_updates.IsBusy;
+            update.Content = step is UpdateStep.Failed or UpdateStep.Cancelled ? _loc["common.retry"] : UpdateRequiredText.Primary;
+            manual.IsVisible = step == UpdateStep.Failed;
+        }
+
+        void OnUpdatesChanged(object? sender, PropertyChangedEventArgs e)
+        {
+            if (UpdateTexts.Affects(e.PropertyName))
+                Dispatcher.UIThread.Post(Refresh);
+        }
+
+        _updates.PropertyChanged += OnUpdatesChanged;
+        dialog.Closed += (_, _) => _updates.PropertyChanged -= OnUpdatesChanged;
+        update.Click += async (_, _) => await UpdateNowAsync();
+        cancel.Click += (_, _) => _updates.CancelUpdate();
+        manual.Click += (_, _) => _updates.OpenManualDownload();
+        export.Click += async (_, _) => await ExportAsync(dialog, status);
         UiZoom.Track(dialog);
         _dialog = dialog;
+        HideOtherWindows(dialog);
         dialog.Show();
         dialog.Activate();
+        update.Focus();
+        Refresh();
         return dialog;
     }
 
-    /// <summary>Hộp thoại đang hiện (test).</summary>
+    /// <summary>Đang hiện (test).</summary>
     internal Window? Dialog => _dialog;
 
-    private void OpenDownloadPage()
+    private static void HideOtherWindows(Window keep)
+    {
+        if (Application.Current?.ApplicationLifetime is not IClassicDesktopStyleApplicationLifetime desktop)
+            return;
+        foreach (var window in desktop.Windows.ToList())
+        {
+            if (!ReferenceEquals(window, keep))
+                window.Hide();
+        }
+    }
+
+    /// <summary>
+    /// "Cập nhật ngay": cập nhật một chạm (APP_INTEGRITY 2.7) qua UpdateService - Setup chạy ngầm, Scoop/winget qua trình quản
+    /// lý gói; bản di động không tự cài được nên mở trang tải. GitHub chưa trả bản mới (vừa mở app) ⇒ hỏi lại trước.
+    /// </summary>
+    private async Task UpdateNowAsync()
+    {
+        if (_updates.IsBusy)
+            return;
+        if (_updates.LatestVersion is null)
+            await _updates.CheckAsync();
+        await _updates.UpdateAsync();
+    }
+
+    /// <summary>"Xuất dữ liệu" (I6): gói cài đặt, mẫu, hồ sơ và lịch sử vào một tệp zip người dùng chọn nơi lưu.</summary>
+    private async Task ExportAsync(Window owner, TextBlock status)
     {
         try
         {
-            Process.Start(new ProcessStartInfo(VersionGate.DownloadPageUrl) { UseShellExecute = true });
+            var file = await owner.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+            {
+                Title = UpdateRequiredText.Secondary,
+                SuggestedFileName = DataExport.SuggestedName(DateTimeOffset.Now),
+                DefaultExtension = "zip",
+                ShowOverwritePrompt = true,
+                FileTypeChoices = [new FilePickerFileType("Zip") { Patterns = ["*.zip"] }],
+            });
+            if (file?.TryGetLocalPath() is not { } path)
+                return;
+            if (File.Exists(path))
+                File.Delete(path); // người dùng đã đồng ý ghi đè ở hộp thoại lưu
+            var files = DataExport.Export(_store.Directory, path);
+            status.Text = _loc.Format("update.export_done", files.Count, path);
+            status.IsVisible = true;
         }
-        catch (Exception e) when (e is Win32Exception or InvalidOperationException)
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            log.LogWarning(e, "Could not open {Url}", VersionGate.DownloadPageUrl);
+            _log.LogWarning(e, "Could not export the user data");
+            status.Text = _loc["update.export_failed"];
+            status.IsVisible = true;
         }
     }
 }

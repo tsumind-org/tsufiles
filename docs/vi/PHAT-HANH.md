@@ -100,8 +100,10 @@
    `gh release edit "v$V" -R tsumind-org/tsufiles --draft=false --latest`.
 6. Bản cài cũ sẽ nhận cập nhật: tải SHA256SUMS -> kiểm chữ ký ECDSA -> kiểm số phiên bản mới hơn -> tải bộ cài ->
    kiểm SHA-256 -> cài. Sai bất kỳ bước nào thì từ chối và mở trang phát hành.
-7. **Sau khi** bản phát hành đã công khai: sửa `website/public/phien-ban.json` (`phienBan`, `moiNhat` = số build vừa
-   phát hành; `toiThieu` chỉ nâng khi chủ dự án duyệt), PR, gộp - job "Deploy production" của `website.yml` (tầng 0) tự
+7. **Sau khi** bản phát hành đã công khai và tải được: phiếu `WEB` tới `tsumind-org/tsumind` nâng mục `tsufiles` của bản kê
+   chung `versions.json` (`latest` + `recent`, kênh `github` + `platforms.windows`; `scoop`/`winget` chỉ khi kênh đó đã có bản -
+   [CAP-NHAT-BAT-BUOC.md](CAP-NHAT-BAT-BUOC.md) mục 4). Cùng lúc sửa `website/public/phien-ban.json` cho bản 2.4.1 đã cài
+   (`phienBan`, `moiNhat` = số build vừa phát hành; `toiThieu` giữ 1 khi Linux/macOS còn tạm dừng), PR, gộp - job "Deploy production" của `website.yml` (tầng 0) tự
    deploy. Ngay lúc bấm Publish, `website-sau-phat-hanh.yml` đã kích `website.yml` trên `main` để `/tai-ve/`, trang chủ, `/nhat-ky/`
    build lại với bản mới (chúng đọc GitHub Releases lúc build); kiểm `https://files.tsumind.com/tai-ve/` hiện đúng số bản.
    Dự phòng khi CI hỏng: `tools/deploy-website.sh` (`website/README.md`). Chi tiết: [CAP-NHAT-BAT-BUOC.md](CAP-NHAT-BAT-BUOC.md).

@@ -8,6 +8,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Include="..\Shared\TestManifestSigner.cs" Link="Shared\TestManifestSigner.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\src\TsuFiles.App\TsuFiles.App.csproj" />
   </ItemGroup>
 
