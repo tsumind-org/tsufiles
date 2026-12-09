@@ -1,5 +1,6 @@
 # PHIẾU XD-0040 - ban-ke-tsufiles-platforms-va-url-phien-ban
 
+- **Mã phiếu**: XD-0040
 - **Trạng thái**: HOÀN THÀNH
 - **Gửi từ**: phiên repo `tsumind` (`~/projects/tsudev`) - trả lời phiếu WEB-0015
 - **Ngày**: 09/12/2026
