@@ -5,7 +5,11 @@
   "platforms": ["windows", "linux", "macos"],
   "update_gate": {
     "since": "26.12.0901",
-    "test": "tests/TsuFiles.App.Tests/VersionGateModalTests.cs"
+    "test": "tests/TsuFiles.App.Tests/VersionGateModalTests.cs",
+    "badge": {
+      "icons": "src/TsuFiles.App/Assets/UpdateBadge",
+      "test": "tests/TsuFiles.Core.Tests/ManifestGateTests.cs"
+    }
   },
   "legacy_mechanism": "https://files.tsumind.com/phien-ban.json",
   "install_scope": "per-user",

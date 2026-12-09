@@ -68,6 +68,45 @@ public sealed class VersionGateModalTests
         }
     }
 
+    // Huy hiệu (2.6) nối với cổng thật: Start ⇒ lượt kiểm đổi mức, và modal vẫn hiện.
+    [AvaloniaTheory]
+    [InlineData("26.12.1501", BadgeLevel.Warning)]
+    [InlineData("26.12.0101", BadgeLevel.None)]
+    public async Task The_badge_follows_the_gate_once_started(string latest, BadgeLevel expected)
+    {
+        var (gate, directory) = Make(latest, current: "26.12.0101");
+        var badge = new UpdateBadgeService(NullLogger<UpdateBadgeService>.Instance);
+        badge.Start(Avalonia.Application.Current!, gate);
+        try
+        {
+            await gate.CheckAsync(TestContext.Current.CancellationToken);
+            Assert.Equal(expected, badge.Level);
+            Assert.Equal(expected != BadgeLevel.None, gate.Dialog is not null);
+        }
+        finally
+        {
+            gate.Dialog?.Close();
+            System.IO.Directory.Delete(directory, true);
+        }
+    }
+
+    [AvaloniaFact]
+    public async Task A_failing_listener_does_not_stop_the_lock()
+    {
+        var (gate, directory) = Make(latest: "26.12.1501", current: "26.12.0101");
+        gate.Checked += (_, _) => throw new InvalidOperationException("huy hiệu hỏng");
+        try
+        {
+            await gate.CheckAsync(TestContext.Current.CancellationToken);
+            Assert.NotNull(gate.Dialog);
+        }
+        finally
+        {
+            gate.Dialog?.Close();
+            System.IO.Directory.Delete(directory, true);
+        }
+    }
+
     [AvaloniaFact]
     public async Task The_current_build_sees_nothing()
     {

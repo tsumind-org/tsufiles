@@ -37,7 +37,9 @@
         <Grid ColumnDefinitions="Auto,*" ColumnSpacing="18">
           <!-- Centered next to the text. Side by side, this card is stretched to the height of the Updates card, so a
                top-aligned logo would sit above the middle of the text. -->
-          <Image Source="avares://TsuFiles/Assets/Icons/tsufiles.png" Width="72" Height="72" VerticalAlignment="Center" />
+          <!-- TsuFiles: huy hiệu "bản cũ" cạnh số phiên bản (APP_INTEGRITY 2.6). -->
+          <Image Source="{Binding Logo}" Width="72" Height="72" VerticalAlignment="Center"
+                 ToolTip.Tip="{Binding Badge.Label}" AutomationProperties.Name="{Binding Badge.Label}" />
           <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
             <StackPanel Orientation="Horizontal" Spacing="10">
               <!-- TsuFiles: tên hiển thị (ADR-0001), không viết cứng "TsuFiles". -->

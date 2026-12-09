@@ -177,7 +177,7 @@ public sealed class ForcedUpdateService
             if (decision is not null)
             {
                 Last = decision;
-                Checked?.Invoke(this, decision);
+                NotifyChecked(decision);
             }
             if (show is not null)
                 Block(show);
@@ -185,6 +185,19 @@ public sealed class ForcedUpdateService
                 WatchPending();
         }
         return decision;
+    }
+
+    /// <summary>Người nghe (huy hiệu) chỉ là chỉ báo: lỗi của họ không được ngăn modal khoá hiện ra.</summary>
+    private void NotifyChecked(GateDecision decision)
+    {
+        try
+        {
+            Checked?.Invoke(this, decision);
+        }
+        catch (Exception e)
+        {
+            _log.LogWarning(e, "A version gate listener failed");
+        }
     }
 
     private void Block(GateDecision decision)

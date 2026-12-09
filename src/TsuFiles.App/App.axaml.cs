@@ -159,6 +159,8 @@ public partial class App : Application
 
         store.SettingsChanged += (_, _) => ApplySettings(store.Settings);
 
+        // TsuFiles: huy hiệu "bản cũ" nghe cổng phiên bản trước khi khay và cửa sổ đầu tiên được tạo (APP_INTEGRITY 2.6).
+        AppHost.Get<UpdateBadgeService>().Start(this, AppHost.Get<ForcedUpdateService>());
         AppHost.Get<TrayService>().Create(this);
         AppHost.Get<WindowService>().EnsureToast();
         // TsuFiles: không bật thẻ "Gắn sao trên GitHub" sau vài lần chuyển đổi (ứng dụng nội bộ, chủ dự án 16/11/2026).

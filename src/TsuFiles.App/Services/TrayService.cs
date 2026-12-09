@@ -11,14 +11,15 @@ using TsuFiles.Core.Settings;
 namespace TsuFiles.App.Services;
 
 public sealed class TrayService(UserDataStore store, ILocalizer loc, IPlatformServices platform, WindowService windows,
-    UpdateService updates)
+    UpdateService updates, UpdateBadgeService badge)
 {
     private TrayIcon? _tray;
     private NativeMenuItem? _open, _pause, _quit, _update;
 
     public void Create(Application app)
     {
-        using var iconStream = AssetLoader.Open(new Uri("avares://TsuFiles/Assets/Icons/tsufiles.ico"));
+        // TsuFiles (APP_INTEGRITY 2.6): biểu tượng đã ghép huy hiệu "bản cũ" khi chậm bản (UpdateBadgeService).
+        using var iconStream = badge.OpenTrayIcon();
         _open = new NativeMenuItem();
         _open.Click += (_, _) => windows.ShowMain();
         _pause = new NativeMenuItem();
@@ -46,6 +47,11 @@ public sealed class TrayService(UserDataStore store, ILocalizer loc, IPlatformSe
         Refresh();
         loc.LanguageChanged += (_, _) => Refresh();
         store.SettingsChanged += (_, _) => Refresh();
+        badge.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName is nameof(UpdateBadgeService.Level) or nameof(UpdateBadgeService.HighContrast))
+                RefreshIcon();
+        };
         updates.PropertyChanged += (_, e) =>
         {
             if (UpdateTexts.Affects(e.PropertyName))
@@ -75,9 +81,19 @@ public sealed class TrayService(UserDataStore store, ILocalizer loc, IPlatformSe
         _pause!.Header = store.Settings.Paused ? loc["tray.resume"] : loc["tray.pause"];
         _quit!.Header = loc["tray.quit"];
         var drag = store.Settings.Triggers.FirstOrDefault(t => t.Enabled && t.Kind == TriggerKind.Drag);
-        _tray.ToolTipText = store.Settings.Paused
+        // TsuFiles (APP_INTEGRITY 2.6): đang có huy hiệu ⇒ tooltip là nhãn trợ năng nguyên văn.
+        _tray.ToolTipText = badge.Label ?? (store.Settings.Paused
             ? loc["triggers.paused"]
-            : loc.Format("tray.tooltip", drag is null ? "—" : GestureText.Modifiers(drag.Modifiers));
+            : loc.Format("tray.tooltip", drag is null ? "-" : GestureText.Modifiers(drag.Modifiers)));
+    }
+
+    private void RefreshIcon()
+    {
+        if (_tray is null)
+            return;
+        using var iconStream = badge.OpenTrayIcon();
+        _tray.Icon = new WindowIcon(iconStream);
+        Refresh();
     }
 
     public void Dispose() => _tray?.Dispose();

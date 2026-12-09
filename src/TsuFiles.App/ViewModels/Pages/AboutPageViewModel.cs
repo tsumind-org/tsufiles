@@ -17,8 +17,12 @@ public sealed partial class AboutPageViewModel : ObservableObject, IDisposable
     private readonly UpdateService _updates;
     private readonly WhatsNewService? _whatsNew;
 
-    public AboutPageViewModel(ILocalizer loc, UserDataStore store, UpdateService updates, WhatsNewService? whatsNew = null)
+    public AboutPageViewModel(ILocalizer loc, UserDataStore store, UpdateService updates, WhatsNewService? whatsNew = null,
+        UpdateBadgeService? badge = null)
     {
+        Badge = badge;
+        if (badge is not null)
+            badge.PropertyChanged += OnBadgeChanged;
         _loc = loc;
         _store = store;
         _updates = updates;
@@ -35,6 +39,18 @@ public sealed partial class AboutPageViewModel : ObservableObject, IDisposable
     }
 
     public string Version { get; }
+
+    /// <summary>TsuFiles: huy hiệu "bản cũ" trên logo cạnh số phiên bản (APP_INTEGRITY 2.6); null trong test dựng tay.</summary>
+    public UpdateBadgeService? Badge { get; }
+
+    /// <summary>Logo cạnh tên: đã ghép huy hiệu khi chậm bản.</summary>
+    public Avalonia.Media.IImage Logo => Badge?.LargeLogo ?? UpdateBadgeService.PlainLogo;
+
+    private void OnBadgeChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(UpdateBadgeService.LargeLogo))
+            OnPropertyChanged(nameof(Logo));
+    }
 
     /// <summary>"Dựa trên Filee 2.4.0".</summary>
     public string BasedOn { get; }
@@ -53,7 +69,12 @@ public sealed partial class AboutPageViewModel : ObservableObject, IDisposable
     private void ShowWhatsNew() => _whatsNew?.Show();
 
     /// <summary>The page is rebuilt on every visit; the update service lives on.</summary>
-    public void Dispose() => _updates.PropertyChanged -= OnUpdatesChanged;
+    public void Dispose()
+    {
+        _updates.PropertyChanged -= OnUpdatesChanged;
+        if (Badge is not null)
+            Badge.PropertyChanged -= OnBadgeChanged;
+    }
 
     // ── Updates: the automatic check and "Check now" ──
 
