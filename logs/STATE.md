@@ -10,6 +10,8 @@
 
 - [ ] **C - token**: `WINGET_TOKEN` (winget, C5 Kế hoạch huy hiệu); 18/12/2026 tạo token CI thay `tsufiles-ci-20261202` (hết 01/01/2027,
       ADR-0003). Rủi ro: không có thì không lên winget / CI deploy dừng sau 01/01.
+- [ ] **C - token bản kê** (09/12, XD-0040): secret `VERSIONS_RAISE_TOKEN` ở Environment `release` của tsufiles để CI nâng `latest` bản kê
+      `versions.json` sau Publish (REL1 R5). Rủi ro: thiếu thì phải nâng tay qua phiếu WEB, bản cũ không bị khoá.
 - [ ] **C - tầng 1 Cloudflare**: `~/.config/tsumind/cloudflare-tsumind-workers.env` (dự phòng khi CI hỏng; tầng 0 Environment `production`
       ĐÃ CÓ - deploy CI chạy xanh 08/12 16:22, bản Worker `0a7f9034`).
 - [ ] **C - phát hành bản kế** (09/12): web vẫn hiện 2.4.1 vì CHƯA phát hành bản nào từ 2.4.1-vn.1 (14/11; `main` hơn 447 commit,
@@ -34,7 +36,10 @@
       khi sửa `website/**`) ⇒ thêm `website-sau-phat-hanh.yml` (release published ⇒ kích `website.yml` trên `main`), PHAT-HANH mục 7.
 - [ ] ⚡⚡ TIẾP THEO (09/12, chủ dự án yêu cầu): **Phase REL1** phát hành bản kế (`docs/PLAN.md`). R0 XONG phần repo 09/12 (PR R0: test
       `LegacyUpdaterCompatTests` chứng minh updater 2.4.0/2.4.1 nhận `v26.M.DDNN` + bộ tên cũ, không cần bản cầu nối; phiếu HD-0063 gửi
-      `scoop-bucket`, áp sau Publish). R1 XONG 09/12 - gộp #244 (chỉ tiếng Việt, phiếu HD-0018 điền Kết quả; làn C vì SponsorTests, rà độc lập opus ĐẠT; kèm rút gọn
+      `scoop-bucket`, áp sau Publish). R2a XONG 09/12 - gộp #246 (cổng phiên bản theo bản kê chung có chữ ký, modal khoá + Xuất dữ liệu, `app-integrity.json`; rà độc lập
+      opus lần 1 KHÔNG ĐẠT 5 mục ⇒ sửa ⇒ ĐẠT; phiếu WEB-0015 gửi tsumind, XD-0040 chốt bản kê chỉ cấp kênh + URL có số bản + nâng qua API;
+      AKB LES-20261209-1722-0225/-69bb). **Kế: R2b** huy hiệu vàng/đỏ (ghép biểu tượng `ghep-huy-hieu.mjs`, khay, overlay thanh tác vụ
+      `ITaskbarList3`, trong app; mức đã có ở `GateDecision.Badge`; `update_gate.badge` ⇒ cổng 5e ĐẠT). R1 XONG 09/12 - gộp #244 (chỉ tiếng Việt, phiếu HD-0018 điền Kết quả; làn C vì SponsorTests, rà độc lập opus ĐẠT; kèm rút gọn
       nhãn donut vi "Nửa cỡ", "Lấy video" cho vừa lát 50 px). Dọn ở PR sau (mức thấp, rà độc lập): mã chết chọn ngôn ngữ trong Setup
       (`SetupViewModel.Languages/SelectedLanguage/_languagePicked`, `Installer.cs` nối `--language=`, test đi kèm); SponsorTests nên quét
       `README*.md` để bắt README dịch thêm lại; khi làm lại Linux (ADR-0008) đồng bộ `TSUFILES_LANG` của script + `/tai-ve/`. Kế: R2 (cổng phiên
