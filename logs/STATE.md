@@ -26,6 +26,9 @@
 
 ## Hàng đợi task (làm từ trên xuống)
 
+- [ ] ⚡⚡⚡ TIẾP THEO (10/12, chủ dự án nhắc lại): **Phase BQ1** trang Bản quyền đủ tác giả/đồng tác giả/contributors/phiên bản
+      (`docs/PLAN.md`, phiếu 20261125-BQ1). Sau đó REL1 R2c.
+
 - [ ] ⚠ Quyết định chủ dự án 02/12 (phiếu NB1, tsumind-standards#184; quy ước chi tiết + cổng `check-network-egress` ra ở
       v12.0.0 kèm phiếu con): (1) dữ liệu TUYỆT ĐỐI ở thiết bị - sản phẩm chỉ GET bản kê phiên bản + tải gói cập nhật đã ký;
       KHÔNG thêm mới tài khoản/đăng nhập, báo lỗi qua mạng, gửi chứng thực (TsuFiles: tải engine, kéo thả URL, chia sẻ LAN
