@@ -12,18 +12,19 @@ bằng modal, không hạn chờ, không nút bỏ qua). TsuFiles có hai cơ ch
 ## 1. Bản kê chung có chữ ký
 
 Một tệp cho cả hệ, do repo website chính `tsumind-org/tsumind` ký (Ed25519, chữ ký tách `versions.json.sig`, JWS `EdDSA`).
-Mục của TsuFiles:
+Mục của TsuFiles (chốt với website chính ở phiếu `XD-0040`, 09/12/2026 - máy chủ có MỘT `latest` mỗi kênh, URL phải chứa số bản):
 
 ```json
 "tsufiles": { "channels": {
-  "github": { "latest": "26.12.1501", "recent": ["26.12.1501"], "url": "https://github.com/tsumind-org/tsufiles/releases/latest",
-              "platforms": { "windows": { "latest": "26.12.1501", "recent": ["26.12.1501"] },
-                             "linux": { "latest": "2.4.1", "paused": true }, "macos": { "latest": "2.4.1", "paused": true } } },
-  "scoop":  { "latest": "26.12.1501", "recent": ["26.12.1501"], "url": "https://github.com/tsumind-org/tsufiles/releases/latest" },
-  "winget": { "latest": "26.12.1501", "recent": ["26.12.1501"], "url": "https://github.com/tsumind-org/tsufiles/releases/latest" }
+  "github": { "latest": "26.12.1501", "recent": ["26.12.1501"], "url": "https://github.com/tsumind-org/tsufiles/releases/tag/v26.12.1501" },
+  "scoop":  { "latest": "26.12.1501", "recent": ["26.12.1501"],
+              "url": "https://github.com/tsumind-org/tsufiles/releases/download/v26.12.1501/tsufiles_26.12.1501_windows-x64-portable.zip" }
 } }
 ```
 
+- Ứng dụng đọc `platforms.<nền tảng>` nếu bản kê có (mục 2.1.1, `paused` không bao giờ khoá), không có thì dùng `latest` cấp kênh.
+  Hiện chỉ cấp kênh là đủ: Linux/macOS 2.4.1 không đọc bản kê và đang tạm dừng. Khi có bản Linux/macOS MỚI đọc bản kê ⇒ phiếu `HD` tới
+  `tsumind-org/tsumind` để máy chủ phát cấp nền tảng TRƯỚC khi phát hành bản đó.
 - Kênh của bản đang chạy: `scoop`/`winget` khi trình quản lý gói cài nó (`PackageManagerInstall`), còn lại (Setup, bản di
   động) là `github`. Nền tảng: `windows` (Linux/macOS tạm dừng, ADR-0008/0005 - mục `paused` không bao giờ khoá).
 - `latest` của một kênh chỉ được nâng **sau khi** bản đó tải được thật trên kênh đó (Release đã Publish, Scoop bucket đã lên,
@@ -75,7 +76,9 @@ qua khoá `platforms`, nên nâng `toiThieu` lên 3 sẽ khoá cả bản Linux/
 ## 4. Quy trình mỗi bản phát hành
 
 1. Tăng `ForkDefaults.BuildNumber` thêm 1 ([PHAT-HANH.md](PHAT-HANH.md) mục 3).
-2. **Sau khi** Release đã Publish và tải được: phiếu `WEB` tới `tsumind-org/tsumind` nâng `latest` + thêm vào đầu `recent`
-   (tối đa 10, giảm dần) cho `github` + `platforms.windows`; `scoop` khi bucket đã lên; `winget` khi kho winget đã duyệt.
+2. **Sau khi** Release đã Publish: nâng `latest` của từng kênh qua `POST https://tsumind.com/api/pipeline/versions/tsufiles/<kênh>`
+   (header `x-versions-token`, secret `VERSIONS_RAISE_TOKEN` của Environment `release` - chủ dự án đặt); máy chủ tự đo URL tải được rồi
+   mới ký. `github` ngay sau Publish; `scoop` khi bucket đã lên; `winget` khi kho winget đã duyệt. Lần đầu: phiếu `WEB` báo website chính
+   đo `versions.json`.
 3. Cùng lúc: sửa `phienBan`, `moiNhat` trong `website/public/phien-ban.json` (mục 3), PR, gộp - website tự deploy.
 4. Kiểm sau phát hành: bản vừa cài không bị khoá (đúng bằng `latest`); bản trước đó hiện modal khoá.
