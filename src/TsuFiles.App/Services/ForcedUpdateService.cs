@@ -151,13 +151,11 @@ public sealed class ForcedUpdateService
     /// </summary>
     public bool ActivateIfBlocked()
     {
-        if (!_schedule.IsLocked)
+        // Khoá còn chờ hàng đợi (modal chưa hiện): vẫn cho mở cửa sổ chính để xem tiến độ chuyển đổi.
+        if (!_schedule.IsLocked || _dialog is not { } dialog)
             return false;
-        if (_dialog is { } dialog)
-        {
-            dialog.Show();
-            dialog.Activate();
-        }
+        dialog.Show();
+        dialog.Activate();
         return true;
     }
 
