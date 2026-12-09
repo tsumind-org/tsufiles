@@ -31,6 +31,7 @@ public sealed class ForcedUpdateService
     private readonly GateSchedule _schedule;
     private readonly string _currentVersion;
     private DispatcherTimer? _timer;
+    private DispatcherTimer? _pending;
     private Window? _dialog;
 
     public ForcedUpdateService(UserDataStore store, UpdateService updates, ILocalizer loc, ILogger<ForcedUpdateService> log)
@@ -91,7 +92,11 @@ public sealed class ForcedUpdateService
         if (_timer is not null)
             return;
         _timer = new DispatcherTimer { Interval = GateSchedule.Period };
-        _timer.Tick += async (_, _) => await CheckAsync();
+        _timer.Tick += async (_, _) =>
+        {
+            ShowPendingWhenIdle();
+            await CheckAsync();
+        };
         _timer.Start();
     }
 
@@ -101,6 +106,7 @@ public sealed class ForcedUpdateService
     /// <summary>Cửa sổ chính được kích hoạt: ở nền ≥ 30 phút ⇒ kiểm lại.</summary>
     public void OnActivated()
     {
+        ShowPendingWhenIdle();
         if (_schedule.Activated())
             Dispatcher.UIThread.Post(async () => await CheckAsync());
     }
@@ -109,7 +115,50 @@ public sealed class ForcedUpdateService
     public void OnIdle()
     {
         if (_schedule.Idle() is { } pending)
+        {
+            _pending?.Stop();
             Block(pending);
+        }
+    }
+
+    /// <summary>
+    /// Khoá đang chờ hàng đợi: không dựa riêng vào sự kiện JobFinished (nó phát TRƯỚC khi hàng đợi giảm bộ đếm bận, nên lần
+    /// cuối có thể vẫn thấy "bận") - mỗi 2 giây xem lại, hàng đợi rảnh thì hiện modal.
+    /// </summary>
+    private void ShowPendingWhenIdle()
+    {
+        if (_schedule.IsLocked && !_schedule.Shown && !IsBusy())
+            OnIdle();
+    }
+
+    private void WatchPending()
+    {
+        if (_pending is not null || Application.Current is null)
+            return;
+        _pending = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
+        _pending.Tick += (_, _) =>
+        {
+            if (_schedule.Shown)
+                _pending.Stop();
+            else
+                ShowPendingWhenIdle();
+        };
+        _pending.Start();
+    }
+
+    /// <summary>
+    /// Đã khoá: đưa modal lên trước thay vì mở cửa sổ khác (khay "Mở", lệnh từ lần chạy thứ hai). True khi đã chặn.
+    /// </summary>
+    public bool ActivateIfBlocked()
+    {
+        if (!_schedule.IsLocked)
+            return false;
+        if (_dialog is { } dialog)
+        {
+            dialog.Show();
+            dialog.Activate();
+        }
+        return true;
     }
 
     /// <summary>Một lượt kiểm. Lỗi mạng hay bản kê hỏng không bao giờ khoá.</summary>
@@ -134,6 +183,8 @@ public sealed class ForcedUpdateService
             }
             if (show is not null)
                 Block(show);
+            else if (_schedule.IsLocked && !_schedule.Shown)
+                WatchPending();
         }
         return decision;
     }
@@ -305,13 +356,32 @@ public sealed class ForcedUpdateService
             });
             if (file?.TryGetLocalPath() is not { } path)
                 return;
-            if (File.Exists(path))
-                File.Delete(path); // người dùng đã đồng ý ghi đè ở hộp thoại lưu
-            var files = DataExport.Export(_store.Directory, path);
-            status.Text = _loc.Format("update.export_done", files.Count, path);
+            path = Path.GetFullPath(path);
+            var data = Path.TrimEndingDirectorySeparator(Path.GetFullPath(_store.Directory)) + Path.DirectorySeparatorChar;
+            if (path.StartsWith(data, StringComparison.OrdinalIgnoreCase))
+            {
+                // Lưu vào chính thư mục dữ liệu có thể ghi đè settings.json/history.json đang xuất.
+                status.Text = _loc["update.export_failed"];
+                status.IsVisible = true;
+                return;
+            }
+            // Ghi ra tệp tạm cạnh đích rồi mới thay: lỗi giữa chừng không làm mất tệp người dùng đã đồng ý ghi đè.
+            var temporary = path + "." + Guid.NewGuid().ToString("N")[..8] + ".tmp";
+            try
+            {
+                var files = DataExport.Export(_store.Directory, temporary);
+                File.Move(temporary, path, overwrite: true);
+                status.Text = _loc.Format("update.export_done", files.Count, path);
+            }
+            finally
+            {
+                if (File.Exists(temporary))
+                    File.Delete(temporary);
+            }
             status.IsVisible = true;
         }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        // Nút của modal khoá (async void): không lỗi nào được làm sập ứng dụng.
+        catch (Exception e)
         {
             _log.LogWarning(e, "Could not export the user data");
             status.Text = _loc["update.export_failed"];

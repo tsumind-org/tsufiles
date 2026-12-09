@@ -62,14 +62,14 @@ public sealed class VersionManifest
 
     /// <summary>
     /// Chốt chặn theo kênh (2.1) và theo nền tảng (2.1.1): chỉ đọc đúng (sản phẩm, kênh); có <c>platforms.&lt;nền tảng&gt;</c>
-    /// thì dùng nó (kể cả <c>url</c>, <c>recent</c>), không có thì dùng cấp kênh. Null khi bản kê không nói gì.
+    /// thì dùng nó; <c>url</c>, <c>recent</c> nó không có thì lấy của cấp kênh (2.6). Null khi bản kê không nói gì.
     /// </summary>
     public ChannelRelease? Find(string product, string channel, string platform)
     {
         if (!_products.TryGetValue(product, out var channels) || !channels.TryGetValue(channel, out var entry))
             return null;
         if (entry.Platforms.TryGetValue(platform, out var own))
-            return own with { Url = own.Url ?? entry.Release.Url };
+            return own with { Url = own.Url ?? entry.Release.Url, Recent = own.Recent ?? entry.Release.Recent };
         return entry.Release;
     }
 

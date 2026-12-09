@@ -57,6 +57,9 @@ public sealed class VersionGateModalTests
 
             dialog.Close();
             Assert.True(dialog.IsVisible); // nút X / Alt+F4 không đóng được
+
+            // Khay "Mở", lệnh từ lần chạy thứ hai: chỉ đưa modal lên, không mở cửa sổ khác.
+            Assert.True(gate.ActivateIfBlocked());
         }
         finally
         {
@@ -75,6 +78,7 @@ public sealed class VersionGateModalTests
             Assert.Equal(GateStatus.Ok, decision!.Status);
             Assert.False(gate.IsBlocked);
             Assert.Null(gate.Dialog);
+            Assert.False(gate.ActivateIfBlocked());
         }
         finally
         {

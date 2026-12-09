@@ -96,6 +96,23 @@ public sealed class ManifestGateTests : IDisposable
         Assert.Equal(behind, decision.Behind);
     }
 
+    [Fact]
+    public async Task A_platform_entry_without_recent_counts_with_the_channel_recent()
+    {
+        var decision = await Check(Github("26.12.2001", "[\"26.12.2001\",\"26.12.1501\",\"26.12.0901\"]",
+            """{"windows":{"latest":"26.12.2001"}}"""));
+        Assert.Equal(BadgeLevel.Critical, decision.Badge);
+        Assert.Equal(2, decision.Behind);
+    }
+
+    [Fact]
+    public async Task Raising_windows_does_not_lock_macos_when_macos_has_its_own_entry()
+    {
+        var platforms = """{"windows":{"latest":"26.12.1501"},"macos":{"latest":"2.4.1"}}""";
+        Assert.Equal(GateStatus.UpdateRequired, (await Check(Github("2.4.1", platforms: platforms), current: "26.12.0901")).Status);
+        Assert.Equal(GateStatus.Ok, (await Check(Github("2.4.1", platforms: platforms), current: "2.4.1", platform: "macos")).Status);
+    }
+
     [Theory]
     [InlineData("[\"26.12.0901\",\"26.12.1501\"]")]            // không giảm dần
     [InlineData("[\"26.12.2001\",\"26.12.2001\"]")]            // trùng

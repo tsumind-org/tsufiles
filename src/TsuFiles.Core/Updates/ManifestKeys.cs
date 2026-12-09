@@ -3,9 +3,9 @@
 namespace TsuFiles.Core.Updates;
 
 /// <summary>
-/// Không có biến môi trường, tham số hay cài đặt nào đổi được địa chỉ hoặc khoá (đó là đường bỏ qua cổng). Đối chiếu với
-/// <c>https://tsumind.com/.well-known/tsudev/versions-jwks.json</c> (test <c>Pinned_keys_match_the_published_JWKS</c>, chỉ
-/// chạy khi bật <c>TSUFILES_ONLINE_TESTS</c>). Xoay khoá: phát hành bản ghim CẢ khoá cũ và khoá mới trước, rồi tsumind.com
+/// Không có biến môi trường, tham số hay cài đặt nào đổi được địa chỉ hoặc khoá (đó là đường bỏ qua cổng). Giá trị <c>x</c>
+/// chép từ <c>https://tsumind.com/.well-known/tsudev/versions-jwks.json</c> (đối chiếu tay 09/12/2026, trùng tsudisk); test
+/// không gọi mạng nên không đối chiếu tự động - mỗi lần xoay khoá đối chiếu lại tay. Xoay khoá: phát hành bản ghim CẢ khoá cũ và khoá mới trước, rồi tsumind.com
 /// mới chuyển ký; khoá cũ gỡ ở bản sau khi tsumind.com báo đã chuyển (cùng lịch với tsudisk, phiếu XK-0001 của tsumind).
 /// </summary>
 public static class ManifestKeys

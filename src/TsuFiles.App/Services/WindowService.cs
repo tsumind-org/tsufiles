@@ -516,6 +516,9 @@ public sealed class WindowService(ILocalizer loc, IServiceProvider services, Mem
     /// </summary>
     public void ShowMain(string? page = null)
     {
+        // TsuFiles: đang bị cổng phiên bản khoá ⇒ chỉ đưa modal lên (APP_INTEGRITY 2.2: không còn gì khác để bấm).
+        if (services.GetService<ForcedUpdateService>()?.ActivateIfBlocked() == true)
+            return;
         if (_openingMain)
         {
             _openingMainPage = page ?? _openingMainPage;
