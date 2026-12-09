@@ -9,7 +9,7 @@ khoá ký cập nhật. Kiểm kê khoá ký tự quản của TsuFiles:
 | id | Thuật toán | Vai trò | Có trong bản đã phát hành |
 | --- | --- | --- | --- |
 | `tsufiles-updater` | ECDSA P-256 / SHA-256 | khoá chính ký `SHA256SUMS*` | 2.4.0-vn.1, 2.4.1-vn.1 |
-| `tsufiles-updater-du-phong` | ECDSA P-256 / SHA-256 | khoá dự phòng ngoại tuyến (UQ3) | từ bản đầu khuôn `26.M.DDNN` |
+| `tsufiles-updater-du-phong` | ECDSA P-256 / SHA-256 | khoá dự phòng ngoại tuyến (UQ3) | chưa (vào app từ bản đầu khuôn `26.M.DDNN`) |
 
 Không có khoá nào khác: chưa có chứng thư Authenticode (`TsuFilesExpectedPublisher` trống), Scoop/winget không ký, bản kê
 phiên bản chung do `tsumind-org/tsumind` ký (không phải khoá của sản phẩm này). `public_key` là đúng chuỗi base64
@@ -30,6 +30,7 @@ Sau khi tệp đã gộp và SHA-256 đã chốt (phiếu DP-0005 mục Kết qu
 cùng công cụ ký `SHA256SUMS` (định dạng chữ ký giống hệt trình cập nhật kiểm):
 
 ```sh
+set -eu
 d=$(mktemp -d) && cp docs/key-continuity/tsufiles.json "$d/"
 tools/sign-checksums-vn.sh ~/.config/tsudev-files/keys/update-key.enc.pem "$d/tsufiles.json"
 mv "$d/tsufiles.json.sig" docs/key-continuity/tsufiles.json.tsufiles-updater.sig
