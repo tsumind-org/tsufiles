@@ -26,8 +26,10 @@
 
 ## Hàng đợi task (làm từ trên xuống)
 
-- [ ] ⚡⚡⚡ ĐANG LÀM (10/12): **Phase BQ1** trang Bản quyền - phần trang XONG (PR feat/bq1-trang-ban-quyen); còn: gộp PR workflow
-      `tac-gia.yml` (làn C) + chạy `workflow_dispatch` xanh, phiếu `WEB` tới tsumind, điền Kết quả phiếu BQ1. Sau đó REL1 R2c.
+- [ ] ⚡⚡⚡ TIẾP THEO (10/12): **REL1 R2c** (`docs/PLAN.md`, HD-0074, hạn 23/12) - gộp kèm **HD-0103** (phiếu MỞ
+      `logs/handover/20261210_HD-0103_go-pro-va-modal-ngoai-app.md`: gỡ TsuMIND Pro + modal xác nhận trước khi ra ngoài app,
+      bộ quy ước 13.73.0, ADR-0030; ưu tiên cao, vào lần phát hành kế) - lập mục trong PLAN trước khi làm.
+- [x] 10/12: **Phase BQ1** XONG (#253, #254; production `/ban-quyen/` 85 người đóng góp; WEB-0017 HOÀN THÀNH; phiếu BQ1 HOÀN THÀNH).
 
 - [ ] ⚠ Quyết định chủ dự án 02/12 (phiếu NB1, tsumind-standards#184; quy ước chi tiết + cổng `check-network-egress` ra ở
       v12.0.0 kèm phiếu con): (1) dữ liệu TUYỆT ĐỐI ở thiết bị - sản phẩm chỉ GET bản kê phiên bản + tải gói cập nhật đã ký;
