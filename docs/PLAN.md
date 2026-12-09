@@ -486,7 +486,7 @@ không cần bản cầu nối; Scoop qua phiếu HD-0063 ở `scoop-bucket`, á
 - [x] Website: `lang="vi"`, gỡ `hreflang` (sửa mục "Lệch có lý do" ở `docs/ARCHITECTURE.md`), `/en/*` ⇒ 301
       (`public/_redirects`; `check-dist.mjs` kiểm `lang="vi"`, không `hreflang`, có hai dòng 301)
 
-**R2 - Cổng phiên bản + toàn vẹn** (INT1 đợt 2, HD9R, CN2e; `APP_INTEGRITY.md` 2.1-2.7, 8.1) - R2a XONG 09/12 (#246), R2b XONG phần repo 09/12 (PR R2b):
+**R2 - Cổng phiên bản + toàn vẹn** (INT1 đợt 2, HD9R, CN2e; `APP_INTEGRITY.md` 2.1-2.7, 8.1) - R2a XONG 09/12 (#246), R2b XONG phần repo 09/12 (#250):
 - [x] Cổng phiên bản theo bản kê chung (`platforms` + `paused`), modal khoá, chuyển tiếp `website/public/phien-ban.json` (2.5)
       (#246: `Core/Updates/ManifestGate` + `ForcedUpdateService`, Xuất dữ liệu, rà độc lập opus ĐẠT; bản kê chỉ cấp kênh, URL có số bản,
       nâng qua `POST /api/pipeline/versions` - phiếu XD-0040; mục `tsufiles` chưa có trong bản kê tới R5 - WEB-0015 MỞ)
