@@ -16,6 +16,8 @@
       `<Version>` vẫn 2.4.1) - CN2, TG3, TG4, cập nhật một chạm chỉ ở `main`. Bước ký `SHA256SUMS` + Publish là của chủ dự án
       (`docs/vi/PHAT-HANH.md` mục 3). Trước đó agent còn: kiểm tay Windows thật (nâng cấp từ 2.4.1), đo máy bay/proxy (NB1R),
       DP-0005 (hạn 18/12), HD-0018 bỏ EN, HD9R/INT1 đợt 2 ⇒ gom ở Phase REL1 (`docs/PLAN.md`).
+- [ ] **C - ký tuyên bố liên tục khoá** (DP-0005, sau khi bộ quy ước có XD-0045 + agent chốt SHA-256): ký `docs/key-continuity/tsufiles.json`
+      bằng khoá chính + dự phòng theo `docs/key-continuity/README.md` mục Ký. Rủi ro: thiếu ⇒ chưa công bố được trên tsumind.com.
 - [ ] **DỪNG - ruleset**: ruleset duyệt (phiếu `20261116-01` mục 2) + RQ1 ruleset ADR-0011 (phiên điều phối áp).
 - [ ] **C - pháp lý**: rà câu chữ `/privacy/` (kèm câu về thư mục dữ liệu, #225), `/terms/` (LEGAL_COMPLIANCE mục 7 O7, luật sư rà lần cuối).
 - [ ] **C - quyết định**: WEB2 - bỏ khối Linux ở `/tai-ve/` hay giữ lệnh cài 2.4.1 kèm nhãn "tạm dừng" (`docs/PLAN.md` Phase WEB2).
@@ -37,7 +39,8 @@
       `scoop-bucket`, áp sau Publish). R2a XONG 09/12 - gộp #246 (cổng phiên bản theo bản kê chung có chữ ký, modal khoá + Xuất dữ liệu, `app-integrity.json`; rà độc lập
       opus lần 1 KHÔNG ĐẠT 5 mục ⇒ sửa ⇒ ĐẠT; phiếu WEB-0015 gửi tsumind, XD-0040 chốt bản kê chỉ cấp kênh + URL có số bản + nâng qua API;
       AKB LES-20261209-1722-0225/-69bb). Secret `TSU_VERSIONS_TOKEN` (Environment `versions`, `main` + `v*`) chủ dự án đặt 09/12 - dùng ở R5. Phiếu gửi 09/12 (chủ dự án ủy quyền chọn phương án toàn hệ): KN-0050 tới bộ quy ước (bắt buộc tự nâng bản kê trong CI, Environment `versions`, cổng 5e, script thiết lập) + HD-0065 tới tsumind (bí mật nâng bản kê riêng từng sản phẩm, OIDC dài hạn). Phiếu HD-0074 (13.70.0, 5e TRƯỢT từ 23/12) tiếp nhận ⇒ R2c trong PLAN. R2b XONG phần repo 09/12 (#250: huy hiệu khay/thanh tác vụ/trong app, `update_gate.badge`, cổng 5e ĐẠT; kiểm mắt ở R4).
-      **Kế: R3** (DP-0005, hạn 18/12, sớm hơn) rồi **R2c** (hạn 23/12) - kèm phiếu HD-0086 (bộ quy ước 13.71.0, KN-0050 đóng: khai `version_raise` + mẫu `templates/versions-raise`,
+      R3 soạn XONG 10/12 (`docs/key-continuity/tsufiles.json`, 2 khoá ECDSA P-256) - chờ phiếu XD-0045 (bộ quy ước thêm `ecdsa-p256` vào
+      `kiem-lien-tuc-khoa.py`) rồi chốt SHA-256 + 👤 ký (DP-0005 mục 5). **Kế: R2c** (hạn 23/12) - kèm phiếu HD-0086 (bộ quy ước 13.71.0, KN-0050 đóng: khai `version_raise` + mẫu `templates/versions-raise`,
       `.standards/scripts/nang-ban-ke.py`) ⇒ sync thẳng 13.71.0 ở R2c, phần nâng bản kê dùng ở R5. R1 XONG 09/12 - gộp #244 (chỉ tiếng Việt, phiếu HD-0018 điền Kết quả; làn C vì SponsorTests, rà độc lập opus ĐẠT; kèm rút gọn
       nhãn donut vi "Nửa cỡ", "Lấy video" cho vừa lát 50 px). Dọn ở PR sau (mức thấp, rà độc lập): mã chết chọn ngôn ngữ trong Setup
       (`SetupViewModel.Languages/SelectedLanguage/_languagePicked`, `Installer.cs` nối `--language=`, test đi kèm); SponsorTests nên quét
