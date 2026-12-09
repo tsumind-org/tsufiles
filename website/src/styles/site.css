@@ -222,6 +222,19 @@ kbd { border: 1px solid var(--border-strong); border-bottom-width: 2px; border-r
 .bang tr:last-child td { border-bottom: 0; }
 .giay-phep { white-space: pre-wrap; font-size: 0.85rem; }
 
+/* Trang Bản quyền (Phase BQ1): danh sách người đóng góp dạng lưới gọn, ảnh đại diện tròn tự lưu cùng nguồn */
+.tac-gia__tom-tat { font-size: 1.05rem; }
+.van-ban .tac-gia__ds { list-style: none; padding: 0; margin: 1rem 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(14rem, 100%), 1fr)); gap: 0.5rem 1rem; }
+.van-ban .tac-gia__ds--mot { grid-template-columns: 1fr; }
+.van-ban .tac-gia__ds li + li { margin-top: 0; }
+.tac-gia__nguoi { display: flex; gap: 0.6rem; align-items: center; min-width: 0; }
+.van-ban .tac-gia__nguoi img { flex: none; border-radius: 50%; }
+.tac-gia__nguoi > span { min-width: 0; overflow-wrap: anywhere; line-height: 1.35; }
+.tac-gia__login { color: var(--text-muted); font-size: 0.88rem; }
+.tac-gia__so { display: block; color: var(--text-muted); font-size: 0.82rem; }
+.tac-gia__nguon { color: var(--text-secondary); font-size: 0.92rem; }
+.tac-gia__nhan { display: inline-block; margin-left: 0.5rem; padding: 0.05rem 0.45rem; border: 1px solid var(--border-strong); border-radius: 999px; font-size: 0.75rem; font-weight: 500; color: var(--text-secondary); }
+
 /* Chân trang: cùng nền trang; hàng cuối "© TsuMIND" + bộ chọn giao diện */
 .chan-trang { padding: 3rem 0 2rem; margin-top: 2rem; }
 .chan-trang__trong { display: flex; justify-content: space-between; gap: 2rem; flex-wrap: wrap; }

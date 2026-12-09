@@ -3,11 +3,77 @@ import TaiLieu from '../components/TaiLieu.astro';
 import { docTep, renderMd } from '../lib/noi-dung';
 const giayPhep = docTep('LICENSE');
 const benThuBa = renderMd('THIRD-PARTY-NOTICES.md', { boTieuDeDau: true, haCap: 1 });
+// Dữ liệu tác giả, người đóng góp, phiên bản: tệp đã commit do scripts/tac-gia.mjs sinh (Phase BQ1). Trang không gọi
+// GitHub lúc người dùng xem: ảnh đại diện là tệp tĩnh cùng nguồn (CSP img-src 'self').
+import tg from '../data/tac-gia.generated.json';
+const ngoai = { target: '_blank', rel: 'noopener noreferrer' };
+const so = (n: number) => n.toLocaleString('vi-VN');
+const hoSo = (login: string) => `https://github.com/${login}`;
+const [repoGoc, repoFork] = tg.nguon;
+const commitCua = (c: { goc: number; tsufiles: number }) =>
+  [c.goc ? `Filee: ${so(c.goc)}` : '', c.tsufiles ? `TsuFiles: ${so(c.tsufiles)}` : ''].filter(Boolean).join(' · ');
+const MUC_LUC = [
+  { id: 'tac-gia', ten: 'Tác giả' },
+  { id: 'dong-tac-gia', ten: 'Đồng tác giả' },
+  { id: 'nguoi-dong-gop', ten: 'Người đóng góp' },
+  { id: 'phien-ban', ten: 'Các phiên bản' },
+  { id: 'giay-phep-mit', ten: 'Giấy phép MIT' },
+  { id: 'thanh-phan-ben-thu-ba', ten: 'Thành phần bên thứ ba' },
+];
 ---
-<TaiLieu tieuDe="Bản quyền" moTa="Bản quyền và giấy phép của TsuFiles: toàn văn giấy phép MIT, tóm tắt quyền và nghĩa vụ khi dùng lại mã nguồn, cùng danh sách thành phần bên thứ ba." duongDan="/ban-quyen/">
+<TaiLieu tieuDe="Bản quyền" moTa="Bản quyền và giấy phép của TsuFiles: toàn văn giấy phép MIT, tóm tắt quyền và nghĩa vụ khi dùng lại mã nguồn, cùng danh sách thành phần bên thứ ba." duongDan="/ban-quyen/" mucLuc={MUC_LUC}>
   <h1>Bản quyền</h1>
   <p>Toàn bộ mã nguồn TsuFiles phát hành theo giấy phép MIT dưới đây (nguyên văn). TsuFiles tách từ dự án gốc <a href="https://github.com/KnifeLemon/Filee">KnifeLemon/Filee</a>; thông báo bản quyền và giấy phép của dự án gốc được giữ nguyên văn ở mục <a href="#thanh-phan-ben-thu-ba">Thành phần bên thứ ba</a>, đúng như giấy phép MIT yêu cầu.</p>
+  <p class="tac-gia__tom-tat"><strong>Tác giả: TsuMIND + {so(tg.soNguoiDongGop)} người đóng góp</strong></p>
   <p>Muốn ủng hộ TsuFiles, xem trang <a href="/ung-ho/">Ủng hộ</a>.</p>
+
+  <h2 id="tac-gia">Tác giả</h2>
+  <p><strong>TsuMIND</strong> (Nguyễn Trang Tình Sử) xây dựng, sở hữu và phát hành TsuFiles tại repo
+    <a href={repoFork} {...ngoai}>tsumind-org/tsufiles ↗</a>, với {so(tg.tacGia.commit)} commit trên repo này.</p>
+
+  <h2 id="dong-tac-gia">Đồng tác giả</h2>
+  <p>TsuFiles tách từ <a href={repoGoc} {...ngoai}>KnifeLemon/Filee ↗</a> và vẫn chứa phần lớn mã nguồn của dự án gốc.
+    Tác giả gốc là đồng tác giả của TsuFiles:</p>
+  <ul class="tac-gia__ds tac-gia__ds--mot">
+    <li class="tac-gia__nguoi">
+      <img src={tg.dongTacGia.anh} width="48" height="48" alt="" loading="lazy" decoding="async">
+      <span><a href={hoSo(tg.dongTacGia.login)} {...ngoai}>{tg.dongTacGia.ten}</a><span class="tac-gia__login"> (@{tg.dongTacGia.login})</span>
+        <span class="tac-gia__so">{commitCua(tg.dongTacGia.commit)} commit</span></span>
+    </li>
+  </ul>
+
+  <h2 id="nguoi-dong-gop">Người đóng góp</h2>
+  <p>{so(tg.nguoiDongGop.length)} tài khoản GitHub khác có commit ở repo gốc Filee hoặc repo TsuFiles (không tính bot và
+    tài khoản tự động), xếp theo tổng số commit. Số commit ở repo TsuFiles gồm cả lịch sử kế thừa từ Filee.</p>
+  <ul class="tac-gia__ds">
+    {tg.nguoiDongGop.map((n) => (
+      <li class="tac-gia__nguoi">
+        <img src={n.anh} width="32" height="32" alt="" loading="lazy" decoding="async">
+        <span><a href={hoSo(n.login)} {...ngoai}>{n.ten}</a>{n.ten !== n.login && <span class="tac-gia__login"> (@{n.login})</span>}
+          <span class="tac-gia__so">{commitCua(n.commit)} commit</span></span>
+      </li>
+    ))}
+  </ul>
+  <p class="tac-gia__nguon">Nguồn dữ liệu: tên, ảnh đại diện và số commit là thông tin công khai trên GitHub, cập nhật hằng
+    tuần; ảnh được lưu cùng website, trình duyệt của bạn không gọi GitHub khi xem trang này. Muốn gỡ tên hoặc ảnh của mình
+    khỏi trang, mở issue tại <a href={`${repoFork}/issues`} {...ngoai}>tsumind-org/tsufiles ↗</a> hoặc liên hệ đầu mối ở
+    trang <a href="/privacy/#quyen">Quyền riêng tư</a>.</p>
+
+  <h2 id="phien-ban">Các phiên bản</h2>
+  <div class="bang" tabindex="0" role="region" aria-label="Các phiên bản, cuộn ngang được"><table>
+    <thead><tr><th scope="col">Phiên bản</th><th scope="col">Ngày phát hành</th><th scope="col">Ghi chú phát hành</th></tr></thead>
+    <tbody>
+      {tg.phienBan.map((p) => (
+        <tr>
+          <th scope="row">{p.tag}{p.moiNhat && <span class="tac-gia__nhan">Mới nhất</span>}{p.thuNghiem && <span class="tac-gia__nhan">Thử nghiệm</span>}</th>
+          <td>{p.ngay}</td>
+          <td><a href={p.url} {...ngoai}>Xem trên GitHub ↗</a></td>
+        </tr>
+      ))}
+    </tbody>
+  </table></div>
+  <p>Các phiên bản của dự án gốc: <a href={tg.releasesGoc} {...ngoai}>Filee Releases ↗</a>. Thay đổi chi tiết từng bản ở
+    <a href="/nhat-ky/">Nhật ký thay đổi</a>.</p>
 
   <h2 id="giay-phep-mit">Giấy phép MIT (nguyên văn)</h2>
   <pre class="giay-phep" tabindex="0" lang="en">{giayPhep}</pre>

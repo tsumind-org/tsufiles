@@ -26,8 +26,8 @@
 
 ## Hàng đợi task (làm từ trên xuống)
 
-- [ ] ⚡⚡⚡ TIẾP THEO (10/12, chủ dự án nhắc lại): **Phase BQ1** trang Bản quyền đủ tác giả/đồng tác giả/contributors/phiên bản
-      (`docs/PLAN.md`, phiếu 20261125-BQ1). Sau đó REL1 R2c.
+- [ ] ⚡⚡⚡ ĐANG LÀM (10/12): **Phase BQ1** trang Bản quyền - phần trang XONG (PR feat/bq1-trang-ban-quyen); còn: gộp PR workflow
+      `tac-gia.yml` (làn C) + chạy `workflow_dispatch` xanh, phiếu `WEB` tới tsumind, điền Kết quả phiếu BQ1. Sau đó REL1 R2c.
 
 - [ ] ⚠ Quyết định chủ dự án 02/12 (phiếu NB1, tsumind-standards#184; quy ước chi tiết + cổng `check-network-egress` ra ở
       v12.0.0 kèm phiếu con): (1) dữ liệu TUYỆT ĐỐI ở thiết bị - sản phẩm chỉ GET bản kê phiên bản + tải gói cập nhật đã ký;
