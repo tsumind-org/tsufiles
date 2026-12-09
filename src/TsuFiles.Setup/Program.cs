@@ -59,8 +59,9 @@ internal static class Program
         foreach (var task in SetupTasks.UnknownNames(options.Tasks).Concat(SetupTasks.UnknownNames(options.MergeTasks)))
             log.Warn($"Unknown task ignored: {task}");
 
-        // TsuFiles (PRODUCT_POLICY mục 1): không có /LANG thì theo ngôn ngữ hiển thị của Windows, chưa có bản dịch thì tiếng Anh.
-        var texts = new SetupTexts(options.Language ?? TsuFiles.Core.ForkDefaults.DefaultLanguage);
+        // TsuFiles (ADR-0021, phiếu HD-0018): Setup luôn nói tiếng Việt - không theo ngôn ngữ Windows, /LANG= của script cũ
+        // hay ngôn ngữ bản cài trước ghi lại; /LANG= vẫn nhận (không báo lỗi) nhưng không đổi gì.
+        var texts = new SetupTexts(TsuFiles.Core.ForkDefaults.DefaultLanguage);
         try
         {
             if (!IsSupportedWindows())
@@ -119,8 +120,6 @@ internal static class Program
         }
 
         var previous = options.Portable ? null : PreviousInstall.Find(context.Registry, scope);
-        if (options.Language is null && previous?.Language is { } recorded)
-            texts.SetLanguage(recorded);
         var folder = previous?.Folder
                      ?? (options.Directory is { } dir ? Path.GetFullPath(Environment.ExpandEnvironmentVariables(dir)) : null)
                      ?? (options.Portable ? Path.Combine(Path.GetDirectoryName(exe)!, TsuFiles.Core.ForkDefaults.DataFolderName) : paths.DefaultInstallFolder(scope));
@@ -140,7 +139,7 @@ internal static class Program
             : [];
         var choices = new InstallChoices(folder, scope, tasks,
             engines.Where(e => e.e.Suggested && !e.Item2).Select(e => e.e.Id).ToList(),
-            texts.Language, LanguagePicked: options.Language is not null,
+            texts.Language,
             NoIcons: options.NoIcons, Portable: options.Portable, ForceClose: options.ForceCloseApplications);
         var runner = new SetupRunner(context, payload, previous);
 
@@ -156,7 +155,7 @@ internal static class Program
         else
         {
             var model = new SetupViewModel(texts, runner, payload.Manifest.Version, choices, previous, engines, modernMenu,
-                payload.Manifest.TotalSize + payload.Offset, languagePicked: options.Language is not null)
+                payload.Manifest.TotalSize + payload.Offset)
             {
                 LogFile = log.File,
             };
@@ -238,8 +237,6 @@ internal static class Program
         }
         var context = CreateContext(sandbox, paths, log, seeOtherAccounts: true);
         var hive = PreviousInstall.HiveOf(record.Scope);
-        if (options.Language is null && context.Registry.Get(hive, SetupNames.UninstallKey, SetupNames.LanguageValue)?.Text is { } language)
-            texts.SetLanguage(language);
         var needsAdmin = record.Scope == InstallScope.Machine && sandbox is null && !NativeMethods.IsElevated();
 
         // Phase 1: running from the install folder, which can't be deleted while this runs. Copy to %TEMP% and wait.

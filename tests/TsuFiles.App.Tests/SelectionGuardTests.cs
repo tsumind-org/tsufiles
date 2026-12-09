@@ -209,7 +209,6 @@ public class SelectionGuardTests
         AssertKeeps(theme, nameof(theme.Mode), () => theme.Mode, v => theme.Mode = v);
 
         var general = ActivatorUtilitiesCreate<GeneralPageViewModel>();
-        AssertKeeps(general, nameof(general.Language), () => general.Language, v => general.Language = v);
         AssertKeeps(general, nameof(general.DefaultLocation), () => general.DefaultLocation, v => general.DefaultLocation = v);
 
         var editor = new PresetEditorViewModel(store.FindPreset("to-png")!, loc);

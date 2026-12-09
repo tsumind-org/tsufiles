@@ -1,7 +1,7 @@
 // Kiểm tra bản build (ECOSYSTEM_IDENTITY mục 2.2 và 4): mọi trang có title đúng khuôn, og:site_name = TsuMIND, canonical
 // không www, description 120-160 ký tự, không CSS nội tuyến (CSP), script duy nhất là /theme.js nạp chặn trong <head>
 // trước stylesheet và được CSP cho phép, liên kết mở tab mới có rel đủ,
-// chỉ dùng gạch ngang ngắn trong chữ hiển thị (AGENTS.md mục 7), liên kết nội bộ không gãy; hreflang, JSON-LD trang chủ,
+// chỉ dùng gạch ngang ngắn trong chữ hiển thị (AGENTS.md mục 7), liên kết nội bộ không gãy; chỉ tiếng Việt (không hreflang, /en/* 301), JSON-LD trang chủ,
 // sitemap đủ trang (PRODUCT_POLICY 5.1).
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -50,11 +50,9 @@ function kiemTra(tep, html) {
     const chu = html.replace(/<pre[\s\S]*?<\/pre>/g, '').replace(/<[^>]+>/g, ' ');
     if (/[\u2013\u2014]/.test(chu)) loi.push(`${ten}: có em-dash/en-dash trong chữ hiển thị`);
   }
-  // hreflang (PRODUCT_POLICY 5.1): site chỉ tiếng Việt - mỗi trang tự trỏ vi + x-default về chính nó.
-  const canon = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
-  for (const lang of ['vi', 'x-default']) {
-    if (!html.includes(`<link rel="alternate" hreflang="${lang}" href="${canon}">`)) loi.push(`${ten}: thiếu hreflang ${lang} trỏ về canonical`);
-  }
+  // Chỉ tiếng Việt (ADR-0021, phiếu HD-0018): <html lang="vi">, không hreflang.
+  if (!/<html lang="vi"[\s>]/.test(html)) loi.push(`${ten}: thiếu <html lang="vi">`);
+  if (/hreflang=/.test(html)) loi.push(`${ten}: còn hreflang (site chỉ tiếng Việt, ADR-0021)`);
   // JSON-LD: chỉ trang chủ, đúng một khối SoftwareApplication đọc được; không chứa "<" thô (thoát thành \u003c).
   const ld = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => m[1]);
   if (ten === '/index.html') {
@@ -113,6 +111,11 @@ for (const [ten, duong] of lienKet) {
     else if (!Number.isInteger(build)) loi.push('ForkDefaults.cs: không thấy BuildNumber');
     else if (!(1 <= pb.toiThieu && pb.toiThieu <= pb.moiNhat && pb.moiNhat <= build))
       loi.push(`phien-ban.json: cần 1 <= toiThieu (${pb.toiThieu}) <= moiNhat (${pb.moiNhat}) <= BuildNumber (${build})`);
+  }
+  // /en/* (đường dẫn tiếng Anh cũ hay đoán) chuyển 301 về trang tiếng Việt (ADR-0021).
+  const redirects = existsSync(join(dist, '_redirects')) ? readFileSync(join(dist, '_redirects'), 'utf8') : '';
+  for (const dong of ['/en / 301', '/en/* / 301']) {
+    if (!redirects.split('\n').some((d) => d.trim().replace(/\s+/g, ' ') === dong)) loi.push(`_redirects: thiếu "${dong}"`);
   }
   const headers = readFileSync(join(dist, '_headers'), 'utf8');
   if (!/\/phien-ban\.json\n(?:  .+\n)*  Cache-Control: public, max-age=300/.test(headers)) loi.push('_headers: phien-ban.json cần Cache-Control max-age=300');

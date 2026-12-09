@@ -155,60 +155,31 @@ public partial class LocalizationTests
         Assert.Empty(missing);
     }
 
+    // ADR-0021 (phiếu HD-0018): TsuFiles chỉ nói tiếng Việt, không hỏi ngôn ngữ hệ điều hành; mọi giá trị không phải mã
+    // ngôn ngữ kèm theo (auto, ngôn ngữ bản cũ từng có, rỗng) là tiếng Việt.
     [Theory]
-    [InlineData("vi-VN", "vi")]
-    [InlineData("vi", "vi")]
-    [InlineData("VI-vn", "vi")]
-    [InlineData("vin-TZ", "en")]
-    [InlineData("en-US", "en")]
-    // Languages earlier versions shipped now open in English (phiếu TG1).
-    [InlineData("ko-KR", "en")]
-    [InlineData("zh-CN", "en")]
-    [InlineData("pt-BR", "en")]
-    [InlineData("ar-EG", "en")]
-    [InlineData("sv-SE", "en")]
-    [InlineData("", "en")] // Linux without LANG: the invariant culture
-    public void Auto_follows_the_language_the_user_reads_the_os_in(string os, string expected) =>
-        Assert.Equal(expected, LocalizationService.Resolve("auto", () => os));
-
-    [Theory]
-    [InlineData("vi")]
-    [InlineData("en")]
-    public void A_chosen_language_is_kept_whatever_the_os_is_in(string chosen) =>
-        // The OS isn't even asked: the user picked the language in Settings.
-        Assert.Equal(chosen, LocalizationService.Resolve(chosen, () => throw new InvalidOperationException("asked the OS")));
+    [InlineData("auto")]
+    [InlineData("vi-VN")]
+    [InlineData("en-US")]
+    [InlineData("ko")]
+    [InlineData("zh-CN")]
+    [InlineData("")]
+    public void Anything_but_an_explicit_code_is_vietnamese(string setting) =>
+        Assert.Equal("vi", LocalizationService.Resolve(setting));
 
     [Fact]
-    public void Auto_is_not_the_language_filee_switched_to()
-    {
-        // Filee sets the current UI culture to the language it shows; "auto" must still mean the user's own.
-        var before = LocalizationService.Resolve("auto");
-        var shown = before == "vi" ? "en-US" : "vi-VN";
-        var culture = System.Globalization.CultureInfo.CurrentUICulture;
-        try
-        {
-            System.Globalization.CultureInfo.CurrentUICulture = System.Globalization.CultureInfo.GetCultureInfo(shown);
-            Assert.Equal(before, LocalizationService.Resolve("auto"));
-        }
-        finally
-        {
-            System.Globalization.CultureInfo.CurrentUICulture = culture;
-        }
-    }
-
-    [Fact]
-    public void Vietnamese_is_offered_under_its_own_name()
+    public void Vietnamese_is_shipped_under_its_own_name()
     {
         Assert.Contains(("vi", "Tiếng Việt"), LocalizationService.Languages);
         Assert.Equal("vi", LocalizationService.Resolve("VI"));
     }
 
     [Fact]
-    public void Only_vietnamese_and_english_ship()
+    public void English_stays_only_as_the_upstream_fallback()
     {
+        // Tệp dịch tiếng Anh của upstream giữ làm nguồn dự phòng (phiếu HD-0018: fork giữ bản dịch upstream).
         Assert.Equal(["vi", "en"], LocalizationService.Languages.Select(l => l.Code));
-        Assert.Equal("en", LocalizationService.Resolve("ko", () => "en-US"));
-        Assert.Equal("vi", LocalizationService.Resolve("zh-CN", () => "vi-VN"));
+        Assert.Equal("en", LocalizationService.Resolve("en"));
     }
 
     /// <summary>Only Noto Sans is embedded; other scripts in file names take the system's fonts.</summary>

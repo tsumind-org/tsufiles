@@ -103,7 +103,7 @@ public class UpgradeFrom241Tests
         Assert.Equal(m.New, DataLocations.ResolveUserDataFolder(m.AppData, publisherLayout: true));
         var after = new UserDataStore(m.New);
         after.Load();
-        Assert.Equal("en", after.Settings.Language);
+        Assert.Equal("vi", after.Settings.Language); // ADR-0021: tiếng Anh của 2.4.1 thành tiếng Việt
         Assert.Equal(presetCount, after.Presets.Count);
         Assert.DoesNotContain(after.Presets, p => p.Id == removed);
         Assert.Contains(after.History, h => h.JobId == "job-241");

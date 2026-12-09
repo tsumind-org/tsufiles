@@ -113,7 +113,9 @@ public partial class SetupWindow : Window
                 ShowState();
                 break;
             case nameof(SetupViewModel.OptionsOpen) when _model.OptionsOpen:
-                LanguageBox.Focus();
+                // TsuFiles (ADR-0021): no language picker any more; the first control of the sheet takes the focus.
+                Sheet.GetLogicalDescendants().OfType<InputElement>()
+                    .FirstOrDefault(e => e.Focusable && e.IsEffectivelyVisible && e.IsEffectivelyEnabled)?.Focus();
                 break;
             case nameof(SetupViewModel.OptionsOpen):
                 FocusPrimary();

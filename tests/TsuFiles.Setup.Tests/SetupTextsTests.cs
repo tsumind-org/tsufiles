@@ -33,20 +33,20 @@ public partial class SetupTextsTests
         Assert.NotEqual("Install", new SetupTexts("vi")["installer.install"]);
     }
 
+    // ADR-0021 (phiếu HD-0018): Setup nói tiếng Việt, không hỏi ngôn ngữ Windows; /LANG= của script cũ hay ngôn ngữ một
+    // bản cũ từng có là tiếng Việt. Mã "en" kèm theo vẫn là tiếng Anh (bản dịch upstream, chỉ test dùng).
     [Theory]
-    [InlineData(null, "vi-VN", "vi")]
-    [InlineData("auto", "vi-VN", "vi")]
-    [InlineData("auto", "en-US", "en")]
-    [InlineData("vi", "en-US", "vi")]
-    [InlineData("VI-vn", "en-US", "vi")]
-    [InlineData("en", "vi-VN", "en")]
-    // An older script's /LANG= with a language no longer shipped (phiếu TG1): English.
-    [InlineData("ko", "vi-VN", "en")]
-    [InlineData("zhcn", "en-US", "en")]
-    [InlineData(null, "pt-BR", "en")]
-    [InlineData(null, "vin-TZ", "en")]
-    public void Languages_resolve_like_the_app_and_like_inno_setup(string? setting, string windows, string expected) =>
-        Assert.Equal(expected, SetupTexts.Resolve(setting, () => windows));
+    [InlineData(null, "vi")]
+    [InlineData("auto", "vi")]
+    [InlineData("vi", "vi")]
+    [InlineData("VI", "vi")]
+    [InlineData("vi-VN", "vi")]
+    [InlineData("ko", "vi")]
+    [InlineData("zhcn", "vi")]
+    [InlineData("en-US", "vi")]
+    [InlineData("en", "en")]
+    public void Every_setting_but_an_explicit_code_is_vietnamese(string? setting, string expected) =>
+        Assert.Equal(expected, SetupTexts.Resolve(setting));
 
     [Fact]
     public void Texts_fall_back_to_english_and_format()
@@ -85,8 +85,8 @@ public partial class SetupTextsTests
             Assert.True(resources.TryGetResource("installer.install", null, out var install));
             Assert.Equal(texts["installer.install"], install);
             Assert.NotEqual("Install", install);
-            Assert.True(resources.TryGetResource("general.language", null, out var language));
-            Assert.Equal(texts["general.language"], language);
+            Assert.True(resources.TryGetResource("general.start_with_system", null, out var startWithSystem));
+            Assert.Equal(texts["general.start_with_system"], startWithSystem);
             Assert.Equal("kept", resources["unrelated"]);
         }
         finally

@@ -104,12 +104,12 @@ public class NightOwlThemeTests
         var legacy = Directory.CreateTempSubdirectory("tsufiles-owl-").FullName;
         try
         {
-            // PRODUCT_POLICY mục 1: bản cài mới = Cú đêm, sáng/tối và ngôn ngữ theo hệ điều hành.
+            // Bản cài mới = Cú đêm, sáng/tối theo hệ điều hành; ngôn ngữ luôn tiếng Việt (ADR-0021).
             var store = new UserDataStore(fresh);
             store.Load();
             Assert.Equal(ThemeStyle.NightOwl, store.Settings.Theme.Style);
             Assert.Equal(ThemeMode.System, store.Settings.Theme.Mode);
-            Assert.Equal("auto", store.Settings.Language);
+            Assert.Equal("vi", store.Settings.Language);
 
             // Máy đã cài 2.4.x: settings.json ghi rõ lựa chọn (kể cả mặc định cũ vi + Tối) ⇒ giữ nguyên.
             File.WriteAllText(Path.Combine(existing, "settings.json"),

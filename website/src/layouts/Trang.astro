@@ -53,10 +53,7 @@ const dangO = (href: string) => duongDan.startsWith(href);
     <link rel="preload" href="/fonts/lexend-600-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/lexend-600-vietnamese.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="canonical" href={url}>
-    <!-- hreflang (PRODUCT_POLICY 5.1 điểm 5): site hiện chỉ có tiếng Việt (/code-signing-policy/ viết tiếng Anh nhưng không
-         phải bản dịch); thêm cặp vi/en khi có bản tiếng Anh thật - không trỏ en vào trang tiếng Việt -->
-    <link rel="alternate" hreflang="vi" href={url}>
-    <link rel="alternate" hreflang="x-default" href={url}>
+    <!-- Chỉ tiếng Việt (ADR-0021, phiếu HD-0018): không hreflang, không bộ chuyển ngôn ngữ; /en/* chuyển 301 (public/_redirects) -->
     <meta property="og:site_name" content="TsuMIND">
     <meta property="og:type" content="website">
     <meta property="og:locale" content="vi_VN">

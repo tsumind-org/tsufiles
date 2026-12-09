@@ -6,7 +6,7 @@ maintainer registers the project at <https://www.bestpractices.dev/en/projects/n
 14/11/2026 (ticket `logs/handover/20261113-03`); keep it in step with the repository when a fact changes.
 
 **Granted: passing, 100% (15/11/2026), project id `16719`** - <https://www.bestpractices.dev/projects/16719>. Badge
-shown in `README.md` and `README.en.md`. Re-checked 03/12/2026 (ticket HH1): `homepage_url` moved from the old domain to `https://files.tsumind.com`,
+shown in `README.md`. Re-checked 03/12/2026 (ticket HH1): `homepage_url` moved from the old domain to `https://files.tsumind.com`,
 every evidence file still exists, still passing 100% (silver 13%). One suggested criterion is honestly Unmet: `dynamic_analysis_unsafe` (the C
 Explorer menu extension is not run under AddressSanitizer yet). Edit the entry whenever a fact below changes.
 
@@ -18,18 +18,18 @@ The exact answers submitted (status + justification per criterion) are in
 
 | Criterion | Answer | Evidence |
 | --- | --- | --- |
-| `description_good` | Met | README.en.md first paragraph: offline file converter for 260+ formats |
-| `interact` | Met | Issues, Discussions and security advisories linked from README.en.md |
+| `description_good` | Met | README.md first paragraph: offline file converter for 260+ formats |
+| `interact` | Met | Issues, Discussions and security advisories linked from README.md |
 | `contribution` | Met | [CONTRIBUTING.md](../CONTRIBUTING.md) |
 | `contribution_requirements` | Met | CONTRIBUTING.md "Code style", "Tests", "Pull requests"; PR template |
 | `floss_license` | Met | MIT, [LICENSE](../LICENSE) (keeps the original copyright notice, as MIT requires) |
 | `floss_license_osi` | Met | MIT is OSI-approved |
 | `license_location` | Met | `LICENSE` at the repository root |
-| `documentation_basics` | Met | README.en.md, <https://files.tsumind.com/huong-dan/>, `docs/` |
+| `documentation_basics` | Met | README.md, <https://files.tsumind.com/huong-dan/>, `docs/` |
 | `documentation_interface` | Met | Command line reference <https://files.tsumind.com/dong-lenh/>, `tsufiles help` |
 | `sites_https` | Met | github.com and files.tsumind.com are HTTPS only |
 | `discussion` | Met | GitHub Issues + Discussions (searchable, URL-addressable, no proprietary client) |
-| `english` | Met | README.en.md, code comments and issues accepted in English |
+| `english` | Met | Code comments in English; issues and security reports accepted in English (product text is Vietnamese only, ADR-0021) |
 | `maintained` | Met | Releases 2.4.0-vn.1 (11/11/2026), 2.4.1-vn.1 (14/11/2026); Dependabot PRs merged |
 
 ## Change control

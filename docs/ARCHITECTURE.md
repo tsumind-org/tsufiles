@@ -752,7 +752,8 @@ Worker `tsufiles`; deploy và token: `website/README.md`).
   là dữ liệu, CSP không chặn); kiểm axe-core WCAG 2.2 AA + nút đổi giao diện + ngân sách tốc độ (`check:perf`: LCP <= 2,5
   giây, JS <= 170 KB gzip, CLS <= 0,1, giả lập 4G chậm + CPU chậm 4 lần) trong CI (`.github/workflows/website.yml`).
 - **Lệch có lý do với mục 5.1** (Phase NN1-W):
-  - `hreflang`: chỉ `vi` + `x-default` tự trỏ - site chưa có bản tiếng Anh, không trỏ `en` vào trang tiếng Việt.
+  - Không `hreflang` (bộ quy ước ADR-0021, phiếu HD-0018): site chỉ tiếng Việt, `<html lang="vi">`; `/en`, `/en/*` chuyển 301 về
+    trang chủ (`website/public/_redirects`); `check-dist.mjs` giữ cả ba điều.
   - Ảnh OG giữ `/og-image.png`: `BRAND_ASSETS.md` mục 12 (`MUST`) và mẫu `<head>` `ECOSYSTEM_IDENTITY.md` 2.2 dùng tên
     này; `PRODUCT_POLICY.md` 5.1 ghi `/og.png` - đã báo bộ quy ước, đổi theo khi hai văn bản thống nhất.
   - Header tài khoản `ECOSYSTEM_IDENTITY.md` 4.3 chỉ áp cho "site có đăng nhập": TsuFiles không có tài khoản (hạng C) nên

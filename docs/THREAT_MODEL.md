@@ -81,7 +81,7 @@ ngoài chạy tiến trình riêng.
 
 | STRIDE | Mối đe dọa | Lớp phòng thủ |
 | --- | --- | --- |
-| T | Biến môi trường/đối số lạ (`TSUFILES_LANG`...) | Danh sách trắng, giá trị lạ về mặc định; khoá JSON đầu ra ổn định (script ngoài phụ thuộc) |
+| T | Biến môi trường/đối số lạ (`TSUFILES_DATA_DIR`...; `TSUFILES_LANG` không còn đọc, ADR-0021) | Danh sách trắng, giá trị lạ về mặc định; khoá JSON đầu ra ổn định (script ngoài phụ thuộc) |
 | D | Vòng lặp chuyển đổi trong thư mục theo dõi | `Watching/FolderWatcher.cs`: chỉ nhận tệp đã ổn định, bỏ thư mục kết quả/bản gốc và tệp tạm |
 | T | Tệp được ghi dở/tráo giữa chừng | Chờ kích thước + thời gian ổn định và mở không chia sẻ (Windows) trước khi đọc |
 | S | Tiến trình khác giả phiên bản đang chạy (mutex + named pipe) | `App/Services/SingleInstance.cs`: tên theo người dùng (Windows `Local\`, theo phiên); tin nhắn chỉ là danh sách đường dẫn, xử lý như đầu vào thường |

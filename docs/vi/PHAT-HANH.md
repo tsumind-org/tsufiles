@@ -60,9 +60,9 @@
 
 1. Cập nhật `Version`, `ForkDefaults.BuildNumber` (+1 so với bản trước), `CHANGELOG.md`; chạy đủ kiểm tra cục bộ:
    `dotnet test`, `python3 -I tools/check_i18n_vi.py`.
-   Mục CHANGELOG của bản: khối `<!-- update ... -->` (trình cập nhật đọc), rồi `### English summary` (vài gạch đầu
-   dòng tiếng Anh: thay đổi chính, gãy tương thích, cách kiểm SHA256SUMS/chứng thực) và `### Chi tiết (tiếng Việt)`.
-   Ghi chú tiếng Anh là yêu cầu của kế hoạch uy tín công khai (phiếu `20261113-03`, P1.2).
+   Mục CHANGELOG của bản: khối `<!-- update ... -->` (trình cập nhật đọc; chỉ dòng `vi:`) rồi `### Chi tiết (tiếng Việt)`.
+   Chỉ tiếng Việt (bộ quy ước ADR-0021, phiếu HD-0018): không còn `### English summary` / dòng `en:` - thay yêu cầu ghi chú
+   tiếng Anh của phiếu `20261113-03` P1.2.
    Đường mạng (bộ quy ước ADR-0008, phiếu NB1R): `.standards/scripts/check-network-egress.sh` phải ĐẠT; trên máy Windows
    thử bản dựng ứng viên (a) **chế độ máy bay**: chuyển đổi tệp, mở Cài đặt, xem lịch sử, kéo tệp từ trình duyệt - đủ tính
    năng, chỉ kiểm cập nhật/tải engine báo không có mạng; (b) **đo proxy** (Fiddler/mitmproxy làm proxy hệ thống, mở app,

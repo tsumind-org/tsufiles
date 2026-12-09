@@ -10,7 +10,7 @@ internal static class Help
     public static string Version =>
         typeof(Help).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0] ?? "?";
 
-    /// <summary>Trợ giúp theo ngôn ngữ dòng lệnh (CliLanguage): ngôn ngữ hệ thống, hoặc TSUFILES_LANG=vi|en.</summary>
+    /// <summary>Trợ giúp bằng ngôn ngữ dòng lệnh (CliLanguage: tiếng Việt, ADR-0021).</summary>
     public static string Text(string? command) => Text(command, CliLanguage.Current);
 
     internal static string Text(string? command, string language) =>
@@ -97,8 +97,6 @@ internal static class Help
 
         Preset và engine dùng chung với ứng dụng TsuFiles. Mã thoát: 0 không có lỗi (kể cả tệp bị bỏ qua),
         1 có tệp lỗi hoặc bị hủy, 2 sai tham số hoặc thiếu đầu vào, 3 không có gì để chuyển đổi.
-
-        Ngôn ngữ: theo ngôn ngữ hệ thống; đặt biến môi trường TSUFILES_LANG=vi hoặc TSUFILES_LANG=en để chọn.
 
         """;
 

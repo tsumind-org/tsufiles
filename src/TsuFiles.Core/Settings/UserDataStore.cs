@@ -89,11 +89,10 @@ public sealed class UserDataStore
         if (fresh)
         {
             Settings.TurnedOffFields = FormatFields.All.Where(f => f.CanTurnOff && !f.OnByDefault).Select(f => f.Id).ToList();
-            // TsuFiles (ADR-0003, PRODUCT_POLICY mục 1): bản cài mới mở bằng kiểu Cú đêm, sáng/tối và ngôn ngữ theo hệ điều
-            // hành. Máy đã cài có settings.json ghi rõ ngôn ngữ + giao diện đang dùng nên không đổi.
+            // TsuFiles (ADR-0003): bản cài mới mở bằng kiểu Cú đêm, sáng/tối theo hệ điều hành. Máy đã cài có settings.json
+            // ghi rõ giao diện đang dùng nên không đổi.
             Settings.Theme.Style = ThemeStyle.NightOwl;
             Settings.Theme.Mode = ThemeMode.System;
-            Settings.Language = ForkDefaults.DefaultLanguage;
         }
         Presets = Read(PresetsPath, TsuFilesJsonContext.Default.ListPreset) ?? BuiltInData.CreatePresets();
         Profiles = Read(ProfilesPath, TsuFilesJsonContext.Default.ListToolbarProfile) ?? BuiltInData.CreateProfiles();
@@ -503,10 +502,8 @@ internal static class SettingsMigrations
         if (settings.SchemaVersion < 75 && settings.CloseAction == CloseAction.Ask)
             settings.CloseAction = CloseAction.Tray;
 
-        // v76 (TsuFiles, phiếu TG1): only Vietnamese and English ship. A language earlier versions shipped ("ko",
-        //      "zh-CN", …) becomes "auto": Vietnamese on a Vietnamese system, English elsewhere.
-        if (settings.SchemaVersion < 76 && settings.Language is not ("auto" or "vi" or "en"))
-            settings.Language = "auto";
+        // v76 (TsuFiles, phiếu TG1): only Vietnamese and English ship. Since ADR-0021 every language becomes Vietnamese at
+        //      the end of Apply.
 
         // v77 (TsuFiles, phiếu TG1 G2): the engines that duplicated another one are gone: Pandoc (the built-in Markdown,
         //      DOCX and HWPX writers), calibre (the built-in e-book engine), Apple Vision (Tesseract) and Unhwp (rhwp).
@@ -573,6 +570,10 @@ internal static class SettingsMigrations
 
         if (settings.Triggers.Count == 0)
             settings.Triggers = TriggerGesture.Defaults();
+
+        // TsuFiles (ADR-0021, phiếu HD-0018): chỉ tiếng Việt. Mọi lần nạp, không theo số lược đồ: lựa chọn "en"/"auto" của
+        //      bản 2.4.x, hay một settings.json sửa tay, đều mở bằng tiếng Việt - không lỗi, không hỏi lại.
+        settings.Language = ForkDefaults.DefaultLanguage;
 
         settings.SchemaVersion = AppSettings.CurrentSchemaVersion;
     }

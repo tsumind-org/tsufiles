@@ -54,17 +54,6 @@
           </DockPanel>
           <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" Padding="0,0,10,0">
             <StackPanel Spacing="14">
-              <DockPanel>
-                <ComboBox x:Name="LanguageBox" DockPanel.Dock="Right" MinWidth="170" ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage}">
-                  <ComboBox.ItemTemplate>
-                    <DataTemplate x:DataType="vm:LanguageItem">
-                      <TextBlock Text="{Binding Name}" />
-                    </DataTemplate>
-                  </ComboBox.ItemTemplate>
-                </ComboBox>
-                <TextBlock VerticalAlignment="Center" Text="{DynamicResource installer.language}" />
-              </DockPanel>
-
               <StackPanel Spacing="4" IsVisible="{Binding IsFresh}">
                 <TextBlock Classes="label" Text="{DynamicResource installer.options.folder}" />
                 <DockPanel>

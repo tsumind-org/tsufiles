@@ -477,10 +477,14 @@ không cần bản cầu nối; Scoop qua phiếu HD-0063 ở `scoop-bucket`, á
       (`checkver`/`autoupdate` ở `tsumind-org/scoop-bucket` - phiếu nếu repo khác), `/tai-ve/`, khối "Cài bằng lệnh" đổi CÙNG PR (2.4 điểm 4)
 - [x] Thêm tệp gộp `SHA256SUMS` (PACKAGING 4.1) - chỉ THÊM, không đổi tệp updater đọc
 
-**R1 - Chỉ tiếng Việt** (phiếu HD-0018, ADR-0021): PR riêng `refactor(i18n): chỉ giữ tiếng Việt (ADR-0021)`
-- [ ] Lần chạy đầu luôn `vi`, bỏ mục chọn Ngôn ngữ, lựa chọn đã lưu `en` ⇒ `vi`; giữ tệp dịch upstream (fork); CLI `TSUFILES_LANG`
+**R1 - Chỉ tiếng Việt** (phiếu HD-0018, ADR-0021): PR riêng `refactor(i18n): chỉ giữ tiếng Việt (ADR-0021)` - XONG 09/12 (PR R1)
+- [x] Lần chạy đầu luôn `vi`, bỏ mục chọn Ngôn ngữ, lựa chọn đã lưu `en` ⇒ `vi`; giữ tệp dịch upstream (fork); CLI `TSUFILES_LANG`
       theo phiếu; CHANGELOG/ghi chú phát hành bỏ `### English summary` (sửa `PHAT-HANH.md` mục 3 bước 1 cho khớp)
-- [ ] Website: `lang="vi"`, gỡ `hreflang` (sửa mục "Lệch có lý do" ở `docs/ARCHITECTURE.md`), `/en/*` ⇒ 301
+      (`UserDataStore.Load` đặt `language` = `vi` mỗi lần nạp; App/Setup/CLI không dò ngôn ngữ hệ thống; `TSUFILES_LANG`, `/LANG=`,
+      `--language` vẫn nhận nhưng không tác dụng; bỏ hộp chọn ở Cài đặt → Chung và Setup; gỡ `README.en.md`, `MacOSLocale`,
+      `NativeMethods.UiLanguage`; `en.json` upstream giữ làm dự phòng chuỗi thiếu; script Linux 2.4.1 giữ nguyên - ADR-0008)
+- [x] Website: `lang="vi"`, gỡ `hreflang` (sửa mục "Lệch có lý do" ở `docs/ARCHITECTURE.md`), `/en/*` ⇒ 301
+      (`public/_redirects`; `check-dist.mjs` kiểm `lang="vi"`, không `hreflang`, có hai dòng 301)
 
 **R2 - Cổng phiên bản + toàn vẹn** (INT1 đợt 2, HD9R, CN2e; `APP_INTEGRITY.md` 2.1-2.7, 8.1):
 - [ ] Cổng phiên bản theo bản kê chung (`platforms` + `paused`), modal khoá, chuyển tiếp `website/public/phien-ban.json` (2.5)

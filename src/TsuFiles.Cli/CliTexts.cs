@@ -1,6 +1,6 @@
 // TsuFiles: văn bản của dòng lệnh, đọc từ file dịch của ứng dụng (nhúng sẵn): thông báo lỗi của từng file và tên
-// các preset có sẵn. Tiếng Việt (vi.json) khi hệ thống dùng tiếng Việt, ngoài ra tiếng Anh; thiếu chuỗi nào thì lấy tiếng
-// Anh (en.json). Biến môi trường TSUFILES_LANG=vi|en thắng ngôn ngữ hệ thống (xem CliLanguage).
+// các preset có sẵn. Luôn tiếng Việt (vi.json, ADR-0021 - không dò ngôn ngữ hệ thống, không biến môi trường chọn ngôn
+// ngữ); thiếu chuỗi nào thì lấy bản tiếng Anh kế thừa từ upstream (en.json).
 
 using System.Globalization;
 using System.Text.Json;
@@ -9,25 +9,16 @@ using TsuFiles.Core.Localization;
 
 namespace TsuFiles.Cli;
 
-/// <summary>Ngôn ngữ của dòng lệnh: "vi" hoặc "en", mặc định theo ngôn ngữ hệ thống (PRODUCT_POLICY mục 1).</summary>
+/// <summary>Ngôn ngữ của dòng lệnh: luôn "vi" (ADR-0021, phiếu HD-0018).</summary>
 internal static class CliLanguage
 {
-    /// <summary>Biến môi trường chọn ngôn ngữ dòng lệnh.</summary>
-    public const string EnvironmentVariable = "TSUFILES_LANG";
-
-    /// <summary>Ngôn ngữ đang dùng. Chỉ nhận danh sách trắng "vi" | "en"; giá trị lạ theo ngôn ngữ hệ thống.</summary>
-    public static string Current { get; set; } =
-        FromEnvironment(Environment.GetEnvironmentVariable(EnvironmentVariable), CultureInfo.CurrentUICulture.Name);
+    /// <summary>
+    /// Ngôn ngữ đang dùng: <see cref="ForkDefaults.DefaultLanguage"/>. Chỉ test kế thừa từ upstream (kiểm câu tiếng Anh)
+    /// đặt "en"; sản phẩm không có đường nào chọn tiếng Anh.
+    /// </summary>
+    public static string Current { get; set; } = ForkDefaults.DefaultLanguage;
 
     public static bool IsVietnamese => Current == "vi";
-
-    internal static string FromEnvironment(string? value, string? systemLanguage) =>
-        value?.Trim().ToLowerInvariant() switch
-        {
-            "en" or "en-us" or "english" => "en",
-            "vi" or "vi-vn" or "vietnamese" => "vi",
-            _ => ForkDefaults.CommandLineLanguage(systemLanguage),
-        };
 
     /// <summary>Chọn câu theo ngôn ngữ đang dùng.</summary>
     public static string T(string vietnamese, string english) => ForkDefaults.Brand(IsVietnamese ? vietnamese : english);

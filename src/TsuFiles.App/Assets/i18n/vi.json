@@ -511,8 +511,6 @@
   "format.category.Geo": "Không gian địa lý",
 
   "general.title": "Chung",
-  "general.language": "Ngôn ngữ",
-  "general.language_auto": "Mặc định của hệ thống",
   "general.start_with_system": "Khởi động TsuFiles khi tôi đăng nhập",
   "general.show_in_dock": "Hiện TsuFiles trong Dock",
   "general.show_menu_bar_icon": "Hiện TsuFiles trên thanh menu",
@@ -1255,7 +1253,6 @@
   "installer.welcome.fresh": "Trình cài đặt sẽ cài TsuFiles {0} trên máy tính này.",
   "installer.welcome.update": "TsuFiles {0} đã được cài đặt.\nTrình cài đặt sẽ cập nhật lên {1}; cài đặt, cấu hình sẵn và bộ xử lý của bạn được giữ nguyên.",
   "installer.welcome.license": "TsuFiles miễn phí và mã nguồn mở (giấy phép MIT).",
-  "installer.language": "Ngôn ngữ",
   "installer.options.title": "Tùy chọn",
   "installer.options.folder": "Thư mục cài đặt",
   "installer.options.browse": "Thay đổi…",

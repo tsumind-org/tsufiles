@@ -142,10 +142,10 @@ public sealed class AppSettings
     public int SchemaVersion { get; set; } = CurrentSchemaVersion;
 
     /// <summary>
-    /// <c>"auto"</c>, <c>"vi"</c> or <c>"en"</c> (other languages are no longer shipped: settings v76). TsuFiles: bản cài mới nhận <see cref="ForkDefaults.DefaultLanguage"/>
-    /// ("auto") ở UserDataStore.Load; giá trị của lớp giữ tiếng Việt cho settings.json thiếu trường này (máy đã cài).
+    /// Luôn <see cref="ForkDefaults.DefaultLanguage"/> ("vi", ADR-0021): UserDataStore.Load đặt lại giá trị đã lưu khác
+    /// ("auto", "en" của bản 2.4.x). Giữ trường để settings.json của bản cũ vẫn đọc được.
     /// </summary>
-    public string Language { get; set; } = ForkDefaults.LegacyLanguage;
+    public string Language { get; set; } = ForkDefaults.DefaultLanguage;
 
     public bool StartWithSystem { get; set; } = true;
 

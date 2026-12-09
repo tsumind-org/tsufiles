@@ -1,4 +1,4 @@
-// General settings: language, start-up, Explorer integration, preset library import/export. Updates are on the About page.
+// General settings: start-up, Explorer integration, preset library import/export. Updates are on the About page.
 
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -28,12 +28,6 @@ public sealed partial class GeneralPageViewModel : ObservableObject, IDisposable
         _log = log;
         _integration = integration;
 
-        Languages =
-        [
-            new Choice<string>("auto", loc["general.language_auto"]),
-            .. LocalizationService.Languages.Select(l => new Choice<string>(l.Code, l.NativeName)),
-        ];
-        _language = Languages.FirstOrDefault(l => l.Value == store.Settings.Language) ?? Languages[0];
         _startWithSystem = store.Settings.StartWithSystem;
         _showInDock = store.Settings.ShowInDock;
         _showMenuBarIcon = store.Settings.ShowMenuBarIcon;
@@ -59,7 +53,6 @@ public sealed partial class GeneralPageViewModel : ObservableObject, IDisposable
         RefreshModernMenu();
     }
 
-    public IReadOnlyList<Choice<string>> Languages { get; }
     public string DataFolder => _store.Directory;
     public bool IsWindows => OperatingSystem.IsWindows();
     public bool HasSystemIntegration => _platform is not NullPlatformServices;
@@ -144,7 +137,6 @@ public sealed partial class GeneralPageViewModel : ObservableObject, IDisposable
 
     partial void OnZipGeoResultsChanged(bool value) => Save(s => s.ZipGeoResults = value);
 
-    [ObservableProperty] private Choice<string> _language;
     [ObservableProperty] private bool _startWithSystem;
     [ObservableProperty] private bool _showInDock;
     [ObservableProperty] private bool _showMenuBarIcon;
@@ -167,11 +159,6 @@ public sealed partial class GeneralPageViewModel : ObservableObject, IDisposable
     public bool CanAddModernMenu => !ModernMenuBusy && ModernMenuState is ModernContextMenuState.Off or ModernContextMenuState.Outdated;
     public bool CanRemoveModernMenu => !ModernMenuBusy && ModernMenuState is ModernContextMenuState.On or ModernContextMenuState.Outdated;
 
-    partial void OnLanguageChanged(Choice<string>? oldValue, Choice<string> newValue)
-    {
-        if (!Choices.Restore(oldValue, newValue, v => Language = v))
-            Save(s => s.Language = newValue.Value);
-    }
     partial void OnStartWithSystemChanged(bool value) => Save(s => s.StartWithSystem = value);
 
     partial void OnShowInDockChanged(bool value)
