@@ -1,0 +1,37 @@
+{
+  "v": 1,
+  "type": "tsumind-key-continuity",
+  "product": "tsufiles",
+  "effective_date": "2026-11-30",
+  "rename": {
+    "brand_from": "TsuDEV",
+    "brand_to": "TsuMIND",
+    "names_from": [
+      "tsudev-files"
+    ],
+    "name_to": "tsufiles",
+    "repo_from": "https://github.com/tsudev-org/tsudev-files",
+    "repo_to": "https://github.com/tsumind-org/tsufiles"
+  },
+  "keys": [
+    {
+      "id": "tsufiles-updater",
+      "alg": "ecdsa-p256",
+      "purpose": "updater",
+      "public_key": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEd6wff/VGVI01nwgKA80+DWbDGj9hj3sw2n6nBnj6UggzGd99dK7IMLX78y0T3bJHNaapYIw9n0BLcItu4DIKZQ==",
+      "fingerprint": "sha256:f8fe2e047cf3349b67a7c8206492e83d351eafd25c08c9cf434af497db0bdaee",
+      "changed": false,
+      "note": "Khoá CHÍNH ký các tệp SHA256SUMS (.sig = base64 r||s 64 byte, ECDSA P-256/SHA-256) mà trình cập nhật kiểm trước khi cài. Ghim trong Directory.Build.props từ bản 2.4.0-vn.1 (repo tsudev-org/tsudev-files, phần tử FileeUpdatePublicKey), cùng giá trị ở 2.4.1-vn.1 (TsuFilesUpdatePublicKey) và mọi bản sau."
+    },
+    {
+      "id": "tsufiles-updater-du-phong",
+      "alg": "ecdsa-p256",
+      "purpose": "updater",
+      "public_key": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEDIZVfR6jIH6mPS0rms+ItGa7XemToWxpGik9FXuCum0L4YvqSyU3+afzy2oLeB1X2wS3hQaJ4ynLzaA3Up0ewQ==",
+      "fingerprint": "sha256:ca8e991e958eae3358c3a6b9272e550bf055e98c5bde02c213f120d95e54dbd8",
+      "changed": false,
+      "note": "Khoá DỰ PHÒNG cất ngoại tuyến (vòng khoá UQ3), ghim cạnh khoá chính ở mã nguồn từ 01/12/2026, CHƯA có trong bản đã phát hành nào (vào app từ bản đầu khuôn 26.M.DDNN); chỉ dùng để ký khi khoá chính mất hoặc lộ. Không phải khoá mới thay khoá cũ: khoá chính vẫn hiệu lực."
+    }
+  ],
+  "statement": "TsuDEV đổi tên thành TsuMIND (ngày hiệu lực ở trên); repo tsudev-org/tsudev-files nay là tsumind-org/tsufiles. TsuFiles vẫn do cùng chủ dự án phát triển và phát hành; mọi khoá ký liệt kê trong tệp này GIỮ NGUYÊN, không đổi theo tên. Tệp này được ký bằng chính từng khoá đó: bản phát hành ký bằng khoá khác, hoặc tuyên bố không kèm đủ chữ ký hợp lệ, là KHÔNG chính thức."
+}

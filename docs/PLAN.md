@@ -504,9 +504,12 @@ không cần bản cầu nối; Scoop qua phiếu HD-0063 ở `scoop-bucket`, á
 - [ ] Rà phần cổng không đọc được (.NET/Inno): cài theo người dùng, dữ liệu `%APPDATA%\TsuMIND\TsuFiles`, cập nhật không mở trình duyệt, đúng
       kiến trúc; điền Kết quả HD-0074
 
-**R3 - Liên tục khoá ký** (phiếu DP-0005, hạn **18/12/2026**):
-- [ ] Kiểm kê khoá ký tự quản (updater ECDSA chính + dự phòng); soạn `docs/key-continuity/tsufiles.json` từ khoá CÔNG KHAI đã phát
-      hành, vân tay bằng `--van-tay`; bước ký tuyên bố là việc 👤 (agent không chạm khoá bí mật); `kiem-lien-tuc-khoa.py` thoát 0 ⇒ phiếu `WEB`
+**R3 - Liên tục khoá ký** (phiếu DP-0005, hạn **18/12/2026**) - soạn XONG 10/12, chờ cổng nhận `ecdsa-p256` (XD-0045):
+- [x] Kiểm kê khoá ký tự quản: 2 khoá ECDSA P-256 (chính - có trong 2.4.0-vn.1/2.4.1-vn.1; dự phòng ngoại tuyến UQ3), không khoá nào
+      khác (`docs/key-continuity/README.md`); soạn `docs/key-continuity/tsufiles.json` từ khoá CÔNG KHAI, vân tay = SHA-256 SPKI DER
+- [ ] Cổng bộ quy ước chỉ nhận minisign/ed25519/openpgp ⇒ phiếu XD-0045 (kèm bản vá thuần Python đã thử) gửi bộ quy ước; có tag ⇒
+      sync, `kiem-lien-tuc-khoa.py --nhap` thoát 3 ⇒ chốt SHA-256 vào DP-0005
+- [ ] 👤 ký bằng hai khoá (`docs/key-continuity/README.md` mục Ký; agent không chạm khoá riêng) ⇒ PR thêm `.sig`, cổng thoát 0 ⇒ phiếu `WEB`
 
 **R4 - Kiểm bản ứng viên trên Windows thật** (bộ nhớ agent "Windows test files"; `PHAT-HANH.md` mục 3 bước 1):
 - [ ] Bản ứng viên từ `workflow_dispatch`/artifact CI: nâng cấp từ 2.4.1 đã cài theo máy giữ cài đặt, dữ liệu sang `TsuMIND\TsuFiles`;
