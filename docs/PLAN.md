@@ -546,7 +546,8 @@ không cần bản cầu nối; Scoop qua phiếu HD-0063 ở `scoop-bucket`, á
 **R4 - Kiểm bản ứng viên trên Windows thật** (bộ nhớ agent "Windows test files"; `PHAT-HANH.md` mục 3 bước 1) - ĐANG LÀM 10/12: bản
 ứng viên `26.12.1001` dựng từ `52e873e6` bằng `build-installer.ps1` trên Windows 11 x64; bản giả lập (khoá thử, máy chủ 127.0.0.1) cho
 huy hiệu + cập nhật. Lỗi tìm được, sửa ở nhánh `fix/rel1-r4-kiem-windows`: logo 512 px thu nhỏ lốm đốm; Setup quyền quản trị gọi `--quit`
-bị ống lệnh từ chối ⇒ buộc dừng app; thẻ "Đã có bản mới" ("Để sau") bật cạnh modal khoá; câu hỏi "chưa lưu" nằm dưới modal khoá
+bị ống lệnh từ chối ⇒ buộc dừng app; thẻ "Đã có bản mới" ("Để sau") bật cạnh modal khoá; câu hỏi "chưa lưu" nằm dưới modal khoá - GỘP #263
+(CI xanh; CHƯA thử lại trên Windows thật - làm đầu phiên sau bằng bản dựng từ `main`)
 - [x] Bản ứng viên từ `workflow_dispatch`/artifact CI: nâng cấp từ 2.4.1 đã cài theo máy giữ cài đặt, dữ liệu sang `TsuMIND\TsuFiles`;
       cài mới theo người dùng `%LOCALAPPDATA%\Programs\TsuMIND\TsuFiles`; menu Explorer (`TITLE_FILE`) hiện tiêu đề
       (10/12: nâng cấp `/SILENT` từ 2.4.1-vn.1 đang chạy: cài đặt không đổi, engine chuyển theo; menu cổ điển đúng tiêu đề. CHƯA thấy được menu
@@ -557,10 +558,11 @@ bị ống lệnh từ chối ⇒ buộc dừng app; thẻ "Đã có bản mới
       modal đang chờ hàng đợi (khoá thì cửa sổ khác ẩn) ⇒ xem lúc đang chuyển đổi một tệp lớn
 - [x] (10/12: KHÔNG trống ở 100 % DPI, không cần sửa ico hay phiếu `LO`) Khay ở mức vàng/đỏ có thể TRỐNG (rà độc lập #260): `UpdateBadge/tsufiles-*.ico` có lớp < 256 px dạng PNG, cùng kiểu lỗi đã
       gặp ở `tsufiles.ico` (đầu `tao-tai-san.py`). Trống ⇒ ghi lại lớp BMP ở PR riêng + phiếu `LO` gửi bộ quy ước (`ghep-huy-hieu.mjs`)
-- [ ] (10/12 ĐẠT: icon cửa sổ, thanh tác vụ, khay trên nền Tối. CÒN: nền Sáng, Setup, Lotus Share, nút Ủng hộ + modal ra ngoài app)
+- [ ] (10/12 ĐẠT: icon cửa sổ, thanh tác vụ, khay trên nền Tối. nút Ủng hộ (modal nguyên văn, focus "Đóng") + modal ra ngoài app (focus "Huỷ", Huỷ không mở trình duyệt). CÒN: nền Sáng, Setup, Lotus Share)
       Logo SVG mới: icon cửa sổ, thanh tác vụ, khay, Setup trên nền Sáng/Tối; "Gửi bằng Lotus Share" với bản cài theo người dùng (HD-0135)
 - [ ] (10/12 đo proxy ĐẠT: mở app, kiểm cập nhật, cài exiftool, chuyển md/csv ⇒ chỉ `tsumind.com`, `api.github.com`, `*.sourceforge.net`, 0 kết nối
-      thẳng. CÒN: lượt không mạng, kéo liên kết E5) Chế độ máy bay + đo proxy (NB1R): 0 yêu cầu ngoài E1-E5; ghi kết quả vào PR phát hành
+      thẳng. không mạng (proxy chặn hết) ĐẠT: chuyển md/csv được, cổng `Unknown` không khoá/không huy hiệu, kiểm cập nhật + tải engine chỉ báo lỗi.
+      CÒN: kéo liên kết E5) Chế độ máy bay + đo proxy (NB1R): 0 yêu cầu ngoài E1-E5; ghi kết quả vào PR phát hành
 - [ ] (10/12 ĐẠT: Setup ngầm thành công; chữ ký sai ⇒ từ chối; tệp bị khoá ⇒ giữ + mở lại bản cũ, báo đúng câu. CÒN: Scoop)
       Cập nhật một chạm: Setup thường, `/VERYSILENT`, thất bại ⇒ mở lại bản cũ; một bản Scoop thật cập nhật qua `scoop update`
 
