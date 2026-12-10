@@ -1,5 +1,5 @@
 // Phase CN2c-1 - cập nhật một chạm (APP_INTEGRITY.md 2.7): Huỷ giữa chừng, lỗi một câu theo giai đoạn, không tự mở trình
-// duyệt. Ca (b)-(e) của mục 2.7 chạy trọn UpdateAsync trên Windows với mạng giả; mọi khoá ở đây sinh cho test rồi bỏ.
+// duyệt. Ca (a)-(f) của mục 2.7 chạy trọn UpdateAsync trên Windows với mạng giả; mọi khoá ở đây sinh cho test rồi bỏ.
 
 using System.Diagnostics;
 using System.Net;
@@ -89,6 +89,41 @@ public sealed class UpdateOneTouchTests : IDisposable
         AssertStopped(updates, UpdateFailure.Verify);
         Assert.Contains("not a newer version", updates.LastError!.Message);
         Assert.Equal(0, network.InstallerRequests);
+    }
+
+    // (f) mô tả gói (SHA256SUMS) ký đúng nhưng phiên bản khác `latest` của bản kê có chữ ký ⇒ dừng trước khi tải bộ cài; cả
+    // bản cũ hơn lẫn mới hơn bản kê đòi đều bị từ chối.
+    [Theory]
+    [InlineData("99.9.8")]
+    [InlineData("99.10.0")]
+    public async Task Signed_package_that_is_not_the_manifest_latest_stops(string manifestLatest)
+    {
+        var installer = RandomNumberGenerator.GetBytes(20_000);
+        var network = new Release(installer, Sums(installer), signWith: _key);
+        var updates = Windows(network, installer.Length);
+        updates.SignedLatest = () => manifestLatest;
+
+        await updates.UpdateAsync(TestContext.Current.CancellationToken);
+
+        AssertStopped(updates, UpdateFailure.Verify);
+        Assert.Contains("signed version manifest", updates.LastError!.Message);
+        Assert.Equal(0, network.InstallerRequests);
+    }
+
+    // (f) mặt kia: bản kê đòi đúng phiên bản trong gói (viết khác chữ số 0 vẫn là một bản) ⇒ cài như thường.
+    [Theory]
+    [InlineData("99.9.9")]
+    [InlineData("99.9.0009")]
+    public async Task Signed_package_that_is_the_manifest_latest_installs(string manifestLatest)
+    {
+        var installer = RandomNumberGenerator.GetBytes(20_000);
+        var updates = Windows(new Release(installer, Sums(installer), signWith: _key), installer.Length);
+        updates.SignedLatest = () => manifestLatest;
+
+        await updates.UpdateAsync(TestContext.Current.CancellationToken);
+
+        Assert.Equal(UpdateStep.Installing, updates.Step);
+        Assert.Single(_started);
     }
 
     // (e) Huỷ giữa chừng ⇒ về trạng thái trước (Idle, không phải lỗi), không còn tệp tạm, không chạy trình cài đặt.

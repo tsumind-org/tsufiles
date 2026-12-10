@@ -64,13 +64,14 @@ chuyên đề. Bản đồ đầy đủ: [`docs/00-INDEX.md`](docs/00-INDEX.md).
 | Cài đặt bằng lệnh (winget, Scoop, APT/RPM, Homebrew) | [`docs/PACKAGING.md`](docs/PACKAGING.md) |
 | **Cài không bị chặn**: cửa hàng, ký mã, chống báo nhầm | [`docs/DISTRIBUTION_TRUST.md`](docs/DISTRIBUTION_TRUST.md) |
 | **Apple (iOS, iPadOS, macOS)**: CI/CD từ Ubuntu, ký, TestFlight, bí mật `APPLE_*` | [`docs/APPLE_CICD.md`](docs/APPLE_CICD.md) |
-| **Chính sách sản phẩm**: **chỉ tiếng Việt** (ADR-0021), giao diện theo hệ thống, KHÔNG quảng cáo, Pro + Ủng hộ, huy hiệu, iOS, website có hình/video, **dữ liệu chỉ ở thiết bị - không đồng bộ đám mây** | [`docs/PRODUCT_POLICY.md`](docs/PRODUCT_POLICY.md) |
+| **Chính sách sản phẩm**: **chỉ tiếng Việt** (ADR-0021), giao diện theo hệ thống, KHÔNG quảng cáo, **không bán gì - chỉ Ủng hộ** (ADR-0030), **modal trước khi ra ngoài app**, iOS, website có hình/video, **dữ liệu chỉ ở thiết bị - không đồng bộ đám mây** | [`docs/PRODUCT_POLICY.md`](docs/PRODUCT_POLICY.md) |
 | **Toàn vẹn ứng dụng**: bản kê có chữ ký, **bắt buộc cập nhật bản mới nhất (modal khoá)**, **cập nhật một chạm**, làm rối mã PRIVATE | [`docs/APP_INTEGRITY.md`](docs/APP_INTEGRITY.md) |
 | **Vị trí cài đặt + dữ liệu**: cài theo người dùng, `TsuMIND\<Sp>`, cấm Documents/OneDrive | [`docs/INSTALL_LOCATIONS.md`](docs/INSTALL_LOCATIONS.md) |
 | **Trạm điều hành + cổng xác thực tập trung**: `console.` sau Cloudflare Access, `id.` cho đăng nhập, website công khai CHỈ ĐỌC, website sản phẩm không có trang quản trị riêng | [`docs/CONTROL_PLANE.md`](docs/CONTROL_PLANE.md) |
 | **An toàn ổ đĩa, VHDX, WSL** (sản phẩm chạm phân vùng/Windows; agent không `wsl --shutdown`) | [`docs/DISK_AND_WSL_SAFETY.md`](docs/DISK_AND_WSL_SAFETY.md) |
 | **Đồng bộ giữa thiết bị** qua Wi-Fi nội bộ/Bluetooth/QR (TsuLink), không internet | [`docs/LOCAL_SYNC.md`](docs/LOCAL_SYNC.md) |
 | **Nộp duyệt** cửa hàng/antivirus: đề xuất phiên agent tự điền biểu mẫu | [`docs/STORE_SUBMISSION.md`](docs/STORE_SUBMISSION.md) |
+| **Cấp quyền API cho agent**: chủ dự án tạo token/ứng dụng một lần (GitHub App/OAuth, Google Cloud, Cloudflare, Telegram) | [`docs/API_ACCESS.md`](docs/API_ACCESS.md) |
 | **Kho tri thức agent (AKB)** ngoài repo: lỗi, mẹo, quyết định dùng chung mọi dự án - `akb start` / `akb search` | [`docs/KNOWLEDGE_BASE.md`](docs/KNOWLEDGE_BASE.md) |
 | Đồng bộ quy ước xuống repo con | [`docs/SYNC.md`](docs/SYNC.md) |
 
@@ -313,7 +314,7 @@ git grep -lP '\x{2014}' -- . | grep -v '^migrations/'
   riêng (tối giản, không trùng bố cục) → Windows hoàn thiện (`.exe` + `winget`/`scoop`) → Android. Linux/macOS/iOS **dừng**, không job
   CI `macos-*`; tới lúc cần ⇒ hỏi chủ dự án ngày rồi ghi Phase `⏰` vào PLAN. Riêng Lotus Share làm Linux song song.
 - Mọi sản phẩm **không quảng cáo, không thông báo làm phiền**: `MUST NOT` tự hiện modal,
-  thông báo, biểu ngữ hay chấm đỏ mời Pro, xin Ủng hộ hay xin đánh giá. Chi tiết:
+  thông báo, biểu ngữ hay chấm đỏ mời mua, xin Ủng hộ hay xin đánh giá. Chi tiết:
   [`docs/PRODUCT_POLICY.md`](docs/PRODUCT_POLICY.md) mục 3.8.
 - Mọi sản phẩm phải đủ bộ logo/favicon/icon và siêu dữ liệu nối về `tsumind.com`.
   Chi tiết: [`docs/BRAND_ASSETS.md`](docs/BRAND_ASSETS.md) mục 12 và

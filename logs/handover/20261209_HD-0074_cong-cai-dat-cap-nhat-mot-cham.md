@@ -48,3 +48,13 @@ và tự cài đúng bản cho hệ điều hành/kiến trúc; cài/lưu/cập 
 - **Ngày**: 09/12/2026
 - **Ghi chú cho phiên gửi**: `app-integrity.json` có từ #246 (09/12); `silent_update` true dựa trên luồng CN2 (Setup `/VERYSILENT`, Scoop/winget),
   test ứng viên `UpdateOneTouchTests.cs`. Phiếu giữ ĐANG XỬ LÝ tới khi cổng thoát 0 trên `main`.
+
+- **Đã làm (10/12/2026, PR R2c - đổi HOÀN THÀNH khi gộp vào `main`)**: sync bộ quy ước 13.73.0; `check-install-update.sh --root .` thoát 0 (trước: TRƯỢT thiếu `silent_test`);
+  `update_gate.silent_test` = `tests/TsuFiles.App.Tests/UpdateOneTouchTests.cs` đủ (a)-(f) - ca (f) mới có mã: `UpdateService.SignedLatest`
+  nối `latest` của bản kê đã kiểm chữ ký, gói ký đúng mà khác bản đó ⇒ dừng trước khi tải bộ cài; `release.yml` job `install-gate` chạy cổng,
+  `ui-tests` + `windows` cần nó ⇒ trượt thì không có bản nháp Release. Rà phần cổng không đọc được (Setup C# tự viết, không Inno): mặc định theo
+  người dùng `<Programs>\TsuMIND\TsuFiles`, dữ liệu `%APPDATA%\TsuMIND\TsuFiles` (CN2b, có test nâng cấp từ 2.4.1), cập nhật `/VERYSILENT`
+  không UAC, chỉ `win-x64` (ADR-0010).
+- **Ghi chú cho phiên gửi**: Setup tự viết nên cổng mục B-E không đọc được - nếu cần cổng tự động cho bộ cài .NET tự viết, cân nhắc khoá khai
+  `install_paths` trong `app-integrity.json` + test trỏ tới. Bản di động (zip tải tay) không tự cài được - mở trang tải qua modal ra ngoài app
+  (HD-0103, R2d).

@@ -26,7 +26,7 @@ public sealed class VersionGateModalTests
         var signer = new TestManifestSigner();
         var json = TestManifestSigner.Manifest(Now.AddHours(-1), ForcedUpdateService.Channel,
             "{\"latest\":\"" + latest + "\",\"url\":\"https://github.com/tsumind-org/tsufiles/releases/latest\"}");
-        var gate = new ForcedUpdateService(store, AppHost.Get<UpdateService>(), AppHost.Get<ILocalizer>(),
+        var gate = new ForcedUpdateService(store, new UpdateService(NullLogger<UpdateService>.Instance), AppHost.Get<ILocalizer>(),
             NullLogger<ForcedUpdateService>.Instance, new FixedSource(() => signer.Document(json)), signer.Keys, current, () => Now);
         if (busy is not null)
             gate.IsBusy = busy;
@@ -60,6 +60,46 @@ public sealed class VersionGateModalTests
 
             // Khay "Mở", lệnh từ lần chạy thứ hai: chỉ đưa modal lên, không mở cửa sổ khác.
             Assert.True(gate.ActivateIfBlocked());
+        }
+        finally
+        {
+            gate.Dialog?.Close();
+            System.IO.Directory.Delete(directory, true);
+        }
+    }
+
+    // APP_INTEGRITY 2.7 (f) nối với cổng thật: bản kê có chữ ký khoá ⇒ updater chỉ nhận đúng `latest`; không khoá ⇒ không ràng buộc.
+    [AvaloniaTheory]
+    [InlineData("26.12.1501", "26.12.1501")]
+    [InlineData("26.12.0101", null)]
+    public async Task The_updater_takes_only_the_version_the_signed_manifest_names(string latest, string? expected)
+    {
+        TestServices.EnsureInitialized("vi");
+        var directory = System.IO.Directory.CreateTempSubdirectory("tsufiles-gate-").FullName;
+        var store = new UserDataStore(directory);
+        store.Load();
+        var signer = new TestManifestSigner();
+        var json = TestManifestSigner.Manifest(Now.AddHours(-1), ForcedUpdateService.Channel,
+            "{\"latest\":\"" + latest + "\",\"url\":\"https://github.com/tsumind-org/tsufiles/releases/latest\"}");
+        var updates = new UpdateService(NullLogger<UpdateService>.Instance);
+        var gate = new ForcedUpdateService(store, updates, AppHost.Get<ILocalizer>(), NullLogger<ForcedUpdateService>.Instance,
+            new FixedSource(() => signer.Document(json)), signer.Keys, "26.12.0101", () => Now);
+        try
+        {
+            Assert.Null(updates.SignedLatest!());
+            await gate.CheckAsync(TestContext.Current.CancellationToken);
+            Assert.Equal(expected, updates.SignedLatest!());
+
+            // Khoá ở X rồi bản kê nâng lên Y giữa phiên (lịch đã thôi kiểm): đọc lại trước khi cập nhật ⇒ updater nhận Y.
+            if (expected is not null)
+            {
+                json = TestManifestSigner.Manifest(Now.AddHours(-1), ForcedUpdateService.Channel,
+                    "{\"latest\":\"26.12.2001\",\"url\":\"https://github.com/tsumind-org/tsufiles/releases/latest\"}");
+                Assert.Null(await gate.CheckAsync(TestContext.Current.CancellationToken));
+                Assert.Equal(expected, updates.SignedLatest!());
+                await gate.RefreshSignedLatestAsync(TestContext.Current.CancellationToken);
+                Assert.Equal("26.12.2001", updates.SignedLatest!());
+            }
         }
         finally
         {

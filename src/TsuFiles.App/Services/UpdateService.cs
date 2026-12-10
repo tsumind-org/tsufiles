@@ -217,6 +217,14 @@ public sealed partial class UpdateService : ObservableObject
     internal string? UpdatePublicKey { get; init; } = BuildValue("TsuFilesUpdatePublicKey");
 
     /// <summary>
+    /// The latest version the signed shared version manifest names for this channel and platform, or null when no verified
+    /// manifest asks for an update (offline, no entry yet, already current). <see cref="ForcedUpdateService"/> sets it. With a
+    /// value, a signed release whose installer is any other version is refused (APP_INTEGRITY 2.7 case (f)): a correctly signed
+    /// older or newer release can't stand in for the one the manifest asks for.
+    /// </summary>
+    internal Func<string?>? SignedLatest { get; set; }
+
+    /// <summary>
     /// The publisher an official build takes installers from (TsuFilesExpectedPublisher and its issuer), whether this
     /// copy is signed or not; null compares with whoever signed this copy. Tests set it.
     /// </summary>
@@ -719,6 +727,9 @@ public sealed partial class UpdateService : ObservableObject
         var version = VersionInName().Match(installer.Name);
         if (!version.Success || !IsNewer(version.Groups[1].Value, CurrentVersion))
             throw new UpdateVerificationException($"{installer.Name} is not a newer version than {CurrentVersion}");
+        if (SignedLatest?.Invoke() is { } latest
+            && !(TryParse(latest, out var wanted) && TryParse(version.Groups[1].Value, out var offered) && wanted == offered))
+            throw new UpdateVerificationException($"{installer.Name} is not version {latest} that the signed version manifest names");
         _log.LogInformation("{Name} is signed with TsuFiles's update key", checksums.Name);
     }
 

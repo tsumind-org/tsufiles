@@ -27,10 +27,24 @@ permissions:
   contents: read
 
 jobs:
+  # TsuFiles (Phase REL1 R2c, phiếu HD-0074): cổng chặn phát hành của bộ quy ước (APP_INTEGRITY.md 8.1, INSTALL_LOCATIONS.md) -
+  # cài theo người dùng + cập nhật một chạm có test 6 ca. Chạy trước mọi job dựng; trượt thì không có bản nháp Release nào.
+  install-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Cổng cài đặt + cập nhật một chạm
+        run: .standards/scripts/check-install-update.sh --root .
+
   # TsuFiles (Phase TG2, ADR-0010): UI test chia 3 mảnh chạy song song như ci.yml (job ui-tests) thay vì một lượt
   # khoảng 50 phút trong job windows; bản phát hành vẫn chỉ ra khi mọi mảnh xanh. Bộ lọc mảnh GIỮ KHỚP ci.yml.
   # Job này chỉ đọc (không quyền ghi, không chứng thực).
   ui-tests:
+    needs: install-gate
     runs-on: windows-latest
     timeout-minutes: 45
     strategy:
@@ -96,7 +110,7 @@ jobs:
           if-no-files-found: ignore
 
   windows:
-    needs: ui-tests
+    needs: [install-gate, ui-tests]
     runs-on: windows-latest
     # TsuFiles: chứng thực nguồn gốc build (PACKAGING.md mục 4) cần id-token + attestations.
     permissions:
