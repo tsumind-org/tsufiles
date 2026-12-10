@@ -7,7 +7,9 @@ using Avalonia.LogicalTree;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using TsuFiles.App.Services;
+using TsuFiles.App.ViewModels;
 using TsuFiles.Core.Localization;
+using TsuFiles.Core.Platform;
 using TsuFiles.Core.Settings;
 using TsuFiles.Core.Updates;
 using TsuFiles.Tests.Shared;
@@ -91,6 +93,44 @@ public sealed class VersionGateModalTests
         finally
         {
             windows.UpdateNotice?.Close();
+            gate.Dialog?.Close();
+            System.IO.Directory.Delete(directory, true);
+        }
+    }
+
+    // REL1 R4 (Windows thật): "--convert" từ Explorer tới sau khi khoá từng mở vòng chọn nổi trên modal khoá - dùng được app khi khoá.
+    [AvaloniaTheory]
+    [InlineData("26.12.1501", false)]
+    [InlineData("26.12.0101", true)]
+    public async Task No_donut_opens_beside_the_lock_modal(string latest, bool shown)
+    {
+        var (gate, directory) = Make(latest, current: "26.12.0101");
+        using var provider = new ServiceCollection().AddSingleton(gate).BuildServiceProvider();
+        var windows = new WindowService(AppHost.Get<ILocalizer>(), provider, AppHost.Get<MemoryTrimmer>());
+        var hooks = new TriggerServiceLifecycleTests.DelayedProvider();
+        hooks.AllowExit.Set();
+        using var triggers = TriggerServiceLifecycleTests.Create(hooks, () => { });
+        var radial = new RadialController(AppHost.Get<RadialViewModel>(), AppHost.Get<ConversionService>(), windows,
+            AppHost.Get<UserDataStore>(), AppHost.Get<IPlatformServices>(), triggers, NullLogger<RadialController>.Instance);
+        var file = System.IO.Path.Combine(directory, "photo.jpg");
+        System.IO.File.WriteAllBytes(file, [0xFF, 0xD8, 0xFF]);
+        try
+        {
+            await gate.CheckAsync(TestContext.Current.CancellationToken);
+            Assert.Equal(!shown, gate.Dialog is not null);
+            radial.ShowForFiles(400, 400, [file], forAnotherProcess: true);
+            Assert.Equal(shown, radial.IsVisible);
+            Assert.Equal(shown, radial.Window?.IsVisible == true);
+            radial.Close(animate: false);
+            radial.ShowForDrag(400, 400);
+            Assert.Equal(shown, radial.IsVisible);
+            if (!shown)
+                Assert.True(gate.Dialog!.IsVisible);
+        }
+        finally
+        {
+            radial.Close(animate: false);
+            radial.Window?.Close();
             gate.Dialog?.Close();
             System.IO.Directory.Delete(directory, true);
         }

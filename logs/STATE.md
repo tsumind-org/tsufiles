@@ -26,7 +26,12 @@
 
 ## Hàng đợi task (làm từ trên xuống)
 
-- [ ] ⚡⚡⚡ TIẾP THEO (10/12): **REL1 R4** ĐANG LÀM - phần đạt/còn ghi từng dòng ở `docs/PLAN.md` R4; 4 lỗi sửa ở nhánh
+- [ ] ⚡⚡⚡ TIẾP THEO (10/12): **REL1 R4b** - chia phiên R4a (xong) → R4b → R2f → R5 ở bảng trong `docs/PLAN.md` (mục R4).
+      R4a: thử lại trên Windows từ `main`, thẻ cập nhật cạnh modal khoá ĐẠT; sửa lỗi mới (vòng chọn nổi trên modal khoá), nhánh
+      `fix/rel1-r4-khoa-vong-chon`. Cây thử `tsft\{src,gia}` đã làm mới từ d3ad5a51 + vá PowerShell 5.1 trong `build-explorer-menu.ps1`
+      (`utf8NoBOM`, `ArgumentList`) - chỉ trong cây thử; bản giả lập 1001/1002 ở `tsft\ra-gia`. Máy chủ giả:
+      `/tmp/claude-1000/s/747384899271/scratchpad/gia/may_chu.py` (mất khi khởi động lại WSL). Phiếu mới MỞ: HD-0160, HD-0182 (làm ở R2f).
+- [ ] Nền R4 (10/12): **REL1 R4** - phần đạt/còn ghi từng dòng ở `docs/PLAN.md` R4; 4 lỗi sửa ở nhánh
       `fix/rel1-r4-kiem-windows` ĐÃ GỘP #263 (chưa thử lại trên Windows). Bàn giao: `logs/handover/20261210_REL1-R4_tien-do.md`. Bộ thử: `C:\Users\tsumind\AppData\Local\Temp\tsft` (xoá khi xong R4, gồm ảnh chụp registry `truoc\`).
       Máy chủ dự án: `C:\Program Files\TsuFiles` nay là bản ứng viên 26.12.1001 (chủ dự án đồng ý 10/12); PHẢI trả `history.json` từ
       `%APPDATA%\TsuMIND\TsuFiles.r4-giu` vào `%APPDATA%\TsuMIND\TsuFiles` (thoát app trước). R3 còn chờ XD-0045.
