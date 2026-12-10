@@ -74,6 +74,8 @@ public sealed class AppLogo : Control
                         * Matrix.CreateTranslation(center.X, center.Y);
         var rect = new Rect(center.X - side / 2, center.Y - side / 2, side, side);
         using (context.PushTransform(transform))
+        // TsuFiles: ảnh 512 px thu nhỏ: chế độ mặc định không có mipmap nên nét mảnh lốm đốm (REL1 R4).
+        using (context.PushRenderOptions(new RenderOptions { BitmapInterpolationMode = BitmapInterpolationMode.HighQuality }))
         using (context.PushOpacity(Math.Min(1, progress * 2)))
             context.DrawImage(Image.Value, rect);
     }

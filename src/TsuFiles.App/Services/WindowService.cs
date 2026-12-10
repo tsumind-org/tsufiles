@@ -27,6 +27,13 @@ public sealed class WindowService(ILocalizer loc, IServiceProvider services, Mem
     private UpdateNoticeWindow? _updateNotice;
     private UpdateProgressWindow? _updateProgress;
     internal UpdateProgressWindow? UpdateProgress => _updateProgress;
+    internal UpdateNoticeWindow? UpdateNotice => _updateNotice;
+
+    /// <summary>
+    /// TsuFiles (APP_INTEGRITY 2.2): modal khoá đang hiện. Khi đó không mở thẻ báo, hộp tiến trình cập nhật nào khác ("Để sau" cạnh
+    /// modal không đóng được - REL1 R4): modal tự có tiến trình, lỗi, Thử lại. Câu hỏi bắt buộc thì mở trên chính modal.
+    /// </summary>
+    private Window? LockDialog => services.GetService<ForcedUpdateService>()?.Dialog;
     private EngineUpdateNoticeWindow? _engineNotice;
     private FormatRequestNoticeWindow? _formatRequestNotice;
     private WhatsNewWindow? _whatsNew;
@@ -664,6 +671,8 @@ public sealed class WindowService(ILocalizer loc, IServiceProvider services, Mem
     /// <summary>Shows the "new version available" card in the bottom-right corner (above a visible toast).</summary>
     public void ShowUpdateNotice(string version)
     {
+        if (LockDialog is not null)
+            return;
         _updateNotice?.Close();
         var notice = new UpdateNoticeWindow(services.GetRequiredService<UpdateService>(), loc, loc.Format("update.notice_title", version))
         {
@@ -701,7 +710,7 @@ public sealed class WindowService(ILocalizer loc, IServiceProvider services, Mem
     /// <summary>Shows the update download progress dialog with a progress bar.</summary>
     public void ShowUpdateProgress(UpdateService updates)
     {
-        if (!updates.IsBusy && updates.Step == UpdateStep.Idle)
+        if (LockDialog is not null || (!updates.IsBusy && updates.Step == UpdateStep.Idle))
             return;
 
         if (_updateProgress is not null)
@@ -739,6 +748,8 @@ public sealed class WindowService(ILocalizer loc, IServiceProvider services, Mem
     /// </summary>
     public void ShowEngineUpdateNotice(IReadOnlyList<EnginePackageState> outdated)
     {
+        if (LockDialog is not null)
+            return;
         _engineNotice?.Close();
         var downloads = services.GetRequiredService<EngineDownloadService>();
         var caption = string.Join(" · ", outdated.Select(p => $"{p.Name.Split(" (")[0]} {p.Version}"));
@@ -873,7 +884,8 @@ public sealed class WindowService(ILocalizer loc, IServiceProvider services, Mem
     /// </summary>
     public async Task<bool> PrepareForUpdateAsync()
     {
-        Window? owner = _updateProgress is { IsVisible: true } progress ? progress
+        Window? owner = LockDialog is { } locked ? locked // nếu không, câu hỏi nằm dưới modal luôn trên cùng
+            : _updateProgress is { IsVisible: true } progress ? progress
             : _main is { IsVisible: true } main ? main
             : _updateNotice;
         if (_metadataWindow?.DataContext is MetadataViewModel { HasChanges: true }

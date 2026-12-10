@@ -17,6 +17,7 @@
         <StackPanel DockPanel.Dock="Top" Classes="navheader" Orientation="Horizontal" Spacing="10">
           <!-- TsuFiles: logo mang huy hiệu "bản cũ" khi chậm bản (APP_INTEGRITY 2.6); tooltip + tên đọc màn hình = nhãn trợ năng. -->
           <Image Source="{Binding Badge.Logo}" Width="30" Height="30"
+                 RenderOptions.BitmapInterpolationMode="HighQuality"
                  ToolTip.Tip="{Binding Badge.Label}" AutomationProperties.Name="{Binding Badge.Label}" />
           <StackPanel VerticalAlignment="Center" IsVisible="{Binding !IsNavCollapsed}">
             <!-- TsuFiles: tên hiển thị (ADR-0001), không viết cứng "TsuFiles". -->

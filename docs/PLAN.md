@@ -543,19 +543,29 @@ không cần bản cầu nối; Scoop qua phiếu HD-0063 ở `scoop-bucket`, á
       sync, `kiem-lien-tuc-khoa.py --nhap` thoát 3 ⇒ chốt SHA-256 vào DP-0005
 - [ ] 👤 ký bằng hai khoá (`docs/key-continuity/README.md` mục Ký; agent không chạm khoá riêng) ⇒ PR thêm `.sig`, cổng thoát 0 ⇒ phiếu `WEB`
 
-**R4 - Kiểm bản ứng viên trên Windows thật** (bộ nhớ agent "Windows test files"; `PHAT-HANH.md` mục 3 bước 1):
-- [ ] Bản ứng viên từ `workflow_dispatch`/artifact CI: nâng cấp từ 2.4.1 đã cài theo máy giữ cài đặt, dữ liệu sang `TsuMIND\TsuFiles`;
+**R4 - Kiểm bản ứng viên trên Windows thật** (bộ nhớ agent "Windows test files"; `PHAT-HANH.md` mục 3 bước 1) - ĐANG LÀM 10/12: bản
+ứng viên `26.12.1001` dựng từ `52e873e6` bằng `build-installer.ps1` trên Windows 11 x64; bản giả lập (khoá thử, máy chủ 127.0.0.1) cho
+huy hiệu + cập nhật. Lỗi tìm được, sửa ở nhánh `fix/rel1-r4-kiem-windows`: logo 512 px thu nhỏ lốm đốm; Setup quyền quản trị gọi `--quit`
+bị ống lệnh từ chối ⇒ buộc dừng app; thẻ "Đã có bản mới" ("Để sau") bật cạnh modal khoá; câu hỏi "chưa lưu" nằm dưới modal khoá
+- [x] Bản ứng viên từ `workflow_dispatch`/artifact CI: nâng cấp từ 2.4.1 đã cài theo máy giữ cài đặt, dữ liệu sang `TsuMIND\TsuFiles`;
       cài mới theo người dùng `%LOCALAPPDATA%\Programs\TsuMIND\TsuFiles`; menu Explorer (`TITLE_FILE`) hiện tiêu đề
-- [ ] Huy hiệu (R2b): bản ứng viên giả lập chậm 1 / 2 bản ⇒ khay, overlay thanh tác vụ, logo vàng/đỏ; bật High Contrast ⇒ bản `-hc`;
+      (10/12: nâng cấp `/SILENT` từ 2.4.1-vn.1 đang chạy: cài đặt không đổi, engine chuyển theo; menu cổ điển đúng tiêu đề. CHƯA thấy được menu
+      cấp một Windows 11: UAC máy này dùng tài khoản khác nên gói chưa ký chỉ đăng ký cho tài khoản đó - giới hạn có từ 2.4.1)
+- [ ] (10/12 ĐẠT: khay + overlay vàng/đỏ, `-hc`, khởi động lại Explorer. CÒN: chạy quyền quản trị; logo trong app lúc đang chuyển đổi)
+      Huy hiệu (R2b): bản ứng viên giả lập chậm 1 / 2 bản ⇒ khay, overlay thanh tác vụ, logo vàng/đỏ; bật High Contrast ⇒ bản `-hc`;
       ẩn xuống khay rồi mở lại, khởi động lại Explorer, chạy quyền quản trị ⇒ overlay vẫn còn. Logo trong app chỉ thấy khi
       modal đang chờ hàng đợi (khoá thì cửa sổ khác ẩn) ⇒ xem lúc đang chuyển đổi một tệp lớn
-- [ ] Khay ở mức vàng/đỏ có thể TRỐNG (rà độc lập #260, chưa thử): `UpdateBadge/tsufiles-*.ico` có lớp < 256 px dạng PNG, cùng kiểu lỗi đã
+- [x] (10/12: KHÔNG trống ở 100 % DPI, không cần sửa ico hay phiếu `LO`) Khay ở mức vàng/đỏ có thể TRỐNG (rà độc lập #260): `UpdateBadge/tsufiles-*.ico` có lớp < 256 px dạng PNG, cùng kiểu lỗi đã
       gặp ở `tsufiles.ico` (đầu `tao-tai-san.py`). Trống ⇒ ghi lại lớp BMP ở PR riêng + phiếu `LO` gửi bộ quy ước (`ghep-huy-hieu.mjs`)
-- [ ] Logo SVG mới: icon cửa sổ, thanh tác vụ, khay, Setup trên nền Sáng/Tối; "Gửi bằng Lotus Share" với bản cài theo người dùng (HD-0135)
-- [ ] Chế độ máy bay + đo proxy (NB1R): 0 yêu cầu ngoài E1-E5; ghi kết quả vào PR phát hành
-- [ ] Cập nhật một chạm: Setup thường, `/VERYSILENT`, thất bại ⇒ mở lại bản cũ; một bản Scoop thật cập nhật qua `scoop update`
+- [ ] (10/12 ĐẠT: icon cửa sổ, thanh tác vụ, khay trên nền Tối. CÒN: nền Sáng, Setup, Lotus Share, nút Ủng hộ + modal ra ngoài app)
+      Logo SVG mới: icon cửa sổ, thanh tác vụ, khay, Setup trên nền Sáng/Tối; "Gửi bằng Lotus Share" với bản cài theo người dùng (HD-0135)
+- [ ] (10/12 đo proxy ĐẠT: mở app, kiểm cập nhật, cài exiftool, chuyển md/csv ⇒ chỉ `tsumind.com`, `api.github.com`, `*.sourceforge.net`, 0 kết nối
+      thẳng. CÒN: lượt không mạng, kéo liên kết E5) Chế độ máy bay + đo proxy (NB1R): 0 yêu cầu ngoài E1-E5; ghi kết quả vào PR phát hành
+- [ ] (10/12 ĐẠT: Setup ngầm thành công; chữ ký sai ⇒ từ chối; tệp bị khoá ⇒ giữ + mở lại bản cũ, báo đúng câu. CÒN: Scoop)
+      Cập nhật một chạm: Setup thường, `/VERYSILENT`, thất bại ⇒ mở lại bản cũ; một bản Scoop thật cập nhật qua `scoop update`
 
 **R5 - PR phát hành + phát hành**:
+- [ ] Giới thiệu còn nút "Có gì mới trong TsuFiles 2.3"; `THIRD-PARTY-NOTICES.md` còn nhắc cửa sổ Tài trợ đã gỡ (R2d), rà thành phần đã bỏ ở TG3/TG4
 - [ ] CHANGELOG `## <ver>` (khối `<!-- update -->` + chi tiết tiếng Việt), `dotnet test` đủ 6 dự án, `check_i18n_vi.py`,
       `check-network-egress.sh`, `check-standards.sh`, rà sâu HD-0061 = 0 vi phạm; PR làn C có rà độc lập opus
 - [ ] `release.yml`: sau Publish gọi `POST https://tsumind.com/api/pipeline/versions/tsufiles/github` (và `scoop` khi bucket lên), header

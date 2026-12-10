@@ -1,6 +1,7 @@
 // TsuFiles (Phase REL1 R2b, APP_INTEGRITY.md 2.6): mức huy hiệu theo quyết định cổng phiên bản, đủ tài sản cho mọi mức và chế
 // độ tương phản cao, logo trong app đổi theo. Đếm k từ recent của bản kê có chữ ký: tests/TsuFiles.Core.Tests/ManifestGateTests.cs.
 
+using System.Text.RegularExpressions;
 using Avalonia.Headless.XUnit;
 using Avalonia.Platform;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -9,7 +10,7 @@ using TsuFiles.Core.Updates;
 
 namespace TsuFiles.App.Tests;
 
-public sealed class UpdateBadgeServiceTests
+public sealed partial class UpdateBadgeServiceTests
 {
     private static GateDecision Decision(GateStatus status, int behind) =>
         new(status, ReleaseVersion.TryParse("26.12.0901"), status == GateStatus.UpdateRequired ? ReleaseVersion.TryParse("26.12.2001") : null,
@@ -97,4 +98,24 @@ public sealed class UpdateBadgeServiceTests
         badge.Level = BadgeLevel.None;
         Assert.Same(plain, badge.Logo); // gỡ huy hiệu ngay khi k = 0
     }
+
+    /// <summary>
+    /// Logo 512 px hiện ở 20-72 px: chế độ mặc định (song tuyến, không mipmap) làm nét mảnh lốm đốm trên Windows thật (REL1 R4).
+    /// </summary>
+    [Fact]
+    public void Every_logo_image_is_scaled_with_high_quality()
+    {
+        var root = new DirectoryInfo(AppContext.BaseDirectory);
+        while (root is not null && !File.Exists(Path.Combine(root.FullName, "TsuFiles.slnx")))
+            root = root.Parent;
+        var views = Path.Combine(root!.FullName, "src", "TsuFiles.App", "Views");
+        var logos = Directory.EnumerateFiles(views, "*.axaml", SearchOption.AllDirectories)
+            .SelectMany(file => LogoImage().Matches(File.ReadAllText(file)).Select(m => (File: Path.GetFileName(file), m.Value)))
+            .ToList();
+        Assert.True(logos.Count >= 8, $"Chỉ thấy {logos.Count} logo");
+        Assert.All(logos, logo => Assert.Contains("RenderOptions.BitmapInterpolationMode=\"HighQuality\"", logo.Value, StringComparison.Ordinal));
+    }
+
+    [GeneratedRegex("""<Image\s[^>]*Source="(avares://TsuFiles/Assets/Icons/tsufiles\.png|\{Binding (Badge\.)?Logo\})"[^>]*>""")]
+    private static partial Regex LogoImage();
 }

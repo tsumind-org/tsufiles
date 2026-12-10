@@ -26,8 +26,10 @@
 
 ## Hàng đợi task (làm từ trên xuống)
 
-- [ ] ⚡⚡⚡ TIẾP THEO (10/12): **REL1 R4** (kiểm bản ứng viên trên Windows thật, `docs/PLAN.md`; thêm: bấm thử nút Ủng hộ + modal ra
-      ngoài app) - R3 còn chờ XD-0045. Chú ý đầu tiên: khay mức vàng/đỏ có thể trống (lớp PNG trong ico huy hiệu, PLAN R4).
+- [ ] ⚡⚡⚡ TIẾP THEO (10/12): **REL1 R4** ĐANG LÀM - phần đạt/còn ghi từng dòng ở `docs/PLAN.md` R4; 4 lỗi sửa ở nhánh
+      `fix/rel1-r4-kiem-windows`. Bộ thử: `C:\Users\tsumind\AppData\Local\Temp\tsft` (xoá khi xong R4, gồm ảnh chụp registry `truoc\`).
+      Máy chủ dự án: `C:\Program Files\TsuFiles` nay là bản ứng viên 26.12.1001 (chủ dự án đồng ý 10/12); PHẢI trả `history.json` từ
+      `%APPDATA%\TsuMIND\TsuFiles.r4-giu` vào `%APPDATA%\TsuMIND\TsuFiles` (thoát app trước). R3 còn chờ XD-0045.
 - [x] 10/12: **REL1 R2e** XONG: HD-0135 (#259), HD-0124 logo SVG + sync bộ quy ước 13.76.0 (#260, production đã đổi, phiếu WEB-0022
       gửi tsumind); vá cảnh báo Dependabot #5 `css-what` bằng `overrides` (#261, gỡ khi `svgo` tự nâng).
 - [x] 10/12: **REL1 R2d** XONG (PR R2d): HD-0103 HOÀN THÀNH - gỡ cửa sổ Tài trợ + danh sách nhà tài trợ, nút Ủng hộ + modal nguyên văn,
