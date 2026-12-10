@@ -162,8 +162,12 @@ public sealed class ForkBrandingTests
         Assert.Equal("https://tsumind.com", ForkDefaults.HomepageUrl);
         Assert.Equal("TsuMIND", ForkDefaults.PublisherName);
         var about = File.ReadAllText(Path.Combine(RepoRoot(), "src", "TsuFiles.App", "Views", "Pages", "AboutPage.axaml"));
-        Assert.Contains(@"Click=""OnOpenLink"" Tag=""{x:Static fork:ForkDefaults.HomepageUrl}""", about);
-        Assert.Contains(@"Click=""OnOpenLink"" Tag=""{x:Static fork:ForkDefaults.ProductPageUrl}""", about);
+        // TsuFiles (REL1 R2d): each link has its own handler that goes through the confirmation (Services/ExternalLinks).
+        Assert.Contains(@"Click=""OnOpenHome""", about);
+        Assert.Contains(@"Click=""OnOpenProduct""", about);
+        var code = File.ReadAllText(Path.Combine(RepoRoot(), "src", "TsuFiles.App", "Views", "Pages", "AboutPage.axaml.cs"));
+        Assert.Contains("ExternalLinks.OpenAsync(ForkDefaults.HomepageUrl, ExternalLinks.Home", code);
+        Assert.Contains("ExternalLinks.OpenAsync(ForkDefaults.ProductPageUrl, ExternalLinks.Product", code);
         var props = File.ReadAllText(Path.Combine(RepoRoot(), "Directory.Build.props"));
         Assert.Contains("<Company>TsuMIND</Company>", props);
         Assert.Matches(@"<Copyright>Copyright \(c\) \d{4} TsuMIND", props);

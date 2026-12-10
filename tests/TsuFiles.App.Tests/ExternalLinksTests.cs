@@ -119,10 +119,10 @@ public partial class ExternalLinksTests
 
         dialog.KeyPress(Key.Enter, RawInputModifiers.None, PhysicalKey.Enter, null);
         Dispatcher.UIThread.RunJobs();
-        if (!task.IsCompleted)
-            dialog.Close();
-        Dispatcher.UIThread.RunJobs();
 
+        // Enter bấm nút đang có focus (Huỷ): modal đóng, không mở gì.
+        Assert.True(task.IsCompletedSuccessfully);
+        Assert.False(task.Result);
         Assert.Empty(links.Opened);
     }
 
@@ -151,6 +151,24 @@ public partial class ExternalLinksTests
 
         Assert.True(task.IsCompletedSuccessfully);
         Assert.True(task.Result);
+        Assert.Equal([Reserialised], links.Opened);
+    }
+
+    [AvaloniaFact]
+    public void A_second_click_while_asking_does_not_stack_another_dialog()
+    {
+        using var links = new LinkProbe();
+        var (first, dialog) = Ask(links);
+
+        var second = ExternalLinks.OpenAsync(Raw, ExternalLinks.Support);
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(second.IsCompletedSuccessfully);
+        Assert.False(second.Result);
+        Assert.Single(links.Shown);
+
+        dialog.OpenAction.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(first.Result);
         Assert.Equal([Reserialised], links.Opened);
     }
 

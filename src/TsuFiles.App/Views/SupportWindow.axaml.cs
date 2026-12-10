@@ -50,10 +50,15 @@ public partial class SupportWindow : Window
     {
         var window = Create(AppHost.Get<ILocalizer>());
         if (TopLevel.GetTopLevel(origin) is Window { IsVisible: true } owner)
+        {
             await window.ShowDialog(owner);
+            origin.Focus();
+        }
         else
+        {
+            window.Closed += (_, _) => origin.Focus();
             window.Show();
-        origin.Focus();
+        }
     }
 
     private async void OnOpen(object? sender, RoutedEventArgs e)

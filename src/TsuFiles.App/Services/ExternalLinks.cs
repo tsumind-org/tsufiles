@@ -31,6 +31,9 @@ public static class ExternalLinks
     /// <summary>Mở đúng chuỗi đã kiểm bằng trình duyệt mặc định. Test thay để đếm số lần mở mà không mở thật.</summary>
     internal static Func<Uri, bool> Opener { get; set; } = OpenInBrowser;
 
+    /// <summary>Modal đang chờ trả lời: một lần bấm nữa (thẻ góc màn hình, luồng cập nhật) không chồng thêm modal.</summary>
+    private static OpenExternalWindow? _asking;
+
     /// <summary>Báo cho test khi modal vừa hiện (chưa mở gì).</summary>
     internal static event Action<OpenExternalWindow>? DialogShown;
 
@@ -47,7 +50,14 @@ public static class ExternalLinks
             return false;
         }
 
+        if (_asking is { } waiting)
+        {
+            waiting.Activate();
+            return false;
+        }
         var dialog = new OpenExternalWindow(AppHost.Get<ILocalizer>(), uri, destinationKey);
+        _asking = dialog;
+        dialog.Closed += (_, _) => _asking = null;
         dialog.Opened += (_, _) => DialogShown?.Invoke(dialog);
         var owner = origin is null ? null : TopLevel.GetTopLevel(origin) as Window;
         bool confirmed;
