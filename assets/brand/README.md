@@ -1,14 +1,13 @@
 # Tài sản thương hiệu TsuFiles
 
-Một ảnh gốc, một script, mọi biểu tượng/logo/favicon sinh ra từ đó (`.standards/docs/BRAND_ASSETS.md` mục 7).
+Một tệp vector, một script, mọi biểu tượng/logo/favicon sinh ra từ đó (`.standards/docs/BRAND_ASSETS.md` mục 7, 15.1).
 **Không sửa tay tệp sinh ra** - lần chạy sau sẽ ghi đè.
 
 | Tệp | Là gì |
 | --- | --- |
-| `source/tsufiles-1.webp` | **Ảnh gốc của icon**: ảnh bìa TsuFiles 1024x512; script cắt con cú trong `OWL_BOX`. SHA-256 ghi trong `tools/thuong-hieu/tao-tai-san.py` |
-| `source/tsufiles-2.webp` | Ảnh giới thiệu TsuFiles 845x752 (WebP lossless, giống từng điểm ảnh bản PNG chủ dự án gửi). Chưa dùng trong tệp sinh ra |
-| `tsufiles-mark.{png,webp,avif}` | Bản chính đã tách nền, vuông, nền trong suốt (813x813) - dùng cho tài liệu, bài viết, ảnh ghép |
-| `tsufiles-mark-512.png` | Bản 512 px cho README |
+| `tsufiles-mark.svg` | **Logo nguồn**: con cú cầm thư mục, nền trong suốt, không chữ. Viền tím đọc được trên cả nền Sáng và Tối nên không cần bản `-light`. SHA-256 ghi trong `tools/thuong-hieu/tao-tai-san.py` |
+| `tsufiles-mark.png`, `tsufiles-mark-512.png` | Bản 1024 px (tài liệu, bài viết) và 512 px (README) |
+| `source/tsufiles-1.webp`, `source/tsufiles-2.webp` | Ảnh bìa và ảnh giới thiệu chủ dự án gửi, chỉ lưu làm tham chiếu hình dáng - không phải logo |
 
 Script còn sinh (cùng nguồn):
 
@@ -19,7 +18,7 @@ Script còn sinh (cùng nguồn):
 | `website/public/favicon.ico`, `favicon-{16,32,96}.png` | Favicon files.tsumind.com |
 | `website/public/apple-touch-icon.png` | iOS (180, nền `#0A0A0A`) |
 | `website/public/android-chrome-*.png` | PWA 192/512, bản `maskable` có nền và vùng an toàn |
-| `website/public/brand/tsufiles-mark.{avif,webp,png}` | Logo đầu trang website (AVIF -> WebP -> PNG qua `<picture>`) |
+| `website/public/brand/tsufiles-mark.svg` | Logo đầu trang website, chép nguyên từ logo nguồn |
 | `website/public/og-image.png` | Ảnh chia sẻ 1200x630 (màu theo token chế độ Tối) |
 
 `website/public/brand/tsumind-symbol-{32,64}.*` là **biểu tượng TsuMIND** chép nguyên từ
@@ -29,24 +28,22 @@ về trang chủ hệ sinh thái - script này không đụng tới nó.
 ## Đổi logo
 
 ```bash
-cp <ảnh mới>.webp assets/brand/source/tsufiles-1.webp          # WebP/PNG lossless; sửa OWL_BOX nếu bố cục khác
-sha256sum assets/brand/source/tsufiles-1.webp                  # chép vào SOURCE_SHA256 trong script
+sha256sum assets/brand/tsufiles-mark.svg                       # sửa SVG xong, chép vào SOURCE_SHA256 trong script
 python3 -m venv /tmp/brand && /tmp/brand/bin/pip install -r tools/thuong-hieu/requirements.txt
 /tmp/brand/bin/python -I tools/thuong-hieu/tao-tai-san.py      # sinh lại tất cả, cuối cùng tự kiểm (ĐẠT)
 dotnet test tests/TsuFiles.App.Tests --filter "FullyQualifiedName~BrandAssetsTests"
 ```
 
-Rồi xem bằng mắt: icon 16/24/32 px trên nền sáng và tối, `og-image.png`, đầu trang website (`cd website && npm run dev`).
+Sinh lại huy hiệu "bản cũ" theo `src/TsuFiles.App/Assets/UpdateBadge/README.md`. Rồi xem bằng mắt: icon 16/24/32 px trên
+nền sáng và tối, `og-image.png`, đầu trang website (`cd website && npm run dev`).
 
-## Cách script xử lý ảnh
+## Cổng kiểm
 
-- **Tách nền**: cắt `OWL_BOX`, ước lượng nền tím nhạt chuyển sắc bằng mặt phẳng khớp với mép khung, rồi color-to-alpha
-  theo khoảng cách tới nền tại chỗ. Chỉ vùng nối với mép khung mới là nền, nên lòng trắng mắt con cú vẫn đục; mảnh
-  lạc (chữ "T" của dòng TsuFiles bên cạnh) bị bỏ, quầng sáng tím giữ dạng bán trong suốt.
-- **Đổi cỡ** bằng LANCZOS trên alpha nhân sẵn (không viền tối quanh hình). Con cú trong ảnh bìa chỉ cao khoảng 160 px,
-  nên cỡ 192/256/512 là phóng to + làm nét: đủ dùng nhưng chưa nét tuyệt đối. Có ảnh con cú riêng >= 1024 px (hoặc SVG)
-  thì thay ảnh gốc, sửa `OWL_BOX`, chạy lại.
-- **Cỡ nhỏ (<= 48 px)** cắt sát phần hình đặc, bỏ quầng mờ và làm nét nhẹ, để 16 px vẫn nhận ra hình.
+CI (`.github/workflows/security.yml`, job "Quy ước tsumind") chạy `.standards/scripts/check-logo-nen.py` trên logo nguồn,
+icon trong app và logo website. Bỏ qua `assets/brand/source/*`: đó là ảnh bìa có nền và chữ, không dùng làm logo ở đâu cả.
+
+## Cách script xử lý
+
+- Dựng SVG ở 2048 px rồi **thu nhỏ** bằng LANCZOS trên alpha nhân sẵn (không viền tối quanh hình); không cỡ nào phải phóng to.
+- **Cỡ nhỏ (<= 48 px)** bỏ lề và làm nét nhẹ, để 16 px vẫn nhận ra hình.
 - `.ico` có đủ lớp 16/20/24/32/40/48/64/96/128/256 (Windows chọn đúng lớp ở mọi mức phóng 100-250 %).
-- Ảnh gốc là ảnh bitmap có hiệu ứng quầng sáng và chuyển màu, nên không có bản SVG: vector hóa tự động sẽ làm mất
-  chi tiết. Nếu sau này có bản vẽ vector, đặt vào `source/` và cho script đọc thay.

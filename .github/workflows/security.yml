@@ -125,6 +125,11 @@ jobs:
       - run: ./scripts/check-standards.sh
         env:
           STANDARDS_VERIFY_UPSTREAM: '1'
+      # HD-0124 (BRAND_ASSETS 15.1): logo giao diện không nền, không chữ; source/ là ảnh bìa tham chiếu (assets/brand/README.md)
+      - name: Kiểm logo không nền (check-logo-nen)
+        run: >-
+          python3 -I .standards/scripts/check-logo-nen.py --bo-qua 'assets/brand/source/*'
+          assets/brand src/TsuFiles.App/Assets/Icons website/public/brand/tsufiles-mark.svg
       # TM7 B7 (NAMING_CONVENTION): chặn tên cũ "tsudev" mới thêm. Dòng được phép: allowlist-legacy.txt hoặc (TMNC-EXCEPTION: mô tả cổng)
       # TMNC-EXCEPTION trên cùng dòng; mục "TẠM" của allowlist xoá dần theo docs/PLAN.md Phase TM7b.
       - name: Kiểm tên TsuMIND (check-naming)

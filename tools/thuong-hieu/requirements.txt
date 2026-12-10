@@ -1,6 +1,5 @@
 # Dây chuyền thương hiệu (tools/thuong-hieu/tao-tai-san.py). Chạy tay, không chạy trong CI.
 pillow==13.0.0
-numpy==2.5.4
-scipy==1.18.1
+resvg_py==0.5.0
 fonttools==4.68.0
 brotli==1.2.1
