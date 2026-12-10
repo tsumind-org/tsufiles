@@ -496,13 +496,33 @@ không cần bản cầu nối; Scoop qua phiếu HD-0063 ở `scoop-bucket`, á
       đầu thanh điều hướng + trang Giới thiệu; tương phản cao ⇒ `-hc`. Còn kiểm mắt trên Windows thật ở R4)
 - [x] `app-integrity.json`: `install_scope: "per-user"`, `silent_update: true`, `update_gate.badge`; cổng 5e ĐẠT (R2b)
 
-**R2c - Cổng cài đặt + cập nhật một chạm** (phiếu HD-0074, bộ quy ước 13.70.0 KN-0049; `check-standards.sh` 5e TRƯỢT từ **23/12/2026**):
-- [ ] Đồng bộ bộ quy ước 13.64.0 → 13.70.0 (`scripts/sync-standards.sh`), xử lý cổng mới nếu đỏ
-- [ ] `app-integrity.json` thêm `update_gate.silent_test` trỏ test 6 ca (ứng viên: `tests/TsuFiles.App.Tests/UpdateOneTouchTests.cs`; đối chiếu đủ
-      (a)-(f) `APP_INTEGRITY.md` 2.7, thiếu ca nào thì thêm test)
-- [ ] `release.yml` chạy `.standards/scripts/check-install-update.sh` TRƯỚC bước tạo Release (làn C: rà độc lập opus); script thoát 0 trên `main`
-- [ ] Rà phần cổng không đọc được (.NET/Inno): cài theo người dùng, dữ liệu `%APPDATA%\TsuMIND\TsuFiles`, cập nhật không mở trình duyệt, đúng
-      kiến trúc; điền Kết quả HD-0074
+**R2c - Cổng cài đặt + cập nhật một chạm** (phiếu HD-0074, bộ quy ước 13.70.0 KN-0049; `check-standards.sh` 5e TRƯỢT từ **23/12/2026**) - XONG phần repo 10/12 (PR R2c, chốt khi gộp):
+- [x] Đồng bộ bộ quy ước 13.64.0 → 13.73.0 (`scripts/sync-standards.sh`, kèm bản mới của chính script - bản cũ không kéo
+      `check-install-update.sh`); cổng không đỏ mới; `version_raise` còn LƯU Ý (hạn 01/01/2027) ⇒ làm ở R5
+- [x] `app-integrity.json` thêm `update_gate.silent_test` = `tests/TsuFiles.App.Tests/UpdateOneTouchTests.cs`; đối chiếu (a)-(f)
+      `APP_INTEGRITY.md` 2.7: thiếu (f) ⇒ thêm `UpdateService.SignedLatest` (`ForcedUpdateService` nối `Last.Latest` của bản kê đã kiểm
+      chữ ký) - gói ký đúng mà khác `latest` ⇒ dừng trước khi tải bộ cài; "Cập nhật ngay" đọc lại bản kê trước (khoá rồi lịch thôi kiểm,
+      bản mới ra giữa phiên vẫn cập nhật được - rà độc lập opus lượt 1 chặn, đã sửa); test (f) hai chiều + test nối dây ở `VersionGateModalTests`
+- [x] `release.yml` job `install-gate` (ubuntu, chạy `.standards/scripts/check-install-update.sh`) mà `ui-tests` + `windows` cần ⇒ trượt thì
+      không có bản nháp Release (làn C: rà độc lập opus); script thoát 0
+- [x] Rà phần cổng không đọc được (Setup C# tự viết, không `.iss`/`.nsi`): mặc định theo người dùng `<Programs>\TsuMIND\TsuFiles`
+      (`SetupPaths.DefaultInstallFolder`, giữ `/ALLUSERS` theo 👤 chốt 04/12), dữ liệu `%APPDATA%\TsuMIND\TsuFiles` (CN2b, chép không
+      chuyển), updater chạy Setup `/VERYSILENT` không UAC (CN2c), một target `win-x64` (ADR-0010: ARM64 chạy giả lập x64, không có gói
+      kiến trúc khác để chọn nhầm). Giới hạn ghi nhận: bản di động tải tay (zip, không trình quản lý gói) vẫn mở trang tải - đưa qua
+      modal ra ngoài app ở R2d. Kết quả điền HD-0074
+
+**R2d - Gỡ Pro + nút Ủng hộ + modal ra ngoài app** (phiếu HD-0103, bộ quy ước 13.73.0, ADR-0030, `PRODUCT_POLICY.md` v7.0.0 mục 3.7, 3.9;
+ưu tiên cao, vào bản phát hành kế; làm sau R2c, trước R4):
+- [ ] A. Xác nhận không còn Pro: `git grep -iE "tsulic|pro_until|TsuBadge|ProPurchase|billing|tsumind\.com/pro"` (trừ `.standards/`,
+      CHANGELOG) rỗng; rà chuỗi "Pro", nút Ủng hộ/donate/sponsor cũ kế thừa upstream (SponsorTests, `README*`, Giới thiệu)
+- [ ] B. Nút "Ủng hộ" chỉ ở Cài đặt + Giới thiệu, modal "Ủng hộ tính năng mới" nguyên văn `.standards/docs/templates/UNG_HO_VA_MO_NGOAI_APP.md`
+      mục 2, đích `https://tsumind.com/ung-ho?app=tsufiles`; gỡ kênh ủng hộ cũ (làn C: kênh ủng hộ)
+- [ ] C. Mọi lối ra ngoài app (`Process.Start` URL, `UseShellExecute` với http/https/mailto, mở Release/trang tải, liên kết Giới thiệu,
+      `Launcher`) qua một dịch vụ duy nhất: modal xác nhận (focus "Huỷ", Esc = Huỷ, không "Đừng hỏi lại") + danh sách trắng URL ghim trong
+      mã; liên kết upstream KnifeLemon/Filee ⇒ ADR repo thêm tên miền; test đủ bảng ca mẫu mục 3 điểm 9 (scheme lạ, chuỗi tuần tự hoá lại,
+      tên miền giống, userinfo `@`, IDN); kiểm tĩnh trong test: không còn `Process.Start` URL ngoài dịch vụ đó
+- [ ] D. `docs/THREAT_MODEL.md` thêm "URL ngoài danh sách trắng"; website `files.tsumind.com` không có khối Pro, nút Ủng hộ (nếu có) chỉ trỏ
+      `tsumind.com/ung-ho?app=tsufiles` ⇒ phiếu `WEB` khi đổi; điền Kết quả HD-0103
 
 **R3 - Liên tục khoá ký** (phiếu DP-0005, hạn **18/12/2026**) - soạn XONG 10/12, chờ cổng nhận `ecdsa-p256` (XD-0045):
 - [x] Kiểm kê khoá ký tự quản: 2 khoá ECDSA P-256 (chính - có trong 2.4.0-vn.1/2.4.1-vn.1; dự phòng ngoại tuyến UQ3), không khoá nào
@@ -524,7 +544,7 @@ không cần bản cầu nối; Scoop qua phiếu HD-0063 ở `scoop-bucket`, á
 - [ ] CHANGELOG `## <ver>` (khối `<!-- update -->` + chi tiết tiếng Việt), `dotnet test` đủ 6 dự án, `check_i18n_vi.py`,
       `check-network-egress.sh`, `check-standards.sh`, rà sâu HD-0061 = 0 vi phạm; PR làn C có rà độc lập opus
 - [ ] `release.yml`: sau Publish gọi `POST https://tsumind.com/api/pipeline/versions/tsufiles/github` (và `scoop` khi bucket lên), header
-      `x-versions-token` từ secret `TSU_VERSIONS_TOKEN` (Environment `versions`, chỉ `main` + thẻ `v*`, ĐÃ ĐẶT 09/12 - cùng mẫu tsudisk
+      `x-versions-token` từ secret `TSU_VERSIONS_TOKEN` (ngay sau Publish - khoảng trễ làm người bị khoá không cập nhật được, R2c ca (f)) (Environment `versions`, chỉ `main` + thẻ `v*`, ĐÃ ĐẶT 09/12 - cùng mẫu tsudisk
       `release.yml` job `environment: versions`) - XD-0040; báo WEB-0015 lần đầu; cập nhật
       `update_gate.since` trong `app-integrity.json` = thẻ thật
 - [ ] Gắn thẻ `v<ver>` ⇒ `release.yml` tạo bản nháp; agent kiểm đủ tệp (khuôn mới + bộ tên cũ, chứng thực, SBOM, VirusTotal C7)

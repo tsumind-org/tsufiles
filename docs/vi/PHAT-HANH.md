@@ -102,7 +102,9 @@
    kiểm SHA-256 -> cài. Sai bất kỳ bước nào thì từ chối và mở trang phát hành.
 7. **Sau khi** bản phát hành đã công khai và tải được: nâng mục `tsufiles` của bản kê chung `versions.json` qua
    `POST /api/pipeline/versions/tsufiles/<kênh>` của tsumind.com (`github` ngay; `scoop`/`winget` chỉ khi kênh đó đã có bản -
-   [CAP-NHAT-BAT-BUOC.md](CAP-NHAT-BAT-BUOC.md) mục 4). Cùng lúc sửa `website/public/phien-ban.json` cho bản 2.4.1 đã cài
+   [CAP-NHAT-BAT-BUOC.md](CAP-NHAT-BAT-BUOC.md) mục 4). Làm NGAY sau Publish: từ lúc Release mới công khai tới lúc bản kê nâng,
+   người đang bị modal khoá bấm "Cập nhật ngay" bị từ chối (gói khác `latest` của bản kê có chữ ký - `APP_INTEGRITY.md` 2.7 ca (f),
+   Phase REL1 R2c); app đọc lại bản kê trước mỗi lần cập nhật nên bấm lại sau khi nâng là được. `version_raise` tự động (R5) bịt khoảng này. Cùng lúc sửa `website/public/phien-ban.json` cho bản 2.4.1 đã cài
    (`phienBan`, `moiNhat` = số build vừa phát hành; `toiThieu` giữ 1 khi Linux/macOS còn tạm dừng), PR, gộp - job "Deploy production" của `website.yml` (tầng 0) tự
    deploy. Ngay lúc bấm Publish, `website-sau-phat-hanh.yml` đã kích `website.yml` trên `main` để `/tai-ve/`, trang chủ, `/nhat-ky/`
    build lại với bản mới (chúng đọc GitHub Releases lúc build); kiểm `https://files.tsumind.com/tai-ve/` hiện đúng số bản.

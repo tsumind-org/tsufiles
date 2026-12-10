@@ -50,6 +50,9 @@ public sealed class ForcedUpdateService
         _currentVersion = currentVersion;
         _gate = new ManifestGate(source, new VersionManifestCache(Path.Combine(store.Directory, "ban-ke")), clock, keys);
         _schedule = new GateSchedule(clock);
+        // APP_INTEGRITY 2.7 (f): bản kê có chữ ký đòi bản nào thì chỉ cài đúng bản đó (Latest chỉ có khi bản kê đã kiểm chữ ký khoá).
+        // Đọc lại ngay trước khi cập nhật (RefreshSignedLatestAsync): khoá rồi thì lịch thôi kiểm, Last có thể cũ hơn Release mới.
+        updates.SignedLatest = () => _signedLatest;
     }
 
     /// <summary>Kênh của bản này trong bản kê: trình quản lý gói đã cài nó, còn lại là GitHub Release (Setup, bản di động).</summary>
@@ -75,6 +78,8 @@ public sealed class ForcedUpdateService
 
     /// <summary>Quyết định của lượt kiểm gần nhất (null trước lượt đầu) - huy hiệu "bản cũ" đọc mức từ đây.</summary>
     public GateDecision? Last { get; private set; }
+
+    private volatile string? _signedLatest;
 
     /// <summary>Mỗi lượt kiểm xong (trên luồng giao diện).</summary>
     public event EventHandler<GateDecision>? Checked;
@@ -177,6 +182,7 @@ public sealed class ForcedUpdateService
             if (decision is not null)
             {
                 Last = decision;
+                _signedLatest = decision.Latest?.Text;
                 NotifyChecked(decision);
             }
             if (show is not null)
@@ -349,7 +355,27 @@ public sealed class ForcedUpdateService
             return;
         if (_updates.LatestVersion is null)
             await _updates.CheckAsync();
+        await RefreshSignedLatestAsync();
         await _updates.UpdateAsync();
+    }
+
+    /// <summary>
+    /// Đọc lại bản kê (bỏ qua lịch: đã khoá thì lịch thôi kiểm cả phiên) để ca (f) so với <c>latest</c> mới nhất, không phải bản đã
+    /// thấy lúc khoá - app ở khay chạy nhiều ngày, bản mới ra giữa phiên thì người dùng vẫn cập nhật được. Lần đọc vẫn qua kiểm chữ
+    /// ký; không đọc được (mạng, bản kê hỏng, không còn đòi cập nhật) thì giữ giá trị cũ.
+    /// </summary>
+    internal async Task RefreshSignedLatestAsync(CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            var fresh = await _gate.CheckAsync(Channel, Platform, _currentVersion, cancellationToken);
+            if (fresh.Latest is { } latest)
+                _signedLatest = latest.Text;
+        }
+        catch (Exception e) when (e is not OperationCanceledException)
+        {
+            _log.LogWarning(e, "Could not re-read the version manifest before updating");
+        }
     }
 
     /// <summary>"Xuất dữ liệu" (I6): gói cài đặt, mẫu, hồ sơ và lịch sử vào một tệp zip người dùng chọn nơi lưu.</summary>

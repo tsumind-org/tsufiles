@@ -6,6 +6,7 @@
   "update_gate": {
     "since": "26.12.0901",
     "test": "tests/TsuFiles.App.Tests/VersionGateModalTests.cs",
+    "silent_test": "tests/TsuFiles.App.Tests/UpdateOneTouchTests.cs",
     "badge": {
       "icons": "src/TsuFiles.App/Assets/UpdateBadge",
       "test": "tests/TsuFiles.Core.Tests/ManifestGateTests.cs"
