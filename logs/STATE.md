@@ -27,7 +27,7 @@
 ## Hàng đợi task (làm từ trên xuống)
 
 - [ ] ⚡⚡⚡ TIẾP THEO (10/12): **REL1 R4** ĐANG LÀM - phần đạt/còn ghi từng dòng ở `docs/PLAN.md` R4; 4 lỗi sửa ở nhánh
-      `fix/rel1-r4-kiem-windows`. Bộ thử: `C:\Users\tsumind\AppData\Local\Temp\tsft` (xoá khi xong R4, gồm ảnh chụp registry `truoc\`).
+      `fix/rel1-r4-kiem-windows` ĐÃ GỘP #263 (chưa thử lại trên Windows). Bàn giao: `logs/handover/20261210_REL1-R4_tien-do.md`. Bộ thử: `C:\Users\tsumind\AppData\Local\Temp\tsft` (xoá khi xong R4, gồm ảnh chụp registry `truoc\`).
       Máy chủ dự án: `C:\Program Files\TsuFiles` nay là bản ứng viên 26.12.1001 (chủ dự án đồng ý 10/12); PHẢI trả `history.json` từ
       `%APPDATA%\TsuMIND\TsuFiles.r4-giu` vào `%APPDATA%\TsuMIND\TsuFiles` (thoát app trước). R3 còn chờ XD-0045.
 - [x] 10/12: **REL1 R2e** XONG: HD-0135 (#259), HD-0124 logo SVG + sync bộ quy ước 13.76.0 (#260, production đã đổi, phiếu WEB-0022
