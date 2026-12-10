@@ -227,11 +227,12 @@
                   </Panel>
                   <StackPanel VerticalAlignment="Center">
                     <TextBlock FontWeight="SemiBold" Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
-                    <StackPanel Orientation="Horizontal" Spacing="8">
+                    <!-- TsuFiles: DockPanel để tên dài co theo chỗ còn lại; StackPanel ngang đo vô hạn nên đè lên nút (REL1 R4). -->
+                    <DockPanel HorizontalAlignment="Left">
+                      <TextBlock DockPanel.Dock="Right" Classes="caption" Text="{Binding Time}" Margin="8,0,0,0" />
+                      <TextBlock DockPanel.Dock="Right" Classes="caption" Text="·" Margin="8,0,0,0" />
                       <TextBlock Classes="caption" Text="{Binding Subtitle}" TextTrimming="CharacterEllipsis" MaxWidth="420" />
-                      <TextBlock Classes="caption" Text="·" />
-                      <TextBlock Classes="caption" Text="{Binding Time}" />
-                    </StackPanel>
+                    </DockPanel>
                   </StackPanel>
                 </DockPanel>
 
