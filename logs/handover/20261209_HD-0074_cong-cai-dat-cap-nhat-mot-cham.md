@@ -3,7 +3,7 @@
 - **Mã phiếu**: HD-0074
 - **Từ**: `tsumind-org/tsumind-standards` (phiên điều phối, KN-0049) - **Đến**: `tsumind-org/tsufiles`
 - **Thời điểm**: 22:30 09/12/2026
-- **Trạng thái**: ĐANG XỬ LÝ
+- **Trạng thái**: HOÀN THÀNH
 - **Ưu tiên / hạn**: chặn phát hành - trước bản phát hành kế tiếp; `check-standards.sh` 5e TRƯỢT từ 23/12/2026
 - **AKB**: LES-20261209-1912-9adf (lotus-share)
 
@@ -49,7 +49,7 @@ và tự cài đúng bản cho hệ điều hành/kiến trúc; cài/lưu/cập 
 - **Ghi chú cho phiên gửi**: `app-integrity.json` có từ #246 (09/12); `silent_update` true dựa trên luồng CN2 (Setup `/VERYSILENT`, Scoop/winget),
   test ứng viên `UpdateOneTouchTests.cs`. Phiếu giữ ĐANG XỬ LÝ tới khi cổng thoát 0 trên `main`.
 
-- **Đã làm (10/12/2026, PR R2c - đổi HOÀN THÀNH khi gộp vào `main`)**: sync bộ quy ước 13.73.0; `check-install-update.sh --root .` thoát 0 (trước: TRƯỢT thiếu `silent_test`);
+- **Đã làm (10/12/2026, #256 gộp; `check-install-update.sh` thoát 0 trên `main`)**: sync bộ quy ước 13.73.0; `check-install-update.sh --root .` thoát 0 (trước: TRƯỢT thiếu `silent_test`);
   `update_gate.silent_test` = `tests/TsuFiles.App.Tests/UpdateOneTouchTests.cs` đủ (a)-(f) - ca (f) mới có mã: `UpdateService.SignedLatest`
   nối `latest` của bản kê đã kiểm chữ ký, gói ký đúng mà khác bản đó ⇒ dừng trước khi tải bộ cài; `release.yml` job `install-gate` chạy cổng,
   `ui-tests` + `windows` cần nó ⇒ trượt thì không có bản nháp Release. Rà phần cổng không đọc được (Setup C# tự viết, không Inno): mặc định theo
