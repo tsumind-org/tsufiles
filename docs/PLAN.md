@@ -566,6 +566,20 @@ bị ống lệnh từ chối ⇒ buộc dừng app; thẻ "Đã có bản mới
 - [ ] (10/12 ĐẠT: Setup ngầm thành công; chữ ký sai ⇒ từ chối; tệp bị khoá ⇒ giữ + mở lại bản cũ, báo đúng câu. CÒN: Scoop)
       Cập nhật một chạm: Setup thường, `/VERYSILENT`, thất bại ⇒ mở lại bản cũ; một bản Scoop thật cập nhật qua `scoop update`
 
+- [x] (10/12 phiên R4a, bản dựng từ `main` d3ad5a51) Lỗi mới: `--convert` tới sau khi khoá vẫn mở vòng chọn nổi TRÊN modal khoá
+      (dùng được app khi đang khoá) ⇒ chặn ở `RadialController` (`ShowForFiles`/`ShowForDrag`/`TryAddFiles`), test
+      `No_donut_opens_beside_the_lock_modal` đỏ khi bỏ bản sửa. Thẻ "Đã có bản mới" cạnh modal khoá (#263): ĐẠT trên Windows thật.
+      Còn thử lại: logo thu nhỏ, `--quit` của Setup quyền quản trị, câu hỏi "chưa lưu" trên modal khoá (làm ở R4b)
+
+**Chia phiên cho phần còn lại** (lập 10/12/2026; mỗi dòng một ngữ cảnh, làm theo thứ tự):
+
+| Phiên | Việc | Tiêu chí xong |
+|---|---|---|
+| REL1 R4a ✅ | Thử lại lỗi thẻ cập nhật (#263) trên Windows; chặn vòng chọn nổi trên modal khoá (lỗi mới) | test đỏ/xanh, PR gộp |
+| REL1 R4b | Thử lại 3 lỗi #263 còn lại (logo, `--quit`, câu hỏi trên modal) + phần còn lại của R4: huy hiệu khi chạy quyền quản trị (👤 bấm UAC), logo lúc đang chuyển đổi, nền Sáng + Setup, Lotus Share, kéo liên kết E5, `scoop update`; dọn bộ thử `tsft`, trả `history.json` | mỗi mục R4 ghi ĐẠT hoặc lý do không kiểm được |
+| REL1 R2f | Đồng bộ bộ quy ước 13.76.0 → >= 13.79.0; HD-0160 (logo trọn vẹn, cổng `--css`), HD-0146 (chuẩn giao diện chung), HD-0182 (con của HD-0151: gỡ nội dung macOS/Linux "tạm dừng" ở `/tai-ve/`, thay quyết định WEB2) | cổng xanh, ảnh chụp thật, phiếu điền Kết quả, phiếu `WEB` nếu logo đổi |
+| REL1 R5 | PR phát hành (mục dưới), HD-0086 nâng bản kê; dừng ở 👤 ký + Publish | bản nháp Release đủ tệp |
+
 **R5 - PR phát hành + phát hành**:
 - [ ] Giới thiệu còn nút "Có gì mới trong TsuFiles 2.3"; `THIRD-PARTY-NOTICES.md` còn nhắc cửa sổ Tài trợ đã gỡ (R2d), rà thành phần đã bỏ ở TG3/TG4
 - [ ] CHANGELOG `## <ver>` (khối `<!-- update -->` + chi tiết tiếng Việt), `dotnet test` đủ 6 dự án, `check_i18n_vi.py`,

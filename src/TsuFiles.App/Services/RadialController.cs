@@ -88,6 +88,9 @@ public sealed class RadialController(
     /// </summary>
     public void ShowForDrag(int x, int y)
     {
+        // TsuFiles: đang khoá (APP_INTEGRITY 2.2) ⇒ không mở vòng chọn, chỉ đưa modal lên (REL1 R4).
+        if (windows.ActivateLockIfShown())
+            return;
         // A donut with files that nothing was dropped on yet is about to lose them (#784): a line, as it looks like a
         // drop that did nothing.
         if (_visible && !_dropped && !viewModel.IsClickMode && viewModel.HasFiles)
@@ -130,6 +133,13 @@ public sealed class RadialController(
     public void ShowForFiles(int x, int y, IReadOnlyList<string> files, bool forAnotherProcess = false, WebDrop? web = null,
         bool toClipboard = false, bool keepOrder = false, Action<ConversionJob>? onJob = null)
     {
+        // TsuFiles: đang khoá (APP_INTEGRITY 2.2) ⇒ tệp từ Explorer, lần chạy sau, trang chủ hay clipboard không mở vòng chọn
+        // cạnh modal (REL1 R4: vòng chọn từng nổi trên modal khoá); chỉ đưa modal lên.
+        if (windows.ActivateLockIfShown())
+        {
+            web?.Dispose();
+            return;
+        }
         if (web is null)
             files = platform.ResolveShortcuts(files);
         if (files.Count == 0)
@@ -165,7 +175,7 @@ public sealed class RadialController(
     /// </summary>
     public bool TryAddFiles(IReadOnlyList<string> files)
     {
-        if (!_visible || !_forLaunches || _converted || !viewModel.IsClickMode)
+        if (!_visible || !_forLaunches || _converted || !viewModel.IsClickMode || windows.IsLocked)
             return false;
         var all = viewModel.Files.Union(platform.ResolveShortcuts(files), FileSystemPaths.Comparer).ToList();
         if (all.Count > viewModel.Files.Count)

@@ -34,6 +34,15 @@ public sealed class WindowService(ILocalizer loc, IServiceProvider services, Mem
     /// modal không đóng được - REL1 R4): modal tự có tiến trình, lỗi, Thử lại. Câu hỏi bắt buộc thì mở trên chính modal.
     /// </summary>
     private Window? LockDialog => services.GetService<ForcedUpdateService>()?.Dialog;
+
+    /// <summary>TsuFiles: modal khoá đang hiện (vòng chọn không nhận thêm tệp ẩn sau nó).</summary>
+    internal bool IsLocked => LockDialog is not null;
+
+    /// <summary>
+    /// TsuFiles (APP_INTEGRITY 2.2): đang khoá ⇒ đưa modal lên trước, true; lối mở cửa sổ khác (cửa sổ chính, vòng chọn) dừng
+    /// ở đây. Khoá còn chờ hàng đợi (modal chưa hiện) ⇒ false, vẫn dùng được để xem tiến độ.
+    /// </summary>
+    public bool ActivateLockIfShown() => services.GetService<ForcedUpdateService>()?.ActivateIfBlocked() == true;
     private EngineUpdateNoticeWindow? _engineNotice;
     private FormatRequestNoticeWindow? _formatRequestNotice;
     private WhatsNewWindow? _whatsNew;
@@ -524,7 +533,7 @@ public sealed class WindowService(ILocalizer loc, IServiceProvider services, Mem
     public void ShowMain(string? page = null)
     {
         // TsuFiles: đang bị cổng phiên bản khoá ⇒ chỉ đưa modal lên (APP_INTEGRITY 2.2: không còn gì khác để bấm).
-        if (services.GetService<ForcedUpdateService>()?.ActivateIfBlocked() == true)
+        if (ActivateLockIfShown())
             return;
         if (_openingMain)
         {
