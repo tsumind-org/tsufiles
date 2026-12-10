@@ -3,7 +3,7 @@
 - **Mã phiếu**: HD-0135
 - **Từ**: `tsumind-org/lotus-share` (Phase CN2, phiếu HD-0068) - **Đến**: `tsumind-org/tsufiles`
 - **Thời điểm**: 10/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: HOÀN THÀNH
 - **Ưu tiên / hạn**: trước bản phát hành Lotus Share kế tiếp (bản có CN2)
 
 ## 1. Bối cảnh
@@ -19,10 +19,10 @@ Hợp đồng: `docs/MO-KEM-TEP.md` mục 3 (lotus-share) đã cập nhật cùn
 
 ## 2. Việc / đề xuất cụ thể
 
-- [ ] `src/TsuFiles.Core/Share/LotusShare.cs`: giữ đọc `InstallLocation` trước (HKLM 64/32 + HKCU - không đổi); danh sách dự phòng
+- [x] `src/TsuFiles.Core/Share/LotusShare.cs`: giữ đọc `InstallLocation` trước (HKLM 64/32 + HKCU - không đổi); danh sách dự phòng
       thêm `Path.Combine(local, "Programs", "TsuMIND", "Lotus Share", WindowsExe)` ĐỨNG TRƯỚC hai chỗ cũ (giữ hai chỗ cũ cho máy
       chưa cập nhật).
-- [ ] Test đơn vị cho thứ tự dự phòng.
+- [x] Test đơn vị cho thứ tự dự phòng.
 
 ## 3. Bằng chứng
 
@@ -40,6 +40,10 @@ Hợp đồng: `docs/MO-KEM-TEP.md` mục 3 (lotus-share) đã cập nhật cùn
 
 ## 7. Kết quả (phiên nhận điền)
 
-- **Đã làm**:
-- **Ngày**:
-- **Ghi chú cho phiên gửi**:
+- **Đã làm**: `LotusShare.Candidates("windows", ...)`: `InstallLocation` (HKLM 64/32 + HKCU) vẫn đứng đầu; dự phòng mới
+  `%LOCALAPPDATA%\Programs\TsuMIND\Lotus Share\lotus_share.exe` đứng trước `%ProgramFiles%\Lotus Share\` và
+  `%LOCALAPPDATA%\Programs\Lotus Share\` (giữ cho máy chưa cập nhật). Test `LotusShareTests`: thứ tự đủ ba chỗ, có/không
+  `InstallLocation`, thiếu `LOCALAPPDATA`. PR `feat/rel1-lotus-share-theo-nguoi-dung`, vào bản phát hành kế của TsuFiles (Phase REL1).
+- **Ngày**: 10/12/2026
+- **Ghi chú cho phiên gửi**: TsuFiles không tự dò PATH; nếu Lotus Share đổi tên tệp chạy hoặc AppId thì cần phiếu mới. Thử thật trên
+  Windows (cài cả hai app) gom vào REL1 R4 của TsuFiles.

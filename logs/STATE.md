@@ -28,7 +28,7 @@
 
 - [ ] ⚡⚡⚡ TIẾP THEO (10/12): **REL1 R4** (kiểm bản ứng viên trên Windows thật, `docs/PLAN.md`; thêm: bấm thử nút Ủng hộ + modal ra
       ngoài app) - R3 còn chờ XD-0045. Gom vào bản phát hành kế: phiếu **HD-0124** (logo giao diện không nền, cổng `check-logo-nen.py`,
-      bộ quy ước 13.75.0 ⇒ sync) và **HD-0135** (Lotus Share cài theo người dùng - rà đường dò `LotusShare.cs`), cả hai MỞ ở `logs/handover/`.
+      bộ quy ước 13.75.0 ⇒ sync) MỞ; **HD-0135** XONG 10/12 (R2e, PR `feat/rel1-lotus-share-theo-nguoi-dung`).
 - [x] 10/12: **REL1 R2d** XONG (PR R2d): HD-0103 HOÀN THÀNH - gỡ cửa sổ Tài trợ + danh sách nhà tài trợ, nút Ủng hộ + modal nguyên văn,
       `LinkPolicy`/`ExternalLinks`/`OpenExternalWindow` cho mọi lối ra, repo ADR-0011 (trang phông chữ cố định), THREAT_MODEL 2.8, website
       `/ung-ho/` bỏ VietQR (PRODUCT_POLICY 3.7.5) ⇒ phiếu WEB gửi tsumind.

@@ -33,6 +33,30 @@ public class LotusShareTests
     }
 
     [Fact]
+    public void Windows_falls_back_to_the_per_user_TsuMIND_folder_before_the_old_locations()
+    {
+        // HD-0135: Lotus Share from CN2 installs per user under TsuMIND; older installs stay findable after it.
+        var list = LotusShare.Candidates("windows", Env, []);
+        Assert.Equal(
+        [
+            Path.Combine(@"C:\Users\a\AppData\Local", "Programs", "TsuMIND", "Lotus Share", "lotus_share.exe"),
+            Path.Combine(@"C:\Program Files", "Lotus Share", "lotus_share.exe"),
+            Path.Combine(@"C:\Users\a\AppData\Local", "Programs", "Lotus Share", "lotus_share.exe"),
+        ], list);
+
+        var withRegistry = LotusShare.Candidates("windows", Env, [@"D:\Apps\Lotus Share"]);
+        Assert.Equal(Path.Combine(@"D:\Apps\Lotus Share", "lotus_share.exe"), withRegistry[0]);
+        Assert.Equal(list, withRegistry.Skip(1));
+    }
+
+    [Fact]
+    public void Windows_without_LOCALAPPDATA_keeps_only_Program_Files()
+    {
+        var list = LotusShare.Candidates("windows", name => name == "ProgramFiles" ? @"C:\Program Files" : null, []);
+        Assert.Equal([Path.Combine(@"C:\Program Files", "Lotus Share", "lotus_share.exe")], list);
+    }
+
+    [Fact]
     public void Linux_and_macOS_look_only_where_the_official_packages_install()
     {
         Assert.Equal(["/opt/lotus-share/lotus_share", "/usr/bin/lotus-share"], LotusShare.Candidates("linux", Env, []));
