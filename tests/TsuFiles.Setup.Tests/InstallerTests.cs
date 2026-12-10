@@ -145,7 +145,7 @@ public class InstallerTests
         Assert.True(result.Succeeded, result.Error?.ToString());
 
         // Filee was asked to quit, what still ran from the folder was ended.
-        Assert.Contains("run Filee.exe --quit", bench.System.Calls);
+        Assert.Contains("run-as-user Filee.exe --quit", bench.System.Calls);
         Assert.Contains("kill 4242", bench.System.Calls);
         // Inno's uninstaller and the files 2.0 doesn't have are gone; the new files are in.
         foreach (var gone in new[] { "unins000.exe", "unins000.dat", "unins000.msg", "OldOnly.dll", @"runtimes\win-x64\native\old.dll", "Filee.exe", @"cli\filee.cmd", "filee-cli.exe" })
@@ -217,7 +217,7 @@ public class InstallerTests
         var result = bench.Install(bench.Choices(previous.CurrentTasks(bench.Registry, bench.System, bench.Paths)) with { Engines = [] }, previous);
 
         Assert.True(result.Succeeded, result.Error?.ToString());
-        Assert.Contains("run Filee.exe --quit", bench.System.Calls);
+        Assert.Contains("run-as-user Filee.exe --quit", bench.System.Calls);
         Assert.True(File.Exists(Path.Combine(folder, "TsuFiles.exe")));
         Assert.True(File.Exists(Path.Combine(folder, "cli", "tsufiles.cmd")));
         foreach (var gone in new[] { "Filee.exe", "filee-cli.exe", @"cli\filee.cmd" })
