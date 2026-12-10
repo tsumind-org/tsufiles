@@ -527,14 +527,14 @@ không cần bản cầu nối; Scoop qua phiếu HD-0063 ở `scoop-bucket`, á
       liên kết `tsumind.com/ung-ho?app=tsufiles`; FUNDING.yml, README cùng đích) `docs/THREAT_MODEL.md` thêm "URL ngoài danh sách trắng"; website `files.tsumind.com` không có khối Pro, nút Ủng hộ (nếu có) chỉ trỏ
       `tsumind.com/ung-ho?app=tsufiles` ⇒ phiếu `WEB` khi đổi; điền Kết quả HD-0103
 
-**R2e - Phiếu gom vào bản kế** (10/12/2026; làm trước R4 để bản ứng viên có đủ):
+**R2e - Phiếu gom vào bản kế** (10/12/2026; làm trước R4 để bản ứng viên có đủ) - XONG 10/12 (#259, #260):
 - [x] HD-0135 (lotus-share CN2): `LotusShare.Candidates` thêm dự phòng `%LOCALAPPDATA%\Programs\TsuMIND\Lotus Share\` trước hai chỗ cũ,
       `InstallLocation` vẫn đầu; test thứ tự (PR `feat/rel1-lotus-share-theo-nguoi-dung`)
-- [ ] HD-0124 (bộ quy ước 13.75.0, BRAND_ASSETS 15.1): sync bộ quy ước, `check-logo-nen.py` đạt trên logo nguồn + logo web, bước CI,
+- [x] HD-0124 (bộ quy ước 13.75.0, BRAND_ASSETS 15.1): sync bộ quy ước, `check-logo-nen.py` đạt trên logo nguồn + logo web, bước CI,
       phiếu `WEB` gửi tsumind kèm đường dẫn logo trong suốt
       - 10/12: chủ dự án chọn vẽ lại SVG (nguồn cũ chỉ ~160 px). Nhánh `feat/rel1-logo-svg`: sync 13.76.0, `assets/brand/tsufiles-mark.svg`
-        là nguồn duy nhất, sinh lại icon/favicon/huy hiệu/og-image, bước CI `check-logo-nen`. Còn: 👤 duyệt hình
-        (`docs/anh-chup/20261210-logo-svg/`) ⇒ rà độc lập + gộp (làn C: workflow) ⇒ deploy website ⇒ phiếu `WEB`, điền Kết quả HD-0124
+        là nguồn duy nhất, sinh lại icon/favicon/huy hiệu/og-image, bước CI `check-logo-nen`. 👤 duyệt hình 10/12,
+        rà độc lập opus ĐẠT, gộp #260, production đã dùng logo mới, phiếu WEB-0022 gửi tsumind
 
 **R3 - Liên tục khoá ký** (phiếu DP-0005, hạn **18/12/2026**) - soạn XONG 10/12, chờ cổng nhận `ecdsa-p256` (XD-0045):
 - [x] Kiểm kê khoá ký tự quản: 2 khoá ECDSA P-256 (chính - có trong 2.4.0-vn.1/2.4.1-vn.1; dự phòng ngoại tuyến UQ3), không khoá nào
@@ -549,6 +549,9 @@ không cần bản cầu nối; Scoop qua phiếu HD-0063 ở `scoop-bucket`, á
 - [ ] Huy hiệu (R2b): bản ứng viên giả lập chậm 1 / 2 bản ⇒ khay, overlay thanh tác vụ, logo vàng/đỏ; bật High Contrast ⇒ bản `-hc`;
       ẩn xuống khay rồi mở lại, khởi động lại Explorer, chạy quyền quản trị ⇒ overlay vẫn còn. Logo trong app chỉ thấy khi
       modal đang chờ hàng đợi (khoá thì cửa sổ khác ẩn) ⇒ xem lúc đang chuyển đổi một tệp lớn
+- [ ] Khay ở mức vàng/đỏ có thể TRỐNG (rà độc lập #260, chưa thử): `UpdateBadge/tsufiles-*.ico` có lớp < 256 px dạng PNG, cùng kiểu lỗi đã
+      gặp ở `tsufiles.ico` (đầu `tao-tai-san.py`). Trống ⇒ ghi lại lớp BMP ở PR riêng + phiếu `LO` gửi bộ quy ước (`ghep-huy-hieu.mjs`)
+- [ ] Logo SVG mới: icon cửa sổ, thanh tác vụ, khay, Setup trên nền Sáng/Tối; "Gửi bằng Lotus Share" với bản cài theo người dùng (HD-0135)
 - [ ] Chế độ máy bay + đo proxy (NB1R): 0 yêu cầu ngoài E1-E5; ghi kết quả vào PR phát hành
 - [ ] Cập nhật một chạm: Setup thường, `/VERYSILENT`, thất bại ⇒ mở lại bản cũ; một bản Scoop thật cập nhật qua `scoop update`
 
