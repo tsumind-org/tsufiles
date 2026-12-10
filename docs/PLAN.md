@@ -532,6 +532,9 @@ không cần bản cầu nối; Scoop qua phiếu HD-0063 ở `scoop-bucket`, á
       `InstallLocation` vẫn đầu; test thứ tự (PR `feat/rel1-lotus-share-theo-nguoi-dung`)
 - [ ] HD-0124 (bộ quy ước 13.75.0, BRAND_ASSETS 15.1): sync bộ quy ước, `check-logo-nen.py` đạt trên logo nguồn + logo web, bước CI,
       phiếu `WEB` gửi tsumind kèm đường dẫn logo trong suốt
+      - 10/12: chủ dự án chọn vẽ lại SVG (nguồn cũ chỉ ~160 px). Nhánh `feat/rel1-logo-svg`: sync 13.76.0, `assets/brand/tsufiles-mark.svg`
+        là nguồn duy nhất, sinh lại icon/favicon/huy hiệu/og-image, bước CI `check-logo-nen`. Còn: 👤 duyệt hình
+        (`docs/anh-chup/20261210-logo-svg/`) ⇒ rà độc lập + gộp (làn C: workflow) ⇒ deploy website ⇒ phiếu `WEB`, điền Kết quả HD-0124
 
 **R3 - Liên tục khoá ký** (phiếu DP-0005, hạn **18/12/2026**) - soạn XONG 10/12, chờ cổng nhận `ecdsa-p256` (XD-0045):
 - [x] Kiểm kê khoá ký tự quản: 2 khoá ECDSA P-256 (chính - có trong 2.4.0-vn.1/2.4.1-vn.1; dự phòng ngoại tuyến UQ3), không khoá nào

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""TsuFiles: sinh MỌI biểu tượng/logo/favicon của repo từ một ảnh gốc duy nhất.
+"""TsuFiles: sinh MỌI biểu tượng/logo/favicon của repo từ một tệp vector duy nhất.
 
-Ảnh gốc: assets/brand/source/tsufiles-1.webp (ảnh bìa TsuFiles; con cú cầm thư mục nằm trong OWL_BOX). Không sửa tay
-tệp sinh ra; đổi logo thì thay ảnh gốc, cập nhật SOURCE_SHA256 (và OWL_BOX) rồi chạy lại script này và commit kết quả.
+Nguồn: assets/brand/tsufiles-mark.svg (con cú cầm thư mục, nền trong suốt, không chữ - BRAND_ASSETS.md mục 15.1). Không
+sửa tay tệp sinh ra; đổi logo thì sửa SVG, cập nhật SOURCE_SHA256 rồi chạy lại script này và commit kết quả.
 Hướng dẫn: assets/brand/README.md.
 
   python3 -m venv /tmp/brand && /tmp/brand/bin/pip install -r tools/thuong-hieu/requirements.txt
@@ -17,13 +17,9 @@ Windows không tạo được HICON từ các lớp PNG nhỏ đó nên cửa s�
 trống. --kiem bắt lỗi này.
 
 Các bước:
-1. Cắt OWL_BOX, ước lượng nền chuyển sắc bằng mặt phẳng khớp với mép khung, tách nền bằng color-to-alpha theo khoảng
-   cách tới nền tại chỗ. Chỉ vùng NỐI với mép mới là nền, nên lòng trắng mắt (gần màu nền) vẫn đục. Bỏ mảnh lạc
-   (chữ "T" cạnh con cú), giữ khối lớn nhất cùng quầng sáng.
-2. Cắt sát, đặt vào khung vuông trong suốt (bản chính). Thu nhỏ bằng LANCZOS trên alpha nhân sẵn (không viền đen).
-3. Cỡ <= 48 px: cắt sát hơn (bỏ quầng mờ) và làm nét nhẹ để hình còn đọc được ở 16 px.
-4. Con cú trong ảnh bìa chỉ cao khoảng 160 px: cỡ lớn hơn bản chính được phóng LANCZOS + làm nét. Có ảnh con cú riêng
-   độ phân giải cao (>= 1024 px, hoặc SVG) thì thay ảnh gốc để icon 256/512 nét hẳn.
+1. Dựng SVG bằng resvg ở RENDER px (lớn hơn mọi tệp sinh ra), nên mọi cỡ đều là thu nhỏ, không bao giờ phóng to.
+2. Cắt sát, đặt vào khung vuông trong suốt. Thu nhỏ bằng LANCZOS trên alpha nhân sẵn (không viền đen).
+3. Cỡ <= 48 px: bỏ lề và làm nét nhẹ để hình còn đọc được ở 16 px.
 """
 from __future__ import annotations
 
@@ -34,9 +30,9 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-SOURCE = ROOT / "assets/brand/source/tsufiles-1.webp"   # ảnh bìa TsuFiles (1024x512), con cú ở góc trái
-SOURCE_SHA256 = "33974eb00c9b72fb7899027bb155662697700f51fc95b743adf9eb32f77bccee"
-OWL_BOX = (20, 20, 212, 240)                            # khung chứa con cú trong ảnh bìa (trái, trên, phải, dưới)
+SOURCE = ROOT / "assets/brand/tsufiles-mark.svg"
+SOURCE_SHA256 = "ed0f4163026220bfb60f1e2f212bf2b087e5e31a4a624ddac6050c87c98d1a94"
+RENDER = 2048
 
 BRAND = ROOT / "assets/brand"
 APP_ICONS = ROOT / "src/TsuFiles.App/Assets/Icons"
@@ -49,9 +45,7 @@ WEB_DARK = (10, 10, 10)  # --bg-base của chế độ Tối (website/src/styles
 
 # Tệp sinh ra -> (rộng, cao). --kiem đối chiếu đúng bảng này.
 OUTPUTS: dict[Path, tuple[int, int] | None] = {
-    BRAND / "tsufiles-mark.png": None,
-    BRAND / "tsufiles-mark.webp": None,
-    BRAND / "tsufiles-mark.avif": None,
+    BRAND / "tsufiles-mark.png": (1024, 1024),
     BRAND / "tsufiles-mark-512.png": (512, 512),
     APP_ICONS / "tsufiles.png": (512, 512),
     APP_ICONS / "tsufiles.ico": (256, 256),
@@ -64,9 +58,7 @@ OUTPUTS: dict[Path, tuple[int, int] | None] = {
     WEB / "android-chrome-512x512.png": (512, 512),
     WEB / "android-chrome-maskable-192x192.png": (192, 192),
     WEB / "android-chrome-maskable-512x512.png": (512, 512),
-    WEB / "brand/tsufiles-mark.png": None,
-    WEB / "brand/tsufiles-mark.webp": None,
-    WEB / "brand/tsufiles-mark.avif": None,
+    WEB / "brand/tsufiles-mark.svg": None,
     WEB / "og-image.png": (1200, 630),
 }
 
@@ -194,7 +186,7 @@ def fix_icos() -> int:
 def check() -> int:
     errors: list[str] = []
     if not SOURCE.is_file() or sha256(SOURCE) != SOURCE_SHA256:
-        errors.append(f"ảnh gốc thiếu hoặc khác SOURCE_SHA256: {SOURCE.relative_to(ROOT)}")
+        errors.append(f"tệp nguồn thiếu hoặc khác SOURCE_SHA256: {SOURCE.relative_to(ROOT)}")
     for path, size in OUTPUTS.items():
         rel = path.relative_to(ROOT)
         if not path.is_file():
@@ -206,6 +198,8 @@ def check() -> int:
                 errors.append(f"{rel}: lớp {ico_sizes(data)}, cần {ICO_SIZES}")
             if path.parent == APP_ICONS and ico_png_layers(data):
                 errors.append(f"{rel}: lớp {ico_png_layers(data)} là PNG, phải là BMP (chạy --sua-ico)")
+        elif path.suffix == ".svg" and sha256(path) != SOURCE_SHA256:
+            errors.append(f"{rel}: khác {SOURCE.relative_to(ROOT)}")
         elif path.suffix == ".png" and size and png_size(data) != size:
             errors.append(f"{rel}: cỡ {png_size(data)}, cần {size}")
     for e in errors:
@@ -217,37 +211,14 @@ def check() -> int:
 # ---------------------------------------------------------------------------------------------------------------- sinh
 
 def build() -> None:
-    import numpy as np
+    import resvg_py
     from PIL import Image, ImageDraw, ImageFilter
-    from scipy import ndimage
 
     if sha256(SOURCE) != SOURCE_SHA256:
-        sys.exit("Ảnh gốc khác SOURCE_SHA256: đổi logo thì cập nhật chuỗi băm trong script này (có chủ đích).")
+        sys.exit("Tệp nguồn khác SOURCE_SHA256: đổi logo thì cập nhật chuỗi băm trong script này (có chủ đích).")
 
-    # 1. Cắt con cú khỏi ảnh gốc, tách nền tím nhạt (chuyển sắc) của ảnh
-    src = Image.open(SOURCE).convert("RGB").crop(OWL_BOX)
-    c = np.asarray(src).astype(np.float64)
-    h, w, _ = c.shape
-    ys, xs = np.mgrid[0:h, 0:w]
-    edge = np.zeros((h, w), bool)
-    edge[:4], edge[-4:], edge[:, :4], edge[:, -4:] = True, True, True, True
-    plane = np.c_[xs[edge], ys[edge], np.ones(edge.sum())]
-    grid = np.c_[xs.ravel(), ys.ravel(), np.ones(h * w)]
-    bg = np.stack([(grid @ np.linalg.lstsq(plane, c[..., k][edge], rcond=None)[0]).reshape(h, w) for k in range(3)], -1)
-    dist = np.sqrt(((c - bg) ** 2).sum(axis=2))        # khoảng cách tới nền tại chỗ
-    lo, hi = 8, 40
-    near, _ = ndimage.label(dist < hi)                  # nền = vùng gần màu nền NỐI với mép ảnh
-    outer = np.unique(np.r_[near[0], near[-1], near[:, 0], near[:, -1]])
-    background = np.isin(near, outer[outer > 0])        # (lòng trắng mắt cú gần màu nền nhưng không nối mép -> giữ)
-    alpha = np.where(background, np.clip((dist - lo) / (hi - lo), 0, 1), 1.0)
-    rgb = np.clip((c - bg * (1 - alpha[..., None])) / np.maximum(alpha, 1e-6)[..., None], 0, 255)
-    solid = alpha > 0.3                                 # bỏ mảnh lạc (chữ bên cạnh): giữ khối lớn nhất + quầng 6 px
-    parts, n = ndimage.label(solid)
-    main = 1 + int(np.argmax(ndimage.sum(solid, parts, range(1, n + 1))))
-    alpha = np.where(ndimage.binary_dilation(parts == main, iterations=6), alpha, 0)
-    rgba = np.dstack([rgb, alpha * 255]).round().astype(np.uint8)
-    rgba[alpha * 255 < 1.5] = 0
-    cut = Image.fromarray(rgba, "RGBA")
+    svg = SOURCE.read_text(encoding="utf-8")
+    cut = Image.open(io.BytesIO(bytes(resvg_py.svg_to_bytes(svg_string=svg, width=RENDER, height=RENDER)))).convert("RGBA")
 
     def bbox(img: Image.Image, threshold: int) -> tuple[int, int, int, int]:
         return img.getchannel("A").point(lambda v: 255 if v > threshold else 0).getbbox()
@@ -262,18 +233,15 @@ def build() -> None:
     def resize(img: Image.Image, size: tuple[int, int]) -> Image.Image:
         return img.convert("RGBa").resize(size, Image.LANCZOS).convert("RGBA")
 
-    tight = cut.crop(bbox(cut, 2))                      # hình + quầng, sát mép
+    tight = cut.crop(bbox(cut, 2))                      # hình sát mép
     master = square(tight, 0.03)                        # bản chính vuông
-    core = square(cut.crop(bbox(cut, 96)), 0.0)         # chỉ phần đặc, cho cỡ nhỏ
+    core = square(tight, 0.0)                           # không lề, cho cỡ nhỏ
 
     def icon(size: int) -> Image.Image:
         if size <= SMALL:
             img = resize(core, (size, size))
             return img.filter(ImageFilter.UnsharpMask(radius=0.6, percent=60, threshold=0))
-        img = resize(master, (size, size))
-        if size > master.width:                         # phóng to (xem bước 4)
-            img = img.filter(ImageFilter.UnsharpMask(radius=1.0 * size / master.width, percent=45, threshold=1))
-        return img
+        return resize(master, (size, size))
 
     def on(bg: tuple[int, int, int], size: int, scale: float) -> Image.Image:
         out = Image.new("RGBA", (size, size), bg + (255,))
@@ -283,12 +251,7 @@ def build() -> None:
 
     def save(img: Image.Image, path: Path) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
-        if path.suffix == ".png":
-            img.save(path, optimize=True)
-        elif path.suffix == ".webp":
-            img.save(path, quality=90, alpha_quality=95, method=6)
-        elif path.suffix == ".avif":
-            img.save(path, quality=80, speed=2)
+        img.save(path, optimize=True)
         print(f"  {path.relative_to(ROOT)} {img.size[0]}x{img.size[1]} {path.stat().st_size // 1024} KiB")
 
     def save_ico(path: Path) -> None:
@@ -307,10 +270,7 @@ def build() -> None:
         path.write_bytes(ico_bytes(layers))             # không dùng Pillow ghi ICO: nó ghi mọi lớp thành PNG
         print(f"  {path.relative_to(ROOT)} lớp {ico_sizes(path.read_bytes())}")
 
-    print("Bản chính:", master.size)
-    save(master, BRAND / "tsufiles-mark.png")
-    save(master, BRAND / "tsufiles-mark.webp")
-    save(master, BRAND / "tsufiles-mark.avif")
+    save(icon(1024), BRAND / "tsufiles-mark.png")
     save(icon(512), BRAND / "tsufiles-mark-512.png")
 
     # Ứng dụng desktop, Setup, CLI, gói Linux/macOS, gói menu Explorer (đều đọc hai tệp này)
@@ -325,9 +285,7 @@ def build() -> None:
     for s in (192, 512):
         save(icon(s), WEB / f"android-chrome-{s}x{s}.png")
         save(on(WEB_DARK, s, 0.62), WEB / f"android-chrome-maskable-{s}x{s}.png")  # trong vùng an toàn 80 %
-    header = resize(tight, (round(tight.width * 168 / tight.height), 168))         # đầu trang: cao 42 px, 4x
-    for ext in ("png", "webp", "avif"):
-        save(header, WEB / f"brand/tsufiles-mark.{ext}")
+    (WEB / "brand/tsufiles-mark.svg").write_bytes(SOURCE.read_bytes())              # đầu trang
     save(og_image(tight, resize, Image, ImageDraw), WEB / "og-image.png")
 
 
