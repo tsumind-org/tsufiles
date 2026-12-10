@@ -1,37 +1,23 @@
 ---
-// Trang Ủng hộ: nơi DUY NHẤT liệt kê cách ủng hộ TsuFiles (ứng dụng, README, nút Sponsor GitHub đều trỏ về đây).
+// Trang Ủng hộ của website sản phẩm (REL1 R2d, phiếu HD-0103; bộ quy ước PRODUCT_POLICY 3.7.5, ADR-0030): website sản phẩm KHÔNG
+// tự nhận tiền (không QR, số tài khoản, cổng thanh toán, danh sách người ủng hộ) - chỉ dẫn tới trang ủng hộ duy nhất của hệ,
+// tsumind.com/ung-ho?app=tsufiles. Đường dẫn /ung-ho/ được giữ vì bản 2.4.x đã cài và các liên kết cũ còn trỏ về đây.
 import TaiLieu from '../components/TaiLieu.astro';
-import KhoiUngHo from '../components/KhoiUngHo.astro';
 import { REPO_URL } from '../lib/noi-dung';
-import { KENH, NHA_TAI_TRO, NGUOI_UNG_HO } from '../lib/ung-ho';
----
-<TaiLieu tieuDe="Ủng hộ" moTa="Cách ủng hộ TsuFiles, trình chuyển đổi tệp ngoại tuyến miễn phí của hệ sinh thái TsuMIND: kênh ủng hộ chính thức và những cách đóng góp không tốn tiền." duongDan="/ung-ho/">
-  <h1>Ủng hộ TsuFiles</h1>
-  <p>TsuFiles miễn phí và sẽ luôn miễn phí, không quảng cáo, không thu thập dữ liệu. Ủng hộ là hoàn toàn tự nguyện, không mở khóa tính năng hay quyền lợi nào; mọi đóng góp đều dành cho việc phát triển TsuFiles và hệ sinh thái <a href="https://tsumind.com" target="_blank" rel="noopener noreferrer">TsuMIND</a>.</p>
 
-  <h2 id="kenh-ung-ho">Kênh ủng hộ</h2>
-  {KENH.length > 0 ? (
-    <KhoiUngHo kenh={KENH} ten="TsuFiles" />
-  ) : (
-    <p>Kênh ủng hộ tài chính chính thức của TsuMIND đang được chuẩn bị và sẽ được công bố tại trang này. Trang này là nơi duy nhất công bố kênh ủng hộ: đừng chuyển tiền theo đường dẫn ở bất kỳ nơi nào khác tự nhận là TsuFiles.</p>
-  )}
+const TRANG_UNG_HO = 'https://tsumind.com/ung-ho?app=tsufiles';
+---
+<TaiLieu tieuDe="Ủng hộ" moTa="Ủng hộ tính năng mới cho TsuFiles, trình chuyển đổi tệp ngoại tuyến miễn phí của TsuMIND: kênh ủng hộ được công bố duy nhất tại tsumind.com." duongDan="/ung-ho/">
+  <h1>Ủng hộ tính năng mới</h1>
+  <p>TsuFiles được tác giả xây dựng từ nhu cầu thực tế hằng ngày và phát hành miễn phí, không quảng cáo, không thu thập dữ liệu.</p>
+  <p>Nếu TsuFiles có ích với bạn, khoản ủng hộ giúp tác giả có thêm thời gian phát triển tính năng mới cho TsuFiles. Ủng hộ là tự nguyện và không mở khoá gì thêm: mọi tính năng vẫn miễn phí cho tất cả mọi người.</p>
+  <p>Kênh ủng hộ được công bố duy nhất tại <a href={TRANG_UNG_HO} target="_blank" rel="noopener noreferrer">tsumind.com/ung-ho</a>. Trang này không nhận tiền; đừng chuyển tiền theo đường dẫn ở bất kỳ nơi nào khác tự nhận là TsuFiles.</p>
 
   <h2 id="khong-ton-tien">Ủng hộ không tốn tiền</h2>
   <ul>
     <li>Gắn ⭐ cho <a href={REPO_URL} target="_blank" rel="noopener noreferrer">mã nguồn trên GitHub</a> để nhiều người tìm thấy dự án hơn.</li>
     <li><a href={`${REPO_URL}/issues`} target="_blank" rel="noopener noreferrer">Báo lỗi hoặc góp ý</a>: một báo cáo kèm tệp mẫu giúp sửa lỗi nhanh hơn nhiều.</li>
-    <li>Góp bản dịch, tài liệu hoặc mã theo <a href={`${REPO_URL}/blob/main/CONTRIBUTING.md`} target="_blank" rel="noopener noreferrer">hướng dẫn đóng góp</a>.</li>
+    <li>Góp tài liệu hoặc mã theo <a href={`${REPO_URL}/blob/main/CONTRIBUTING.md`} target="_blank" rel="noopener noreferrer">hướng dẫn đóng góp</a>.</li>
     <li>Giới thiệu TsuFiles với bạn bè, đồng nghiệp cần chuyển đổi tệp mà không muốn tải tệp lên mạng.</li>
   </ul>
-
-  {(NHA_TAI_TRO.length > 0 || NGUOI_UNG_HO.length > 0) && (
-    <>
-      <h2 id="loi-cam-on">Lời cảm ơn</h2>
-      <ul>
-        {[...NHA_TAI_TRO, ...NGUOI_UNG_HO].map((n) => (
-          <li>{n.url ? <a href={n.url} target="_blank" rel="noopener noreferrer">{n.name}</a> : n.name}</li>
-        ))}
-      </ul>
-    </>
-  )}
 </TaiLieu>

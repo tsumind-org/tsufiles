@@ -10,6 +10,8 @@ using Markdig;
 using Markdig.Extensions.Tables;
 using Markdig.Syntax;
 using Markdig.Syntax.Inlines;
+using TsuFiles.App.Services;
+using TsuFiles.Core.Links;
 
 namespace TsuFiles.App.Controls;
 
@@ -141,14 +143,26 @@ public sealed class MarkdownView : StackPanel
         return run;
     }
 
-    private static HyperlinkButton Link(string text, Uri uri)
+    /// <summary>
+    /// TsuFiles (REL1 R2d, PRODUCT_POLICY 3.9): a link inside the allowlist is a button that asks first (Services/ExternalLinks);
+    /// any other (the notices list projects on many hosts, the release notes come from outside) is plain selectable text
+    /// with its address in the tooltip, so it can be copied but never opened from TsuFiles.
+    /// </summary>
+    private static Control Link(string text, Uri uri)
     {
+        if (!LinkPolicy.TryAllow(uri.OriginalString, out _))
+        {
+            var plain = new SelectableTextBlock { Text = text, FontSize = 12.5, TextWrapping = TextWrapping.Wrap };
+            ToolTip.SetTip(plain, uri.OriginalString);
+            return plain;
+        }
         var button = new HyperlinkButton
         {
-            NavigateUri = uri,
             Padding = new Thickness(0),
             Content = new TextBlock { Text = text, FontSize = 12.5, TextWrapping = TextWrapping.Wrap },
         };
+        var address = uri.OriginalString;
+        button.Click += async (_, _) => await ExternalLinks.OpenAsync(address, ExternalLinks.Link, button);
         ToolTip.SetTip(button, uri.AbsoluteUri);
         return button;
     }

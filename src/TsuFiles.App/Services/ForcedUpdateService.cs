@@ -319,7 +319,7 @@ public sealed class ForcedUpdateService
         dialog.Closed += (_, _) => _updates.PropertyChanged -= OnUpdatesChanged;
         update.Click += async (_, _) => await UpdateNowAsync();
         cancel.Click += (_, _) => _updates.CancelUpdate();
-        manual.Click += (_, _) => _updates.OpenManualDownload();
+        manual.Click += async (_, _) => await _updates.OpenManualDownload(dialog);
         export.Click += async (_, _) => await ExportAsync(dialog, status);
         UiZoom.Track(dialog);
         _dialog = dialog;

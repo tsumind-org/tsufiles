@@ -398,7 +398,7 @@ public sealed partial class UpdateService : ObservableObject
             return;
         if (Package is null && !InstallsItself)
         {
-            OpenDownloadPage();
+            await OpenDownloadPage();
             return;
         }
         using var cancel = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
@@ -838,19 +838,12 @@ public sealed partial class UpdateService : ObservableObject
         return await response.Content.ReadAsByteArrayAsync(cancellationToken);
     }
 
-    /// <summary>Opens a download page: the website for installed copies, the release page (portable zip) otherwise.</summary>
-    public void OpenDownloadPage()
-    {
-        var url = IsInstalled ? WebsiteUrl : LatestReleaseUrl;
-        try
-        {
-            Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
-        }
-        catch (Exception ex) when (ex is Win32Exception or InvalidOperationException)
-        {
-            _log.LogWarning(ex, "Could not open {Url}", url);
-        }
-    }
+    /// <summary>
+    /// Opens a download page: the website for installed copies, the release page (portable zip) otherwise. TsuFiles (REL1
+    /// R2d): through the confirmation and the allowlist like every other way out of the app (Services/ExternalLinks).
+    /// </summary>
+    public Task<bool> OpenDownloadPage(Avalonia.Controls.Control? origin = null) =>
+        ExternalLinks.OpenAsync(IsInstalled ? WebsiteUrl : LatestReleaseUrl, ExternalLinks.Download, origin);
 
     /// <summary>Last error encountered by <see cref="UpdateAsync"/>.</summary>
     internal Exception? LastError { get; private set; }
@@ -902,18 +895,12 @@ public sealed partial class UpdateService : ObservableObject
         _ => UpdateFailure.Download,
     };
 
-    /// <summary>Opens <see cref="ManualDownloadUrl"/>: only from the "Tải thủ công" link the user clicked.</summary>
-    public void OpenManualDownload()
-    {
-        try
-        {
-            Process.Start(new ProcessStartInfo(ManualDownloadUrl) { UseShellExecute = true });
-        }
-        catch (Exception ex) when (ex is Win32Exception or InvalidOperationException)
-        {
-            _log.LogWarning(ex, "Could not open {Url}", ManualDownloadUrl);
-        }
-    }
+    /// <summary>
+    /// Opens <see cref="ManualDownloadUrl"/>: only from the "Tải thủ công" link the user clicked, through the confirmation
+    /// and the allowlist (Services/ExternalLinks).
+    /// </summary>
+    public Task<bool> OpenManualDownload(Avalonia.Controls.Control? origin = null) =>
+        ExternalLinks.OpenAsync(ManualDownloadUrl, ExternalLinks.Download, origin);
 
     /// <summary>
     /// Checks whether a previous in-app update attempt failed before restarting.

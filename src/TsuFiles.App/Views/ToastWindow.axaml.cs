@@ -25,7 +25,7 @@ public partial class ToastWindow : Window
     private async void OnRequestFormat(object? sender, RoutedEventArgs e)
     {
         if ((sender as Control)?.DataContext is JobViewModel { CanRequestFormat: true } job)
-            await Launcher.LaunchUriAsync(FormatRequest.Url(job.UnknownExtensions));
+            await ExternalLinks.OpenAsync(FormatRequest.Url(job.UnknownExtensions).AbsoluteUri, ExternalLinks.RequestFormat);
     }
 
     private async void OnGetFonts(object? sender, RoutedEventArgs e)
@@ -33,7 +33,7 @@ public partial class ToastWindow : Window
         if ((sender as Control)?.DataContext is not JobViewModel { CanGetFonts: true } job)
             return;
         if (job.MissingFonts.Select(FontSources.Url).FirstOrDefault(uri => uri is not null) is { } source)
-            await Launcher.LaunchUriAsync(source);
+            await ExternalLinks.OpenAsync(source.AbsoluteUri, ExternalLinks.Fonts);
     }
     private bool _closed;
 

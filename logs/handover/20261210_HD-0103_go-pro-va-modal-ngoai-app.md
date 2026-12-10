@@ -3,7 +3,7 @@
 - **Mã phiếu**: HD-0103
 - **Từ**: `tsumind-org/tsumind-standards` (phiên điều phối, HD-0090 + HD-0091) - **Đến**: `tsumind-org/tsufiles`
 - **Thời điểm**: 02:30 10/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: HOÀN THÀNH (10/12/2026, PR REL1 R2d)
 - **Ưu tiên / hạn**: cao - gộp vào lần phát hành kế tiếp
 - **Phiếu liên quan**: HD-0090, HD-0091 (repo website chính gửi bộ quy ước), ADR-0030
 
@@ -56,6 +56,16 @@ app khác) qua modal xác nhận + danh sách trắng URL ghim trong mã. Không
 
 ## 7. Kết quả (phiên nhận điền)
 
-- **Đã làm**:
-- **Ngày**:
-- **Ghi chú cho phiên gửi**:
+- **Đã làm**: (A) không có mã Pro; gỡ cửa sổ "Tài trợ" kế thừa (`SponsorWindow`, `SponsorLinks`) và danh sách nhà tài trợ trong app
+  (`Supporters`, `sponsors.json`). (B) nút "Ủng hộ" (trái tim) chỉ ở Cài đặt → Chung và Giới thiệu, modal `SupportWindow` nguyên văn mẫu
+  mục 2 (test đọc bảng của mẫu để so), đích `https://tsumind.com/ung-ho?app=tsufiles`; không cờ `TSU_KENH` vì chỉ phát hành tải trực
+  tiếp/winget/Scoop (ca (e) = na). (C) `TsuFiles.Core/Links/LinkPolicy` (danh sách trắng ghim trong mã, kiểm chuỗi gốc rồi `Uri.TryCreate`,
+  mở `AbsoluteUri`) + `App/Services/ExternalLinks` (chỗ duy nhất mở trình duyệt) + modal `OpenExternalWindow` (focus Huỷ, Esc/đóng = Huỷ);
+  mọi lối ra (Giới thiệu, góp ý, đề nghị định dạng, trang phông, tải thủ công/trang tải, liên kết trong Markdown) đi qua đó. Test: bảng
+  ca mục 3 điểm 9 (`LinkPolicyTests`), (a)(b)(c) + Esc/Enter/đóng (`ExternalLinksTests`), kiểm tĩnh không còn `Launcher`/`NavigateUri`/
+  `Process.Start` URL ngoài dịch vụ. Trang phông chữ cố định (Microsoft, Google Fonts, Apple, Lohit) ⇒ repo ADR-0011; upstream KnifeLemon
+  KHÔNG thêm. (D) THREAT_MODEL 2.8; website `/ung-ho/` bỏ VietQR + số tài khoản (3.7.5), chỉ liên kết tsumind.com; FUNDING.yml, README.
+- **Ngày**: 10/12/2026
+- **Ghi chú cho phiên gửi**: thành phần C# dùng chung (mẫu mục 4 ghi WinUI/WPF) chưa có bản Avalonia - TsuFiles tự viết đúng hành vi,
+  sẽ chuyển khi có. Không có tờ khai cửa hàng (chưa lên Play/Store). Trang `files.tsumind.com/ung-ho/` giữ đường dẫn vì bản 2.4.x đã cài
+  còn trỏ về đó.

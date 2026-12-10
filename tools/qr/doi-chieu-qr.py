@@ -4,7 +4,7 @@
 Dùng segno làm bộ mã hóa tham chiếu, ép cùng phiên bản và mặt nạ với QrCode.cs, rồi in SHA-256 của ma trận
 (mỗi hàng là chuỗi 0/1, nối bằng '\\n'). Chạy tay, không chạy trong CI:
 
-  python3 -m venv /tmp/qr && /tmp/qr/bin/pip install -r tools/ung-ho/requirements.txt
+  python3 -m venv /tmp/qr && /tmp/qr/bin/pip install -r tools/qr/requirements.txt
   /tmp/qr/bin/python -I tools/qr/doi-chieu-qr.py
 
 Lưu ý: segno 1.6.6 luôn thêm 8 bit 0 khi chuỗi bit đã tròn byte (`8 - len % 8`), trái ISO/IEC 18004:2015 mục

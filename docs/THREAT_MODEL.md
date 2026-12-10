@@ -96,6 +96,15 @@ ngoài chạy tiến trình riêng.
 | R | Không chứng minh được nguồn gốc bản phát hành | SBOM CycloneDX + GitHub artifact attestation mỗi bản phát hành |
 | T | Website bị chèn script | Site tĩnh (Cloudflare Worker), CSP không `unsafe-inline`, `check-dist.mjs`; TypeScript strictest + `astro check` khi dựng |
 
+### 2.8. Lối ra ngoài ứng dụng: URL ngoài danh sách trắng (REL1 R2d, bộ quy ước `PRODUCT_POLICY.md` 3.9, repo [ADR-0011](adr/0011-danh-sach-trang-ngoai-app.md))
+
+| STRIDE | Mối đe dọa | Lớp phòng thủ |
+| --- | --- | --- |
+| S, T | URL ngoài danh sách trắng (từ ghi chú phát hành, Thông báo bên thứ ba, bản kê, tệp nhập) đưa người dùng tới trang giả mạo; ứng dụng bị dùng làm đường chuyển hướng | Một chỗ mở trình duyệt (`ExternalLinks`); danh sách trắng ghim trong mã (`LinkPolicy`): chỉ `https`, cổng 443, không userinfo, máy chủ so theo nhãn (`tsumind.com`, `*.tsumind.com`, `github.com/tsumind-org/`, bốn trang phông cố định); chặn trên chuỗi gốc ký tự điều khiển/khoảng trắng/`\`/ngoài ASCII, `%` trong authority, `..`/`%2e`/`%2f`/`%5c`; chặn nhãn `xn--` và dấu chấm cuối; mở chuỗi tuần tự hoá lại. Bảng ca test `LinkPolicyTests`, kiểm tĩnh `ExternalLinksTests` |
+| S | Bấm nhầm rời ứng dụng | Modal xác nhận ghi rõ đích + địa chỉ đầy đủ (tên miền in đậm), focus Huỷ, Esc/đóng = Huỷ, không "Đừng hỏi lại" |
+| I | Log lộ dữ liệu người dùng trong URL bị từ chối | Log chỉ scheme + máy chủ, cắt 100 ký tự, bỏ phần userinfo (`LinkPolicy.LogLabel`) |
+| S | Trang phông ngoài hệ (Microsoft, Google, Apple, GitHub `pravins/lohit`) chuyển hướng tiếp | Chấp nhận: đường dẫn cố định trong mã, không tham số do người dùng/tài liệu quyết định; tên phông không vào URL (ADR-0008 bộ quy ước 2.2) |
+
 ## 3. Miễn trừ quy tắc 2 (C/C++)
 
 - **Mô-đun C menu Explorer** (`src/*.ExplorerMenu/`, dựng bằng `build/build-explorer-menu.ps1`): kế thừa từ upstream,

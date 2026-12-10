@@ -1,0 +1,30 @@
+<!-- TsuFiles (REL1 R2d): modal "Ủng hộ tính năng mới" (bộ quy ước PRODUCT_POLICY 3.7, mẫu UNG_HO_VA_MO_NGOAI_APP.md mục 2, nguyên
+     văn). Chỉ mở từ nút "Ủng hộ" ở Cài đặt → Chung và Giới thiệu; không tự bật. Không số tài khoản, mã QR, số tiền gợi ý, đếm
+     ngược hay lời cảm ơn: ứng dụng không xử lý tiền và không biết ai đã ủng hộ. "Mở trang ủng hộ" đi qua modal xác nhận
+     (Services/ExternalLinks) tới https://tsumind.com/ung-ho?app=tsufiles. -->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="TsuFiles.App.Views.SupportWindow"
+        Title="TsuFiles"
+        Icon="avares://TsuFiles/Assets/Icons/tsufiles.ico"
+        Width="480"
+        SizeToContent="Height"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False">
+  <StackPanel Margin="22" Spacing="12">
+    <StackPanel Orientation="Horizontal" Spacing="10">
+      <PathIcon Width="18" Height="18" Data="{StaticResource Icon.Heart}" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" />
+      <TextBlock x:Name="TitleText" Classes="h2" TextWrapping="Wrap" VerticalAlignment="Center" />
+    </StackPanel>
+    <TextBlock x:Name="Paragraph1" TextWrapping="Wrap" />
+    <TextBlock x:Name="Paragraph2" TextWrapping="Wrap" />
+    <TextBlock x:Name="Paragraph3" Classes="muted" TextWrapping="Wrap" />
+    <WrapPanel HorizontalAlignment="Right">
+      <Button x:Name="CloseButton" MinWidth="88" MinHeight="44" Margin="0,4,8,0" HorizontalContentAlignment="Center"
+              VerticalContentAlignment="Center" Click="OnClose" IsCancel="True" />
+      <Button x:Name="OpenButton" Classes="accent" MinWidth="88" MinHeight="44" Margin="0,4,0,0" HorizontalContentAlignment="Center"
+              VerticalContentAlignment="Center" Click="OnOpen" />
+    </WrapPanel>
+  </StackPanel>
+</Window>

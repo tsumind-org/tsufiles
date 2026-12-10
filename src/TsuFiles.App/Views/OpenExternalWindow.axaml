@@ -1,0 +1,30 @@
+<!-- TsuFiles (REL1 R2d): "Mở {đích} trên {miền}?" trước MỌI lối ra ngoài ứng dụng (bộ quy ước PRODUCT_POLICY 3.9, mẫu
+     UNG_HO_VA_MO_NGOAI_APP.md mục 3). Focus mặc định ở Huỷ; Esc, nút đóng cửa sổ = Huỷ; không có "Đừng hỏi lại".
+     Chỉ Services/ExternalLinks.cs mở cửa sổ này, và chỉ với URL đã qua Core/Links/LinkPolicy. -->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="TsuFiles.App.Views.OpenExternalWindow"
+        Title="TsuFiles"
+        Icon="avares://TsuFiles/Assets/Icons/tsufiles.ico"
+        Width="480"
+        SizeToContent="Height"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False">
+  <StackPanel Margin="22" Spacing="14">
+    <StackPanel Spacing="6">
+      <TextBlock x:Name="TitleText" Classes="h2" TextWrapping="Wrap" />
+      <TextBlock x:Name="DescriptionText" Classes="caption" TextWrapping="Wrap" />
+    </StackPanel>
+    <!-- Địa chỉ đầy đủ, phông mono, chọn/sao chép được, tên miền in đậm. -->
+    <Border Classes="card" Padding="10,8">
+      <SelectableTextBlock x:Name="AddressText" FontFamily="Consolas, Menlo, monospace" FontSize="12.5" TextWrapping="Wrap" />
+    </Border>
+    <WrapPanel HorizontalAlignment="Right">
+      <Button x:Name="CancelButton" MinWidth="88" MinHeight="44" Margin="0,4,8,0" HorizontalContentAlignment="Center"
+              VerticalContentAlignment="Center" Click="OnCancel" IsCancel="True" />
+      <Button x:Name="OpenButton" Classes="accent" MinWidth="88" MinHeight="44" Margin="0,4,0,0" HorizontalContentAlignment="Center"
+              VerticalContentAlignment="Center" Click="OnOpen" />
+    </WrapPanel>
+  </StackPanel>
+</Window>

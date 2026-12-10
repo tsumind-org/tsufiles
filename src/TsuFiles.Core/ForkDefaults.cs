@@ -42,8 +42,16 @@ public static class ForkDefaults
     /// </summary>
     public const string ProductPageUrl = "https://files.tsumind.com";
 
-    /// <summary>Trang Ủng hộ: nơi duy nhất liệt kê cách ủng hộ (website/src/data/ung-ho.json); nút "Tài trợ" của ứng dụng trỏ về đây.</summary>
-    public const string SupportPageUrl = ProductPageUrl + "/ung-ho/";
+    /// <summary>
+    /// Mã sản phẩm ở tham số <c>app=</c> của trang ủng hộ chung (bộ quy ước ADR-0030, mẫu UNG_HO_VA_MO_NGOAI_APP mục 2).
+    /// </summary>
+    public const string SupportSlug = "tsufiles";
+
+    /// <summary>
+    /// Trang ủng hộ DUY NHẤT của hệ (PRODUCT_POLICY 3.7.5: chỉ tsumind.com nhận ủng hộ). Nút "Ủng hộ" ở Cài đặt và Giới thiệu
+    /// mở modal "Ủng hộ tính năng mới" rồi modal xác nhận tới đây; không kèm tham số nào khác (không mã cài đặt, phiên bản).
+    /// </summary>
+    public const string SupportPageUrl = HomepageUrl + "/ung-ho?app=" + SupportSlug;
 
     /// <summary>Tên hiển thị của ứng dụng (ADR-0003, 12/11/2026: "Filee" -> "tsudev-files" -> "TsuFiles").</summary>
     public const string DisplayName = "TsuFiles";

@@ -513,15 +513,18 @@ không cần bản cầu nối; Scoop qua phiếu HD-0063 ở `scoop-bucket`, á
 
 **R2d - Gỡ Pro + nút Ủng hộ + modal ra ngoài app** (phiếu HD-0103, bộ quy ước 13.73.0, ADR-0030, `PRODUCT_POLICY.md` v7.0.0 mục 3.7, 3.9;
 ưu tiên cao, vào bản phát hành kế; làm sau R2c, trước R4):
-- [ ] A. Xác nhận không còn Pro: `git grep -iE "tsulic|pro_until|TsuBadge|ProPurchase|billing|tsumind\.com/pro"` (trừ `.standards/`,
+- [x] A. Xác nhận không còn Pro (10/12: `git grep` chỉ còn phiếu cũ trong `logs/`; gỡ `SponsorWindow`, `SponsorLinks`, danh sách nhà tài trợ
+      `Supporters`/`sponsors.json` - app không được biết ai đã ủng hộ): `git grep -iE "tsulic|pro_until|TsuBadge|ProPurchase|billing|tsumind\.com/pro"` (trừ `.standards/`,
       CHANGELOG) rỗng; rà chuỗi "Pro", nút Ủng hộ/donate/sponsor cũ kế thừa upstream (SponsorTests, `README*`, Giới thiệu)
-- [ ] B. Nút "Ủng hộ" chỉ ở Cài đặt + Giới thiệu, modal "Ủng hộ tính năng mới" nguyên văn `.standards/docs/templates/UNG_HO_VA_MO_NGOAI_APP.md`
+- [x] B. Nút "Ủng hộ" chỉ ở Cài đặt + Giới thiệu (`SupportWindow`, test so nguyên văn với mẫu; không `TSU_KENH` - mọi kênh phân phối đều "Có", ADR-0011 mục 2.5), modal "Ủng hộ tính năng mới" nguyên văn `.standards/docs/templates/UNG_HO_VA_MO_NGOAI_APP.md`
       mục 2, đích `https://tsumind.com/ung-ho?app=tsufiles`; gỡ kênh ủng hộ cũ (làn C: kênh ủng hộ)
-- [ ] C. Mọi lối ra ngoài app (`Process.Start` URL, `UseShellExecute` với http/https/mailto, mở Release/trang tải, liên kết Giới thiệu,
+- [x] C. (`LinkPolicy` + `ExternalLinks` + `OpenExternalWindow`; trang phông chữ cố định ngoài danh sách chuẩn ⇒ repo ADR-0011; upstream KHÔNG thêm,
+      liên kết ngoài danh sách trong Markdown hiện dạng chữ) Mọi lối ra ngoài app (`Process.Start` URL, `UseShellExecute` với http/https/mailto, mở Release/trang tải, liên kết Giới thiệu,
       `Launcher`) qua một dịch vụ duy nhất: modal xác nhận (focus "Huỷ", Esc = Huỷ, không "Đừng hỏi lại") + danh sách trắng URL ghim trong
       mã; liên kết upstream KnifeLemon/Filee ⇒ ADR repo thêm tên miền; test đủ bảng ca mẫu mục 3 điểm 9 (scheme lạ, chuỗi tuần tự hoá lại,
       tên miền giống, userinfo `@`, IDN); kiểm tĩnh trong test: không còn `Process.Start` URL ngoài dịch vụ đó
-- [ ] D. `docs/THREAT_MODEL.md` thêm "URL ngoài danh sách trắng"; website `files.tsumind.com` không có khối Pro, nút Ủng hộ (nếu có) chỉ trỏ
+- [x] D. (THREAT_MODEL 2.8; website `/ung-ho/` bỏ VietQR/số tài khoản - PRODUCT_POLICY 3.7.5 cấm website sản phẩm tự nhận tiền - chỉ còn
+      liên kết `tsumind.com/ung-ho?app=tsufiles`; FUNDING.yml, README cùng đích) `docs/THREAT_MODEL.md` thêm "URL ngoài danh sách trắng"; website `files.tsumind.com` không có khối Pro, nút Ủng hộ (nếu có) chỉ trỏ
       `tsumind.com/ung-ho?app=tsufiles` ⇒ phiếu `WEB` khi đổi; điền Kết quả HD-0103
 
 **R3 - Liên tục khoá ký** (phiếu DP-0005, hạn **18/12/2026**) - soạn XONG 10/12, chờ cổng nhận `ecdsa-p256` (XD-0045):

@@ -153,6 +153,23 @@
       </DockPanel>
     </Border>
 
+    <!-- TsuFiles (REL1 R2d, PRODUCT_POLICY 3.7): lối vào thụ động duy nhất ở Cài đặt; không tự bật, không chấm đỏ, không đếm. -->
+    <Border Classes="card">
+      <DockPanel>
+        <Button x:Name="SupportButton" DockPanel.Dock="Right" VerticalAlignment="Center" Click="OnSupport"
+                AutomationProperties.Name="{DynamicResource about.sponsor}">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <PathIcon Width="13" Height="13" Data="{StaticResource Icon.Heart}" Foreground="{DynamicResource AccentBrush}" />
+            <TextBlock Text="{DynamicResource about.sponsor}" />
+          </StackPanel>
+        </Button>
+        <StackPanel Spacing="4" Margin="0,0,12,0">
+          <TextBlock Classes="h2" Text="{DynamicResource support.title}" />
+          <TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource support.card_text}" />
+        </StackPanel>
+      </DockPanel>
+    </Border>
+
     <Border Classes="card">
       <DockPanel>
         <Button DockPanel.Dock="Right" Content="{DynamicResource general.open_data_folder}" Command="{Binding OpenDataFolderCommand}" />
