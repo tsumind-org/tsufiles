@@ -26,7 +26,9 @@
 
 ## Hàng đợi task (làm từ trên xuống)
 
-- [ ] ⚡⚡⚡ TIẾP THEO (10/12): **REL1 R4b** - chia phiên R4a (xong) → R4b → R2f → R5 ở bảng trong `docs/PLAN.md` (mục R4).
+- [ ] ⚡⚡⚡ TIẾP THEO (11/12): **REL1 R4b** còn các mục cần chủ dự án ngồi máy (UAC, thao tác tay) - danh sách ở `docs/PLAN.md` mục R4 (11/12);
+      phần agent tự kiểm đã xong, lỗi đè nút gộp #266. Không chờ được thì làm R2f trước. Giữ bộ thử `tsft`.
+- [ ] Ghi chú cũ (10/12): **REL1 R4b** - chia phiên R4a (xong) → R4b → R2f → R5 ở bảng trong `docs/PLAN.md` (mục R4).
       R4a: thử lại trên Windows từ `main`, thẻ cập nhật cạnh modal khoá ĐẠT; sửa lỗi mới (vòng chọn nổi trên modal khoá), nhánh
       `fix/rel1-r4-khoa-vong-chon`. Cây thử `tsft\{src,gia}` đã làm mới từ d3ad5a51 + vá PowerShell 5.1 trong `build-explorer-menu.ps1`
       (`utf8NoBOM`, `ArgumentList`) - chỉ trong cây thử; bản giả lập 1001/1002 ở `tsft\ra-gia`. Máy chủ giả:

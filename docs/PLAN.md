@@ -571,6 +571,15 @@ bị ống lệnh từ chối ⇒ buộc dừng app; thẻ "Đã có bản mới
       `No_donut_opens_beside_the_lock_modal` đỏ khi bỏ bản sửa. Thẻ "Đã có bản mới" cạnh modal khoá (#263): ĐẠT trên Windows thật.
       Còn thử lại: logo thu nhỏ, `--quit` của Setup quyền quản trị, câu hỏi "chưa lưu" trên modal khoá (làm ở R4b)
 
+- (11/12 phiên R4b, bản dựng từ `main` 51745ef4) Kết quả:
+  - ĐẠT: logo thu nhỏ trong app (30 px, hết lốm đốm); nền Sáng của app và Setup (logo rõ); "Gửi bằng Lotus Share" mở bản
+    Lotus Share cài theo máy đúng tệp (đường dẫn theo người dùng HD-0135 không có bản cài thật, chỉ test đơn vị phủ).
+  - Lỗi mới: tên tệp dài ở "Chuyển đổi gần đây" đè lên nút ⇒ sửa, test bố cục, gộp #266.
+  - Chưa kiểm được: `scoop update` (máy chưa cài Scoop, bucket chưa có bản mới) ⇒ kiểm sau Publish ở R5.
+  - CÒN, cần 👤 ngồi máy (~10 phút): `--quit` của Setup quyền quản trị và huy hiệu khi chạy quyền quản trị (bấm UAC); câu hỏi
+    "chưa lưu" trên modal khoá và logo đỏ lúc đang chuyển đổi (thao tác tay trên vòng chọn/trình sửa, cần dựng lại máy chủ
+    bản kê giả); kéo liên kết E5; trả `history.json` (phải thoát TsuFiles đang chạy); dọn `tsft`.
+
 **Chia phiên cho phần còn lại** (lập 10/12/2026; mỗi dòng một ngữ cảnh, làm theo thứ tự):
 
 | Phiên | Việc | Tiêu chí xong |
