@@ -38,9 +38,14 @@ public static class LotusShare
             case "windows":
                 foreach (var dir in windowsInstallDirs)
                     list.Add(Path.Combine(dir, WindowsExe));
+                // Dự phòng khi không đọc được InstallLocation. Bản có CN2 cài theo người dùng vào thư mục TsuMIND (phiếu HD-0135,
+                // INSTALL_LOCATIONS.md mục 2-3) - đứng trước; hai chỗ cũ giữ cho máy chưa cập nhật Lotus Share.
+                var local = env("LOCALAPPDATA") is { Length: > 0 } l ? l : null;
+                if (local is not null)
+                    list.Add(Path.Combine(local, "Programs", "TsuMIND", "Lotus Share", WindowsExe));
                 if (env("ProgramFiles") is { Length: > 0 } programFiles)
                     list.Add(Path.Combine(programFiles, "Lotus Share", WindowsExe));
-                if (env("LOCALAPPDATA") is { Length: > 0 } local)
+                if (local is not null)
                     list.Add(Path.Combine(local, "Programs", "Lotus Share", WindowsExe));
                 break;
             case "macos":
