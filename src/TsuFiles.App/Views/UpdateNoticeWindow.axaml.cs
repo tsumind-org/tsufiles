@@ -40,8 +40,9 @@ public partial class UpdateNoticeWindow : Window
             return;
         if (!UpdateService.UpdatesItself)
         {
-            _updates.OpenDownloadPage();
+            // The card closes first: the confirmation stands on its own in the middle of the screen.
             Close();
+            await _updates.OpenDownloadPage();
             return;
         }
         // Stays open: the download takes a while and this card is where the user is looking.
@@ -53,7 +54,11 @@ public partial class UpdateNoticeWindow : Window
     /// <summary>Huỷ: stops the download and deletes it; the card shows its buttons again.</summary>
     private void OnCancel(object? sender, RoutedEventArgs e) => _updates?.CancelUpdate();
 
-    private void OnManualDownload(object? sender, RoutedEventArgs e) => _updates?.OpenManualDownload();
+    private async void OnManualDownload(object? sender, RoutedEventArgs e)
+    {
+        if (_updates is not null)
+            await _updates.OpenManualDownload();
+    }
 
     private void OnUpdatesChanged(object? sender, PropertyChangedEventArgs e)
     {

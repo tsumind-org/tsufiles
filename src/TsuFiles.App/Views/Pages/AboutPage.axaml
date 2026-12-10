@@ -61,14 +61,14 @@
               </StackPanel>
             </Button>
             <!-- TsuFiles: liên kết trang sản phẩm và trang chủ tsumind (ECOSYSTEM_IDENTITY mục 2.3). -->
-            <Button Classes="ghost" Padding="0" Click="OnOpenLink" Tag="{x:Static fork:ForkDefaults.ProductPageUrl}"
+            <Button Classes="ghost" Padding="0" Click="OnOpenProduct"
                     AutomationProperties.Name="{x:Static fork:ForkDefaults.ProductPageUrl}">
               <StackPanel Orientation="Horizontal" Spacing="6">
                 <PathIcon Width="13" Height="13" Data="{StaticResource Icon.Link}" Foreground="{DynamicResource AccentBrush}" />
                 <TextBlock Text="{x:Static fork:ForkDefaults.ProductPageUrl}" Foreground="{DynamicResource AccentBrush}" TextWrapping="Wrap" />
               </StackPanel>
             </Button>
-            <Button Classes="ghost" Padding="0" Click="OnOpenLink" Tag="{x:Static fork:ForkDefaults.HomepageUrl}"
+            <Button Classes="ghost" Padding="0" Click="OnOpenHome"
                     AutomationProperties.Name="{x:Static fork:ForkDefaults.HomepageUrl}">
               <StackPanel Orientation="Horizontal" Spacing="6">
                 <PathIcon Width="13" Height="13" Data="{StaticResource Icon.Link}" Foreground="{DynamicResource AccentBrush}" />
@@ -113,9 +113,16 @@
       <StackPanel Spacing="10">
         <TextBlock Classes="h2" Text="{DynamicResource about.support_title}" />
         <TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource about.support_text}" />
-        <!-- TsuFiles: chỉ còn góp ý / báo lỗi; nút Ủng hộ và "Gắn sao trên GitHub" đã bỏ (chủ dự án 16/11/2026). -->
+        <!-- TsuFiles (REL1 R2d, PRODUCT_POLICY 3.7): góp ý / báo lỗi và nút "Ủng hộ" (trái tim, không chấm đỏ, không đếm) mở
+             modal "Ủng hộ tính năng mới". Mọi nút ở đây ra ngoài ứng dụng qua modal xác nhận. -->
         <WrapPanel>
           <Button Click="OnIssue" Content="{DynamicResource feedback.issue}" Margin="0,0,8,0" />
+          <Button x:Name="SupportButton" Click="OnSupport" Margin="0,0,8,0" AutomationProperties.Name="{DynamicResource about.sponsor}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <PathIcon Width="13" Height="13" Data="{StaticResource Icon.Heart}" Foreground="{DynamicResource AccentBrush}" />
+              <TextBlock Text="{DynamicResource about.sponsor}" />
+            </StackPanel>
+          </Button>
         </WrapPanel>
       </StackPanel>
     </Border>

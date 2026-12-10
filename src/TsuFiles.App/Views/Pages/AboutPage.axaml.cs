@@ -5,6 +5,7 @@ using Avalonia.Media;
 using Avalonia.Styling;
 using TsuFiles.App.Services;
 using TsuFiles.App.ViewModels.Pages;
+using TsuFiles.Core;
 using TsuFiles.Core.Localization;
 
 namespace TsuFiles.App.Views.Pages;
@@ -33,24 +34,27 @@ public partial class AboutPage : UserControl
             VersionText.Foreground = brush;
     }
 
+    // TsuFiles (REL1 R2d): mọi liên kết đi qua modal xác nhận + danh sách trắng (Services/ExternalLinks).
     private async void OnOpenRepository(object? sender, RoutedEventArgs e)
     {
-        if (DataContext is AboutPageViewModel vm && TopLevel.GetTopLevel(this) is { } top)
-            await top.Launcher.LaunchUriAsync(new Uri(vm.RepositoryUrl));
+        if (DataContext is AboutPageViewModel vm)
+            await ExternalLinks.OpenAsync(vm.RepositoryUrl, ExternalLinks.Source, sender as Control);
     }
 
-    // TsuFiles: liên kết cố định (trang sản phẩm, tsumind.com) đặt ở Tag của nút; chỉ mở https.
-    private async void OnOpenLink(object? sender, RoutedEventArgs e)
-    {
-        if (sender is Control { Tag: string url } && Uri.TryCreate(url, UriKind.Absolute, out var uri)
-            && uri.Scheme == Uri.UriSchemeHttps && TopLevel.GetTopLevel(this) is { } top)
-            await top.Launcher.LaunchUriAsync(uri);
-    }
+    private async void OnOpenProduct(object? sender, RoutedEventArgs e) =>
+        await ExternalLinks.OpenAsync(ForkDefaults.ProductPageUrl, ExternalLinks.Product, sender as Control);
+
+    private async void OnOpenHome(object? sender, RoutedEventArgs e) =>
+        await ExternalLinks.OpenAsync(ForkDefaults.HomepageUrl, ExternalLinks.Home, sender as Control);
 
     // A star is given on the repository page itself.
-    private async void OnIssue(object? sender, RoutedEventArgs e)
+    private async void OnIssue(object? sender, RoutedEventArgs e) =>
+        await ExternalLinks.OpenAsync(UpdateService.NewIssueUrl, ExternalLinks.Issue, sender as Control);
+
+    // TsuFiles (REL1 R2d): modal "Ủng hộ tính năng mới" (PRODUCT_POLICY 3.7); chỉ ở đây và Cài đặt → Chung.
+    private async void OnSupport(object? sender, RoutedEventArgs e)
     {
-        if (TopLevel.GetTopLevel(this) is { } top)
-            await top.Launcher.LaunchUriAsync(new Uri(Services.UpdateService.NewIssueUrl));
+        if (sender is Control origin)
+            await SupportWindow.ShowFromAsync(origin);
     }
 }

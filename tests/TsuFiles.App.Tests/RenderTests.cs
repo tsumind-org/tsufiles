@@ -944,66 +944,22 @@ public class RenderTests
         window.Close();
     }
 
-    [AvaloniaTheory]
-    [InlineData("en")]
-    [InlineData("ja")]
-    [InlineData("ko")]
-    [InlineData("ru")]
-    [InlineData("ar")]
-    [InlineData("pt-PT")]
-    [InlineData("pt-BR")]
-    public void Sponsor_window_renders(string language)
+    [AvaloniaFact]
+    public void Support_and_open_external_windows_render()
     {
-        TestServices.EnsureInitialized(language);
-        var window = TsuFiles.App.Views.SponsorWindow.Create(AppHost.Get<TsuFiles.Core.Localization.ILocalizer>());
-        window.Show();
+        TestServices.EnsureInitialized("vi");
+        var loc = AppHost.Get<TsuFiles.Core.Localization.ILocalizer>();
+        var support = TsuFiles.App.Views.SupportWindow.Create(loc);
+        support.Show();
         Pump();
-        Save(window, $"window-sponsor-{language}.png");
-        window.Close();
-    }
+        Save(support, "window-support-vi.png");
+        support.Close();
 
-    [AvaloniaTheory]
-    [InlineData("en")]
-    [InlineData("pt-PT")]
-    [InlineData("pt-BR")]
-    public void Sponsor_window_with_supporters_renders(string language)
-    {
-        TestServices.EnsureInitialized(language);
-        var window = TsuFiles.App.Views.SponsorWindow.Create(AppHost.Get<TsuFiles.Core.Localization.ILocalizer>());
-        var view = window.Supporters;
-        view.Show(new SupporterList(
-            [new Supporter("Acme", "https://acme.example", "acme.png"), new Supporter("Globex", "https://globex.example")],
-            [new("Kim"), new("Lee"), new("Park")]), _ => Logo());
-        window.Show();
+        var confirm = new TsuFiles.App.Views.OpenExternalWindow(loc, new Uri(TsuFiles.Core.ForkDefaults.SupportPageUrl), ExternalLinks.Support);
+        confirm.Show();
         Pump();
-        CheckAcknowledgement(window);
-        Save(window, $"window-sponsor-supporters-{language}.png");
-        window.Close();
-
-        // TsuFiles: the About page no longer lists supporters (owner, 16/11/2026).
-
-        static void CheckAcknowledgement(Window target)
-        {
-            var thanks = AppHost.Get<TsuFiles.Core.Localization.ILocalizer>()["sponsor.thanks"];
-            var labels = target.GetVisualDescendants().OfType<TextBlock>()
-                .Where(t => t.IsEffectivelyVisible && t.Text == thanks).ToArray();
-            Assert.NotEmpty(labels);
-            Assert.All(labels, text => Assert.True(text.TextLayout.Width <= text.Bounds.Width + 1 &&
-                                                    text.TextLayout.Height <= text.Bounds.Height + 1,
-                $"Acknowledgement is clipped: {thanks}"));
-        }
-
-        // A stand-in logo: a wide coloured mark like a company's.
-        static Avalonia.Media.Imaging.Bitmap Logo()
-        {
-            var bitmap = new Avalonia.Media.Imaging.RenderTargetBitmap(new Avalonia.PixelSize(120, 32));
-            using (var context = bitmap.CreateDrawingContext())
-            {
-                context.DrawRectangle(new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse("#3B6FD8")), null, new Avalonia.Rect(0, 4, 24, 24), 6, 6);
-                context.DrawRectangle(new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse("#7A8699")), null, new Avalonia.Rect(32, 10, 84, 12), 3, 3);
-            }
-            return bitmap;
-        }
+        Save(confirm, "window-open-external-vi.png");
+        confirm.Close();
     }
 
     [AvaloniaTheory]

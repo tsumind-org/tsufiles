@@ -23,10 +23,11 @@ public partial class FormatRequestNoticeWindow : Window
 
     public IReadOnlyList<string> Extensions { get; } = [];
 
+    // The card closes first: the confirmation stands on its own in the middle of the screen.
     private async void OnRequest(object? sender, RoutedEventArgs e)
     {
-        await Launcher.LaunchUriAsync(FormatRequest.Url(Extensions));
         Close();
+        await ExternalLinks.OpenAsync(FormatRequest.Url(Extensions).AbsoluteUri, ExternalLinks.RequestFormat);
     }
 
     private void OnClose(object? sender, RoutedEventArgs e) => Close();

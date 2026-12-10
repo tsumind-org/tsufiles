@@ -26,8 +26,12 @@
 
 ## Hàng đợi task (làm từ trên xuống)
 
-- [ ] ⚡⚡⚡ TIẾP THEO (10/12): **REL1 R2d** (`docs/PLAN.md`) = phiếu **HD-0103** (MỞ, `logs/handover/20261210_HD-0103_go-pro-va-modal-ngoai-app.md`:
-      xác nhận không Pro, nút Ủng hộ theo mẫu, modal + danh sách trắng cho mọi lối ra ngoài app; ưu tiên cao, vào bản phát hành kế).
+- [ ] ⚡⚡⚡ TIẾP THEO (10/12): **REL1 R4** (kiểm bản ứng viên trên Windows thật, `docs/PLAN.md`; thêm: bấm thử nút Ủng hộ + modal ra
+      ngoài app) - R3 còn chờ XD-0045. Gom vào bản phát hành kế: phiếu **HD-0124** (logo giao diện không nền, cổng `check-logo-nen.py`,
+      bộ quy ước 13.75.0 ⇒ sync) và **HD-0135** (Lotus Share cài theo người dùng - rà đường dò `LotusShare.cs`), cả hai MỞ ở `logs/handover/`.
+- [x] 10/12: **REL1 R2d** XONG (PR R2d): HD-0103 HOÀN THÀNH - gỡ cửa sổ Tài trợ + danh sách nhà tài trợ, nút Ủng hộ + modal nguyên văn,
+      `LinkPolicy`/`ExternalLinks`/`OpenExternalWindow` cho mọi lối ra, repo ADR-0011 (trang phông chữ cố định), THREAT_MODEL 2.8, website
+      `/ung-ho/` bỏ VietQR (PRODUCT_POLICY 3.7.5) ⇒ phiếu WEB gửi tsumind.
 - [x] 10/12: **REL1 R2c** XONG (#256): sync bộ quy ước 13.73.0, `check-install-update.sh` thoát 0, ca (f) `UpdateService.SignedLatest`,
       `release.yml` job `install-gate`; HD-0074 HOÀN THÀNH. AKB LES-20261210-1202-18fc. Còn `version_raise` (LƯU Ý, hạn 01/01/2027) ⇒ R5.
 - [x] 10/12: **Phase BQ1** XONG (#253, #254; production `/ban-quyen/` 85 người đóng góp; WEB-0017 HOÀN THÀNH; phiếu BQ1 HOÀN THÀNH).

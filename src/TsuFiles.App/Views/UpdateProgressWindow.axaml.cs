@@ -49,7 +49,11 @@ public partial class UpdateProgressWindow : Window
             await _updates.UpdateAsync();
     }
 
-    private void OnManualDownload(object? sender, RoutedEventArgs e) => _updates?.OpenManualDownload();
+    private async void OnManualDownload(object? sender, RoutedEventArgs e)
+    {
+        if (_updates is not null)
+            await _updates.OpenManualDownload(this);
+    }
 
     private void OnUpdatesChanged(object? sender, PropertyChangedEventArgs e)
     {

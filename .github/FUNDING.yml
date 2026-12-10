@@ -1,2 +1,2 @@
-# Nút "Sponsor" của GitHub: trỏ về trang Ủng hộ duy nhất của TsuFiles (kênh ủng hộ khai ở website/src/data/ung-ho.json).
-custom: ["https://files.tsumind.com/ung-ho/"]
+# Nút "Sponsor" của GitHub: trỏ về trang ủng hộ DUY NHẤT của hệ (bộ quy ước PRODUCT_POLICY 3.7.5, ADR-0030).
+custom: ["https://tsumind.com/ung-ho?app=tsufiles"]

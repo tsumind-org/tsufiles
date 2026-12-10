@@ -45,7 +45,7 @@ lệnh cài Debian/Ubuntu/Fedora ở trên cài bản 2.4.1 đó.
 - Tải bản phát hành: <https://github.com/tsumind-org/tsufiles/releases/latest>
 - Báo lỗi / đề xuất: <https://github.com/tsumind-org/tsufiles/issues>
 - Báo lỗ hổng bảo mật: xem [SECURITY.md](SECURITY.md) (KHÔNG mở issue công khai)
-- Ủng hộ dự án: <https://files.tsumind.com/ung-ho/>
+- Ủng hộ tính năng mới: <https://tsumind.com/ung-ho?app=tsufiles>
 
 ## Điểm nổi bật
 
@@ -105,12 +105,10 @@ Remote `upstream` đã bị khóa chiều đẩy (`DISABLED`) để không thể
 
 ## Ủng hộ
 
-TsuFiles miễn phí và sẽ luôn miễn phí. Mọi kênh ủng hộ chính thức chỉ được công bố tại
-**<https://files.tsumind.com/ung-ho/>** (dữ liệu: [`website/src/data/ung-ho.json`](website/src/data/ung-ho.json)); nút
-"Ủng hộ" trong ứng dụng và nút "Sponsor" của GitHub đều trỏ về trang đó. Nhà tài trợ được liệt kê tại đây, trên trang
-Ủng hộ và trong trang "Giới thiệu" của ứng dụng.
-
-<!-- sponsors: src/TsuFiles.App/Assets/Sponsors/sponsors.json -->
+TsuFiles miễn phí, không quảng cáo, không thu thập dữ liệu; mọi tính năng miễn phí cho tất cả mọi người. Ủng hộ là tự nguyện
+và không mở khoá gì thêm. Kênh ủng hộ được công bố duy nhất tại **<https://tsumind.com/ung-ho?app=tsufiles>**: nút "Ủng hộ"
+trong ứng dụng (Cài đặt → Chung và Giới thiệu, qua modal xác nhận), nút "Sponsor" của GitHub và trang
+<https://files.tsumind.com/ung-ho/> của website sản phẩm đều trỏ về đó.
 
 ## Giấy phép và ghi công
 

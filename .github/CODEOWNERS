@@ -28,10 +28,10 @@
 /SECURITY.md @tsumind-org/maintainers
 /docs/CODE_SIGNING_POLICY.md @tsumind-org/maintainers
 /docs/adr/ @tsumind-org/maintainers
-# Kênh ủng hộ (số tài khoản, mã QR) và công cụ sinh mã - chống tráo tài khoản nhận tiền.
-/website/src/data/ung-ho.json @tsumind-org/maintainers
-/website/src/lib/ung-ho.ts @tsumind-org/maintainers
-/website/public/ung-ho/ @tsumind-org/maintainers
-/tools/ung-ho/ @tsumind-org/maintainers
+# Danh sách trắng lối ra ngoài ứng dụng + đích nút Ủng hộ (ADR-0011, PRODUCT_POLICY 3.7/3.9) - chống tráo trang nhận tiền,
+# chống mở rộng danh sách trắng âm thầm.
+/src/TsuFiles.Core/Links/ @tsumind-org/maintainers
+/src/TsuFiles.App/Services/ExternalLinks.cs @tsumind-org/maintainers
+/.github/FUNDING.yml @tsumind-org/maintainers
 # Cấu hình triển khai website (tài khoản Cloudflare, route tên miền).
 /website/wrangler.jsonc @tsumind-org/maintainers

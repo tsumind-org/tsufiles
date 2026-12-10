@@ -105,23 +105,4 @@
     navigator.clipboard.writeText(nguon.textContent).then(function () { nhan.textContent = 'Đã chép'; }, function () { nhan.textContent = 'Không chép được'; });
     setTimeout(function () { nhan.textContent = cu; }, 2000);
   });
-
-  // Nút "Chép" ở trang Ủng hộ (components/KhoiUngHo.astro): gắn ở đây vì theme.js là script DUY NHẤT của site.
-  function ganNutChep() {
-    Array.prototype.slice.call(document.querySelectorAll('[data-chep]')).forEach(function (n) {
-      // data-chep là id của khối lệnh (/tai-ve/, trang chủ): đã có trình xử lý ủy quyền ở trên, không chép chuỗi id.
-      if (document.getElementById(n.getAttribute('data-chep') || '')) return;
-      n.addEventListener('click', function () {
-        var chu = n.querySelector('[aria-live]');
-        if (!navigator.clipboard) return;   // không có clipboard: giá trị vẫn hiện để chép tay
-        navigator.clipboard.writeText(n.getAttribute('data-chep') || '').then(function () {
-          if (!chu) return;
-          chu.textContent = 'Đã chép';
-          setTimeout(function () { chu.textContent = 'Chép'; }, 1800);
-        }, function () {});
-      });
-    });
-  }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ganNutChep);
-  else ganNutChep();
 })();
