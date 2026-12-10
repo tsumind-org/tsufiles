@@ -48,7 +48,7 @@ public class UpdateFailureTests
         Assert.False(result.Succeeded);
         Assert.True(result.RolledBack);
         Assert.True(result.ClosedApp);
-        Assert.Contains("run TsuFiles.exe --quit", bench.System.Calls);
+        Assert.Contains("run-as-user TsuFiles.exe --quit", bench.System.Calls); // quyền quản trị thì ống lệnh từ chối (REL1 R4)
         var reopen = Assert.IsType<LaunchRequest>(result.Reopen);
         Assert.Equal(Path.Combine(bench.InstallFolder, "TsuFiles.exe"), reopen.Executable);
         Assert.Equal("Filee 2", File.ReadAllText(reopen.Executable)); // bản cũ, không phải bản hỏng

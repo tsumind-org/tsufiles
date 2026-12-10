@@ -236,7 +236,9 @@ public sealed class Installer(SetupContext context, SetupPayload payload)
         if (File.Exists(exe))
         {
             closedApp = System.ProgramsIn(folder).Any(p => SetupNames.IsAppExe(p.Path));
-            var code = System.RunAndWait(exe, "--quit", QuitTimeout);
+            // TsuFiles (REL1 R4): với quyền quản trị, ống lệnh của TsuFiles (CurrentUserOnly) từ chối --quit nên mọi bản cài theo máy
+            // từng bị buộc dừng thay vì tự lưu và thoát. Người đang đăng nhập thì gửi được (như --uninstall-cleanup).
+            var code = System.RunAsSignedInUser(exe, "--quit", QuitTimeout);
             Log.Info($"TsuFiles --quit: exit code {code}");
         }
         var running = System.ProgramsIn(folder).ToList();

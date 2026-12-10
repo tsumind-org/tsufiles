@@ -4,6 +4,7 @@
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.LogicalTree;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using TsuFiles.App.Services;
 using TsuFiles.Core.Localization;
@@ -63,6 +64,33 @@ public sealed class VersionGateModalTests
         }
         finally
         {
+            gate.Dialog?.Close();
+            System.IO.Directory.Delete(directory, true);
+        }
+    }
+
+    // REL1 R4 (Windows thật): thẻ "Đã có bản mới" với nút "Để sau" từng bật lên cạnh modal khoá.
+    [AvaloniaTheory]
+    [InlineData("26.12.1501", false)]
+    [InlineData("26.12.0101", true)]
+    public async Task No_update_card_opens_beside_the_lock_modal(string latest, bool shown)
+    {
+        var (gate, directory) = Make(latest, current: "26.12.0101");
+        using var provider = new ServiceCollection()
+            .AddSingleton(gate)
+            .AddSingleton(new UpdateService(NullLogger<UpdateService>.Instance))
+            .BuildServiceProvider();
+        var windows = new WindowService(AppHost.Get<ILocalizer>(), provider, AppHost.Get<MemoryTrimmer>());
+        try
+        {
+            await gate.CheckAsync(TestContext.Current.CancellationToken);
+            Assert.Equal(!shown, gate.Dialog is not null);
+            windows.ShowUpdateNotice("26.12.1501");
+            Assert.Equal(shown, windows.UpdateNotice is not null);
+        }
+        finally
+        {
+            windows.UpdateNotice?.Close();
             gate.Dialog?.Close();
             System.IO.Directory.Delete(directory, true);
         }
