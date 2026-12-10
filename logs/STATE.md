@@ -28,8 +28,8 @@
 
 - [ ] ⚡⚡⚡ TIẾP THEO (10/12): **REL1 R2d** (`docs/PLAN.md`) = phiếu **HD-0103** (MỞ, `logs/handover/20261210_HD-0103_go-pro-va-modal-ngoai-app.md`:
       xác nhận không Pro, nút Ủng hộ theo mẫu, modal + danh sách trắng cho mọi lối ra ngoài app; ưu tiên cao, vào bản phát hành kế).
-- [x] 10/12: **REL1 R2c** XONG (PR R2c): sync bộ quy ước 13.73.0, `check-install-update.sh` thoát 0, ca (f) `UpdateService.SignedLatest`,
-      `release.yml` job `install-gate`; HD-0074 đổi HOÀN THÀNH khi gộp. Còn `version_raise` (LƯU Ý, hạn 01/01/2027) ⇒ R5.
+- [x] 10/12: **REL1 R2c** XONG (#256): sync bộ quy ước 13.73.0, `check-install-update.sh` thoát 0, ca (f) `UpdateService.SignedLatest`,
+      `release.yml` job `install-gate`; HD-0074 HOÀN THÀNH. AKB LES-20261210-1202-18fc. Còn `version_raise` (LƯU Ý, hạn 01/01/2027) ⇒ R5.
 - [x] 10/12: **Phase BQ1** XONG (#253, #254; production `/ban-quyen/` 85 người đóng góp; WEB-0017 HOÀN THÀNH; phiếu BQ1 HOÀN THÀNH).
 
 - [ ] ⚠ Quyết định chủ dự án 02/12 (phiếu NB1, tsumind-standards#184; quy ước chi tiết + cổng `check-network-egress` ra ở

@@ -496,7 +496,7 @@ không cần bản cầu nối; Scoop qua phiếu HD-0063 ở `scoop-bucket`, á
       đầu thanh điều hướng + trang Giới thiệu; tương phản cao ⇒ `-hc`. Còn kiểm mắt trên Windows thật ở R4)
 - [x] `app-integrity.json`: `install_scope: "per-user"`, `silent_update: true`, `update_gate.badge`; cổng 5e ĐẠT (R2b)
 
-**R2c - Cổng cài đặt + cập nhật một chạm** (phiếu HD-0074, bộ quy ước 13.70.0 KN-0049; `check-standards.sh` 5e TRƯỢT từ **23/12/2026**) - XONG phần repo 10/12 (PR R2c, chốt khi gộp):
+**R2c - Cổng cài đặt + cập nhật một chạm** (phiếu HD-0074, bộ quy ước 13.70.0 KN-0049; `check-standards.sh` 5e TRƯỢT từ **23/12/2026**) - XONG 10/12 (#256):
 - [x] Đồng bộ bộ quy ước 13.64.0 → 13.73.0 (`scripts/sync-standards.sh`, kèm bản mới của chính script - bản cũ không kéo
       `check-install-update.sh`); cổng không đỏ mới; `version_raise` còn LƯU Ý (hạn 01/01/2027) ⇒ làm ở R5
 - [x] `app-integrity.json` thêm `update_gate.silent_test` = `tests/TsuFiles.App.Tests/UpdateOneTouchTests.cs`; đối chiếu (a)-(f)
