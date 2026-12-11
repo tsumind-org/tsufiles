@@ -1227,6 +1227,12 @@ public sealed class PdfOptions
     public bool Ocr { get; set; }
 
     /// <summary>
+    /// A PDF with scanned pages going to a target of <see cref="AutoOcrTargets"/> is recognized even with <see cref="Ocr"/>
+    /// off, so the Word file holds editable text. False keeps the pages as pictures (a preset that wants exactly that).
+    /// </summary>
+    public bool AutoOcr { get; set; } = true;
+
+    /// <summary>
     /// With <see cref="Ocr"/>: the language of the text as a Tesseract code (<c>eng</c>, <c>deu</c>, <c>chi_sim</c>); text
     /// that mixes languages has several, the main one first, joined with <c>+</c> as Tesseract takes them (<c>chi_sim+eng</c>).
     /// </summary>

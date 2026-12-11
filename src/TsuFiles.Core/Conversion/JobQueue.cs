@@ -809,7 +809,7 @@ public sealed partial class JobQueue : IAsyncDisposable
         // PDFs that are merged into one.
         // A PDF with scanned pages going to Word or text recognizes them even when the preset didn't ask: the result is
         // for editing, and pictures in a Word file can't be edited or copied.
-        if (finalOutput && opener is null && from.Id == "pdf" && !runWith.Pdf.Ocr && PdfOptions.AutoOcrTargets.Contains(target)
+        if (finalOutput && opener is null && from.Id == "pdf" && !runWith.Pdf.Ocr && runWith.Pdf.AutoOcr && PdfOptions.AutoOcrTargets.Contains(target)
             && _catalog.All.OfType<IScanDetector>().FirstOrDefault() is { } detector && HasScans(detector, file.SourcePath))
         {
             runWith = runWith.Clone();
