@@ -608,8 +608,13 @@ PY
   # STANDARDS_TODAY chỉ nhận khi chạy kiểm thử (STANDARDS_TEST=1) - không dùng để né hạn trong workflow.
   if [[ "${STANDARDS_TEST:-}" == 1 && "${STANDARDS_TODAY:-}" =~ ^[0-9]{8}$ ]]; then iu_today="$STANDARDS_TODAY"; fi
   iu_bao() { if [[ "$iu_today" -ge 20261223 ]]; then fail "$1"; else warn "$1 (hạn 23/12/2026, sau đó chặn merge)"; fi; }
-  if [[ ! -f "$IU_GATE" ]]; then
-    warn "thiếu $IU_GATE - chạy ./scripts/sync-standards.sh"
+  # 13.76.1 (phiếu LO-0033): trước bản này sync-scripts.list thiếu cổng ⇒ sync cũ ở repo con không chép. Ghim >= 13.76.1 mà thiếu
+  # = sync hỏng ⇒ TRƯỢT; ghim cũ hơn ⇒ LƯU Ý (nâng bộ quy ước là hết).
+  iu_ver="$(tr -d '[:space:]' < "$STD_DIR/VERSION" 2>/dev/null || true)"
+  if [[ ! -f "$IU_GATE" && -n "$iu_ver" && "$(printf '%s\n%s\n' 13.76.1 "$iu_ver" | sort -V | head -n1)" == "13.76.1" ]]; then
+    fail "thiếu $IU_GATE dù bộ quy ước ghim $iu_ver - sync hỏng hoặc quá cũ; chạy: cp $STD_DIR/scripts/sync-standards.sh scripts/ && chmod +x scripts/sync-standards.sh && ./scripts/sync-standards.sh --ref v$iu_ver"
+  elif [[ ! -f "$IU_GATE" ]]; then
+    warn "thiếu $IU_GATE - nâng bộ quy ước lên >= 13.76.1 (./scripts/sync-standards.sh; bản cũ hơn thiếu cổng trong sync-scripts.list)"
   elif iu_out="$(bash "$IU_GATE" --root "$ROOT" 2>&1)"; then
     pass "cài theo người dùng, Start Menu TsuMIND, cập nhật một chạm (check-install-update.sh)"
   else
@@ -917,7 +922,7 @@ if [[ $IS_CENTRAL == 1 ]]; then
     fi
     if [[ -f scripts/check-products.mjs ]]; then
       if node scripts/check-products.mjs >/dev/null 2>&1; then
-        pass "lớp bản sắc sản phẩm: WCAG, không trùng màu/hoạ tiết, khớp bản sinh"
+        pass "lớp bản sắc sản phẩm: WCAG, không trùng bố cục website, khớp bản sinh"
       else
         fail "lớp bản sắc sản phẩm lỗi - chạy: node scripts/check-products.mjs"
       fi
@@ -1033,6 +1038,14 @@ if [[ $IS_CENTRAL == 1 ]]; then
     fi
   else
     warn "thiếu python3 - bỏ qua kiểm thử hook"
+  fi
+
+  if [[ -f scripts/sao-luu/test-sao-luu-github.sh ]]; then
+    if bash scripts/sao-luu/test-sao-luu-github.sh >/dev/null 2>&1; then
+      pass "sao-luu-github.sh: mirror lớp 1 không prune, giữ commit bị đè, lỗi một repo không dừng lượt, không thông tin xác thực trong config - mọi ca đạt (ADR-0034 3.5)"
+    else
+      fail "sao-luu-github.sh trượt kiểm thử - chạy: bash scripts/sao-luu/test-sao-luu-github.sh"
+    fi
   fi
 
   echo
