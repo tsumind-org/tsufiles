@@ -4,7 +4,7 @@
   "channels": ["github", "scoop", "winget"],
   "platforms": ["windows", "linux", "macos"],
   "update_gate": {
-    "since": "26.12.0901",
+    "since": "26.12.1101",
     "test": "tests/TsuFiles.App.Tests/VersionGateModalTests.cs",
     "silent_test": "tests/TsuFiles.App.Tests/UpdateOneTouchTests.cs",
     "badge": {
