@@ -55,7 +55,7 @@ const ngoai = { target: '_blank', rel: 'noopener noreferrer' };
         đừng chạy. Lệnh chi tiết theo hệ điều hành ở <a href="/tai-ve/#kiem-tra">Tải về</a>.</p>
       <pre tabindex="0"><code>{`# Windows (PowerShell)
 Get-FileHash .\\tsufiles_<phiên bản>_windows-x64-setup.exe -Algorithm SHA256
-# Linux, macOS (đặt tệp SHA256SUMS cùng thư mục)
+# Git Bash hoặc WSL (đặt tệp SHA256SUMS cùng thư mục)
 sha256sum -c --ignore-missing SHA256SUMS.txt`}</code></pre>
       <p>Kiểm gói được build từ mã nguồn của repo tại đúng thẻ phát hành (chứng thực nguồn gốc build của GitHub Actions,
         có từ bản 2.4.1-vn.1; bản 2.4.1-vn.1 được chứng thực trước khi đổi tên tổ chức nên dùng <code>-R tsudev-org/tsufiles</code>):</p>

@@ -125,11 +125,24 @@ jobs:
       - run: ./scripts/check-standards.sh
         env:
           STANDARDS_VERIFY_UPSTREAM: '1'
-      # HD-0124 (BRAND_ASSETS 15.1): logo giao diện không nền, không chữ; source/ là ảnh bìa tham chiếu (assets/brand/README.md)
-      - name: Kiểm logo không nền (check-logo-nen)
+      # HD-0124, HD-0160 (BRAND_ASSETS 15.1-15.2): logo giao diện không nền, không chữ, trọn hình; icon có mặt nạ vừa vùng an
+      # toàn; CSS không bo góc/cắt logo. source/ là ảnh bìa tham chiếu; huy hiệu cập nhật không quét (lý do: assets/brand/README.md)
+      - name: Kiểm logo không nền, trọn hình (check-logo-nen)
         run: >-
           python3 -I .standards/scripts/check-logo-nen.py --bo-qua 'assets/brand/source/*'
           assets/brand src/TsuFiles.App/Assets/Icons website/public/brand/tsufiles-mark.svg
+          website/public/favicon.ico website/public/favicon-16x16.png website/public/favicon-32x32.png
+          website/public/favicon-96x96.png website/public/apple-touch-icon.png
+          website/public/android-chrome-192x192.png website/public/android-chrome-512x512.png
+          website/public/android-chrome-maskable-192x192.png website/public/android-chrome-maskable-512x512.png
+          --css website/src
+      # HD-0182 (PRODUCT_POLICY 5.1 điểm 4a): website, chuỗi app, README không hiện nền tảng đã dừng. phien-ban.json là bản
+      # kê phiên bản (giữ `paused: true` theo APP_INTEGRITY 2.1.1), không phải nội dung hiển thị.
+      - name: Kiểm nền tảng đã dừng (check-nen-tang-dung)
+        run: >-
+          python3 -I .standards/scripts/check-nen-tang-dung.py --bo-qua 'website/public/phien-ban.json'
+          website/src website/public src/TsuFiles.App/Assets/i18n/vi.json src/TsuFiles.App/Views
+          src/TsuFiles.Setup/SetupTexts.cs src/TsuFiles.Setup/Views README.md
       # TM7 B7 (NAMING_CONVENTION): chặn tên cũ "tsudev" mới thêm. Dòng được phép: allowlist-legacy.txt hoặc (TMNC-EXCEPTION: mô tả cổng)
       # TMNC-EXCEPTION trên cùng dòng; mục "TẠM" của allowlist xoá dần theo docs/PLAN.md Phase TM7b.
       - name: Kiểm tên TsuMIND (check-naming)

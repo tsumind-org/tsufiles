@@ -123,15 +123,15 @@ export interface GoiTai { nenTang: string; ten: string; url: string; sha256: str
 export const laBoCaiWindows = (g: GoiTai) => g.nenTang === 'win-x64' && g.loai === 'Bộ cài';
 export interface BanPhatHanh { tag: string; phienBan: string; ngay: string; url: string; goi: GoiTai[]; tepSums: { ten: string; url: string }[] }
 
-/** Nền tảng theo hậu tố tên tệp (build/build-installer.ps1, build/build-portable.ps1). Thứ tự = thứ tự hiển thị. */
+/**
+ * Nền tảng theo hậu tố tên tệp (build/build-installer.ps1, build/build-portable.ps1). Thứ tự = thứ tự hiển thị.
+ * MẢNG DUY NHẤT nền tảng đang phát triển (PRODUCT_POLICY 5.1 điểm 4a, HD-0182): chỉ thêm phần tử khi nền tảng bắt đầu
+ * được làm. Gói macOS/Linux của bản 2.4.1 vẫn ở Release nhưng không dẫn từ trang này.
+ */
 export const NEN_TANG: { ma: string; ten: string; mau: RegExp }[] = [
   // Từ 26.M.DDNN: khuôn tsufiles_<ver>_windows-x64-setup.exe (VERSIONING 2.2) + bộ tên cũ cho trình cập nhật 2.4.x.
   { ma: 'win-x64', ten: 'Windows 10/11 (x64)', mau: /(-win-(Setup\.exe|Portable\.zip)|_windows-x64-(setup\.exe|portable\.zip))$/ },
   { ma: 'win-arm64', ten: 'Windows 11 trên ARM (ARM64)', mau: /-win-arm64-(Setup\.exe|Portable\.zip)$/ },
-  { ma: 'osx-arm64', ten: 'macOS 13+ chip Apple (M1 trở lên)', mau: /-osx-arm64\.(dmg|tar\.gz)$/ },
-  { ma: 'osx-x64', ten: 'macOS 13+ chip Intel', mau: /-osx-x64\.(dmg|tar\.gz)$/ },
-  { ma: 'linux-x64', ten: 'Linux x64 (Ubuntu 22.04+)', mau: /-linux-x64\.tar\.gz$/ },
-  { ma: 'linux-arm64', ten: 'Linux ARM64 (Ubuntu 22.04+)', mau: /-linux-arm64\.tar\.gz$/ },
 ];
 
 /** Tệp khuôn mới (VERSIONING 2.2): `tsufiles_<phiên bản>_<os>-<arch>-<loại>.<đuôi>`. */

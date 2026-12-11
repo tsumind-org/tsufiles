@@ -7,11 +7,8 @@ import caiBangLenh from '../data/cai-bang-lenh.generated.json';
 const ban = await banMoiNhat();
 const mb = (b: number) => `${(b / 1024 / 1024).toFixed(1).replace('.', ',')} MB`;
 const theoNenTang = NEN_TANG.map((nt) => ({ ...nt, goi: ban?.goi.filter((g) => g.nenTang === nt.ma) ?? [] })).filter((nt) => nt.goi.length > 0);
-const HE = [
-  { ma: 'windows', ten: 'Windows' },
-  { ma: 'macos', ten: 'macOS (tạm dừng, bản 2.4.1)' },
-  { ma: 'linux', ten: 'Linux (tạm dừng, bản 2.4.1)' },
-] as const;
+// Chỉ nền tảng đang phát triển (PRODUCT_POLICY 5.1 điểm 4a, HD-0182).
+const HE = [{ ma: 'windows', ten: 'Windows' }] as const;
 const nhomLenh = HE.map((h) => ({ ...h, kenh: caiBangLenh.kenh.filter((k) => k.he === h.ma) })).filter((h) => h.kenh.length > 0);
 // CN2a: bộ cài mặc định theo người dùng từ bản SAU 2.4.1 - chỉ hiện câu này khi bản mới nhất đã có thay đổi đó.
 const [, a = '0', b = '0', c = '0'] = /^v(\d+)\.(\d+)\.(\d+)/.exec(ban?.tag ?? '') ?? [];
@@ -21,7 +18,7 @@ const vdDiDong = ban?.goi.find((g) => g.nenTang === 'win-x64' && g.loai !== 'B�
 // Bản 2.4.1 (trước khuôn 26.M.DDNN) có tệp kiểm theo từng nền tảng; từ bản sau có một tệp gộp SHA256SUMS.txt.
 const sums = ban?.tepSums.some((s) => s.ten === TEP_SUMS) ? TEP_SUMS : 'tsudev-files-*-SHA256SUMS.txt';
 ---
-<Trang tieuDe="Tải về" moTa="Tải TsuFiles cho Windows (Linux, macOS tạm dừng ở bản 2.4.1); mã SHA-256 của từng gói, cách kiểm tra tệp và hướng dẫn cài đặt từng hệ điều hành." duongDan="/tai-ve/">
+<Trang tieuDe="Tải về" moTa="Tải TsuFiles cho Windows 10/11: bộ cài theo người dùng, bản di động, cài bằng Scoop; mã SHA-256 của từng gói và cách kiểm tra tệp trước khi chạy." duongDan="/tai-ve/">
   <div class="khung tai-lieu">
     <nav class="tai-lieu__menu" aria-label="Tải về">
       <p>Tải về</p>
@@ -30,8 +27,6 @@ const sums = ban?.tepSums.some((s) => s.ten === TEP_SUMS) ? TEP_SUMS : 'tsudev-f
         <li><a href="#chon-goi">Chọn gói</a></li>
         <li><a href="#kiem-tra">Kiểm tra tệp</a></li>
         <li><a href="#windows">Cài trên Windows</a></li>
-        <li><a href="#macos">Cài trên macOS</a></li>
-        <li><a href="#linux">Cài trên Linux</a></li>
         <li><a href="#cap-nhat">Cập nhật</a></li>
       </ul>
     </nav>
@@ -69,7 +64,6 @@ const sums = ban?.tepSums.some((s) => s.ten === TEP_SUMS) ? TEP_SUMS : 'tsudev-f
           </section>
         ))}
       </div>
-      {caiBangLenh.lenhLinux.length > 0 && <p>Sau khi cài trên Linux có lệnh {caiBangLenh.lenhLinux.map((c, i) => <>{i > 0 && ', '}<code>{c}</code></>)}. Kho APT/RPM ký bằng khóa có vân tay <code>{caiBangLenh.vanTay}</code> (đối chiếu tại <a href="https://tsumind.com/apps" target="_blank" rel="noopener noreferrer">tsudev.com/apps</a>).</p>}
 
       <h2 id="chon-goi">Chọn gói</h2>
       {theoNenTang.length > 0 ? (
@@ -97,20 +91,18 @@ const sums = ban?.tepSums.some((s) => s.ten === TEP_SUMS) ? TEP_SUMS : 'tsudev-f
             <tbody>
               <tr><td>Windows 10/11 x64</td><td><code>_windows-x64-setup.exe</code> (bộ cài) hoặc <code>_windows-x64-portable.zip</code> (di động)</td></tr>
               <tr><td>Windows 11 trên ARM</td><td>Dùng bản x64 ở trên; Windows 11 tự chạy qua giả lập (chưa có menu chuột phải trong Explorer)</td></tr>
-              <tr><td>macOS 13+ (Apple, Intel)</td><td>Tạm dừng, bản cuối 2.4.1 (<a href="#macos">chi tiết</a>)</td></tr>
-              <tr><td>Linux x64, ARM64</td><td>Tạm dừng, bản cuối 2.4.1 (<a href="#linux">chi tiết</a>)</td></tr>
             </tbody>
           </table>
         </div>
       )}
-      <p>Không chắc máy Windows dùng bản nào? Mở <strong>Cài đặt, Hệ thống, Giới thiệu</strong>, xem dòng <em>Loại hệ thống</em>. Phần lớn máy dùng bản <strong>x64</strong>. Trên Mac, menu Apple, <strong>Giới thiệu về máy Mac</strong> cho biết chip Apple hay Intel.</p>
+      <p>Không chắc máy Windows dùng bản nào? Mở <strong>Cài đặt, Hệ thống, Giới thiệu</strong>, xem dòng <em>Loại hệ thống</em>. Phần lớn máy dùng bản <strong>x64</strong>.</p>
 
       <h2 id="kiem-tra">Kiểm tra tệp trước khi chạy</h2>
       <p>Mỗi bản phát hành có tệp <code>{sums}</code> chứa mã SHA-256 của từng gói, kèm chữ ký <code>.sig</code>. So mã của tệp bạn tải với mã ở trên hoặc trong tệp đó.</p>
       <p>Windows (PowerShell):</p>
       <pre tabindex="0"><code>{`Get-FileHash .\\${vd} -Algorithm SHA256`}</code></pre>
-      <p>macOS, Linux (đặt tệp SHA256SUMS cùng thư mục):</p>
-      <pre tabindex="0"><code>{`sha256sum -c --ignore-missing ${sums}     # macOS: shasum -a 256 -c`}</code></pre>
+      <p>Git Bash hoặc WSL (đặt tệp SHA256SUMS cùng thư mục):</p>
+      <pre tabindex="0"><code>{`sha256sum -c --ignore-missing ${sums}`}</code></pre>
       <div class="chu-y">
         <p><strong>Chỉ tải từ trang này hoặc từ <a href={`${REPO_URL}/releases`} target="_blank" rel="noopener noreferrer">github.com/{REPO}</a>.</strong> Mọi trang khác tự xưng "bản chính thức" đều không liên quan tới TsuMIND.</p>
         <p>Bản Windows hiện chưa có chứng thư Authenticode nên SmartScreen có thể cảnh báo ở lần chạy đầu: chọn <em>Thông tin thêm</em>, rồi <em>Vẫn chạy</em> sau khi đã kiểm SHA-256. Trình cập nhật chỉ nhận bản phát hành ký bằng khóa của TsuFiles; tệp tải từ nơi khác bị từ chối. Quy trình ký mã Windows: <a href="/code-signing-policy/" lang="en">Code signing policy</a>.</p>
@@ -125,26 +117,6 @@ const sums = ban?.tepSums.some((s) => s.ten === TEP_SUMS) ? TEP_SUMS : 'tsudev-f
       {caiTheoNguoiDung && <p>Bộ cài mặc định <strong>cài cho riêng tài khoản đang dùng</strong> vào <code>%LOCALAPPDATA%\Programs\TsuMIND\TsuFiles</code>: không cần quyền quản trị, không hiện hộp UAC, và các lần cập nhật sau chạy ngầm. Cần cài cho mọi tài khoản trên máy (có menu chuột phải ở tầng trên của Windows 11) thì chạy bộ cài với tham số <code>/ALLUSERS</code> bằng quyền quản trị. Máy đã cài cho mọi tài khoản thì bản cập nhật giữ nguyên chế độ đó.</p>}
       <p>Cài im lặng cho nhiều máy: bộ cài nhận tham số của Inno Setup, ví dụ <code>/VERYSILENT /SUPPRESSMSGBOXES</code>.</p>
       <p>Ứng dụng không mở (không cửa sổ, không báo lỗi) trên Windows 10 lâu ngày chưa cập nhật? Xem <a href="/huong-dan/#khong-mo-duoc-tren-windows">cách xử lý</a>.</p>
-
-      <h2 id="macos">Cài trên macOS 13 trở lên (bản xem trước, tạm dừng)</h2>
-      <div class="chu-y">
-        <p><strong>Bản cho macOS tạm dừng phát triển</strong>, thời điểm làm lại chưa ấn định. Bản cuối là <a href={`${REPO_URL}/releases/tag/v2.4.1-vn.1`} target="_blank" rel="noopener noreferrer">TsuFiles 2.4.1</a> (<code>-osx-arm64</code> cho chip Apple, <code>-osx-x64</code> cho chip Intel); bản này không nhận cập nhật mới trong thời gian tạm dừng. Hiện chỉ bản Windows được phát hành.</p>
-      </div>
-      <ol>
-        <li>Mở tệp <code>.dmg</code> rồi kéo ứng dụng vào thư mục Applications; hoặc giải nén gói <code>.tar.gz</code> và chạy <code>./install.sh</code> (cách này cài cả lệnh <code>tsufiles</code>).</li>
-        <li>Bản build chưa được Apple công chứng (notarize). Lần mở đầu tiên, vào <strong>Cài đặt hệ thống, Quyền riêng tư và bảo mật</strong>, chọn <strong>Vẫn mở</strong>.</li>
-      </ol>
-
-      <h2 id="linux">Cài trên Linux x64, ARM64 (Ubuntu 22.04 trở lên, tạm dừng)</h2>
-      <div class="chu-y">
-        <p><strong>Bản cho Linux tạm dừng phát triển</strong> để tập trung hoàn thiện bản Windows. Bản cuối là <a href={`${REPO_URL}/releases/tag/v2.4.1-vn.1`} target="_blank" rel="noopener noreferrer">TsuFiles 2.4.1</a> (<code>-linux-x64</code>, <code>-linux-arm64</code>), vẫn cài và dùng được nhưng không nhận bản mới. Thời điểm làm lại chưa ấn định.</p>
-      </div>
-      <p>Cách khuyên dùng: gói <code>.deb</code>/<code>.rpm</code> ký GPG trong kho <code>pkg.tsudev.com</code>, lệnh ở mục <a href="#cai-bang-lenh">Cài bằng lệnh</a>; cập nhật cùng hệ thống bằng <code>apt upgrade</code> hoặc <code>dnf upgrade</code>.</p>
-      <h3 id="cai-tu-goi-nen">Cài từ gói nén (không cần quyền root)</h3>
-      <pre tabindex="0"><code>tar -xzf tsudev-files-&lt;phiên bản&gt;-linux-x64.tar.gz
-cd tsudev-files-&lt;phiên bản&gt;-linux-x64
-./install.sh            # không cần quyền root, cần Python 3; TSUFILES_LANG=en ./install.sh để xem tiếng Anh</code></pre>
-      <p>Gói kèm tệp <code>HUONG-DAN-CAI-DAT.txt</code>. Thao tác giữ phím rồi kéo cần X11; trên Wayland, dùng vùng thả tệp và menu chuột phải của trình quản lý tệp.</p>
 
       <h2 id="cap-nhat">Cập nhật</h2>
       <p>TsuFiles tự báo khi có bản mới trong menu và tự cập nhật, giữ nguyên cài đặt và engine. Trước khi cài, ứng dụng kiểm chữ ký ECDSA của danh sách SHA-256, kiểm số phiên bản phải mới hơn, rồi kiểm SHA-256 của bộ cài; sai bất kỳ bước nào thì dừng và mở trang phát hành. Chi tiết ở trang <a href="/bao-mat/kien-truc/">Kiến trúc bảo mật</a>.</p>

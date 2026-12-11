@@ -4,20 +4,16 @@ import { banMoiNhat, laBoCaiWindows, REPO_URL, SITE } from '../lib/noi-dung';
 // Sinh lúc build bởi scripts/cai-bang-lenh.mjs (phiếu 20261114-02) - không sửa tay.
 import caiBangLenh from '../data/cai-bang-lenh.generated.json';
 
-// Bố cục chữ ký `cong-cu` (tsumind-standards DESIGN_SYSTEM mục 1.2.2): vùng thao tác chính - tải bộ cài cho Windows,
-// chọn hệ điều hành khác hoặc chép lệnh cài - nằm ngay màn đầu, căn giữa; ảnh ứng dụng và giới thiệu xếp phía dưới.
+// Bố cục chữ ký `cong-cu` (tsumind-standards DESIGN_SYSTEM mục 1.2.2): vùng thao tác chính - tải bộ cài cho Windows
+// hoặc chép lệnh cài - nằm ngay màn đầu, căn giữa; ảnh ứng dụng và giới thiệu xếp phía dưới.
 const ban = await banMoiNhat();
 const mb = (b: number) => `${(b / 1024 / 1024).toFixed(0)} MB`;
 const setupWin = ban?.goi.find(laBoCaiWindows);
-const heKhac = [
-  { ten: 'macOS (chip Apple)', neo: 'goi-osx-arm64' },
-  { ten: 'macOS (Intel)', neo: 'goi-osx-x64' },
-].filter((h) => !ban || ban.goi.some((g) => `goi-${g.nenTang}` === h.neo));
 const lenhScoop = caiBangLenh.kenh.find((k) => k.he === 'windows')?.lenh.join('\n');
 // Ví dụ đường chuyển đổi (minh hoạ, không phải vùng thả thật: website không nhận tệp)
 const viDu = [['HEIC', 'JPG'], ['PDF', 'DOCX'], ['MKV', 'MP4'], ['DOCX', 'PDF']];
 const buoc = [
-  { t: 'Giữ phím và kéo tệp', d: 'Giữ Ctrl (Option trên macOS) rồi kéo một hay nhiều tệp, từ trình quản lý tệp hoặc từ trình duyệt.' },
+  { t: 'Giữ phím và kéo tệp', d: 'Giữ Ctrl rồi kéo một hay nhiều tệp, từ trình quản lý tệp hoặc từ trình duyệt.' },
   { t: 'Vòng tròn mở ra tại con trỏ', d: 'Chỉ những định dạng hợp với tệp đang kéo mới hiện. Nhấn Tab hoặc lăn chuột để lật sang công cụ ít dùng.' },
   { t: 'Thả vào định dạng muốn có', d: 'Tệp kết quả nằm cạnh tệp gốc (hoặc thư mục bạn chọn). Không hộp thoại, không bước thừa.' },
 ];
@@ -47,12 +43,9 @@ const baoMat = [
   { t: 'Chống tệp độc hại', d: 'Chặn giải nén thoát thư mục ("zip slip"), tệp "bom", tài liệu tự tải nội dung từ mạng hay đọc tệp khác trên máy.' },
   { t: 'Kiểm tra liên tục', d: 'Mỗi thay đổi đi qua CodeQL, gitleaks, soát lỗ hổng thư viện và hàng nghìn bài kiểm thử trên Windows.' },
 ];
-// Nền tảng theo giai đoạn (PRODUCT_POLICY 5.1 điểm 4, LANGUAGE_SELECTION 5.3; docs/ARCHITECTURE.md): ghi đúng trạng
-// thái, KHÔNG thu email chờ.
+// Chỉ nền tảng đang phát triển (PRODUCT_POLICY 5.1 điểm 4a, HD-0182); KHÔNG thu email chờ.
 const nenTang = [
   { ten: 'Windows 10, 11', trangThai: 'Có ngay', d: 'Bộ cài .exe, bản di động, cài bằng Scoop. Menu chuột phải trong Explorer.', neo: '/tai-ve/#windows' },
-  { ten: 'Linux x64, ARM64', trangThai: 'Tạm dừng phát triển', d: 'Bản cuối 2.4.1 vẫn tải được nhưng không nhận bản mới. Thời điểm làm lại chưa ấn định.', neo: '/tai-ve/#linux' },
-  { ten: 'macOS', trangThai: 'Tạm dừng phát triển', d: 'Bản cuối 2.4.1 vẫn tải được nhưng không nhận bản mới. Thời điểm làm lại chưa ấn định.', neo: '/tai-ve/#macos' },
 ];
 // Câu hỏi thường gặp: <details> thuần HTML (không JS, đọc được bằng bàn phím và trình đọc màn hình).
 const hoiDap = [
@@ -60,9 +53,7 @@ const hoiDap = [
   { h: 'Tệp của tôi có bị tải lên mạng không?', d: 'Không. Mọi chuyển đổi chạy trên máy bạn và vẫn chạy khi máy không có mạng. Ứng dụng chỉ kết nối mạng để kiểm tra bản mới (tắt được) và khi bạn tự bấm tải engine; danh sách đủ ở trang Quyền riêng tư.' },
   { h: 'Có cần cài Microsoft Office không?', d: 'Không. Phần lớn chuyển đổi Word, Excel, PowerPoint, PDF chạy bằng bộ đọc, bộ ghi có sẵn. Định dạng khó hơn dùng LibreOffice, tải về khi bạn cần; có Office thì TsuFiles dùng được Office.' },
   { h: 'Windows cảnh báo SmartScreen khi chạy bộ cài?', d: 'Bản Windows chưa có chứng thư ký mã Authenticode nên SmartScreen có thể cảnh báo ở lần chạy đầu. Kiểm SHA-256 của tệp theo trang Tải về, rồi chọn Thông tin thêm, Vẫn chạy.' },
-  { h: 'Cập nhật thế nào?', d: 'Ứng dụng tự báo khi có bản mới và chỉ cài bản có chữ ký đúng của TsuFiles. Cài qua Scoop, APT hay DNF thì cập nhật bằng công cụ đó.' },
-  { h: 'Còn bản cho Linux không?', d: 'Bản Linux tạm dừng phát triển ở 2.4.1 để tập trung hoàn thiện bản Windows. Bản 2.4.1 vẫn tải được ở trang Tải về nhưng không nhận bản mới; thời điểm làm lại chưa ấn định.' },
-  { h: 'Khi nào có bản cho macOS?', d: 'Bản macOS tạm dừng phát triển ở 2.4.1; thời điểm làm lại chưa ấn định. Không cần để lại email: bản mới sẽ có ở trang Tải về và Nhật ký thay đổi.' },
+  { h: 'Cập nhật thế nào?', d: 'Ứng dụng tự báo khi có bản mới và chỉ cài bản có chữ ký đúng của TsuFiles. Cài qua Scoop thì cập nhật bằng Scoop.' },
   { h: 'Gặp lỗi chuyển đổi thì báo ở đâu?', d: 'Mở báo lỗi trên GitHub Issues, đính kèm tệp nhật ký tsufiles-<ngày>.log nếu được. Nhật ký chỉ nằm trên máy bạn cho tới khi chính bạn gửi đi.' },
 ];
 // JSON-LD SoftwareApplication (PRODUCT_POLICY 5.1 điểm 5): <script type="application/ld+json"> là dữ liệu, trình duyệt
@@ -118,9 +109,6 @@ const jsonLd = {
         ) : (
           <a class="nut nut--chinh nut--lon" href="/tai-ve/">Tải TsuFiles</a>
         )}
-        {heKhac.length > 0 && (
-          <p class="thao-tac__he">Hệ khác: {heKhac.map((h, i) => <>{i > 0 && ' · '}<a href={`/tai-ve/#${h.neo}`}>{h.ten}</a></>)}</p>
-        )}
         {lenhScoop && (
           <div class="thao-tac__lenh">
             <div class="lenh-cai__dau">
@@ -130,7 +118,7 @@ const jsonLd = {
             <pre tabindex="0"><code id="lenh-nhanh">{lenhScoop}</code></pre>
           </div>
         )}
-        <p class="thao-tac__ghi-chu">Windows 10/11 · Linux, macOS <a class="khong-ngat" href="#nen-tang">tạm dừng</a> · giấy phép MIT · <a class="khong-ngat" href="/tai-ve/#kiem-tra">kiểm tra SHA-256</a></p>
+        <p class="thao-tac__ghi-chu">Windows 10/11 · giấy phép MIT · <a class="khong-ngat" href="/tai-ve/#kiem-tra">kiểm tra SHA-256</a></p>
       </div>
     </div>
   </section>
@@ -212,7 +200,6 @@ const jsonLd = {
   <section class="muc" aria-labelledby="nen-tang">
     <div class="khung">
       <h2 id="nen-tang">Có trên Windows</h2>
-      <p class="muc__dan">Tập trung hoàn thiện bản Windows. Linux và macOS tạm dừng phát triển; bản cũ vẫn tải được.</p>
       <ul class="nen-tang">
         {nenTang.map((n) => (
           <li class="the">

@@ -103,7 +103,7 @@ pre {
 .thao-tac__vi-du .thao-tac__them { font-family: var(--font-family); background: transparent; border-style: dashed; }
 .nut--lon { min-height: 3.25rem; padding: 0.8rem 2rem; font-size: 1.06rem; font-weight: 600; flex-wrap: wrap; }
 .nut__phu { font-weight: 500; opacity: 0.85; font-size: 0.88rem; }
-.thao-tac__he, .thao-tac__ghi-chu { margin: 0; color: var(--text-muted); font-size: 0.88rem; }
+.thao-tac__ghi-chu { margin: 0; color: var(--text-muted); font-size: 0.88rem; }
 .thao-tac__lenh { width: 100%; display: grid; gap: 0.4rem; text-align: left; min-width: 0; }
 .thao-tac__lenh .lenh-cai__dau { margin: 0; }
 .thao-tac__lenh p { margin: 0; color: var(--text-muted); font-size: 0.86rem; }
