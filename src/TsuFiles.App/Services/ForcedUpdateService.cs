@@ -222,8 +222,10 @@ public sealed class ForcedUpdateService
     }
 
     /// <summary>
-    /// Modal khoá (APP_INTEGRITY 2.2): toàn cửa sổ, không đóng được (nút X, Alt+F4, Esc), luôn trên cùng, mọi cửa sổ khác
-    /// của TsuFiles ẩn đi (bẫy focus: không còn gì khác để bấm), đọc được bằng trình đọc màn hình.
+    /// Modal khoá (APP_INTEGRITY 2.2): cửa sổ thường cỡ vừa giữa màn hình, KHÔNG che màn hình và KHÔNG luôn-trên-cùng, nên
+    /// không cản người dùng làm việc với phần mềm khác; chỉ khoá vùng giao diện của TsuFiles (mọi cửa sổ khác của TsuFiles ẩn
+    /// đi, bẫy focus). Người dùng vẫn thu nhỏ được; nút X / Alt+F4 chỉ ẨN modal vào khay (mở lại từ khay "Mở" hoặc lần chạy
+    /// thứ hai), "Thoát" ở khay đóng hẳn. Đọc được bằng trình đọc màn hình.
     /// </summary>
     internal Window ShowDialog(GateDecision decision)
     {
@@ -250,11 +252,11 @@ public sealed class ForcedUpdateService
         var dialog = new Window
         {
             Title = UpdateRequiredText.Title,
-            WindowState = WindowState.Maximized,
+            Width = 640,
+            Height = 420,
+            WindowStartupLocation = WindowStartupLocation.CenterScreen,
             CanResize = false,
-            CanMinimize = false,
-            WindowDecorations = WindowDecorations.BorderOnly,
-            Topmost = true,
+            CanMinimize = true,
             ShowInTaskbar = true,
             Content = new Border
             {
@@ -280,16 +282,14 @@ public sealed class ForcedUpdateService
             },
         };
         AutomationProperties.SetName(dialog, UpdateRequiredText.Title);
-        // Chỉ ứng dụng thoát (Thoát ở khay, Setup đóng TsuFiles để cập nhật) hoặc Windows tắt máy mới đóng được modal.
+        // Nút X / Alt+F4 ẩn modal vào khay (không bắt người dùng ở lại); ứng dụng thoát (Thoát ở khay, Setup đóng TsuFiles để
+        // cập nhật) hoặc Windows tắt máy thì đóng thật. Mở lại: ActivateIfBlocked.
         dialog.Closing += (_, e) =>
         {
-            if (e.CloseReason is not (WindowCloseReason.ApplicationShutdown or WindowCloseReason.OSShutdown))
-                e.Cancel = true;
-        };
-        dialog.KeyDown += (_, e) =>
-        {
-            if (e.Key == Key.Escape || (e.Key == Key.F4 && e.KeyModifiers.HasFlag(KeyModifiers.Alt)))
-                e.Handled = true;
+            if (e.CloseReason is WindowCloseReason.ApplicationShutdown or WindowCloseReason.OSShutdown)
+                return;
+            e.Cancel = true;
+            dialog.Hide();
         };
 
         void Refresh()
