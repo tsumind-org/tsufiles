@@ -807,6 +807,16 @@ public sealed partial class JobQueue : IAsyncDisposable
         var motionPhoto = finalOutput && runWith.ExtractsMotionOf(from.Id);
         // "Recognize text": Tesseract writes a searchable PDF first, read on into DOCX, TXT, … from there. Also for the
         // PDFs that are merged into one.
+        // A PDF with scanned pages going to Word or text recognizes them even when the preset didn't ask: the result is
+        // for editing, and pictures in a Word file can't be edited or copied.
+        if (finalOutput && opener is null && from.Id == "pdf" && !runWith.Pdf.Ocr && runWith.Pdf.AutoOcr && PdfOptions.AutoOcrTargets.Contains(target)
+            && _catalog.All.OfType<IScanDetector>().FirstOrDefault() is { } detector && HasScans(detector, file.SourcePath))
+        {
+            runWith = runWith.Clone();
+            runWith.Pdf.Ocr = true;
+            runWith.TargetFormat = target;
+            _log.LogInformation("{File} has scanned pages: recognizing its text for {Target}", file.SourcePath, target);
+        }
         var ocr = (finalOutput || target == "pdf") && runWith.RecognizesTextOf(from.Id);
         // "Metadata": only an engine that writes the metadata and nothing else, never a route that re-encodes the file.
         // An envelope has no such edge: opening it for the file inside would drop the changes without a word.
@@ -1090,6 +1100,19 @@ public sealed partial class JobQueue : IAsyncDisposable
             return false;
         File.Copy(source, output, overwrite: true);
         return true;
+    }
+
+    private bool HasScans(IScanDetector detector, string path)
+    {
+        try
+        {
+            return detector.HasScannedPages(path);
+        }
+        catch (Exception ex)
+        {
+            _log.LogWarning(ex, "Could not check {File} for scanned pages", path);
+            return false;
+        }
     }
 
     /// <summary>The engine's scan; one that fails (an unreadable file) finds nothing, and the conversion reports the file.</summary>

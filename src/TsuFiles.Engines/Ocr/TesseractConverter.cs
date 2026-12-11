@@ -30,7 +30,7 @@ using UglyToad.PdfPig.Exceptions;
 namespace TsuFiles.Engines.Ocr;
 
 /// <summary>Scans and pictures → searchable PDF through Tesseract.</summary>
-public sealed class TesseractConverter : IConverter
+public sealed class TesseractConverter : IConverter, IScanDetector
 {
     private static readonly TimeSpan Timeout = TimeSpan.FromMinutes(10);
 
@@ -351,6 +351,18 @@ public sealed class TesseractConverter : IConverter
     /// stamp does not: a picture over most of the page whose only text is a little visible text (a page number or a
     /// Bates number the scanner software added, under <see cref="StampCoverage"/> of the page).
     /// </summary>
+    public bool HasScannedPages(string pdfPath)
+    {
+        try
+        {
+            return PagesWithText(pdfPath).Contains(false);
+        }
+        catch (Exception)
+        {
+            return false; // unreadable or password-protected: the conversion itself reports why
+        }
+    }
+
     internal static List<bool> PagesWithText(string path)
     {
         try

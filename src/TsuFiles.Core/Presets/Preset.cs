@@ -1210,7 +1210,14 @@ public sealed class PdfOptions
     public bool FinishesPdf => !string.IsNullOrWhiteSpace(Watermark) || PageNumbers || Password.Length > 0 || PasswordLeftOut;
 
     /// <summary>Formats text read from scans can go into (<see cref="Ocr"/>): those TsuFiles writes from a PDF's text itself.</summary>
-    public static readonly IReadOnlyList<string> OcrTargets = ["pdf", "docx", "txt", "md"];
+    public static readonly IReadOnlyList<string> OcrTargets = ["pdf", "docx", "doc", "rtf", "odt", "txt", "md"];
+
+    /// <summary>
+    /// Targets whose result is only useful as text: a PDF made of scanned pages is recognized for them without the user
+    /// switching <see cref="Ocr"/> on (<see cref="Conversion.JobQueue"/> asks <see cref="Conversion.IScanDetector"/> first), so a scan never
+    /// becomes a Word file holding nothing but pictures. Not "pdf": a PDF stays as it is unless asked.
+    /// </summary>
+    public static readonly IReadOnlyList<string> AutoOcrTargets = ["docx", "doc", "rtf", "odt", "txt", "md"];
 
     /// <summary>
     /// Recognize the text of scanned pages and pictures with Tesseract (<see cref="Preset.RecognizesTextOf"/>): a PDF
@@ -1218,6 +1225,12 @@ public sealed class PdfOptions
     /// they are.
     /// </summary>
     public bool Ocr { get; set; }
+
+    /// <summary>
+    /// A PDF with scanned pages going to a target of <see cref="AutoOcrTargets"/> is recognized even with <see cref="Ocr"/>
+    /// off, so the Word file holds editable text. False keeps the pages as pictures (a preset that wants exactly that).
+    /// </summary>
+    public bool AutoOcr { get; set; } = true;
 
     /// <summary>
     /// With <see cref="Ocr"/>: the language of the text as a Tesseract code (<c>eng</c>, <c>deu</c>, <c>chi_sim</c>); text

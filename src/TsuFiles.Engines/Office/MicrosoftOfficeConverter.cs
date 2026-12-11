@@ -26,7 +26,7 @@ public sealed class MicrosoftOfficeConverter : IConverter, IGivesWay
 
     private static readonly (App App, string ProgId, string Process, string[] Sources, string[] Targets)[] Apps =
     [
-        (App.Word, "Word.Application", "WINWORD", ["docx", "doc", "docm", "dotx", "dot", "rtf", "odt"], ["pdf", "docx"]),
+        (App.Word, "Word.Application", "WINWORD", ["docx", "doc", "docm", "dotx", "dot", "rtf", "odt"], ["pdf", "docx", "doc", "rtf", "odt"]),
         (App.Excel, "Excel.Application", "EXCEL", ["xlsx", "xls", "xlsm", "xlsb", "xltx", "ods"], ["pdf", "xlsx"]),
         (App.PowerPoint, "PowerPoint.Application", "POWERPNT", ["pptx", "ppt", "pptm", "ppsx", "pps", "odp"], ["pdf", "pptx"]),
     ];
@@ -252,7 +252,8 @@ public sealed class MicrosoftOfficeConverter : IConverter, IGivesWay
                     }
                     else
                     {
-                        file.SaveAs2(FileName: output, FileFormat: 16); // wdFormatDocumentDefault (DOCX)
+                        // wdFormatDocument97 (DOC), wdFormatRTF, wdFormatOpenDocumentText, wdFormatDocumentDefault (DOCX)
+                        file.SaveAs2(FileName: output, FileFormat: to switch { "doc" => 0, "rtf" => 6, "odt" => 23, _ => 16 });
                     }
                     break;
                 case App.Excel:
