@@ -3,7 +3,7 @@
 // KHÔNG chạy lúc build: script gọi GitHub REST (contributors, users, releases) và tải ảnh đại diện về
 // public/anh/tac-gia/ rồi ghi src/data/tac-gia.generated.json - cả hai ĐƯỢC COMMIT. Trang chỉ đọc tệp đã commit,
 // nên dựng không cần mạng và người xem không gọi GitHub (CSP img-src 'self', ADR-0008: chỉ tệp tĩnh cùng nguồn).
-// Chạy tay: `GITHUB_TOKEN=... node scripts/tac-gia.mjs`; CI: .github/workflows/tac-gia.yml hằng tuần mở PR khi đổi.
+// Chạy tay: `GITHUB_TOKEN=... node scripts/tac-gia.mjs`; CI: .github/workflows/tac-gia.yml hằng tuần chỉ kiểm, lệch thì mở issue (KN-0054).
 //
 // Lỗi bất kỳ (mạng, HTTP, dữ liệu lạ, ảnh không phải ảnh) => thoát mã 1, KHÔNG ghi đè tệp cũ.
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';

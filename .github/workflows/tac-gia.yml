@@ -1,10 +1,7 @@
-# Chụp lại dữ liệu trang /ban-quyen/ hằng tuần (phiếu 20261125-BQ1, Phase BQ1): người đóng góp của repo gốc KnifeLemon/Filee
-# + repo tsufiles, ảnh đại diện (tự lưu cùng nguồn), danh sách Release. Đổi thì đẩy nhánh `tu-dong/tac-gia` và mở PR.
-# Repo tắt "Allow GitHub Actions to create and approve pull requests" ⇒ `gh pr create` có thể bị từ chối: khi đó Summary
-# ghi link compare để mở PR tay - KHÔNG bật cài đặt đó (quyết định AKB DEC-20261125-1630-cfb3).
-# Push/PR bằng GITHUB_TOKEN không tự kích workflow khác ⇒ kích tay (workflow_dispatch, sự kiện GITHUB_TOKEN được phép kích)
-# ci.yml, security.yml, website.yml trên nhánh: run gắn SHA đầu nhánh nên check bắt buộc của ruleset vẫn được tính.
-name: Bản quyền - chụp tác giả và phiên bản
+# Kiểm lại dữ liệu trang /ban-quyen/ hằng tuần (phiếu 20261125-BQ1, Phase BQ1; khuôn KN-0054, GIT_WORKFLOW.md mục 4.8): chạy
+# script chụp trong runner, nếu tệp dữ liệu lệch so với `main` thì MỞ (hoặc cập nhật) issue - job KHÔNG ghi repo, KHÔNG commit,
+# KHÔNG mở PR. Agent chạy `node website/scripts/tac-gia.mjs` trên máy rồi mở PR bằng danh tính máy (`duyet-pr.py`, ADR-0004/0005).
+name: Bản quyền - kiểm tác giả và phiên bản
 
 on:
   schedule:
@@ -18,14 +15,13 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  chup:
-    name: Chụp người đóng góp + phiên bản
+  kiem:
+    name: Kiểm người đóng góp + phiên bản
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
-      contents: write        # đẩy nhánh tu-dong/tac-gia (main có ruleset, không ghi thẳng được)
-      pull-requests: write   # mở PR (nếu cài đặt repo cho phép)
-      actions: write         # chỉ để kích workflow_dispatch các check bắt buộc trên nhánh
+      contents: read
+      issues: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -33,36 +29,42 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1  # v7.1.0
         with:
           node-version: "22"
-      - name: Chụp dữ liệu (không cần npm ci - script chỉ dùng thư viện chuẩn của Node)
+      - name: Chụp dữ liệu vào bản làm việc của runner (không đẩy đi đâu)
         working-directory: website
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: node scripts/tac-gia.mjs
-      - name: Đẩy nhánh + mở PR nếu có thay đổi
-        env:
-          GH_TOKEN: ${{ github.token }}
-          NHANH: tu-dong/tac-gia
-          TIEU_DE: "chore(ban-quyen): cập nhật người đóng góp và phiên bản từ GitHub"
+      - name: So với bản đã commit (0 khớp, 3 lệch)
+        id: kiem
         run: |
           DUONG="website/src/data/tac-gia.generated.json website/public/anh/tac-gia"
           if [ -z "$(git status --porcelain -- $DUONG)" ]; then
-            echo "Không đổi." | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "Khớp." | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "lech=0" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          git --no-pager diff --stat -- $DUONG
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git switch -c "$NHANH"
-          git add -A -- $DUONG
-          git commit -m "$TIEU_DE"
-          git push --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/$NHANH"
-          for wf in ci.yml security.yml website.yml; do gh workflow run "$wf" --ref "$NHANH"; done
-          if [ -n "$(gh pr list --head "$NHANH" --state open --json number --jq '.[].number')" ]; then
-            echo "PR đã mở sẵn - nhánh đã cập nhật, đã kích check." | tee -a "$GITHUB_STEP_SUMMARY"
-          elif gh pr create --base main --head "$NHANH" --title "$TIEU_DE" \
-              --body "Chụp tự động bởi .github/workflows/tac-gia.yml (phiếu BQ1). Đối chiếu thay đổi trong log của lần chạy ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}. Check bắt buộc đã được kích bằng workflow_dispatch trên nhánh."; then
-            echo "Đã mở PR." | tee -a "$GITHUB_STEP_SUMMARY"
+          git --no-pager diff --stat -- $DUONG | tee "$RUNNER_TEMP/kiem.txt"
+          echo "lech=1" >> "$GITHUB_OUTPUT"
+      - name: Lệch ⇒ mở hoặc cập nhật issue
+        if: steps.kiem.outputs.lech == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NHAN: ban-quyen-lech
+          TIEU_DE: "Dữ liệu trang /ban-quyen/ đã lệch so với GitHub"
+        run: |
+          gh label create "$NHAN" --repo "$GITHUB_REPOSITORY" --color BFD4F2 --description "Workflow tac-gia.yml thấy dữ liệu bản quyền lệch" 2>/dev/null || true
+          {
+            echo "Workflow thấy dữ liệu lệch (lần chạy ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID})."
+            echo
+            echo "Cập nhật trên máy: \`cd website && node scripts/tac-gia.mjs\`, rồi mở PR. PR gộp xong thì đóng issue này."
+            echo
+            echo '```'
+            head -20 "$RUNNER_TEMP/kiem.txt"
+            echo '```'
+          } > "$RUNNER_TEMP/than.md"
+          so=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --label "$NHAN" --json number --jq '.[0].number // empty')
+          if [ -n "$so" ]; then
+            gh issue comment "$so" --repo "$GITHUB_REPOSITORY" --body-file "$RUNNER_TEMP/than.md"
           else
-            echo "::warning::Không mở được PR (repo tắt quyền Actions tạo PR). Mở tay: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/compare/main...${NHANH}"
-            echo "Mở PR tay: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/compare/main...${NHANH}" >> "$GITHUB_STEP_SUMMARY"
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$TIEU_DE" --label "$NHAN" --body-file "$RUNNER_TEMP/than.md"
           fi
