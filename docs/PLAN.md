@@ -586,7 +586,8 @@ bị ống lệnh từ chối ⇒ buộc dừng app; thẻ "Đã có bản mới
 |---|---|---|
 | REL1 R4a ✅ | Thử lại lỗi thẻ cập nhật (#263) trên Windows; chặn vòng chọn nổi trên modal khoá (lỗi mới) | test đỏ/xanh, PR gộp |
 | REL1 R4b | Thử lại 3 lỗi #263 còn lại (logo, `--quit`, câu hỏi trên modal) + phần còn lại của R4: huy hiệu khi chạy quyền quản trị (👤 bấm UAC), logo lúc đang chuyển đổi, nền Sáng + Setup, Lotus Share, kéo liên kết E5, `scoop update`; dọn bộ thử `tsft`, trả `history.json` | mỗi mục R4 ghi ĐẠT hoặc lý do không kiểm được |
-| REL1 R2f | Đồng bộ bộ quy ước 13.76.0 → >= 13.79.0; HD-0160 (logo trọn vẹn, cổng `--css`), HD-0146 (chuẩn giao diện chung), HD-0182 (con của HD-0151: gỡ nội dung macOS/Linux "tạm dừng" ở `/tai-ve/`, thay quyết định WEB2) | cổng xanh, ảnh chụp thật, phiếu điền Kết quả, phiếu `WEB` nếu logo đổi |
+| REL1 R2f ✅ (11/12, #268 #269) | Sync bộ quy ước 13.81.0; HD-0182 (website/README chỉ Windows, cổng `check-nen-tang-dung` trong CI, thay quyết định WEB2, phiếu WEB-0026 gửi tsumind); HD-0160 (cổng `check-logo-nen` mở rộng + `--css`, phiếu XD-0052 về huy hiệu) - cả hai phiếu HOÀN THÀNH; production đã deploy, `/tai-ve/` 0 chữ Linux/macOS | xong |
+| REL1 R2g | HD-0146 (chuẩn giao diện app, `DESIGN_SYSTEM.md` mục 5.1, bộ quy ước 13.81.0 đã sync): nút chính gradient `primary-from`→`primary-to` + viền `button-edge` + bóng `primary-shadow`; bo góc `app.radius`; kính mờ chỉ thanh đầu/menu/hộp thoại, nền đặc khi tương phản cao hoặc tắt trong suốt; đọc token qua `StandardTokens` (không chép mã màu); ảnh chụp thật Sáng/Tối trước và sau; Windows thật ở R4 sau đó. Dễ lệch với kiểu Soft/MaterialYou của upstream: chỉ áp cho kiểu Cú đêm (NightOwl) mặc định, ghi lý do vào phiếu | test token + ảnh chụp, phiếu điền Kết quả hoặc `na` có lý do |
 | REL1 R5 | PR phát hành (mục dưới), HD-0086 nâng bản kê; dừng ở 👤 ký + Publish | bản nháp Release đủ tệp |
 
 **R5 - PR phát hành + phát hành**:

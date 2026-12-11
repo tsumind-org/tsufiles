@@ -26,7 +26,10 @@
 
 ## Hàng đợi task (làm từ trên xuống)
 
-- [ ] ⚡⚡⚡ TIẾP THEO (11/12): **REL1 R4b** còn các mục cần chủ dự án ngồi máy (UAC, thao tác tay) - danh sách ở `docs/PLAN.md` mục R4 (11/12);
+- [ ] ⚡⚡⚡ TIẾP THEO (11/12): **REL1 R2g** (HD-0146 chuẩn giao diện app, ở bảng `docs/PLAN.md` mục R4) - việc agent tự làm được. R2f XONG
+      11/12: #268 (sync 13.81.0), #269 (HD-0182 + HD-0160; production deploy xanh, `/tai-ve/` sạch Linux/macOS). Phiếu mới: WEB-0026 (gửi
+      tsumind), XD-0052 (gửi bộ quy ước, huy hiệu cập nhật vs cổng logo). Sau R2g: R5 (phát hành); R4b còn mục chủ dự án ngồi máy.
+- [ ] (11/12) **REL1 R4b** còn các mục cần chủ dự án ngồi máy (UAC, thao tác tay) - danh sách ở `docs/PLAN.md` mục R4 (11/12);
       phần agent tự kiểm đã xong, lỗi đè nút gộp #266. Không chờ được thì làm R2f trước. Giữ bộ thử `tsft`.
 - [ ] Ghi chú cũ (10/12): **REL1 R4b** - chia phiên R4a (xong) → R4b → R2f → R5 ở bảng trong `docs/PLAN.md` (mục R4).
       R4a: thử lại trên Windows từ `main`, thẻ cập nhật cạnh modal khoá ĐẠT; sửa lỗi mới (vòng chọn nổi trên modal khoá), nhánh
