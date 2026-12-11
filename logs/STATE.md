@@ -22,6 +22,7 @@
 
 ## Hàng đợi task (làm từ trên xuống)
 
+- [x] 12/12: **HD-0202** XONG phía TsuFiles (#287, #288, #289): modal yêu cầu cập nhật hết toàn màn/luôn-trên-cùng (cửa sổ 640x420, thu nhỏ được, X ẩn vào khay); bỏ `Topmost` ở thẻ báo cập nhật, thẻ engine, toast, thẻ quyền quản trị. Phiếu HD-0202 MỞ ở tsumind-standards (sửa `APP_INTEGRITY.md` 2.2). Còn: thử thật trên Windows (👤 R4b).
 - [x] 11/12: **PDF scan → DOCX/DOC ra chữ sửa được** XONG (#271): `JobQueue` tự bật OCR khi PDF có trang scan và đích docx/doc/rtf/odt/txt/md
       (`IScanDetector` ở Tesseract, tắt bằng `Pdf.AutoOcr=false`); Word COM ghi thêm doc/rtf/odt. Đã đo tay Windows: 13nd (85k ký tự), 59-cp, 2324_UBND-VP (.doc).
       Đã đo thêm 154-cp (36k ký tự) và BC rà soát (3 trang, chữ OCR sạch). Còn: bản kế phải đóng gói/tải Tesseract (lần đầu người dùng được
