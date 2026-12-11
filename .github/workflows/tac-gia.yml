@@ -34,7 +34,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: node scripts/tac-gia.mjs
-      - name: So với bản đã commit (0 khớp, 3 lệch)
+      - name: So với bản đã commit (đặt output lech=0 hoặc lech=1)
         id: kiem
         run: |
           DUONG="website/src/data/tac-gia.generated.json website/public/anh/tac-gia"
@@ -43,7 +43,7 @@ jobs:
             echo "lech=0" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          git --no-pager diff --stat -- $DUONG | tee "$RUNNER_TEMP/kiem.txt"
+          git status --porcelain -- $DUONG | tee "$RUNNER_TEMP/kiem.txt"
           echo "lech=1" >> "$GITHUB_OUTPUT"
       - name: Lệch ⇒ mở hoặc cập nhật issue
         if: steps.kiem.outputs.lech == '1'
