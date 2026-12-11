@@ -44,8 +44,8 @@ Mã: `src/TsuFiles.Core/Updates/` (`DetachedJws`, `VersionManifest`, `ManifestGa
 - Kiểm theo thứ tự: cỡ ≤ 256 KB → chữ ký → JSON `v` = 1 → `expires_at - issued_at` ≤ 7 ngày, chưa hết hạn → `issued_at` không
   cũ hơn bản đã đệm (chống phát lại). Đạt ⇒ đệm vào `<thư mục dữ liệu>\ban-ke\`.
 - Mất mạng ⇒ dùng bản đệm còn hạn; không có bản đệm hợp lệ ⇒ không khoá (ADR-0008: ứng dụng chạy đủ tính năng ngoại tuyến).
-- Có bản mới hơn ⇒ dừng trình kích hoạt, thư mục theo dõi, chia sẻ điện thoại; ẩn mọi cửa sổ khác; hiện modal toàn màn,
-  luôn trên cùng, không đóng được (X, Alt+F4, Esc), nội dung nguyên văn `APP_INTEGRITY.md` 2.2, đúng hai nút:
+- Có bản mới hơn ⇒ dừng trình kích hoạt, thư mục theo dõi, chia sẻ điện thoại; ẩn mọi cửa sổ khác; hiện modal cửa sổ cỡ vừa giữa màn hình,
+  KHÔNG luôn-trên-cùng, không che phần mềm khác, thu nhỏ được, X/Alt+F4 chỉ ẩn vào khay (HD-0202), nội dung nguyên văn `APP_INTEGRITY.md` 2.2, đúng hai nút:
   - **Cập nhật ngay**: cập nhật một chạm (mục 2.7) ngay trong modal - thanh tiến trình, **Huỷ** khi đang tải, lỗi ⇒ một câu +
     **Thử lại** + **Tải thủ công**. Bản di động không tự cài được nên mở trang tải.
   - **Xuất dữ liệu**: gói `settings.json`, `presets.json`, `profiles.json`, `history.json` + `manifest.json` (SHA-256 từng

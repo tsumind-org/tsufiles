@@ -1,5 +1,5 @@
 // Phase REL1 R2 - test cổng phát hành "bản cũ thấy yêu cầu cập nhật" (APP_INTEGRITY.md mục 6, 8.1): chạy cổng với phiên bản
-// giả lập thấp hơn trên bản kê thử có chữ ký ⇒ modal khoá hiện, đúng hai nút nguyên văn, không đóng được.
+// giả lập thấp hơn trên bản kê thử có chữ ký ⇒ modal khoá hiện, đúng hai nút nguyên văn, không che màn hình, X chỉ ẩn vào khay.
 
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
@@ -50,7 +50,9 @@ public sealed class VersionGateModalTests
             Assert.True(stopped);
             var dialog = Assert.IsType<Window>(gate.Dialog);
             Assert.True(dialog.IsVisible);
-            Assert.True(dialog.Topmost);
+            Assert.False(dialog.Topmost); // không che phần mềm khác
+            Assert.NotEqual(WindowState.Maximized, dialog.WindowState);
+            Assert.True(dialog.CanMinimize);
             Assert.Equal("Cần cập nhật ứng dụng", dialog.Title);
             var texts = dialog.GetLogicalDescendants().OfType<TextBlock>().Select(t => t.Text).ToList();
             Assert.Contains("Đã có phiên bản 26.12.1501. Để bảo vệ an toàn cho bạn và hệ thống, phiên bản 26.12.0101 không còn được sử dụng. "
@@ -59,10 +61,12 @@ public sealed class VersionGateModalTests
             Assert.Equal(["Xuất dữ liệu", "Cập nhật ngay"], visible);
 
             dialog.Close();
-            Assert.True(dialog.IsVisible); // nút X / Alt+F4 không đóng được
+            Assert.False(dialog.IsVisible); // nút X / Alt+F4 chỉ ẩn vào khay, không giữ người dùng lại
+            Assert.True(gate.IsBlocked);
 
             // Khay "Mở", lệnh từ lần chạy thứ hai: chỉ đưa modal lên, không mở cửa sổ khác.
             Assert.True(gate.ActivateIfBlocked());
+            Assert.True(dialog.IsVisible);
         }
         finally
         {
