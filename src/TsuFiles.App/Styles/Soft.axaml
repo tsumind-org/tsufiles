@@ -306,6 +306,18 @@
     <Setter Property="CornerRadius" Value="{DynamicResource SoftRadius}" />
     <Setter Property="Padding" Value="6" />
   </Style>
+  <!-- Kính nhẹ (DESIGN_SYSTEM 5.1, R2h): chỉ menu thả và menu ngữ cảnh. GlassBrush/GlassBorderBrush do NightOwlPalette.ApplyGlass ghi
+       (nền đặc khi tương phản cao hoặc tắt hiệu ứng trong suốt); kiểu khác không có khoá nên giữ nguyên nền mặc định. -->
+  <Style Selector="ComboBox /template/ Border#PopupBorder">
+    <Setter Property="Background" Value="{DynamicResource GlassBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource GlassBorderBrush}" />
+    <Setter Property="BoxShadow" Value="{DynamicResource GlassShadow}" />
+  </Style>
+  <Style Selector="ContextMenu, MenuFlyoutPresenter">
+    <Setter Property="Background" Value="{DynamicResource GlassBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource GlassBorderBrush}" />
+    <Setter Property="CornerRadius" Value="{DynamicResource SoftRadius}" />
+  </Style>
   <Style Selector="ComboBoxItem">
     <Setter Property="CornerRadius" Value="{DynamicResource SoftRadiusSmall}" />
     <Setter Property="Margin" Value="0,1" />
