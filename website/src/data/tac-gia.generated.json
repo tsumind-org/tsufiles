@@ -4,7 +4,7 @@
     "https://github.com/tsumind-org/tsufiles"
   ],
   "tacGia": {
-    "commit": 580,
+    "commit": 612,
     "taiKhoan": [
       "nguyentrangtinhsu",
       "tsudev-tsudev",
@@ -764,6 +764,16 @@
       "anh": "/anh/tac-gia/140976895.jpg"
     },
     {
+      "id": 98260570,
+      "login": "ibrahimx03",
+      "commit": {
+        "goc": 1,
+        "tsufiles": 0
+      },
+      "ten": "Mohammad Ibrahim.",
+      "anh": "/anh/tac-gia/98260570.jpg"
+    },
+    {
       "id": 185342584,
       "login": "Jaisuryan-web",
       "commit": {
@@ -772,16 +782,6 @@
       },
       "ten": "Jaisuryan_07",
       "anh": "/anh/tac-gia/185342584.jpg"
-    },
-    {
-      "id": 98260570,
-      "login": "lBRAHIM8323",
-      "commit": {
-        "goc": 1,
-        "tsufiles": 0
-      },
-      "ten": "Mohammad Ibrahim.",
-      "anh": "/anh/tac-gia/98260570.jpg"
     },
     {
       "id": 160479206,
@@ -866,10 +866,17 @@
   ],
   "phienBan": [
     {
+      "tag": "v26.12.1101",
+      "ngay": "11/12/2026",
+      "url": "https://github.com/tsumind-org/tsufiles/releases/tag/v26.12.1101",
+      "moiNhat": true,
+      "thuNghiem": false
+    },
+    {
       "tag": "v2.4.1-vn.1",
       "ngay": "14/11/2026",
       "url": "https://github.com/tsumind-org/tsufiles/releases/tag/v2.4.1-vn.1",
-      "moiNhat": true,
+      "moiNhat": false,
       "thuNghiem": false
     },
     {
