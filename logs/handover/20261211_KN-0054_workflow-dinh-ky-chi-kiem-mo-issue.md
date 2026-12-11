@@ -1,7 +1,7 @@
 # PHIẾU KN-0054 - workflow-dinh-ky-chi-kiem-mo-issue
 
 - **Mã phiếu**: KN-0054
-- **Trạng thái**: MỞ
+- **Trạng thái**: XONG (11/12/2026, #276)
 - **Từ**: `tsumind-org/tsumind-standards` (phiên điều phối, phiếu gốc KN-0053) - **Thời điểm**: 11/12/2026
 - **Ưu tiên**: thường - trước lần đổi dữ liệu đầu tiên của workflow chụp số liệu bản quyền (BQ1)
 
@@ -20,4 +20,5 @@ Job CI tự commit xung đột với cổng "chỉ duyệt PR của tài khoản
 
 ## 3. Kết quả
 
-(phiên nhận điền)
+Đổi `tac-gia.yml` sang khuôn chỉ-kiểm (#276, rà độc lập opus ĐẠT, quyền `contents: read` + `issues: write`). `workflow_dispatch` chạy
+xanh, nhánh lệch mở issue #277 (nhãn `ban-quyen-lech`) - nhánh khớp chưa gặp thật. Việc còn: cập nhật dữ liệu `/ban-quyen/` trên máy rồi đóng #277.
