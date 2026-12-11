@@ -142,6 +142,7 @@ app as its payload. Filee 1.x's installer (the original project) was built with 
 
 | Component | License | Project |
 |---|---|---|
+| Noto Sans (Latin: Regular, Medium, Bold; the one embedded UI font) | SIL Open Font License 1.1 | https://github.com/notofonts |
 | Material Design Icons (Pictogrammers) | Apache-2.0 | https://pictogrammers.com |
 
 ## Documentation theme examples

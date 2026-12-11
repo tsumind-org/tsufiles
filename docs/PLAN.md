@@ -592,7 +592,7 @@ bị ống lệnh từ chối ⇒ buộc dừng app; thẻ "Đã có bản mới
 | REL1 R5 | PR phát hành (mục dưới), HD-0086 nâng bản kê; dừng ở 👤 ký + Publish | bản nháp Release đủ tệp |
 
 **R5 - PR phát hành + phát hành**:
-- [x] (11/12: nút "Có gì mới 2.3" giữ - changelog nói xem ở mục Giới thiệu; NOTICES bỏ hàng Noto Sans + Simple Icons đã gỡ, còn Material Design Icons) Giới thiệu còn nút "Có gì mới trong TsuFiles 2.3"; `THIRD-PARTY-NOTICES.md` còn nhắc cửa sổ Tài trợ đã gỡ (R2d), rà thành phần đã bỏ ở TG3/TG4
+- [x] (11/12: nút "Có gì mới 2.3" giữ - changelog nói xem ở mục Giới thiệu; NOTICES bỏ Simple Icons + nhãn hiệu Sponsors đã gỡ và các biến thể Noto Sans ngôn ngữ khác; GIỮ Noto Sans Latin (còn nhúng, OFL 1.1) + Material Design Icons) Giới thiệu còn nút "Có gì mới trong TsuFiles 2.3"; `THIRD-PARTY-NOTICES.md` còn nhắc cửa sổ Tài trợ đã gỡ (R2d), rà thành phần đã bỏ ở TG3/TG4
 - [ ] CHANGELOG `## <ver>` (khối `<!-- update -->` + chi tiết tiếng Việt), `dotnet test` đủ 6 dự án, `check_i18n_vi.py`,
       `check-network-egress.sh`, `check-standards.sh`, rà sâu HD-0061 = 0 vi phạm; PR làn C có rà độc lập opus
 - [ ] `release.yml`: sau Publish gọi `POST https://tsumind.com/api/pipeline/versions/tsufiles/github` (và `scoop` khi bucket lên), header
