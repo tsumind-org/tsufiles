@@ -593,15 +593,15 @@ bị ống lệnh từ chối ⇒ buộc dừng app; thẻ "Đã có bản mới
 
 **R5 - PR phát hành + phát hành**:
 - [x] (11/12: nút "Có gì mới 2.3" giữ - changelog nói xem ở mục Giới thiệu; NOTICES bỏ Simple Icons + nhãn hiệu Sponsors đã gỡ và các biến thể Noto Sans ngôn ngữ khác; GIỮ Noto Sans Latin (còn nhúng, OFL 1.1) + Material Design Icons) Giới thiệu còn nút "Có gì mới trong TsuFiles 2.3"; `THIRD-PARTY-NOTICES.md` còn nhắc cửa sổ Tài trợ đã gỡ (R2d), rà thành phần đã bỏ ở TG3/TG4
-- [ ] CHANGELOG `## <ver>` (khối `<!-- update -->` + chi tiết tiếng Việt), `dotnet test` đủ 6 dự án, `check_i18n_vi.py`,
+- [x] CHANGELOG `## <ver>` (khối `<!-- update -->` + chi tiết tiếng Việt), `dotnet test` đủ 6 dự án, `check_i18n_vi.py`,
       `check-network-egress.sh`, `check-standards.sh`, rà sâu HD-0061 = 0 vi phạm; PR làn C có rà độc lập opus
-- [ ] `release.yml`: sau Publish gọi `POST https://tsumind.com/api/pipeline/versions/tsufiles/github` (và `scoop` khi bucket lên), header
+- [x] `release.yml`: sau Publish gọi `POST https://tsumind.com/api/pipeline/versions/tsufiles/github` (và `scoop` khi bucket lên), header
       `x-versions-token` từ secret `TSU_VERSIONS_TOKEN` (ngay sau Publish - khoảng trễ làm người bị khoá không cập nhật được, R2c ca (f)) (Environment `versions`, chỉ `main` + thẻ `v*`, ĐÃ ĐẶT 09/12 - cùng mẫu tsudisk
       `release.yml` job `environment: versions`) - XD-0040; báo WEB-0015 lần đầu; cập nhật
       `update_gate.since` trong `app-integrity.json` = thẻ thật
-- [ ] Gắn thẻ `v<ver>` ⇒ `release.yml` tạo bản nháp; agent kiểm đủ tệp (khuôn mới + bộ tên cũ, chứng thực, SBOM, VirusTotal C7)
-- [ ] 👤 ký `SHA256SUMS*` (`tools/sign-checksums-vn.sh`) + Publish ⇒ `website-sau-phat-hanh.yml` (#241) dựng lại website
-- [ ] Sau Publish: `/tai-ve/` hiện đúng số bản; `gh attestation verify` (C3); `phien-ban.json` (`moiNhat`); Scoop bucket lên bản mới;
+- [x] Gắn thẻ `v<ver>` ⇒ `release.yml` tạo bản nháp; agent kiểm đủ tệp (khuôn mới + bộ tên cũ, chứng thực, SBOM, VirusTotal C7)
+- [x] 👤 ký `SHA256SUMS*` (`tools/sign-checksums-vn.sh`) + Publish ⇒ `website-sau-phat-hanh.yml` (#241) dựng lại website
+- [ ] (11/12: xong `/tai-ve/`, `phien-ban.json`, Scoop #64, WEB-0027, `gh attestation verify`; CÒN winget, thử updater 2.4.1 thật) Sau Publish: `/tai-ve/` hiện đúng số bản; `gh attestation verify` (C3); `phien-ban.json` (`moiNhat`); Scoop bucket lên bản mới;
       winget chỉ khi có `WINGET_TOKEN` + DP-0006 G8; phiếu `WEB` tới `tsumind-org/tsumind` (phiên bản, tải về); thử updater
       2.4.1 thật nhận bản mới
 
