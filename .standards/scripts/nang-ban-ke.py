@@ -207,23 +207,31 @@ def current_latest(cfg, channel, http_fn=http):
         return None
 
 
+# Mã máy đọc cho các lý do "bỏ qua" (LO-0031): đổi câu chữ hiển thị không được đổi hành vi.
+MA_THIEU_RELEASE = "thieu-release"
+MA_RELEASE_NHAP = "release-nhap"
+MA_WINGET_CHUA_GOP = "winget-chua-gop"
+MA_SCOOP_THIEU = "scoop-thieu-manifest"
+MA_SCOOP_LECH = "scoop-lech-ban"
+
+
 def resolve_channel_url(cfg, channel, version, gh_token="", http_fn=http):
-    """Trả {"url": ...} hoặc {"skip": lý do}."""
+    """Trả {"url": ...} hoặc {"skip": lý do hiển thị, "ma": mã máy đọc (MA_*)}. Luồng điều khiển chỉ so "ma" (LO-0031)."""
     if channel == "github":
         st, t = http_fn("GET", f"https://api.github.com/repos/{cfg['repo']}/releases/tags/v{version}", _gh_headers(gh_token))
         if st == 404:
-            return {"skip": f"chưa có Release v{version} đã xuất bản"}
+            return {"skip": f"chưa có Release v{version} đã xuất bản", "ma": MA_THIEU_RELEASE}
         if st != 200:
             raise Loi(f"GET releases/tags/v{version} -> {st}")
         rel = _json(t)
         if rel.get("draft") or rel.get("prerelease"):
-            return {"skip": f"Release v{version} còn nháp/pre-release"}
+            return {"skip": f"Release v{version} còn nháp/pre-release", "ma": MA_RELEASE_NHAP}
         return {"url": github_release_url(cfg, version)}
     if channel == "winget":
         path = f"{winget_dir(cfg['winget'])}/{version}"
         st, _ = http_fn("GET", f"https://api.github.com/repos/{WINGET_REPO}/contents/{path}", _gh_headers(gh_token))
         if st == 404:
-            return {"skip": f"winget-pkgs chưa có {path} (PR chưa gộp)"}
+            return {"skip": f"winget-pkgs chưa có {path} (PR chưa gộp)", "ma": MA_WINGET_CHUA_GOP}
         if st != 200:
             raise Loi(f"GET winget-pkgs {path} -> {st}")
         return {"url": f"https://github.com/{WINGET_REPO}/tree/master/{path}"}
@@ -231,13 +239,13 @@ def resolve_channel_url(cfg, channel, version, gh_token="", http_fn=http):
         f = f"bucket/{cfg['scoop']['manifest']}.json"
         st, t = http_fn("GET", f"https://api.github.com/repos/{SCOOP_BUCKET}/contents/{f}", _gh_headers(gh_token, "application/vnd.github.raw+json"))
         if st == 404:
-            return {"skip": f"{SCOOP_BUCKET} chưa có {f}"}
+            return {"skip": f"{SCOOP_BUCKET} chưa có {f}", "ma": MA_SCOOP_THIEU}
         if st != 200:
             raise Loi(f"GET {SCOOP_BUCKET} {f} -> {st}")
         m = _json(t)
         url = scoop_download_url(m, cfg, version)
         if not url:
-            return {"skip": f"bucket Scoop đang ở {m.get('version', '?')} hoặc url khác tệp mong đợi, chưa phải {version}"}
+            return {"skip": f"bucket Scoop đang ở {m.get('version', '?')} hoặc url khác tệp mong đợi, chưa phải {version}", "ma": MA_SCOOP_LECH}
         return {"url": url}
     raise Loi(f"kênh không hỗ trợ: {channel}")
 
@@ -288,12 +296,12 @@ def run_channel(cfg, channel, version, token, gh_token="", http_fn=http, dry=Fal
         return f"bỏ qua {channel}: bản kê đang ở {cur}"
     res = resolve_channel_url(cfg, channel, version, gh_token, http_fn)
     lan = 0
-    while "skip" in res and bat_buoc_release and res["skip"].startswith("chưa có Release") and lan < 2:
+    while bat_buoc_release and res.get("ma") == MA_THIEU_RELEASE and lan < 2:
         lan += 1  # API có thể tạm trả 404 ngay sau sự kiện `release: published` (độ trễ nhất quán)
         log(f"{res['skip']} - thử lại sau {int(retry_delay)} giây ({lan}/2)")
         sleep(retry_delay)
         res = resolve_channel_url(cfg, channel, version, gh_token, http_fn)
-    if "skip" in res and bat_buoc_release and res["skip"].startswith("chưa có Release"):
+    if bat_buoc_release and res.get("ma") == MA_THIEU_RELEASE:
         raise Loi(f"{res['skip']} - kiểm lại số bản")
     if "skip" in res:
         return f"bỏ qua {channel}: {res['skip']}"

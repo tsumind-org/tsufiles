@@ -1,8 +1,11 @@
-# GIAO THỨC LÀM VIỆC CỦA AGENT (v2.38.0)
+# GIAO THỨC LÀM VIỆC CỦA AGENT (v2.39.0)
 
 > Tài liệu này mô tả **cách vận hành một phiên làm việc** cho cả lập trình viên
 > và agent AI: mở phiên, khóa file, bàn giao, đóng phiên. Quy ước nội dung nằm ở
 > các tài liệu khác; đây là quy trình.
+>
+> **v2.39.0** (11/12/2026, bộ quy ước v13.82.0, XD-0049): mục 6.3.1 điểm 2a - khoá ký commit riêng đăng ký trên tài khoản của email
+> committer = tác giả (ADR-0032 mục 2.4); `duyet-pr.py` in lý do chặn chữ ký.
 >
 > **v2.38.0** (10/12/2026, bộ quy ước v13.80.0, [ADR-0034](adr/0034-chay-agent-tren-cloud-va-sao-luu-may-agent.md), HD-0172): mục 7.3 MỚI -
 > chạy agent trên cloud (phạm vi, điều cấm, điều kiện gắn repo).
@@ -482,6 +485,10 @@ lên GitHub, và chỉ phê duyệt những yêu cầu đó; yêu cầu từ tà
    `git log --format='%h %an <%ae>' origin/main..HEAD`); nhánh có commit của tài khoản ngoài máy ⇒ KHÔNG reset-author (sẽ tẩy commit
    ngoài máy qua được kiểm `NGOÀI MÁY`), xử lý như điểm 5. Bộ phân loại quyền vẫn chặn ⇒ đưa chủ dự án đúng dòng `!` rồi làm việc
    khác (điểm 4a), không lách.
+   - **Khoá ký commit** (v2.39.0, ADR-0032 mục 2.4, XD-0049): repo có ruleset `required_signatures` ⇒ ký bằng khoá SSH riêng chỉ để ký
+     `~/.ssh/tsumind_ky_commit_ed25519` (không dùng lại khoá xác thực), khoá `.pub` đăng ký *Signing Key* trên `nguyentrangtinhsu`
+     (👤 chủ dự án qua web). Hook in `[ADR-0032 2.4]` khi khoá chưa đăng ký ⇒ chưa đẩy nhánh cần gộp, ghi 👤 vào STATE, làm việc khác;
+     `duyet-pr.py` trượt trước Approve và in sha + lý do (`unknown_key`, `unsigned`) khi commit chưa Verified.
 3. **Ủy quyền thường trực cho PR của máy** - agent tự làm trọn, KHÔNG hỏi lại chủ dự án từng bước: đẩy nhánh → mở PR → chờ CI
    (`scripts/ci-cho.sh`, mục 4.3.2) → sửa check đỏ → Approve bằng `nguoi-duyet` khi đủ rào chắn ADR-0005 2.2 (mục 6.3) → gộp bằng
    `agent` → tag/release/deploy theo quy trình phát hành của repo (deploy production qua CI tầng 0, ADR-0003). Ghi một dòng

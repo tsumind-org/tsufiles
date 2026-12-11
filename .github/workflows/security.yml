@@ -126,11 +126,11 @@ jobs:
         env:
           STANDARDS_VERIFY_UPSTREAM: '1'
       # HD-0124, HD-0160 (BRAND_ASSETS 15.1-15.2): logo giao diện không nền, không chữ, trọn hình; icon có mặt nạ vừa vùng an
-      # toàn; CSS không bo góc/cắt logo. source/ là ảnh bìa tham chiếu; huy hiệu cập nhật không quét (lý do: assets/brand/README.md)
+      # toàn; CSS không bo góc/cắt logo. source/ là ảnh bìa tham chiếu; huy hiệu cập nhật được quét (cổng bỏ qua đầu ra mặc định từ bộ quy ước 13.84.1, XD-0052)
       - name: Kiểm logo không nền, trọn hình (check-logo-nen)
         run: >-
           python3 -I .standards/scripts/check-logo-nen.py --bo-qua 'assets/brand/source/*'
-          assets/brand src/TsuFiles.App/Assets/Icons website/public/brand/tsufiles-mark.svg
+          assets/brand src/TsuFiles.App/Assets/Icons src/TsuFiles.App/Assets/UpdateBadge website/public/brand/tsufiles-mark.svg
           website/public/favicon.ico website/public/favicon-16x16.png website/public/favicon-32x32.png
           website/public/favicon-96x96.png website/public/apple-touch-icon.png
           website/public/android-chrome-192x192.png website/public/android-chrome-512x512.png

@@ -45,9 +45,6 @@ góc/cắt logo). Favicon, apple-touch, android-chrome không maskable cũng n�
 BRAND_ASSETS 15.1 điểm 1) - đủ lớp mật độ của chúng (mục 15.2 điểm 4) kiểm tay khi sinh lại. Không quét, có lý do:
 
 - `assets/brand/source/*`: ảnh bìa có nền và chữ, chỉ để tham chiếu hình dáng, không dùng làm logo ở đâu cả.
-- `src/TsuFiles.App/Assets/UpdateBadge/*`: biểu tượng đã ghép huy hiệu "bản cũ" bằng `ghep-huy-hieu.mjs` của bộ quy ước - huy
-  hiệu cố ý nằm sát góc dưới phải (APP_INTEGRITY 2.6) nên cổng báo "chạm mép", và mỗi tệp là cỡ đích (48/128 px) chứ không phải
-  nguồn. Nguồn của chúng là `tsufiles-mark.svg` (đã quét). Phiếu báo bộ quy ước: XD-0052.
 - `website/public/anh/tac-gia/*`: ảnh đại diện người đóng góp (trang Bản quyền), không phải logo.
 - `website/public/brand/tsumind-symbol-*`: biểu tượng chung TsuMIND chép từ `.standards/assets/brand/tsumind/dist/` (bộ quy ước tự kiểm).
 
