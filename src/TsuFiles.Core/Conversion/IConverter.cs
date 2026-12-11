@@ -209,6 +209,17 @@ public interface ITextShapingCheck
 }
 
 /// <summary>
+/// An engine that can tell whether a PDF has pages that are only a picture (a scan or a photo). A PDF → Word/text
+/// conversion of such a file recognizes the text on its own (<see cref="Presets.PdfOptions.AutoOcrTargets"/>), so
+/// the Word file is editable text instead of pictures.
+/// </summary>
+public interface IScanDetector
+{
+    /// <summary>True if at least one page has no real text layer. Quick (reads the text layer, renders nothing).</summary>
+    bool HasScannedPages(string pdfPath);
+}
+
+/// <summary>
 /// An engine that opens envelopes: files that wrap one file of another format, such as a signed .p7m around a PDF or
 /// an XML invoice. Which format is inside is known only from the file, so <see cref="JobQueue"/> asks before planning
 /// and plans the route from that format, with the engine's step to it first (<see cref="RoutePlanner.PlanThrough"/>).

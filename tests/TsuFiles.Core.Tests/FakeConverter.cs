@@ -105,8 +105,13 @@ internal sealed class FakeTurner(string id, params ConversionEdge[] edges) : ICo
 }
 
 /// <summary>An engine that doesn't turn images (no <see cref="IImageTransformer"/>) but records the preset it gets.</summary>
-internal sealed class FakeRecorder(string id, params ConversionEdge[] edges) : IConverter
+internal sealed class FakeRecorder(string id, params ConversionEdge[] edges) : IConverter, IScanDetector
 {
+    /// <summary>What <see cref="HasScannedPages"/> answers (no scanned pages by default).</summary>
+    public bool HasScans { get; set; }
+
+    public bool HasScannedPages(string pdfPath) => HasScans;
+
     private readonly FakeConverter _writer = new(id, edges);
 
     public string Id => id;
