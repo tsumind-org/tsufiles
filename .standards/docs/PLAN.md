@@ -1037,6 +1037,7 @@ Nghiệm thu: 100% repo có dòng trong bảng, không in giá trị bí mật.
 
 ## Phase CL5 - Nền cloud
 
+- [ ] Bổ sung ADR-0034: quy định cloud scheduled tasks và Auto-fix PR (HD-0172 mục 6, CL1 còn thiếu) - làm trước khi bật hai tính năng này
 - [ ] `templates/cloud/` (setup script, cấu hình repo, luật); `[OWNER]` cài GitHub App 2-3 repo đủ điều kiện + tạo môi trường
 - [ ] Phiên thử: đo tác giả commit/PR; đo quyền của App (contents, pull_requests, workflows, actions, administration) và thử các thao
       tác phải bị từ chối: gộp, tạo thẻ qua REST, tạo Release, `workflow_dispatch`, sửa ruleset
