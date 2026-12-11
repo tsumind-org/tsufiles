@@ -51,8 +51,9 @@ nét trên mọi hệ điều hành và thiết bị**. Bộ quy ước `13.78.0
 
 - **Đã làm**: sync 13.81.0 (#268). Dây chuyền `tools/thuong-hieu/tao-tai-san.py` dựng SVG 2048 px rồi thu nhỏ trên alpha nhân sẵn, không
   cắt hình ở cỡ nào; favicon.ico 16-256, favicon 16/32/96, apple-touch 180, PWA 192/512 + maskable, `tsufiles.ico` 16-256. CSS website
-  không bo góc/cắt logo. CI: `check-logo-nen.py` mở rộng sang favicon, apple-touch, icon PWA (kể cả maskable) + `--css website/src`:
-  15 logo, 0 vi phạm. Không quét bộ huy hiệu cập nhật (đầu ra `ghep-huy-hieu.mjs` cố ý sát góc) - lý do ở `assets/brand/README.md`,
+  không bo góc/cắt logo. CI: `check-logo-nen.py` mở rộng sang icon PWA maskable + `--css website/src`: 7 logo (2 có mặt nạ) + 21 tệp
+  CSS, 0 vi phạm; favicon/apple-touch/android-chrome cổng tự bỏ qua (mục 15.1 điểm 1), đủ lớp kiểm tay (favicon.ico 16-256,
+  16/32/96, apple-touch 180, PWA 192/512). Không quét bộ huy hiệu cập nhật (đầu ra `ghep-huy-hieu.mjs` cố ý sát góc) - lý do ở `assets/brand/README.md`,
   phiếu XD-0052 gửi bộ quy ước. Ảnh chụp thật: đầu trang 390/1280 px Sáng/Tối trọn vẹn; icon cửa sổ, thanh tác vụ, khay, Setup trên
   Windows thật (REL1 R4). Logo không đổi ⇒ không cần phiếu WEB.
 - **Ngày**: 11/12/2026

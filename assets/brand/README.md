@@ -40,8 +40,9 @@ nền sáng và tối, `og-image.png`, đầu trang website (`cd website && npm 
 ## Cổng kiểm
 
 CI (`.github/workflows/security.yml`, job "Quy ước tsumind") chạy `.standards/scripts/check-logo-nen.py` (BRAND_ASSETS 15.1-15.2)
-trên logo nguồn, icon trong app, logo website, favicon, apple-touch, icon PWA (kể cả maskable - cổng đo vùng an toàn), kèm
-`--css website/src` (không bo góc/cắt logo). Không quét, có lý do:
+trên logo nguồn, icon trong app, logo website, icon PWA maskable (cổng đo vùng an toàn), kèm `--css website/src` (không bo
+góc/cắt logo). Favicon, apple-touch, android-chrome không maskable cũng nằm trong lệnh nhưng cổng tự bỏ qua (icon hệ điều hành,
+BRAND_ASSETS 15.1 điểm 1) - đủ lớp mật độ của chúng (mục 15.2 điểm 4) kiểm tay khi sinh lại. Không quét, có lý do:
 
 - `assets/brand/source/*`: ảnh bìa có nền và chữ, chỉ để tham chiếu hình dáng, không dùng làm logo ở đâu cả.
 - `src/TsuFiles.App/Assets/UpdateBadge/*`: biểu tượng đã ghép huy hiệu "bản cũ" bằng `ghep-huy-hieu.mjs` của bộ quy ước - huy
