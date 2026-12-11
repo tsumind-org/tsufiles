@@ -3,7 +3,7 @@
 - **Mã phiếu**: HD-0160
 - **Từ**: `tsumind-org/tsumind-standards` (phiên điều phối, 10/12/2026) - **Đến**: repo sản phẩm này
 - **Thời điểm**: 21:30 10/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: HOÀN THÀNH
 - **Ưu tiên / hạn**: cao - chủ dự án yêu cầu trực tiếp; làm ở lần phát hành kế hoặc trước khi đổi logo/website/icon
 - **AKB**: không
 
@@ -49,6 +49,11 @@ nét trên mọi hệ điều hành và thiết bị**. Bộ quy ước `13.78.0
 
 ## 7. Kết quả (phiên nhận điền)
 
-- **Đã làm**:
-- **Ngày**:
-- **Ghi chú cho phiên gửi**:
+- **Đã làm**: sync 13.81.0 (#268). Dây chuyền `tools/thuong-hieu/tao-tai-san.py` dựng SVG 2048 px rồi thu nhỏ trên alpha nhân sẵn, không
+  cắt hình ở cỡ nào; favicon.ico 16-256, favicon 16/32/96, apple-touch 180, PWA 192/512 + maskable, `tsufiles.ico` 16-256. CSS website
+  không bo góc/cắt logo. CI: `check-logo-nen.py` mở rộng sang favicon, apple-touch, icon PWA (kể cả maskable) + `--css website/src`:
+  15 logo, 0 vi phạm. Không quét bộ huy hiệu cập nhật (đầu ra `ghep-huy-hieu.mjs` cố ý sát góc) - lý do ở `assets/brand/README.md`,
+  phiếu XD-0052 gửi bộ quy ước. Ảnh chụp thật: đầu trang 390/1280 px Sáng/Tối trọn vẹn; icon cửa sổ, thanh tác vụ, khay, Setup trên
+  Windows thật (REL1 R4). Logo không đổi ⇒ không cần phiếu WEB.
+- **Ngày**: 11/12/2026
+- **Ghi chú cho phiên gửi**: cổng báo cả đầu ra mẫu huy hiệu của chính bộ quy ước (XD-0052).

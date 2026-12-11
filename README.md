@@ -25,20 +25,12 @@ máy của bạn**, không tải tệp lên bất kỳ máy chủ nào, không c
 
 | Hệ điều hành | Lệnh |
 | --- | --- |
-| Windows (Scoop) | `scoop bucket add tsumind https://github.com/tsumind-org/scoop-bucket; scoop install tsumind/tsudev-files` |
-| Debian, Ubuntu, Fedora | `curl -fsSL https://tsumind.com/install.sh \| sh -s -- tsudev-files` |
+| Windows 10/11 (Scoop) | `scoop bucket add tsumind https://github.com/tsumind-org/scoop-bucket; scoop install tsumind/tsufiles` |
 
-Lệnh một dòng chỉ thêm kho TsuMIND đã ký (APT/DNF, vân tay khóa `3883 10F4 7FA8 224D 76C0 A9C7 9745 B6AF 3EA3 3C74`)
-rồi để trình quản lý gói tự kiểm và cài; đọc script trước tại <https://tsumind.com/install.sh>. Tải
-tay (Windows Setup/Portable, Linux tar.gz) ở [trang Tải về](https://files.tsumind.com/tai-ve/) hoặc
+Tải tay bộ cài hoặc bản di động ở [trang Tải về](https://files.tsumind.com/tai-ve/) hoặc
 [GitHub Releases](https://github.com/tsumind-org/tsufiles/releases/latest), kèm `SHA256SUMS` đã ký và chứng thực nguồn
 gốc build: `gh attestation verify <tệp> -R tsumind-org/tsufiles` (bản tới 2.4.1-vn.1 được chứng thực trước khi
 đổi tên tổ chức: dùng `-R tsudev-org/tsufiles`).
-
-**Chỉ bản Windows được phát hành.** Linux tạm dừng phát triển ([ADR-0008](docs/adr/0008-tam-dung-linux.md)), macOS
-tạm dừng ([ADR-0005](docs/adr/0005-tam-dung-phat-hanh-macos.md)): bản cuối cho hai hệ này là
-[2.4.1-vn.1](https://github.com/tsumind-org/tsufiles/releases/tag/v2.4.1-vn.1), vẫn dùng được nhưng không nhận bản mới;
-lệnh cài Debian/Ubuntu/Fedora ở trên cài bản 2.4.1 đó.
 
 ## Liên kết
 

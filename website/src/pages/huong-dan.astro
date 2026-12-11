@@ -11,7 +11,6 @@ const mucLuc = [
   { id: 'engine', ten: 'Engine tùy chọn' },
   { id: 'ngon-ngu', ten: 'Ngôn ngữ và giao diện' },
   { id: 'khong-mo-duoc-tren-windows', ten: 'Không mở được trên Windows' },
-  { id: 'wayland', ten: 'Linux Wayland' },
 ];
 ---
 <TaiLieu tieuDe="Hướng dẫn sử dụng" moTa="Hướng dẫn dùng TsuFiles: vòng tròn kéo thả, preset, thư mục theo dõi, engine tùy chọn, ngôn ngữ, và cách xử lý khi ứng dụng không mở được." duongDan="/huong-dan/" mucLuc={mucLuc}>
@@ -20,7 +19,7 @@ const mucLuc = [
 
   <h2 id="vong-donut">Vòng tròn (donut)</h2>
   <ol>
-    <li>Giữ <kbd>Ctrl</kbd> (trên macOS là <kbd>Option</kbd>) rồi kéo một hoặc nhiều tệp.</li>
+    <li>Giữ <kbd>Ctrl</kbd> rồi kéo một hoặc nhiều tệp.</li>
     <li>Một vòng tròn các định dạng (vòng "donut") mở ra ngay tại con trỏ. Chỉ những định dạng hợp với tệp đang kéo mới hiện.</li>
     <li>Thả tệp lên định dạng muốn có. Vòng tiến độ chạy hết là xong; tệp kết quả nằm cạnh tệp gốc, trùng tên thì được thêm số thứ tự.</li>
   </ol>
@@ -30,14 +29,14 @@ const mucLuc = [
 
   <h2 id="cach-khac">Cách khác để chuyển đổi</h2>
   <ul>
-    <li><strong>Menu chuột phải</strong> trong Explorer (Windows) hoặc trình quản lý tệp (Linux, macOS): chọn tệp, nhấp phải, chọn TsuFiles.</li>
+    <li><strong>Menu chuột phải</strong> trong Explorer: chọn tệp, nhấp phải, chọn TsuFiles.</li>
     <li><strong>Phím tắt</strong>: đặt trong Cài đặt, mục <em>Phím tắt</em>, để mở vòng tròn cho tệp đang chọn.</li>
     <li><strong>Vùng thả tệp</strong> ở Trang chủ của cửa sổ chính.</li>
     <li><strong>Dòng lệnh</strong> <code>tsufiles</code>: xem trang <a href="/dong-lenh/">Dòng lệnh</a>.</li>
   </ul>
 
   <h2 id="tu-trinh-duyet">Kéo từ trình duyệt</h2>
-  <p>Kéo một ảnh, một liên kết tới tệp hay một mục đã tải xuống từ Chrome, Edge, Firefox hoặc Safari theo cách y hệt. TsuFiles lưu tệp vào thư mục Tải xuống (hoặc chỉ giữ tệp đã chuyển, tùy cài đặt) rồi chuyển đổi. Khi trình duyệt chỉ đưa <em>liên kết</em> (không kèm tệp), TsuFiles chỉ tải về nếu bạn bật <em>Tải tệp từ liên kết được kéo thả</em> trong Cài đặt chung (mặc định tắt); tải không dùng phiên đăng nhập của trình duyệt và không bao giờ tới mạng nội bộ.</p>
+  <p>Kéo một ảnh, một liên kết tới tệp hay một mục đã tải xuống từ Chrome, Edge hoặc Firefox theo cách y hệt. TsuFiles lưu tệp vào thư mục Tải xuống (hoặc chỉ giữ tệp đã chuyển, tùy cài đặt) rồi chuyển đổi. Khi trình duyệt chỉ đưa <em>liên kết</em> (không kèm tệp), TsuFiles chỉ tải về nếu bạn bật <em>Tải tệp từ liên kết được kéo thả</em> trong Cài đặt chung (mặc định tắt); tải không dùng phiên đăng nhập của trình duyệt và không bao giờ tới mạng nội bộ.</p>
 
   <h2 id="preset">Thanh công cụ và cấu hình sẵn</h2>
   <p>Mỗi loại tệp có một thanh công cụ riêng (một "hồ sơ"), sắp xếp bằng kéo thả ở mục <em>Thanh công cụ vòng tròn</em>. Mỗi ô trên vòng là một <em>cấu hình sẵn</em> (preset), giữ các thiết lập:</p>
@@ -83,9 +82,6 @@ const mucLuc = [
   <pre tabindex="0"><code>Set-ProcessMitigation -Name TsuFiles.exe -Disable UserShadowStack
 Set-ProcessMitigation -Name tsufiles-cli.exe -Disable UserShadowStack</code></pre>
   <p>Làm tương tự với tên tệp bộ cài (ví dụ <code>tsufiles_&lt;phiên bản&gt;_windows-x64-setup.exe</code>), hoặc dùng bản di động ZIP chỉ cần hai dòng trên. Muốn hoàn tác: Bảo mật Windows, Kiểm soát ứng dụng và trình duyệt, Cài đặt bảo vệ khai thác, Cài đặt chương trình, xóa hai mục vừa thêm.</p>
-
-  <h2 id="wayland">Linux: Wayland</h2>
-  <p>Thao tác giữ phím rồi kéo cần X11. Trên Wayland, dùng vùng thả tệp ở Trang chủ và menu chuột phải của trình quản lý tệp. Người dùng GNOME xem thêm <a href="https://github.com/tsumind-org/tsufiles/blob/main/docs/GNOME-WAYLAND.md" target="_blank" rel="noopener noreferrer">ghi chú GNOME Wayland</a> (tiếng Anh).</p>
 
   <p>Gặp lỗi khác? <a href="https://github.com/tsumind-org/tsufiles/issues" target="_blank" rel="noopener noreferrer">Mở một issue trên GitHub</a>, kèm phiên bản, hệ điều hành và các bước tái hiện. Lỗ hổng bảo mật thì báo riêng theo trang <a href="/bao-mat/">Bảo mật</a>.</p>
 </TaiLieu>
