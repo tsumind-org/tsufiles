@@ -259,7 +259,7 @@
         </Border>
 
         <!-- Softness / Corner Radius -->
-        <Border Classes="card">
+        <Border Classes="card" IsVisible="{Binding AccentIsCustomizable}">
           <StackPanel Spacing="8">
             <DockPanel>
               <TextBlock DockPanel.Dock="Right" FontWeight="SemiBold" Text="{Binding CornerRadius, StringFormat={}{0:0}}" />

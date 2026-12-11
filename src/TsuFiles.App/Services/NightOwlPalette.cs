@@ -3,6 +3,7 @@
 // (StandardTokens): nền đen tuyền / trắng + chữ + trạng thái của lớp nền chung, tím logo cú của bản sắc `files`
 // (#A970FF Tối / #7C3AED Sáng, khoá theo ECOSYSTEM_IDENTITY 4.2.1). Màu nhấn cố định, không theo màu người dùng chọn.
 
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
 
@@ -54,7 +55,53 @@ internal static class NightOwlPalette
         dictionary["DangerFaintBrush"] = new SolidColorBrush(StandardTokens.Color("danger", isDark), isDark ? 0.15 : 0.10);
         var accent = Accent(isDark);
         SoftPalette.ApplyAccent(dictionary, accent);
+        ApplyPrimaryButton(dictionary, isDark);
         // Chữ "màu nhấn đậm" (thẻ đang chọn, nhãn): token `accent` - đạt 4.5:1 trên cả 4 nền ở hai chế độ.
         dictionary["AccentStrongBrush"] = new SolidColorBrush(StandardTokens.Color("accent", isDark));
+    }
+
+    /// <summary>
+    /// Nút chính theo DESIGN_SYSTEM 5.1: gradient dọc <c>primary-from</c> → <c>primary-to</c> (giữ nguyên khi rê chuột, nhấn),
+    /// viền sáng trong 1px <c>app.button-edge</c>, bóng mềm <c>primary-shadow</c> (khoá <c>PrimaryShadow</c>, Soft.axaml dùng).
+    /// </summary>
+    internal static void ApplyPrimaryButton(IResourceDictionary dictionary, bool isDark)
+    {
+        var gradient = new LinearGradientBrush
+        {
+            StartPoint = new RelativePoint(0.5, 0, RelativeUnit.Relative),
+            EndPoint = new RelativePoint(0.5, 1, RelativeUnit.Relative),
+            GradientStops =
+            {
+                new GradientStop(StandardTokens.Color("primary-from", isDark), 0),
+                new GradientStop(StandardTokens.Color("primary-to", isDark), 1),
+            },
+        };
+        var edge = new SolidColorBrush(StandardTokens.AppColor("button-edge", isDark));
+        foreach (var state in new[] { "", "PointerOver", "Pressed" })
+        {
+            dictionary["AccentButtonBackground" + state] = gradient;
+            dictionary["AccentButtonBorderBrush" + state] = edge;
+        }
+        dictionary["PrimaryShadow"] = new BoxShadows(new BoxShadow
+        {
+            OffsetX = 0,
+            OffsetY = 6,
+            Blur = 14,
+            Spread = 0,
+            Color = StandardTokens.Color("primary-shadow", isDark),
+        });
+    }
+
+    /// <summary>Bo góc của app (DESIGN_SYSTEM 5.1, <c>app.radius</c>): nút và ô nhập 10, thẻ và hộp thoại 14; không theo độ mềm người dùng chọn.</summary>
+    public static void ApplyAppRadius(IResourceDictionary res)
+    {
+        var control = StandardTokens.AppRadius("control");
+        var card = StandardTokens.AppRadius("lg");
+        res["SoftRadius"] = new CornerRadius(card);
+        res["SoftRadiusLarge"] = new CornerRadius(card);
+        res["SoftRadiusSmall"] = new CornerRadius(control);
+        res["ControlCornerRadius"] = new CornerRadius(control);
+        res["OverlayCornerRadius"] = new CornerRadius(card);
+        res["SoftRadiusPill"] = new CornerRadius(control);
     }
 }

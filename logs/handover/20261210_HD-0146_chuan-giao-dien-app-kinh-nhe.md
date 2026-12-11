@@ -4,7 +4,7 @@
 - **Loại**: HD (đổi hợp đồng dùng chung)
 - **Từ**: `tsumind-org/tsumind-standards` (phiên điều phối) - **Đến**: `tsumind-org/tsufiles`
 - **Thời điểm**: 10/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: MỞ (xong một phần 11/12: nút chính, bo góc, bóng; còn kính mờ - PLAN R2h)
 - **Ưu tiên / hạn**: vừa - lần phát hành kế có sửa giao diện
 - **Phiếu liên quan**: HD-0136, [ADR-0033](https://github.com/tsumind-org/tsumind-standards/blob/main/docs/adr/0033-mau-duoc-trung-chuan-app-chung.md)
 
@@ -38,6 +38,11 @@ tối giản có bóng mềm, kính nhẹ và nút gradient dịu. Giữa hai ap
 
 ## 7. Kết quả (phiên nhận điền)
 
-- **Đã làm**:
-- **Ngày**:
+- **Đã làm**: bộ quy ước đã ở 13.84.1. Chỉ áp cho kiểu Cú đêm (NightOwl, mặc định); Soft/MaterialYou của upstream giữ nguyên
+  (repo fork chỉ áp cho màn hình của mình). `StandardTokens` đọc thêm `app.radius`, `app.<chế độ>`. `NightOwlPalette`: nút chính (`Button.accent`)
+  gradient dọc `primary-from`→`primary-to` (giữ nguyên khi rê/nhấn), viền sáng trong `button-edge`, bóng `0 6 14` màu `primary-shadow`
+  (`Soft.axaml`: nhấn/vô hiệu bỏ bóng); bo góc nút và ô nhập 10, thẻ và hộp thoại 14 (`app.radius`) - nên ẩn thanh "độ mềm" ở Cú đêm.
+  Test `NightOwlThemeTests`: gradient = token ở 3 trạng thái, chữ ≥ 4.5:1 trên cả hai đầu, bo góc không đổi theo độ mềm đã lưu.
+  Chưa làm: kính mờ ở thanh đầu/menu/hộp thoại (R2h); ảnh chụp trước/sau Sáng/Tối; kiểm Windows thật ở R4.
+- **Ngày**: 11/12/2026
 - **Ghi chú cho phiên gửi**:
