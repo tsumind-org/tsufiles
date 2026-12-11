@@ -580,6 +580,16 @@ bị ống lệnh từ chối ⇒ buộc dừng app; thẻ "Đã có bản mới
     "chưa lưu" trên modal khoá và logo đỏ lúc đang chuyển đổi (thao tác tay trên vòng chọn/trình sửa, cần dựng lại máy chủ
     bản kê giả); kéo liên kết E5; trả `history.json` (phải thoát TsuFiles đang chạy); dọn `tsft`.
 
+- (11/12 phiên R4c, bản dựng từ `main` 287a365d, khoá thử mới + máy chủ giả dựng lại) Kết quả:
+  - ĐẠT: cập nhật một chạm 26.12.1201 → 26.12.1202 qua bản kê ký thử; Setup quyền quản trị (UAC) gọi `--quit` mã 0 (đóng êm, không
+    buộc dừng), app tự mở lại `--whats-new`; huy hiệu khi TsuFiles chạy quyền quản trị (modal khoá + logo đỏ ở khay + chú thích
+    "Đã cũ nhiều phiên bản" + overlay đỏ trên thanh tác vụ); chuyển đổi thật trên `Downloads\test-tsufiles` bằng CLI 7/7 mã 0
+    (docx/xlsx/pptx → pdf; pdf → docx/doc có OCR: 13nd 206 s, BC rà soát 40 s, 2324_UBND-VP.doc 53 s, pdf-1 5 s).
+  - Đã dọn: `history.json` gộp vào `%APPDATA%\TsuMIND\TsuFiles`, xoá `TsuFiles.r4-giu`; máy trả về bản phát hành thật 26.12.1101
+    (SHA-256 khớp `SHA256SUMS.txt`); máy chủ giả đã tắt.
+  - CÒN (thao tác tay trên giao diện, chưa tự động hoá được): câu hỏi "chưa lưu" trên modal khoá, logo đỏ trong app lúc đang chuyển đổi,
+    kéo liên kết E5, `scoop update` (cần cài Scoop). Giữ bộ thử `tsft` tới khi xong (dọn: xoá thư mục, ~3 GB).
+
 **Chia phiên cho phần còn lại** (lập 10/12/2026; mỗi dòng một ngữ cảnh, làm theo thứ tự):
 
 | Phiên | Việc | Tiêu chí xong |
