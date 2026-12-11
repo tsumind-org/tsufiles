@@ -525,6 +525,18 @@
     <Setter Property="FontWeight" Value="Medium" />
   </Style>
 
+  <!-- Nút chính của Cú đêm (DESIGN_SYSTEM 5.1): bóng mềm primary-shadow; nhấn hoặc vô hiệu thì bỏ bóng.
+       Kiểu khác không khai PrimaryShadow nên không có bóng. -->
+  <Style Selector="Button.accent /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="BoxShadow" Value="{DynamicResource PrimaryShadow}" />
+  </Style>
+  <Style Selector="Button.accent:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="BoxShadow" Value="none" />
+  </Style>
+  <Style Selector="Button.accent:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="BoxShadow" Value="none" />
+  </Style>
+
   <!-- Chips & Badges: M3 rounded styling derived from SoftRadius -->
   <Style Selector="Window.material-you Border.chip">
     <Setter Property="CornerRadius" Value="{DynamicResource SoftRadiusPill}" />

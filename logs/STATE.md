@@ -31,9 +31,10 @@
       Đã đo thêm 154-cp (36k ký tự) và BC rà soát (3 trang, chữ OCR sạch). Còn: bản kế phải đóng gói/tải Tesseract (lần đầu người dùng được
       mời cài engine); lỗi OCR nhỏ (con dấu "ĐẾN", mất chữ đậm ở dòng tiêu đề) chưa xử lý.
 - [x] 11/12: sync bộ quy ước 13.84.1 XONG (#273, XD-0052): `UpdateBadge` nay nằm trong cổng `check-logo-nen`. Việc tiếp: **REL1 R2g**.
-- [ ] ⚡⚡⚡ TIẾP THEO (11/12): **REL1 R2g** (HD-0146 chuẩn giao diện app, ở bảng `docs/PLAN.md` mục R4) - việc agent tự làm được. R2f XONG
-      11/12: #268 (sync 13.81.0), #269 (HD-0182 + HD-0160; production deploy xanh, `/tai-ve/` sạch Linux/macOS). Phiếu mới: WEB-0026 (gửi
-      tsumind), XD-0052 (gửi bộ quy ước, huy hiệu cập nhật vs cổng logo). Sau R2g: R5 (phát hành); R4b còn mục chủ dự án ngồi máy.
+- [x] 11/12: **REL1 R2g** XONG một phần: nút chính gradient + viền + bóng, bo góc `app.radius`, ẩn thanh độ mềm ở Cú đêm (HD-0146, test
+      `NightOwlThemeTests`). Còn kính mờ → **R2h**. Cũng còn: KN-0054 (đổi `.github/workflows/tac-gia.yml` sang khuôn chỉ-kiểm-mở-issue,
+      mẫu `.standards/templates/workflow-chi-kiem/chi-kiem-mo-issue.yml`; workflow này đang commit bằng `github-actions[bot]`).
+- [ ] ⚡⚡⚡ TIẾP THEO (11/12): KN-0054 (nhỏ), rồi **REL1 R2h** (kính mờ), sau đó R5 (phát hành); R4b còn mục chủ dự án ngồi máy.
 - [ ] (11/12) **REL1 R4b** còn các mục cần chủ dự án ngồi máy (UAC, thao tác tay) - danh sách ở `docs/PLAN.md` mục R4 (11/12);
       phần agent tự kiểm đã xong, lỗi đè nút gộp #266. Không chờ được thì làm R2f trước. Giữ bộ thử `tsft`.
 - [ ] Ghi chú cũ (10/12): **REL1 R4b** - chia phiên R4a (xong) → R4b → R2f → R5 ở bảng trong `docs/PLAN.md` (mục R4).

@@ -35,6 +35,12 @@ internal static class StandardTokens
     /// <summary>Bán kính bo góc (px) của một cấp: <c>sm</c>, <c>md</c>, <c>lg</c>, <c>control</c>; bản sắc ghi đè nền.</summary>
     public static double Radius(string size) => Loaded.Value.Radius[size];
 
+    /// <summary>Bo góc của app (<c>app.radius</c>, DESIGN_SYSTEM 5.1): <c>sm</c>, <c>md</c>, <c>lg</c>, <c>control</c>. Không theo <c>shape</c> của sản phẩm.</summary>
+    public static double AppRadius(string size) => Loaded.Value.AppRadius[size];
+
+    /// <summary>Màu trong khối <c>app.&lt;chế độ&gt;</c> (vd. <c>button-edge</c>, <c>glass</c>).</summary>
+    public static Color AppColor(string role, bool isDark) => Parse((isDark ? Loaded.Value.AppDark : Loaded.Value.AppLight)[role]);
+
     /// <summary>Font tiêu đề (h1-h3, số liệu lớn) của sản phẩm, vd. "Lexend".</summary>
     public static string DisplayFont => Loaded.Value.DisplayFont;
 
@@ -62,7 +68,10 @@ internal static class StandardTokens
         Dictionary<string, string> Light,
         Dictionary<string, string> Dark,
         Dictionary<string, double> Radius,
-        string DisplayFont);
+        string DisplayFont,
+        Dictionary<string, double> AppRadius,
+        Dictionary<string, string> AppLight,
+        Dictionary<string, string> AppDark);
 
     private static Tokens Load()
     {
@@ -99,7 +108,13 @@ internal static class StandardTokens
             radius["control"] = r.Control;
         }
 
-        return new Tokens(light, dark, radius, product.GetProperty("fontDisplay").GetString()!);
+        var app = baseDoc.RootElement.GetProperty("app");
+        var appRadius = new Dictionary<string, double>(StringComparer.Ordinal);
+        foreach (var p in app.GetProperty("radius").EnumerateObject())
+            appRadius[p.Name] = Px(p.Value.GetString()!);
+
+        return new Tokens(light, dark, radius, product.GetProperty("fontDisplay").GetString()!,
+            appRadius, Strings(app.GetProperty("light")), Strings(app.GetProperty("dark")));
     }
 
     private static JsonDocument Read(string name)

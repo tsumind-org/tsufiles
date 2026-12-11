@@ -115,6 +115,7 @@ public sealed class ThemeService(IPlatformServices platform)
             res.ThemeDictionaries[ThemeVariant.Light] = lightDict;
             res.ThemeDictionaries[ThemeVariant.Dark] = darkDict;
             SoftPalette.ClearTopLevelAccent(res);
+            NightOwlPalette.ApplyAppRadius(res);
         }
         else if (theme.Style == ThemeStyle.MaterialYou)
         {

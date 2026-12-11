@@ -1,6 +1,7 @@
 // TsuFiles: kiểu giao diện "TsuFiles Cú đêm" (ADR-0003) - bề mặt đen tuyền + tím của logo, màu nhấn cố định, đủ tương
 // phản, mặc định cho bản cài mới và không đổi lựa chọn của người đã cài.
 
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
@@ -269,6 +270,79 @@ public class NightOwlThemeTests
             theme.Apply(new ThemeSettings(), "en");
             TestServices.EnsureInitialized("en");
             Directory.Delete(directory, true);
+        }
+    }
+
+    private static double Contrast(Color a, Color b)
+    {
+        static double L(Color c)
+        {
+            static double Ch(byte v) { var x = v / 255.0; return x <= 0.03928 ? x / 12.92 : Math.Pow((x + 0.055) / 1.055, 2.4); }
+            return 0.2126 * Ch(c.R) + 0.7152 * Ch(c.G) + 0.0722 * Ch(c.B);
+        }
+        var (hi, lo) = L(a) > L(b) ? (L(a), L(b)) : (L(b), L(a));
+        return (hi + 0.05) / (lo + 0.05);
+    }
+
+    // HD-0146 (DESIGN_SYSTEM 5.1): nút chính gradient dọc primary-from → primary-to, giữ nguyên khi rê/nhấn, chữ đọc được trên cả hai đầu.
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Night_owl_primary_button_is_the_token_gradient_with_edge_and_shadow(bool isDark)
+    {
+        TestServices.EnsureInitialized("en");
+        var theme = AppHost.Get<ThemeService>();
+        var variant = isDark ? ThemeVariant.Dark : ThemeVariant.Light;
+        try
+        {
+            theme.Apply(new ThemeSettings { Style = ThemeStyle.NightOwl }, "en");
+            var window = new Window();
+            var from = StandardTokens.Color("primary-from", isDark);
+            var to = StandardTokens.Color("primary-to", isDark);
+            foreach (var state in new[] { "", "PointerOver", "Pressed" })
+            {
+                Assert.True(window.TryFindResource("AccentButtonBackground" + state, variant, out var fill));
+                var gradient = Assert.IsType<LinearGradientBrush>(fill);
+                Assert.Equal(2, gradient.GradientStops.Count);
+                Assert.Equal(from, gradient.GradientStops[0].Color);
+                Assert.Equal(to, gradient.GradientStops[1].Color);
+                Assert.Equal(0, gradient.StartPoint.Point.X - gradient.EndPoint.Point.X);
+                Assert.True(window.TryFindResource("AccentButtonBorderBrush" + state, variant, out var edge));
+                Assert.Equal(StandardTokens.AppColor("button-edge", isDark), Assert.IsType<SolidColorBrush>(edge).Color);
+            }
+            var label = Resolve("OnAccentBrush", variant).Color;
+            Assert.True(Contrast(label, from) >= 4.5, $"chữ trên primary-from {Contrast(label, from):0.00}");
+            Assert.True(Contrast(label, to) >= 4.5, $"chữ trên primary-to {Contrast(label, to):0.00}");
+            Assert.True(window.TryFindResource("PrimaryShadow", variant, out var shadow));
+            var s = Assert.IsType<BoxShadows>(shadow)[0];
+            Assert.Equal((6, 14), (s.OffsetY, s.Blur));
+            Assert.Equal(StandardTokens.Color("primary-shadow", isDark), s.Color);
+        }
+        finally
+        {
+            theme.Apply(new ThemeSettings(), "en");
+        }
+    }
+
+    // app.radius: nút và ô nhập 10, thẻ và hộp thoại 14; thanh độ mềm của người dùng không đổi được ở Cú đêm.
+    [AvaloniaFact]
+    public void Night_owl_uses_the_app_radius_whatever_softness_was_saved()
+    {
+        TestServices.EnsureInitialized("en");
+        var theme = AppHost.Get<ThemeService>();
+        try
+        {
+            theme.Apply(new ThemeSettings { Style = ThemeStyle.NightOwl, CornerRadius = 4 }, "en");
+            var window = new Window();
+            CornerRadius Get(string key) { Assert.True(window.TryFindResource(key, out var v)); return Assert.IsType<CornerRadius>(v); }
+            Assert.Equal(new CornerRadius(10), Get("SoftRadiusPill"));
+            Assert.Equal(new CornerRadius(10), Get("SoftRadiusSmall"));
+            Assert.Equal(new CornerRadius(14), Get("SoftRadius"));
+            Assert.Equal(new CornerRadius(14), Get("OverlayCornerRadius"));
+        }
+        finally
+        {
+            theme.Apply(new ThemeSettings(), "en");
         }
     }
 }
