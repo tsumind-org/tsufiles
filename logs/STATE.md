@@ -12,10 +12,6 @@
       ADR-0003). Rủi ro: không có thì không lên winget / CI deploy dừng sau 01/01.
 - [ ] **C - tầng 1 Cloudflare**: `~/.config/tsumind/cloudflare-tsumind-workers.env` (dự phòng khi CI hỏng; tầng 0 Environment `production`
       ĐÃ CÓ - deploy CI chạy xanh 08/12 16:22, bản Worker `0a7f9034`).
-- [ ] **C - phát hành bản kế** (09/12): web vẫn hiện 2.4.1 vì CHƯA phát hành bản nào từ 2.4.1-vn.1 (14/11; `main` hơn 447 commit,
-      `<Version>` vẫn 2.4.1) - CN2, TG3, TG4, cập nhật một chạm chỉ ở `main`. Bước ký `SHA256SUMS` + Publish là của chủ dự án
-      (`docs/vi/PHAT-HANH.md` mục 3). Trước đó agent còn: kiểm tay Windows thật (nâng cấp từ 2.4.1), đo máy bay/proxy (NB1R),
-      DP-0005 (hạn 18/12), HD-0018 bỏ EN, HD9R/INT1 đợt 2 ⇒ gom ở Phase REL1 (`docs/PLAN.md`).
 - [ ] **C - ký tuyên bố liên tục khoá** (DP-0005, sau khi bộ quy ước có XD-0045 + agent chốt SHA-256): ký `docs/key-continuity/tsufiles.json`
       bằng khoá chính + dự phòng theo `docs/key-continuity/README.md` mục Ký. Rủi ro: thiếu ⇒ chưa công bố được trên tsumind.com.
 - [ ] **DỪNG - ruleset**: ruleset duyệt (phiếu `20261116-01` mục 2) + RQ1 ruleset ADR-0011 (phiên điều phối áp).
@@ -36,9 +32,10 @@
       mẫu `.standards/templates/workflow-chi-kiem/chi-kiem-mo-issue.yml`).
 - [x] 11/12: **REL1 R2h** XONG: `GlassBrush`/`GlassBorderBrush` (token `app.glass`) cho menu thả + menu ngữ cảnh Cú đêm, đặc khi tương phản cao/tắt trong suốt
       (`IPlatformServices.PrefersReducedTransparency`); không blur (giới hạn Avalonia). Còn: ảnh chụp Sáng/Tối + xem thật ở R4b.
-- [ ] 11/12: **REL1 R5** thẻ `v26.12.1101` đã đẩy (#280, #281 gộp), `release.yml` dựng xong BẢN NHÁP đủ tệp (sau chạy lại Sigstore 500 tạm thời). VirusTotal: 1 engine
-      Tamiza `ML:Win64/Generic.T5` gắn cờ Setup.exe ⇒ Release giữ nháp (`docs/store/antivirus.md` mục 1b). Chờ: 👤 quyết định chấp nhận hoặc đợi cờ tự gỡ, rồi ký `SHA256SUMS` + Publish.
-- [ ] ⚡⚡⚡ TIẾP THEO (11/12): **REL1 R5** (phát hành, bước ký là của chủ dự án); R4b còn mục chủ dự án ngồi máy.
+- [x] 11/12: **REL1 R5 ĐÃ PHÁT HÀNH `v26.12.1101`** (chủ dự án ủy quyền agent ký + Publish, chấp nhận cờ Tamiza): bản kê github + scoop = 26.12.1101,
+      website + `phien-ban.json` (#283) đã lên, Scoop bucket #64, phiếu WEB-0027. CÒN: winget (thiếu `WINGET_TOKEN`); thử thật updater 2.4.1 + `scoop update` trên Windows;
+      quét lại cờ Tamiza sau 14/12 (`docs/store/antivirus.md` 1b), còn cờ thì nộp báo nhầm.
+- [ ] ⚡⚡⚡ TIẾP THEO: mục còn của REL1 R5 (trên) và R4b (chủ dự án ngồi máy).
 - [ ] (11/12) **REL1 R4b** còn các mục cần chủ dự án ngồi máy (UAC, thao tác tay) - danh sách ở `docs/PLAN.md` mục R4 (11/12);
       phần agent tự kiểm đã xong, lỗi đè nút gộp #266. Không chờ được thì làm R2f trước. Giữ bộ thử `tsft`.
 - [ ] Ghi chú cũ (10/12): **REL1 R4b** - chia phiên R4a (xong) → R4b → R2f → R5 ở bảng trong `docs/PLAN.md` (mục R4).
