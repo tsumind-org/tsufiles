@@ -1,8 +1,14 @@
-# GIAO THỨC LÀM VIỆC CỦA AGENT (v2.36.0)
+# GIAO THỨC LÀM VIỆC CỦA AGENT (v2.38.0)
 
 > Tài liệu này mô tả **cách vận hành một phiên làm việc** cho cả lập trình viên
 > và agent AI: mở phiên, khóa file, bàn giao, đóng phiên. Quy ước nội dung nằm ở
 > các tài liệu khác; đây là quy trình.
+>
+> **v2.38.0** (10/12/2026, bộ quy ước v13.80.0, [ADR-0034](adr/0034-chay-agent-tren-cloud-va-sao-luu-may-agent.md), HD-0172): mục 7.3 MỚI -
+> chạy agent trên cloud (phạm vi, điều cấm, điều kiện gắn repo).
+>
+> **v2.37.0** (10/12/2026, bộ quy ước v13.78.0, HD-0137 - chủ dự án yêu cầu): mục 4.2 điểm 2a - Phase/PR đụng logo, favicon, icon
+> `MUST` có ảnh chụp thật trong tiêu chí xong (`BRAND_ASSETS.md` mục 15.2).
 >
 > **v2.36.0** (10/12/2026, bộ quy ước v13.76.0, [ADR-0032](adr/0032-tac-gia-commit-la-chu-du-an.md), XD-0048 - chủ dự án chọn): mục 6.3.1
 > điểm 2a - email tác giả commit của máy đổi sang noreply của `nguyentrangtinhsu` (đóng góp dồn về chủ dự án); `tsumind-tsudev` vẫn đẩy,
@@ -211,6 +217,9 @@ Nguồn sự thật của tiến độ là **tệp**, không phải lịch sử 
    cập nhật `logs/STATE.md` kèm bước tiếp -> commit -> AKB nếu có -> **dừng** và báo đúng một dòng:
    `✅ Phase <id> xong. Gõ /clear rồi "tiếp" để sang Phase <id kế>.`
    `MUST NOT` tự bắt đầu Phase kế trong cùng ngữ cảnh.
+   2a. Phase/PR đụng **logo, favicon, icon ứng dụng/khay** (từ v2.37.0, HD-0137): tiêu chí xong `MUST` gồm `check-logo-nen.py` (kèm
+   `--css`) đạt và **ảnh chụp thật** - đầu trang website 390/1280 px Sáng/Tối, favicon trên tab, icon trên hệ điều hành đang hỗ trợ - cho
+   thấy hình trọn vẹn, sắc nét ([`BRAND_ASSETS.md`](BRAND_ASSETS.md) mục 15.2). Bản xem thử trong công cụ sinh không thay được ảnh chụp.
 3. Phase dài: mỗi mốc nhỏ xong ghi tiến độ vào PLAN/STATE ngay, để nén ngữ cảnh lúc nào cũng không mất gì.
 4. Sau `/clear` hoặc nén: đọc khối ngữ cảnh do hook `SessionStart` chèn (Phase đang mở, STATE, phiếu mới nhất), đọc lại
    phần liên quan của PLAN/STATE, làm tiếp - không hỏi lại điều đã ghi.
@@ -720,3 +729,20 @@ Mục đích: các phiên của mọi dự án TsuMIND **học hỏi lẫn nhau*
 7. **Dọn phiếu đóng** (`SHOULD`, ADR-0017 mục 2.4): phiên của từng repo định kỳ chạy `tsu-phieu don --kiem`, đọc danh sách rồi
    `tsu-phieu don --xoa` + commit: phiếu đóng hẳn, commit cuối > 30 ngày, không được phiếu chưa đóng/STATE/PLAN đang mở nhắc tới ⇒ xoá
    khỏi cây, ghi `logs/handover/DA-DON.tsv` (mã, đường dẫn, SHA ⇒ `git show <sha>:<đường dẫn>`). Không xoá lịch sử git.
+
+### 7.3. Phiên agent trên cloud (MUST - ADR-0034, 10/12/2026)
+
+Phiên Claude Code cloud không có hook, `~/.claude/CLAUDE.md`, AKB, phiếu liên repo hay bí mật của máy agent.
+
+1. **Chỉ** sửa mã/tài liệu, chạy test, lint, build Linux/web, mở PR từ nhánh `claude/*`. `MUST NOT` giữ token production/khoá ký,
+   deploy, gộp PR, tạo/đổi tên/xoá repo, đổi ruleset/secret/cấu hình repo.
+2. Nối GitHub **chỉ** bằng Claude GitHub App cài theo từng repo, ủy quyền bằng tài khoản vai trò `agent` (ADR-0004). `MUST NOT` chạy
+   `/web-setup`.
+3. Chỉ gắn repo đủ điều kiện ADR-0034 mục 3.2: ruleset do máy chủ cưỡng chế; không đường nào cho mã nhánh `claude/*` dùng quyền ghi;
+   cấu hình đã commit của repo tắt chữ ký AI.
+4. Mạng Limited; không bí mật trong biến môi trường cloud; network secret cần ADR riêng.
+5. Gói Pro: tối đa 2 phiên song song, mặc định Sonnet. Mỗi phiên một nhánh, một vùng tệp.
+6. Phiên cloud ghi bài học vào mục "Bài học" của PR và chỉ viết phiếu trong repo của nó; phiên trên máy đưa vào AKB, chuyển phiếu,
+   duyệt + gộp qua `duyet-pr.py`.
+7. `gh pr`/`gh issue` (GraphQL) bị proxy chặn: dùng `gh api` REST chỉ để đọc, mở/sửa PR, bình luận. `MUST NOT` gọi REST để gộp,
+   duyệt/bỏ duyệt, tạo ref/thẻ/Release, `workflow_dispatch` hay chạy lại workflow, sửa biến/secret/Environment.
