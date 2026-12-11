@@ -26,6 +26,10 @@
 
 ## Hàng đợi task (làm từ trên xuống)
 
+- [x] 11/12: **PDF scan → DOCX/DOC ra chữ sửa được** XONG (#271): `JobQueue` tự bật OCR khi PDF có trang scan và đích docx/doc/rtf/odt/txt/md
+      (`IScanDetector` ở Tesseract, tắt bằng `Pdf.AutoOcr=false`); Word COM ghi thêm doc/rtf/odt. Đã đo tay Windows: 13nd (85k ký tự), 59-cp, 2324_UBND-VP (.doc).
+      Còn: bản kế phải đóng gói/tải Tesseract (người dùng lần đầu được mời cài engine); chưa đo 92 trang "BC kết quả rà soát".
+- [ ] (11/12) Phiên khác báo bộ quy ước 13.84.1 (XD-0052): sync lên >= 13.84.1 rồi bỏ dòng "không quét UpdateBadge" trong `assets/brand/README.md`.
 - [ ] ⚡⚡⚡ TIẾP THEO (11/12): **REL1 R2g** (HD-0146 chuẩn giao diện app, ở bảng `docs/PLAN.md` mục R4) - việc agent tự làm được. R2f XONG
       11/12: #268 (sync 13.81.0), #269 (HD-0182 + HD-0160; production deploy xanh, `/tai-ve/` sạch Linux/macOS). Phiếu mới: WEB-0026 (gửi
       tsumind), XD-0052 (gửi bộ quy ước, huy hiệu cập nhật vs cổng logo). Sau R2g: R5 (phát hành); R4b còn mục chủ dự án ngồi máy.
