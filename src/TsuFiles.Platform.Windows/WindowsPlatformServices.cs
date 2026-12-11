@@ -255,6 +255,8 @@ public sealed class WindowsPlatformServices : IPlatformServices
     public bool PrefersReducedMotion =>
         NativeMethods.SystemParametersInfo(NativeMethods.SPI_GETCLIENTAREAANIMATION, 0, out var enabled, 0) && !enabled;
 
+    public bool PrefersReducedTransparency => WindowBackdrop.TransparencyEffects() == false;
+
     public void SetStartWithSystem(bool enabled, string executablePath)
     {
         using var key = Registry.CurrentUser.CreateSubKey(RunKey);

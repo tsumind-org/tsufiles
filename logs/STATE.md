@@ -34,7 +34,9 @@
 - [x] 11/12: **REL1 R2g** XONG một phần: nút chính gradient + viền + bóng, bo góc `app.radius`, ẩn thanh độ mềm ở Cú đêm (HD-0146, test
       `NightOwlThemeTests`). Còn kính mờ → **R2h**. KN-0054 XONG (#276, đã chạy thử, mở issue #277 chờ cập nhật dữ liệu `/ban-quyen/` trên máy; `.github/workflows/tac-gia.yml` sang khuôn chỉ-kiểm-mở-issue;
       mẫu `.standards/templates/workflow-chi-kiem/chi-kiem-mo-issue.yml`).
-- [ ] ⚡⚡⚡ TIẾP THEO (11/12): **REL1 R2h** (kính mờ), sau đó R5 (phát hành); R4b còn mục chủ dự án ngồi máy.
+- [x] 11/12: **REL1 R2h** XONG: `GlassBrush`/`GlassBorderBrush` (token `app.glass`) cho menu thả + menu ngữ cảnh Cú đêm, đặc khi tương phản cao/tắt trong suốt
+      (`IPlatformServices.PrefersReducedTransparency`); không blur (giới hạn Avalonia). Còn: ảnh chụp Sáng/Tối + xem thật ở R4b.
+- [ ] ⚡⚡⚡ TIẾP THEO (11/12): **REL1 R5** (phát hành, bước ký là của chủ dự án); R4b còn mục chủ dự án ngồi máy.
 - [ ] (11/12) **REL1 R4b** còn các mục cần chủ dự án ngồi máy (UAC, thao tác tay) - danh sách ở `docs/PLAN.md` mục R4 (11/12);
       phần agent tự kiểm đã xong, lỗi đè nút gộp #266. Không chờ được thì làm R2f trước. Giữ bộ thử `tsft`.
 - [ ] Ghi chú cũ (10/12): **REL1 R4b** - chia phiên R4a (xong) → R4b → R2f → R5 ở bảng trong `docs/PLAN.md` (mục R4).

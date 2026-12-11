@@ -108,8 +108,9 @@ public sealed class ThemeService(IPlatformServices platform)
             // TsuFiles: bề mặt đen tuyền + tím con cú, màu nhấn cố định (NightOwlPalette); theme.json vẫn đè được.
             var lightDict = new ResourceDictionary();
             var darkDict = new ResourceDictionary();
-            NightOwlPalette.Apply(lightDict, isDark: false);
-            NightOwlPalette.Apply(darkDict, isDark: true);
+            var solidGlass = _platform.PrefersReducedTransparency || IsHighContrast(app);
+            NightOwlPalette.Apply(lightDict, isDark: false, solidGlass);
+            NightOwlPalette.Apply(darkDict, isDark: true, solidGlass);
             ApplyCustomOverrides(lightDict, custom?.Light);
             ApplyCustomOverrides(darkDict, custom?.Dark);
             res.ThemeDictionaries[ThemeVariant.Light] = lightDict;
@@ -181,6 +182,9 @@ public sealed class ThemeService(IPlatformServices platform)
 
         Motion.Configure(theme.ReduceMotion, () => _platform.PrefersReducedMotion);
     }
+
+    private static bool IsHighContrast(Application app) =>
+        app.PlatformSettings?.GetColorValues().ContrastPreference == Avalonia.Platform.ColorContrastPreference.High;
 
     /// <summary>The UI font chain for <paramref name="language"/> (see <see cref="SoftPalette.FontFamilies"/>).</summary>
     internal static string FontFamilies(string language) => SoftPalette.FontFamilies(language);

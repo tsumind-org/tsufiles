@@ -43,6 +43,6 @@ tối giản có bóng mềm, kính nhẹ và nút gradient dịu. Giữa hai ap
   gradient dọc `primary-from`→`primary-to` (giữ nguyên khi rê/nhấn), viền sáng trong `button-edge`, bóng `0 6 14` màu `primary-shadow`
   (`Soft.axaml`: nhấn/vô hiệu bỏ bóng); bo góc nút và ô nhập 10, thẻ và hộp thoại 14 (`app.radius`) - nên ẩn thanh "độ mềm" ở Cú đêm.
   Test `NightOwlThemeTests`: gradient = token ở 3 trạng thái, chữ ≥ 4.5:1 trên cả hai đầu, bo góc không đổi theo độ mềm đã lưu.
-  Chưa làm: kính mờ ở thanh đầu/menu/hộp thoại (R2h); ảnh chụp trước/sau Sáng/Tối; kiểm Windows thật ở R4.
+  R2h (11/12): kính `app.glass` ở menu thả + menu ngữ cảnh, nền đặc khi tương phản cao/tắt trong suốt (test `StandardTokensTests`); không blur vì Avalonia không hỗ trợ trong cửa sổ; thanh đầu/hộp thoại giữ nền đặc (có ô nhập). Chưa làm: ảnh chụp trước/sau Sáng/Tối; kiểm Windows thật ở R4.
 - **Ngày**: 11/12/2026
 - **Ghi chú cho phiên gửi**:

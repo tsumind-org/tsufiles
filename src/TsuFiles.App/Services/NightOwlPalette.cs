@@ -48,7 +48,7 @@ internal static class NightOwlPalette
     public static Color Accent(bool isDark) => StandardTokens.Color("primary", isDark);
 
     /// <summary>Ghi bề mặt + màu nhấn Cú đêm của một biến thể (sáng/tối) vào <paramref name="dictionary"/>.</summary>
-    public static void Apply(IResourceDictionary dictionary, bool isDark)
+    public static void Apply(IResourceDictionary dictionary, bool isDark, bool solidGlass = false)
     {
         foreach (var (key, role) in Surfaces)
             dictionary[key] = new SolidColorBrush(StandardTokens.Color(role, isDark));
@@ -56,6 +56,7 @@ internal static class NightOwlPalette
         var accent = Accent(isDark);
         SoftPalette.ApplyAccent(dictionary, accent);
         ApplyPrimaryButton(dictionary, isDark);
+        ApplyGlass(dictionary, isDark, solidGlass);
         // Chữ "màu nhấn đậm" (thẻ đang chọn, nhãn): token `accent` - đạt 4.5:1 trên cả 4 nền ở hai chế độ.
         dictionary["AccentStrongBrush"] = new SolidColorBrush(StandardTokens.Color("accent", isDark));
     }
@@ -89,6 +90,29 @@ internal static class NightOwlPalette
             Blur = 14,
             Spread = 0,
             Color = StandardTokens.Color("primary-shadow", isDark),
+        });
+    }
+
+    /// <summary>
+    /// Kính nhẹ theo DESIGN_SYSTEM 5.1 - CHỈ menu thả và menu ngữ cảnh (Soft.axaml dùng <c>GlassBrush</c>, <c>GlassBorderBrush</c>).
+    /// Màu <c>app.glass</c> và <c>glass-border</c> (đã trong suốt 0.82); <paramref name="solid"/> (tương phản cao, tắt hiệu ứng
+    /// trong suốt của hệ điều hành) ⇒ nền đặc <c>bg-surface</c> + viền <c>border-control</c>. Avalonia không làm mờ nội dung phía sau
+    /// trong cùng cửa sổ nên chỉ có lớp phủ trong suốt + viền, không có blur (<c>glass-blur</c> chưa dùng).
+    /// </summary>
+    internal static void ApplyGlass(IResourceDictionary dictionary, bool isDark, bool solid)
+    {
+        dictionary["GlassBrush"] = new SolidColorBrush(solid
+            ? StandardTokens.Color("bg-surface", isDark)
+            : StandardTokens.AppColor("glass", isDark));
+        dictionary["GlassBorderBrush"] = new SolidColorBrush(solid
+            ? StandardTokens.Color("border-control", isDark)
+            : StandardTokens.AppColor("glass-border", isDark));
+        dictionary["GlassShadow"] = new BoxShadows(new BoxShadow
+        {
+            OffsetX = 0,
+            OffsetY = 8,
+            Blur = 24,
+            Color = Color.FromArgb(isDark ? (byte)0x99 : (byte)0x33, 0, 0, 0),
         });
     }
 
