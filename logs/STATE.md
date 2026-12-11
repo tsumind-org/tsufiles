@@ -32,7 +32,7 @@
       mời cài engine); lỗi OCR nhỏ (con dấu "ĐẾN", mất chữ đậm ở dòng tiêu đề) chưa xử lý.
 - [x] 11/12: sync bộ quy ước 13.84.1 XONG (#273, XD-0052): `UpdateBadge` nay nằm trong cổng `check-logo-nen`. Việc tiếp: **REL1 R2g**.
 - [x] 11/12: **REL1 R2g** XONG một phần: nút chính gradient + viền + bóng, bo góc `app.radius`, ẩn thanh độ mềm ở Cú đêm (HD-0146, test
-      `NightOwlThemeTests`). Còn kính mờ → **R2h**. KN-0054 XONG ở nhánh `ci/kn-0054-tac-gia-chi-kiem` (`.github/workflows/tac-gia.yml` sang khuôn chỉ-kiểm-mở-issue; sau gộp phải chạy `workflow_dispatch` một lần,
+      `NightOwlThemeTests`). Còn kính mờ → **R2h**. KN-0054 XONG (#276, đã chạy thử, mở issue #277 chờ cập nhật dữ liệu `/ban-quyen/` trên máy; `.github/workflows/tac-gia.yml` sang khuôn chỉ-kiểm-mở-issue;
       mẫu `.standards/templates/workflow-chi-kiem/chi-kiem-mo-issue.yml`).
 - [ ] ⚡⚡⚡ TIẾP THEO (11/12): **REL1 R2h** (kính mờ), sau đó R5 (phát hành); R4b còn mục chủ dự án ngồi máy.
 - [ ] (11/12) **REL1 R4b** còn các mục cần chủ dự án ngồi máy (UAC, thao tác tay) - danh sách ở `docs/PLAN.md` mục R4 (11/12);
