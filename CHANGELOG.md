@@ -14,9 +14,7 @@ repeat; a language without lines shows the English ones):
 - `recommended`: bug fixes. The card shows once per version.
 - `optional`: new features only. No card, the sidebar button only.
 
-## Chưa phát hành
-
-<!-- Đổi tiêu đề thành "## <phiên bản>" đúng tên thẻ khi phát hành (docs/vi/PHAT-HANH.md mục 3, bước 1). -->
+## 26.12.1101
 
 <!-- update
 level: recommended
