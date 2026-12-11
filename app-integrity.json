@@ -14,5 +14,11 @@
   },
   "legacy_mechanism": "https://files.tsumind.com/phien-ban.json",
   "install_scope": "per-user",
-  "silent_update": true
+  "silent_update": true,
+  "version_raise": {
+    "environment": "versions",
+    "workflow": ".github/workflows/kenh-phat-hanh.yml",
+    "winget": "tsumind.TsuFiles",
+    "scoop": { "manifest": "tsufiles", "asset": "tsufiles_{version}_windows-x64-portable.zip" }
+  }
 }
