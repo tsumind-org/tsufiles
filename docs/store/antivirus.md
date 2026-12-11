@@ -15,6 +15,14 @@
 
 Gói `.tar.gz` (Linux, macOS) chưa từng được gửi lên VirusTotal (API trả `NotFoundError`).
 
+## 1b. Bản `v26.12.1101` (REL1 R5, 11/12/2026)
+
+| Tệp | SHA-256 | 11/12/2026 |
+| --- | --- | --- |
+| `tsufiles_26.12.1101_windows-x64-setup.exe` (= `tsudev-files-26.12.1101-win-Setup.exe`) | `4959117d07d55af5f8aabf046bb51c2b80a30681fd69a52478b0710cab4e4d96` | CI: 1 engine độc hại → Release về nháp. Đọc báo cáo web: engine **Tamiza** `ML:Win64/Generic.T5` (học máy tổng quát); 68 engine còn lại (Microsoft, Kaspersky, ESET, Bitdefender, Avast, Sophos, McAfee, SentinelOne...) Undetected; trang đếm 0/69 |
+
+Cùng kiểu cờ học máy tự gỡ như `Wacatac.C!ml` ở mục 1. Tamiza là engine ít dùng; hồ sơ báo nhầm gửi hãng này nếu cờ còn sau 3-7 ngày.
+
 ## 2. Hồ sơ đã nộp
 
 | Hãng | Kênh | Ngày nộp | Mã hồ sơ | Kết quả |

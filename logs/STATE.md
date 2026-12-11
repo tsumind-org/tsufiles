@@ -36,6 +36,8 @@
       mẫu `.standards/templates/workflow-chi-kiem/chi-kiem-mo-issue.yml`).
 - [x] 11/12: **REL1 R2h** XONG: `GlassBrush`/`GlassBorderBrush` (token `app.glass`) cho menu thả + menu ngữ cảnh Cú đêm, đặc khi tương phản cao/tắt trong suốt
       (`IPlatformServices.PrefersReducedTransparency`); không blur (giới hạn Avalonia). Còn: ảnh chụp Sáng/Tối + xem thật ở R4b.
+- [ ] 11/12: **REL1 R5** thẻ `v26.12.1101` đã đẩy (#280, #281 gộp), `release.yml` dựng xong BẢN NHÁP đủ tệp (sau chạy lại Sigstore 500 tạm thời). VirusTotal: 1 engine
+      Tamiza `ML:Win64/Generic.T5` gắn cờ Setup.exe ⇒ Release giữ nháp (`docs/store/antivirus.md` mục 1b). Chờ: 👤 quyết định chấp nhận hoặc đợi cờ tự gỡ, rồi ký `SHA256SUMS` + Publish.
 - [ ] ⚡⚡⚡ TIẾP THEO (11/12): **REL1 R5** (phát hành, bước ký là của chủ dự án); R4b còn mục chủ dự án ngồi máy.
 - [ ] (11/12) **REL1 R4b** còn các mục cần chủ dự án ngồi máy (UAC, thao tác tay) - danh sách ở `docs/PLAN.md` mục R4 (11/12);
       phần agent tự kiểm đã xong, lỗi đè nút gộp #266. Không chờ được thì làm R2f trước. Giữ bộ thử `tsft`.
