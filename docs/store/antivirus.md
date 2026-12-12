@@ -23,6 +23,10 @@ Gói `.tar.gz` (Linux, macOS) chưa từng được gửi lên VirusTotal (API t
 
 11/12 tối: chủ dự án ủy quyền phát hành khi cờ còn (chấp nhận báo nhầm). Cùng kiểu cờ học máy tự gỡ như `Wacatac.C!ml` ở mục 1. Tamiza là engine ít dùng; hồ sơ báo nhầm gửi hãng này nếu cờ còn sau 3-7 ngày.
 
+## 1c. Bản `v26.12.1201` (12/12/2026)
+
+CI VirusTotal: mọi gói 0/73 (setup `c02562c1...d333`, portable `f74702dd...46ec`). Không cần nộp báo nhầm.
+
 ## 2. Hồ sơ đã nộp
 
 | Hãng | Kênh | Ngày nộp | Mã hồ sơ | Kết quả |
