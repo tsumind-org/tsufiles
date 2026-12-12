@@ -1,4 +1,4 @@
-// Closing the main window: keep Filee in the tray, quit, or ask once with "Don't ask again" (Settings → General).
+// Closing the main window: keep TsuFiles in the tray, quit, or ask once with "Don't ask again" (Settings → General).
 
 using Avalonia.Controls;
 using Avalonia.Headless;
@@ -156,7 +156,7 @@ public class CloseActionTests
     public void The_general_page_saves_each_icon_preference_without_changing_close_action()
     {
         TestServices.EnsureInitialized("en");
-        var directory = Directory.CreateTempSubdirectory("filee-icons-").FullName;
+        var directory = Directory.CreateTempSubdirectory("tsufiles-icons-").FullName;
         try
         {
             var store = new UserDataStore(directory);
@@ -208,7 +208,7 @@ public class CloseActionTests
     public void Rejected_dock_policy_keeps_preference_and_switch_in_sync()
     {
         TestServices.EnsureInitialized("en");
-        var directory = Directory.CreateTempSubdirectory("filee-icons-").FullName;
+        var directory = Directory.CreateTempSubdirectory("tsufiles-icons-").FullName;
         try
         {
             var store = new UserDataStore(directory);
@@ -256,7 +256,7 @@ public class CloseActionTests
     public void Toggle_switch_reverts_on_rejected_dock_change_with_real_view()
     {
         TestServices.EnsureInitialized("en");
-        var directory = Directory.CreateTempSubdirectory("filee-icons-real-").FullName;
+        var directory = Directory.CreateTempSubdirectory("tsufiles-icons-real-").FullName;
         try
         {
             var store = new UserDataStore(directory);

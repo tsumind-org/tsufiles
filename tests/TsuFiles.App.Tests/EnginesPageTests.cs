@@ -39,14 +39,14 @@ public class EnginesPageTests
         // #527: msiexec 1620, a junction on the way. The card says so in the user's language, with the log's path.
         TestServices.EnsureInitialized("en");
         var loc = AppHost.Get<LocalizationService>();
-        var failure = TsuFiles.Engines.Infrastructure.EngineInstaller.MsiFailure("libreoffice", 1620, @"C:\Temp\filee-msiexec.log");
+        var failure = TsuFiles.Engines.Infrastructure.EngineInstaller.MsiFailure("libreoffice", 1620, @"C:\Temp\tsufiles-msiexec.log");
         try
         {
             loc.SetLanguage("vi");
             var text = EngineDownloadService.ErrorText(loc, failure);
             Assert.StartsWith(loc["error.msi_link"], text);
             Assert.NotEqual("error.msi_link", loc["error.msi_link"]);
-            Assert.EndsWith(@"(msiexec 1620, log: C:\Temp\filee-msiexec.log)", text);
+            Assert.EndsWith(@"(msiexec 1620, log: C:\Temp\tsufiles-msiexec.log)", text);
             Assert.Equal(loc["error.msi_busy"], EngineDownloadService.ErrorText(loc, TsuFiles.Engines.Infrastructure.EngineInstaller.MsiFailure("libreoffice", 1618, "log")));
         }
         finally
@@ -58,7 +58,7 @@ public class EnginesPageTests
     }
 
     [AvaloniaFact]
-    public void Another_Filee_installing_the_package_is_said_in_the_users_language()
+    public void Another_TsuFiles_installing_the_package_is_said_in_the_users_language()
     {
         // #963: the card showed EngineBusyException's English message.
         TestServices.EnsureInitialized("en");
@@ -69,7 +69,7 @@ public class EnginesPageTests
             var text = EngineDownloadService.ErrorText(loc, new TsuFiles.Engines.Infrastructure.EngineBusyException("libreoffice"));
             Assert.Equal(loc["error.engine_busy"], text);
             Assert.NotEqual("error.engine_busy", text);
-            Assert.DoesNotContain("being installed by another Filee", text);
+            Assert.DoesNotContain("being installed by another TsuFiles", text);
         }
         finally
         {

@@ -35,7 +35,7 @@ public class UpdateServiceTests
     public void Release_tags_compare_by_version(string? tag, string current, bool newer) =>
         Assert.Equal(newer, UpdateService.IsNewer(tag, current));
 
-    /// <summary>Filee works offline: a failed update check must neither throw nor report an update.</summary>
+    /// <summary>TsuFiles works offline: a failed update check must neither throw nor report an update.</summary>
     public static TheoryData<string> OfflineFailures => ["no network", "timeout", "dropped while reading", "not json"];
 
     [Theory]
@@ -208,7 +208,7 @@ public class UpdateServiceTests
     }
 
     internal const string Issuer = "CN=Certum Code Signing 2021 CA, O=Asseco Data Systems S.A., C=PL";
-    internal static readonly AuthenticodeSigner Publisher = new("CN=Open Source Developer, Filee", Issuer, new string('a', 64));
+    internal static readonly AuthenticodeSigner Publisher = new("CN=Open Source Developer, TsuFiles", Issuer, new string('a', 64));
 
     /// <summary>An update service whose own program is signed by <paramref name="own"/> and the installer by <paramref name="installer"/>.</summary>
     private static UpdateService Signed(AuthenticodeSigner? own, AuthenticodeSigner? installer) =>
@@ -353,7 +353,7 @@ public class UpdateServiceTests
 
     private static string TempFolder()
     {
-        var folder = Path.Combine(Path.GetTempPath(), "filee-update-test-" + Guid.NewGuid().ToString("N"));
+        var folder = Path.Combine(Path.GetTempPath(), "tsufiles-update-test-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(folder);
         return folder;
     }
@@ -535,16 +535,16 @@ public class UpdateServiceTests
 
         Assert.Equal(Path.Combine(destFolder, "Filee-1.0.0-linux-x64"), payloadDir);
         var installSh = Path.Combine(payloadDir, "install.sh");
-        var fileeExe = Path.Combine(payloadDir, "TsuFiles");
+        var appExe = Path.Combine(payloadDir, "TsuFiles");
         Assert.True(File.Exists(installSh));
-        Assert.True(File.Exists(fileeExe));
+        Assert.True(File.Exists(appExe));
 
         if (OperatingSystem.IsLinux())
         {
             var installMode = File.GetUnixFileMode(installSh);
             Assert.True((installMode & UnixFileMode.UserExecute) != 0, "install.sh must be executable");
-            var fileeMode = File.GetUnixFileMode(fileeExe);
-            Assert.True((fileeMode & UnixFileMode.UserExecute) != 0, "Filee must be executable");
+            var appMode = File.GetUnixFileMode(appExe);
+            Assert.True((appMode & UnixFileMode.UserExecute) != 0, "TsuFiles must be executable");
         }
     }
 
@@ -589,7 +589,7 @@ public class UpdateServiceTests
 
         var tarBytes = CreateTarGz(writer =>
         {
-            AddSymlinkEntry(writer, "Filee-1.0.0/escape_link", "/etc/passwd");
+            AddSymlinkEntry(writer, "TsuFiles-1.0.0/escape_link", "/etc/passwd");
         });
         File.WriteAllBytes(archiveFile, tarBytes);
 
@@ -605,7 +605,7 @@ public class UpdateServiceTests
 
         var tarBytes = CreateTarGz(writer =>
         {
-            AddFileEntry(writer, "Filee-1.0.0/filee.png", "png data");
+            AddFileEntry(writer, "TsuFiles-1.0.0/tsufiles.png", "png data");
         });
         File.WriteAllBytes(archiveFile, tarBytes);
 
@@ -852,12 +852,12 @@ public class UpdateServiceTests
 
         if (OperatingSystem.IsLinux())
         {
-            var fileeMode = File.GetUnixFileMode(Path.Combine(payloadDir, "TsuFiles"));
+            var appMode = File.GetUnixFileMode(Path.Combine(payloadDir, "TsuFiles"));
             var installMode = File.GetUnixFileMode(Path.Combine(payloadDir, "install.sh"));
 
-            Assert.False(fileeMode.HasFlag(UnixFileMode.SetUser), "setuid bit must be stripped");
-            Assert.False(fileeMode.HasFlag(UnixFileMode.SetGroup), "setgid bit must be stripped");
-            Assert.False(fileeMode.HasFlag(UnixFileMode.StickyBit), "sticky bit must be stripped");
+            Assert.False(appMode.HasFlag(UnixFileMode.SetUser), "setuid bit must be stripped");
+            Assert.False(appMode.HasFlag(UnixFileMode.SetGroup), "setgid bit must be stripped");
+            Assert.False(appMode.HasFlag(UnixFileMode.StickyBit), "sticky bit must be stripped");
 
             Assert.False(installMode.HasFlag(UnixFileMode.SetUser), "setuid bit must be stripped");
             Assert.False(installMode.HasFlag(UnixFileMode.SetGroup), "setgid bit must be stripped");
@@ -885,7 +885,7 @@ public class UpdateServiceTests
     {
         var dir = TempFolder();
         var marker = Path.Combine(dir, ".update-failed");
-        var logPath = Path.Combine(dir, "logs", "filee-test.log");
+        var logPath = Path.Combine(dir, "logs", "tsufiles-test.log");
         Directory.CreateDirectory(Path.GetDirectoryName(logPath)!);
         File.WriteAllText(logPath, "some error log");
         File.WriteAllText(marker, logPath + "\n");
@@ -1013,7 +1013,7 @@ public class UpdateServiceTests
     }
 
     [Fact]
-    public void Helper_script_restarts_filee_on_failure_and_writes_marker()
+    public void Helper_script_restarts_tsufiles_on_failure_and_writes_marker()
     {
         if (!OperatingSystem.IsLinux())
             return;
@@ -1029,10 +1029,10 @@ public class UpdateServiceTests
         File.WriteAllText(mockInstallSh, "#!/bin/sh\necho 'Rolling back...' >&2\nexit 2\n");
         File.SetUnixFileMode(mockInstallSh, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
 
-        var argsOut = Path.Combine(tempDir, "filee-args.txt");
-        var mockFilee = Path.Combine(tempDir, "Filee");
-        File.WriteAllText(mockFilee, $"#!/bin/sh\necho \"$@\" > '{argsOut}'\nexit 0\n");
-        File.SetUnixFileMode(mockFilee, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+        var argsOut = Path.Combine(tempDir, "tsufiles-args.txt");
+        var mockApp = Path.Combine(tempDir, "TsuFiles");
+        File.WriteAllText(mockApp, $"#!/bin/sh\necho \"$@\" > '{argsOut}'\nexit 0\n");
+        File.SetUnixFileMode(mockApp, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
 
         var deadPid = 999999;
         while (UpdateService.IsProcessAlive(deadPid))
@@ -1040,7 +1040,7 @@ public class UpdateServiceTests
 
         var script =
             "for _ in $(seq 1 600); do if ! kill -0 \"$1\" 2>/dev/null; then break; fi; sleep 0.1; done; " +
-            "if kill -0 \"$1\" 2>/dev/null; then echo \"Update aborted: Filee (PID $1) did not exit within timeout\" >> \"$4\"; rm -rf \"$5\" 2>/dev/null; exit 1; fi; " +
+            "if kill -0 \"$1\" 2>/dev/null; then echo \"Update aborted: TsuFiles (PID $1) did not exit within timeout\" >> \"$4\"; rm -rf \"$5\" 2>/dev/null; exit 1; fi; " +
             "\"$2\" --upgrade >> \"$4\" 2>&1; " +
             "status=$?; " +
             "rm -rf \"$5\" 2>/dev/null; " +
@@ -1049,12 +1049,12 @@ public class UpdateServiceTests
             "else " +
             "echo \"Update failed with status $status\" >> \"$4\"; " +
             "echo \"$4\" > \"$6.tmp\" 2>/dev/null && mv -f \"$6.tmp\" \"$6\" 2>/dev/null || true; " +
-            "if [ -x \"$3\" ]; then exec \"$3\" --background; else echo \"Cannot restart Filee: '$3' is not executable after rollback\" >> \"$4\"; exit $status; fi; " +
+            "if [ -x \"$3\" ]; then exec \"$3\" --background; else echo \"Cannot restart TsuFiles: '$3' is not executable after rollback\" >> \"$4\"; exit $status; fi; " +
             "fi";
 
         using var proc = Process.Start(new ProcessStartInfo("/bin/sh")
         {
-            ArgumentList = { "-c", script, "_", deadPid.ToString(), mockInstallSh, mockFilee, installLog, workspace, markerFile },
+            ArgumentList = { "-c", script, "_", deadPid.ToString(), mockInstallSh, mockApp, installLog, workspace, markerFile },
             UseShellExecute = false,
         });
 
@@ -1066,7 +1066,7 @@ public class UpdateServiceTests
         Assert.True(File.Exists(markerFile), "Failure marker file must be created");
         Assert.Equal(installLog, File.ReadAllText(markerFile).Trim());
 
-        Assert.True(File.Exists(argsOut), "Restored Filee executable must have been launched");
+        Assert.True(File.Exists(argsOut), "Restored TsuFiles executable must have been launched");
         var args = File.ReadAllText(argsOut).Trim();
         Assert.Equal("--background", args);
         Assert.DoesNotContain("--whats-new", args);
@@ -1086,12 +1086,12 @@ public class UpdateServiceTests
         var markerFile = Path.Combine(tempDir, ".update-failed");
         var mockInstallSh = Path.Combine(tempDir, "install.sh");
         File.WriteAllText(mockInstallSh, "#!/bin/sh\nexit 0\n");
-        var mockFilee = Path.Combine(tempDir, "Filee");
-        File.WriteAllText(mockFilee, "#!/bin/sh\nexit 0\n");
+        var mockApp = Path.Combine(tempDir, "TsuFiles");
+        File.WriteAllText(mockApp, "#!/bin/sh\nexit 0\n");
 
         var timeoutScript =
             "for _ in $(seq 1 2); do if ! kill -0 \"$1\" 2>/dev/null; then break; fi; sleep 0.01; done; " +
-            "if kill -0 \"$1\" 2>/dev/null; then echo \"Update aborted: Filee (PID $1) did not exit within timeout\" >> \"$4\"; rm -rf \"$5\" 2>/dev/null; exit 1; fi; " +
+            "if kill -0 \"$1\" 2>/dev/null; then echo \"Update aborted: TsuFiles (PID $1) did not exit within timeout\" >> \"$4\"; rm -rf \"$5\" 2>/dev/null; exit 1; fi; " +
             "\"$2\" --upgrade >> \"$4\" 2>&1; " +
             "status=$?; " +
             "rm -rf \"$5\" 2>/dev/null; " +
@@ -1100,12 +1100,12 @@ public class UpdateServiceTests
             "else " +
             "echo \"Update failed with status $status\" >> \"$4\"; " +
             "echo \"$4\" > \"$6.tmp\" 2>/dev/null && mv -f \"$6.tmp\" \"$6\" 2>/dev/null || true; " +
-            "if [ -x \"$3\" ]; then exec \"$3\" --background; else echo \"Cannot restart Filee: '$3' is not executable after rollback\" >> \"$4\"; exit $status; fi; " +
+            "if [ -x \"$3\" ]; then exec \"$3\" --background; else echo \"Cannot restart TsuFiles: '$3' is not executable after rollback\" >> \"$4\"; exit $status; fi; " +
             "fi";
 
         using var proc = Process.Start(new ProcessStartInfo("/bin/sh")
         {
-            ArgumentList = { "-c", timeoutScript, "_", Environment.ProcessId.ToString(), mockInstallSh, mockFilee, installLog, workspace, markerFile },
+            ArgumentList = { "-c", timeoutScript, "_", Environment.ProcessId.ToString(), mockInstallSh, mockApp, installLog, workspace, markerFile },
             UseShellExecute = false,
         });
 
@@ -1114,7 +1114,7 @@ public class UpdateServiceTests
         Assert.Equal(1, proc.ExitCode);
 
         Assert.False(Directory.Exists(workspace), "Workspace must be cleaned up on timeout");
-        Assert.Contains("Update aborted: Filee", File.ReadAllText(installLog));
+        Assert.Contains("Update aborted: TsuFiles", File.ReadAllText(installLog));
     }
 
     private static byte[] CreateTarGz(Action<TarWriter> populate)

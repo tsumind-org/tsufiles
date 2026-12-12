@@ -41,7 +41,7 @@ public class DocumentEngineTests(EngineFixture fx) : IClassFixture<EngineFixture
         SkipUnlessAvailable("libreoffice");
         var dir = fx.NewFolder();
         var txt = Path.Combine(dir, "note.txt");
-        await File.WriteAllTextAsync(txt, "Filee 변환 테스트\n文件转换测试\nHello", TestContext.Current.CancellationToken);
+        await File.WriteAllTextAsync(txt, "TsuFiles 변환 테스트\n文件转换测试\nHello", TestContext.Current.CancellationToken);
 
         var docx = await fx.ConvertAsync([txt], new Preset { TargetFormat = "docx" });
         Assert.Equal(JobState.Completed, docx.State);
@@ -56,7 +56,7 @@ public class DocumentEngineTests(EngineFixture fx) : IClassFixture<EngineFixture
     {
         Assert.SkipUnless(fx.Converters.Any(c => c.Id is "rhwp" or "libreoffice" && fx.Catalog.StatusOf(c).IsAvailable), "no PDF renderer");
         var txt = Path.Combine(fx.NewFolder(), "sample.txt");
-        await File.WriteAllTextAsync(txt, "Filee 한글 문서 테스트\n\n두 번째 문단입니다. 文件转换 Hello", TestContext.Current.CancellationToken);
+        await File.WriteAllTextAsync(txt, "TsuFiles 한글 문서 테스트\n\n두 번째 문단입니다. 文件转换 Hello", TestContext.Current.CancellationToken);
 
         var job = await fx.ConvertAsync([txt], new Preset { TargetFormat = "pdf" });
 

@@ -14,12 +14,12 @@ public sealed class LinuxNativeIntegrationTests
             Assert.Skip("Requires the Linux POSIX shell.");
             return;
         }
-        var root = Path.Combine(Path.GetTempPath(), "filee-linux-" + Guid.NewGuid().ToString("N"));
+        var root = Path.Combine(Path.GetTempPath(), "tsufiles-linux-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(root);
         try
         {
             var capture = Path.Combine(root, "arguments");
-            var target = Path.Combine(root, "Filee's app");
+            var target = Path.Combine(root, "TsuFiles's app");
             File.WriteAllText(target, "#!/bin/sh\nprintf '%s\\0' \"$@\" > " + LinuxDesktopIntegration.ShellArgument(capture) + "\n");
             File.SetUnixFileMode(target, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
             var first = Path.Combine(root, "a", "한글 ' $(touch BAD) %F.txt");

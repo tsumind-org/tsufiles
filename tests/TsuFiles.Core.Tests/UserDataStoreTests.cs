@@ -120,7 +120,7 @@ public partial class UserDataStoreTests
     }
 
     [Fact]
-    public void An_older_Filee_saving_the_settings_brings_every_field_back_on()
+    public void An_older_TsuFiles_saving_the_settings_brings_every_field_back_on()
     {
         using var dir = new TempDir();
         var store = new UserDataStore(dir.Path);
@@ -361,7 +361,7 @@ public partial class UserDataStoreTests
         var group = reloaded.FindPreset("mine")!;
         Assert.True(group.IsGroup);
         Assert.Equal(["to-png", "to-jpg", "to-webp", "to-bmp", "to-gif", "to-ico"], group.SubPresetIds);
-        // No target format a Filee from before groups (which reads it as a conversion) could run it with.
+        // No target format a TsuFiles from before groups (which reads it as a conversion) could run it with.
         Assert.Equal(Preset.GroupTarget, group.TargetFormat);
         Assert.Null(TsuFiles.Core.Formats.FormatRegistry.FindById(Preset.GroupTarget));
     }
@@ -380,7 +380,7 @@ public partial class UserDataStoreTests
     }
 
     [Fact]
-    public void A_kind_from_a_newer_Filee_reads_as_a_group_and_the_other_presets_still_load()
+    public void A_kind_from_a_newer_TsuFiles_reads_as_a_group_and_the_other_presets_still_load()
     {
         using var dir = new TempDir();
         var store = new UserDataStore(dir.Path);
@@ -401,7 +401,7 @@ public partial class UserDataStoreTests
     }
 
     [Fact]
-    public void A_group_saved_by_a_Filee_from_before_groups_is_still_a_group()
+    public void A_group_saved_by_a_TsuFiles_from_before_groups_is_still_a_group()
     {
         using var dir = new TempDir();
         var store = new UserDataStore(dir.Path);
@@ -409,7 +409,7 @@ public partial class UserDataStoreTests
         store.Presets.Add(new Preset { Id = "old-group", Name = "Rotate", Kind = PresetKind.Group, SubPresetIds = ["to-png"] });
         store.SaveLibrary();
 
-        // An older Filee knows neither "kind" nor "subPresetIds" and leaves them out when it saves.
+        // An older TsuFiles knows neither "kind" nor "subPresetIds" and leaves them out when it saves.
         var path = Path.Combine(dir.Path, "presets.json");
         var presets = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(path))!.AsArray();
         var saved = presets.Single(p => (string?)p!["id"] == "old-group")!.AsObject();
@@ -511,7 +511,7 @@ public partial class UserDataStoreTests
     }
 
     [Fact]
-    public void Older_Filee_round_trip_restores_missing_icon_defaults()
+    public void Older_TsuFiles_round_trip_restores_missing_icon_defaults()
     {
         using var dir = new TempDir();
         var store = new UserDataStore(dir.Path);
@@ -593,7 +593,7 @@ public partial class UserDataStoreTests
         store.Presets.Add(new Preset { Id = "old", Name = "Old", TargetFormat = "mp4" });
         store.SaveLibrary();
 
-        // A Filee from before the option saved no "hardwareEncoding".
+        // A TsuFiles from before the option saved no "hardwareEncoding".
         var path = Path.Combine(dir.Path, "presets.json");
         var presets = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(path))!.AsArray();
         Assert.True((bool)presets.Single(p => (string?)p!["id"] == "fast")!["media"]!["hardwareEncoding"]!);
@@ -622,7 +622,7 @@ public partial class UserDataStoreTests
         store.Presets.Add(new Preset { Id = "odd", Name = "Odd", TargetFormat = "gif" });
         store.SaveLibrary();
 
-        // A Filee from before the option saved no "animationSpeed"; a hand-edited file may hold anything.
+        // A TsuFiles from before the option saved no "animationSpeed"; a hand-edited file may hold anything.
         var path = Path.Combine(dir.Path, "presets.json");
         var presets = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(path))!.AsArray();
         Assert.Equal(0.5, (double)presets.Single(p => (string?)p!["id"] == "slow")!["image"]!["animationSpeed"]!);
@@ -1198,7 +1198,7 @@ public partial class UserDataStoreTests
         Assert.DoesNotContain("heic", images.Extensions);
         Assert.False(SettingsMigrations.ApplyToLibrary(28, presets, profiles)); // once only
 
-        // Back from an older Filee, which dropped the option it didn't know: the preset extracts again, its name stays.
+        // Back from an older TsuFiles, which dropped the option it didn't know: the preset extracts again, its name stays.
         motion.Media.ExtractMotionPhoto = false;
         motion.Name = "Live video";
         Assert.True(SettingsMigrations.ApplyToLibrary(28, presets, profiles));
@@ -1336,7 +1336,7 @@ public partial class UserDataStoreTests
         Assert.Equal("rotate-left", presets[background + 1].Id);
     }
 
-    /// <summary>Presets and donuts as a Filee before PDF → PPTX wrote them (schema 17).</summary>
+    /// <summary>Presets and donuts as a TsuFiles before PDF → PPTX wrote them (schema 17).</summary>
     private static (List<Preset> Presets, List<ToolbarProfile> Profiles) Version17Library()
     {
         var presets = BuiltInData.CreatePresets();
@@ -1456,7 +1456,7 @@ public partial class UserDataStoreTests
     }
 
     [Fact]
-    public void The_close_action_is_saved_and_one_from_a_newer_Filee_reads_as_ask()
+    public void The_close_action_is_saved_and_one_from_a_newer_TsuFiles_reads_as_ask()
     {
         using var dir = new TempDir();
         var store = new UserDataStore(dir.Path);
@@ -1480,7 +1480,7 @@ public partial class UserDataStoreTests
     }
 
     [Fact]
-    public void A_rotation_from_a_newer_Filee_reads_as_none_and_the_other_presets_still_load()
+    public void A_rotation_from_a_newer_TsuFiles_reads_as_none_and_the_other_presets_still_load()
     {
         using var dir = new TempDir();
         var store = new UserDataStore(dir.Path);
@@ -1502,9 +1502,9 @@ public partial class UserDataStoreTests
     }
 
     [Fact]
-    public void Back_from_an_older_Filee_rotate_and_flip_work_again_and_keep_the_users_changes()
+    public void Back_from_an_older_TsuFiles_rotate_and_flip_work_again_and_keep_the_users_changes()
     {
-        // What a Filee before 17 leaves after saving: kind, members and rotation dropped, the rest as it was.
+        // What a TsuFiles before 17 leaves after saving: kind, members and rotation dropped, the rest as it was.
         var presets = BuiltInData.CreatePresets();
         var left = presets.Single(p => p.Id == "rotate-left");
         left.Image.Rotation = ImageRotation.None;
@@ -1590,9 +1590,9 @@ public partial class UserDataStoreTests
     }
 
     [Fact]
-    public void Back_from_an_older_Filee_tool_crop_works_again_and_keeps_the_users_changes()
+    public void Back_from_an_older_TsuFiles_tool_crop_works_again_and_keeps_the_users_changes()
     {
-        // What a Filee before 26 leaves after saving: kind read as Group, TargetFormat dropped, SubPresetIds empty, the rest as it was.
+        // What a TsuFiles before 26 leaves after saving: kind read as Group, TargetFormat dropped, SubPresetIds empty, the rest as it was.
         var presets = BuiltInData.CreatePresets();
         var crop = presets.Single(p => p.Id == "tool-crop");
         crop.Kind = PresetKind.Group;
@@ -1610,9 +1610,9 @@ public partial class UserDataStoreTests
     }
 
     [Fact]
-    public void Back_from_an_older_Filee_compress_pdf_compresses_again_and_keeps_the_users_changes()
+    public void Back_from_an_older_TsuFiles_compress_pdf_compresses_again_and_keeps_the_users_changes()
     {
-        // What a Filee before 20 leaves after saving: the compression level dropped, the rest as it was.
+        // What a TsuFiles before 20 leaves after saving: the compression level dropped, the rest as it was.
         var presets = BuiltInData.CreatePresets();
         var compress = presets.Single(p => p.Id == "compress-pdf");
         compress.Pdf.Compression = PdfCompression.None;

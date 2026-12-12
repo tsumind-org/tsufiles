@@ -12,7 +12,7 @@ public class FlicFormatTests
     [Theory]
     [InlineData("intro.flc")]
     [InlineData("INTRO.FLI")]
-    public void Flic_is_a_video_filee_reads_but_never_writes(string name)
+    public void Flic_is_a_video_tsufiles_reads_but_never_writes(string name)
     {
         var flic = FormatRegistry.Detect(name);
         Assert.NotNull(flic);

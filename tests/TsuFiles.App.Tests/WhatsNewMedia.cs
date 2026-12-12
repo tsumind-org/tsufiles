@@ -135,7 +135,7 @@ public class WhatsNewMedia
     {
         var clip = new Clip();
         // Where a browser picture stands before it is saved (BrowserDrags: placeholder paths named like the file).
-        var (window, vm) = OpenDonut([Path.Combine(Path.GetTempPath(), "Filee", "web", "drop", "1", "sunset.jpg")], clickMode: false);
+        var (window, vm) = OpenDonut([Path.Combine(Path.GetTempPath(), "TsuFiles", "web", "drop", "1", "sunset.jpg")], clickMode: false);
         var donut = window.DonutControl;
         var badge = window.GetVisualDescendants().OfType<Border>().Single(b => b.Name == "DownloadBadge");
         var badgeText = (TextBlock)badge.Child!;
@@ -271,7 +271,7 @@ public class WhatsNewMedia
     private static Clip Crop()
     {
         var clip = new Clip { Quality = 72 };
-        var folder = Directory.CreateTempSubdirectory("filee-whatsnew-crop-").FullName;
+        var folder = Directory.CreateTempSubdirectory("tsufiles-whatsnew-crop-").FullName;
         var clock = System.Diagnostics.Stopwatch.GetTimestamp();
         CropCanvas.Clock = () => clock;
         // Crop on the donut's front (it ships on the back face, where Tab turns the donut): one drop in a short clip.
@@ -669,7 +669,7 @@ public class WhatsNewMedia
     private static Clip Annotate()
     {
         var clip = new Clip { Quality = 74 };
-        var folder = Directory.CreateTempSubdirectory("filee-whatsnew-annotate-").FullName;
+        var folder = Directory.CreateTempSubdirectory("tsufiles-whatsnew-annotate-").FullName;
         var store = AppHost.Get<UserDataStore>();
         var tool = store.FindPreset(BuiltInData.AnnotateId) ?? BuiltInData.AnnotatePresets().Single();
         AnnotateTool.Remember(tool, AnnotateTool.Colors[0], AnnotationWidth.Medium);
@@ -794,7 +794,7 @@ public class WhatsNewMedia
     private static Clip CropVideo()
     {
         var clip = new Clip { Quality = 76 };
-        var folder = Directory.CreateTempSubdirectory("filee-whatsnew-video-").FullName;
+        var folder = Directory.CreateTempSubdirectory("tsufiles-whatsnew-video-").FullName;
         try
         {
             // A 2.39:1 film in a 16:9 frame.
@@ -881,7 +881,7 @@ public class WhatsNewMedia
     private static Clip Sheets()
     {
         var clip = new Clip { Quality = 78 };
-        var folder = Directory.CreateTempSubdirectory("filee-whatsnew-sheets-").FullName;
+        var folder = Directory.CreateTempSubdirectory("tsufiles-whatsnew-sheets-").FullName;
         // Pages per sheet is in the palette, on no donut: put on the PDF donut's front for the clip.
         var pdf = AppHost.Get<UserDataStore>().Profiles.Single(p => p.Id == "pdf");
         var front = pdf.PresetIds.ToList();
@@ -1186,7 +1186,7 @@ public class WhatsNewMedia
         ];
         store.Presets.AddRange(added);
         images.BackPresetIds = ["tool-crop", "rotate", "remove-background", "whatsnew-projects", "whatsnew-references", "tool-image-edit", "zip-all"];
-        var folder = Directory.CreateTempSubdirectory("filee-whatsnew-more-").FullName;
+        var folder = Directory.CreateTempSubdirectory("tsufiles-whatsnew-more-").FullName;
         var clock = System.Diagnostics.Stopwatch.GetTimestamp();
         CropCanvas.Clock = () => clock;
         try
@@ -1651,7 +1651,7 @@ public class WhatsNewMedia
         }
     }
 
-    /// <summary>Avalonia's BackEaseOut (the SoftEase of Filee's styles).</summary>
+    /// <summary>Avalonia's BackEaseOut (the SoftEase of TsuFiles's styles).</summary>
     private static double BackEaseOut(double t)
     {
         var p = 1 - t;

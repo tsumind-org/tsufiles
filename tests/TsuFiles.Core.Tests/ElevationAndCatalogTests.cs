@@ -1,4 +1,4 @@
-// When an elevated Filee counts as cut off from Explorer, and engine statuses checked in the background.
+// When an elevated TsuFiles counts as cut off from Explorer, and engine statuses checked in the background.
 
 using TsuFiles.Core.Conversion;
 using TsuFiles.Core.Platform;
@@ -8,15 +8,15 @@ namespace TsuFiles.Core.Tests;
 public class ElevationStateTests
 {
     [Theory]
-    [InlineData(IntegrityLevel.High, IntegrityLevel.Medium, true)]    // installer run as administrator started Filee
+    [InlineData(IntegrityLevel.High, IntegrityLevel.Medium, true)]    // installer run as administrator started TsuFiles
     [InlineData(IntegrityLevel.System, IntegrityLevel.Medium, true)]
     [InlineData(IntegrityLevel.Medium, IntegrityLevel.Medium, false)] // the normal case
     [InlineData(IntegrityLevel.High, IntegrityLevel.High, false)]     // UAC off: Explorer runs elevated too
-    [InlineData(IntegrityLevel.Medium, IntegrityLevel.High, false)]   // Explorer above Filee: not what this warns about
+    [InlineData(IntegrityLevel.Medium, IntegrityLevel.High, false)]   // Explorer above TsuFiles: not what this warns about
     [InlineData(IntegrityLevel.High, IntegrityLevel.Unknown, false)]  // no Explorer (another shell)
     [InlineData(IntegrityLevel.Unknown, IntegrityLevel.Medium, false)]
     [InlineData(IntegrityLevel.MediumPlus, IntegrityLevel.Medium, false)]
-    public void Only_an_administrator_Filee_above_Explorer_is_cut_off(IntegrityLevel process, IntegrityLevel shell, bool cutOff) =>
+    public void Only_an_administrator_TsuFiles_above_Explorer_is_cut_off(IntegrityLevel process, IntegrityLevel shell, bool cutOff) =>
         Assert.Equal(cutOff, new ElevationState(process, shell, Elevated: process >= IntegrityLevel.High).ShellCannotReachApp);
 
     [Fact]

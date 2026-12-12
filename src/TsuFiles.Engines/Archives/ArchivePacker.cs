@@ -33,7 +33,7 @@ internal sealed class ArchivePacker(SevenZip? sevenZip)
     {
         var dir = Path.GetDirectoryName(Path.GetFullPath(outputPath))!;
         Directory.CreateDirectory(dir);
-        var temp = Path.Combine(dir, $".{Path.GetFileName(outputPath)}.filee-{Guid.NewGuid().ToString("N")[..8]}.tmp");
+        var temp = Path.Combine(dir, $".{Path.GetFileName(outputPath)}.tsufiles-{Guid.NewGuid().ToString("N")[..8]}.tmp");
         try
         {
             switch (format)

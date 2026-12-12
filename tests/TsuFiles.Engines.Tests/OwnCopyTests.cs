@@ -1,5 +1,5 @@
 // A copy of an optional engine the user already has (Settings → Engines → "Use my copy…") is found from the program
-// they picked, wins over Filee's download, and is refused when its folder lacks a program the engine needs.
+// they picked, wins over TsuFiles's download, and is refused when its folder lacks a program the engine needs.
 
 using TsuFiles.Engines.Ebooks;
 using TsuFiles.Engines.Infrastructure;
@@ -12,7 +12,7 @@ namespace TsuFiles.Engines.Tests;
 [Collection("EngineEnvironment")] // OwnCopies is process-wide
 public sealed class OwnCopyTests : IDisposable
 {
-    private readonly string _folder = Directory.CreateTempSubdirectory("filee-own-").FullName;
+    private readonly string _folder = Directory.CreateTempSubdirectory("tsufiles-own-").FullName;
 
     public void Dispose()
     {
@@ -29,7 +29,7 @@ public sealed class OwnCopyTests : IDisposable
     }
 
     [Fact]
-    public void The_users_own_copy_wins_over_filees_download()
+    public void The_users_own_copy_wins_over_tsufiles_download()
     {
         var ffmpeg = Program(Path.Combine("ffmpeg", "bin", EngineEnvironment.ProgramName("ffmpeg.exe")));
         var ffprobe = Program(Path.Combine("ffmpeg", "bin", EngineEnvironment.ProgramName("ffprobe.exe")));
@@ -72,7 +72,7 @@ public sealed class EngineEnvironmentCollection;
 [Collection("EngineEnvironment")] // changes PATH and the system-copy cache
 public sealed class SystemCopyTests : IDisposable
 {
-    private readonly string _folder = Directory.CreateTempSubdirectory("filee-path-").FullName;
+    private readonly string _folder = Directory.CreateTempSubdirectory("tsufiles-path-").FullName;
     private readonly string? _path = Environment.GetEnvironmentVariable("PATH");
 
     public void Dispose()
@@ -83,7 +83,7 @@ public sealed class SystemCopyTests : IDisposable
     }
 
     [Fact]
-    public void A_tool_on_the_path_is_found_when_filee_has_no_copy()
+    public void A_tool_on_the_path_is_found_when_tsufiles_has_no_copy()
     {
         File.WriteAllBytes(Path.Combine(_folder, EngineEnvironment.ProgramName("ffmpeg.exe")), [0x4D, 0x5A]);
         File.WriteAllBytes(Path.Combine(_folder, EngineEnvironment.ProgramName("ffprobe.exe")), [0x4D, 0x5A]);
@@ -137,7 +137,7 @@ public sealed class SystemCopyTests : IDisposable
         Assert.SkipUnless(OperatingSystem.IsWindows(), "version.ini is read on Windows only");
         // Any program with a version resource stands in for soffice.exe.
         var program = Environment.ProcessPath!;
-        var folder = Directory.CreateTempSubdirectory("filee-lo-version-").FullName;
+        var folder = Directory.CreateTempSubdirectory("tsufiles-lo-version-").FullName;
         try
         {
             File.WriteAllText(Path.Combine(folder, "version.ini"), "[Version]\nVendor=The Document Foundation\n");

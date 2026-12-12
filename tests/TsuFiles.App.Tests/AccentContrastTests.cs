@@ -405,7 +405,7 @@ public class AccentContrastTests
     {
         // Material You turns the grey swatch into its monochrome palette: the accent is near white, the swatch stays grey.
         var service = Theme();
-        var directory = Directory.CreateTempSubdirectory("filee-swatch-test-").FullName;
+        var directory = Directory.CreateTempSubdirectory("tsufiles-swatch-test-").FullName;
         var store = new UserDataStore(directory);
         store.Load();
         store.Settings.Theme.Style = ThemeStyle.Soft; // TsuFiles: bản cài mới là Cú đêm, ẩn bảng màu nhấn

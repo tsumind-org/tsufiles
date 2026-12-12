@@ -1,4 +1,4 @@
-// TSUFILES_DATA_DIR moves the data folder, so a development or test copy never reads or writes the user's own Filee.
+// TSUFILES_DATA_DIR moves the data folder, so a development or test copy never reads or writes the user's own TsuFiles.
 
 using TsuFiles.Core.Settings;
 
@@ -38,5 +38,5 @@ public class DataDirectoryTests
 
     [Fact]
     public void A_relative_folder_is_made_absolute() =>
-        Assert.Equal(Path.Combine(Environment.CurrentDirectory, "filee-test"), UserDataStore.DirectoryFrom("filee-test"));
+        Assert.Equal(Path.Combine(Environment.CurrentDirectory, "tsufiles-test"), UserDataStore.DirectoryFrom("tsufiles-test"));
 }

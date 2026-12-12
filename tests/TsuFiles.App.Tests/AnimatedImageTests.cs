@@ -14,7 +14,7 @@ namespace TsuFiles.App.Tests;
 [Collection("Motion")]
 public sealed class AnimatedImageTests : IDisposable
 {
-    private readonly string _folder = Directory.CreateTempSubdirectory("filee-animated-").FullName;
+    private readonly string _folder = Directory.CreateTempSubdirectory("tsufiles-animated-").FullName;
 
     public void Dispose()
     {

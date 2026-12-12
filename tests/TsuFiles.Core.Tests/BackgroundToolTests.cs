@@ -1,6 +1,6 @@
 // "Add background": settings schema 64 brings the tool to existing libraries (in the palette only, after Annotate), its
 // look is kept in the tool apart from the conversion's and read leniently, the conversion it starts carries the look
-// and is applied once, a route that can't is refused, History offers no Retry an older Filee would run without it, and
+// and is applied once, a route that can't is refused, History offers no Retry an older TsuFiles would run without it, and
 // a picture of one's own never leaves in an export.
 
 using System.Text.Json;
@@ -61,7 +61,7 @@ public class BackgroundToolTests
         Assert.True(SettingsMigrations.ApplyToLibrary(63, presets, profiles));
         Assert.Equal(BuiltInData.BackgroundId, presets[^1].Id);
 
-        // Already there (a library a newer Filee saved): nothing changes.
+        // Already there (a library a newer TsuFiles saved): nothing changes.
         var count = presets.Count;
         Assert.False(SettingsMigrations.ApplyToLibrary(63, presets, profiles));
         Assert.Equal(count, presets.Count);
@@ -96,13 +96,13 @@ public class BackgroundToolTests
     }
 
     [Theory]
-    [InlineData("\"kind\": \"Color\"", "\"kind\": \"Pattern\"")]          // a kind a newer Filee knows
+    [InlineData("\"kind\": \"Color\"", "\"kind\": \"Pattern\"")]          // a kind a newer TsuFiles knows
     [InlineData("\"kind\": \"Color\"", "\"kind\": 7")]
     [InlineData("\"canvas\": \"Portrait\"", "\"canvas\": \"Story\"")]
     [InlineData("\"color\": \"#123456\"", "\"color\": null")]
     [InlineData("\"from\": \"#8EC5FC\"", "\"from\": \"blue-ish\"")]
     [InlineData("\"to\": \"#E0C3FC\"", "\"to\": 12")]
-    public void A_look_edited_by_hand_or_by_a_newer_Filee_is_read_and_made_whole(string written, string edited)
+    public void A_look_edited_by_hand_or_by_a_newer_TsuFiles_is_read_and_made_whole(string written, string edited)
     {
         var tool = Tool();
         BackgroundTool.Remember(tool, new BackdropOptions { Kind = BackdropKind.Color, Color = "#123456", Canvas = BackdropCanvas.Portrait });
@@ -132,7 +132,7 @@ public class BackgroundToolTests
     }
 
     [Fact]
-    public void A_failed_conversion_with_a_background_offers_no_retry_an_older_Filee_would_run_without_it()
+    public void A_failed_conversion_with_a_background_offers_no_retry_an_older_TsuFiles_would_run_without_it()
     {
         var job = new ConversionJob(["shot.png"], BackgroundTool.ConversionOf(Tool(), new BackdropOptions()), "Add background");
         job.Files[0].State = FileState.Failed;

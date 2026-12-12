@@ -49,7 +49,7 @@ public static class PageRange
     }
 
     /// <summary>
-    /// Checks a range typed by hand (the "Choose pages" window, <c>filee convert --pages</c>), which
+    /// Checks a range typed by hand (the "Choose pages" window, <c>tsufiles convert --pages</c>), which
     /// <see cref="Parse"/> would quietly make the best of: every part must be a page number or a span of them, from 1,
     /// and none past the last page when <paramref name="pageCount"/> is known. What a keyboard in another language
     /// types is read too: other digits (Devanagari, Arabic-Indic, Thai, full-width), en, em and full-width dashes,

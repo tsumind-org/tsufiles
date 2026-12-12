@@ -284,7 +284,7 @@ public class GeoShapefileTests(EngineFixture fx) : IClassFixture<EngineFixture>
     }
 
     [Fact]
-    public async Task A_projection_filee_cannot_convert_is_refused_naming_it()
+    public async Task A_projection_tsufiles_cannot_convert_is_refused_naming_it()
     {
         const string laea = """PROJCS["ETRS89_LAEA_Europe",GEOGCS["GCS_ETRS_1989",DATUM["D_ETRS_1989",SPHEROID["GRS_1980",6378137.0,298.257222101]],PRIMEM["Greenwich",0.0],UNIT["Degree",0.0174532925199433]],PROJECTION["Lambert_Azimuthal_Equal_Area"],PARAMETER["False_Easting",4321000.0],PARAMETER["False_Northing",3210000.0],PARAMETER["Central_Meridian",10.0],PARAMETER["Latitude_Of_Origin",52.0],UNIT["Meter",1.0]]""";
         var (key, detail) = await fx.ConvertFailsAsync(NewShapefile(new ShapefileBuilder(1).Point(4321000, 3210000), laea), "geojson");

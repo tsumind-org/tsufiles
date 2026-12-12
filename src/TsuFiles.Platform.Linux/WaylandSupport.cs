@@ -9,9 +9,9 @@ public static class WaylandSupport
     /// Whether the native Wayland backend (Avalonia.Wayland) is opted into: on Linux, with <c>TSUFILES_USE_WAYLAND=1</c>
     /// and a Wayland display to connect to. Otherwise TsuFiles runs through X11 or XWayland.
     /// </summary>
-    public static bool IsNativeWaylandRequested(bool isLinux, string? fileeUseWayland, string? waylandDisplay) =>
+    public static bool IsNativeWaylandRequested(bool isLinux, string? useWaylandVariable, string? waylandDisplay) =>
         isLinux
-        && string.Equals(fileeUseWayland, "1", StringComparison.Ordinal)
+        && string.Equals(useWaylandVariable, "1", StringComparison.Ordinal)
         && !string.IsNullOrEmpty(waylandDisplay);
 
     /// <summary><see cref="IsNativeWaylandRequested(bool, string?, string?)"/> for this process.</summary>

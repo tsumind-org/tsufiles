@@ -35,3 +35,45 @@
 ^[^:]*:[0-9]*:.*\(tsudev\.\(Files\|TsuFiles\)\|scoop install tsudev/\)
 # REL1 R3 (DP-0005): tuyên bố liên tục khoá BẮT BUỘC ghi tên cũ (rename.brand_from "TsuDEV", khuôn templates/lien-tuc-khoa)
 ^docs/key-continuity/tsufiles\.json:[0-9]*:
+
+# --- Tên cũ Filee (Phase DT2, phiếu HD-0009/KN-0035; quét bằng NAMING_OLD) ---
+# Đóng băng ở 2.4.1 (ADR-0008, Linux/macOS tạm dừng): script cài, tiện ích GNOME và test của chúng giữ nguyên văn
+^installer/\(linux\|macos\)/
+^tests/gnome/
+# Vân tay gitleaks chứa đường dẫn commit lịch sử; khai upstream; lịch sử ADR
+^\.gitleaksignore:
+^\.standards-upstream:
+^docs/adr/
+# Ghi công repo gốc (MIT) và tên bản Filee làm nền (VERSIONING.md 2.3: "Dựa trên Filee 2.4.x")
+^[^:]*:[0-9]*:.*KnifeLemon/Filee
+^[^:]*:[0-9]*:.*\(Dựa trên Filee\|UpstreamName\|Filee {ForkDefaults\.UpstreamBaseVersion}\|Filee gốc\|bản Filee\|Filee 1\.[0-9x]\|Filee 2\.[0-9]\|upstream Filee\|Filee upstream\)
+# Định danh bản đã cài 2.4.0-vn.* / Filee gốc mà Setup, updater, di trú dữ liệu còn đọc hoặc dọn (đổi là gãy nâng cấp):
+# tệp chạy, lối tắt, bundle, gói Explorer đã đăng ký (tên gói + DLL + publisher + verb), giá trị registry của Setup,
+# dấu cài đặt/engine trên đĩa, tiền tố tệp danh sách của DLL Explorer, nhật ký cũ, lệnh dòng lệnh cũ, mục desktop Linux cũ
+^[^:]*:[0-9]*:.*\(Filee\.exe\|Filee\.lnk\|Filee\.app\|Filee\.workflow\|com\.filee\.app\|FileeExplorerMenu\|Filee\.ExplorerMenu\|CN=Filee\|ConvertWithFilee\|Filee Setup:\)
+^[^:]*:[0-9]*:.*\(\.filee-package\|\.filee-component\|\.filee-watch-\|\.filee-upgrade-token\|Filee-convert-\|filee-\*\.log\|filee-yyyyMMdd\|filee-cli\|filee\.cmd\|filee\.desktop\|filee\.nemo_action\|"filee-convert"\|FILEE-PAYLOAD\)
+# Tên tệp phát hành của bản cũ mà updater 2.4.x đọc (Filee-<ver>-win-Setup.exe, -SHA256SUMS.txt...)
+^[^:]*:[0-9]*:.*Filee-[0-9][0-9.]*\(-vn\.[0-9]\)\?-\(win\|linux\|SHA256SUMS\|osx\|macos\)
+# Thư mục dữ liệu/cài đặt của bản cũ (%APPDATA%\Filee, %LOCALAPPDATA%\Filee, Program Files\Filee, ~/.local/share/filee, /opt/Filee)
+^[^:]*:[0-9]*:.*\(\\Filee\|\\\\Filee\|share/filee\|cache/filee\|/opt/Filee\|/apps/Filee\|paths\.LocalAppData, "Filee"\)
+# Hằng tên cũ dùng để dọn mục khởi động/menu cổ điển của bản cũ
+^[^:]*:[0-9]*:.*\(LegacyAppName = "Filee"\|LegacyDataDirectoryName\|shell\\\\Filee\|shell\\Filee\)
+# Mã định danh UID/thuộc tính trong tệp đầu ra (đổi là lệch với tệp người dùng đã xuất)
+^[^:]*:[0-9]*:.*@filee"
+^[^:]*:[0-9]*:.*\(\.filee-copy-\|root, "filee"\|"Id", "Filee"\|Filee\.iss\|filee\.sh\|tên cũ "Filee"\)
+# Chú thích mô tả chính phần tương thích với bản 2.4.0-vn.* (tên cũ cần nêu đúng để người đọc hiểu)
+^[^:]*:[0-9]*:.*2\.4\.0-vn[^:]*Filee
+# Tệp ánh xạ tên cũ -> mới (Brand() thay chữ "Filee" trong chuỗi upstream) và trang/tập lệnh Bản quyền ghi công dự án gốc
+^src/TsuFiles\.Core/ForkDefaults\.cs:
+^website/src/pages/ban-quyen\.astro:
+^website/scripts/tac-gia\.mjs:
+# Trình khởi chạy "Filee" trong gói Linux mà updater 2.4.0-vn.1 gọi (ADR-0003 mục 5; Linux đóng băng ở 2.4.1, ADR-0008)
+^build/\(build\|smoke\)-portable\.ps1:
+# Test dành riêng cho ca nâng cấp/tương thích: dữ liệu mô phỏng bản cũ phải mang đúng tên cũ (phiếu HD-0009 mục 2)
+^tests/TsuFiles\.Core\.Tests/\(ForkBrandingTests\|LegacyDataMigrationTests\|UpgradeFrom241Tests\)\.cs:
+^tests/TsuFiles\.Platform\.Tests/LinuxInstallerTests\.cs:
+^tests/TsuFiles\.App\.Tests/LegacyUpdaterCompatTests\.cs:
+^[^:]*:[0-9]*:.*Filee-{{version}}
+^[^:]*:[0-9]*:.*\(Filee_1_\|Filee-{version}\|UID:.*@filee\)
+# Test cổng tên: kiểm chuỗi giao diện/trợ giúp không còn chữ "Filee"/lệnh "filee" (phải chứa chính chữ đó)
+^tests/TsuFiles\.Cli\.Tests/ForkLanguageTests\.cs:

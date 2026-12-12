@@ -56,7 +56,7 @@ public sealed class Installer(SetupContext context, SetupPayload payload)
             var velopack = !choices.Portable && VelopackInstall.Exists(Paths);
 
             progress?.Report(new SetupProgress(SetupStep.Closing, 0.08));
-            CloseFilee(folder, choices.ForceClose, velopack, ref closedApp);
+            CloseApp(folder, choices.ForceClose, velopack, ref closedApp);
             cancellation.ThrowIfCancellationRequested();
 
             if (velopack)
@@ -229,7 +229,7 @@ public sealed class Installer(SetupContext context, SetupPayload payload)
     /// </summary>
     /// <param name="closedApp">TsuFiles (CN2c-3): set to true before TsuFiles, which was running, is asked to exit (so an error
     /// after that still reopens it), back to false when it is still running at the end.</param>
-    private void CloseFilee(string folder, bool force, bool velopack, ref bool closedApp)
+    private void CloseApp(string folder, bool force, bool velopack, ref bool closedApp)
     {
         var exe = SetupNames.AppExeIn(folder); // TsuFiles: Filee.exe of 2.4.0-vn.* until this update swaps it
 

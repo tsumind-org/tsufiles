@@ -1,5 +1,5 @@
 // "Pixelate / blur": where a part lies in pixels, how large the squares or the blur are and which square a pixel is in,
-// the conversion the tool becomes, how it is saved (and read by an older Filee), the job queue covering the parts once
+// the conversion the tool becomes, how it is saved (and read by an older TsuFiles), the job queue covering the parts once
 // and never handing the picture over uncovered, and the tool arriving in libraries from before it (settings schema 52).
 
 using System.Text.Json;
@@ -153,7 +153,7 @@ public class HideToolTests
         Assert.False(HideTool.CanHide("mp4"));
     }
 
-    // ───────────────────────── Saved, and read by an older Filee ─────────────────────────
+    // ───────────────────────── Saved, and read by an older TsuFiles ─────────────────────────
 
     [Fact]
     public void The_choice_is_saved_by_name_and_the_parts_never_reach_a_saved_tool()
@@ -199,7 +199,7 @@ public class HideToolTests
     }
 
     [Fact]
-    public void A_style_from_a_newer_Filee_reads_as_pixelate_instead_of_failing_the_whole_file()
+    public void A_style_from_a_newer_TsuFiles_reads_as_pixelate_instead_of_failing_the_whole_file()
     {
         var json = JsonSerializer.Serialize(new List<Preset> { Tool() }, TsuFilesJsonContext.Default.ListPreset)
             .Replace("\"hideStyle\": \"Pixelate\"", "\"hideStyle\": \"Smudge\"", StringComparison.Ordinal);
@@ -209,7 +209,7 @@ public class HideToolTests
     }
 
     [Fact]
-    public void Every_new_option_is_a_field_of_its_own_so_an_older_Filee_reads_the_presets_as_before()
+    public void Every_new_option_is_a_field_of_its_own_so_an_older_TsuFiles_reads_the_presets_as_before()
     {
         // 2.1.0 crashes on a value its enums don't know: the tool only adds new fields (which it skips) and a tool name
         // (which it greys out), and leaves every value it knows as it was.
@@ -226,7 +226,7 @@ public class HideToolTests
     }
 
     [Fact]
-    public void A_failed_conversion_with_hidden_parts_offers_no_retry_an_older_Filee_would_run_without_them()
+    public void A_failed_conversion_with_hidden_parts_offers_no_retry_an_older_TsuFiles_would_run_without_them()
     {
         var conversion = HideTool.ConversionOf(Tool(), BuiltInData.SameAsSource, [Area(0.1, 0.1, 0.2, 0.2)]);
         var job = new ConversionJob(["shot.png"], conversion, "Pixelate / blur");
@@ -379,9 +379,9 @@ public class HideToolTests
     }
 
     [Fact]
-    public void Back_from_a_Filee_before_2_1_the_tool_hides_parts_again_and_keeps_the_users_changes()
+    public void Back_from_a_TsuFiles_before_2_1_the_tool_hides_parts_again_and_keeps_the_users_changes()
     {
-        // A Filee before 45 (2.0) drops the tool's name: the tool reads as a crop there and is saved so.
+        // A TsuFiles before 45 (2.0) drops the tool's name: the tool reads as a crop there and is saved so.
         var presets = BuiltInData.CreatePresets();
         var hide = presets.Single(p => p.Id == "tool-hide");
         hide.Tool = null;

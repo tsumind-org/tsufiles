@@ -440,7 +440,7 @@ bản cài theo máy hiện UAC); lỗi tải mở trang tải trong trình duy�
 Nghiệm thu: Setup/App/Core tests xanh; test nâng cấp 2.4.1 → bản mới giữ đủ cài đặt/preset/lịch sử; cổng 5e đạt (không LƯU Ý
 `install_scope`/`silent_update`); kiểm tay trên Windows thật: cài không UAC, cập nhật không cửa sổ Setup, gỡ không xoá dữ liệu.
 
-## Phase DT2 - Hết tên cũ Filee ngoài định danh tương thích (phiếu HD-0009 + KN-0035, đo 08/12/2026)
+## Phase DT2 - Hết tên cũ Filee ngoài định danh tương thích (phiếu HD-0009 + KN-0035, đo 08/12/2026) - XONG 12/12
 
 Đo 08/12/2026 (bộ quy ước v13.62.0): `NAMING_OLD='Filee' NAMING_STRICT=1 .standards/scripts/check-naming.sh` đỏ 1199 dòng. Quét không phân
 biệt hoa/thường theo chuỗi con nên ~30 dòng là dương tính giả (`FileExists`, `AddFileEntry`, `MoveFileEx`, `RebuildProfileEditor`,
@@ -448,17 +448,23 @@ biệt hoa/thường theo chuỗi con nên ~30 dòng là dương tính giả (`F
 Engines 148, Platform 122, Setup 121, Cli 15), `src/` ~150, `installer/linux` + `macos` 71 (tạm dừng ở 2.4.1, ADR-0008), `.gitleaksignore` 21
 (vân tay chứa đường dẫn), `docs/ARCHITECTURE.md` 14. Không tìm-thay hàng loạt (phiếu HD-0009 mục 2).
 
-- [ ] DT2a - Khai phần GIỮ trong `allowlist-legacy.txt` (mẫu hẹp, có chú thích lý do): định danh tương thích bản đã cài 2.4.0-vn.* (thư mục
+- [x] DT2a - Khai phần GIỮ trong `allowlist-legacy.txt` (mẫu hẹp, có chú thích lý do): định danh tương thích bản đã cài 2.4.0-vn.* (thư mục
       dữ liệu `Filee`, dấu `.filee-package`/`com.filee.app`, `filee-cli`, tiền tố `Filee-convert-`, nhật ký `filee-*.log`, tên bộ cài cũ
       `Filee-*-Setup.exe` mà updater đọc), `.gitleaksignore`, `installer/linux|macos` (đóng băng 2.4.1), chú thích nguồn `KnifeLemon/Filee`.
       Thêm bước cổng vào `security.yml` ở chế độ cảnh báo (chưa `STRICT`). Bộ quy ước >= 13.64.0: `check-naming.sh` tự đọc
       `naming-old.txt` ở gốc repo - CHỈ tạo tệp này ở DT2d (tạo sớm thì cổng CI `NAMING_STRICT=1` hiện có đỏ ngay); DT2a truyền `NAMING_OLD`.
-- [ ] DT2b - `src/`: đổi định danh nội bộ + chú thích (`fileeExe`, `fileeDir`, `CloseFilee`, `FileeExplorerMenu` nếu không phải tên DLL đã
+- [x] DT2b - `src/`: đổi định danh nội bộ + chú thích (`fileeExe`, `fileeDir`, `CloseFilee`, `FileeExplorerMenu` nếu không phải tên DLL đã
       đăng ký với Explorer...). Build + toàn bộ test xanh.
-- [ ] DT2c - `tests/`: đổi tên biến, dữ liệu thử, tên test (chia PR theo dự án test). Giữ chuỗi mô phỏng dữ liệu cũ khi test chính là ca nâng cấp.
-- [ ] DT2d - Tài liệu (`docs/`, README), rồi bật `NAMING_STRICT=1` cho `NAMING_OLD` trong CI; thử thêm một dòng `Filee` mới ⇒ cổng đỏ (KN-0035).
+- [x] DT2c - `tests/`: đổi tên biến, dữ liệu thử, tên test (chia PR theo dự án test). Giữ chuỗi mô phỏng dữ liệu cũ khi test chính là ca nâng cấp.
+- [x] DT2d - Tài liệu (`docs/`, README), rồi bật `NAMING_STRICT=1` cho `NAMING_OLD` trong CI; thử thêm một dòng `Filee` mới ⇒ cổng đỏ (KN-0035).
 
 Nghiệm thu: lệnh cổng với mẫu trên thoát 0 ở CI chế độ nghiêm; build + test xanh; mọi dòng giữ có lý do trong allowlist.
+
+Kết quả 12/12 (một PR cho cả DT2a-d): allowlist khai phần giữ theo nhóm có lý do (đóng băng Linux/macOS, ghi công upstream, định danh bản
+đã cài, tệp phát hành cũ updater đọc, thư mục dữ liệu cũ, test ca nâng cấp); `src/` đổi tên tạm nội bộ, chú thích, biến (`.tsufiles-tmp`,
+`CloseApp`...), `.filee-copy-` vẫn được nhận là thư mục tạm còn sót của bản 2.4.x; ~520 dòng test đổi tên. `naming-old.txt` có mẫu
+`filee(?!x|ntr|rr|dit)` nên bước CI `check-naming` sẵn có (STRICT) quét luôn tên Filee - không cần sửa workflow (thay bước "cảnh báo" của
+DT2a). Thử một dòng `// Filee mới` ⇒ cổng đỏ 1 dòng. UID lịch `@filee` giữ (đổi là lệch tệp `.ics` người dùng đã xuất).
 
 ## Phase REL1 - Phát hành bản kế (bản đầu khuôn `26.M.DDNN`, cài theo người dùng, cập nhật một chạm) (lập 09/12/2026)
 

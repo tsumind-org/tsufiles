@@ -7,7 +7,7 @@ namespace TsuFiles.Engines.Tests;
 
 public sealed class PortableEngineTests : IDisposable
 {
-    private readonly string _root = Directory.CreateTempSubdirectory("filee-portable-").FullName;
+    private readonly string _root = Directory.CreateTempSubdirectory("tsufiles-portable-").FullName;
 
     public void Dispose() => Directory.Delete(_root, recursive: true);
 

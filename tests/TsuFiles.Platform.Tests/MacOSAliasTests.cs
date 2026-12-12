@@ -1,4 +1,4 @@
-// Finder aliases dropped on Filee convert the file they point to, like Windows shortcuts (#159).
+// Finder aliases dropped on TsuFiles convert the file they point to, like Windows shortcuts (#159).
 
 using TsuFiles.Platform.MacOS;
 
@@ -10,7 +10,7 @@ namespace TsuFiles.Platform.Tests;
 public sealed class MacOSAliasTests : IDisposable
 {
     // The temporary folder is under /var, a symbolic link to /private/var, and a resolved alias gives the real path.
-    private readonly string _folder = RealPath(Directory.CreateTempSubdirectory("filee-alias-").FullName);
+    private readonly string _folder = RealPath(Directory.CreateTempSubdirectory("tsufiles-alias-").FullName);
 
     private static string RealPath(string path) =>
         path.StartsWith("/var/", StringComparison.Ordinal) ? "/private" + path : path;

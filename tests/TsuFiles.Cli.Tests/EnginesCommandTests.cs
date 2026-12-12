@@ -13,8 +13,8 @@ namespace TsuFiles.Cli.Tests;
 [Collection("Cli")] // EngineEnvironment.OwnCopies and SearchSystem are process-wide, as in CliTests
 public sealed class EnginesCommandTests : IDisposable
 {
-    private readonly string _settings = Directory.CreateTempSubdirectory("filee-engines-settings-").FullName;
-    private readonly string _root = Directory.CreateTempSubdirectory("filee-engines-root-").FullName;
+    private readonly string _settings = Directory.CreateTempSubdirectory("tsufiles-engines-settings-").FullName;
+    private readonly string _root = Directory.CreateTempSubdirectory("tsufiles-engines-root-").FullName;
     private readonly bool _searchSystem = EngineEnvironment.SearchSystem;
     private readonly FakeServer _server = new();
     private readonly Dictionary<string, EngineComponent> _components = [];
@@ -84,7 +84,7 @@ public sealed class EnginesCommandTests : IDisposable
     private static string[] Names(JsonElement element) => element.EnumerateObject().Select(p => p.Name).ToArray();
 
     [Fact]
-    public async Task The_list_shows_every_package_with_what_Filee_can_download_here()
+    public async Task The_list_shows_every_package_with_what_TsuFiles_can_download_here()
     {
         var (code, output, _) = await Run("engines", "--json");
         Assert.Equal(0, code);
@@ -173,7 +173,7 @@ public sealed class EnginesCommandTests : IDisposable
     }
 
     [Fact]
-    public async Task A_package_another_Filee_is_installing_fails_without_a_download()
+    public async Task A_package_another_TsuFiles_is_installing_fails_without_a_download()
     {
         var locks = Directory.CreateDirectory(Path.Combine(_root, ".downloads", "locks")).FullName;
         using (new FileStream(Path.Combine(locks, "tesseract.lock"), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None))
@@ -196,7 +196,7 @@ public sealed class EnginesCommandTests : IDisposable
     }
 
     [Fact]
-    public async Task Remove_takes_Filees_download_and_nothing_else()
+    public async Task Remove_takes_TsuFiles_download_and_nothing_else()
     {
         Assert.Equal(0, (await Run("engines", "install", "tesseract")).Code);
         var (code, output, _) = await Run("engines", "remove", "tesseract", "--json");
@@ -215,7 +215,7 @@ public sealed class EnginesCommandTests : IDisposable
     [Fact]
     public async Task The_users_own_copy_is_listed_and_neither_replaced_nor_removed()
     {
-        var own = Directory.CreateTempSubdirectory("filee-own-tesseract-").FullName;
+        var own = Directory.CreateTempSubdirectory("tsufiles-own-tesseract-").FullName;
         try
         {
             var program = Path.Combine(own, EngineEnvironment.OwnCopyPrograms["tesseract"][0]);
@@ -235,7 +235,7 @@ public sealed class EnginesCommandTests : IDisposable
             var row = (await Run("engines")).Output.Split('\n').Single(l => l.StartsWith("tesseract ", StringComparison.Ordinal));
             Assert.Contains("own copy", row);
             // No version for the user's own copy. The folder is left out of the look: its random temporary name can hold
-            // "1.0" itself (filee-own-tesseract-i013i3n1.0jp failed main on 27/11/2026).
+            // "1.0" itself (tsufiles-own-tesseract-i013i3n1.0jp failed main on 27/11/2026).
             Assert.DoesNotContain("1.0", row.Replace(own, "", StringComparison.Ordinal));
 
             (code, output, _) = await Run("engines", "install", "tesseract", "--json");

@@ -1,5 +1,5 @@
 // macOS asks for Accessibility with its own alert once, not at every start (#316): after an update of the ad-hoc
-// signed app the list can show Filee switched on while macOS still denies it, so the alert kept coming back.
+// signed app the list can show TsuFiles switched on while macOS still denies it, so the alert kept coming back.
 
 using TsuFiles.App.Services.Triggers;
 using TsuFiles.Core.Settings;
@@ -11,7 +11,7 @@ public class AccessibilityPromptTests
     [Fact]
     public void The_alert_is_shown_once_and_not_at_later_starts()
     {
-        var directory = Directory.CreateTempSubdirectory("filee-accessibility-").FullName;
+        var directory = Directory.CreateTempSubdirectory("tsufiles-accessibility-").FullName;
         try
         {
             var store = new UserDataStore(directory);

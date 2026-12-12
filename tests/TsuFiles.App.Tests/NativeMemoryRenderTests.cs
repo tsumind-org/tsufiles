@@ -26,7 +26,7 @@ public class NativeMemoryRenderTests
     public async Task Rendering_and_saving_frames_survive_idle_trims_and_compacting_collections()
     {
         TestServices.EnsureInitialized("en");
-        var folder = Directory.CreateTempSubdirectory("filee-native-render-").FullName;
+        var folder = Directory.CreateTempSubdirectory("tsufiles-native-render-").FullName;
         try
         {
             var pictures = new[] { MagickColors.Coral, MagickColors.Teal }.Select((color, i) =>

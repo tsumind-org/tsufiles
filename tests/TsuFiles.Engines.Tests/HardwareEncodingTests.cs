@@ -1,6 +1,6 @@
 // Hardware video encoding: which encoders are tried where, their options (no GPU or FFmpeg needed), the software retry
 // when a hardware encode fails, and the time limit of FFmpeg's quick queries. Real hardware encodes run only on a
-// computer with a working GPU encoder and Filee's FFmpeg; CI has neither, so those tests skip there.
+// computer with a working GPU encoder and TsuFiles's FFmpeg; CI has neither, so those tests skip there.
 
 using System.Collections.Concurrent;
 using System.Diagnostics;
@@ -394,7 +394,7 @@ public class HardwareEncodingTests(EngineFixture fx) : IClassFixture<EngineFixtu
         var logger = new ListLogger();
         var converter = new FfmpegConverter(logger)
         {
-            SelectHardware = (_, codec, _, _, _) => Task.FromResult<HardwareEncoder?>(new HardwareEncoder($"{codec}_filee_missing", HardwareApi.Nvenc)),
+            SelectHardware = (_, codec, _, _, _) => Task.FromResult<HardwareEncoder?>(new HardwareEncoder($"{codec}_tsufiles_missing", HardwareApi.Nvenc)),
         };
         Assert.True(converter.GetStatus().IsAvailable);
 
@@ -402,7 +402,7 @@ public class HardwareEncodingTests(EngineFixture fx) : IClassFixture<EngineFixtu
             null, CancellationToken.None);
 
         Assert.Equal("h264", await CodecOfAsync(Assert.Single(outputs)));
-        Assert.Contains(logger.Entries, e => e.Level == LogLevel.Warning && e.Message.Contains("h264_filee_missing", StringComparison.Ordinal));
+        Assert.Contains(logger.Entries, e => e.Level == LogLevel.Warning && e.Message.Contains("h264_tsufiles_missing", StringComparison.Ordinal));
     }
 
     /// <summary>Runs only where a GPU encoder works (e.g. a laptop with Intel graphics); CI has none.</summary>

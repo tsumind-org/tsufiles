@@ -51,7 +51,7 @@ public class PdfSheetPresetTests
     }
 
     [Fact]
-    public void Schema_63_puts_the_option_back_when_an_older_filee_dropped_it()
+    public void Schema_63_puts_the_option_back_when_an_older_tsufiles_dropped_it()
     {
         var presets = BuiltInData.CreatePresets();
         var stripped = presets.Single(p => p.Id == "pdf-nup-6");
