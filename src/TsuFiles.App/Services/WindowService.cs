@@ -882,9 +882,9 @@ public sealed class WindowService(ILocalizer loc, IServiceProvider services, Mem
     {
         if (_updateNotice is { IsVisible: true })
             return Task.CompletedTask;
-        // Modal khoá đã ẩn vào khay (nút X) trong lúc tải: hiện lại, lỗi và Thử lại nằm trên chính nó.
-        if (LockDialog is { IsVisible: false } locked)
-            locked.Show();
+        // Modal khoá đã ẩn vào khay (nút X) hoặc thu nhỏ trong lúc tải: đưa lên lại, lỗi và Thử lại nằm trên chính nó.
+        if (services.GetService<ForcedUpdateService>()?.ActivateIfBlocked() == true)
+            return Task.CompletedTask;
         ShowUpdateProgress(services.GetRequiredService<UpdateService>());
         return Task.CompletedTask;
     }
