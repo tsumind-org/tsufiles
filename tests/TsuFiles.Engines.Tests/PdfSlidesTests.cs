@@ -1,5 +1,5 @@
 // PDF → PPTX with a picture of each page on its own slide: slide count and size, pictures fitted and centred, the page
-// range, the speaker notes, the Open XML SDK validator, Filee's own PPTX reader as a second reader, clear failures, and
+// range, the speaker notes, the Open XML SDK validator, TsuFiles's own PPTX reader as a second reader, clear failures, and
 // routes: the picture deck is reached from a PDF only and is never a step towards another format.
 // The test PDFs are generated (PdfPig's writer, PDFsharp for rotation and passwords) and use the standard 14 fonts.
 
@@ -187,7 +187,7 @@ public class PdfSlidesTests(EngineFixture fx) : IClassFixture<EngineFixture>
     }
 
     [Fact]
-    public async Task Filees_own_pptx_reader_sees_a_picture_on_each_slide()
+    public async Task TsuFiles_own_pptx_reader_sees_a_picture_on_each_slide()
     {
         var folder = fx.NewFolder();
         var pptx = await ConvertAsync(MakePdf(folder, (960, 540), (960, 540)));

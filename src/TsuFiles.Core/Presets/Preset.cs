@@ -13,7 +13,7 @@ public enum PresetKind
 
     /// <summary>
     /// Converts nothing itself: its donut slice fans out <see cref="Preset.SubPresetIds"/>. Never offered where a
-    /// conversion is picked (preset list, watch folders, <c>filee --preset</c>).
+    /// conversion is picked (preset list, watch folders, <c>tsufiles --preset</c>).
     /// </summary>
     Group,
 

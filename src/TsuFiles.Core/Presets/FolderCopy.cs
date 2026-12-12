@@ -5,7 +5,10 @@ namespace TsuFiles.Core.Presets;
 /// <summary>Byte-preserving copies and moves, published without overwriting any existing file or folder.</summary>
 public static class FolderCopy
 {
-    private const string WorkPrefix = ".filee-copy-";
+    private const string WorkPrefix = ".tsufiles-copy-";
+
+    /// <summary>Tiền tố thư mục tạm của bản 2.4.x: còn sót sau một lần chép dở thì vẫn là thư mục tạm, không phải nội dung.</summary>
+    private const string LegacyWorkPrefix = ".filee-copy-";
 
     /// <summary>Whether two folders are on the same volume, where a move is a rename. Tests replace it.</summary>
     internal static Func<string, string, bool> SameVolume { get; set; } = (a, b) =>
@@ -16,7 +19,8 @@ public static class FolderCopy
 
     /// <summary>Watchers ignore unpublished copies, including files inside their temporary directories.</summary>
     public static bool IsWorkPath(string path) => path.Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
-        .Any(part => part.StartsWith(WorkPrefix, StringComparison.Ordinal) && part.EndsWith(".tmp", StringComparison.Ordinal));
+        .Any(part => (part.StartsWith(WorkPrefix, StringComparison.Ordinal) || part.StartsWith(LegacyWorkPrefix, StringComparison.Ordinal))
+                     && part.EndsWith(".tmp", StringComparison.Ordinal));
 
     /// <returns>The new path, or null when the source is already in the destination folder.</returns>
     public static async Task<string?> CopyAsync(string source, OutputRule rule, CancellationToken cancellationToken)

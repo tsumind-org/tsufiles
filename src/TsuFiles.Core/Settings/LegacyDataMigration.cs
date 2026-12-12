@@ -79,7 +79,7 @@ public static class LegacyDataMigration
             var to = DataLocations.LegacyUserDataFolder(appData);
             var renamed = MoveFolder(from, to);
             steps.Add(new Step(from, to, renamed));
-            // Đợt 1 còn dở (tệp bị khóa): chưa chép, kẻo phần còn ở "Filee" không bao giờ sang chỗ mới.
+            // Đợt 1 còn dở (tệp bị khóa): chưa chép, kẻo phần còn ở thư mục cũ không bao giờ sang chỗ mới.
             if (publisherLayout && renamed != Outcome.Partial)
             {
                 var target = DataLocations.UserDataFolder(appData, publisherLayout: true);

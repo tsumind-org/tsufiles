@@ -117,7 +117,7 @@ public class ExplorerMenuTests
     public void Reading_the_registered_package_never_throws()
     {
         Assert.SkipUnless(OperatingSystem.IsWindowsVersionAtLeast(10), "Package APIs need Windows.");
-        Assert.Null(ExplorerMenuRegistration.ExternalLocationOf("Filee.NotInstalled_1.0.0.0_x64__0000000000000"));
+        Assert.Null(ExplorerMenuRegistration.ExternalLocationOf("TsuFiles.NotInstalled_1.0.0.0_x64__0000000000000"));
         // Whatever is registered on this machine (nothing on CI): a registered sparse package has an external location.
         if (ExplorerMenuRegistration.Find() is { } package)
             Assert.False(string.IsNullOrEmpty(package.ExternalLocation), package.FullName);
@@ -185,7 +185,7 @@ public class ExplorerMenuTests
     [Fact]
     public void Convert_list_reads_existing_paths_and_only_deletes_its_own_temp_file()
     {
-        var folder = Directory.CreateTempSubdirectory("filee-list-test-").FullName;
+        var folder = Directory.CreateTempSubdirectory("tsufiles-list-test-").FullName;
         var list = Path.Combine(Path.GetTempPath(), CommandLine.ListFilePrefix + Guid.NewGuid().ToString("N") + ".txt");
         var foreign = Path.Combine(folder, CommandLine.ListFilePrefix + "elsewhere.txt");
         try
@@ -251,7 +251,7 @@ public class ExplorerMenuTests
 
         const int enabled = 0, hidden = 2;
         var file = Path.GetTempFileName();
-        var folder = Directory.CreateTempSubdirectory("filee-menu-test-").FullName;
+        var folder = Directory.CreateTempSubdirectory("tsufiles-menu-test-").FullName;
         try
         {
             Assert.Equal(expectedTitle is null ? hidden : enabled, command.GetState(file));

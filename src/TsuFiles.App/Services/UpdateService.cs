@@ -1195,8 +1195,8 @@ public sealed partial class UpdateService : ObservableObject
         }
 
         var installSh = Path.Combine(payloadDir, "install.sh");
-        var fileeExe = Path.Combine(payloadDir, AppExecutable);
-        if (!File.Exists(installSh) || !File.Exists(fileeExe))
+        var appExe = Path.Combine(payloadDir, AppExecutable);
+        if (!File.Exists(installSh) || !File.Exists(appExe))
         {
             throw new InvalidDataException($"Archive is missing install.sh or {AppExecutable} executable in the payload directory.");
         }
@@ -1204,7 +1204,7 @@ public sealed partial class UpdateService : ObservableObject
         if (OperatingSystem.IsLinux())
         {
             EnsureExecutable(installSh);
-            EnsureExecutable(fileeExe);
+            EnsureExecutable(appExe);
             // TsuFiles 2.4.1 (ADR-0003): tsufiles-cli; filee-cli in packages of 2.4.0-vn.*.
             foreach (var cliName in new[] { "tsufiles-cli", "filee-cli" })
             {

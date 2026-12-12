@@ -1,4 +1,4 @@
-// Engines the user downloaded that are older than what this Filee pins: an Update button and a one-time notice.
+// Engines the user downloaded that are older than what this TsuFiles pins: an Update button and a one-time notice.
 
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
@@ -33,7 +33,7 @@ public class EngineUpdateTests
     }
 
     [AvaloniaFact]
-    public void Copies_filee_did_not_download_are_never_offered_an_update()
+    public void Copies_tsufiles_did_not_download_are_never_offered_an_update()
     {
         TestServices.EnsureInitialized("en");
         var state = Ffmpeg();

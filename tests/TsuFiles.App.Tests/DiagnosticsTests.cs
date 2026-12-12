@@ -1,4 +1,4 @@
-// The log lines that explain a Filee which seems to ignore everything: UI thread stalls, bursts kept short, the
+// The log lines that explain a TsuFiles which seems to ignore everything: UI thread stalls, bursts kept short, the
 // start-up line, and the restart without administrator rights.
 
 using System.Globalization;
@@ -168,9 +168,9 @@ public class StartupDiagnosticsTests
     [Fact]
     public void The_startup_line_names_version_path_kind_rights_os_and_argument_count()
     {
-        var line = StartupDiagnostics.Describe("1.11.0", "/opt/filee/Filee", "portable",
+        var line = StartupDiagnostics.Describe("1.11.0", "/opt/tsufiles/TsuFiles", "portable",
             new ElevationState(IntegrityLevel.High, IntegrityLevel.Medium, true), "Microsoft Windows 10.0.26200 X64", 3);
-        Assert.Equal("TsuFiles 1.11.0 starting: /opt/filee/Filee (portable), integrity High (elevated), Explorer Medium, " +
+        Assert.Equal("TsuFiles 1.11.0 starting: /opt/tsufiles/TsuFiles (portable), integrity High (elevated), Explorer Medium, " +
                      "Microsoft Windows 10.0.26200 X64, 3 argument(s)", line);
     }
 
@@ -196,13 +196,13 @@ public class StartupDiagnosticsTests
     [Fact]
     public void The_early_logger_writes_to_the_daily_file()
     {
-        var folder = Directory.CreateTempSubdirectory("filee-early-log-").FullName;
+        var folder = Directory.CreateTempSubdirectory("tsufiles-early-log-").FullName;
         try
         {
             var log = StartupDiagnostics.CreateEarlyLogger(folder);
-            log.LogInformation("{Startup}", "Filee test starting");
+            log.LogInformation("{Startup}", "TsuFiles test starting");
             var file = Assert.Single(Directory.GetFiles(folder, "tsufiles-*.log"));
-            Assert.Contains("Program: Filee test starting", File.ReadAllText(file));
+            Assert.Contains("Program: TsuFiles test starting", File.ReadAllText(file));
         }
         finally
         {
@@ -213,7 +213,7 @@ public class StartupDiagnosticsTests
     [Fact]
     public void Early_store_load_logs_corrupt_settings_and_keeps_broken_copy()
     {
-        var folder = Directory.CreateTempSubdirectory("filee-early-store-").FullName;
+        var folder = Directory.CreateTempSubdirectory("tsufiles-early-store-").FullName;
         try
         {
             File.WriteAllText(Path.Combine(folder, "settings.json"), "{broken");
@@ -261,7 +261,7 @@ public class ElevationServiceTests
         () => _calls.Add("release"), () => _calls.Add("reacquire"), () => _calls.Add("shutdown"));
 
     [Fact]
-    public void The_restart_lets_go_of_the_lock_before_starting_the_new_filee_then_quits()
+    public void The_restart_lets_go_of_the_lock_before_starting_the_new_tsufiles_then_quits()
     {
         var elevation = Create(relaunchError: null);
         Assert.True(elevation.ShellCannotReachApp);

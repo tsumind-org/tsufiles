@@ -7,7 +7,7 @@
 namespace TsuFiles.Core.Formats;
 
 /// <summary>
-/// How widely files in a format are made today, whether or not Filee can write it. Check legacy first, then everyday,
+/// How widely files in a format are made today, whether or not TsuFiles can write it. Check legacy first, then everyday,
 /// then specialist; anything else is general.
 /// </summary>
 public enum FormatGrade

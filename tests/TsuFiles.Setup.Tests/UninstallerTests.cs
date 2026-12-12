@@ -14,7 +14,7 @@ public class UninstallerTests
     }
 
     [Fact]
-    public void Uninstalling_removes_filee_and_keeps_the_settings()
+    public void Uninstalling_removes_tsufiles_and_keeps_the_settings()
     {
         var (bench, record) = Installed(SetupTasks.Defaults with { DesktopIcon = true });
         using var _ = bench;
@@ -27,8 +27,8 @@ public class UninstallerTests
         var later = new Uninstaller(bench.Context).Run(bench.InstallFolder, record, deleteSettings: false, bench.Temp.Sub("trash"));
 
         Assert.Empty(later);
-        // Filee cleaned up after itself first (Explorer menu, startup entry, downloaded engines), once and as the
-        // signed-in user: those are that user's, and an elevated process can't reach the Filee they run.
+        // TsuFiles cleaned up after itself first (Explorer menu, startup entry, downloaded engines), once and as the
+        // signed-in user: those are that user's, and an elevated process can't reach the TsuFiles they run.
         Assert.Equal(["run-as-user TsuFiles.exe --uninstall-cleanup"], bench.System.Calls.Where(c => c.Contains("--uninstall-cleanup", StringComparison.Ordinal)));
         Assert.Contains("unregister-menu", bench.System.Calls);
         Assert.False(Directory.Exists(bench.InstallFolder));
@@ -68,7 +68,7 @@ public class UninstallerTests
     }
 
     [Fact]
-    public void Files_that_are_not_filees_stay()
+    public void Files_that_are_not_tsufiles_stay()
     {
         var (bench, record) = Installed();
         using var _ = bench;
@@ -136,12 +136,12 @@ public class UninstallerTests
     }
 
     [Fact]
-    public void A_cleanup_stopped_by_a_filee_that_did_not_quit_runs_again_once_it_has_been_ended()
+    public void A_cleanup_stopped_by_a_tsufiles_that_did_not_quit_runs_again_once_it_has_been_ended()
     {
         var (bench, record) = Installed();
         using var _ = bench;
         bench.System.Running.Add(new RunningProgram(11, Path.Combine(bench.InstallFolder, "TsuFiles.exe")));
-        // What TsuFiles.exe does when the running Filee stays: exit code 1, before it removes anything (#1079).
+        // What TsuFiles.exe does when the running TsuFiles stays: exit code 1, before it removes anything (#1079).
         bench.System.Run = (_, _) => bench.System.Running.Count > 0 ? 1 : 0;
 
         var uninstaller = new Uninstaller(bench.Context);
@@ -160,7 +160,7 @@ public class UninstallerTests
         var command = $"\"{Path.Combine(bench.InstallFolder, "TsuFiles.exe")}\" --background";
         bench.Registry.SetString(Hive.CurrentUser, SetupNames.RunKey, SetupNames.AppName, command.ToUpperInvariant());
         // TsuFiles: the value of 2.4.0-vn.* under the old name goes too.
-        bench.Registry.SetString(Hive.CurrentUser, SetupNames.RunKey, "Filee", command);
+        bench.Registry.SetString(Hive.CurrentUser, SetupNames.RunKey, SetupNames.LegacyAppName, command);
         bench.Registry.SetString(Hive.CurrentUser, SetupNames.RunKey, "Other", command);
         bench.System.Run = (_, _) => -1;
 
@@ -169,7 +169,7 @@ public class UninstallerTests
 
         Assert.Equal("TsuFiles", SetupNames.AppName);
         Assert.Null(bench.Registry.Get(Hive.CurrentUser, SetupNames.RunKey, SetupNames.AppName));
-        Assert.Null(bench.Registry.Get(Hive.CurrentUser, SetupNames.RunKey, "Filee"));
+        Assert.Null(bench.Registry.Get(Hive.CurrentUser, SetupNames.RunKey, SetupNames.LegacyAppName));
         Assert.Equal(command, bench.Registry.Get(Hive.CurrentUser, SetupNames.RunKey, "Other")?.Text);
         Assert.True(uninstaller.CleanupFailed);
         Assert.False(Directory.Exists(bench.InstallFolder));
@@ -181,16 +181,16 @@ public class UninstallerTests
         var (bench, record) = Installed();
         using var _ = bench;
         var portable = $"\"{Path.Combine(bench.InstallFolder + "-portable", "TsuFiles.exe")}\" --background";
-        bench.Registry.SetString(Hive.CurrentUser, SetupNames.RunKey, "Filee", portable);
+        bench.Registry.SetString(Hive.CurrentUser, SetupNames.RunKey, SetupNames.LegacyAppName, portable);
         bench.System.Run = (_, _) => 1;
 
         new Uninstaller(bench.Context).Run(bench.InstallFolder, record, deleteSettings: false, bench.Temp.Sub("trash"));
 
-        Assert.Equal(portable, bench.Registry.Get(Hive.CurrentUser, SetupNames.RunKey, "Filee")?.Text);
+        Assert.Equal(portable, bench.Registry.Get(Hive.CurrentUser, SetupNames.RunKey, SetupNames.LegacyAppName)?.Text);
     }
 
     [Fact]
-    public void A_filee_that_can_not_be_ended_stops_the_uninstall_before_anything_goes()
+    public void A_tsufiles_that_can_not_be_ended_stops_the_uninstall_before_anything_goes()
     {
         var (bench, record) = Installed();
         using var _ = bench;
@@ -207,11 +207,11 @@ public class UninstallerTests
     }
 
     [Fact]
-    public void A_filee_out_of_sight_stops_a_machine_wide_uninstall_too()
+    public void A_tsufiles_out_of_sight_stops_a_machine_wide_uninstall_too()
     {
         var (bench, record) = Installed();
         using var _ = bench;
-        // Another account's Filee when the rights to look at it are missing. It would run on from the trash folder (#1079).
+        // Another account's TsuFiles when the rights to look at it are missing. It would run on from the trash folder (#1079).
         bench.System.OutOfSight = true;
 
         var error = Assert.Throws<SetupException>(() =>
@@ -223,11 +223,11 @@ public class UninstallerTests
     }
 
     [Fact]
-    public void Another_accounts_filee_does_not_stop_a_per_user_uninstall()
+    public void Another_accounts_tsufiles_does_not_stop_a_per_user_uninstall()
     {
         var (bench, record) = Installed();
         using var _ = bench;
-        // Without administrator rights every other account's Filee is out of sight, and none runs from this user's folder.
+        // Without administrator rights every other account's TsuFiles is out of sight, and none runs from this user's folder.
         bench.System.OutOfSight = true;
 
         new Uninstaller(bench.Context).Run(bench.InstallFolder, record with { Scope = InstallScope.User }, deleteSettings: false, bench.Temp.Sub("trash"));
@@ -236,7 +236,7 @@ public class UninstallerTests
     }
 
     [Fact]
-    public void A_filee_exe_something_merely_reads_is_not_a_running_filee()
+    public void A_tsufiles_exe_something_merely_reads_is_not_a_running_tsufiles()
     {
         var (bench, record) = Installed();
         using var _ = bench;
@@ -260,7 +260,7 @@ public class UninstallerTests
     }
 
     [Fact]
-    public void Only_programs_filee_installed_are_ended()
+    public void Only_programs_tsufiles_installed_are_ended()
     {
         var (bench, record) = Installed();
         using var _ = bench;
@@ -278,7 +278,7 @@ public class UninstallerTests
     }
 
     [Fact]
-    public void A_program_that_is_not_filees_never_stops_the_uninstall()
+    public void A_program_that_is_not_tsufiles_never_stops_the_uninstall()
     {
         var (bench, record) = Installed();
         using var _ = bench;
@@ -300,7 +300,7 @@ public class UninstallerTests
         var released = false;
 
         // Locked with no sharing at all: it can't be deleted or moved, as when security software refuses (#1079).
-        using (new FileStream(Path.Combine(bench.InstallFolder, "Filee.dll"), FileMode.Open, FileAccess.Read, FileShare.None))
+        using (new FileStream(Path.Combine(bench.InstallFolder, "TsuFiles.dll"), FileMode.Open, FileAccess.Read, FileShare.None))
         {
             var error = Assert.Throws<SetupException>(() => new Uninstaller(bench.Context).Run(bench.InstallFolder, record,
                 deleteSettings: false, bench.Temp.Sub("trash"), releaseUninstaller: () => released = true));
@@ -309,7 +309,7 @@ public class UninstallerTests
             Assert.Equal([bench.InstallFolder], error.Arguments);
         }
 
-        // Filee stays in Apps, with what it takes to uninstall it again.
+        // TsuFiles stays in Apps, with what it takes to uninstall it again.
         Assert.False(released);
         Assert.True(bench.Registry.KeyExists(Hive.LocalMachine, SetupNames.UninstallKey));
         Assert.True(File.Exists(uninstaller));
@@ -319,11 +319,11 @@ public class UninstallerTests
         // entry that still points here goes all the same.
         Assert.False(File.Exists(Path.Combine(bench.InstallFolder, "TsuFiles.exe")));
         var command = $"\"{Path.Combine(bench.InstallFolder, "TsuFiles.exe")}\" --background";
-        bench.Registry.SetString(Hive.CurrentUser, SetupNames.RunKey, "Filee", command);
+        bench.Registry.SetString(Hive.CurrentUser, SetupNames.RunKey, SetupNames.LegacyAppName, command);
         var second = new Uninstaller(bench.Context);
         Assert.Empty(second.Run(bench.InstallFolder, InstallRecord.Read(bench.InstallFolder)!, deleteSettings: false, bench.Temp.Sub("trash")));
         Assert.False(second.CleanupFailed);
-        Assert.Null(bench.Registry.Get(Hive.CurrentUser, SetupNames.RunKey, "Filee"));
+        Assert.Null(bench.Registry.Get(Hive.CurrentUser, SetupNames.RunKey, SetupNames.LegacyAppName));
         Assert.Single(bench.System.Calls, c => c.Contains("--uninstall-cleanup", StringComparison.Ordinal));
         Assert.False(bench.Registry.KeyExists(Hive.LocalMachine, SetupNames.UninstallKey));
         Assert.False(Directory.Exists(bench.InstallFolder));
@@ -351,7 +351,7 @@ public class UninstallerTests
     }
 
     [Theory]
-    [InlineData("Filee.dll")]
+    [InlineData("TsuFiles.dll")]
     [InlineData("uninstall.json")]
     public void A_file_a_scan_holds_for_a_moment_does_not_fail_the_uninstall(string file)
     {
@@ -373,7 +373,7 @@ public class UninstallerTests
     {
         var (bench, record) = Installed();
         using var _ = bench;
-        var names = new[] { "Filee.dll", "tsufiles-cli.exe", "FileeExplorerMenu.dll", "FileeExplorerMenu.msix", @"cli\tsufiles.cmd", @"engines\rhwp\rhwp.exe" };
+        var names = new[] { "TsuFiles.dll", "tsufiles-cli.exe", "FileeExplorerMenu.dll", "FileeExplorerMenu.msix", @"cli\tsufiles.cmd", @"engines\rhwp\rhwp.exe" };
         var locks = names.Select(f => new FileStream(Path.Combine(bench.InstallFolder, f), FileMode.Open, FileAccess.Read, FileShare.None)).ToList();
         try
         {
@@ -409,7 +409,7 @@ public class UninstallerTests
             Assert.Equal("installer.uninstall.files_left", error.TextKey);
         }
 
-        // Had it gone at the restart we ask for, uninstalling again would say Filee isn't installed, with its entry left.
+        // Had it gone at the restart we ask for, uninstalling again would say TsuFiles isn't installed, with its entry left.
         Assert.DoesNotContain(bench.System.Calls, c => c.Contains("delete-at-restart", StringComparison.Ordinal));
         Assert.True(bench.Registry.KeyExists(Hive.LocalMachine, SetupNames.UninstallKey));
         var again = InstallRecord.Read(bench.InstallFolder);
@@ -513,7 +513,7 @@ public class UninstallerTests
 public class PreviousInstallTests
 {
     [Fact]
-    public void An_entry_without_filee_in_its_folder_is_no_installation()
+    public void An_entry_without_tsufiles_in_its_folder_is_no_installation()
     {
         using var temp = new TempFolder();
         var registry = new MemoryRegistry();
@@ -545,12 +545,12 @@ public class PreviousInstallTests
     public void Inno_setups_app_path_is_enough_and_the_scope_is_kept_apart()
     {
         using var temp = new TempFolder();
-        temp.Write(@"Filee\TsuFiles.exe");
-        temp.Write(@"Filee\unins000.exe");
+        temp.Write(@"TsuFiles\TsuFiles.exe");
+        temp.Write(@"TsuFiles\unins000.exe");
         var registry = new MemoryRegistry();
-        registry.SetString(Hive.LocalMachine, SetupNames.UninstallKey, "Inno Setup: App Path", temp.Sub("Filee"));
+        registry.SetString(Hive.LocalMachine, SetupNames.UninstallKey, "Inno Setup: App Path", temp.Sub("TsuFiles"));
         var previous = PreviousInstall.Find(registry, InstallScope.Machine)!;
-        Assert.Equal(temp.Sub("Filee"), previous.Folder);
+        Assert.Equal(temp.Sub("TsuFiles"), previous.Folder);
         Assert.True(previous.ByInno);
         Assert.Null(previous.RecordedTasks);
         Assert.Contains("unins000.exe", previous.OwnedFiles());
@@ -615,11 +615,11 @@ public class PathVariableTests
         using var temp = new TempFolder();
         var file = temp.Sub("registry.json");
         var registry = new MemoryRegistry(file);
-        registry.SetString(Hive.LocalMachine, SetupNames.UninstallKey, "DisplayName", "Filee");
+        registry.SetString(Hive.LocalMachine, SetupNames.UninstallKey, "DisplayName", SetupNames.LegacyAppName);
         registry.SetNumber(Hive.LocalMachine, SetupNames.UninstallKey, "NoModify", 1);
         registry.SetString(Hive.LocalMachine, SetupNames.MachineEnvironmentKey, "Path", "%SystemRoot%", expandable: true);
         var again = new MemoryRegistry(file);
-        Assert.Equal("Filee", again.Get(Hive.LocalMachine, SetupNames.UninstallKey, "DisplayName")?.Text);
+        Assert.Equal(SetupNames.LegacyAppName, again.Get(Hive.LocalMachine, SetupNames.UninstallKey, "DisplayName")?.Text);
         Assert.Equal(1, again.Get(Hive.LocalMachine, SetupNames.UninstallKey, "NoModify")?.Value);
         Assert.True(again.Get(Hive.LocalMachine, SetupNames.MachineEnvironmentKey, "Path")!.Expandable);
         Assert.True(again.KeyExists(Hive.LocalMachine, @"Software\Microsoft\Windows\CurrentVersion\Uninstall"));

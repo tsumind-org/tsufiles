@@ -23,7 +23,7 @@ public class RecentConversionTests
     [AvaloniaFact]
     public void A_picture_becomes_an_upright_square_and_the_file_stays_free()
     {
-        var folder = Directory.CreateTempSubdirectory("filee-thumbs-").FullName;
+        var folder = Directory.CreateTempSubdirectory("tsufiles-thumbs-").FullName;
         try
         {
             // Wide: red on the left, blue on the right. The middle square keeps a bit of both.
@@ -56,7 +56,7 @@ public class RecentConversionTests
     [AvaloniaFact]
     public void A_photo_turned_by_its_exif_orientation_shows_upright()
     {
-        var folder = Directory.CreateTempSubdirectory("filee-thumbs-").FullName;
+        var folder = Directory.CreateTempSubdirectory("tsufiles-thumbs-").FullName;
         try
         {
             // Stored on its side (red left, blue right) with orientation 6: shown turned a quarter clockwise, red on top.
@@ -76,7 +76,7 @@ public class RecentConversionTests
     [AvaloniaFact]
     public void Only_a_picture_that_fits_the_budget_is_decoded()
     {
-        var folder = Directory.CreateTempSubdirectory("filee-thumbs-").FullName;
+        var folder = Directory.CreateTempSubdirectory("tsufiles-thumbs-").FullName;
         try
         {
             // A PNG decodes whole: past the budget it shows its format instead.
@@ -118,7 +118,7 @@ public class RecentConversionTests
         var tools = TsuFiles.Engines.Media.FfmpegConverter.Locate();
         Assert.SkipUnless(tools is not null, "FFmpeg is not installed (pwsh build/fetch-engines.ps1 -Only ffmpeg)");
 
-        var folder = Directory.CreateTempSubdirectory("filee-videothumbs-").FullName;
+        var folder = Directory.CreateTempSubdirectory("tsufiles-videothumbs-").FullName;
         try
         {
             var video = Path.Combine(folder, "sample.mp4");
@@ -162,7 +162,7 @@ public class RecentConversionTests
         var tools = TsuFiles.Engines.Media.FfmpegConverter.Locate();
         Assert.SkipUnless(tools is not null, "FFmpeg is not installed (pwsh build/fetch-engines.ps1 -Only ffmpeg)");
 
-        var folder = Directory.CreateTempSubdirectory("filee-videoshort-").FullName;
+        var folder = Directory.CreateTempSubdirectory("tsufiles-videoshort-").FullName;
         try
         {
             var video = Path.Combine(folder, "short.mp4");
@@ -207,7 +207,7 @@ public class RecentConversionTests
     {
         TestServices.EnsureInitialized("en");
         var loc = AppHost.Get<ILocalizer>();
-        var folder = Directory.CreateTempSubdirectory("filee-open-").FullName;
+        var folder = Directory.CreateTempSubdirectory("tsufiles-open-").FullName;
         try
         {
             var picture = Path.Combine(folder, "photo.png");
@@ -257,7 +257,7 @@ public class RecentConversionTests
         TestServices.EnsureInitialized("en");
         var loc = AppHost.Get<ILocalizer>();
         var store = AppHost.Get<UserDataStore>();
-        var folder = Directory.CreateTempSubdirectory("filee-undo-").FullName;
+        var folder = Directory.CreateTempSubdirectory("tsufiles-undo-").FullName;
         store.ClearHistory();
         try
         {
@@ -349,7 +349,7 @@ public class RecentConversionTests
         TestServices.EnsureInitialized(language);
         var store = AppHost.Get<UserDataStore>();
         var theme = AppHost.Get<ThemeService>();
-        var folder = Directory.CreateTempSubdirectory("filee-home-").FullName;
+        var folder = Directory.CreateTempSubdirectory("tsufiles-home-").FullName;
         store.ClearHistory();
         try
         {
@@ -400,9 +400,9 @@ public class RecentConversionTests
     }
 
     [AvaloniaFact]
-    public void A_built_in_preset_name_follows_the_language_filee_is_in_now()
+    public void A_built_in_preset_name_follows_the_language_tsufiles_is_in_now()
     {
-        // #744: converted while Filee was in Chinese, looked at in English.
+        // #744: converted while TsuFiles was in Chinese, looked at in English.
         TestServices.EnsureInitialized("en");
         var loc = AppHost.Get<ILocalizer>();
         var platform = new OpeningPlatform(false);
@@ -411,7 +411,7 @@ public class RecentConversionTests
         Assert.Equal(loc["preset.long_image"], new HistoryItemViewModel(builtIn, loc, platform).Title);
         Assert.NotEqual("长图", loc["preset.long_image"]);
 
-        // The user's own name, an older entry and a key Filee no longer has keep the saved name.
+        // The user's own name, an older entry and a key TsuFiles no longer has keep the saved name.
         Assert.Equal("My PNG", new HistoryItemViewModel(Entry([], "My PNG"), loc, platform).Title);
         var gone = Entry([], "旧名");
         gone.PresetNameKey = "preset.no_such_preset";

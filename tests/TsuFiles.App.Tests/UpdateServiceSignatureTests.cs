@@ -356,7 +356,7 @@ public class UpdateServiceSignatureTests
 
     private static string TempFolder()
     {
-        var folder = Path.Combine(Path.GetTempPath(), "filee-update-test-" + Guid.NewGuid().ToString("N"));
+        var folder = Path.Combine(Path.GetTempPath(), "tsufiles-update-test-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(folder);
         return folder;
     }

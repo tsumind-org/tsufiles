@@ -100,7 +100,7 @@ public class AskPagesTests
     public async Task Dropping_a_pdf_asks_for_the_pages_then_splits_them_or_esc_starts_nothing(bool cancel)
     {
         TestServices.EnsureInitialized();
-        var folder = Directory.CreateTempSubdirectory("filee-ask-pages-").FullName;
+        var folder = Directory.CreateTempSubdirectory("tsufiles-ask-pages-").FullName;
         var store = AppHost.Get<UserDataStore>();
         var profile = store.Profiles.Single(p => p.Id == "pdf");
         var previous = profile.PresetIds;
@@ -184,7 +184,7 @@ public class AskPagesTests
     public async Task Each_pdf_dropped_gets_its_own_window_and_its_own_pages()
     {
         TestServices.EnsureInitialized();
-        var folder = Directory.CreateTempSubdirectory("filee-ask-pages-two-").FullName;
+        var folder = Directory.CreateTempSubdirectory("tsufiles-ask-pages-two-").FullName;
         var store = AppHost.Get<UserDataStore>();
         var profile = store.Profiles.Single(p => p.Id == "pdf");
         var previous = profile.PresetIds;
@@ -286,7 +286,7 @@ public class AskPagesTests
     public void A_pdf_that_cant_be_read_has_no_count()
     {
         TestServices.EnsureInitialized();
-        var folder = Directory.CreateTempSubdirectory("filee-ask-pages-bad-").FullName;
+        var folder = Directory.CreateTempSubdirectory("tsufiles-ask-pages-bad-").FullName;
         try
         {
             var bad = Path.Combine(folder, "broken.pdf");

@@ -20,7 +20,7 @@ public sealed class EngineFixture : IDisposable
         Catalog = new ConverterCatalog(Converters) { Priority = new AppSettings().EnginePriority };
     }
 
-    public string Root { get; } = Path.Combine(Path.GetTempPath(), "filee-engine-tests", Guid.NewGuid().ToString("N")[..8]);
+    public string Root { get; } = Path.Combine(Path.GetTempPath(), "tsufiles-engine-tests", Guid.NewGuid().ToString("N")[..8]);
     public IReadOnlyList<IConverter> Converters { get; }
     public ConverterCatalog Catalog { get; }
 
@@ -28,7 +28,7 @@ public sealed class EngineFixture : IDisposable
     public async Task<string> MakeHwpxAsync(string folder)
     {
         var txt = Path.Combine(folder, "sample.txt");
-        await File.WriteAllTextAsync(txt, "Filee 한글 문서 테스트\n\n두 번째 문단입니다. 文件转换 Hello");
+        await File.WriteAllTextAsync(txt, "TsuFiles 한글 문서 테스트\n\n두 번째 문단입니다. 文件转换 Hello");
         return await WriteHwpxAsync(txt);
     }
 

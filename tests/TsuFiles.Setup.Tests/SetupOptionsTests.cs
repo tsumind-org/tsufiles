@@ -8,7 +8,7 @@ namespace TsuFiles.Setup.Tests;
 public class SetupOptionsTests
 {
     [Fact]
-    public void The_updater_of_filee_1_x_gets_the_progress_window_only()
+    public void The_updater_of_tsufiles_1_x_gets_the_progress_window_only()
     {
         // UpdateService.InstallerArguments in 1.x (and still in 2.0).
         var options = SetupOptions.Parse(["/SILENT", "/NORESTART"]);
@@ -42,7 +42,7 @@ public class SetupOptionsTests
             "/MERGETASKS=!startup", "/NOICONS", "/CURRENTUSER", "/LOG=C:\\logs\\setup.log", "/NOCLOSEAPPLICATIONS",
             "/NORESTART", "/SP-", "/NOCANCEL", "/RESTARTEXITCODE=3", "/CLOSEAPPLICATIONS", "/RESTARTAPPLICATIONS",
             "/NORESTARTAPPLICATIONS", "/NOFORCECLOSEAPPLICATIONS", "/LOGCLOSEAPPLICATIONS", "/COMPONENTS=a", "/TYPE=full",
-            "/GROUP=Filee", "/NOGROUP", "/PASSWORD=x", "/LOADINF=a.inf", "/SAVEINF=b.inf",
+            "/GROUP=TsuFiles", "/NOGROUP", "/PASSWORD=x", "/LOADINF=a.inf", "/SAVEINF=b.inf",
         ]);
         Assert.Equal(SetupUi.Silent, options.Ui);
         Assert.True(options.SuppressMessageBoxes);
@@ -72,7 +72,7 @@ public class SetupOptionsTests
     }
 
     [Fact]
-    public void Filee_switches_and_unknown_arguments()
+    public void Setup_switches_and_unknown_arguments()
     {
         var options = SetupOptions.Parse(["/NOLAUNCH", "/UNINSTALL", "/SANDBOX=D:\\scratch", "/LAUNCHFILE=C:\\t\\x.launch", "/FIRSTPHASE=4242", "--weird", "/WHAT", "file.txt"]);
         Assert.Equal(4242, options.FirstPhase);

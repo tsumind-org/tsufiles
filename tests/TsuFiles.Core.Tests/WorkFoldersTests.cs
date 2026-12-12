@@ -44,7 +44,7 @@ public class WorkFoldersTests
         Assert.True(Directory.Exists(root));
         Assert.Equal(OwnerOnly, File.GetUnixFileMode(root));
         // Not a fixed name in the shared /tmp that someone else could have made first.
-        Assert.NotEqual(Path.Combine(Path.GetTempPath(), "Filee"), root);
+        Assert.NotEqual(Path.Combine(Path.GetTempPath(), "TsuFiles"), root);
     }
 
     [Fact]
@@ -54,7 +54,7 @@ public class WorkFoldersTests
         Assert.SkipWhen(OperatingSystem.IsWindows(), "File modes are a Unix matter.");
 
         using var dir = new TempDir();
-        var made = Path.Combine(dir.Path, "new", "filee");
+        var made = Path.Combine(dir.Path, "new", "tsufiles");
         WorkFolders.MakePrivate(made);
         Assert.Equal(OwnerOnly, File.GetUnixFileMode(made));
 

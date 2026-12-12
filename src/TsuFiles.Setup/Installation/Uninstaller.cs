@@ -107,7 +107,7 @@ public sealed class Uninstaller(SetupContext context)
         if (PathVariable.Set(Registry, record.Scope, Path.Combine(folder, SetupNames.CliFolder), present: false))
         {
             System.BroadcastEnvironmentChange();
-            Log.Info("Removed the filee command from PATH");
+            Log.Info("Removed the tsufiles command from PATH");
         }
 
         progress?.Report(new SetupProgress(SetupStep.Removing, 0.5));

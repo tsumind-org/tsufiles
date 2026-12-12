@@ -133,7 +133,7 @@ public class DonutFlipTests
         var vm = AppHost.Get<RadialViewModel>();
         var radial = new RadialController(vm, AppHost.Get<ConversionService>(), AppHost.Get<WindowService>(), Store,
             AppHost.Get<IPlatformServices>(), triggers, NullLogger<RadialController>.Instance);
-        var folder = Directory.CreateTempSubdirectory("filee-wave-drop-");
+        var folder = Directory.CreateTempSubdirectory("tsufiles-wave-drop-");
         var conversions = AppHost.Get<ConversionService>();
         ConversionJob? started = null;
         try
@@ -847,7 +847,7 @@ public class DonutFlipTests
         var vm = AppHost.Get<RadialViewModel>();
         var radial = new RadialController(vm, AppHost.Get<ConversionService>(), AppHost.Get<WindowService>(), Store,
             AppHost.Get<IPlatformServices>(), triggers, NullLogger<RadialController>.Instance);
-        var folder = Directory.CreateTempSubdirectory("filee-flip-");
+        var folder = Directory.CreateTempSubdirectory("tsufiles-flip-");
         try
         {
             var file = Path.Combine(folder.FullName, "photo.jpg");
@@ -936,7 +936,7 @@ public class DonutFlipTests
         var platform = new TriggerServiceLifecycleTests.NullPlatformServicesForHooks();
         var radial = new RadialController(vm, AppHost.Get<ConversionService>(), AppHost.Get<WindowService>(), Store,
             platform, triggers, NullLogger<RadialController>.Instance);
-        var folder = Directory.CreateTempSubdirectory("filee-flip-");
+        var folder = Directory.CreateTempSubdirectory("tsufiles-flip-");
         try
         {
             var file = Path.Combine(folder.FullName, "photo.jpg");
@@ -1078,7 +1078,7 @@ public class DonutFlipTests
             var vm = AppHost.Get<RadialViewModel>();
             var radial = new RadialController(vm, AppHost.Get<ConversionService>(), AppHost.Get<WindowService>(), Store,
                 AppHost.Get<IPlatformServices>(), triggers, NullLogger<RadialController>.Instance);
-            var folder = Directory.CreateTempSubdirectory("filee-flip-");
+            var folder = Directory.CreateTempSubdirectory("tsufiles-flip-");
             try
             {
                 var file = Path.Combine(folder.FullName, "photo.jpg");
@@ -1395,7 +1395,7 @@ public class DonutFlipTests
 
     /// <summary>
     /// macOS: the keyboard the drag donut took goes back to the app that had it once a conversion starts, but stays with
-    /// Filee when the drop opens a window of its own (here the crop tool), or that window would open behind the app.
+    /// TsuFiles when the drop opens a window of its own (here the crop tool), or that window would open behind the app.
     /// </summary>
     [AvaloniaFact]
     public void On_macos_the_keyboard_goes_back_after_a_conversion_and_stays_for_a_tools_window() => With(animations: false, back: null, () =>
@@ -1409,7 +1409,7 @@ public class DonutFlipTests
         var radial = new RadialController(vm, AppHost.Get<ConversionService>(), AppHost.Get<WindowService>(), Store,
             platform, triggers, NullLogger<RadialController>.Instance);
         var conversions = AppHost.Get<ConversionService>();
-        var folder = Directory.CreateTempSubdirectory("filee-flip-");
+        var folder = Directory.CreateTempSubdirectory("tsufiles-flip-");
         ConversionJob? started = null;
         try
         {

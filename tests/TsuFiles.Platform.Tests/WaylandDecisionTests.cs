@@ -38,9 +38,9 @@ public sealed class WaylandDecisionTests
     [InlineData(true, "1", null, false)]               // No WAYLAND_DISPLAY
     [InlineData(true, "1", "", false)]                 // Empty WAYLAND_DISPLAY
     public void The_native_backend_needs_Linux_the_switch_and_a_display(
-        bool isLinux, string? fileeUseWayland, string? waylandDisplay, bool expected)
+        bool isLinux, string? useWaylandVariable, string? waylandDisplay, bool expected)
     {
-        var result = WaylandSupport.IsNativeWaylandRequested(isLinux, fileeUseWayland, waylandDisplay);
+        var result = WaylandSupport.IsNativeWaylandRequested(isLinux, useWaylandVariable, waylandDisplay);
         Assert.Equal(expected, result);
     }
 }

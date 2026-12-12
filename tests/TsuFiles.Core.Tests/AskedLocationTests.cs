@@ -1,5 +1,5 @@
 // "Ask every time" (#521): what the save dialog suggests, and where the files go once it is answered: only the file
-// the dialog asked about may replace one, and a preset that asks still loads in a Filee from before it.
+// the dialog asked about may replace one, and a preset that asks still loads in a TsuFiles from before it.
 
 using System.Text.Json;
 using TsuFiles.Core.Conversion;
@@ -113,7 +113,7 @@ public class AskedLocationTests
     }
 
     [Fact]
-    public void A_preset_that_asks_keeps_its_location_for_a_filee_that_cant()
+    public void A_preset_that_asks_keeps_its_location_for_a_tsufiles_that_cant()
     {
         using var dir = new TempDir();
         var store = new UserDataStore(dir.Path);
@@ -133,7 +133,7 @@ public class AskedLocationTests
     }
 
     [Fact]
-    public void A_location_from_a_newer_filee_reads_as_the_default()
+    public void A_location_from_a_newer_tsufiles_reads_as_the_default()
     {
         using var dir = new TempDir();
         var store = new UserDataStore(dir.Path);

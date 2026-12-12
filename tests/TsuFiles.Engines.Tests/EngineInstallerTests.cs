@@ -12,7 +12,7 @@ namespace TsuFiles.Engines.Tests;
 
 public sealed class EngineInstallerTests : IDisposable
 {
-    private readonly string _root = Path.Combine(Path.GetTempPath(), "filee-installer-" + Guid.NewGuid().ToString("N")[..8]);
+    private readonly string _root = Path.Combine(Path.GetTempPath(), "tsufiles-installer-" + Guid.NewGuid().ToString("N")[..8]);
 
     public void Dispose()
     {
@@ -138,7 +138,7 @@ public sealed class EngineInstallerTests : IDisposable
     }
 
     [Fact]
-    public async Task A_package_another_Filee_is_installing_is_neither_downloaded_nor_removed()
+    public async Task A_package_another_TsuFiles_is_installing_is_neither_downloaded_nor_removed()
     {
         var archive = Zip(("tool.exe", "binary"));
         var component = Component("tool", "zip", archive);
@@ -165,7 +165,7 @@ public sealed class EngineInstallerTests : IDisposable
     }
 
     [Fact]
-    public async Task The_copy_in_use_is_Filees_download_until_it_is_removed()
+    public async Task The_copy_in_use_is_TsuFiles_download_until_it_is_removed()
     {
         var archive = Zip(("tool.exe", "binary"));
         var component = Component("tool", "zip", archive);
@@ -753,7 +753,7 @@ public sealed class EngineInstallerTests : IDisposable
     [Fact]
     public void ExifTools_Windows_build_is_renamed_so_it_doesnt_wait_for_a_key_and_its_folder_is_found()
     {
-        var root = Directory.CreateTempSubdirectory("filee-exiftool-").FullName;
+        var root = Directory.CreateTempSubdirectory("tsufiles-exiftool-").FullName;
         try
         {
             File.WriteAllText(Path.Combine(root, "exiftool(-k).exe"), "");

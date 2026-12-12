@@ -1,4 +1,4 @@
-// "Request this format" (issue #117): files of a type Filee can't read lead to the GitHub "Format request" form with
+// "Request this format" (issue #117): files of a type TsuFiles can't read lead to the GitHub "Format request" form with
 // the extension filled in, from the toast of a failed conversion and when the donut closes on such files.
 
 using Avalonia.Headless;
@@ -12,7 +12,7 @@ namespace TsuFiles.App.Tests;
 [Collection("MainWindow")]
 public sealed class FormatRequestTests : IDisposable
 {
-    private readonly string _folder = Path.Combine(Path.GetTempPath(), "filee-format-request-" + Guid.NewGuid().ToString("N"));
+    private readonly string _folder = Path.Combine(Path.GetTempPath(), "tsufiles-format-request-" + Guid.NewGuid().ToString("N"));
 
     public FormatRequestTests() => Directory.CreateDirectory(_folder);
 
@@ -21,7 +21,7 @@ public sealed class FormatRequestTests : IDisposable
         try { Directory.Delete(_folder, true); } catch (IOException) { }
     }
 
-    /// <summary>An extension no test has offered yet: the donut offers each one once while Filee runs.</summary>
+    /// <summary>An extension no test has offered yet: the donut offers each one once while TsuFiles runs.</summary>
     private static string NewExtension() => "q" + Guid.NewGuid().ToString("N")[..6];
 
     private string File(string name)
@@ -111,13 +111,13 @@ public sealed class FormatRequestTests : IDisposable
             notice.Close();
             Pump();
 
-            // Once per extension while Filee runs.
+            // Once per extension while TsuFiles runs.
             radial.ShowForFiles(400, 400, [song]);
             radial.Close(animate: false);
             Pump();
             Assert.Null(windows.FormatRequestNotice);
 
-            // Files Filee reads: nothing to request, even mixed with an unknown type (the toast covers that one).
+            // Files TsuFiles reads: nothing to request, even mixed with an unknown type (the toast covers that one).
             radial.ShowForFiles(400, 400, [File("notes.txt"), File("song." + NewExtension())]);
             radial.Close(animate: false);
             Pump();

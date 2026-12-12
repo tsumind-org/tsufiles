@@ -10,7 +10,7 @@ namespace TsuFiles.Core.Tests;
 public class DavFormatTests
 {
     [Fact]
-    public void Dav_is_a_video_filee_reads_but_never_writes()
+    public void Dav_is_a_video_tsufiles_reads_but_never_writes()
     {
         var dav = FormatRegistry.Detect("ch10_main_20261005150000.DAV");
         Assert.NotNull(dav);

@@ -35,7 +35,7 @@ public class ReleaseNotesTests
     }
 
     [Fact]
-    public void Every_language_filee_ships_has_its_lines_and_unknown_ones_are_skipped()
+    public void Every_language_tsufiles_ships_has_its_lines_and_unknown_ones_are_skipped()
     {
         var note = ReleaseNotes.Parse("1.12.0", """
             <!-- update

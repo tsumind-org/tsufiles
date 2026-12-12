@@ -38,7 +38,7 @@ public sealed class MacOSIntegrationTests
     }
 
     [Fact]
-    public void AppBundleDeclaresTheServiceFileeAnswers()
+    public void AppBundleDeclaresTheServiceTsuFilesAnswers()
     {
         var installer = Path.Combine(RepositoryRoot(), "installer", "macos");
         var root = ReadPlist(File.ReadAllText(Path.Combine(installer, "Info.plist")));

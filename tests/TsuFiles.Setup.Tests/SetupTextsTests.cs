@@ -1,4 +1,4 @@
-// Setup speaks Filee's languages from the app's own translation files.
+// Setup speaks TsuFiles's languages from the app's own translation files.
 
 extern alias app;
 using System.Text.Json;
@@ -26,7 +26,7 @@ public partial class SetupTextsTests
     }
 
     [Fact]
-    public void Setup_offers_every_language_filee_has()
+    public void Setup_offers_every_language_tsufiles_has()
     {
         Assert.Equal(LocalizationService.Languages.Select(l => (l.Code, l.NativeName)), SetupTexts.Languages);
         Assert.Equal([("vi", "Tiếng Việt"), ("en", "English")], SetupTexts.Languages);

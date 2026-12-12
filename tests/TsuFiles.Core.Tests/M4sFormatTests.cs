@@ -10,7 +10,7 @@ namespace TsuFiles.Core.Tests;
 public class M4sFormatTests
 {
     [Fact]
-    public void M4s_is_a_video_filee_reads_but_never_writes()
+    public void M4s_is_a_video_tsufiles_reads_but_never_writes()
     {
         var m4s = FormatRegistry.Detect("video-1.M4S");
         Assert.NotNull(m4s);
