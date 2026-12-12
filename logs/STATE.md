@@ -23,6 +23,10 @@
 ## Hàng đợi task (làm từ trên xuống)
 
 - [ ] 12/12: **sync bộ quy ước 13.88.0** CHỜ nhãn: `main` của tsumind-standards đã 13.88.0 nhưng chưa có tag `v13.88.0` (mới tới v13.87.0); có nhãn thì `sync-standards.sh --ref v13.88.0`. Rà quét định kỳ 12/12 sạch (RQ1).
+- [ ] 12/12: **Bản `v26.12.1201`** (HD-0202 tới người dùng, #293): bản nháp đủ 9 tệp, VirusTotal 0/73, rà độc lập opus ĐẠT (3 lỗi tìm được đã sửa trong #293:
+      modal thu nhỏ mở lại được, thư mục theo dõi không bật lại khi khoá, cập nhật lỗi đưa modal lên); thử Windows thật bản giả lập ĐẠT (cửa sổ 656x459 không topmost,
+      thu nhỏ/phục hồi, X ẩn, chạy lần hai hiện lại, `--quit`). **👤 CHỜ**: ký `SHA256SUMS` (bộ phân loại quyền chặn agent dùng khoá ký) rồi Publish;
+      sau đó agent gộp PR `phien-ban.json`, PR Scoop, phiếu WEB. Scoop excavator đỏ do ruleset (LO-0029 + LO-0035 ở scoop-bucket).
 - [x] 12/12: **HD-0202** XONG phía TsuFiles (#287, #288, #289): modal yêu cầu cập nhật hết toàn màn/luôn-trên-cùng (cửa sổ 640x420, thu nhỏ được, X ẩn vào khay); bỏ `Topmost` ở thẻ báo cập nhật, thẻ engine, toast, thẻ quyền quản trị. Quy ước đã sửa: tsumind-standards #412 (v13.88.0, `APP_INTEGRITY.md` 2.8.0); phiếu HD-0203..0207 đặt ở lotus-share, sound-db, tsuguard, tsuscan, tsutmylink (chưa commit, chờ phiên repo đó). Còn: thử thật trên Windows (👤 R4b); sync bộ quy ước 13.88.0 về repo này.
 - [x] 11/12: **PDF scan → DOCX/DOC ra chữ sửa được** XONG (#271): `JobQueue` tự bật OCR khi PDF có trang scan và đích docx/doc/rtf/odt/txt/md
       (`IScanDetector` ở Tesseract, tắt bằng `Pdf.AutoOcr=false`); Word COM ghi thêm doc/rtf/odt. Đã đo tay Windows: 13nd (85k ký tự), 59-cp, 2324_UBND-VP (.doc).
