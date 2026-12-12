@@ -14,6 +14,21 @@ repeat; a language without lines shows the English ones):
 - `recommended`: bug fixes. The card shows once per version.
 - `optional`: new features only. No card, the sidebar button only.
 
+## 26.12.1201
+
+<!-- update
+level: recommended
+vi: Màn yêu cầu cập nhật không còn phủ kín màn hình: nay là cửa sổ vừa phải, thu nhỏ hoặc ẩn xuống khay được để bạn làm việc tiếp với phần mềm khác
+vi: Thẻ báo cập nhật, thông báo nhanh và thẻ quyền quản trị không còn nằm đè lên cửa sổ của phần mềm khác
+-->
+
+### Chi tiết (tiếng Việt)
+
+- Màn yêu cầu cập nhật chỉ khoá giao diện TsuFiles, không cản các phần mềm khác. Nút thu nhỏ dùng được; nút đóng (X) ẩn màn này
+  xuống khay hệ thống, mở lại từ biểu tượng ở khay hoặc bằng cách chạy lại TsuFiles.
+- Khi TsuFiles đang chờ cập nhật, thư mục theo dõi dừng hẳn; trước đây đổi cài đặt hay bấm Tạm dừng/Tiếp tục có thể bật lại.
+- Thẻ báo có bản mới, thẻ cập nhật công cụ, thông báo nhanh và thẻ báo đang chạy quyền quản trị không còn luôn nằm trên cùng.
+
 ## 26.12.1101
 
 <!-- update

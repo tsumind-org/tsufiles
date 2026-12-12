@@ -1,6 +1,6 @@
 // TsuFiles (Phase REL1 R2, APP_INTEGRITY.md 2.2, 2.7, I6): cổng phiên bản theo bản kê chung có chữ ký (lõi ở
-// Core/Updates/ManifestGate.cs). Có bản mới trên kênh + nền tảng của bản này ⇒ dừng dịch vụ nền và hiện modal khoá toàn
-// màn không đóng được, đúng hai nút "Cập nhật ngay" (cập nhật một chạm ngay trong modal: tiến trình, Huỷ, Thử lại, Tải
+// Core/Updates/ManifestGate.cs). Có bản mới trên kênh + nền tảng của bản này ⇒ dừng dịch vụ nền và hiện modal khoá giao
+// diện TsuFiles (nút X chỉ ẩn vào khay), đúng hai nút "Cập nhật ngay" (cập nhật một chạm ngay trong modal: tiến trình, Huỷ, Thử lại, Tải
 // thủ công) và "Xuất dữ liệu". Bản kê cũ files.tsumind.com/phien-ban.json chỉ còn cho bản 2.4.x đã cài (mục 2.5).
 
 using System.ComponentModel;
@@ -160,6 +160,8 @@ public sealed class ForcedUpdateService
         if (!_schedule.IsLocked || _dialog is not { } dialog)
             return false;
         dialog.Show();
+        if (dialog.WindowState == WindowState.Minimized)
+            dialog.WindowState = WindowState.Normal; // Activate không bung cửa sổ đang thu nhỏ
         dialog.Activate();
         return true;
     }
