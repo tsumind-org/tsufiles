@@ -18,6 +18,7 @@ public sealed class WatchFolderService(UserDataStore store, ConversionService co
     private readonly Dictionary<string, (string Signature, FolderWatcher Watcher)> _running = [];
     private readonly Dictionary<string, string?> _errors = [];
     private IDisposable? _pendingApply;
+    private bool _stopped;
 
     /// <summary>Raised (UI thread) when a rule started, stopped or failed to start.</summary>
     public event EventHandler? StatusChanged;
@@ -28,6 +29,8 @@ public sealed class WatchFolderService(UserDataStore store, ConversionService co
         _ = ApplyAsync();
         store.SettingsChanged += (_, _) =>
         {
+            if (_stopped)
+                return;
             _pendingApply?.Dispose();
             _pendingApply = DispatcherTimer.RunOnce(() => _ = ApplyAsync(), ApplyDelay);
         };
@@ -42,6 +45,8 @@ public sealed class WatchFolderService(UserDataStore store, ConversionService co
     /// <summary>Starts, restarts and stops watchers so they match the settings.</summary>
     private async Task ApplyAsync()
     {
+        if (_stopped)
+            return;
         var wanted = store.Settings.WatchFolders
             .Where(r => r.Enabled && !string.IsNullOrWhiteSpace(r.Folder) && !string.IsNullOrWhiteSpace(r.PresetId))
             .ToDictionary(r => r.Id, r => r.Clone());
@@ -56,6 +61,8 @@ public sealed class WatchFolderService(UserDataStore store, ConversionService co
         _errors.Clear();
         foreach (var (id, rule) in wanted)
         {
+            if (_stopped)
+                return;
             if (_running.ContainsKey(id))
                 continue;
             var watcher = new FolderWatcher(rule, (files, _) => ConvertAsync(rule, files), log);
@@ -103,10 +110,15 @@ public sealed class WatchFolderService(UserDataStore store, ConversionService co
             string.Join('/', rule.Include), rule.FileNamePattern,
             string.Join('/', rule.Renames.Select(r => $"{r.Kind}:{r.Find}>{r.Replace}")));
 
+    /// <summary>Dừng hẳn (thoát, khoá phiên bản): đổi cài đặt sau đó không bật lại thư mục theo dõi nào.</summary>
     public async ValueTask DisposeAsync()
     {
-        foreach (var (_, watcher) in _running.Values)
-            await watcher.DisposeAsync();
+        _stopped = true;
+        _pendingApply?.Dispose();
+        _pendingApply = null;
+        var watchers = _running.Values.Select(r => r.Watcher).ToList();
         _running.Clear();
+        foreach (var watcher in watchers)
+            await watcher.DisposeAsync();
     }
 }

@@ -67,6 +67,10 @@ public sealed class VersionGateModalTests
             // Khay "Mở", lệnh từ lần chạy thứ hai: chỉ đưa modal lên, không mở cửa sổ khác.
             Assert.True(gate.ActivateIfBlocked());
             Assert.True(dialog.IsVisible);
+
+            dialog.WindowState = WindowState.Minimized;
+            Assert.True(gate.ActivateIfBlocked());
+            Assert.Equal(WindowState.Normal, dialog.WindowState);
         }
         finally
         {

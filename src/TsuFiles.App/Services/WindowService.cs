@@ -31,7 +31,7 @@ public sealed class WindowService(ILocalizer loc, IServiceProvider services, Mem
 
     /// <summary>
     /// TsuFiles (APP_INTEGRITY 2.2): modal khoá đang hiện. Khi đó không mở thẻ báo, hộp tiến trình cập nhật nào khác ("Để sau" cạnh
-    /// modal không đóng được - REL1 R4): modal tự có tiến trình, lỗi, Thử lại. Câu hỏi bắt buộc thì mở trên chính modal.
+    /// modal khoá - REL1 R4): modal tự có tiến trình, lỗi, Thử lại. Câu hỏi bắt buộc thì mở trên chính modal.
     /// </summary>
     private Window? LockDialog => services.GetService<ForcedUpdateService>()?.Dialog;
 
@@ -882,6 +882,9 @@ public sealed class WindowService(ILocalizer loc, IServiceProvider services, Mem
     {
         if (_updateNotice is { IsVisible: true })
             return Task.CompletedTask;
+        // Modal khoá đã ẩn vào khay (nút X) trong lúc tải: hiện lại, lỗi và Thử lại nằm trên chính nó.
+        if (LockDialog is { IsVisible: false } locked)
+            locked.Show();
         ShowUpdateProgress(services.GetRequiredService<UpdateService>());
         return Task.CompletedTask;
     }
@@ -893,7 +896,7 @@ public sealed class WindowService(ILocalizer loc, IServiceProvider services, Mem
     /// </summary>
     public async Task<bool> PrepareForUpdateAsync()
     {
-        Window? owner = LockDialog is { } locked ? locked // nếu không, câu hỏi nằm dưới modal luôn trên cùng
+        Window? owner = LockDialog is { } locked ? locked // câu hỏi đi kèm modal khoá, không mở cạnh nó
             : _updateProgress is { IsVisible: true } progress ? progress
             : _main is { IsVisible: true } main ? main
             : _updateNotice;
@@ -973,6 +976,9 @@ public sealed class WindowService(ILocalizer loc, IServiceProvider services, Mem
             },
         };
         UiZoom.Track(dialog);
+        // Cửa sổ chủ đang thu nhỏ thì câu hỏi cũng không thấy được và việc đang chờ trả lời đứng lại.
+        if (owner is { IsVisible: true, WindowState: WindowState.Minimized })
+            owner.WindowState = WindowState.Normal;
         if (owner is { IsVisible: true })
             return await dialog.ShowDialog<bool>(owner);
 

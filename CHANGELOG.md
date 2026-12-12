@@ -26,6 +26,7 @@ vi: Thẻ báo cập nhật, thông báo nhanh và thẻ quyền quản trị kh
 
 - Màn yêu cầu cập nhật chỉ khoá giao diện TsuFiles, không cản các phần mềm khác. Nút thu nhỏ dùng được; nút đóng (X) ẩn màn này
   xuống khay hệ thống, mở lại từ biểu tượng ở khay hoặc bằng cách chạy lại TsuFiles.
+- Khi TsuFiles đang chờ cập nhật, thư mục theo dõi dừng hẳn; trước đây đổi cài đặt hay bấm Tạm dừng/Tiếp tục có thể bật lại.
 - Thẻ báo có bản mới, thẻ cập nhật công cụ, thông báo nhanh và thẻ báo đang chạy quyền quản trị không còn luôn nằm trên cùng.
 
 ## 26.12.1101
