@@ -67,7 +67,7 @@ public sealed class LinuxDesktopIntegrationTests : IDisposable
         var integration = new LinuxDesktopIntegration(_root, Path.Combine(_root, "data"));
         var legacy = Path.Combine(_root, "autostart", "filee.desktop");
         Directory.CreateDirectory(Path.GetDirectoryName(legacy)!);
-        File.WriteAllText(legacy, "[Desktop Entry]\nExec=/old/TsuFiles --background\n");
+        File.WriteAllText(legacy, "[Desktop Entry]\nExec=/old/Filee --background\n");
         integration.SetAutostart(true, "/opt/Filee test/TsuFiles.App");
         Assert.False(File.Exists(legacy)); // TsuFiles 2.4.0-vn.*
         var path = Path.Combine(_root, "autostart", "tsufiles.desktop");

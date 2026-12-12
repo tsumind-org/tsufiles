@@ -192,7 +192,7 @@ public class InstallerTests
     }
 
     [Fact]
-    public void Updating_tsufiles_2_4_0_replaces_tsufiles_exe_and_the_tsufiles_command()
+    public void Updating_tsufiles_2_4_0_replaces_the_legacy_exe_and_command()
     {
         // TsuFiles 2.4.0-vn.1 as its Setup left it: Filee.exe, filee-cli.exe and cli\filee.cmd in uninstall.json.
         using var bench = new SetupBench(version: "2.4.0");

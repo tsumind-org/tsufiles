@@ -52,7 +52,7 @@ public class UninstallerTests
         string Rel(string folder) => Path.GetRelativePath(bench.Temp.Path, folder);
         bench.Temp.Write(Path.Combine(Rel(bench.Paths.SettingsFolder), "settings.json"), "{}");
         // TsuFiles (CN2b): bản 2.4.1 ứng dụng giữ lại sau khi chép, và nhật ký ở LocalAppData\TsuMIND\TsuFiles\Logs.
-        bench.Temp.Write(Path.Combine(Rel(bench.Paths.LegacySettingsFolder), @"logs\tsufiles.log"));
+        bench.Temp.Write(Path.Combine(Rel(bench.Paths.LegacySettingsFolder), @"logs\filee.log"));
         bench.Temp.Write(Path.Combine(Rel(bench.Paths.LogsFolder), "tsufiles-20261204.log"));
         // Sản phẩm TsuMIND khác dùng chung thư mục nhà phát hành ở LocalAppData.
         var other = bench.Temp.Write(Path.Combine(Rel(bench.Paths.LocalAppData), @"TsuMIND\TsuCwico\settings.json"), "{}");
@@ -160,7 +160,7 @@ public class UninstallerTests
         var command = $"\"{Path.Combine(bench.InstallFolder, "TsuFiles.exe")}\" --background";
         bench.Registry.SetString(Hive.CurrentUser, SetupNames.RunKey, SetupNames.AppName, command.ToUpperInvariant());
         // TsuFiles: the value of 2.4.0-vn.* under the old name goes too.
-        bench.Registry.SetString(Hive.CurrentUser, SetupNames.RunKey, "TsuFiles", command);
+        bench.Registry.SetString(Hive.CurrentUser, SetupNames.RunKey, SetupNames.LegacyAppName, command);
         bench.Registry.SetString(Hive.CurrentUser, SetupNames.RunKey, "Other", command);
         bench.System.Run = (_, _) => -1;
 
@@ -169,7 +169,7 @@ public class UninstallerTests
 
         Assert.Equal("TsuFiles", SetupNames.AppName);
         Assert.Null(bench.Registry.Get(Hive.CurrentUser, SetupNames.RunKey, SetupNames.AppName));
-        Assert.Null(bench.Registry.Get(Hive.CurrentUser, SetupNames.RunKey, "TsuFiles"));
+        Assert.Null(bench.Registry.Get(Hive.CurrentUser, SetupNames.RunKey, SetupNames.LegacyAppName));
         Assert.Equal(command, bench.Registry.Get(Hive.CurrentUser, SetupNames.RunKey, "Other")?.Text);
         Assert.True(uninstaller.CleanupFailed);
         Assert.False(Directory.Exists(bench.InstallFolder));
@@ -181,12 +181,12 @@ public class UninstallerTests
         var (bench, record) = Installed();
         using var _ = bench;
         var portable = $"\"{Path.Combine(bench.InstallFolder + "-portable", "TsuFiles.exe")}\" --background";
-        bench.Registry.SetString(Hive.CurrentUser, SetupNames.RunKey, "TsuFiles", portable);
+        bench.Registry.SetString(Hive.CurrentUser, SetupNames.RunKey, SetupNames.LegacyAppName, portable);
         bench.System.Run = (_, _) => 1;
 
         new Uninstaller(bench.Context).Run(bench.InstallFolder, record, deleteSettings: false, bench.Temp.Sub("trash"));
 
-        Assert.Equal(portable, bench.Registry.Get(Hive.CurrentUser, SetupNames.RunKey, "TsuFiles")?.Text);
+        Assert.Equal(portable, bench.Registry.Get(Hive.CurrentUser, SetupNames.RunKey, SetupNames.LegacyAppName)?.Text);
     }
 
     [Fact]
@@ -319,11 +319,11 @@ public class UninstallerTests
         // entry that still points here goes all the same.
         Assert.False(File.Exists(Path.Combine(bench.InstallFolder, "TsuFiles.exe")));
         var command = $"\"{Path.Combine(bench.InstallFolder, "TsuFiles.exe")}\" --background";
-        bench.Registry.SetString(Hive.CurrentUser, SetupNames.RunKey, "TsuFiles", command);
+        bench.Registry.SetString(Hive.CurrentUser, SetupNames.RunKey, SetupNames.LegacyAppName, command);
         var second = new Uninstaller(bench.Context);
         Assert.Empty(second.Run(bench.InstallFolder, InstallRecord.Read(bench.InstallFolder)!, deleteSettings: false, bench.Temp.Sub("trash")));
         Assert.False(second.CleanupFailed);
-        Assert.Null(bench.Registry.Get(Hive.CurrentUser, SetupNames.RunKey, "TsuFiles"));
+        Assert.Null(bench.Registry.Get(Hive.CurrentUser, SetupNames.RunKey, SetupNames.LegacyAppName));
         Assert.Single(bench.System.Calls, c => c.Contains("--uninstall-cleanup", StringComparison.Ordinal));
         Assert.False(bench.Registry.KeyExists(Hive.LocalMachine, SetupNames.UninstallKey));
         Assert.False(Directory.Exists(bench.InstallFolder));
@@ -615,11 +615,11 @@ public class PathVariableTests
         using var temp = new TempFolder();
         var file = temp.Sub("registry.json");
         var registry = new MemoryRegistry(file);
-        registry.SetString(Hive.LocalMachine, SetupNames.UninstallKey, "DisplayName", "TsuFiles");
+        registry.SetString(Hive.LocalMachine, SetupNames.UninstallKey, "DisplayName", SetupNames.LegacyAppName);
         registry.SetNumber(Hive.LocalMachine, SetupNames.UninstallKey, "NoModify", 1);
         registry.SetString(Hive.LocalMachine, SetupNames.MachineEnvironmentKey, "Path", "%SystemRoot%", expandable: true);
         var again = new MemoryRegistry(file);
-        Assert.Equal("TsuFiles", again.Get(Hive.LocalMachine, SetupNames.UninstallKey, "DisplayName")?.Text);
+        Assert.Equal(SetupNames.LegacyAppName, again.Get(Hive.LocalMachine, SetupNames.UninstallKey, "DisplayName")?.Text);
         Assert.Equal(1, again.Get(Hive.LocalMachine, SetupNames.UninstallKey, "NoModify")?.Value);
         Assert.True(again.Get(Hive.LocalMachine, SetupNames.MachineEnvironmentKey, "Path")!.Expandable);
         Assert.True(again.KeyExists(Hive.LocalMachine, @"Software\Microsoft\Windows\CurrentVersion\Uninstall"));

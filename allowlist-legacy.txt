@@ -74,6 +74,6 @@
 ^tests/TsuFiles\.Platform\.Tests/LinuxInstallerTests\.cs:
 ^tests/TsuFiles\.App\.Tests/LegacyUpdaterCompatTests\.cs:
 ^[^:]*:[0-9]*:.*Filee-{{version}}
-^[^:]*:[0-9]*:.*\(Filee_1_\|Filee-{version}\|UID:.*@filee\)
+^[^:]*:[0-9]*:.*\(Filee_1_\|Filee-{version}\|UID:.*@filee\|logs.filee\.log\|Exec=/old/Filee\)
 # Test cổng tên: kiểm chuỗi giao diện/trợ giúp không còn chữ "Filee"/lệnh "filee" (phải chứa chính chữ đó)
 ^tests/TsuFiles\.Cli\.Tests/ForkLanguageTests\.cs:
