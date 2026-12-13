@@ -32,7 +32,11 @@ TsuFiles chooses engines automatically. Settings → *Engines* shows their statu
 | ExifTool | **optional download** (~11 MB on Windows, ~8 MB elsewhere; 30 MB on disk) | **the Metadata tool**: reads every metadata field of pictures, PDFs, video and sound, and writes changes into a copy in the file's own format without re-encoding it (JPG, PNG, TIFF, WEBP, HEIC, AVIF, JPEG XL, GIF, PSD, camera RAW, PDF, MP4, MOV, M4A, 3GP, …; not MP3, FLAC, WAV, MKV, AVI or BMP, which it shows read-only). Without it the Metadata tool shows nothing and offers it |
 
 DOCX, XLSX, XLS, ODS and PPTX → PDF need neither Microsoft Office nor LibreOffice: they are read in-process, written as HWPX
-and rendered by rhwp. Anything the built-in readers understand (including PDF) is written as DOCX by the DOCX writer.
+and rendered by rhwp. On Windows with Microsoft Office installed, Word, Excel and PowerPoint files (also DOC, XLS, PPT, RTF)
+go through Office itself first, so the PDF lays out exactly as Office prints it (`Office/MicrosoftOfficeConverter.cs`, owner's
+decision 26/11/2026, phiếu TG1): macros never run, links are not updated, files open read-only, a password-protected file
+fails at once, and each conversion runs its own Office process that a timeout ends. What Office can't do goes on through
+LibreOffice or the built-in route. Anything the built-in readers understand (including PDF) is written as DOCX by the DOCX writer.
 LibreOffice's costs are set so the built-in route always wins where one exists.
 
 Except for text that needs shaping. rhwp draws one glyph per character from left to right without OpenType shaping,
@@ -71,8 +75,7 @@ the same on every PC. An external engine is looked for in this order:
 
 Where TsuFiles has no download of an engine (FFmpeg and Tesseract on macOS, LibreOffice and
 Tesseract on Linux),
-step 3 is how it is found. Microsoft Office
-and Hancom Office are never used, even when installed. Running from source, the repository's `engines/` folder
+step 3 is how it is found. Hancom Office is never used; Microsoft Office only for Office files on Windows (above). Running from source, the repository's `engines/` folder
 (filled by `build/fetch-engines.ps1`) is used.
 
 ## Optional engines
