@@ -25,7 +25,17 @@ namespace TsuFiles.Engines.Hwp;
 
 /// <summary>An installed font: whether rhwp can embed it, which characters it has and how wide they are.</summary>
 /// <param name="Advance">Advance width of a character in em, null when the font lacks it (or is not measured).</param>
-internal sealed record InstalledFont(bool Usable, Func<int, bool> Has, Func<int, double?>? Advance = null);
+/// <param name="StyledAdvance">
+/// The same in the family's bold and/or italic face (code point, bold, italic), null when not measured: bold letters
+/// are wider than regular ones, and rhwp draws them with the bold face.
+/// </param>
+internal sealed record InstalledFont(bool Usable, Func<int, bool> Has, Func<int, double?>? Advance = null,
+    Func<int, bool, bool, double?>? StyledAdvance = null)
+{
+    /// <summary>Advance width in the given style, falling back to the regular face's when the style is not measured.</summary>
+    public double? Width(int codePoint, bool bold, bool italic) =>
+        (bold || italic) && StyledAdvance is { } styled ? styled(codePoint, bold, italic) : Advance?.Invoke(codePoint);
+}
 
 internal static class RhwpFonts
 {
@@ -212,7 +222,18 @@ internal static class RhwpFonts
             if (typeface is null)
                 continue;
             if (OperatingSystem.IsWindows() || string.Equals(typeface.FamilyName, candidate, StringComparison.OrdinalIgnoreCase))
-                return new InstalledFont(IsUsable(typeface), codePoint => typeface.GetGlyph(codePoint) != 0, codePoint => Advance(typeface, codePoint));
+            {
+                var styles = new SKTypeface?[4]; // index: bold + 2 × italic; [0] stays unused (the regular face)
+                SKTypeface Styled(bool bold, bool italic)
+                {
+                    var index = (bold ? 1 : 0) + (italic ? 2 : 0);
+                    return styles[index] ??= SKFontManager.Default.MatchFamily(typeface.FamilyName, new SKFontStyle(
+                        bold ? SKFontStyleWeight.Bold : SKFontStyleWeight.Normal, SKFontStyleWidth.Normal,
+                        italic ? SKFontStyleSlant.Italic : SKFontStyleSlant.Upright)) ?? typeface;
+                }
+                return new InstalledFont(IsUsable(typeface), codePoint => typeface.GetGlyph(codePoint) != 0, codePoint => Advance(typeface, codePoint),
+                    (codePoint, bold, italic) => Advance(bold || italic ? Styled(bold, italic) : typeface, codePoint));
+            }
             // Not disposed: SkiaSharp hands out one wrapper per native typeface, so this may be the very object the
             // CAD font cache, Svg.Skia or the UI's font manager still draws with. Disposing it would leave them a
             // null handle (a native crash on their next call); the finalizer releases it once nobody uses it.

@@ -112,6 +112,60 @@ public class RhwpLetterWidthTests(EngineFixture fx) : IClassFixture<EngineFixtur
         Assert.Equal(0, spacing['Ω']);
     }
 
+    /// <summary>A copy of the document whose every character shape is bold (hh:bold, as in a Word heading).</summary>
+    private string Bold(string hwpx)
+    {
+        var header = Xml(hwpx, "Contents/header.xml");
+        foreach (var shape in header.Descendants(Hh + "charPr"))
+            if (shape.Element(Hh + "bold") is null)
+                shape.Add(new XElement(Hh + "bold"));
+        var edited = Path.Combine(fx.NewFolder(), "bold.hwpx");
+        File.Copy(hwpx, edited);
+        using (var zip = System.IO.Compression.ZipFile.Open(edited, System.IO.Compression.ZipArchiveMode.Update))
+        {
+            zip.GetEntry("Contents/header.xml")!.Delete();
+            using var stream = zip.CreateEntry("Contents/header.xml").Open();
+            header.Document!.Save(stream);
+        }
+        return edited;
+    }
+
+    [Fact]
+    public void Bold_letters_take_their_width_from_the_bold_face()
+    {
+        // Regular letters are half an em (rhwp's guess is right); the bold face draws them 0.7 em wide. rhwp draws bold
+        // text with the bold face, so the spacing has to come from it ("ĐẢNG BỘTỈ NH" in the PDF's text otherwise).
+        var hwpx = Bold(TextFile("Đảng bộ tỉnh"));
+
+        var copy = RhwpInput.Prepare(hwpx, Path.GetDirectoryName(hwpx)!,
+            _ => new InstalledFont(true, _ => true, _ => 0.5, (_, bold, italic) => bold && !italic ? 0.7 : 0.5));
+
+        Assert.NotNull(copy);
+        var spacing = SpacingOf(copy, "tỉnh");
+        Assert.Equal(40, spacing['Đ']); // Latin Extended (U+0110): 0.7 / 0.5
+        Assert.Equal(40, spacing['ả']); // U+1EA3
+        Assert.Equal(40, spacing['ộ']);
+        Assert.Equal(40, spacing['ỉ']);
+        Assert.Equal(0, spacing['n']); // ASCII: rhwp measures it in the bold face itself
+    }
+
+    [Fact]
+    public void Regular_letters_keep_the_regular_width_whatever_the_bold_face_is()
+    {
+        var hwpx = TextFile("Đảng bộ tỉnh");
+
+        Assert.Null(RhwpInput.Prepare(hwpx, Path.GetDirectoryName(hwpx)!,
+            _ => new InstalledFont(true, _ => true, _ => 0.5, (_, _, _) => 0.7)));
+    }
+
+    [Fact]
+    public void Bold_letters_fall_back_to_the_regular_width_when_the_bold_face_is_not_measured()
+    {
+        var hwpx = Bold(TextFile("Đảng bộ tỉnh"));
+
+        Assert.Null(RhwpInput.Prepare(hwpx, Path.GetDirectoryName(hwpx)!, _ => new InstalledFont(true, _ => true, _ => 0.5)));
+    }
+
     [Fact]
     public void Letters_rhwp_measures_are_left_alone()
     {

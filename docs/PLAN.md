@@ -386,9 +386,11 @@ vẫn cần Microsoft Office đã cài (`Office/MicrosoftOfficeConverter.cs`, CO
       và PdfPig ("Căn cứ Luật", "CHỦ NGHĨA", "Sở Tài"). **pymupdf/MuPDF không dùng được để chấm lớp chữ**: bbox đúng nhưng không chèn dấu
       cách (rhwp không vẽ ký tự cách, mỗi chữ một khối `BT`) - chấm chữ bằng pdfium. Còn 2 nguyên nhân THẬT trong sản phẩm (2 mục dưới).
       11 tệp đo lại được (chủ yếu XLSX): F1 0,351, gần như không đổi; lượt DOCX dừng giữa chừng (tiến trình con MSBuild thoát) - đo lại sau khi sửa.
-- [ ] **Bề rộng theo kiểu chữ**: `RhwpInput.LetterSpacing` lấy bề rộng từ `RhwpFonts.Find(face)` = kiểu THƯỜNG, chữ đậm/nghiêng (charPr
-      `bold`/`italic`) rộng hơn ⇒ "ĐẢNG BỘTỈ NH", "lần thứtưBan" (pdfium). Tra typeface theo kiểu (`SKFontManager.MatchFamily(face, style)`),
-      test chữ đậm có khoảng chữ riêng
+- [x] (13/12) **Bề rộng theo kiểu chữ**: `RhwpInput.LetterSpacing` lấy bề rộng từ `RhwpFonts.Find(face)` = kiểu THƯỜNG, chữ đậm/nghiêng (charPr
+      `bold`/`italic`) rộng hơn ⇒ "ĐẢNG BỘTỈ NH", "lần thứtưBan" (pdfium). Đã sửa: `InstalledFont.StyledAdvance`/`Width` đo ở mặt Bold/Italic
+      của họ phông (`SKFontManager.MatchFamily(họ, kiểu)`), dùng cho cả chữ và dấu câu; test giả + test phông thật (DejaVu Serif/Times).
+      Thử thật rhwp 0.8.7 (DejaVu Serif đậm, pdfium): khoảng hở nhỏ nhất giữa hai chữ −0,38 pt ("ĐẢ"), −0,29 ("ĨA") ⇒ hết đè (≥ 0,15 pt
+      với chữ ngoài Latin-1), cả backend `direct` lẫn `svg`
 - [ ] **Bảng tính (backend `direct`)**: rhwp vẽ ô tiếng Việt bằng Malgun Gothic Bold (không phải phông của ô; tệp "DS điều chỉnh lớp học")
       nên khoảng chữ bù theo phông ô bị lệch ⇒ "CHỦNGHĨA", "Tựdo", "số9381". Tìm vì sao backend `direct` chọn Malgun (slot HANGUL?), bù
       theo phông rhwp thật sự vẽ hoặc ép đúng phông

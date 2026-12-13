@@ -16,7 +16,9 @@
 // get the same treatment as the punctuation: a run of their own whose letter spacing takes the half-em up (or down)
 // to the font's real advance, in steps of 5 % so that neighbouring letters of about the same width share a run.
 // The font that sets the width is the one rhwp draws the letter with: LATIN for Latin Extended (U+0100–024F,
-// U+1E00–1EFF), HANGUL for every other script — in Chinese and Japanese text, the East Asian font.
+// U+1E00–1EFF), HANGUL for every other script (in Chinese and Japanese text, the East Asian font). Bold and italic
+// text is drawn with the family's bold or italic face, so its width comes from that face (a regular width left bold
+// Vietnamese letters on top of each other, "ĐẢNG BỘTỈ NH" in the PDF's text).
 
 using System.Globalization;
 using System.Xml.Linq;
@@ -90,8 +92,8 @@ internal static partial class RhwpInput
                 var slot = guess.Slot.ToLowerInvariant();
                 var fontId = (string?)Child(shape, "fontRef")?.Attribute(slot);
                 var face = fontId is not null && faces.TryGetValue(guess.Slot, out var list) ? list.GetValueOrDefault(fontId) : null;
-                if (face is { Length: > 0 } && lookup(face) is { Usable: true, Advance: { } advance } font && Guesses(face, font)
-                    && advance(c) is { } real && real > guess.Guess + 0.05)
+                if (face is { Length: > 0 } && lookup(face) is { Usable: true } font && Guesses(face, font)
+                    && Width(font, shape, c) is { } real && real > guess.Guess + 0.05)
                 {
                     var current = Number(Child(shape, "spacing"), slot) ?? 0;
                     result = Math.Clamp((int)Math.Round(real / guess.Guess * (100 + current)) - 100, -50, 500);
@@ -114,7 +116,7 @@ internal static partial class RhwpInput
                 var fontId = (string?)Child(shape, "fontRef")?.Attribute(attribute);
                 var face = fontId is not null && faces.TryGetValue(slot, out var list) ? list.GetValueOrDefault(fontId) : null;
                 var font = face is { Length: > 0 } ? lookup(face) : null;
-                if (font is { Usable: true, Advance: { } advance } && advance(c) is { } real && real > 0)
+                if (font is { Usable: true } && Width(font, shape, c) is { } real && real > 0)
                 {
                     var current = Number(Child(shape, "spacing"), attribute) ?? 0;
                     var exact = real / UnmeasuredLetterGuess * (100 + current) - 100;
@@ -162,6 +164,13 @@ internal static partial class RhwpInput
             charProperties.SetAttributeValue("itemCnt", charProperties.Elements().Count(e => e.Name.LocalName == "charPr"));
         return changed;
     }
+
+    /// <summary>
+    /// The character's advance in the font, in the bold and/or italic face when the character shape asks for it (rhwp
+    /// draws "ĐẢNG BỘ" with Times New Roman Bold, wider than the regular face the spacing used to come from).
+    /// </summary>
+    private static double? Width(InstalledFont font, XElement shape, char c) =>
+        font.Width(c, Child(shape, "bold") is not null, Child(shape, "italic") is not null);
 
     /// <summary>
     /// rhwp has no width table for the font (it guesses): Chinese and Japanese fonts. Korean fonts (with Hangul) and

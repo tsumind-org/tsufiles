@@ -158,6 +158,22 @@ public class RhwpFontsTests(EngineFixture fx) : IClassFixture<EngineFixture>
         GC.KeepAlive(fallback);
     }
 
+    [Fact]
+    public void Find_measures_bold_letters_in_the_bold_face()
+    {
+        // DejaVu Serif ships with Linux distributions and on the CI runner; Windows has Times New Roman Bold.
+        var face = new[] { "Times New Roman", "DejaVu Serif" }.FirstOrDefault(f => RhwpFonts.Find(f) is not null);
+        Assert.SkipWhen(face is null, "no serif font with a bold face installed");
+        var font = RhwpFonts.Find(face!)!;
+
+        var regular = font.Width('Ộ', bold: false, italic: false);
+        var bold = font.Width('Ộ', bold: true, italic: false);
+
+        Assert.NotNull(regular);
+        Assert.Equal(font.Advance!('Ộ'), regular);
+        Assert.True(bold > regular, $"{face}: bold {bold} em, regular {regular} em");
+    }
+
     private static List<string> Faces(string hwpx)
     {
         using var zip = ZipFile.OpenRead(hwpx);
