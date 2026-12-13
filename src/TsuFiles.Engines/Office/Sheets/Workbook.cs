@@ -188,5 +188,15 @@ internal sealed record SheetCell(string Text, CellStyle Style, bool IsNumber = f
     /// <summary>A TRUE / FALSE cell (<see cref="Value"/> is 1 or 0).</summary>
     public bool IsBoolean { get; init; }
 
+    /// <summary>
+    /// Rich text: the cell's text in runs, each with its own font (Excel's &lt;r&gt;&lt;rPr&gt;), joined they are
+    /// <see cref="Text"/>; null when the whole cell is in its <see cref="Style"/>.
+    /// </summary>
+    public IReadOnlyList<CellRun>? Runs { get; init; }
+
     public bool HasContent => Text.Length > 0 || Style.Fill is not null || Style.HasBorders;
 }
+
+/// <summary>A piece of a rich text cell.</summary>
+/// <param name="Font">The run's own font; null = the cell's. Only the font fields (bold to colour) count.</param>
+internal sealed record CellRun(string Text, CellStyle? Font);

@@ -1,8 +1,8 @@
 // XLS (Excel 97–2003, BIFF8, also .xlt and the older BIFF2–5) → Workbook without Excel or LibreOffice: the binary
 // records are read by ExcelDataReader (MIT), values are formatted with the same number formats as XLSX
-// (NumberFormatter), plus merged cells, column widths, row heights, hidden rows / columns / sheets and alignment.
-// ExcelDataReader exposes no fonts, fills or borders, so XLS cells keep the default look; widths and heights come
-// from the BIFF records themselves (XlsLayout).
+// (NumberFormatter), plus merged cells, column widths, row heights, hidden rows / columns / sheets, alignment and
+// fonts. ExcelDataReader exposes no fonts, fills or borders: widths, heights and fonts come from the BIFF records
+// themselves (XlsLayout); fills and borders keep the default look.
 
 using System.Text;
 using ExcelDataReader;
@@ -32,7 +32,7 @@ internal static class XlsReader
             do
             {
                 if (reader.VisibleState is null or "visible")
-                    book.Sheets.Add(ReadSheet(reader, formatter, layouts?.ElementAtOrDefault(index)));
+                    book.Sheets.Add(ReadSheet(reader, formatter, layouts?.Sheets.ElementAtOrDefault(index), layouts));
                 index++;
             }
             while (reader.NextResult());
@@ -55,7 +55,8 @@ internal static class XlsReader
     }
 
     /// <param name="layout">Widths and heights from the BIFF records; null to use what ExcelDataReader reports.</param>
-    private static Worksheet ReadSheet(IExcelDataReader reader, NumberFormatter formatter, XlsLayout.Sheet? layout)
+    /// <param name="book">The workbook's fonts; null when the records could not be read.</param>
+    private static Worksheet ReadSheet(IExcelDataReader reader, NumberFormatter formatter, XlsLayout.Sheet? layout, XlsLayout.Book? book)
     {
         var sheet = new Worksheet(string.IsNullOrEmpty(reader.Name) ? "Sheet" : reader.Name);
         var heights = new Dictionary<int, double>();
@@ -66,7 +67,7 @@ internal static class XlsReader
             heights[row] = reader.RowHeight;
             for (var c = 0; c < reader.FieldCount; c++)
             {
-                if (Cell(reader, c, formatter) is { HasContent: true } cell)
+                if (Cell(reader, c, formatter, book) is { HasContent: true } cell)
                     sheet.Set(row, c, cell);
             }
         }
@@ -119,10 +120,10 @@ internal static class XlsReader
         return sheet;
     }
 
-    private static SheetCell? Cell(IExcelDataReader reader, int column, NumberFormatter formatter)
+    private static SheetCell? Cell(IExcelDataReader reader, int column, NumberFormatter formatter, XlsLayout.Book? book)
     {
         var value = reader.GetValue(column);
-        var style = Style(reader.GetCellStyle(column));
+        var style = Style(reader.GetCellStyle(column), book);
         if (reader.GetCellError(column) is { } error)
             return new SheetCell(ErrorText(error), style);
 
@@ -157,7 +158,7 @@ internal static class XlsReader
         };
     }
 
-    private static CellStyle Style(ExcelDataReader.CellStyle? style)
+    private static CellStyle Style(ExcelDataReader.CellStyle? style, XlsLayout.Book? book)
     {
         if (style is null)
             return CellStyle.Default;
@@ -174,9 +175,20 @@ internal static class XlsReader
             VerticalAlignment.Center or VerticalAlignment.Justify or VerticalAlignment.Distributed => CellVerticalAlign.Center,
             _ => CellVerticalAlign.Bottom,
         };
-        return align == CellAlign.General && vertical == CellVerticalAlign.Bottom
+        var font = book?.FontAt(style.FontIndex);
+        return font is null && align == CellAlign.General && vertical == CellVerticalAlign.Bottom
             ? CellStyle.Default
-            : CellStyle.Default with { Align = align, VerticalAlign = vertical };
+            : CellStyle.Default with
+            {
+                Align = align,
+                VerticalAlign = vertical,
+                Bold = font?.Bold ?? false,
+                Italic = font?.Italic ?? false,
+                Underline = font?.Underline ?? false,
+                Strike = font?.Strike ?? false,
+                FontSize = font?.Points is > 0 and var points ? points : null,
+                FontName = font?.Name,
+            };
     }
 
     private static string ErrorText(CellError error) => error switch

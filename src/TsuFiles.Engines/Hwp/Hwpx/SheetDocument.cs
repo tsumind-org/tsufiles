@@ -175,18 +175,7 @@ internal static class SheetDocument
     {
         var value = sheet.Get(r, c);
         var style = value?.Style ?? CellStyle.Default;
-        var size = (int)Math.Round((style.FontSize ?? DefaultFontSize) * 100 * fontScale);
-        var (font, eastAsianFont) = Fonts(style.FontName, value?.Text ?? "");
-        var format = new HCharFormat(
-            Font: font,
-            EastAsianFont: eastAsianFont,
-            Bold: style.Bold ? true : null,
-            Italic: style.Italic ? true : null,
-            Underline: style.Underline ? true : null,
-            Strike: style.Strike ? true : null,
-            Size: size,
-            Color: style.Color is null or "#000000" ? null : style.Color);
-
+        var size = Size(style.FontSize, fontScale);
         var align = style.Align switch
         {
             CellAlign.Center => HAlign.Center,
@@ -195,13 +184,25 @@ internal static class SheetDocument
             _ => value?.IsNumber == true ? HAlign.Right : HAlign.Left,
         };
         var paragraph = new HParagraph { Format = new HParaFormat(Align: align), MarkFormat = new HCharFormat(Size: size) };
-        var lines = (value?.Text ?? "").Replace("\r\n", "\n").Split('\n');
-        for (var i = 0; i < lines.Length; i++)
+        // A rich text cell keeps each run's font ("(Kèm theo Công văn…)" in italic under a bold title); a run
+        // without a font of its own is in the cell's.
+        var runs = value?.Runs ?? [new CellRun(value?.Text ?? "", null)];
+        foreach (var run in runs)
         {
-            if (i > 0)
-                paragraph.Inlines.Add(new HLineBreak(format));
-            if (lines[i].Length > 0)
-                paragraph.Inlines.Add(new HText(lines[i], format));
+            var format = Format(run.Font is { } font ? font with
+            {
+                FontSize = font.FontSize ?? style.FontSize,
+                FontName = font.FontName ?? style.FontName,
+                Color = font.Color ?? style.Color,
+            } : style, run.Text, fontScale);
+            var lines = run.Text.Replace("\r\n", "\n").Split('\n');
+            for (var i = 0; i < lines.Length; i++)
+            {
+                if (i > 0)
+                    paragraph.Inlines.Add(new HLineBreak(format));
+                if (lines[i].Length > 0)
+                    paragraph.Inlines.Add(new HText(lines[i], format));
+            }
         }
 
         var cell = new HCell
@@ -225,6 +226,22 @@ internal static class SheetDocument
         };
         cell.Blocks.Add(paragraph);
         return cell;
+    }
+
+    private static int Size(double? points, double fontScale) => (int)Math.Round((points ?? DefaultFontSize) * 100 * fontScale);
+
+    private static HCharFormat Format(CellStyle style, string text, double fontScale)
+    {
+        var (font, eastAsianFont) = Fonts(style.FontName, text);
+        return new HCharFormat(
+            Font: font,
+            EastAsianFont: eastAsianFont,
+            Bold: style.Bold ? true : null,
+            Italic: style.Italic ? true : null,
+            Underline: style.Underline ? true : null,
+            Strike: style.Strike ? true : null,
+            Size: Size(style.FontSize, fontScale),
+            Color: style.Color is null or "#000000" ? null : style.Color);
     }
 
     private static HBorder Border(CellBorder own, CellBorder? neighbour)

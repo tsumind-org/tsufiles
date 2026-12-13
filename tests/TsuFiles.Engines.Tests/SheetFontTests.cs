@@ -1,6 +1,9 @@
 // Spreadsheet cells keep their own font on the way to PDF (TG5): the HWPX the sheet becomes named the template's
-// 맑은 고딕 in every slot, so rhwp drew a Vietnamese workbook set in Times New Roman with Malgun Gothic.
+// 맑은 고딕 in every slot, so rhwp drew a Vietnamese workbook set in Times New Roman with Malgun Gothic. A rich text
+// cell keeps each run's font (an italic line under a bold title), and XLS cells get their font from the FONT records.
 
+using System.IO.Compression;
+using System.Xml.Linq;
 using TsuFiles.Engines.Hwp.Hwpx;
 using TsuFiles.Engines.Office.Sheets;
 using static TsuFiles.Engines.Tests.HwpxAssert;
@@ -42,5 +45,85 @@ public class SheetFontTests(EngineFixture fx) : IClassFixture<EngineFixture>
             .Elements(Hh + "font").Single(f => (string?)f.Attribute("id") == (string?)shape.Element(Hh + "fontRef")!.Attribute(language.ToLowerInvariant())).Attribute("face")!;
         Assert.Equal("Times New Roman", Face("LATIN")); // Vietnamese letters beyond Latin-1
         Assert.Equal("Times New Roman", Face("HANGUL")); // Cyrillic, Greek and the like
+    }
+
+    /// <summary>The title cell of a real UBND list: a bold title (the cell's font) and an italic line in a run of its own.</summary>
+    private const string RichTitle =
+        "<si><r><t xml:space=\"preserve\">DANH SÁCH\n</t></r>" +
+        "<r><rPr><i/><sz val=\"14\"/><color rgb=\"FFC00000\"/><rFont val=\"Times New Roman\"/><family val=\"1\"/></rPr><t>(Kèm theo Công văn số 9381/UBND-VHXH)</t></r></si>";
+
+    private string RichXlsx()
+    {
+        var book = new XlsxBuilder();
+        book.Sheet("DS", XlsxBuilder.Row(1, book.Text("A1", "PLACEHOLDER", XlsxBuilder.Header)));
+        var path = book.Save(Path.Combine(fx.NewFolder(), "ds.xlsx"));
+        using var zip = ZipFile.Open(path, ZipArchiveMode.Update);
+        var entry = zip.GetEntry("xl/sharedStrings.xml")!;
+        string xml;
+        using (var reader = new StreamReader(entry.Open()))
+            xml = reader.ReadToEnd();
+        entry.Delete();
+        using var writer = new StreamWriter(zip.CreateEntry("xl/sharedStrings.xml").Open());
+        writer.Write(System.Text.RegularExpressions.Regex.Replace(xml, "<si>.*?PLACEHOLDER.*?</si>", RichTitle));
+        return path;
+    }
+
+    [Fact]
+    public void Rich_text_runs_keep_their_own_font_and_the_cell_text_stays_whole()
+    {
+        var cell = XlsxReader.Read(RichXlsx()).Sheets[0].Get(0, 0)!;
+
+        Assert.Equal("DANH SÁCH\n(Kèm theo Công văn số 9381/UBND-VHXH)", cell.Text);
+        Assert.True(cell.Style.Bold);
+        var runs = cell.Runs!;
+        Assert.Equal(2, runs.Count);
+        Assert.Null(runs[0].Font); // no <rPr>: the cell's bold font
+        var italic = runs[1].Font!;
+        // <rPr> is a whole font: no <b/> means not bold even in a bold cell.
+        Assert.Equal((false, true, 14.0, "Times New Roman", "#C00000"), (italic.Bold, italic.Italic, italic.FontSize, italic.FontName, italic.Color));
+    }
+
+    [Fact]
+    public void A_plain_shared_string_has_no_runs()
+    {
+        var book = new XlsxBuilder();
+        book.Sheet("DS", XlsxBuilder.Row(1, book.Text("A1", "Số 9381")));
+        Assert.Null(XlsxReader.Read(book.Save(Path.Combine(fx.NewFolder(), "plain.xlsx"))).Sheets[0].Get(0, 0)!.Runs);
+    }
+
+    [Fact]
+    public void An_italic_run_under_a_bold_title_is_drawn_italic_and_not_bold()
+    {
+        var hwpx = Path.Combine(fx.NewFolder(), "ds.hwpx");
+
+        HwpxWriter.Write(SheetDocument.Build(XlsxReader.Read(RichXlsx())), hwpx);
+
+        XElement Shape(string start)
+        {
+            var run = Xml(hwpx).Descendants(Hp + "run").First(r => r.Element(Hp + "t")?.Value.StartsWith(start, StringComparison.Ordinal) == true);
+            return HeadItem(hwpx, "charPr", (string)run.Attribute("charPrIDRef")!);
+        }
+        var title = Shape("DANH");
+        Assert.NotNull(title.Element(Hh + "bold"));
+        Assert.Null(title.Element(Hh + "italic"));
+        var line = Shape("(Kèm");
+        Assert.Null(line.Element(Hh + "bold"));
+        Assert.NotNull(line.Element(Hh + "italic"));
+        Assert.Equal("1400", (string?)line.Attribute("height"));
+        Assert.Equal("#C00000", (string?)line.Attribute("textColor"));
+    }
+
+    [Fact]
+    public void Xls_cells_get_their_font_from_the_font_records()
+    {
+        var xls = new XlsBuilder();
+        xls.Sheet("DS").Text(0, 0, "CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM", XlsBuilder.Times).Text(1, 0, "Số 9381");
+        var sheet = XlsReader.Read(xls.Save(Path.Combine(fx.NewFolder(), "ds.xls"))).Sheets[0];
+
+        // The XF names font 5, the 5th FONT record: BIFF has no font 4.
+        var title = sheet.Get(0, 0)!.Style;
+        Assert.Equal((true, true, true, 14.0, "Times New Roman"), (title.Bold, title.Italic, title.Underline, title.FontSize, title.FontName));
+        var plain = sheet.Get(1, 0)!.Style;
+        Assert.Equal((false, false, 11.0, "Arial"), (plain.Bold, plain.Italic, plain.FontSize, plain.FontName));
     }
 }

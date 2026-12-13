@@ -400,8 +400,12 @@ vẫn cần Microsoft Office đã cài (`Office/MicrosoftOfficeConverter.cs`, CO
       ô có chữ Hàn/Hán/kana trong phông Latin giữ 맑은 고딕 ở slot Đông Á. Thử thật `rhwp.exe` Windows (`direct`): nhúng
       TimesNewRomanPS-BoldMT/PSMT như Excel, lớp chữ đúng hoàn toàn, bằng mắt khớp bản Excel hơn hẳn (F1 nét mực 0,200 → 0,188: F1 ở 60 dpi
       do lệch vị trí bảng/khoảng dòng chi phối, không đo được phông). XLS (ExcelDataReader) chưa có tên phông
-- [ ] Bảng tính: chữ nghiêng của ô (dòng "(Kèm theo Công văn…)" Excel nghiêng, ra đậm - rich text `<r><rPr>` trong sharedStrings?), khoảng dòng
-      lớn hơn Excel; XLS chưa đọc tên phông/đậm/nghiêng
+- [x] (13/12) Bảng tính: chữ nghiêng của ô - đúng là rich text: ô "DANH SÁCH … (Kèm theo Công văn…)" gồm đoạn theo phông ô (đậm) + đoạn
+      `<rPr><i/><sz 14/>` (nghiêng, KHÔNG đậm: `<rPr>` là cả phông). `XlsxReader` trước gộp chữ, bỏ định dạng đoạn ⇒ cả ô đậm. Đã sửa:
+      `SheetCell.Runs` (`CellRun`, chỉ có khi một đoạn có `<rPr>`), `SheetDocument` vẽ từng đoạn (cỡ/phông/màu thiếu lấy của ô). XLS: đọc
+      bản ghi BIFF `FONT` (0x0031, BIFF8 + BIFF5) trong `XlsLayout` ⇒ tên phông/cỡ/đậm/nghiêng/gạch chân/gạch ngang theo
+      `CellStyle.FontIndex` (ExcelDataReader đã tự bỏ chỉ số 4); màu phông XLS (bảng màu chỉ số) chưa đọc. Test `SheetFontTests`
+- [ ] Bảng tính: khoảng dòng lớn hơn Excel; ODS rich text (`text:span` có kiểu) chưa giữ định dạng đoạn; màu phông XLS
 - [ ] **Sửa lớp chữ PDF của đường dựng sẵn** (sau 2 mục trên): chấm bằng pdfium trên bộ mẫu thật, mục tiêu chữ thu hồi >= 0,98; còn lỗi thì
       mới tính chèn dấu cách thật (glyph space/ActualText) - test so chữ trích ra với văn bản nguồn
 - [ ] **Độ rộng chữ tiếng Việt cho rhwp**: đưa bảng độ rộng phông thật (đọc từ tệp phông máy) vào HWPX hoặc bù khoảng chữ theo phông,
