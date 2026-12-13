@@ -22,6 +22,11 @@
 
 ## Hàng đợi task (làm từ trên xuống)
 
+- [ ] ⚡ TIẾP (13/12 tối, nhánh `docs/tg5-do-lai-lop-chu`): **TG5 lớp chữ PDF** - số đo 13/12 sai điều kiện (Skia Linux `NoDependencies` không thấy
+      phông Windows ⇒ không bù khoảng chữ). Đo lại: Times thường đúng hoàn toàn (pdfium). Việc kế ở `docs/PLAN.md` TG5: (1) bề rộng theo
+      kiểu đậm/nghiêng trong `RhwpInput.LetterSpacing`; (2) bảng tính backend `direct` vẽ bằng Malgun Gothic Bold. Cách đo đúng: AKB
+      LES "do-rhwp-tren-linux" (nạp sẵn cache `RhwpFonts` từ tệp phông, chấm chữ bằng pdfium, KHÔNG pymupdf). Bản chuẩn Word/Excel 20 tệp
+      đã dựng lại ở `C:\Users\tsumind\AppData\Local\Temp\tsft\tg5\chuan` (không commit, không tải lên đâu).
 - [x] 13/12: **sync bộ quy ước v13.89.0** (nhãn đã có - XD-0057 hết chờ); token chỉ đổi Swico, website build/check:theme 0 lỗi, `check-standards` đạt. Rà quét định kỳ 12/12 sạch (RQ1).
 - [x] 13/12: TG5 đo đường dựng sẵn DOCX/XLSX → PDF trên bộ mẫu thật (F1 0,321; mất dấu cách sau chữ ngoài Latin-1 trong lớp chữ PDF;
       2 mục sửa mới ở PLAN). ADR-0012 đề xuất bộ đọc DOC/RTF (DocSharp); 👤 chạy nguyên mẫu bị bộ kiểm tra quyền chặn - chờ chủ dự án.
