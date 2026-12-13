@@ -135,4 +135,20 @@ public class ProfileOrderTests
         Assert.Equal("heic", Assert.Single(reloaded.Profiles[0].Extensions));
         Assert.DoesNotContain("heic", reloadedImages.Extensions); // mine, above it, still has .heic
     }
+
+    [Fact]
+    public void A_new_library_puts_the_office_donuts_first_and_no_file_changes_donut()
+    {
+        var profiles = BuiltInData.CreateProfiles();
+        Assert.Equal(["pdf", "office", "spreadsheets", "presentations", "images"], Ids(profiles.Take(5)));
+
+        // The order before phiếu TG5 (schema 58 order, without the donuts removed since): every extension a donut claims
+        // still opens the donut it opened then.
+        var before = Ids(BuiltInData.ProfilesSchema58());
+        var old = profiles.OrderBy(p => before.IndexOf(p.Id)).ToList();
+        Assert.Equal("images", old[0].Id);
+        foreach (var extension in profiles.SelectMany(p => p.Extensions).Distinct(StringComparer.OrdinalIgnoreCase))
+            Assert.Equal(ProfileSelector.Select(old, [$"a.{extension}"])?.Id, ProfileSelector.Select(profiles, [$"a.{extension}"])?.Id);
+        Assert.Equal("mixed", ProfileSelector.Select(profiles, ["a.pdf", "b.mp4"])!.Id);
+    }
 }

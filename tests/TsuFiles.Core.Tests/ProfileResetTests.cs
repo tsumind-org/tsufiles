@@ -36,13 +36,17 @@ public class ProfileResetTests
         foreach (var profile in store.Profiles.ToList())
             Assert.True(store.ResetProfile(profile), profile.Id);
 
-        AssertSlotLayout(store);
-        AssertSlotLayout(NewStore(dir));
+        // Resetting a donut resets its faces, not its place: the library keeps its own order.
+        AssertSlotLayout(store, newOrder: false);
+        AssertSlotLayout(NewStore(dir), newOrder: false);
     }
 
-    private static void AssertSlotLayout(UserDataStore store)
+    private static void AssertSlotLayout(UserDataStore store, bool newOrder = true)
     {
-        Assert.Equal(BackFaceTests.ExpectedFaces.Keys, store.Profiles.Select(p => p.Id));
+        if (newOrder)
+            Assert.Equal(BackFaceTests.ExpectedFaces.Keys, store.Profiles.Select(p => p.Id));
+        else
+            Assert.Equal(BackFaceTests.ExpectedFaces.Keys.Order(), store.Profiles.Select(p => p.Id).Order());
         foreach (var profile in store.Profiles)
         {
             var expected = BackFaceTests.ExpectedFaces[profile.Id];
