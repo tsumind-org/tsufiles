@@ -49,3 +49,6 @@ Khi đó:
 3. Khôi phục asset `linux-*`, kênh `apt`, `rpm` trong `packaging/package.json`; bỏ `paused` của `platforms.linux` khi
    bản mới đã tải được.
 4. Sửa README, website, đánh dấu ADR này "Thay thế".
+5. Phông người dùng (ghi 13/12/2026, TG5): gói `SkiaSharp.NativeAssets.Linux.NoDependencies` không dùng fontconfig, `RhwpFonts.Find`
+   chỉ thấy phông ở `/usr/share/fonts` - phông cài ở `~/.local/share/fonts` không được tra bề rộng, đường rhwp → PDF mất bước bù
+   khoảng chữ tiếng Việt. Sửa (vd. tra thêm thư mục phông người dùng qua `SKFontManager.CreateTypeface`) trước khi phát hành lại.

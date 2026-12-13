@@ -379,8 +379,21 @@ vẫn cần Microsoft Office đã cài (`Office/MicrosoftOfficeConverter.cs`, CO
       ("Căn cứLuật", "CHỦNGHĨA", "SởTài") nên tìm kiếm/chép chữ trong PDF hỏng; (3) lề trên và khoảng dòng lớn hơn Word. Không có
       phông Windows (DejaVu thay thế): F1 0,322, tức F1 chủ yếu do khoảng chữ, không do phông. rhwp v0.9.2 (06/12) thử cùng tài liệu:
       chữ thu hồi giảm còn 0,715 và sinh ký tự rác (`c\x1bng`), nên giữ 0.8.7. Excel/Word lỗi 2/22 tệp (một bảng tính lỗi ở cả hai đường).
-- [ ] **Sửa lớp chữ PDF của đường dựng sẵn**: chèn dấu cách thật (glyph space/ActualText) sau chữ ngoài Latin-1 để tìm kiếm/chép chữ đúng;
-      test so chữ trích ra với văn bản nguồn (mục tiêu chữ thu hồi >= 0,98)
+- [x] (13/12 tối) **Rà lại số đo trên** - số đo trên chạy SAI điều kiện: bản Linux dùng `SkiaSharp.NativeAssets.Linux.NoDependencies`
+      (không fontconfig, chỉ quét `/usr/share/fonts`) nên `RhwpFonts.Find` không thấy phông Windows dù `FONTCONFIG_FILE` trỏ tới
+      (rhwp thì thấy) ⇒ `RhwpInput` KHÔNG bù khoảng chữ, khác Windows (DirectWrite thấy phông). Đo lại có bù (test tạm nạp sẵn cache
+      `RhwpFonts` từ tệp phông `C:\Windows\Fonts`): tài liệu Times thường ⇒ lớp chữ ĐÚNG hoàn toàn khi đọc bằng pdfium (nhân PDF của Edge)
+      và PdfPig ("Căn cứ Luật", "CHỦ NGHĨA", "Sở Tài"). **pymupdf/MuPDF không dùng được để chấm lớp chữ**: bbox đúng nhưng không chèn dấu
+      cách (rhwp không vẽ ký tự cách, mỗi chữ một khối `BT`) - chấm chữ bằng pdfium. Còn 2 nguyên nhân THẬT trong sản phẩm (2 mục dưới).
+      11 tệp đo lại được (chủ yếu XLSX): F1 0,351, gần như không đổi; lượt DOCX dừng giữa chừng (tiến trình con MSBuild thoát) - đo lại sau khi sửa.
+- [ ] **Bề rộng theo kiểu chữ**: `RhwpInput.LetterSpacing` lấy bề rộng từ `RhwpFonts.Find(face)` = kiểu THƯỜNG, chữ đậm/nghiêng (charPr
+      `bold`/`italic`) rộng hơn ⇒ "ĐẢNG BỘTỈ NH", "lần thứtưBan" (pdfium). Tra typeface theo kiểu (`SKFontManager.MatchFamily(face, style)`),
+      test chữ đậm có khoảng chữ riêng
+- [ ] **Bảng tính (backend `direct`)**: rhwp vẽ ô tiếng Việt bằng Malgun Gothic Bold (không phải phông của ô; tệp "DS điều chỉnh lớp học")
+      nên khoảng chữ bù theo phông ô bị lệch ⇒ "CHỦNGHĨA", "Tựdo", "số9381". Tìm vì sao backend `direct` chọn Malgun (slot HANGUL?), bù
+      theo phông rhwp thật sự vẽ hoặc ép đúng phông
+- [ ] **Sửa lớp chữ PDF của đường dựng sẵn** (sau 2 mục trên): chấm bằng pdfium trên bộ mẫu thật, mục tiêu chữ thu hồi >= 0,98; còn lỗi thì
+      mới tính chèn dấu cách thật (glyph space/ActualText) - test so chữ trích ra với văn bản nguồn
 - [ ] **Độ rộng chữ tiếng Việt cho rhwp**: đưa bảng độ rộng phông thật (đọc từ tệp phông máy) vào HWPX hoặc bù khoảng chữ theo phông,
       mục tiêu cùng số trang >= 18/20 và F1 > 0,6 trên bộ đo trên
 - [x] (13/12, [ADR-0012](adr/0012-bo-doc-doc-rtf-dung-san.md) **đề xuất**: DocSharp.Binary.Doc + DocSharp.Docx RtfToDocx, MIT, C# thuần,
