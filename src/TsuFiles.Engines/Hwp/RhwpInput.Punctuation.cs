@@ -16,7 +16,7 @@
 // get the same treatment as the punctuation: a run of their own whose letter spacing takes the half-em up (or down)
 // to the font's real advance, in steps of 5 % so that neighbouring letters of about the same width share a run.
 // The font that sets the width is the one rhwp draws the letter with: LATIN for Latin Extended (U+0100–024F,
-// U+1E00–1EFF), HANGUL for every other script — in Chinese and Japanese text, the East Asian font. Bold and italic
+// U+1E00–1EFF), HANGUL for every other script (in Chinese and Japanese text, the East Asian font). Bold and italic
 // text is drawn with the family's bold or italic face, so its width comes from that face (a regular width left bold
 // Vietnamese letters on top of each other, "ĐẢNG BỘTỈ NH" in the PDF's text).
 
