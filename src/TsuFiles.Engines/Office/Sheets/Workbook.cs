@@ -155,6 +155,9 @@ internal sealed record CellStyle
     /// <summary>Font size in points; null = the workbook default.</summary>
     public double? FontSize { get; init; }
 
+    /// <summary>Font family ("Times New Roman"); null when the file does not say.</summary>
+    public string? FontName { get; init; }
+
     public string? Color { get; init; }
     public string? Fill { get; init; }
     public CellAlign Align { get; init; }

@@ -283,6 +283,10 @@ internal static class RhwpFonts
         return "";
     }
 
+    /// <summary>A Chinese, Japanese or Korean font: by its name, or one of the known ones ("SimSun", "Meiryo").</summary>
+    internal static bool IsEastAsian(string face) =>
+        Script(face) != "" || Candidates.Where(c => c.Key != "").Any(c => c.Value.Serif.Concat(c.Value.Sans).Contains(face, StringComparer.OrdinalIgnoreCase));
+
     /// <summary>Serif (Song/Ming/Mincho/Batang) rather than sans (Hei/Gothic/Dotum).</summary>
     internal static bool IsSerif(string face) =>
         new[] { "Serif", "Song", "Ming", "Mincho", "Myeongjo", "Myungjo", "Batang", "Times", "宋", "明", "바탕", "명조", "仿宋", "楷" }
