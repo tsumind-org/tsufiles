@@ -35,8 +35,10 @@ PY
   tar -xf "$tmp/$id.pkg" -C "$target" --no-same-owner --no-same-permissions
   # Gói chỉ có một thư mục con thì đưa nội dung lên (giống Expand-Flat của upstream).
   mapfile -t top < <(find "$target" -mindepth 1 -maxdepth 1)
+  # Đổi tên thư mục con trước: gói rhwp có thư mục "rhwp/" chứa chính tệp chạy "rhwp" (trùng tên khi đưa lên).
   if (( ${#top[@]} == 1 )) && [[ -d "${top[0]}" ]]; then
-    shopt -s dotglob; mv "${top[0]}"/* "$target"/; rmdir "${top[0]}"; shopt -u dotglob
+    flat="$target/.tsufiles-flat-$$"; mv "${top[0]}" "$flat"
+    shopt -s dotglob; mv "$flat"/* "$target"/; rmdir "$flat"; shopt -u dotglob
   fi
   echo "$sha" > "$target/.sha256"
   echo "xong $id -> engines/$id"
