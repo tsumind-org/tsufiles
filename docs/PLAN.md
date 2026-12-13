@@ -375,20 +375,20 @@ vẫn cần Microsoft Office đã cài (`Office/MicrosoftOfficeConverter.cs`, CO
 - [ ] Nghiên cứu bộ đọc DOC/RTF dựng sẵn (.NET, giấy phép MIT/BSD, an toàn bộ nhớ, fuzz) để DOC/RTF → DOCX/PDF không cần
       LibreOffice - ADR trước khi chọn thư viện
 - [ ] PDF → DOCX/XLSX: đo trên văn bản hành chính (Nghị định 30/2020 thể thức), bảng biểu nhiều trang
-- [ ] `docs/ENGINES.md` còn ghi "Microsoft Office ... never used" - lệch với `MicrosoftOfficeConverter` (#133): sửa cùng G6
+- [x] (12/12) `docs/ENGINES.md` còn ghi "Microsoft Office ... never used" - lệch với `MicrosoftOfficeConverter` (#133): sửa cùng G6
 - [ ] Hồ sơ trên trang chủ App: nhóm "Văn phòng" (PDF ↔ Word/Excel, gộp/tách/nén PDF, in bảng tính) lên đầu
 
 Nghiệm thu: số đo trước/sau trong PLAN; ADR cho thư viện mới; THREAT_MODEL cập nhật nếu thêm bộ đọc tệp không tin cậy.
 
-## Phase WEB2 - Chuẩn hoá toàn diện files.tsumind.com (03/12/2026, chủ dự án yêu cầu)
+## Phase WEB2 - Chuẩn hoá toàn diện files.tsumind.com (03/12/2026, chủ dự án yêu cầu) - XONG 13/12
 
-- [ ] `website/scripts/cai-bang-lenh.mjs`: bỏ nguồn Homebrew (macOS dừng, cask đóng băng); kho APT/RPM `pkg.tsudev.com` (tên cũ,
+- [x] (HD-0182, #268) `website/scripts/cai-bang-lenh.mjs`: bỏ nguồn Homebrew (macOS dừng, cask đóng băng); kho APT/RPM `pkg.tsudev.com` (tên cũ,
       Linux dừng ở 2.4.1) - 👤 chọn: bỏ khối Linux hay giữ lệnh cài 2.4.1 kèm nhãn "tạm dừng"; đổi sang `pkg.tsumind.com` khi kho có
       tên mới (TM11). Bớt 2 lượt tải mạng lúc build
-- [ ] `/tai-ve/` dòng nhắc `pkg.tsudev.com` theo quyết định trên
-- [ ] Đối chiếu `PRODUCT_POLICY.md` 5.1 + `DESIGN_SYSTEM.md` + `BRAND_ASSETS.md` (bộ quy ước v12.3.0) từng mục; `og.png` ↔
+- [x] (HD-0182) `/tai-ve/` dòng nhắc `pkg.tsudev.com` theo quyết định trên
+- [x] (13/12: đủ favicon.ico, favicon-96x96, apple-touch, `og-image.png` 1200x630 theo BRAND_ASSETS 12; CSP/HSTS/Permissions-Policy, canonical, sitemap trên production; `check-standards` đạt) Đối chiếu `PRODUCT_POLICY.md` 5.1 + `DESIGN_SYSTEM.md` + `BRAND_ASSETS.md` (bộ quy ước v12.3.0) từng mục; `og.png` ↔
       `og-image.png` theo trả lời của bộ quy ước
-- [ ] `npm run build`, `check:a11y`, `check:theme`, `check:perf` xanh; deploy tầng 0 + kiểm production
+- [x] (13/12: build + check-dist 0 lỗi, a11y 15 trang x 2 chế độ 0 lỗi, theme 0, perf 15 trang 0 lỗi; deploy tầng 0 chạy mỗi lần gộp) `npm run build`, `check:a11y`, `check:theme`, `check:perf` xanh; deploy tầng 0 + kiểm production
 
 ## Phase CN2 - Cập nhật một chạm + vị trí cài đặt chuẩn (phiếu DP-0003, trước bản phát hành kế)
 

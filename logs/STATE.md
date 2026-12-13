@@ -23,6 +23,9 @@
 ## Hàng đợi task (làm từ trên xuống)
 
 - [ ] 12/12: **sync bộ quy ước 13.88.0** CHỜ nhãn (phiếu XD-0057 ở bộ quy ước): `main` của tsumind-standards đã 13.88.0 nhưng chưa có tag `v13.88.0`; có nhãn thì `sync-standards.sh --ref v13.88.0`. Rà quét định kỳ 12/12 sạch (RQ1).
+- [x] 13/12: **Phase DT2 XONG** (#296): hết tên cũ Filee ngoài định danh tương thích; `naming-old.txt` ⇒ cổng CI check-naming (STRICT) quét luôn Filee;
+      rà độc lập opus 2 lượt (lượt 1 chặn: test gỡ cài đặt mất ca tên cũ - đã sửa). `.gitleaksignore` thêm 2 vân tay chuỗi giả của commit gộp (quét lịch sử về 0).
+      **WEB2 XONG** (đối chiếu + 4 cổng website xanh). TG5: sửa `docs/ENGINES.md` theo `MicrosoftOfficeConverter`.
 - [x] 12/12: **ĐÃ PHÁT HÀNH `v26.12.1201`** (HD-0202 tới người dùng; #293 kèm 3 lỗi rà độc lập opus tìm được - modal thu nhỏ mở lại được, thư mục theo dõi
       không bật lại khi khoá, cập nhật lỗi đưa modal lên; thử Windows thật bản giả lập ĐẠT). 👤 ký + Publish 20:02; `.sig` đủ 2, `gh attestation verify` ĐẠT,
       VirusTotal 0/73; bản kê github + scoop = 26.12.1201; `phien-ban.json` moiNhat 4 (#294); Scoop bucket #65; `/tai-ve/` đã lên; phiếu WEB-0034 gửi tsumind.
