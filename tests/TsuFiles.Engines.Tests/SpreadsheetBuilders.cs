@@ -21,10 +21,11 @@ internal sealed class XlsBuilder
     public const int Percent = 4;   // 0.0% (custom format 165)
     public const int Time = 5;      // built-in 20 (h:mm)
     public const int RightTop = 6;  // right aligned at the top
+    public const int Times = 7;     // font index 5: Times New Roman 14 pt bold italic underlined (the 5th FONT record)
 
-    /// <summary>(format id, horizontal alignment, vertical alignment) of each XF.</summary>
-    private static readonly (int Format, int Horizontal, int Vertical)[] Xfs =
-        [(0, 0, 2), (0, 2, 2), (164, 0, 2), (14, 0, 2), (165, 0, 2), (20, 0, 2), (0, 3, 0)];
+    /// <summary>(format id, horizontal alignment, vertical alignment, font index) of each XF.</summary>
+    private static readonly (int Format, int Horizontal, int Vertical, int Font)[] Xfs =
+        [(0, 0, 2, 0), (0, 2, 2, 0), (164, 0, 2, 0), (14, 0, 2, 0), (165, 0, 2, 0), (20, 0, 2, 0), (0, 3, 0, 0), (0, 0, 2, 5)];
 
     private static readonly (int Id, string Code)[] Formats = [(164, "#,##0\"원\""), (165, "0.0%")];
 
@@ -56,12 +57,13 @@ internal sealed class XlsBuilder
         if (encrypted)
             Record(stream, 0x002F, [0x00, 0x00, 0x34, 0x12, 0x01, 0x00]); // FILEPASS: XOR, key 0x1234, verifier 0x0001
         Record(stream, 0x0042, U16(1200)); // CODEPAGE: UTF-16
-        for (var i = 0; i < 5; i++)
+        for (var i = 0; i < 4; i++)
             Record(stream, 0x0031, Font(bold: i == 1));
+        Record(stream, 0x0031, Font(bold: true, italic: true, underline: true, points: 14, name: "Times New Roman")); // font index 5
         foreach (var (id, code) in Formats)
             Record(stream, 0x041E, [.. U16(id), .. UnicodeString(code, byteLength: false)]);
-        foreach (var (format, horizontal, vertical) in Xfs)
-            Record(stream, 0x00E0, Xf(format, horizontal, vertical));
+        foreach (var (format, horizontal, vertical, font) in Xfs)
+            Record(stream, 0x00E0, Xf(format, horizontal, vertical, font));
 
         var sheetOffsets = new List<long>();
         foreach (var sheet in _sheets)
@@ -93,13 +95,14 @@ internal sealed class XlsBuilder
 
     internal static byte[] Bof(int type) => [.. U16(0x0600), .. U16(type), .. U16(0x0DBB), .. U16(0x07CC), 0, 0, 0, 0, 6, 0, 0, 0];
 
-    private static byte[] Font(bool bold) =>
-        [.. U16(220), .. U16(0), .. U16(0x7FFF), .. U16(bold ? 700 : 400), .. U16(0), 0, 0, 0, 0, .. UnicodeString("Arial", byteLength: true)];
+    private static byte[] Font(bool bold, bool italic = false, bool underline = false, double points = 11, string name = "Arial") =>
+        [.. U16((int)(points * 20)), .. U16(italic ? 0x02 : 0), .. U16(0x7FFF), .. U16(bold ? 700 : 400), .. U16(0), (byte)(underline ? 1 : 0), 0, 0, 0,
+            .. UnicodeString(name, byteLength: true)];
 
-    private static byte[] Xf(int format, int horizontal, int vertical)
+    private static byte[] Xf(int format, int horizontal, int vertical, int font)
     {
         var xf = new byte[20];
-        BinaryPrimitives.WriteUInt16LittleEndian(xf, 0);
+        BinaryPrimitives.WriteUInt16LittleEndian(xf, (ushort)font);
         BinaryPrimitives.WriteUInt16LittleEndian(xf.AsSpan(2), (ushort)format);
         BinaryPrimitives.WriteUInt16LittleEndian(xf.AsSpan(4), 0x0001); // locked cell XF, parent style 0
         xf[6] = (byte)(horizontal | vertical << 4);

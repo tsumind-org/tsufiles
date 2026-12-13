@@ -1,6 +1,7 @@
 // Column widths and row heights of an XLS file, read from the BIFF records themselves. ExcelDataReader only reports
 // widths whose "set by the user" flag is on (LibreOffice never sets it) and every row's height without telling
-// custom from automatic ones; Excel uses the COLINFO width and the ROW "unsynced" flag, so this reads those.
+// custom from automatic ones; Excel uses the COLINFO width and the ROW "unsynced" flag, so this reads those. It also
+// reads the FONT records, which ExcelDataReader leaves out (it only gives a cell's font index).
 // Encrypted workbooks and pre-Excel 5 files return null: the reader then falls back to ExcelDataReader's values.
 
 using System.Buffers.Binary;
@@ -15,10 +16,23 @@ internal static class XlsLayout
     /// <param name="Rows">Height in points, whether it is a custom height, and hidden flag, by 0-based row.</param>
     public sealed record Sheet(Dictionary<int, (double Width, bool Hidden)> Columns, Dictionary<int, (double Points, bool Custom, bool Hidden)> Rows);
 
+    /// <summary>A FONT record: size in points, weight, italic, underline, strike-out and face name.</summary>
+    public sealed record Font(double Points, bool Bold, bool Italic, bool Underline, bool Strike, string? Name);
+
+    /// <summary>Worksheets in workbook order (chart sheets left out, like ExcelDataReader) and the FONT records.</summary>
+    public sealed record Book(List<Sheet> Sheets, List<Font> Fonts)
+    {
+        /// <summary>
+        /// The font of <see cref="ExcelDataReader.CellStyle.FontIndex"/>: the FONT record at that position.
+        /// BIFF has no font 4 (an XF's font 5 is the 5th record); ExcelDataReader has already taken that off.
+        /// </summary>
+        public Font? FontAt(int index) => index >= 0 ? Fonts.ElementAtOrDefault(index) : null;
+    }
+
     private const int MaxColumn = 16_383;
 
-    /// <summary>The layout of every worksheet in workbook order (chart sheets left out, like ExcelDataReader).</summary>
-    public static List<Sheet>? Read(string path)
+    /// <summary>The layout of every worksheet and the workbook's fonts.</summary>
+    public static Book? Read(string path)
     {
         try
         {
@@ -33,13 +47,21 @@ internal static class XlsLayout
     // ───────────────────────── BIFF records ─────────────────────────
 
     // internal (cùng WorkbookStream): ForkFuzzTests gọi thẳng, vì Read nuốt cả lỗi lập trình (IndexOutOfRange).
-    internal static List<Sheet>? Parse(byte[] stream)
+    internal static Book? Parse(byte[] stream)
     {
         var offsets = new List<int>();
+        var fonts = new List<Font>();
+        var biff8 = true;
         foreach (var (id, data) in Records(stream, 0))
         {
             switch (id)
             {
+                case 0x0809 when data.Length >= 2: // BOF: 0x0600 = BIFF8, 0x0500 = BIFF5/7
+                    biff8 = BinaryPrimitives.ReadUInt16LittleEndian(data) >= 0x0600;
+                    break;
+                case 0x0031 when data.Length >= 15: // FONT
+                    fonts.Add(ReadFont(data, biff8));
+                    break;
                 case 0x002F: // FILEPASS: everything after it is encrypted
                     return null;
                 case 0x0085 when data.Length >= 6 && data[5] == 0: // BOUNDSHEET of a worksheet
@@ -72,7 +94,34 @@ internal static class XlsLayout
             }
             sheets.Add(sheet);
         }
-        return sheets;
+        return new Book(sheets, fonts);
+    }
+
+    /// <summary>
+    /// FONT: height in twips, flags (bit 1 italic, bit 3 strike-out), colour index, weight (700 = bold),
+    /// super/subscript, underline, family, charset, reserved, then the name: a 1-byte length and, in BIFF8, a
+    /// flags byte (bit 0: UTF-16) before the characters; BIFF5 names are 8-bit (cp1252 covers the font names
+    /// that matter: Times New Roman, Arial, VNI-Times...).
+    /// </summary>
+    private static Font ReadFont(byte[] data, bool biff8)
+    {
+        var points = BinaryPrimitives.ReadUInt16LittleEndian(data) / 20.0;
+        var flags = BinaryPrimitives.ReadUInt16LittleEndian(data.AsSpan(2));
+        var weight = BinaryPrimitives.ReadUInt16LittleEndian(data.AsSpan(6));
+        var length = data[14];
+        string? name = null;
+        if (biff8 && data.Length >= 16)
+        {
+            var wide = (data[15] & 0x01) != 0;
+            var bytes = Math.Min(length * (wide ? 2 : 1), data.Length - 16);
+            name = wide ? Encoding.Unicode.GetString(data, 16, bytes & ~1) : Encoding.Latin1.GetString(data, 16, bytes);
+        }
+        else if (!biff8)
+        {
+            name = Encoding.Latin1.GetString(data, 15, Math.Min(length, data.Length - 15));
+        }
+        name = name?.TrimEnd('\0').Trim();
+        return new Font(points, weight >= 700, (flags & 0x02) != 0, data[10] != 0, (flags & 0x08) != 0, string.IsNullOrEmpty(name) ? null : name);
     }
 
     /// <summary>The records of one substream: from its BOF up to its EOF (or the next BOF).</summary>

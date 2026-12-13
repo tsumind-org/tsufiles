@@ -20,10 +20,11 @@ internal sealed class XlsxReader
     private const double Date1904Offset = 1462;
 
     private readonly OpcPackage _package;
-    private readonly List<string> _sharedStrings = [];
+    private readonly List<(string Text, IReadOnlyList<CellRun>? Runs)> _sharedStrings = [];
     private readonly List<(CellStyle Style, string Format)> _cellFormats = [];
     private NumberFormatter _formatter = new();
     private bool _date1904;
+    private OoxmlColors? _colors;
 
     private XlsxReader(OpcPackage package) => _package = package;
 
@@ -42,6 +43,7 @@ internal sealed class XlsxReader
         _formatter = new NumberFormatter(_date1904);
 
         var colors = OoxmlColors.FromTheme(_package.TargetOfType(workbookPath, "/theme") is { } theme ? _package.Part(theme) : null);
+        _colors = colors;
         if (_package.TargetOfType(workbookPath, "/sharedStrings") is { } shared)
             ReadSharedStrings(_package.Part(shared));
         if (_package.TargetOfType(workbookPath, "/styles") is { } styles)
@@ -98,16 +100,35 @@ internal sealed class XlsxReader
             _sharedStrings.Add(RichText(item));
     }
 
-    /// <summary>Text of a shared or inline string: plain &lt;t&gt; or rich text runs; phonetic hints skipped.</summary>
-    private static string RichText(XElement item)
+    /// <summary>
+    /// Text of a shared or inline string: plain &lt;t&gt; or rich text runs; phonetic hints skipped. Runs come back
+    /// only when one of them has a font of its own (&lt;rPr&gt;): a run without one is in the cell's font.
+    /// </summary>
+    private (string Text, IReadOnlyList<CellRun>? Runs) RichText(XElement item)
     {
         if (item.Element(S + "t") is { } plain)
-            return plain.Value;
-        var sb = new StringBuilder();
+            return (plain.Value, null);
+        var runs = new List<CellRun>();
         foreach (var run in item.Elements(S + "r"))
-            sb.Append(run.Element(S + "t")?.Value);
-        return sb.ToString();
+            runs.Add(new CellRun(run.Element(S + "t")?.Value ?? "", run.Element(S + "rPr") is { } rPr ? RunFont(rPr) : null));
+        var text = string.Concat(runs.Select(r => r.Text));
+        return (text, runs.Any(r => r.Font is not null) ? runs : null);
     }
+
+    /// <summary>
+    /// A run's font. &lt;rPr&gt; is a whole font, as &lt;font&gt; in styles.xml: what it leaves out is off (no
+    /// &lt;b/&gt; = not bold), and only its size, name and colour fall back to the cell's when missing.
+    /// </summary>
+    private CellStyle RunFont(XElement rPr) => new()
+    {
+        Bold = On(rPr.Element(S + "b")),
+        Italic = On(rPr.Element(S + "i")),
+        Underline = rPr.Element(S + "u") is { } u && (string?)u.Attribute("val") != "none",
+        Strike = On(rPr.Element(S + "strike")),
+        FontSize = double.TryParse((string?)rPr.Element(S + "sz")?.Attribute("val"), NumberStyles.Float, CultureInfo.InvariantCulture, out var size) ? size : null,
+        FontName = (string?)rPr.Element(S + "rFont")?.Attribute("val") is { Length: > 0 } name ? name.Trim() : null,
+        Color = _colors?.Spreadsheet(rPr.Element(S + "color")),
+    };
 
     // ───────────────────────── Styles ─────────────────────────
 
@@ -270,9 +291,11 @@ internal sealed class XlsxReader
         switch (type)
         {
             case "s":
-                return new SheetCell(int.TryParse(raw, out var index) && index >= 0 && index < _sharedStrings.Count ? _sharedStrings[index] : "", style);
+                var shared = int.TryParse(raw, out var index) && index >= 0 && index < _sharedStrings.Count ? _sharedStrings[index] : ("", null);
+                return new SheetCell(shared.Text, style) { Runs = shared.Runs };
             case "inlineStr":
-                return new SheetCell(cell.Element(S + "is") is { } inline ? RichText(inline) : raw ?? "", style);
+                var inline = cell.Element(S + "is") is { } isElement ? RichText(isElement) : (raw ?? "", null);
+                return new SheetCell(inline.Text, style) { Runs = inline.Runs };
             case "str":
             case "e":
                 return new SheetCell(raw ?? "", style);
