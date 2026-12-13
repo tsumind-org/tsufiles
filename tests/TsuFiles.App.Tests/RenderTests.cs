@@ -1991,14 +1991,17 @@ public class RenderTests
             vm.SelectedProfile = vm.Profiles.Single(p => p.Profile.Id == profileId);
             Pump();
             var mixed = vm.MixedExtensions!;
+            // Groups follow the donut order, which a new library starts with PDF (phiếu TG5): found by their chips.
+            var images = mixed.Groups.Single(g => g.Extensions.Any(e => e.Extension == "png"));
+            var pdf = mixed.Groups.Single(g => g.Extensions.Count == 1 && g.Extensions[0].Extension == "pdf");
             if (profileId != "mixed")
-                mixed.Groups[0].IsExpanded = true; // Images: partly checked, many chips
-            mixed.Groups[1].IsExpanded = true; // PDF: all checked (Scans)
+                images.IsExpanded = true; // partly checked, many chips
+            pdf.IsExpanded = true; // all checked (Scans)
             Pump();
 
             Assert.True(vm.IsMixed);
             Assert.Null(vm.ExtensionTags);
-            Assert.Equal(profileId == "mixed" ? false : null, mixed.Groups[0].State);
+            Assert.Equal(profileId == "mixed" ? false : null, images.State);
             Assert.True(vm.CanDelete); // two mixed profiles: either may go
             Save(window, $"toolbar-mixed-{profileId.Replace("render-", "")}-{language}{(dark ? "-dark" : "")}.png");
         });
