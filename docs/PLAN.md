@@ -226,7 +226,7 @@ Phiếu `logs/handover/20261202-NB1R_*.md` (bảng kiểm kê ở mục Kết qu
 - [x] 👤 Chủ dự án duyệt ADR-0009 (E5) khi duyệt PR NB1R (#198 gộp 03/12/2026)
 - [ ] Test chế độ máy bay + đo proxy trên Windows trước phát hành (`docs/vi/PHAT-HANH.md` bước 1): 0 yêu cầu ngoài E1-E5
 
-## Phase CI1 - CI ngắn và bền khi GitHub sự cố (03/12/2026, chủ dự án uỷ quyền)
+## Phase CI1 - CI ngắn và bền khi GitHub sự cố (03/12/2026, chủ dự án uỷ quyền) - XONG 13/12
 
 Bối cảnh: #194, #195 không có run suốt sự cố Webhooks/Actions của GitHub; CI đầy đủ khoảng 80 phút nên hàng đợi sau sự cố
 tan chậm. Quy trình: `docs/vi/SU-CO-CI.md`.
@@ -234,9 +234,9 @@ tan chậm. Quy trình: `docs/vi/SU-CO-CI.md`.
 - [x] `tools/kich-lai-ci.sh`: kiểm `githubstatus.com`, liệt kê PR agent 0 run Actions, `--lam` chạy tay workflow (GitHub
       sự cố) hoặc đóng/mở lại PR (GitHub ổn) + kiểm chứng; `ci.yml` thêm `workflow_dispatch` (security.yml đã có)
 - [x] `docs/vi/SU-CO-CI.md` (nhận dạng, xử lý, không làm), `AGENTS.md` B.4; phiếu KN gửi bộ quy ước để thành quy tắc chung
-- [ ] Đường nhanh: PR chỉ sửa `docs/`, `logs/`, `.standards/`, `*.md` chạy job nhẹ (lint + check-standards) mà vẫn thoả
+- [x] (13/12 đo: job `changes` của `ci.yml` đã bỏ build/test cho `*.md` (gồm `logs/`), `docs/`, siêu dữ liệu repo - PR #295 CI 9 giây, Bảo mật 3 phút 41 giây; `.standards/` không thêm vì PR đồng bộ luôn kèm `scripts/`) Đường nhanh: PR chỉ sửa `docs/`, `logs/`, `.standards/`, `*.md` chạy job nhẹ (lint + check-standards) mà vẫn thoả
       check bắt buộc `build` (sửa job `changes` trong `ci.yml` - workflow, chủ dự án duyệt)
-- [ ] Đo và rút ngắn CI đầy đủ: thời gian từng job, chia/thu gọn test giao diện Windows, cache build; mục tiêu < 40 phút
+- [x] (13/12 đo PR #296: build-core 9 phút 20, ui-tests 3 mảnh song song 5-8 phút, format 1 phút 51; cả run 10 phút - 11 lần chạy main gần nhất 10-11 phút) Đo và rút ngắn CI đầy đủ: thời gian từng job, chia/thu gọn test giao diện Windows, cache build; mục tiêu < 40 phút
       (đo 03/12: PR ~12 phút đường dài nhất; phần còn lại chuyển Phase TG2)
 
 Nghiệm thu: PR chỉ tài liệu xanh < 10 phút; CI đầy đủ < 40 phút; script chạy đúng cả lúc GitHub sự cố (thoát 2) và sau
@@ -376,7 +376,7 @@ vẫn cần Microsoft Office đã cài (`Office/MicrosoftOfficeConverter.cs`, CO
       LibreOffice - ADR trước khi chọn thư viện
 - [ ] PDF → DOCX/XLSX: đo trên văn bản hành chính (Nghị định 30/2020 thể thức), bảng biểu nhiều trang
 - [x] (12/12) `docs/ENGINES.md` còn ghi "Microsoft Office ... never used" - lệch với `MicrosoftOfficeConverter` (#133): sửa cùng G6
-- [ ] Hồ sơ trên trang chủ App: nhóm "Văn phòng" (PDF ↔ Word/Excel, gộp/tách/nén PDF, in bảng tính) lên đầu
+- [x] (13/12: thư viện mới xếp PDF, Văn phòng, Bảng tính, Bản trình bày lên đầu danh sách vòng tròn và trang Thanh công cụ; thư viện đã có giữ thứ tự; test chứng minh không phần mở rộng nào đổi vòng tròn) Hồ sơ trên trang chủ App: nhóm "Văn phòng" (PDF ↔ Word/Excel, gộp/tách/nén PDF, in bảng tính) lên đầu
 
 Nghiệm thu: số đo trước/sau trong PLAN; ADR cho thư viện mới; THREAT_MODEL cập nhật nếu thêm bộ đọc tệp không tin cậy.
 

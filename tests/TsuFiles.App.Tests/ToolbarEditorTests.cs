@@ -433,8 +433,9 @@ public class ToolbarPageTests
             Assert.False(vm.MoveProfileUpCommand.CanExecute(null)); // nothing shown above it any more
             Assert.True(vm.MoveProfileDownCommand.CanExecute(null));
             vm.ProfileSearch = "";
-            Assert.Same(mine.Profile, store.Profiles[0]); // Images heads the built-in list
-            Assert.False(vm.MoveProfileUpCommand.CanExecute(null));
+            // Right above Images in the whole list too; the office donuts head a new library (phiếu TG5).
+            Assert.Equal(store.Profiles.FindIndex(p => p.Id == "images") - 1, store.Profiles.IndexOf(mine.Profile));
+            Assert.True(vm.MoveProfileUpCommand.CanExecute(null));
 
             // Saved as the order of profiles.json, no schema change needed.
             var reloaded = new UserDataStore(store.Directory);

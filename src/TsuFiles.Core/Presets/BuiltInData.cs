@@ -675,7 +675,10 @@ public static class BuiltInData
             };
             (profile.PresetIds, profile.BackPresetIds) = layout;
         }
-        return profiles;
+        // Office work comes first for a new library (phiếu TG5): PDF, documents, spreadsheets and presentations head the
+        // donut list, the rest keeps its order. Their extensions are no other donut's, so no selection changes donut.
+        string[] office = ["pdf", "office", "spreadsheets", "presentations"];
+        return [.. office.Select(id => profiles.Single(p => p.Id == id)), .. profiles.Where(p => !office.Contains(p.Id))];
     }
 
     /// <summary>

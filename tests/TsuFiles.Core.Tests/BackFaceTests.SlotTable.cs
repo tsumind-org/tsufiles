@@ -9,11 +9,12 @@ public partial class BackFaceTests
     // after Cut a clip. This is a new-install/reset contract, not migration input.
     internal static readonly Dictionary<string, (string[] Front, string[] Back)> ExpectedFaces = new()
     {
-        ["images"] = (["to-png", "to-jpg", "to-webp", "to-gif", "to-pdf", "trace-svg"], ["tool-crop", "rotate", "remove-background", "merge-images", "compress-image", "half-size", "tool-image-edit", "zip-all"]),
+        // In the order of a new library: the office donuts first (phiếu TG5).
         ["pdf"] = (["to-png", "to-jpg", "to-docx", "pdf-slides", "to-txt"], ["pdf-edit", "pdf-split", "merge-pdf", "compress-pdf", "remove-metadata", "to-tiff", "to-html", "zip-all"]),
         ["office"] = (["to-pdf", "to-docx", "to-txt", "to-png", "merge-pdf"], ["to-md", "pdf-long-image", "zip-all"]),
         ["spreadsheets"] = (["to-pdf", "to-xlsx", "to-csv", "merge-pdf"], ["tool-sheet-studio", "to-docx", "to-vcf", "to-ics", "zip-all"]),
         ["presentations"] = (["to-pdf", "to-png", "to-jpg", "to-pptx", "merge-pdf"], ["to-odp", "pdf-long-image", "to-docx", "zip-all"]),
+        ["images"] = (["to-png", "to-jpg", "to-webp", "to-gif", "to-pdf", "trace-svg"], ["tool-crop", "rotate", "remove-background", "merge-images", "compress-image", "half-size", "tool-image-edit", "zip-all"]),
         ["text"] = (["to-pdf", "to-docx", "to-html", "to-txt"], ["to-md", "to-odt", "merge-pdf", "zip-all"]),
         ["ebooks"] = (["to-pdf", "to-epub", "to-docx", "to-txt", "to-fb2"], ["to-md", "zip-all"]), // KEPUB left with schema 87
         ["video"] = (["to-mp4", "mp4-720", "to-mov", "to-gif", "to-mp3", "extract-subtitles"], ["tool-clip", "crop-video", "compress-video", "merge-videos", "remove-metadata", "mp4-av1", "extract-frames-png", "zip-all"]),
