@@ -29,7 +29,8 @@ mọi dự án đang có định hướng macOS/iOS **dừng ngay** để tiết
 | Công cụ dòng lệnh | Website (hoặc trang trong website hệ) → Windows | Bản Linux theo mục 2.4 |
 | Thư viện nội bộ, hạ tầng, kho gói | Không áp dụng | - |
 
-Ngoại lệ duy nhất đã duyệt: **Lotus Share** (`tsumind-org/lotus-share`) làm **Linux song song** với Windows/Android. Ngoại lệ khác ⇒ chủ
+Ngoại lệ đã duyệt: **Lotus Share** (`tsumind-org/lotus-share`) làm **Linux song song** với Windows/Android; **TsuScan** phát hành **bản thử nghiệm
+Android** (Pre-release `-beta.N`, kênh GitHub) trước Windows hoàn thiện (mục 4). Ngoại lệ khác ⇒ chủ
 dự án quyết, ghi vào mục 4 của ADR này (sửa ADR, không ghi riêng ở repo).
 
 ### 2.2. "Phần mềm Windows hoàn thiện" nghĩa là
@@ -140,6 +141,7 @@ repo (`cargo clean` là mất, agent sửa repo là sửa luôn mã đang canh n
 | Sản phẩm | Nền tảng | Từ ngày | Ghi chú |
 | --- | --- | --- | --- |
 | Lotus Share | Linux | 02/12/2026 (song song) | Ngoại lệ trong yêu cầu gốc |
+| TsuScan | Android (chỉ bản thử nghiệm) | 09/12/2026 (chủ dự án chốt, phiếu `XD-0043`) | Chỉ Pre-release `-beta.N` kênh `github` (tải từ `scan.tsumind.com`), vẫn đủ cổng phiên bản + ký + cập nhật một chạm; bản ổn định Android + Google Play chờ Windows hoàn thiện. Lý do: luồng cốt lõi là camera điện thoại |
 | TsuFiles | Linux | **DỪNG** (chủ dự án chốt 02/12/2026, thay MAC0 26/11) | Tắt dựng Linux trong `portable.yml`; giữ bản 2.4.x đã phát hành, bản kê `paused: true` |
 | TsuFiles | macOS | **DỪNG - chưa ấn định** (chủ dự án chốt 02/12/2026, bỏ mốc "quý 1/2027" của ADR-0005 repo tsufiles) | Giữ bản 2.4.1 đã phát hành, bản kê `paused`; website ghi "tạm dừng phát triển" |
 | (mọi sản phẩm khác) | Linux, macOS, iOS | chưa ấn định | Hỏi chủ dự án khi Windows + Android đạt cổng |

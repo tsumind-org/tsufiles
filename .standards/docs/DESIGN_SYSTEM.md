@@ -107,7 +107,7 @@ chủ dự án đã chốt tay (lớp cũ `tsudev` - `ECOSYSTEM_IDENTITY.md` m�
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `contact` | TsuContact | 350 | `#F182BA` / `#AB437B` | cong-cu | tron | the-xep | Nunito | JetBrains Mono |
 | `compass` | La bàn | 47 | `#FF843F` / `#AE4C05` | do-luong | tron | vong-dong-tam | Montserrat | Chivo Mono |
-| `swico` | TsuSwico | 68 | `#E49324` / `#955C04` | cong-cu | sac | mach-in | Space Grotesk | Chivo Mono |
+| `swico` | TsuSwico | 253.5 | `#5CA8FE` / `#0268C2` | cong-cu | sac | mach-in | Space Grotesk | Chivo Mono |
 | `trafficmonitor` | TsuTramon | 105 | `#B3A90F` / `#716A04` | trinh-dien | mem | duong-bieu-do | JetBrains Mono | JetBrains Mono |
 | `sounddb` | Sound Db | 130 | `#7DB530` / `#4B7403` | do-luong | chuan | song-am | Space Grotesk | Chivo Mono |
 | `qulythuchi` | Quly Thu Chi | 160 | `#39BA81` / `#05794F` | bang-dieu-khien | mem | cot-tang-truong | Be Vietnam Pro | JetBrains Mono |
@@ -122,7 +122,7 @@ chủ dự án đã chốt tay (lớp cũ `tsudev` - `ECOSYSTEM_IDENTITY.md` m�
 | `lotus` | Lotus Share | 320 | `#E47DFB` / `#A03BB6` | trinh-dien | tron | canh-sen | Quicksand | JetBrains Mono |
 
 Lý do chọn sắc độ **trước ADR-0033**, khi màu còn phải cách nhau (ghi trong `seed.note` của từng tệp): TsuContact (bạc hà trùng TsuDisk),
-TsuTramon (id `trafficmonitor`, dùng chung logo cú TsuMIND), TsuSwico (logo đơn sắc), La bàn (vòng xanh hoàng gia cách xanh lớp cũ `tsudev` 10°
+TsuTramon (id `trafficmonitor`, dùng chung logo cú TsuMIND), TsuSwico (logo đơn sắc trắng-xám than, vàng hổ phách; từ 12/12/2026 logo cú xanh dương `#046FCE` ⇒ gieo lại xanh, hue 253,5, XD-0058), La bàn (vòng xanh hoàng gia cách xanh lớp cũ `tsudev` 10°
 ở chế độ Sáng - lấy cam của kim la bàn), Lotus Share (trước 21/11/2026 dùng chung `#A970FF` với TsuFiles - lấy tím ngả
 hồng của cánh sen), Tsu Guard (ô nền logo xanh lam 249,5° trùng TsuMIND - lệch về chàm 273°, khoảng trống
 duy nhất giữa TsuMIND và TsuFiles; logo giữ màu gốc), TsuScan (logo xanh điện

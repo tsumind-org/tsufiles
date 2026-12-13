@@ -1,8 +1,11 @@
-# GIAO THỨC LÀM VIỆC CỦA AGENT (v2.39.0)
+# GIAO THỨC LÀM VIỆC CỦA AGENT (v2.40.0)
 
 > Tài liệu này mô tả **cách vận hành một phiên làm việc** cho cả lập trình viên
 > và agent AI: mở phiên, khóa file, bàn giao, đóng phiên. Quy ước nội dung nằm ở
 > các tài liệu khác; đây là quy trình.
+>
+> **v2.40.0** (11/12/2026, bộ quy ước v13.86.0, LO-0028): mục 4.4 đúng tên lệnh `ccx` (`cc` là trình biên dịch C); status line hiện hạn mức
+> còn lại 5 giờ/tuần + giờ reset; tmux hiện hạn mức mọi tài khoản; `scripts/terminal/cai-may.sh` cài/kiểm máy mới.
 >
 > **v2.39.0** (11/12/2026, bộ quy ước v13.82.0, XD-0049): mục 6.3.1 điểm 2a - khoá ký commit riêng đăng ký trên tài khoản của email
 > committer = tác giả (ADR-0032 mục 2.4); `duyet-pr.py` in lý do chặn chữ ký.
@@ -286,7 +289,7 @@ token/hạn mức. Agent đo bằng `ctx %` (status line, khối nhắc của ho
   (thiếu duyệt, hoặc bảng check phía PR chưa cập nhật lúc sự cố - đo ở #192 03/12: 4 check bắt buộc xanh, check suite gắn đúng PR, vẫn
   `BLOCKED`) ⇒ chờ GitHub tính lại, KHÔNG `--admin`.
 
-### 4.4. Nhiều tài khoản Claude trên một máy: lệnh `cc` (MUST - chủ dự án 27/11/2026)
+### 4.4. Nhiều tài khoản Claude trên một máy: lệnh `ccx` (MUST - chủ dự án 27/11/2026)
 
 **Mục đích.** Chủ dự án dùng nhiều tài khoản Claude (gói thuê bao riêng, mỗi tài khoản một hạn mức giờ/tuần) trên cùng
 một máy và chạy 2-6 terminal song song cho nhiều dự án. Khi một tài khoản hết hạn mức, cách cũ (`/logout` rồi `/login`
@@ -296,23 +299,23 @@ không mất ngữ cảnh làm việc**, không phải tăng hạn mức bằng 
 
 **Cơ chế (chỉ trên máy của chủ dự án, repo con không phụ thuộc).**
 
-- Lệnh `cc <số|tên>` (`~/.local/bin/cc`) chạy `claude` với `CLAUDE_CONFIG_DIR=~/.claude-<tên>`; `cc ls` liệt kê tài khoản
-  và trạng thái đăng nhập (chỉ kiểm tệp có tồn tại, không đọc nội dung); `cc init` tạo lại liên kết dùng chung.
-- `cc ls` hiện hạn mức 5 giờ/tuần (% đã dùng + giờ reset) và gói/gia hạn của từng tài khoản để chủ dự án chọn tài
+- Lệnh `ccx <số|tên>` (`~/.local/bin/ccx`) chạy `claude` với `CLAUDE_CONFIG_DIR=~/.claude-<tên>`; `ccx ls` liệt kê tài khoản
+  và trạng thái đăng nhập (chỉ kiểm tệp có tồn tại, không đọc nội dung); `ccx init` tạo lại liên kết dùng chung.
+- `ccx ls` hiện hạn mức 5 giờ/tuần (% đã dùng + giờ reset) và gói/gia hạn của từng tài khoản để chủ dự án chọn tài
   khoản còn hạn mức. Nguồn hạn mức là trường `rate_limits` mà Claude Code đưa vào status line (không dùng token OAuth,
   không gọi API không công khai); status line ghi cache `~/.cache/tsudev/cc-usage/<profile>.json` (chỉ % và giờ reset,
-  `600`). Số liệu chỉ mới khi tài khoản đó có phiên chạy. Gói/gia hạn do chủ dự án nhập tay (`cc set`) vào
+  `600`). Số liệu chỉ mới khi tài khoản đó có phiên chạy. Gói/gia hạn do chủ dự án nhập tay (`ccx set`) vào
   `~/.config/cc/accounts.json`. Agent `MUST NOT` lấy hạn mức bằng cách đọc token hay gọi API ngoài đường này.
-- Quản lý tài khoản: `cc login <số|tên>` (đăng nhập một lần, điền sẵn email), `cc logout <số|tên>` (hỏi xác nhận, chỉ
-  xoá đăng nhập của profile đó), `cc add <email>` / `cc rm <số|tên>` (sửa `~/.config/cc/accounts.list`, `rm` không xoá
-  thư mục profile). `cc ls` gọi `claude auth status --json` để đối chiếu email thật của từng profile với danh sách và
+- Quản lý tài khoản: `ccx login <số|tên>` (đăng nhập một lần, điền sẵn email), `ccx logout <số|tên>` (hỏi xác nhận, chỉ
+  xoá đăng nhập của profile đó), `ccx add <email>` / `ccx rm <số|tên>` (sửa `~/.config/cc/accounts.list`, `rm` không xoá
+  thư mục profile). `ccx ls` gọi `claude auth status --json` để đối chiếu email thật của từng profile với danh sách và
   báo `SAI` khi đăng nhập nhầm; loại gói lấy từ đây, ngày gia hạn vẫn nhập tay. Các lệnh này do chủ dự án chạy, agent
   không chạy thay.
 - Mỗi profile liên kết (symlink) `CLAUDE.md`, `settings.json`, `hooks/`, `skills/`, `plugins/` về `~/.claude` để hook
   bảo mật (`noleak-guard`), quy ước Phase và status line **áp dụng như nhau cho mọi tài khoản**. Token
   (`.credentials.json`), lịch sử và `projects/` (kèm memory) **riêng từng tài khoản**.
 - Tên thư mục profile là định danh tài khoản của chủ dự án: `MUST NOT` ghi vào repo, tài liệu, AKB, commit, phiếu
-  bàn giao hay tin nhắn cho phiên khác (thông tin cá nhân); chỉ gọi chung là "profile `cc`".
+  bàn giao hay tin nhắn cho phiên khác (thông tin cá nhân); chỉ gọi chung là "profile `ccx`".
 
 **Quy tắc cho agent.**
 
@@ -327,7 +330,7 @@ không mất ngữ cảnh làm việc**, không phải tăng hạn mức bằng 
    kế tiếp ở tài khoản khác không thấy lịch sử chat của phiên trước: đọc `STATE.md`/`PLAN.md`, `git status`/`git log`
    để làm tiếp, không đoán.
 4. Gặp thông báo hết hạn mức/`rate limit`: chốt tiến độ vào tệp theo mục 4.2 rồi báo chủ dự án một dòng (ví dụ
-   `⏸ Hết hạn mức tài khoản này. Tiến độ đã ghi STATE.md. Gõ cc <số khác> rồi "tiếp".`); không thử lại dồn dập.
+   `⏸ Hết hạn mức tài khoản này. Tiến độ đã ghi STATE.md. Gõ ccx <số khác> rồi "tiếp".`); không thử lại dồn dập.
 5. Nhiều phiên song song ở các profile khác nhau vẫn tuân thủ mục 3 và 7 (khóa file, nhánh riêng, một nhiệm vụ mỗi
    phiên); tài khoản khác nhau **không** làm hai phiên được phép sửa cùng một tệp.
 
