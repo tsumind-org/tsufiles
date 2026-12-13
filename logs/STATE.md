@@ -22,8 +22,9 @@
 
 ## Hàng đợi task (làm từ trên xuống)
 
-- [ ] ⚡ TIẾP: **TG5 lớp chữ PDF** - (1) bề rộng theo kiểu đậm/nghiêng XONG 13/12 (nhánh `fix/tg5-be-rong-kieu-chu`, thử thật rhwp hết
-      chữ đè). Việc kế ở `docs/PLAN.md` TG5: (2) bảng tính backend `direct` vẽ bằng Malgun Gothic Bold; rồi chấm lại bộ mẫu thật. Cách đo đúng: AKB
+- [ ] ⚡ TIẾP: **TG5 lớp chữ PDF** - (1) bề rộng đậm/nghiêng XONG (#304); (2) phông ô bảng tính XONG 13/12 (nhánh `fix/tg5-phong-o-bang-tinh`).
+      Kế: chấm lại lớp chữ bộ mẫu thật bằng **`rhwp.exe` Windows** (`tsft\ung-vien\engines\rhwp`, chạy từ WSL) - đo trên Linux sai phông
+      (AKB LES-20261213-2137-f3fd). Bản thay `pdftoppm` bằng pdfium cho `sosanh.py`: scratchpad phiên này (mất khi khởi động lại). Cách đo đúng: AKB
       LES "do-rhwp-tren-linux" (nạp sẵn cache `RhwpFonts` từ tệp phông, chấm chữ bằng pdfium, KHÔNG pymupdf). Bản chuẩn Word/Excel 20 tệp
       đã dựng lại ở `C:\Users\tsumind\AppData\Local\Temp\tsft\tg5\chuan` (không commit, không tải lên đâu).
 - [x] 13/12: **sync bộ quy ước v13.89.0** (nhãn đã có - XD-0057 hết chờ); token chỉ đổi Swico, website build/check:theme 0 lỗi, `check-standards` đạt. Rà quét định kỳ 12/12 sạch (RQ1).

@@ -394,6 +394,8 @@ internal static class OdsWriter
                 text.Append(CultureInfo.InvariantCulture, $" fo:font-size=\"{size:0.##}pt\" style:font-size-asian=\"{size:0.##}pt\" style:font-size-complex=\"{size:0.##}pt\"");
             if (style.Color is { } color)
                 text.Append(CultureInfo.InvariantCulture, $" fo:color=\"{color}\"");
+            if (style.FontName is { } fontName)
+                text.Append(CultureInfo.InvariantCulture, $" fo:font-family=\"'{Escape(fontName.Replace("'", "", StringComparison.Ordinal))}'\"");
             if (text.Length > 0)
                 _cells.Append("<style:text-properties").Append(text).Append("/>");
             _cells.Append("</style:style>");

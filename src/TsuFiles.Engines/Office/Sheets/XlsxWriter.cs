@@ -236,7 +236,7 @@ internal static class XlsxWriter
         private static string Font(CellStyle style) =>
             "<font>" + (style.Bold ? "<b/>" : "") + (style.Italic ? "<i/>" : "") + (style.Strike ? "<strike/>" : "") + (style.Underline ? "<u/>" : "") +
             string.Create(CultureInfo.InvariantCulture, $"<sz val=\"{style.FontSize ?? 11:0.##}\"/>") +
-            (style.Color is { } color ? $"<color rgb=\"{Argb(color)}\"/>" : "") + """<name val="Calibri"/><family val="2"/></font>""";
+            (style.Color is { } color ? $"<color rgb=\"{Argb(color)}\"/>" : "") + $"""<name val="{Escape(style.FontName ?? "Calibri")}"/><family val="2"/></font>""";
 
         private static string Side(string name, CellBorder border) =>
             border.IsVisible ? $"<{name} style=\"{border.Style}\"><color rgb=\"{Argb(border.Color ?? "#000000")}\"/></{name}>" : $"<{name}/>";

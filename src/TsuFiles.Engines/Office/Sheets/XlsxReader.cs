@@ -129,6 +129,7 @@ internal sealed class XlsxReader
             Strike = On(f.Element(S + "strike")),
             Size = double.TryParse((string?)f.Element(S + "sz")?.Attribute("val"), NumberStyles.Float, CultureInfo.InvariantCulture, out var size) ? size : (double?)null,
             Color = colors.Spreadsheet(f.Element(S + "color")),
+            Name = (string?)f.Element(S + "name")?.Attribute("val") is { Length: > 0 } name ? name.Trim() : null,
         }).ToList();
 
         var fills = (root.Element(S + "fills")?.Elements(S + "fill") ?? []).Select(f =>
@@ -161,6 +162,7 @@ internal sealed class XlsxReader
                 Underline = font?.Underline ?? false,
                 Strike = font?.Strike ?? false,
                 FontSize = font?.Size,
+                FontName = font?.Name,
                 Color = font?.Color,
                 Fill = fill,
                 Align = (string?)alignment?.Attribute("horizontal") switch

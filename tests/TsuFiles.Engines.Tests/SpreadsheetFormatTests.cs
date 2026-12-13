@@ -172,7 +172,7 @@ public class SpreadsheetFormatTests(EngineFixture fx) : IClassFixture<EngineFixt
         """
         <style:default-style style:family="table-cell"><style:text-properties fo:font-size="10pt"/></style:default-style>
         <style:style style:name="Default" style:family="table-cell"/>
-        <style:style style:name="Heading" style:family="table-cell" style:parent-style-name="Default"><style:text-properties fo:font-weight="bold" fo:font-size="14pt"/></style:style>
+        <style:style style:name="Heading" style:family="table-cell" style:parent-style-name="Default"><style:text-properties style:font-name="Times New Roman" fo:font-weight="bold" fo:font-size="14pt"/></style:style>
         <number:number-style style:name="N4"><number:number number:decimal-places="2" number:min-decimal-places="2" number:min-integer-digits="1" number:grouping="true"/></number:number-style>
         """;
 
@@ -296,6 +296,7 @@ public class SpreadsheetFormatTests(EngineFixture fx) : IClassFixture<EngineFixt
         var title = sales.Get(0, 0)!;
         Assert.Equal("지점별 매출", title.Text);
         Assert.Equal((true, 14.0, "#FFFFFF", "#1F4E79"), (title.Style.Bold, title.Style.FontSize, title.Style.Color, title.Style.Fill));
+        Assert.Equal("Times New Roman", title.Style.FontName); // style:font-name, inherited from the parent style
         Assert.Equal((CellAlign.Center, CellVerticalAlign.Center), (title.Style.Align, title.Style.VerticalAlign));
         Assert.Equal(new CellBorder("thin", "#000000"), title.Style.Bottom);
         Assert.Equal(new CellRange(0, 0, 0, 2), Assert.Single(sales.Merges));
@@ -399,6 +400,7 @@ public class SpreadsheetFormatTests(EngineFixture fx) : IClassFixture<EngineFixt
         AssertSameLayout(source, fromOds);
         var header = fromOds.Sheets[0].Get(1, 0)!.Style;
         Assert.Equal((true, "#FFFFFF", "#1F4E79", CellAlign.Center, "thin"), (header.Bold, header.Color, header.Fill, header.Align, header.Bottom.Style));
+        Assert.Equal(("맑은 고딕", "맑은 고딕"), (source.Sheets[0].Get(1, 0)!.Style.FontName, header.FontName)); // the cell's font, not Calibri
 
         File.Move(ods, Path.Combine(dir, "사본.ods"));
         var back = Assert.Single(await ConvertAsync(Path.Combine(dir, "사본.ods"), "xlsx"));
@@ -406,6 +408,7 @@ public class SpreadsheetFormatTests(EngineFixture fx) : IClassFixture<EngineFixt
         AssertSameCells(source, result);
         AssertSameLayout(source, result);
         Assert.Equal("#1F4E79", result.Sheets[0].Get(1, 0)!.Style.Fill);
+        Assert.Equal("맑은 고딕", result.Sheets[0].Get(1, 0)!.Style.FontName);
     }
 
     [Theory]

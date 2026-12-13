@@ -390,10 +390,18 @@ vẫn cần Microsoft Office đã cài (`Office/MicrosoftOfficeConverter.cs`, CO
       `bold`/`italic`) rộng hơn ⇒ "ĐẢNG BỘTỈ NH", "lần thứtưBan" (pdfium). Đã sửa: `InstalledFont.StyledAdvance`/`Width` đo ở mặt Bold/Italic
       của họ phông (`SKFontManager.MatchFamily(họ, kiểu)`), dùng cho cả chữ và dấu câu; test giả + test phông thật (DejaVu Serif/Times).
       Thử thật rhwp 0.8.7 (DejaVu Serif đậm, pdfium): khoảng hở nhỏ nhất giữa hai chữ −0,38 pt ("ĐẢ"), −0,29 ("ĨA") ⇒ hết đè (≥ 0,15 pt
-      với chữ ngoài Latin-1), cả backend `direct` lẫn `svg`
-- [ ] **Bảng tính (backend `direct`)**: rhwp vẽ ô tiếng Việt bằng Malgun Gothic Bold (không phải phông của ô; tệp "DS điều chỉnh lớp học")
-      nên khoảng chữ bù theo phông ô bị lệch ⇒ "CHỦNGHĨA", "Tựdo", "số9381". Tìm vì sao backend `direct` chọn Malgun (slot HANGUL?), bù
-      theo phông rhwp thật sự vẽ hoặc ép đúng phông
+      với chữ ngoài Latin-1), cả backend `direct` lẫn `svg` (#304). `rhwp.exe` Windows cũng vẽ chữ đậm bằng mặt Bold (TimesNewRomanPS-BoldMT);
+      riêng rhwp Linux với `--font-path` vẽ đậm bằng mặt thường - chỉ ảnh hưởng máy đo
+- [x] (13/12) **Bảng tính (backend `direct`)**: rhwp vẽ ô tiếng Việt bằng Malgun Gothic Bold (không phải phông của ô; tệp "DS điều chỉnh lớp học")
+      nên khoảng chữ bù theo phông ô bị lệch ⇒ "CHỦNGHĨA", "Tựdo", "số9381". **Nguyên nhân thật**: `CellStyle` không mang tên phông
+      (XLSX/ODS bỏ `<name>`/`style:font-name`) ⇒ HWPX của bảng tính ghi 맑은 고딕 mẫu ở mọi slot ⇒ Windows: `RhwpFonts` đổi sang Segoe UI
+      (không chân) thay vì Times New Roman của ô; Linux: Skia không thấy phông, rhwp rơi về Malgun Gothic Bold (số đo "mất dấu cách" là
+      giả tạo của máy đo). Đã sửa: `CellStyle.FontName` (đọc XLSX + ODS, ghi lại khi XLSX ↔ ODS), `SheetDocument` đưa phông ô vào mọi slot,
+      ô có chữ Hàn/Hán/kana trong phông Latin giữ 맑은 고딕 ở slot Đông Á. Thử thật `rhwp.exe` Windows (`direct`): nhúng
+      TimesNewRomanPS-BoldMT/PSMT như Excel, lớp chữ đúng hoàn toàn, bằng mắt khớp bản Excel hơn hẳn (F1 nét mực 0,200 → 0,188: F1 ở 60 dpi
+      do lệch vị trí bảng/khoảng dòng chi phối, không đo được phông). XLS (ExcelDataReader) chưa có tên phông
+- [ ] Bảng tính: chữ nghiêng của ô (dòng "(Kèm theo Công văn…)" Excel nghiêng, ra đậm - rich text `<r><rPr>` trong sharedStrings?), khoảng dòng
+      lớn hơn Excel; XLS chưa đọc tên phông/đậm/nghiêng
 - [ ] **Sửa lớp chữ PDF của đường dựng sẵn** (sau 2 mục trên): chấm bằng pdfium trên bộ mẫu thật, mục tiêu chữ thu hồi >= 0,98; còn lỗi thì
       mới tính chèn dấu cách thật (glyph space/ActualText) - test so chữ trích ra với văn bản nguồn
 - [ ] **Độ rộng chữ tiếng Việt cho rhwp**: đưa bảng độ rộng phông thật (đọc từ tệp phông máy) vào HWPX hoặc bù khoảng chữ theo phông,

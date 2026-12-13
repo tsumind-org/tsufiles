@@ -26,6 +26,23 @@ internal static class SheetDocument
 
     private static readonly HBorder GridLine = new(HBorderStyle.Solid, 0.1, "#D9D9D9");
 
+    /// <summary>The East Asian font of the HWPX template, which Korean, Chinese and Japanese cells keep.</summary>
+    private const string EastAsianDefault = "맑은 고딕";
+
+    /// <summary>
+    /// The cell's own font in every language slot: rhwp draws Vietnamese letters beyond Latin-1 from LATIN and
+    /// Cyrillic or Greek from HANGUL, and the template's 맑은 고딕 drew them all (Excel draws them in the cell's font).
+    /// A cell with Hangul, Han or kana in a Latin font keeps the template's East Asian font for those, as Excel draws
+    /// them with an East Asian font too; RhwpFonts swaps it for a Chinese or Japanese one where needed.
+    /// </summary>
+    internal static (string? Font, string? EastAsian) Fonts(string? fontName, string text)
+    {
+        if (fontName is null)
+            return (null, null);
+        var eastAsian = RhwpFonts.Language(text) != "" && !RhwpFonts.IsEastAsian(fontName) ? EastAsianDefault : null;
+        return (fontName, eastAsian);
+    }
+
     public static HDocument Build(Workbook book)
     {
         var document = new HDocument();
@@ -159,7 +176,10 @@ internal static class SheetDocument
         var value = sheet.Get(r, c);
         var style = value?.Style ?? CellStyle.Default;
         var size = (int)Math.Round((style.FontSize ?? DefaultFontSize) * 100 * fontScale);
+        var (font, eastAsianFont) = Fonts(style.FontName, value?.Text ?? "");
         var format = new HCharFormat(
+            Font: font,
+            EastAsianFont: eastAsianFont,
             Bold: style.Bold ? true : null,
             Italic: style.Italic ? true : null,
             Underline: style.Underline ? true : null,

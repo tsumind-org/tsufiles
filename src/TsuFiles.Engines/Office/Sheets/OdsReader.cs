@@ -148,6 +148,7 @@ internal sealed class OdsReader
     {
         private bool? _bold, _italic, _underline, _strike, _wrap;
         private double? _size;
+        private string? _fontName;
         private string? _color, _fill, _textAlign, _alignSource, _verticalAlign;
         private CellBorder? _left, _right, _top, _bottom;
 
@@ -165,6 +166,9 @@ internal sealed class OdsReader
                     _strike = strike != "none";
                 if (Points(Attr(text, Fo + "font-size")) is { } size)
                     _size = size;
+                // style:font-name names a font-face declaration, which LibreOffice names after the family.
+                if ((Attr(text, Style + "font-name") ?? Attr(text, Fo + "font-family"))?.Trim().Trim('\'', '"') is { Length: > 0 } fontName)
+                    _fontName = fontName;
                 if (Color(Attr(text, Fo + "color")) is { } color)
                     _color = color;
             }
@@ -194,6 +198,7 @@ internal sealed class OdsReader
             Underline = _underline ?? false,
             Strike = _strike ?? false,
             FontSize = _size,
+            FontName = _fontName,
             Color = _color,
             Fill = _fill,
             // "value-type" = Calc's automatic alignment (numbers right, text left), like Excel's General.
