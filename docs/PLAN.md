@@ -371,9 +371,22 @@ Nghiệm thu: như TG3; `FormatRegistry` không còn định dạng không có �
 Rà 03/12: DOCX/XLSX/XLS/ODS/PPTX → PDF và mọi thứ → DOCX đã dựng sẵn; **DOC, PPT, RTF (định dạng cũ rất phổ biến ở công sở VN)
 vẫn cần Microsoft Office đã cài (`Office/MicrosoftOfficeConverter.cs`, COM) hoặc LibreOffice tải thêm ~350 MB**; tiếng Việt qua rhwp chỉ được bù khoảng chữ (rhwp không có bảng độ rộng ngoài Latin-1).
 
-- [ ] Đo độ chính xác tiếng Việt DOCX/XLSX → PDF trên bộ mẫu văn phòng (`tools/do-chat-luong/sosanh.py`, so với Word/Excel)
-- [ ] Nghiên cứu bộ đọc DOC/RTF dựng sẵn (.NET, giấy phép MIT/BSD, an toàn bộ nhớ, fuzz) để DOC/RTF → DOCX/PDF không cần
+- [x] (13/12) Đo độ chính xác tiếng Việt DOCX/XLSX → PDF trên bộ mẫu văn phòng (`tools/do-chat-luong/sosanh.py`, so với Word/Excel)
+      Kết quả (bộ thật 9 DOCX + 11 XLSX đã được phép dùng trên máy, chuẩn = Word/Excel qua đường Office của CLI; đường dựng sẵn rhwp 0.8.7 chạy
+      trên Linux với phông Times New Roman/Arial/Calibri... của Windows): F1 nét mực trung bình 0,321 (lệch 1 px ở 60 dpi), cùng số trang
+      9/20, chữ thu hồi 0,756, chính xác 0,839. Nguyên nhân, xem bằng mắt: (1) chữ có dấu ngoài Latin-1 bị giãn ("Nghị  định"), dòng
+      ngắt sớm, tiêu đề hai cột xuống dòng, tài liệu dài thêm trang; (2) **lớp chữ PDF mất dấu cách sau chữ ngoài Latin-1**
+      ("Căn cứLuật", "CHỦNGHĨA", "SởTài") nên tìm kiếm/chép chữ trong PDF hỏng; (3) lề trên và khoảng dòng lớn hơn Word. Không có
+      phông Windows (DejaVu thay thế): F1 0,322, tức F1 chủ yếu do khoảng chữ, không do phông. rhwp v0.9.2 (06/12) thử cùng tài liệu:
+      chữ thu hồi giảm còn 0,715 và sinh ký tự rác (`c\x1bng`), nên giữ 0.8.7. Excel/Word lỗi 2/22 tệp (một bảng tính lỗi ở cả hai đường).
+- [ ] **Sửa lớp chữ PDF của đường dựng sẵn**: chèn dấu cách thật (glyph space/ActualText) sau chữ ngoài Latin-1 để tìm kiếm/chép chữ đúng;
+      test so chữ trích ra với văn bản nguồn (mục tiêu chữ thu hồi >= 0,98)
+- [ ] **Độ rộng chữ tiếng Việt cho rhwp**: đưa bảng độ rộng phông thật (đọc từ tệp phông máy) vào HWPX hoặc bù khoảng chữ theo phông,
+      mục tiêu cùng số trang >= 18/20 và F1 > 0,6 trên bộ đo trên
+- [x] (13/12, [ADR-0012](adr/0012-bo-doc-doc-rtf-dung-san.md) **đề xuất**: DocSharp.Binary.Doc + DocSharp.Docx RtfToDocx, MIT, C# thuần,
+      không gọi mạng ở hai gói này) Nghiên cứu bộ đọc DOC/RTF dựng sẵn (.NET, giấy phép MIT/BSD, an toàn bộ nhớ, fuzz) để DOC/RTF → DOCX/PDF không cần
       LibreOffice - ADR trước khi chọn thư viện
+- [ ] 👤 ADR-0012 mục 5: cho phép chạy nguyên mẫu trên bộ mẫu thật (bộ kiểm tra quyền tự động của phiên agent chặn 13/12) + duyệt thêm phụ thuộc
 - [ ] PDF → DOCX/XLSX: đo trên văn bản hành chính (Nghị định 30/2020 thể thức), bảng biểu nhiều trang
 - [x] (12/12) `docs/ENGINES.md` còn ghi "Microsoft Office ... never used" - lệch với `MicrosoftOfficeConverter` (#133): sửa cùng G6
 - [x] (13/12: thư viện mới xếp PDF, Văn phòng, Bảng tính, Bản trình bày lên đầu danh sách vòng tròn và trang Thanh công cụ; thư viện đã có giữ thứ tự; test chứng minh không phần mở rộng nào đổi vòng tròn) Hồ sơ trên trang chủ App: nhóm "Văn phòng" (PDF ↔ Word/Excel, gộp/tách/nén PDF, in bảng tính) lên đầu

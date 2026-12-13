@@ -23,6 +23,9 @@
 ## Hàng đợi task (làm từ trên xuống)
 
 - [x] 13/12: **sync bộ quy ước v13.89.0** (nhãn đã có - XD-0057 hết chờ); token chỉ đổi Swico, website build/check:theme 0 lỗi, `check-standards` đạt. Rà quét định kỳ 12/12 sạch (RQ1).
+- [x] 13/12: TG5 đo đường dựng sẵn DOCX/XLSX → PDF trên bộ mẫu thật (F1 0,321; mất dấu cách sau chữ ngoài Latin-1 trong lớp chữ PDF;
+      2 mục sửa mới ở PLAN). ADR-0012 đề xuất bộ đọc DOC/RTF (DocSharp); 👤 chạy nguyên mẫu bị bộ kiểm tra quyền chặn - chờ chủ dự án.
+      `label-pr.yml` sửa (#299: GitHub chặn `pull_request_target` trên repo công khai; phiếu KN-0056 ở bộ quy ước). `fetch-engines-linux.sh` sửa (#300).
 - [x] 13/12: **Phase CI1 XONG** (đo: PR tài liệu ~10 giây, CI đầy đủ ~11 phút < 40). TG5: thư viện mới xếp nhóm Văn phòng lên đầu.
 - [x] 13/12: **Phase DT2 XONG** (#296): hết tên cũ Filee ngoài định danh tương thích; `naming-old.txt` ⇒ cổng CI check-naming (STRICT) quét luôn Filee;
       rà độc lập opus 2 lượt (lượt 1 chặn: test gỡ cài đặt mất ca tên cũ - đã sửa). `.gitleaksignore` thêm 2 vân tay chuỗi giả của commit gộp (quét lịch sử về 0).
