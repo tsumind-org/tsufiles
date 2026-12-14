@@ -23,7 +23,9 @@
 // other vector drawings on text pages, annotations without an appearance.
 //
 // This is the flowing layout. PDF → DOCX writes the exact layout by default (PdfDocumentReader.Exact: the page's
-// drawing behind, the words at their place), which keeps the vector drawings too.
+// drawing behind, the words at their place), which keeps the vector drawings too. A PDF whose scans were recognized is
+// always read here, as an editable document: its tables, seals and signatures come from the scan's pixels
+// (PdfDocumentReader.ScanLayout), and lines Tesseract wrote at the scan's slight angle are read like level ones.
 
 using System.Text;
 using System.Text.RegularExpressions;
@@ -140,8 +142,12 @@ internal sealed partial class PdfDocumentReader
     /// Like <see cref="Read"/>, but the invisible text of a scan (its OCR layer, PdfOptions.Ocr) is the page's text:
     /// the words become paragraphs and the scan under them is left out.
     /// </summary>
-    public static HDocument ReadWithOcrLayer(string path, string mediaFolder) =>
-        new PdfDocumentReader(path, mediaFolder, textOnly: false, ocrLayer: true).ReadDocument();
+    /// <remarks>
+    /// With <paramref name="layout"/> (documents: DOCX, ODT, HWPX) a recognized scan's tables, seals and signatures and its
+    /// words' size and weight are read from its pixels as well (PdfDocumentReader.ScanLayout).
+    /// </remarks>
+    public static HDocument ReadWithOcrLayer(string path, string mediaFolder, bool layout = false) =>
+        new PdfDocumentReader(path, mediaFolder, textOnly: false, ocrLayer: true, layout: layout).ReadDocument();
 
     /// <summary>
     /// Reads only the text, including invisible text (the OCR layer of scanned PDFs); pictures and scans are left out.
@@ -244,6 +250,9 @@ internal sealed partial class PdfDocumentReader
         public bool Scanned { get; set; }
         public string? ScanPath { get; set; }
 
+        /// <summary>A scanned page without print (<see cref="IsBlankScan"/>), left out of a recognized document.</summary>
+        public bool Blank { get; set; }
+
         /// <summary>Pictures of the annotation layer, floating in front of the text (PdfDocumentReader.Annotations).</summary>
         public List<Overlay> Overlays { get; set; } = [];
     }
@@ -275,6 +284,8 @@ internal sealed partial class PdfDocumentReader
                 throw PasswordProtected();
             }
 
+            if (pages.Any(p => !p.Blank))
+                pages.RemoveAll(p => p.Blank);
             RemoveRepeatedHeadersAndFooters(pages);
             foreach (var page in pages.Where(p => !p.Scanned))
                 page.Items = ReadingOrder(page.Items);
@@ -332,14 +343,23 @@ internal sealed partial class PdfDocumentReader
             // A scan, a page of drawings, or a page whose text runs sideways as shown (a portrait page turned by
             // /Rotate): the rendered page keeps everything.
             content.Scanned = true;
-            if (!_textOnly)
+            // An editable document made from a scan leaves out the blank back of a sheet (only print showing through).
+            if (_layout && _ocrLayer && !_textOnly && IsBlankScan(page.Number - 1))
+                content.Blank = true;
+            else if (!_textOnly)
                 content.ScanPath = RenderScan(page.Number - 1);
             return content;
         }
 
+        // A recognized scan in a document: its tables' rules, its seals and signatures and its words' look come from its pixels.
+        List<Rule>? scanRules = null;
+        List<Item> marks = [];
+        if (_layout && _ocrLayer && words.Any(w => w.Recognized))
+            (scanRules, marks) = ReadScan(content, words);
+
         // Plain text (TXT, page texts for slides) keeps table cells as paragraphs in reading order.
-        var tables = _textOnly ? [] : RuledTables(page.Paths, words);
-        var pictures = _textOnly ? [] : Pictures(page, content).ToList();
+        var tables = _textOnly ? [] : RuledTables(page.Paths, words, scanRules);
+        var pictures = _textOnly ? [] : Pictures(page, content).Concat(marks).ToList();
         // Documents (DOCX, HWPX, ODT): blocks of text side by side become tables without borders (found before tabbed
         // rows are joined: "Nơi nhận:" and the signer's title are two blocks, not a row with a tab), and the annotation
         // layer (signatures, seals, the stamped number of a signed document) floats in front of the text.
@@ -421,6 +441,27 @@ internal sealed partial class PdfDocumentReader
         return bogus && left is { } a && right is { } b && top is { } c && bottom is { } d ? new PdfRectangle(a, d, b, c) : box;
     }
 
+    /// <summary>Most a line of text may lean (degrees) and still be read as running left to right.</summary>
+    private const double MaxTilt = 3;
+
+    /// <summary>
+    /// Text that runs left to right: level, or leaning a little. Tesseract writes each line of a scan at the angle the
+    /// scan is turned by (0.3° on "2324_UBND-VP"), and PdfPig calls any angle but 0 "other": two thirds of that page's
+    /// recognized words were left out, in the paragraphs and the table (TG6).
+    /// </summary>
+    private static bool Level(TextOrientation orientation, IReadOnlyList<Letter> letters) =>
+        orientation == TextOrientation.Horizontal || orientation == TextOrientation.Other && letters.All(l => Tilt(l) <= MaxTilt);
+
+    /// <summary>The angle (degrees) of a letter's baseline: 0 for level text, 90 and more for text that does not run to the right.</summary>
+    private static double Tilt(Letter letter)
+    {
+        var dx = letter.EndBaseLine.X - letter.StartBaseLine.X;
+        var dy = letter.EndBaseLine.Y - letter.StartBaseLine.Y;
+        if (Math.Abs(dx) < 1e-6)
+            return Math.Abs(dy) < 1e-6 ? 0 : 90;
+        return Math.Abs(Math.Atan2(dy, dx)) * 180 / Math.PI;
+    }
+
     /// <summary>
     /// The visible words of <paramref name="page"/> (and its invisible OCR words when the text is read or OCR was asked
     /// for), with their places and formatting. Words that do not run left to right on the page are left out; when
@@ -444,8 +485,8 @@ internal sealed partial class PdfDocumentReader
         {
             var found = WordExtractor.GetWords(pageLetters.Where(l => l.Value.Length > 0).ToList())
                 .Where(w => w.Letters.Count > 0).ToList();
-            skipped?.AddRange(found.Where(w => w.TextOrientation != TextOrientation.Horizontal).Select(w => w.BoundingBox));
-            pageWords = found.Where(w => w.TextOrientation == TextOrientation.Horizontal)
+            skipped?.AddRange(found.Where(w => !Level(w.TextOrientation, w.Letters)).Select(w => w.BoundingBox));
+            pageWords = found.Where(w => Level(w.TextOrientation, w.Letters))
                 .Select(w => new PageWord(w.Text, HorizontalBox(w.BoundingBox, w.Letters), w.Letters, w.Letters[0]));
         }
 

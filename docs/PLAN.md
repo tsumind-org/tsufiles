@@ -463,6 +463,31 @@ vẫn cần Microsoft Office đã cài (`Office/MicrosoftOfficeConverter.cs`, CO
 
 Nghiệm thu: số đo trước/sau trong PLAN; ADR cho thư viện mới; THREAT_MODEL cập nhật nếu thêm bộ đọc tệp không tin cậy.
 
+## Phase TG6 - PDF scan/PDF sang Word: chữ sửa được, không text box (14/12/2026, chủ dự án ủy quyền toàn diện)
+
+Chủ dự án báo (ảnh Word 14/12, `2324_UBND-VP`): sau khi chuyển sang Word, chữ màu trắng và bị chia vào các ô shape. Nguyên nhân đo được:
+(1) PDF scan đã OCR đi bố cục Exact: 170 text box trên ảnh scan cả trang, chữ màu tự động ⇒ Word giao diện tối vẽ chữ TRẮNG trên ảnh trắng;
+(2) Tesseract ghi mỗi dòng theo góc nghiêng của bản scan (0,34°), PdfPig gọi mọi góc ≠ 0 là "Other" ⇒ bộ đọc BỎ 1167/1562 ký tự trang 1
+(cả đoạn "Căn cứ…" và bảng) - phần đó còn là điểm ảnh scan, không sửa được.
+
+- [x] (14/12) Chữ nghiêng <= 3° đọc như chữ ngang (`Level`, cả đường chữ cần định hình); chữ xoay thật (20°) vẫn để ngoài
+- [x] (14/12) PDF đã OCR sang tài liệu (DOCX/ODT/RTF/DOC, mọi `WordLayout`) luôn ra bố cục liền mạch sửa được (`PdfDocumentReader.ScanLayout`):
+      đường kẻ bảng dò từ điểm ảnh scan (`ScanRules`, nối qua hàng điểm ảnh khi scan nghiêng) đưa vào bộ dựng bảng sẵn có ⇒ bảng Word
+      thật; "|" Tesseract đọc từ đường kẻ bị bỏ; chữ OCR được xếp ô theo tâm (hộp chữ theo đường chân dòng của Tesseract); bảng một hàng
+      đủ viền >= 3 cột (phần nối của bảng trang trước) nhận ở trang scan; cỡ/đậm/nghiêng từ nét mực, Times New Roman, chữ đen để màu tự
+      động; con dấu/chữ ký màu cắt thành ảnh nền trong suốt (chữ màu trong dấu đi theo ảnh); vết OCR 1-2 ký tự không có mực bị bỏ; mặt sau
+      trắng của tờ scan bị bỏ. Đo 5 văn bản scan thật (2324_UBND-VP, 13nd, 154-cp, 59-cp, BC rà soát): đủ chữ, bảng dựng lại, mở bằng Word
+      không còn text box. Test `PdfScanLayoutTests`
+- [ ] **Bố cục mặc định PDF thường (không scan) sang Word**: Exact cũng là text box trên ảnh nền ⇒ cùng lỗi chữ trắng ở giao diện tối của
+      Word. Đo bố cục liền mạch trên 18 PDF hành chính (số trang, F1 nét mực, bảng, chữ ký) so với Exact; bù phần liền mạch còn thiếu
+      (đường kẻ ngắn dưới quốc hiệu/tên cơ quan → viền đoạn, khung, hình vẽ); rồi đổi mặc định sang liền mạch (giữ Exact là tuỳ chọn
+      "giữ nguyên trang để in"), kèm chuyển đổi cài đặt cũ (schema)
+- [ ] Chất lượng OCR trong ô bảng: Tesseract đọc ngang qua cột ("thôngtin | khoản 7 Điều | Riềng") ⇒ nhận dạng lại từng ô (cắt ảnh theo ô,
+      `--psm 6`) khi trang có bảng; dính chữ thiếu dấu cách ("Kếtnối")
+- [ ] Đường kẻ ngắn dưới quốc hiệu/tên cơ quan ở trang scan → viền dưới đoạn
+
+Nghiệm thu: PDF scan sang Word mở bằng Word (cả giao diện tối) không có text box, chữ đọc được và sửa được, bảng là bảng Word; test tự động.
+
 ## Phase WEB2 - Chuẩn hoá toàn diện files.tsumind.com (03/12/2026, chủ dự án yêu cầu) - XONG 13/12
 
 - [x] (HD-0182, #268) `website/scripts/cai-bang-lenh.mjs`: bỏ nguồn Homebrew (macOS dừng, cask đóng băng); kho APT/RPM `pkg.tsudev.com` (tên cũ,

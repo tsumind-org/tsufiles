@@ -16,12 +16,10 @@
 //  * Text that cannot be written back as it looks stays in the picture: words that do not run left to right (rotated
 //    text), right-to-left words, and glyphs without a real character (a font without a Unicode map).
 //
-// Scanned pages are the rendered page. When their text was recognized (PdfOptions.Ocr, Tesseract's invisible layer),
-// the recognized words are written as text the same way, in the font of Vietnamese administrative documents (Times New
-// Roman), and the scan behind them loses those words' strokes (RecognizedWords): the paper's own colour is painted
-// over them, so rules, stamps, signatures and pictures stay and the letters are not shown twice. Each word takes the
-// colour of its strokes in the scan, and the words with clearly thicker strokes than the page's usual ones are bold.
-// Without OCR a scan's invisible text is not shown. Running headers, footers and page
+// Scanned pages are the rendered page. A PDF whose scans were recognized (PdfOptions.Ocr) is not read here since TG6:
+// DocumentReaders makes it an editable document (PdfDocumentReader.ScanLayout). ReadExact with ocrLayer still writes
+// the recognized words in text boxes on the scan with their strokes painted out (RecognizedWords), for callers that
+// ask for it. Without OCR a scan's invisible text is not shown. Running headers, footers and page
 // numbers are kept: they are part of the page. If the PDF cannot be rewritten (encrypted, broken), the flowing layout
 // is used instead.
 
