@@ -14,6 +14,30 @@ repeat; a language without lines shows the English ones):
 - `recommended`: bug fixes. The card shows once per version.
 - `optional`: new features only. No card, the sidebar button only.
 
+## 26.12.1401
+
+<!-- update
+level: recommended
+vi: Sửa lỗi PDF có trang scan sang Word báo "Không có bộ xử lý nào thực hiện được chuyển đổi này" trên máy chưa cài nhận dạng chữ (Tesseract)
+vi: Word, Excel sang PDF trên máy không có Microsoft Office giống bản gốc hơn: chữ đậm/nghiêng, phông và màu chữ từng ô, khoảng dòng trong ô
+vi: Bảng tính ra PDF in số theo kiểu Việt Nam (2.370 và 3,0) như Excel
+vi: Cài mới: các vòng tròn nhóm Văn phòng (PDF, văn bản, bảng tính, trình chiếu) xếp lên đầu
+-->
+
+### Chi tiết (tiếng Việt)
+
+- PDF có trang scan chuyển sang DOCX/DOC/RTF/ODT/TXT/MD: bản 26.12.1201 tự bật nhận dạng chữ (OCR) nhưng báo lỗi khi máy chưa cài
+  Tesseract OCR. Nay chỉ tự bật khi đã cài; chưa cài thì vẫn chuyển như trước (trang scan giữ dạng ảnh) và nhắc cài Tesseract OCR trong
+  Bộ xử lý để có chữ sửa được.
+- Chuyển Word, Excel sang PDF khi máy không có Microsoft Office (đường dựng sẵn của TsuFiles):
+  - Chữ đậm, nghiêng không còn bị dãn hoặc chồng chữ; lớp chữ PDF chọn và tìm kiếm được đúng hơn.
+  - Ô bảng tính giữ phông, cỡ chữ, màu chữ của ô (XLSX, XLS, ODS) và của từng đoạn chữ trong ô (XLSX, ODS); khoảng cách dòng trong ô
+    theo phông như Excel.
+  - Số trên trang in bảng tính (cả khi chuyển bảng tính sang Word) dùng dấu chấm phân cách hàng nghìn, dấu phẩy thập phân như Excel
+    trên máy tiếng Việt.
+  - Văn bản Word có hộp chữ một dòng (thường gặp ở tệp chuyển từ PDF sang) không còn xuống dòng đè lên hộp bên dưới.
+- Bản cài mới xếp các vòng tròn nhóm Văn phòng (PDF, văn bản, bảng tính, trình chiếu) lên đầu; thư viện đã có trên máy giữ nguyên thứ tự.
+
 ## 26.12.1201
 
 <!-- update
