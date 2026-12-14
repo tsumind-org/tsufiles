@@ -417,10 +417,13 @@ vẫn cần Microsoft Office đã cài (`Office/MicrosoftOfficeConverter.cs`, CO
       - `DocxReader` bỏ qua thuộc tính này, rhwp đo chữ Việt rộng hơn Word nên ngắt từ cuối xuống dòng vẽ ĐÈ lên hộp dưới ("trực, treo" trên
       "Quốc kỳ"); `lineWrap="KEEP"` rhwp không theo ⇒ hộp không viền/không nền nới thêm 25% về phía chữ mọc ra (theo căn lề). Tệp
       ".signed": 0,964 → 1,000. **XLSX (8 tệp có bản chuẩn) còn 3 nguyên nhân** - mục dưới
-- [ ] Bảng tính: **pdfium đoán nhầm hướng chữ** - trang bảng rộng, chữ thưa (độ phủ ngang 0,64 < dọc 0,66, `phu.py`) bị
+- [x] (14/12) Bảng tính: **pdfium đoán nhầm hướng chữ** - trang bảng rộng, chữ thưa (độ phủ ngang 0,64 < dọc 0,66, `phu.py`) bị
       `FindTextlineFlowOrientation` coi là chữ dọc ⇒ mỗi chữ cái một dòng khi tìm/chép trong Edge ("BaoCaoThongKeDonVi" thu hồi 0,087; "đối khớp"
-      0,997 trang 1 nhưng các trang sau hỏng; "ĐỀ NGHỊ…" 0,817). Vị trí glyph đúng bề rộng phông (đã kiểm). Hướng: đổi cách dàn trang (Excel in
-      khổ dọc 3 trang) hoặc tăng độ phủ ngang - cần thử trước khi chọn
+      0,997 trang 1 nhưng các trang sau hỏng; "ĐỀ NGHỊ…" 0,817). Vị trí glyph đúng bề rộng phông (đã kiểm). Đã sửa: `PdfTextFlow` thêm vào mỗi trang
+      PDF bảng tính một ký tự ẩn (chế độ vẽ 3, Helvetica `_` kéo ngang, ToUnicode = dấu cách) ở chân trang ⇒ độ phủ ngang 1,00, pdfium đọc
+      ngang; tìm/chép không thêm chữ. Mô phỏng thuật toán pdfium trên từng trang: 3 trang hỏng (BaoCao tr.1, "đối khớp" tr.5, "ĐỀ NGHỊ" tr.2) đều
+      thành ngang. Đo lại 7 tệp XLSX (TB 0,955): "ĐỀ NGHỊ" 0,817 → 0,989; "đối khớp" → 1,000; "BaoCao" 0,087 → 0,644 (chữ đọc đúng
+      hết - phần thiếu là tiêu đề Excel lặp trên 3 trang dọc, ta in 1 trang ngang: thuộc mục số trang dưới). Test `PdfTextFlowTests`
 - [ ] Bảng tính: chữ tràn sang ô trống bên cạnh (Excel hiện, ta cắt) và số trang ("BC ngay 13…": Excel 15 trang, ta 96; thu hồi 0,854; "Vinhhoa"
       thiếu dòng tiêu đề 0,934)
 - [x] (14/12, [ADR-0013](adr/0013-dau-phan-cach-so-tieng-viet-tren-trang-in.md)) Bảng tính: **dấu phân cách số** - Excel trên máy vi-VN in

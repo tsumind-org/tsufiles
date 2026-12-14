@@ -19,6 +19,7 @@ using TsuFiles.Engines.Ebooks;
 using TsuFiles.Engines.Hwp.Hwpx;
 using TsuFiles.Engines.Infrastructure;
 using TsuFiles.Engines.Office;
+using TsuFiles.Engines.Pdf;
 using UglyToad.PdfPig;
 
 namespace TsuFiles.Engines.Hwp;
@@ -94,6 +95,7 @@ public sealed class RhwpConverter : IConverter, ITextShapingCheck
     {
         var exe = _exe ?? Locate() ?? throw new InvalidOperationException("rhwp was not found.");
         var temp = Path.Combine(step.WorkDirectory, $"rhwp-{Guid.NewGuid():N}.pdf");
+        var sheet = false;
         try
         {
             // The HWPX holds template fonts the user's document never asked for: the source's own fonts are checked.
@@ -104,13 +106,14 @@ public sealed class RhwpConverter : IConverter, ITextShapingCheck
             var characters = Characters(input);
             progress?.Report(0.1);
 
-            if (UsesDirectBackend(step.OriginalSourcePath ?? step.InputPath))
+            sheet = UsesDirectBackend(step.OriginalSourcePath ?? step.InputPath);
+            if (sheet)
             {
                 ProcessResult direct;
                 using (ProgressEstimate.Start(progress, Typical(characters, text, direct: true)))
                     direct = await ProcessRunner.RunAsync(exe, ["export-pdf", input, "-o", temp, "--backend", "direct"], TimeLimit(text), cancellationToken);
                 if (direct.ExitCode == 0 && Written(temp) && !DropsCharacters(temp, characters))
-                    return Finish(step, temp, progress);
+                    return Finish(step, temp, sheet, progress, cancellationToken);
                 File.Delete(temp); // the SVG backend draws what the direct one refused or left out
             }
 
@@ -126,7 +129,7 @@ public sealed class RhwpConverter : IConverter, ITextShapingCheck
             throw new ConversionRefusedException("error.rhwp_timeout", ex.Message);
         }
 
-        return Finish(step, temp, progress);
+        return Finish(step, temp, sheet, progress, cancellationToken);
     }
 
     /// <summary>
@@ -157,8 +160,15 @@ public sealed class RhwpConverter : IConverter, ITextShapingCheck
         }
     }
 
-    private static IReadOnlyList<string> Finish(ConversionStep step, string temp, IProgress<double>? progress)
+    /// <summary>
+    /// Moves the PDF rhwp wrote to the output. A spreadsheet's PDF gets <see cref="PdfTextFlow"/> first: its wide,
+    /// sparse tables made PDF readers take the lines as running down.
+    /// </summary>
+    private static IReadOnlyList<string> Finish(ConversionStep step, string temp, bool sheet, IProgress<double>? progress,
+        CancellationToken cancellationToken)
     {
+        if (sheet)
+            PdfTextFlow.Mark(temp, cancellationToken);
         var target = step.Output.Allocate(step.To);
         if (target is null)
             return [];
