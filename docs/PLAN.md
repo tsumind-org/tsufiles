@@ -405,7 +405,11 @@ vẫn cần Microsoft Office đã cài (`Office/MicrosoftOfficeConverter.cs`, CO
       `SheetCell.Runs` (`CellRun`, chỉ có khi một đoạn có `<rPr>`), `SheetDocument` vẽ từng đoạn (cỡ/phông/màu thiếu lấy của ô). XLS: đọc
       bản ghi BIFF `FONT` (0x0031, BIFF8 + BIFF5) trong `XlsLayout` ⇒ tên phông/cỡ/đậm/nghiêng/gạch chân/gạch ngang theo
       `CellStyle.FontIndex` (ExcelDataReader đã tự bỏ chỉ số 4); màu phông XLS (bảng màu chỉ số) chưa đọc. Test `SheetFontTests`
-- [ ] Bảng tính: khoảng dòng lớn hơn Excel; ODS rich text (`text:span` có kiểu) chưa giữ định dạng đoạn; màu phông XLS
+- [x] (14/12) Bảng tính: **khoảng dòng** - đoạn trong ô theo mặc định 160% của 한글, Excel chỉ cao bằng dòng tự nhiên của phông (Times
+      115%, Calibri 122%) ⇒ ô xuống dòng cao thêm ~1/3, hàng không đặt chiều cao phình theo. Đã sửa: `SheetDocument` đặt khoảng dòng
+      theo `FontLineHeights` (bảng tách ra từ `DocxReader`, phông lạ 130%). **ODS rich text**: `text:span` có kiểu (`style:family="text"`,
+      lồng nhau, kế thừa cha) ⇒ `SheetCell.Runs`, đoạn chỉ ghi phần đổi (nghiêng giữ đậm của ô). **Màu phông XLS**: chỉ số màu của bản
+      ghi `FONT` + bảng `PALETTE` (0x0092), không có thì bảng 56 màu mặc định; 0x7FFF/0x40 = tự động. Test `SheetFontTests`
 - [ ] **Sửa lớp chữ PDF của đường dựng sẵn** (sau 2 mục trên): chấm bằng pdfium trên bộ mẫu thật, mục tiêu chữ thu hồi >= 0,98; còn lỗi thì
       mới tính chèn dấu cách thật (glyph space/ActualText) - test so chữ trích ra với văn bản nguồn
 - [ ] **Độ rộng chữ tiếng Việt cho rhwp**: đưa bảng độ rộng phông thật (đọc từ tệp phông máy) vào HWPX hoặc bù khoảng chữ theo phông,

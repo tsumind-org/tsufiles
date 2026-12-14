@@ -188,6 +188,7 @@ internal static class XlsReader
                 Strike = font?.Strike ?? false,
                 FontSize = font?.Points is > 0 and var points ? points : null,
                 FontName = font?.Name,
+                Color = font is null ? null : book!.ColorAt(font.ColorIndex),
             };
     }
 

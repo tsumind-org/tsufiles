@@ -44,6 +44,9 @@ internal sealed class OoxmlColors
         "003366", "339966", "003300", "333300", "993300", "993366", "333399", "333333",
     ];
 
+    /// <summary>Excel's indexed colour 0-63 as "#RRGGBB" (BIFF palette without a PALETTE record); null outside.</summary>
+    public static string? IndexedColor(int index) => index is >= 0 and < 64 ? "#" + Indexed[index] : null;
+
     private readonly Dictionary<string, string> _theme;
     private readonly IReadOnlyDictionary<string, string>? _map;
 
