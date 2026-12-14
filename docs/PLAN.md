@@ -433,15 +433,16 @@ vẫn cần Microsoft Office đã cài (`Office/MicrosoftOfficeConverter.cs`, CO
       (tiêu đề gộp A2:W2 trên bảng A:E - Excel in A:E); `orientation="landscape"` và `scale` < 100 (không `fitToPage`, kẹp >= 50%) của XLSX được
       giữ. "An Lợi" nay khổ ngang 85% A:E như Excel, nhưng 1 trang (Excel 2) vì lề ta 8 mm, Excel `pageMargins` 0,75 in ⇒ thu hồi 1,000 → 0,804
       CHỈ do bản chuẩn lặp đầu trang + tiêu đề in ở trang 2. Test `SheetPrintSetupTests`
-- [ ] Bảng tính: các chênh lệch còn lại với Excel (đo 14/12 sau 2 mục trên, 8 tệp XLSX TB 0,903: PHỤ LỤC 1,000, BC ngay 13 0,856, BaoCao 0,644,
-      An Lợi 0,804, đối khớp 1,000, DS lớp 1,000, Vinhhoa 0,934, ĐỀ NGHỊ 0,989; máy đo gọi `rhwp.exe` từ WSL đôi khi thoát 1 - chạy riêng lại thì
-      được, HWPX không lỗi) - ghi chú cũ "Excel 15 trang, ta 96" bị ĐẢO: dòng log là
-      `chuẩn/ta`, Excel in **96** trang, ta 15. Phần thu hồi còn thiếu chủ yếu do bản chuẩn: Excel in 100% khổ dọc nên cắt cột qua nhiều trang và
-      cắt đôi chữ ở biên ("Núi Cấ" | "m", "ĐẾN 0" | "1/10/2026"), "BaoCao" lặp tiêu đề trên 3 trang; ta co vừa bề ngang nên chữ trọn (chủ ý
-      của `SheetDocument`). Khác biệt THẬT còn lại: (a) ta vẽ lưới xám cho mọi ô không viền, Excel chỉ in lưới khi `printOptions gridLines`;
-      (b) lề: ta 8 mm mọi phía, Excel theo `pageMargins` (thường 0,7/0,75 in) ⇒ số trang và chỗ ngắt khác ("An Lợi" 1 trang so với 2).
-      (a) và (b) đổi giao diện đầu ra ⇒ 👤 chủ dự án chọn. ("BC ngay 13" có viền thật tới AB1011 - Excel cũng in.) Chữ tràn sang ô trống bên
-      cạnh: chưa gặp trên bộ mẫu (tiêu đề đều là ô gộp) - cần tệp thử
+- [x] (14/12, chủ dự án ủy quyền agent chọn) Bảng tính: **lưới in + lề theo tệp** - trước: ta vẽ lưới xám cho mọi ô không viền và lề 8 mm mọi
+      phía. Chọn trung thành với Excel/Calc: lưới chỉ khi Page Setup in lưới (XLSX `printOptions gridLines`, XLS `PRINTGRIDLINES`, ODS
+      `style:print` có `grid`); lề theo `pageMargins` / LEFT..BOTTOMMARGIN + SETUP / page-layout ODS (lề trái + phải tối đa 2/3 khổ giấy, mỗi lề
+      kẹp 0-3 in). CSV/TSV không có thiết lập in ⇒ giữ lưới xám nhạt + lề 8 mm cho dễ đọc. XLS + ODS nay cũng đọc khổ ngang, tỉ lệ, số trang
+      đầu. Test `SheetPrintSetupTests` (19)
+- [ ] Bảng tính: chênh lệch còn lại với Excel - ghi chú cũ "Excel 15 trang, ta 96" bị ĐẢO: dòng log là `chuẩn/ta`, Excel in **96** trang,
+      ta 15. Phần thu hồi còn thiếu chủ yếu do bản chuẩn: Excel in 100% khổ dọc nên cắt cột qua nhiều trang và cắt đôi chữ ở biên ("Núi Cấ" |
+      "m", "ĐẾN 0" | "1/10/2026"), lặp tiêu đề in trên mỗi trang; ta co vừa bề ngang nên chữ trọn (chủ ý của `SheetDocument`). Máy đo gọi
+      `rhwp.exe` từ WSL đôi khi thoát 1 (chạy tay cùng HWPX thì được) ⇒ đo từng tệp, thử lại 3 lần. Chữ tràn sang ô trống bên cạnh: chưa gặp
+      trên bộ mẫu (tiêu đề đều là ô gộp) - cần tệp thử. Đầu/chân trang ODS (master-page `style:header`) chưa đọc
 - [x] (14/12, [ADR-0013](adr/0013-dau-phan-cach-so-tieng-viet-tren-trang-in.md)) Bảng tính: **dấu phân cách số** - Excel trên máy vi-VN in
       `2.370` / `3,0`, `NumberFormatter` in `2,370` / `3.0` ("Báo cáo An Lợi" 0,891). Đã sửa: `SheetDocument.Shown` in số theo dấu tiếng Việt
       (cố định, không đọc vùng Windows) khi dựng tài liệu; chữ ô trong bộ đọc + CSV giữ dấu bất biến; chữ tệp mang theo (ODS, trường CSV) giữ

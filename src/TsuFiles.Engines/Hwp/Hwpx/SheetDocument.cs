@@ -1,10 +1,11 @@
 // Workbook → HDocument: every non-empty sheet becomes a section with one table, so XLSX / CSV → HWPX works directly
 // and XLSX / CSV → PDF goes through the HWPX writer and rhwp, without Excel or LibreOffice.
 //
-// Layout choices, since a sheet has no page of its own: A4 with narrow margins, landscape when Page Setup asks for it or
-// the columns are much wider than a portrait page, columns (and text) scaled down to fit the width like "Fit all columns
-// on one page" (or to Page Setup's smaller "Adjust to n %"),
-// light grey grid lines where cells have no border, the rows to repeat at the top (or frozen top rows) on every page.
+// Layout choices, following the file's Page Setup where it has one: A4 with its margins (else narrow 8 mm ones),
+// landscape when Page Setup asks for it or the columns are much wider than a portrait page, columns (and text) scaled
+// down to fit the width like "Fit all columns on one page" (or to Page Setup's smaller "Adjust to n %"), a light grey
+// grid where cells have no border only when Page Setup prints gridlines or the file has no print settings (CSV), the
+// rows to repeat at the top (or frozen top rows) on every page, the page header and footer.
 // Numbers show Vietnamese separators ("2.370", "3,0"), as Excel prints them on a vi-VN Windows (ADR-0013).
 
 using TsuFiles.Engines.Office.Sheets;
@@ -90,10 +91,8 @@ internal static class SheetDocument
         // wider digits, so a character gets 8 px plus room for the cell margins; 75 HWPUNIT per pixel.
         var widths = columns.Select(c => (int)Math.Round((sheet.ColumnWidth(c) * 8 + 10) * 75)).ToArray();
         var total = Math.Max(1, widths.Sum());
-        var landscape = sheet.Landscape || total > A4Short - 2 * Margin;
-        var page = landscape
-            ? new HPage(A4Long, A4Short, Margin, Margin, Margin / 2, Margin / 2, Margin / 2, Margin / 2, 0)
-            : new HPage(A4Short, A4Long, Margin, Margin, Margin / 2, Margin / 2, Margin / 2, Margin / 2, 0);
+        var portrait = Page(sheet, landscape: false);
+        var page = sheet.Landscape || total > portrait.TextWidth ? Page(sheet, landscape: true) : portrait;
         // Excel's "Adjust to n %" below 100 shrinks the sheet as it asks, down to the half size text keeps anyway (a
         // stray 10 % would leave text twice its columns' width); above 100 it would push columns off the page.
         var asked = Math.Clamp((sheet.PrintScale ?? 100) / 100.0, 0.5, 1.0);
@@ -147,8 +146,26 @@ internal static class SheetDocument
     }
 
     /// <summary>
-    /// The sheet's page header and footer (Excel's Page Layout → Header/Footer), each with room of its own above or
-    /// below the table: the 4 mm the page leaves there grows by one line of it.
+    /// An A4 page with the sheet's margins (Page Setup → Margins), else narrow 8 mm ones. HPage measures from the paper
+    /// edge to the header (Top) and the header's height on top of it, where Excel gives both from the edge.
+    /// </summary>
+    private static HPage Page(Worksheet sheet, bool landscape)
+    {
+        var (width, height) = landscape ? (A4Long, A4Short) : (A4Short, A4Long);
+        if (sheet.Margins is not { } inches)
+            return new HPage(width, height, Margin, Margin, Margin / 2, Margin / 2, Margin / 2, Margin / 2, 0);
+        static int Units(double value) => (int)Math.Round(value * 7200);
+        // Left and right leave at least a third of the paper to the table, whatever the file says.
+        var side = Math.Min(Units(inches.Left) + Units(inches.Right), width * 2 / 3);
+        var left = Units(inches.Left + inches.Right) == 0 ? 0 : (int)((long)side * Units(inches.Left) / Units(inches.Left + inches.Right));
+        var top = Math.Min(Units(inches.Header), Units(inches.Top));
+        var bottom = Math.Min(Units(inches.Footer), Units(inches.Bottom));
+        return new HPage(width, height, left, side - left, top, bottom, Units(inches.Top) - top, Units(inches.Bottom) - bottom, 0);
+    }
+
+    /// <summary>
+    /// The sheet's page header and footer (Excel's Page Layout → Header/Footer), each with room for a line of it between
+    /// its margin and the table.
     /// </summary>
     internal static void HeadersAndFooters(Worksheet sheet, HSection section, double fontScale, DateTime now)
     {
@@ -163,14 +180,14 @@ internal static class SheetDocument
             var block = new HHeaderFooter(HPageType.Both);
             block.Blocks.Add(header);
             section.Headers.Add(block);
-            page = page with { Header = page.Header + Line(header) };
+            page = page with { Header = Math.Max(page.Header, Line(header)) };
         }
         if (Make(sheet.Footer) is { } footer)
         {
             var block = new HHeaderFooter(HPageType.Both);
             block.Blocks.Add(footer);
             section.Footers.Add(block);
-            page = page with { Footer = page.Footer + Line(footer) };
+            page = page with { Footer = Math.Max(page.Footer, Line(footer)) };
         }
         if (sheet.DifferentFirst)
         {
@@ -204,7 +221,7 @@ internal static class SheetDocument
             ColumnCount = columns.Count,
             ColumnWidths = widths,
             CellMargin = new HInsets(141, 141, 57, 57),
-            Borders = new HBorders(GridLine, GridLine, GridLine, GridLine),
+            Borders = new HBorders(Grid(sheet), Grid(sheet), Grid(sheet), Grid(sheet)),
         };
         var columnIndex = columns.Select((c, i) => (c, i)).ToDictionary(p => p.c, p => p.i);
 
@@ -297,10 +314,10 @@ internal static class SheetDocument
             },
             // A border drawn by the neighbour counts too: in Excel both cells share the line.
             Borders = new HBorders(
-                Border(style.Left, sheet.Get(r, c - 1)?.Style.Right),
-                Border(style.Right, sheet.Get(r, c + colSpan)?.Style.Left),
-                Border(style.Top, sheet.Get(r - 1, c)?.Style.Bottom),
-                Border(style.Bottom, sheet.Get(r + rowSpan, c)?.Style.Top)),
+                Border(style.Left, sheet.Get(r, c - 1)?.Style.Right, Grid(sheet)),
+                Border(style.Right, sheet.Get(r, c + colSpan)?.Style.Left, Grid(sheet)),
+                Border(style.Top, sheet.Get(r - 1, c)?.Style.Bottom, Grid(sheet)),
+                Border(style.Bottom, sheet.Get(r + rowSpan, c)?.Style.Top, Grid(sheet))),
         };
         cell.Blocks.Add(paragraph);
         return cell;
@@ -322,11 +339,17 @@ internal static class SheetDocument
             Color: style.Color is null or "#000000" ? null : style.Color);
     }
 
-    private static HBorder Border(CellBorder own, CellBorder? neighbour)
+    /// <summary>
+    /// What a side without a border of its own prints: the light grid when Page Setup prints gridlines or the file has
+    /// no print settings (CSV), else nothing, as Excel and Calc print by default.
+    /// </summary>
+    private static HBorder Grid(Worksheet sheet) => sheet.PrintGridLines == false ? HBorder.None : GridLine;
+
+    private static HBorder Border(CellBorder own, CellBorder? neighbour, HBorder grid)
     {
         var side = own.IsVisible ? own : neighbour is { IsVisible: true } other ? other : CellBorder.None;
         if (!side.IsVisible)
-            return GridLine;
+            return grid;
         var color = side.Color ?? "#000000";
         return side.Style switch
         {

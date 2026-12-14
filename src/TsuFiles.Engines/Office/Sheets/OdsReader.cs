@@ -46,6 +46,8 @@ internal sealed class OdsReader
     private readonly Dictionary<string, int> _frozenRows = [];
     private readonly NumberFormatter _formatter = new();
     private XElement? _defaultCellStyle;
+    private readonly Dictionary<string, XElement> _pageLayouts = [];
+    private readonly Dictionary<string, XElement> _masterPages = [];
 
     /// <summary>Reads every visible sheet of <paramref name="path"/>.</summary>
     public static Workbook Read(string path)
@@ -65,7 +67,11 @@ internal sealed class OdsReader
         {
             var tableStyle = reader.Find("table", (string?)table.Attribute(Table + "style-name"));
             if ((string?)tableStyle?.Element(Style + "table-properties")?.Attribute(Table + "display") != "false")
-                book.Sheets.Add(reader.ReadTable(table));
+            {
+                var sheet = reader.ReadTable(table);
+                reader.ReadPage(sheet, (string?)tableStyle?.Attribute(Style + "master-page-name"));
+                book.Sheets.Add(sheet);
+            }
         }
         return book;
     }
@@ -101,7 +107,53 @@ internal sealed class OdsReader
                 _styles[((string?)element.Attribute(Style + "family") ?? "", name)] = element;
             else if (element.Name.Namespace == Number && name is not null)
                 _dataStyles[name] = element;
+            else if (element.Name == Style + "page-layout" && name is not null)
+                _pageLayouts[name] = element;
         }
+        foreach (var master in styles?.Root?.Element(Office + "master-styles")?.Elements(Style + "master-page") ?? [])
+            if ((string?)master.Attribute(Style + "name") is { } name)
+                _masterPages[name] = master;
+    }
+
+    /// <summary>
+    /// The print settings of the table's page style (LibreOffice: Format → Page Style; "Default" when the table names
+    /// none): margins, orientation, "Reduce/enlarge printout" percentage and whether the grid prints. ODF measures the
+    /// top and bottom margins to the header and footer, which take their height (and spacing) from the page.
+    /// </summary>
+    private void ReadPage(Worksheet sheet, string? masterName)
+    {
+        // Calc's own default: grid not printed.
+        sheet.PrintGridLines = false;
+        if (!_masterPages.TryGetValue(masterName ?? "Default", out var master)
+            || (string?)master.Attribute(Style + "page-layout-name") is not { } layoutName
+            || !_pageLayouts.TryGetValue(layoutName, out var layout)
+            || layout.Element(Style + "page-layout-properties") is not { } page)
+            return;
+
+        sheet.PrintGridLines = ((string?)page.Attribute(Style + "print"))?.Split(' ').Contains("grid") == true;
+        sheet.Landscape = (string?)page.Attribute(Style + "print-orientation") == "landscape";
+        var scaleTo = (string?)page.Attribute(Style + "scale-to");
+        if (scaleTo is not null && page.Attribute(Style + "scale-to-pages") is null && page.Attribute(Style + "scale-to-X") is null
+            && double.TryParse(scaleTo.TrimEnd('%'), NumberStyles.Float, CultureInfo.InvariantCulture, out var percent)
+            && percent is >= 10 and <= 400 && Math.Abs(percent - 100) > 0.5)
+            sheet.PrintScale = (int)Math.Round(percent);
+        if (int.TryParse((string?)page.Attribute(Style + "first-page-number"), out var first) && first is > 0 and < 100000)
+            sheet.FirstPageNumber = first;
+
+        double Inches(XElement? element, string name) => (Points((string?)element?.Attribute(Fo + name)) ?? 0) / 72;
+        // A header (shown) adds its height and the spacing below it to the margin above the table.
+        double Extra(string part)
+        {
+            var shown = master.Element(Style + part) is { } content && (string?)content.Attribute(Style + "display") != "false";
+            var props = layout.Element(Style + part + "-style")?.Element(Style + "header-footer-properties");
+            return shown && props is not null ? Inches(props, "min-height") + Inches(props, part == "header" ? "margin-bottom" : "margin-top") : 0;
+        }
+        var normal = PageMargins.Normal;
+        double Margin(string name, double fallback) => page.Attribute(Fo + name) is null ? fallback : Inches(page, name);
+        var top = Margin("margin-top", normal.Header);
+        var bottom = Margin("margin-bottom", normal.Footer);
+        sheet.Margins = new PageMargins(Margin("margin-left", normal.Left), Margin("margin-right", normal.Right),
+            top + Extra("header"), bottom + Extra("footer"), top, bottom).Sane();
     }
 
     private XElement? Find(string family, string? name) =>

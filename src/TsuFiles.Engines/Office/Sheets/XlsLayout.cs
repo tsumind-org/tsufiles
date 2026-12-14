@@ -1,7 +1,8 @@
 // Column widths and row heights of an XLS file, read from the BIFF records themselves. ExcelDataReader only reports
 // widths whose "set by the user" flag is on (LibreOffice never sets it) and every row's height without telling
 // custom from automatic ones; Excel uses the COLINFO width and the ROW "unsynced" flag, so this reads those. It also
-// reads the FONT records and the colour PALETTE, which ExcelDataReader leaves out (it only gives a cell's font index).
+// reads the FONT records and the colour PALETTE, which ExcelDataReader leaves out (it only gives a cell's font index),
+// and the print settings (gridlines, margins, orientation, scale), which it does not read at all.
 // Encrypted workbooks and pre-Excel 5 files return null: the reader then falls back to ExcelDataReader's values.
 
 using System.Buffers.Binary;
@@ -15,7 +16,19 @@ internal static class XlsLayout
     /// <summary>Columns and rows of one worksheet that differ from the defaults.</summary>
     /// <param name="Columns">Width in characters (as XLSX stores it) and hidden flag, by 0-based column.</param>
     /// <param name="Rows">Height in points, whether it is a custom height, and hidden flag, by 0-based row.</param>
-    public sealed record Sheet(Dictionary<int, (double Width, bool Hidden)> Columns, Dictionary<int, (double Points, bool Custom, bool Hidden)> Rows);
+    public sealed record Sheet(Dictionary<int, (double Width, bool Hidden)> Columns, Dictionary<int, (double Points, bool Custom, bool Hidden)> Rows)
+    {
+        /// <summary>PRINTGRIDLINES: the grid prints.</summary>
+        public bool PrintGridLines { get; set; }
+
+        /// <summary>LEFTMARGIN, RIGHTMARGIN, TOPMARGIN, BOTTOMMARGIN and SETUP's header / footer margins, in inches.</summary>
+        public PageMargins Margins { get; set; } = PageMargins.Normal;
+
+        /// <summary>SETUP: landscape, the "Adjust to" percentage (null at 100 % or when fitted to pages) and the first page number.</summary>
+        public bool Landscape { get; set; }
+        public int? Scale { get; set; }
+        public int? FirstPageNumber { get; set; }
+    }
 
     /// <summary>A FONT record: size in points, weight, italic, underline, strike-out, face name and colour index.</summary>
     public sealed record Font(double Points, bool Bold, bool Italic, bool Underline, bool Strike, string? Name, int ColorIndex = AutomaticColor);
@@ -97,8 +110,45 @@ internal static class XlsLayout
         foreach (var offset in offsets)
         {
             var sheet = new Sheet([], []);
+            var fitted = false;
+            int? scale = null;
             foreach (var (id, data) in Records(stream, offset))
             {
+                switch (id)
+                {
+                    case 0x002B when data.Length >= 2: // PRINTGRIDLINES
+                        sheet.PrintGridLines = BinaryPrimitives.ReadUInt16LittleEndian(data) == 1;
+                        continue;
+                    case 0x0026 or 0x0027 or 0x0028 or 0x0029 when data.Length >= 8: // LEFT / RIGHT / TOP / BOTTOMMARGIN
+                        var inches = BinaryPrimitives.ReadDoubleLittleEndian(data);
+                        sheet.Margins = id switch
+                        {
+                            0x0026 => sheet.Margins with { Left = inches },
+                            0x0027 => sheet.Margins with { Right = inches },
+                            0x0028 => sheet.Margins with { Top = inches },
+                            _ => sheet.Margins with { Bottom = inches },
+                        };
+                        continue;
+                    case 0x0081 when data.Length >= 2: // WSBOOL: bit 8 fFitToPage
+                        fitted = (BinaryPrimitives.ReadUInt16LittleEndian(data) & 0x0100) != 0;
+                        continue;
+                    case 0x00A1 when data.Length >= 34: // SETUP
+                        // grbit: bit 1 portrait, bit 2 printer data not valid (no orientation or scale), bit 6 no orientation,
+                        // bit 7 use the start page; then the header and footer margins as doubles at 16 and 24.
+                        var flags = BinaryPrimitives.ReadUInt16LittleEndian(data.AsSpan(10));
+                        var valid = (flags & 0x04) == 0;
+                        sheet.Landscape = valid && (flags & 0x40) == 0 && (flags & 0x02) == 0;
+                        var percent = BinaryPrimitives.ReadUInt16LittleEndian(data.AsSpan(2));
+                        scale = valid && percent is >= 10 and <= 400 and not 100 ? percent : null;
+                        var start = BinaryPrimitives.ReadInt16LittleEndian(data.AsSpan(4));
+                        sheet.FirstPageNumber = (flags & 0x80) != 0 && start > 0 ? start : null;
+                        sheet.Margins = sheet.Margins with
+                        {
+                            Header = BinaryPrimitives.ReadDoubleLittleEndian(data.AsSpan(16)),
+                            Footer = BinaryPrimitives.ReadDoubleLittleEndian(data.AsSpan(24)),
+                        };
+                        continue;
+                }
                 if (id == 0x007D && data.Length >= 10) // COLINFO
                 {
                     var first = BinaryPrimitives.ReadUInt16LittleEndian(data);
@@ -115,6 +165,8 @@ internal static class XlsLayout
                     sheet.Rows[BinaryPrimitives.ReadUInt16LittleEndian(data)] = (height, (flags & 0x40) != 0, (flags & 0x20) != 0);
                 }
             }
+            sheet.Scale = fitted ? null : scale;
+            sheet.Margins = sheet.Margins.Sane();
             sheets.Add(sheet);
         }
         return new Book(sheets, fonts, palette);

@@ -62,6 +62,15 @@ internal sealed class Worksheet(string name)
     /// <summary>Page Setup → Adjust to n % (10-400), or null when the sheet prints at 100 % or is fitted to pages.</summary>
     public int? PrintScale { get; set; }
 
+    /// <summary>
+    /// Page Setup → Sheet → Gridlines: whether the grid prints where cells have no border; null when the file has no
+    /// print settings (CSV, TSV), whose tables then get a light grid to be readable.
+    /// </summary>
+    public bool? PrintGridLines { get; set; }
+
+    /// <summary>Page Setup → Margins, or null when the file sets none (the PDF then uses narrow 8 mm margins).</summary>
+    public PageMargins? Margins { get; set; }
+
     public void Set(int row, int column, SheetCell cell)
     {
         if (!Rows.TryGetValue(row, out var cells))
@@ -112,6 +121,22 @@ internal sealed class Worksheet(string name)
         }
         return new CellRange(top, left, bottom, right);
     }
+}
+
+/// <summary>
+/// Page margins in inches, as XLSX stores them: <paramref name="Top"/> and <paramref name="Bottom"/> reach the table,
+/// <paramref name="Header"/> and <paramref name="Footer"/> the header and footer text.
+/// </summary>
+internal readonly record struct PageMargins(double Left, double Right, double Top, double Bottom, double Header, double Footer)
+{
+    /// <summary>Excel's "Normal" margins, for the values a file leaves out.</summary>
+    public static readonly PageMargins Normal = new(0.7, 0.7, 0.75, 0.75, 0.3, 0.3);
+
+    /// <summary>The margins with every value a number between 0 and 3 inches (a broken file can say anything).</summary>
+    public PageMargins Sane() => new(Fix(Left, Normal.Left), Fix(Right, Normal.Right), Fix(Top, Normal.Top), Fix(Bottom, Normal.Bottom),
+        Fix(Header, Normal.Header), Fix(Footer, Normal.Footer));
+
+    private static double Fix(double inches, double fallback) => double.IsFinite(inches) ? Math.Clamp(inches, 0, 3) : fallback;
 }
 
 /// <summary>An inclusive, 0-based range of cells.</summary>

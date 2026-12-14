@@ -281,6 +281,16 @@ internal sealed class XlsxReader
             sheet.FirstHeader = (string?)headerFooter.Element(S + "firstHeader");
             sheet.FirstFooter = (string?)headerFooter.Element(S + "firstFooter");
         }
+        // Excel writes both on every sheet it saves; a file without them (another app) keeps the grid unprinted too.
+        sheet.PrintGridLines = On(xml.Element(S + "printOptions")?.Attribute("gridLines"));
+        if (xml.Element(S + "pageMargins") is { } margins)
+        {
+            double Inches(string name, double fallback) =>
+                double.TryParse((string?)margins.Attribute(name), NumberStyles.Float, CultureInfo.InvariantCulture, out var value) ? value : fallback;
+            var normal = PageMargins.Normal;
+            sheet.Margins = new PageMargins(Inches("left", normal.Left), Inches("right", normal.Right), Inches("top", normal.Top),
+                Inches("bottom", normal.Bottom), Inches("header", normal.Header), Inches("footer", normal.Footer)).Sane();
+        }
         if (xml.Element(S + "pageSetup") is { } setup)
         {
             if (On(setup.Attribute("useFirstPageNumber"))

@@ -74,6 +74,11 @@ internal static class XlsReader
 
         if (layout is not null)
         {
+            sheet.PrintGridLines = layout.PrintGridLines;
+            sheet.Margins = layout.Margins;
+            sheet.Landscape = layout.Landscape;
+            sheet.PrintScale = layout.Scale;
+            sheet.FirstPageNumber = layout.FirstPageNumber;
             foreach (var (c, (width, hidden)) in layout.Columns)
             {
                 if (hidden)
