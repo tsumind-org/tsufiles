@@ -31,9 +31,10 @@ vi: Cài mới: các vòng tròn nhóm Văn phòng (PDF, văn bản, bảng tín
   Bộ xử lý để có chữ sửa được.
 - Chuyển Word, Excel sang PDF khi máy không có Microsoft Office (đường dựng sẵn của TsuFiles):
   - Chữ đậm, nghiêng không còn bị dãn hoặc chồng chữ; lớp chữ PDF chọn và tìm kiếm được đúng hơn.
-  - Ô bảng tính giữ phông, cỡ chữ, màu chữ của ô và của từng đoạn chữ trong ô (XLSX, XLS, ODS); khoảng cách dòng trong ô theo phông
-    như Excel.
-  - Số trên trang in bảng tính dùng dấu chấm phân cách hàng nghìn, dấu phẩy thập phân như Excel trên máy tiếng Việt.
+  - Ô bảng tính giữ phông, cỡ chữ, màu chữ của ô (XLSX, XLS, ODS) và của từng đoạn chữ trong ô (XLSX, ODS); khoảng cách dòng trong ô
+    theo phông như Excel.
+  - Số trên trang in bảng tính (cả khi chuyển bảng tính sang Word) dùng dấu chấm phân cách hàng nghìn, dấu phẩy thập phân như Excel
+    trên máy tiếng Việt.
   - Văn bản Word có hộp chữ một dòng (thường gặp ở tệp chuyển từ PDF sang) không còn xuống dòng đè lên hộp bên dưới.
 - Bản cài mới xếp các vòng tròn nhóm Văn phòng (PDF, văn bản, bảng tính, trình chiếu) lên đầu; thư viện đã có trên máy giữ nguyên thứ tự.
 
