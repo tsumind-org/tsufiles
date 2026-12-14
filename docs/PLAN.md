@@ -424,8 +424,24 @@ vẫn cần Microsoft Office đã cài (`Office/MicrosoftOfficeConverter.cs`, CO
       ngang; tìm/chép không thêm chữ. Mô phỏng thuật toán pdfium trên từng trang: 3 trang hỏng (BaoCao tr.1, "đối khớp" tr.5, "ĐỀ NGHỊ" tr.2) đều
       thành ngang. Đo lại 7 tệp XLSX (TB 0,955): "ĐỀ NGHỊ" 0,817 → 0,989; "đối khớp" → 1,000; "BaoCao" 0,087 → 0,644 (chữ đọc đúng
       hết - phần thiếu là tiêu đề Excel lặp trên 3 trang dọc, ta in 1 trang ngang: thuộc mục số trang dưới). Test `PdfTextFlowTests`
-- [ ] Bảng tính: chữ tràn sang ô trống bên cạnh (Excel hiện, ta cắt) và số trang ("BC ngay 13…": Excel 15 trang, ta 96; thu hồi 0,854; "Vinhhoa"
-      thiếu dòng tiêu đề 0,934)
+- [x] (14/12) Bảng tính: **đầu/chân trang Excel** (`headerFooter`: `&L/&C/&R`, `&P`, `&N`, `&D`, `&T`, `&A`, `&B/&I/&U`, cỡ, màu; trang đầu
+      khác; số trang bắt đầu) - XLSX + XLS đọc vào `Worksheet`, `SheetHeaderFooter` dựng một đoạn canh lề (một phần) hoặc bảng 3 ô không viền
+      (rhwp đặt sai chữ sau tab phải/giữa khi có chữ ngoài Latin-1: "Xã Núi Cấm" vẽ "ấm" trước). `&F/&Z` (tên/thư mục tệp) bỏ: bộ chuyển có
+      thể chỉ thấy bản sao trong thư mục làm việc. Không có phần giữa ⇒ 2 ô chia theo độ dài chữ. "Báo cáo An Lợi" 0,904 → 1,000. Test
+      `SheetHeaderFooterTests`. ODS chưa đọc
+- [x] (14/12) Bảng tính: **vùng in + Page Setup** - `Worksheet.PrintRange()` bỏ ô trống chỉ có nền trắng và không nới theo ô gộp vượt qua bảng
+      (tiêu đề gộp A2:W2 trên bảng A:E - Excel in A:E); `orientation="landscape"` và `scale` < 100 (không `fitToPage`, kẹp >= 50%) của XLSX được
+      giữ. "An Lợi" nay khổ ngang 85% A:E như Excel, nhưng 1 trang (Excel 2) vì lề ta 8 mm, Excel `pageMargins` 0,75 in ⇒ thu hồi 1,000 → 0,804
+      CHỈ do bản chuẩn lặp đầu trang + tiêu đề in ở trang 2. Test `SheetPrintSetupTests`
+- [ ] Bảng tính: các chênh lệch còn lại với Excel (đo 14/12 sau 2 mục trên, 8 tệp XLSX TB 0,903: PHỤ LỤC 1,000, BC ngay 13 0,856, BaoCao 0,644,
+      An Lợi 0,804, đối khớp 1,000, DS lớp 1,000, Vinhhoa 0,934, ĐỀ NGHỊ 0,989; máy đo gọi `rhwp.exe` từ WSL đôi khi thoát 1 - chạy riêng lại thì
+      được, HWPX không lỗi) - ghi chú cũ "Excel 15 trang, ta 96" bị ĐẢO: dòng log là
+      `chuẩn/ta`, Excel in **96** trang, ta 15. Phần thu hồi còn thiếu chủ yếu do bản chuẩn: Excel in 100% khổ dọc nên cắt cột qua nhiều trang và
+      cắt đôi chữ ở biên ("Núi Cấ" | "m", "ĐẾN 0" | "1/10/2026"), "BaoCao" lặp tiêu đề trên 3 trang; ta co vừa bề ngang nên chữ trọn (chủ ý
+      của `SheetDocument`). Khác biệt THẬT còn lại: (a) ta vẽ lưới xám cho mọi ô không viền, Excel chỉ in lưới khi `printOptions gridLines`;
+      (b) lề: ta 8 mm mọi phía, Excel theo `pageMargins` (thường 0,7/0,75 in) ⇒ số trang và chỗ ngắt khác ("An Lợi" 1 trang so với 2).
+      (a) và (b) đổi giao diện đầu ra ⇒ 👤 chủ dự án chọn. ("BC ngay 13" có viền thật tới AB1011 - Excel cũng in.) Chữ tràn sang ô trống bên
+      cạnh: chưa gặp trên bộ mẫu (tiêu đề đều là ô gộp) - cần tệp thử
 - [x] (14/12, [ADR-0013](adr/0013-dau-phan-cach-so-tieng-viet-tren-trang-in.md)) Bảng tính: **dấu phân cách số** - Excel trên máy vi-VN in
       `2.370` / `3,0`, `NumberFormatter` in `2,370` / `3.0` ("Báo cáo An Lợi" 0,891). Đã sửa: `SheetDocument.Shown` in số theo dấu tiếng Việt
       (cố định, không đọc vùng Windows) khi dựng tài liệu; chữ ô trong bộ đọc + CSV giữ dấu bất biến; chữ tệp mang theo (ODS, trường CSV) giữ

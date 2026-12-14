@@ -1,8 +1,9 @@
 // Workbook → HDocument: every non-empty sheet becomes a section with one table, so XLSX / CSV → HWPX works directly
 // and XLSX / CSV → PDF goes through the HWPX writer and rhwp, without Excel or LibreOffice.
 //
-// Layout choices, since a sheet has no page of its own: A4 with narrow margins, landscape when the columns are much
-// wider than a portrait page, columns (and text) scaled down to fit the width like "Fit all columns on one page",
+// Layout choices, since a sheet has no page of its own: A4 with narrow margins, landscape when Page Setup asks for it or
+// the columns are much wider than a portrait page, columns (and text) scaled down to fit the width like "Fit all columns
+// on one page" (or to Page Setup's smaller "Adjust to n %"),
 // light grey grid lines where cells have no border, the rows to repeat at the top (or frozen top rows) on every page.
 // Numbers show Vietnamese separators ("2.370", "3,0"), as Excel prints them on a vi-VN Windows (ADR-0013).
 
@@ -63,7 +64,7 @@ internal static class SheetDocument
     public static HDocument Build(Workbook book)
     {
         var document = new HDocument();
-        var sheets = book.Sheets.Where(s => s.UsedRange() is not null).ToList();
+        var sheets = book.Sheets.Where(s => s.PrintRange() is not null).ToList();
         foreach (var sheet in sheets)
             document.Sections.Add(Section(sheet, withTitle: sheets.Count > 1));
         if (document.Sections.Count == 0)
@@ -77,7 +78,7 @@ internal static class SheetDocument
 
     private static HSection Section(Worksheet sheet, bool withTitle)
     {
-        var range = sheet.UsedRange()!.Value;
+        var range = sheet.PrintRange()!.Value;
         var rows = Enumerable.Range(range.Top, range.Bottom - range.Top + 1).Where(r => !sheet.HiddenRows.Contains(r)).ToList();
         var columns = Enumerable.Range(range.Left, range.Right - range.Left + 1).Where(c => !sheet.HiddenColumns.Contains(c)).ToList();
         var cutRows = rows.Count > MaxRows;
@@ -89,14 +90,18 @@ internal static class SheetDocument
         // wider digits, so a character gets 8 px plus room for the cell margins; 75 HWPUNIT per pixel.
         var widths = columns.Select(c => (int)Math.Round((sheet.ColumnWidth(c) * 8 + 10) * 75)).ToArray();
         var total = Math.Max(1, widths.Sum());
-        var landscape = total > A4Short - 2 * Margin;
+        var landscape = sheet.Landscape || total > A4Short - 2 * Margin;
         var page = landscape
             ? new HPage(A4Long, A4Short, Margin, Margin, Margin / 2, Margin / 2, Margin / 2, Margin / 2, 0)
             : new HPage(A4Short, A4Long, Margin, Margin, Margin / 2, Margin / 2, Margin / 2, Margin / 2, 0);
-        var scale = Math.Min(1.0, (double)page.TextWidth / total);
+        // Excel's "Adjust to n %" below 100 shrinks the sheet as it asks, down to the half size text keeps anyway (a
+        // stray 10 % would leave text twice its columns' width); above 100 it would push columns off the page.
+        var asked = Math.Clamp((sheet.PrintScale ?? 100) / 100.0, 0.5, 1.0);
+        var scale = Math.Min(asked, (double)page.TextWidth / total);
         var fontScale = Math.Max(0.5, scale);
 
-        var section = new HSection { Page = page };
+        var section = new HSection { Page = page, StartPageNumber = sheet.FirstPageNumber };
+        HeadersAndFooters(sheet, section, fontScale, DateTime.Now);
         if (withTitle)
         {
             var title = new HParagraph { Format = new HParaFormat(After: 400), MarkFormat = new HCharFormat(Size: 1300) };
@@ -139,6 +144,56 @@ internal static class SheetDocument
             section.Blocks.Add(note);
         }
         return section;
+    }
+
+    /// <summary>
+    /// The sheet's page header and footer (Excel's Page Layout → Header/Footer), each with room of its own above or
+    /// below the table: the 4 mm the page leaves there grows by one line of it.
+    /// </summary>
+    internal static void HeadersAndFooters(Worksheet sheet, HSection section, double fontScale, DateTime now)
+    {
+        var page = section.Page!;
+        var font = sheet.Rows.Values.SelectMany(r => r.Values).Where(c => c.Text.Length > 0 && c.Style.FontName is not null)
+            .GroupBy(c => c.Style.FontName!).OrderByDescending(g => g.Count()).ThenBy(g => g.Key, StringComparer.Ordinal)
+            .Select(g => g.Key).FirstOrDefault();
+        HBlock? Make(string? code) => SheetHeaderFooter.Block(code, sheet.Name, font, fontScale, page.TextWidth, now);
+
+        if (Make(sheet.Header) is { } header)
+        {
+            var block = new HHeaderFooter(HPageType.Both);
+            block.Blocks.Add(header);
+            section.Headers.Add(block);
+            page = page with { Header = page.Header + Line(header) };
+        }
+        if (Make(sheet.Footer) is { } footer)
+        {
+            var block = new HHeaderFooter(HPageType.Both);
+            block.Blocks.Add(footer);
+            section.Footers.Add(block);
+            page = page with { Footer = page.Footer + Line(footer) };
+        }
+        if (sheet.DifferentFirst)
+        {
+            // The first page has a header (or footer) of its own; HSection keeps a first header, and can only hide the footer.
+            if (Make(sheet.FirstHeader) is { } first)
+                section.FirstPageHeader = [first];
+            else
+                section.HideFirstHeader = section.Headers.Count > 0;
+            section.HideFirstFooter = section.Footers.Count > 0 && Make(sheet.FirstFooter) is null;
+        }
+        section.Page = page;
+
+        // A line of the block's largest text: 1.6 times its size (HWPUNIT and 1/100 pt are the same unit).
+        static int Line(HBlock block) =>
+            (int)(1.6 * (Paragraphs(block).SelectMany(p => p.Inlines)
+                .Select(i => i switch { HText t => t.Format.Size, HField f => f.Format.Size, _ => null })
+                .Max() ?? (int)(DefaultFontSize * 100)));
+        static IEnumerable<HParagraph> Paragraphs(HBlock block) => block switch
+        {
+            HParagraph paragraph => [paragraph],
+            HTable table => table.Rows.SelectMany(r => r.Cells).SelectMany(c => c.Blocks).OfType<HParagraph>(),
+            _ => [],
+        };
     }
 
     /// <summary>One table of the given rows (one printed page or more), merged areas cut at its first and last row.</summary>

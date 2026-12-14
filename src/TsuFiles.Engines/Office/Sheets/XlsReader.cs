@@ -112,6 +112,15 @@ internal static class XlsReader
             }
         }
 
+        if (reader.HeaderFooter is { } headerFooter)
+        {
+            sheet.Header = headerFooter.OddHeader;
+            sheet.Footer = headerFooter.OddFooter;
+            sheet.DifferentFirst = headerFooter.HasDifferentFirst;
+            sheet.FirstHeader = headerFooter.FirstHeader;
+            sheet.FirstFooter = headerFooter.FirstFooter;
+        }
+
         foreach (var merge in reader.MergeCells ?? [])
         {
             if (merge.ToRow > merge.FromRow || merge.ToColumn > merge.FromColumn)

@@ -43,6 +43,25 @@ internal sealed class Worksheet(string name)
     /// <summary>0-based rows that start a new printed page (page breaks set in Excel: Page Layout → Breaks).</summary>
     public SortedSet<int> RowBreaks { get; } = [];
 
+    /// <summary>
+    /// Page header and footer in Excel's code ("&amp;LText&amp;CPage &amp;P of &amp;N"; SheetHeaderFooter reads it), or null.
+    /// With <see cref="DifferentFirst"/> the first page prints <see cref="FirstHeader"/> / <see cref="FirstFooter"/> instead.
+    /// </summary>
+    public string? Header { get; set; }
+    public string? Footer { get; set; }
+    public bool DifferentFirst { get; set; }
+    public string? FirstHeader { get; set; }
+    public string? FirstFooter { get; set; }
+
+    /// <summary>Number of the first printed page (Page Setup → First page number), or null for automatic.</summary>
+    public int? FirstPageNumber { get; set; }
+
+    /// <summary>Page Setup → Landscape was chosen (a sheet too wide for a portrait page is printed landscape anyway).</summary>
+    public bool Landscape { get; set; }
+
+    /// <summary>Page Setup → Adjust to n % (10-400), or null when the sheet prints at 100 % or is fitted to pages.</summary>
+    public int? PrintScale { get; set; }
+
     public void Set(int row, int column, SheetCell cell)
     {
         if (!Rows.TryGetValue(row, out var cells))
@@ -59,14 +78,24 @@ internal sealed class Worksheet(string name)
     /// The smallest range holding every cell with text, fill or borders (merged areas included); null for an empty
     /// sheet.
     /// </summary>
-    public CellRange? UsedRange()
+    public CellRange? UsedRange() => Range(print: false);
+
+    /// <summary>
+    /// <see cref="UsedRange"/> as Excel prints it: an empty cell whose only formatting is a white fill (a sheet painted
+    /// white to hide the grid) prints nothing on white paper, and a merged area reaching past the last filled column (a
+    /// title merged across A:W above a table in A:E) is cut at it, its text wrapped in what is left.
+    /// </summary>
+    public CellRange? PrintRange() => Range(print: true);
+
+    private CellRange? Range(bool print)
     {
         int top = int.MaxValue, left = int.MaxValue, bottom = -1, right = -1;
         foreach (var (row, cells) in Rows)
         {
             foreach (var (column, cell) in cells)
             {
-                if (!cell.HasContent)
+                if (!cell.HasContent || print && cell.Text.Length == 0 && !cell.Style.HasBorders
+                    && string.Equals(cell.Style.Fill, "#FFFFFF", StringComparison.OrdinalIgnoreCase))
                     continue;
                 top = Math.Min(top, row);
                 bottom = Math.Max(bottom, row);
@@ -76,7 +105,7 @@ internal sealed class Worksheet(string name)
         }
         if (bottom < 0)
             return null;
-        foreach (var merge in Merges.Where(m => m.Top <= bottom && m.Left <= right && m.Top >= top && m.Left >= left))
+        foreach (var merge in Merges.Where(m => !print && m.Top <= bottom && m.Left <= right && m.Top >= top && m.Left >= left))
         {
             bottom = Math.Max(bottom, merge.Bottom);
             right = Math.Max(right, merge.Right);
