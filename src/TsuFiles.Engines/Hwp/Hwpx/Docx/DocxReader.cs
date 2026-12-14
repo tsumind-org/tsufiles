@@ -476,8 +476,7 @@ internal sealed partial class DocxReader
         return percent;
     }
 
-    private static double FontLinePercent(string? font) =>
-        font is not null && SingleLineHeights.TryGetValue(font, out var height) ? height : WordLineToHwpPercent;
+    private static double FontLinePercent(string? font) => FontLineHeights.Percent(font);
 
     private static int? MaxFontSize(IEnumerable<HInline> inlines)
     {

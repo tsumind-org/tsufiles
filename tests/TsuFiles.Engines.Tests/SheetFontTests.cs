@@ -126,4 +126,74 @@ public class SheetFontTests(EngineFixture fx) : IClassFixture<EngineFixture>
         var plain = sheet.Get(1, 0)!.Style;
         Assert.Equal((false, false, 11.0, "Arial"), (plain.Bold, plain.Italic, plain.FontSize, plain.FontName));
     }
+
+    [Fact]
+    public void Xls_font_colours_come_from_the_default_palette_or_the_palette_record()
+    {
+        var xls = new XlsBuilder();
+        xls.Sheet("DS").Text(0, 0, "Kính gửi", XlsBuilder.Times).Text(1, 0, "Số 9381");
+        var folder = fx.NewFolder();
+
+        // Index 10 is red in Excel's default palette; automatic (0x7FFF) leaves the colour to the viewer.
+        var plain = XlsReader.Read(xls.Save(Path.Combine(folder, "mac-dinh.xls"))).Sheets[0];
+        Assert.Equal("#FF0000", plain.Get(0, 0)!.Style.Color);
+        Assert.Null(plain.Get(1, 0)!.Style.Color);
+
+        // A PALETTE record replaces index 8 onwards: its third colour is index 10.
+        var custom = XlsReader.Read(xls.Save(Path.Combine(folder, "bang-mau.xls"), palette: [(0, 0, 0), (255, 255, 255), (0xC0, 0, 0)])).Sheets[0];
+        Assert.Equal("#C00000", custom.Get(0, 0)!.Style.Color);
+    }
+
+    [Fact]
+    public void Ods_spans_keep_their_font_on_top_of_the_cell_font()
+    {
+        const string styles =
+            "<style:style style:name=\"ce1\" style:family=\"table-cell\"><style:text-properties fo:font-weight=\"bold\" fo:font-size=\"13pt\" style:font-name=\"Times New Roman\"/></style:style>" +
+            "<style:style style:name=\"T1\" style:family=\"text\"><style:text-properties fo:font-style=\"italic\" fo:font-weight=\"normal\" fo:font-size=\"14pt\"/></style:style>" +
+            "<style:style style:name=\"T2\" style:family=\"text\"><style:text-properties fo:color=\"#c00000\"/></style:style>";
+        const string tables =
+            "<table:table table:name=\"DS\"><table:table-row>" +
+            "<table:table-cell table:style-name=\"ce1\" office:value-type=\"string\"><text:p>DANH SÁCH <text:span text:style-name=\"T1\">(Kèm theo <text:span text:style-name=\"T2\">Công văn</text:span>)</text:span></text:p></table:table-cell>" +
+            "<table:table-cell table:style-name=\"ce1\" office:value-type=\"string\"><text:p>Số <text:span text:style-name=\"Khong\">9381</text:span></text:p></table:table-cell>" +
+            "</table:table-row></table:table>";
+        var row = OdsReader.Read(OdsBuilder.Save(Path.Combine(fx.NewFolder(), "ds.ods"), styles, tables)).Sheets[0];
+
+        var cell = row.Get(0, 0)!;
+        Assert.Equal("DANH SÁCH (Kèm theo Công văn)", cell.Text);
+        Assert.Equal(["DANH SÁCH ", "(Kèm theo ", "Công văn", ")"], cell.Runs!.Select(r => r.Text));
+        Assert.Null(cell.Runs![0].Font);
+        // A span says only what changes: italic, not bold, 14 pt, still Times New Roman; the inner span adds the colour.
+        var italic = cell.Runs[1].Font!;
+        Assert.Equal((false, true, 14.0, "Times New Roman", (string?)null), (italic.Bold, italic.Italic, italic.FontSize, italic.FontName, italic.Color));
+        Assert.Equal((true, "#C00000"), (cell.Runs[2].Font!.Italic, cell.Runs[2].Font!.Color?.ToUpperInvariant()));
+        Assert.Equal(italic, cell.Runs[3].Font);
+
+        // A span whose style is unknown or changes nothing leaves the cell plain.
+        Assert.Null(row.Get(0, 1)!.Runs);
+        Assert.Equal("Số 9381", row.Get(0, 1)!.Text);
+    }
+
+    [Fact]
+    public void Cell_lines_are_as_high_as_the_font_natural_line_not_the_160_percent_default()
+    {
+        var book = new Workbook();
+        var sheet = new Worksheet("DS");
+        sheet.Set(0, 0, new SheetCell("Căn cứ Luật Tổ chức chính quyền địa phương", CellStyle.Default with { FontName = "Times New Roman", Wrap = true }));
+        sheet.Set(1, 0, new SheetCell("Tổng", CellStyle.Default with { FontName = "Calibri" }));
+        sheet.Set(2, 0, new SheetCell("지점별 매출", CellStyle.Default));
+        book.Sheets.Add(sheet);
+        var hwpx = Path.Combine(fx.NewFolder(), "ds.hwpx");
+
+        HwpxWriter.Write(SheetDocument.Build(book), hwpx);
+
+        string Line(string start)
+        {
+            var paragraph = Xml(hwpx).Descendants(Hp + "p").First(p => p.Elements(Hp + "run").Elements(Hp + "t").FirstOrDefault()?.Value.StartsWith(start, StringComparison.Ordinal) == true);
+            var spacing = HeadItem(hwpx, "paraPr", (string)paragraph.Attribute("paraPrIDRef")!).Descendants(Hh + "lineSpacing").First();
+            return $"{spacing.Attribute("type")!.Value} {spacing.Attribute("value")!.Value}";
+        }
+        Assert.Equal("PERCENT 115", Line("Căn cứ"));
+        Assert.Equal("PERCENT 122", Line("Tổng"));
+        Assert.Equal("PERCENT 130", Line("지점별")); // a font the table does not know
+    }
 }

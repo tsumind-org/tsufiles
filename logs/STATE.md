@@ -22,7 +22,7 @@
 
 ## Hàng đợi task (làm từ trên xuống)
 
-- [ ] ⚡ TIẾP: **TG5 lớp chữ PDF** - (1) bề rộng đậm/nghiêng XONG (#304); (2) phông ô bảng tính XONG (#305); (3) rich text ô XLSX + phông XLS XONG (#306). Kế: khoảng dòng bảng tính, rich text ODS, màu phông XLS (PLAN TG5); rồi chấm lại lớp chữ PDF bằng `rhwp.exe` Windows.
+- [ ] ⚡ TIẾP: **TG5 lớp chữ PDF** - (1) bề rộng đậm/nghiêng XONG (#304); (2) phông ô bảng tính XONG (#305); (3) rich text ô XLSX + phông XLS XONG (#306); (4) khoảng dòng ô + rich text ODS + màu phông XLS XONG (14/12, nhánh `fix/tg5-dong-ods-mau-xls`). Kế: chấm lại lớp chữ PDF bằng `rhwp.exe` Windows.
       Kế: chấm lại lớp chữ bộ mẫu thật bằng **`rhwp.exe` Windows** (`tsft\ung-vien\engines\rhwp`, chạy từ WSL) - đo trên Linux sai phông
       (AKB LES-20261213-2137-f3fd). Bản thay `pdftoppm` bằng pdfium cho `sosanh.py`: scratchpad phiên này (mất khi khởi động lại). Cách đo đúng: AKB
       LES "do-rhwp-tren-linux" (nạp sẵn cache `RhwpFonts` từ tệp phông, chấm chữ bằng pdfium, KHÔNG pymupdf). Bản chuẩn Word/Excel 20 tệp

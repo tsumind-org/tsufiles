@@ -1,11 +1,12 @@
 // Column widths and row heights of an XLS file, read from the BIFF records themselves. ExcelDataReader only reports
 // widths whose "set by the user" flag is on (LibreOffice never sets it) and every row's height without telling
 // custom from automatic ones; Excel uses the COLINFO width and the ROW "unsynced" flag, so this reads those. It also
-// reads the FONT records, which ExcelDataReader leaves out (it only gives a cell's font index).
+// reads the FONT records and the colour PALETTE, which ExcelDataReader leaves out (it only gives a cell's font index).
 // Encrypted workbooks and pre-Excel 5 files return null: the reader then falls back to ExcelDataReader's values.
 
 using System.Buffers.Binary;
 using System.Text;
+using TsuFiles.Engines.Office.Ooxml;
 
 namespace TsuFiles.Engines.Office.Sheets;
 
@@ -16,12 +17,27 @@ internal static class XlsLayout
     /// <param name="Rows">Height in points, whether it is a custom height, and hidden flag, by 0-based row.</param>
     public sealed record Sheet(Dictionary<int, (double Width, bool Hidden)> Columns, Dictionary<int, (double Points, bool Custom, bool Hidden)> Rows);
 
-    /// <summary>A FONT record: size in points, weight, italic, underline, strike-out and face name.</summary>
-    public sealed record Font(double Points, bool Bold, bool Italic, bool Underline, bool Strike, string? Name);
+    /// <summary>A FONT record: size in points, weight, italic, underline, strike-out, face name and colour index.</summary>
+    public sealed record Font(double Points, bool Bold, bool Italic, bool Underline, bool Strike, string? Name, int ColorIndex = AutomaticColor);
 
-    /// <summary>Worksheets in workbook order (chart sheets left out, like ExcelDataReader) and the FONT records.</summary>
-    public sealed record Book(List<Sheet> Sheets, List<Font> Fonts)
+    /// <summary>The colour index of "automatic" (window text) in a FONT record.</summary>
+    public const int AutomaticColor = 0x7FFF;
+
+    /// <summary>
+    /// Worksheets in workbook order (chart sheets left out, like ExcelDataReader), the FONT records and the PALETTE
+    /// record's colours ("#RRGGBB" for indexes 8, 9, ...; empty = Excel's default palette).
+    /// </summary>
+    public sealed record Book(List<Sheet> Sheets, List<Font> Fonts, List<string>? Palette = null)
     {
+        /// <summary>
+        /// A colour index as "#RRGGBB": 0-7 are fixed, 8-63 come from the PALETTE record when there is one, else
+        /// Excel's default palette; null for automatic (0x7FFF, 0x40 window text, 0x41 window background) and the rest.
+        /// </summary>
+        public string? ColorAt(int index) =>
+            index is >= 8 and < 64 && Palette is { } palette && index - 8 < palette.Count
+                ? palette[index - 8]
+                : OoxmlColors.IndexedColor(index);
+
         /// <summary>
         /// The font of <see cref="ExcelDataReader.CellStyle.FontIndex"/>: the FONT record at that position.
         /// BIFF has no font 4 (an XF's font 5 is the 5th record); ExcelDataReader has already taken that off.
@@ -51,6 +67,7 @@ internal static class XlsLayout
     {
         var offsets = new List<int>();
         var fonts = new List<Font>();
+        List<string>? palette = null;
         var biff8 = true;
         foreach (var (id, data) in Records(stream, 0))
         {
@@ -61,6 +78,12 @@ internal static class XlsLayout
                     break;
                 case 0x0031 when data.Length >= 15: // FONT
                     fonts.Add(ReadFont(data, biff8));
+                    break;
+                case 0x0092 when data.Length >= 2: // PALETTE: count, then R, G, B, reserved per colour from index 8
+                    palette = [];
+                    var count = Math.Min((int)BinaryPrimitives.ReadUInt16LittleEndian(data), 56);
+                    for (var i = 0; i < count && 2 + i * 4 + 3 <= data.Length; i++)
+                        palette.Add($"#{data[2 + i * 4]:X2}{data[3 + i * 4]:X2}{data[4 + i * 4]:X2}");
                     break;
                 case 0x002F: // FILEPASS: everything after it is encrypted
                     return null;
@@ -94,7 +117,7 @@ internal static class XlsLayout
             }
             sheets.Add(sheet);
         }
-        return new Book(sheets, fonts);
+        return new Book(sheets, fonts, palette);
     }
 
     /// <summary>
@@ -121,7 +144,8 @@ internal static class XlsLayout
             name = Encoding.Latin1.GetString(data, 15, Math.Min(length, data.Length - 15));
         }
         name = name?.TrimEnd('\0').Trim();
-        return new Font(points, weight >= 700, (flags & 0x02) != 0, data[10] != 0, (flags & 0x08) != 0, string.IsNullOrEmpty(name) ? null : name);
+        return new Font(points, weight >= 700, (flags & 0x02) != 0, data[10] != 0, (flags & 0x08) != 0, string.IsNullOrEmpty(name) ? null : name,
+            BinaryPrimitives.ReadUInt16LittleEndian(data.AsSpan(4)));
     }
 
     /// <summary>The records of one substream: from its BOF up to its EOF (or the next BOF).</summary>

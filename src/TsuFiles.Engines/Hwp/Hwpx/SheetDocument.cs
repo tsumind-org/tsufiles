@@ -187,6 +187,7 @@ internal static class SheetDocument
         // A rich text cell keeps each run's font ("(Kèm theo Công văn…)" in italic under a bold title); a run
         // without a font of its own is in the cell's.
         var runs = value?.Runs ?? [new CellRun(value?.Text ?? "", null)];
+        var linePercent = 0.0;
         foreach (var run in runs)
         {
             var format = Format(run.Font is { } font ? font with
@@ -195,6 +196,7 @@ internal static class SheetDocument
                 FontName = font.FontName ?? style.FontName,
                 Color = font.Color ?? style.Color,
             } : style, run.Text, fontScale);
+            linePercent = Math.Max(linePercent, FontLineHeights.Percent(format.Font));
             var lines = run.Text.Replace("\r\n", "\n").Split('\n');
             for (var i = 0; i < lines.Length; i++)
             {
@@ -204,6 +206,10 @@ internal static class SheetDocument
                     paragraph.Inlines.Add(new HText(lines[i], format));
             }
         }
+
+        // Lines in a cell are as high as the font's natural line (115% of the size in Times New Roman), not 한글's 160%:
+        // a wrapped cell came out a third taller than in Excel and rows without a set height grew with it.
+        paragraph.Format = paragraph.Format with { LineSpacing = new HLineSpacing(HLineSpacingKind.Percent, (int)Math.Round(linePercent)) };
 
         var cell = new HCell
         {

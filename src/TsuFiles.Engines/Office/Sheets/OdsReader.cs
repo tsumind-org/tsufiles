@@ -41,6 +41,7 @@ internal sealed class OdsReader
     private readonly Dictionary<(string Family, string Name), XElement> _styles = [];
     private readonly Dictionary<string, XElement> _dataStyles = [];
     private readonly Dictionary<string, (CellStyle Style, string? DataStyle)> _cellStyles = [];
+    private readonly Dictionary<(string Cell, string Spans), CellStyle?> _spanFonts = [];
     private readonly Dictionary<string, string?> _formats = [];
     private readonly Dictionary<string, int> _frozenRows = [];
     private readonly NumberFormatter _formatter = new();
@@ -143,6 +144,40 @@ internal sealed class OdsReader
         return format;
     }
 
+    /// <summary>
+    /// The font of text inside nested text:span elements (outermost first) of a cell in <paramref name="cellStyleName"/>:
+    /// the cell's font with each span's text style on top (a span says only what changes, fo:font-style="italic" keeps
+    /// the cell's bold). Null when the spans change nothing.
+    /// </summary>
+    private CellStyle? SpanFont(string? cellStyleName, IReadOnlyList<string> spans)
+    {
+        var key = (cellStyleName ?? "Default", string.Join('\n', spans));
+        if (_spanFonts.TryGetValue(key, out var cached))
+            return cached;
+        var cell = CellStyleOf(cellStyleName).Style;
+        var props = StyleProperties.FontOf(cell);
+        foreach (var span in spans)
+        {
+            var chain = new List<XElement>();
+            for (var style = Find("text", span); style is not null && chain.Count < 20; style = Find("text", (string?)style.Attribute(Style + "parent-style-name")))
+                chain.Insert(0, style);
+            foreach (var style in chain)
+                props.ApplyText(style);
+        }
+        var spanStyle = props.ToCellStyle();
+        var font = cell with
+        {
+            Bold = spanStyle.Bold,
+            Italic = spanStyle.Italic,
+            Underline = spanStyle.Underline,
+            Strike = spanStyle.Strike,
+            FontSize = spanStyle.FontSize,
+            FontName = spanStyle.FontName,
+            Color = spanStyle.Color,
+        };
+        return _spanFonts[key] = font == cell ? null : font;
+    }
+
     /// <summary>Formatting properties of one style; unset ones inherit from the parent style.</summary>
     private sealed class StyleProperties
     {
@@ -152,7 +187,26 @@ internal sealed class OdsReader
         private string? _color, _fill, _textAlign, _alignSource, _verticalAlign;
         private CellBorder? _left, _right, _top, _bottom;
 
+        /// <summary>Properties holding the font of <paramref name="style"/>, for a span's text style to go on top.</summary>
+        public static StyleProperties FontOf(CellStyle style) => new()
+        {
+            _bold = style.Bold,
+            _italic = style.Italic,
+            _underline = style.Underline,
+            _strike = style.Strike,
+            _size = style.FontSize,
+            _fontName = style.FontName,
+            _color = style.Color,
+        };
+
         public void Apply(XElement style)
+        {
+            ApplyText(style);
+            ApplyCell(style);
+        }
+
+        /// <summary>style:text-properties: the font.</summary>
+        public void ApplyText(XElement style)
         {
             if (style.Element(Style + "text-properties") is { } text)
             {
@@ -172,6 +226,10 @@ internal sealed class OdsReader
                 if (Color(Attr(text, Fo + "color")) is { } color)
                     _color = color;
             }
+        }
+
+        private void ApplyCell(XElement style)
+        {
             if (style.Element(Style + "table-cell-properties") is { } cell)
             {
                 if (Attr(cell, Fo + "background-color") is { } fill)
@@ -290,7 +348,7 @@ internal sealed class OdsReader
 
     private sealed record Span(int Start, int Count, double? Size, bool Hidden, string? DefaultStyle);
 
-    private sealed record CellRun(int Column, int Count, SheetCell? Cell, int ColumnSpan, int RowSpan);
+    private sealed record RepeatedCell(int Column, int Count, SheetCell? Cell, int ColumnSpan, int RowSpan);
 
     private Worksheet ReadTable(XElement table)
     {
@@ -400,9 +458,9 @@ internal sealed class OdsReader
     private static bool IsCollapsed(XElement element) => (string?)element.Attribute(Table + "visibility") is "collapse" or "filter";
 
     /// <summary>The cells of one row element as runs of repeated cells; covered cells (inside a merge) stay empty.</summary>
-    private List<CellRun> Cells(XElement row, List<Span> columns)
+    private List<RepeatedCell> Cells(XElement row, List<Span> columns)
     {
-        var runs = new List<CellRun>();
+        var runs = new List<RepeatedCell>();
         var rowDefault = (string?)row.Attribute(Table + "default-cell-style-name");
         var c = 0;
         foreach (var element in row.Elements())
@@ -422,7 +480,7 @@ internal sealed class OdsReader
                 var columnSpan = Repeat(element, "number-columns-spanned");
                 var rowSpan = Repeat(element, "number-rows-spanned");
                 if (cell is not null || columnSpan > 1 || rowSpan > 1)
-                    runs.Add(new CellRun(c, count, cell, columnSpan, rowSpan));
+                    runs.Add(new RepeatedCell(c, count, cell, columnSpan, rowSpan));
             }
             c += count;
         }
@@ -456,7 +514,9 @@ internal sealed class OdsReader
                 break;
         }
 
-        var text = Paragraphs(element);
+        var (text, runs) = Paragraphs(element, styleName);
+        if (runs is not null && type is null or "string")
+            return new SheetCell(text!, style) { Runs = runs };
         if (type == "boolean")
             return new SheetCell(text ?? (value == 1 ? "TRUE" : "FALSE"), style) { Value = value, IsBoolean = true };
         if (value is not { } v)
@@ -474,28 +534,63 @@ internal sealed class OdsReader
         return new SheetCell(text ?? _formatter.Format(v, format), style, IsNumber: true) { Value = v, NumberFormat = format };
     }
 
-    /// <summary>The text of a cell: its paragraphs joined by line breaks; null when it has none.</summary>
-    private static string? Paragraphs(XElement cell)
+    /// <summary>
+    /// The text of a cell: its paragraphs joined by line breaks (null when it has none), and its runs when text:span
+    /// elements change the font of part of it (Calc's rich text: an italic note under a bold title); null otherwise.
+    /// A cell with runs is text: Calc only keeps spans in text cells.
+    /// </summary>
+    private (string? Text, IReadOnlyList<CellRun>? Runs) Paragraphs(XElement cell, string? styleName)
     {
         var paragraphs = cell.Elements().Where(e => e.Name == Text + "p" || e.Name == Text + "h").ToList();
         if (paragraphs.Count == 0)
-            return null;
+            return (null, null);
         var sb = new StringBuilder();
+        var marks = new List<(int Start, CellStyle? Font)>();
+        var spans = new List<string>();
         for (var i = 0; i < paragraphs.Count; i++)
         {
             if (i > 0)
                 sb.Append('\n');
-            Inline(paragraphs[i], sb);
+            Inline(paragraphs[i], sb, marks, spans, styleName);
         }
-        return sb.ToString();
+        var text = sb.ToString();
+        if (!marks.Any(m => m.Font is not null))
+            return (text, null);
+        var runs = new List<CellRun>();
+        if (marks[0].Start > 0)
+            runs.Add(new CellRun(text[..marks[0].Start], null));
+        for (var i = 0; i < marks.Count; i++)
+        {
+            var end = i + 1 < marks.Count ? marks[i + 1].Start : text.Length;
+            if (end > marks[i].Start)
+                runs.Add(new CellRun(text[marks[i].Start..end], marks[i].Font));
+        }
+        return (text, runs);
     }
 
-    private static void Inline(XElement element, StringBuilder sb)
+    /// <summary>
+    /// Appends the text of <paramref name="element"/>; each time the font changes (entering or leaving a styled
+    /// text:span) it notes where in <paramref name="sb"/> the new font starts.
+    /// </summary>
+    private void Inline(XElement element, StringBuilder sb, List<(int Start, CellStyle? Font)> marks, List<string> spans, string? styleName)
     {
+        void Mark()
+        {
+            var font = spans.Count == 0 ? null : SpanFont(styleName, spans);
+            if (marks.Count == 0 ? font is not null : marks[^1].Font != font)
+            {
+                if (marks.Count > 0 && marks[^1].Start == sb.Length)
+                    marks[^1] = (sb.Length, font);
+                else
+                    marks.Add((sb.Length, font));
+            }
+        }
+
         foreach (var node in element.Nodes())
         {
             if (node is XText text)
             {
+                Mark();
                 // ODF collapses white space in text; extra spaces are text:s elements.
                 foreach (var ch in text.Value)
                 {
@@ -506,14 +601,22 @@ internal sealed class OdsReader
             }
             else if (node is XElement child)
             {
+                if (child.Name == Text + "s" || child.Name == Text + "tab" || child.Name == Text + "line-break")
+                    Mark();
                 if (child.Name == Text + "s")
                     sb.Append(' ', Repeat(child, Text + "c"));
                 else if (child.Name == Text + "tab")
                     sb.Append('\t');
                 else if (child.Name == Text + "line-break")
                     sb.Append('\n');
+                else if (child.Name == Text + "span" && (string?)child.Attribute(Text + "style-name") is { } span && spans.Count < 20)
+                {
+                    spans.Add(span);
+                    Inline(child, sb, marks, spans, styleName);
+                    spans.RemoveAt(spans.Count - 1);
+                }
                 else if (child.Name != Office + "annotation" && child.Name != Text + "note")
-                    Inline(child, sb);
+                    Inline(child, sb, marks, spans, styleName);
             }
         }
     }
