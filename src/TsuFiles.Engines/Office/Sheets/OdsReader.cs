@@ -2,8 +2,8 @@
 // settings.xml without LibreOffice: sheets, repeated rows and columns (the huge empty repeats that end every sheet
 // are skipped, not expanded), merged cells, values with the text Calc shows (the cached text:p), number formats as
 // Excel codes (OdsNumberStyles), cell styles (font, colour, fill, borders, alignment, wrapping), column widths, row
-// heights, hidden rows / columns / sheets and frozen rows. Charts, images, comments and conditional formats are
-// not read.
+// heights, hidden rows / columns / sheets, frozen rows and the page style (margins, grid, page headers and footers).
+// Charts, images, comments and conditional formats are not read.
 
 using System.Globalization;
 using System.IO.Compression;
@@ -124,8 +124,10 @@ internal sealed class OdsReader
     {
         // Calc's own default: grid not printed.
         sheet.PrintGridLines = false;
-        if (!_masterPages.TryGetValue(masterName ?? "Default", out var master)
-            || (string?)master.Attribute(Style + "page-layout-name") is not { } layoutName
+        if (!_masterPages.TryGetValue(masterName ?? "Default", out var master))
+            return;
+        ReadHeadersAndFooters(sheet, master);
+        if ((string?)master.Attribute(Style + "page-layout-name") is not { } layoutName
             || !_pageLayouts.TryGetValue(layoutName, out var layout)
             || layout.Element(Style + "page-layout-properties") is not { } page)
             return;
@@ -154,6 +156,149 @@ internal sealed class OdsReader
         var bottom = Margin("margin-bottom", normal.Footer);
         sheet.Margins = new PageMargins(Margin("margin-left", normal.Left), Margin("margin-right", normal.Right),
             top + Extra("header"), bottom + Extra("footer"), top, bottom).Sane();
+    }
+
+    /// <summary>
+    /// The page style's header and footer (LibreOffice: Format → Page Style → Header / Footer) as Excel header codes, which
+    /// SheetHeaderFooter prints: style:region-left / -center / -right become &amp;L / &amp;C / &amp;R (content without regions is
+    /// centred), the page number, page count, sheet name, date and time fields &amp;P, &amp;N, &amp;A, &amp;D and &amp;T, and a span's
+    /// bold, italic, underline, size and colour the matching codes. The file name field prints nothing, as &amp;F does.
+    /// style:header-first (ODF 1.3) is the first page's own header; style:display="false" on it means "same as the others".
+    /// </summary>
+    private void ReadHeadersAndFooters(Worksheet sheet, XElement master)
+    {
+        sheet.Header = HeaderCode(master.Element(Style + "header"));
+        sheet.Footer = HeaderCode(master.Element(Style + "footer"));
+        var firstHeader = master.Element(Style + "header-first");
+        var firstFooter = master.Element(Style + "footer-first");
+        bool Own(XElement? first) => first is not null && (string?)first.Attribute(Style + "display") != "false";
+        if (Own(firstHeader) || Own(firstFooter))
+        {
+            sheet.DifferentFirst = true;
+            sheet.FirstHeader = Own(firstHeader) ? HeaderCode(firstHeader) : sheet.Header;
+            sheet.FirstFooter = Own(firstFooter) ? HeaderCode(firstFooter) : sheet.Footer;
+        }
+    }
+
+    /// <summary>The longest header code built; Excel allows 255 characters, SheetHeaderFooter reads 1024.</summary>
+    private const int MaxHeaderCode = 1024;
+
+    /// <summary>Excel's header code for an ODF header or footer, or null when it is hidden or prints nothing.</summary>
+    private string? HeaderCode(XElement? part)
+    {
+        if (part is null || (string?)part.Attribute(Style + "display") == "false")
+            return null;
+        // Calc prints headers in the Default cell style's font: 10 pt unless the file changes it.
+        var defaultFont = CellStyleOf("Default").Style;
+        var baseFont = CellStyle.Default with { FontSize = defaultFont.FontSize ?? 10, FontName = defaultFont.FontName };
+        var code = new StringBuilder();
+        var printed = false;
+        var current = baseFont with { FontSize = null }; // the first text sets the size
+
+        void Switch(CellStyle font)
+        {
+            if (font.Bold != current.Bold)
+                code.Append("&B");
+            if (font.Italic != current.Italic)
+                code.Append("&I");
+            if (font.Underline != current.Underline)
+                code.Append("&U");
+            if (font.FontSize != current.FontSize && font.FontSize is { } size)
+                // Always three digits, so a number that follows is not read as part of the size.
+                code.Append('&').Append(Math.Clamp((int)Math.Round(size), 1, 409).ToString("000", CultureInfo.InvariantCulture));
+            if (font.Color != current.Color)
+                code.Append("&K").Append(font.Color is { Length: 7 } color ? color[1..] : "000000");
+            current = font;
+        }
+        void Write(string text, CellStyle font)
+        {
+            if (text.Length == 0)
+                return;
+            Switch(font);
+            printed |= !string.IsNullOrWhiteSpace(text);
+            code.Append(text.Replace("&", "&&", StringComparison.Ordinal));
+        }
+        void Field(string field, CellStyle font)
+        {
+            Switch(font);
+            printed = true;
+            code.Append(field);
+        }
+        void Inlines(XElement element, CellStyle font, int depth)
+        {
+            if (depth > 20)
+                return;
+            foreach (var node in element.Nodes())
+            {
+                if (code.Length > MaxHeaderCode)
+                    return;
+                if (node is XText text)
+                {
+                    Write(text.Value, font);
+                    continue;
+                }
+                if (node is not XElement child)
+                    continue;
+                var name = child.Name;
+                if (name == Text + "span")
+                {
+                    var props = StyleProperties.FontOf(font);
+                    var chain = new List<XElement>();
+                    for (var style = Find("text", (string?)child.Attribute(Text + "style-name")); style is not null && chain.Count < 20;
+                         style = Find("text", (string?)style.Attribute(Style + "parent-style-name")))
+                        chain.Insert(0, style);
+                    foreach (var style in chain)
+                        props.ApplyText(style);
+                    var span = props.ToCellStyle();
+                    Inlines(child, font with { Bold = span.Bold, Italic = span.Italic, Underline = span.Underline, FontSize = span.FontSize, Color = span.Color }, depth + 1);
+                }
+                else if (name == Text + "s")
+                    Write(new string(' ', Math.Clamp(int.TryParse((string?)child.Attribute(Text + "c"), out var count) ? count : 1, 1, 100)), font);
+                else if (name == Text + "tab" || name == Text + "line-break")
+                    Write(" ", font);
+                else if (name == Text + "page-number")
+                    Field("&P", font);
+                else if (name == Text + "page-count")
+                    Field("&N", font);
+                else if (name == Text + "sheet-name")
+                    Field("&A", font);
+                else if (name == Text + "date")
+                    Field("&D", font);
+                else if (name == Text + "time")
+                    Field("&T", font);
+                else if (name == Text + "file-name" || name == Text + "note" || name == Text + "annotation")
+                {
+                    // The file name (as &F) and comments print nothing.
+                }
+                else
+                    Inlines(child, font, depth + 1); // text:title and other fields show the text Calc saved; text:a its text
+            }
+        }
+        void Paragraphs(XElement region)
+        {
+            var first = true;
+            foreach (var paragraph in region.Elements(Text + "p"))
+            {
+                if (!first)
+                    Write(" ", current);
+                first = false;
+                Inlines(paragraph, baseFont, 0);
+            }
+        }
+
+        var regions = new[] { ("&L", "region-left"), ("&C", "region-center"), ("&R", "region-right") }
+            .Select(r => (r.Item1, Region: part.Element(Style + r.Item2))).Where(r => r.Region is not null).ToList();
+        if (regions.Count == 0)
+        {
+            code.Append("&C");
+            Paragraphs(part);
+        }
+        foreach (var (section, region) in regions)
+        {
+            code.Append(section);
+            Paragraphs(region!);
+        }
+        return printed ? code.ToString() : null;
     }
 
     private XElement? Find(string family, string? name) =>

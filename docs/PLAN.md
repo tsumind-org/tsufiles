@@ -442,7 +442,11 @@ vẫn cần Microsoft Office đã cài (`Office/MicrosoftOfficeConverter.cs`, CO
       ta 15. Phần thu hồi còn thiếu chủ yếu do bản chuẩn: Excel in 100% khổ dọc nên cắt cột qua nhiều trang và cắt đôi chữ ở biên ("Núi Cấ" |
       "m", "ĐẾN 0" | "1/10/2026"), lặp tiêu đề in trên mỗi trang; ta co vừa bề ngang nên chữ trọn (chủ ý của `SheetDocument`). Máy đo gọi
       `rhwp.exe` từ WSL đôi khi thoát 1 (chạy tay cùng HWPX thì được) ⇒ đo từng tệp, thử lại 3 lần. Chữ tràn sang ô trống bên cạnh: chưa gặp
-      trên bộ mẫu (tiêu đề đều là ô gộp) - cần tệp thử. Đầu/chân trang ODS (master-page `style:header`) chưa đọc
+      trên bộ mẫu (tiêu đề đều là ô gộp) - cần tệp thử
+- [x] (14/12) Bảng tính: **đầu/chân trang ODS** - `OdsReader` đọc `style:header`/`style:footer` của kiểu trang (vùng trái/giữa/phải, trường
+      số trang, tổng trang, tên trang tính, ngày, giờ; đậm/nghiêng/gạch chân/cỡ/màu của `text:span`; `header-first`/`footer-first` ODF 1.3,
+      `display="false"` = giống trang khác) thành mã đầu trang kiểu Excel cho `SheetHeaderFooter`; cỡ mặc định 10 pt như Calc. Tệp Calc mới
+      in tên trang tính + "Trang N" như Calc. Trường tên tệp bỏ (như `&F`). Test `SheetHeaderFooterTests` (3 ca ODS)
 - [x] (14/12, [ADR-0013](adr/0013-dau-phan-cach-so-tieng-viet-tren-trang-in.md)) Bảng tính: **dấu phân cách số** - Excel trên máy vi-VN in
       `2.370` / `3,0`, `NumberFormatter` in `2,370` / `3.0` ("Báo cáo An Lợi" 0,891). Đã sửa: `SheetDocument.Shown` in số theo dấu tiếng Việt
       (cố định, không đọc vùng Windows) khi dựng tài liệu; chữ ô trong bộ đọc + CSV giữ dấu bất biến; chữ tệp mang theo (ODS, trường CSV) giữ
