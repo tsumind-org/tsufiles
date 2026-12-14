@@ -176,6 +176,7 @@
   "notice.empty_spreadsheet_pages_removed": "Empty spreadsheet pages were removed",
   "notice.macros_not_run": "The document has macros. They weren't run",
   "notice.ocr_has_text": "Every page already has text, so it was copied as it is",
+  "notice.ocr_engine_missing": "The file has scanned pages: install Tesseract OCR under Engines to make their text editable",
   "notice.geo_datum_assumed": "The datum isn't WGS 84; positions were converted as if it were and can be off by up to hundreds of metres",
   "notice.geo_gpx_lossy": "GPX holds only points, routes and tracks with a few fields: other attributes were left out and polygons became tracks",
   "notice.geo_text_cut": "Some text was longer than a Shapefile field allows (254 bytes) and was cut",

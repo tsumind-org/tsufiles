@@ -176,6 +176,7 @@
   "notice.empty_spreadsheet_pages_removed": "Đã gỡ bỏ các trang bảng tính trống",
   "notice.macros_not_run": "Tài liệu có macro. Các macro không được chạy",
   "notice.ocr_has_text": "Mọi trang đều đã có văn bản nên đã sao chép nguyên trạng",
+  "notice.ocr_engine_missing": "Tệp có trang ảnh scan: cài Tesseract OCR trong Bộ xử lý để chữ trên các trang đó sửa được",
   "notice.geo_datum_assumed": "Hệ quy chiếu không phải WGS 84; vị trí được chuyển đổi như thể là WGS 84 và có thể lệch tới hàng trăm mét",
   "notice.geo_gpx_lossy": "GPX chỉ chứa điểm, lộ trình và đường đi với một vài trường: các thuộc tính khác đã bị bỏ qua và đa giác đã thành đường đi",
   "notice.geo_text_cut": "Một số văn bản dài hơn mức trường Shapefile cho phép (254 byte) và đã bị cắt",

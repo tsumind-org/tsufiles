@@ -809,13 +809,24 @@ public sealed partial class JobQueue : IAsyncDisposable
         // PDFs that are merged into one.
         // A PDF with scanned pages going to Word or text recognizes them even when the preset didn't ask: the result is
         // for editing, and pictures in a Word file can't be edited or copied.
+        // Only with an OCR engine installed: the scan detector answers without one, and a route that needs it would
+        // fail a conversion that worked before 26.12.1201 ("no engine can do pdf → docx"). Without one the file
+        // converts as before, its scanned pages as pictures, and says how to get editable text.
         if (finalOutput && opener is null && from.Id == "pdf" && !runWith.Pdf.Ocr && runWith.Pdf.AutoOcr && PdfOptions.AutoOcrTargets.Contains(target)
             && _catalog.All.OfType<IScanDetector>().FirstOrDefault() is { } detector && HasScans(detector, file.SourcePath))
         {
-            runWith = runWith.Clone();
-            runWith.Pdf.Ocr = true;
-            runWith.TargetFormat = target;
-            _log.LogInformation("{File} has scanned pages: recognizing its text for {Target}", file.SourcePath, target);
+            if (planner.Plan(source.Id, target, ocr: true) is not null)
+            {
+                runWith = runWith.Clone();
+                runWith.Pdf.Ocr = true;
+                runWith.TargetFormat = target;
+                _log.LogInformation("{File} has scanned pages: recognizing its text for {Target}", file.SourcePath, target);
+            }
+            else
+            {
+                file.NoticeKey = "notice.ocr_engine_missing";
+                _log.LogInformation("{File} has scanned pages but no OCR engine is installed: converting without recognition", file.SourcePath);
+            }
         }
         var ocr = (finalOutput || target == "pdf") && runWith.RecognizesTextOf(from.Id);
         // "Metadata": only an engine that writes the metadata and nothing else, never a route that re-encodes the file.
