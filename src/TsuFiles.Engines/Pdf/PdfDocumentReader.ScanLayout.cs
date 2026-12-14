@@ -1,0 +1,367 @@
+// Scanned pages whose text was recognized (PdfOptions.Ocr), in the flowing layout of PDF → DOCX: the page becomes
+// editable Word content, not the scan with text boxes on it.
+//
+// A scan has no vector drawing: its tables are pixels. The rendered page gives them back:
+//
+//  * Rules (ScanRules): long thin runs of dark, neutral pixels, horizontal and vertical, joined across the rows a
+//    slightly turned scan spreads them over. They go to the same grid finder as a born-digital PDF's lines
+//    (PdfDocumentReader.Tables), so the scan's tables become real Word tables with the words in their cells.
+//  * The words' size, weight and colour (RecognizedWords): measured from their strokes, in Times New Roman, the font
+//    of Vietnamese administrative documents. Black print stays the automatic colour, so it reads in Word's dark mode.
+//  * Marks (ScanMarks): with the words painted out, what is left in colour (a red seal, a blue signature) is cut out
+//    as a picture with a transparent paper, and goes where it lies (the signature block's cell).
+//
+// Before 26.12 the recognized words were written in text boxes on the cleaned scan (the exact layout): Word's dark
+// mode showed the automatic-colour text white on the white picture, and the text could not be edited as a document.
+
+using SkiaSharp;
+using TsuFiles.Engines.Hwp.Hwpx;
+using UglyToad.PdfPig.Core;
+
+namespace TsuFiles.Engines.Pdf;
+
+internal sealed partial class PdfDocumentReader
+{
+    /// <summary>
+    /// Reads the scan behind the recognized words of a page: sizes and weighs the words in <paramref name="words"/>
+    /// and returns the rules of its tables and the pictures of its seals and signatures.
+    /// </summary>
+    private (List<Rule> Rules, List<Item> Marks) ReadScan(PageContent content, List<TextWord> words)
+    {
+        using var bitmap = Render(content.Index, annotations: false);
+        var rules = ScanRules.Find(bitmap, content.Width, content.Height);
+        RemoveRuleBars(words);
+        using var original = bitmap.Copy();
+        var strokes = RecognizedWords.Clean(bitmap, words, content.Width, content.Height);
+        RecognizedWords.Size(words, strokes, bold => _fonts.Get(FallbackFont, bold, false));
+        var drop = new HashSet<int>();
+        for (var i = 0; i < words.Count; i++)
+        {
+            if (!words[i].Recognized)
+                continue;
+            // A letter or two over no ink is a speck Tesseract read ("ĩ" beside "Chương I"): it would split its line.
+            if (!strokes.ContainsKey(i) && words[i].Text.Length <= 2)
+                drop.Add(i);
+            words[i] = words[i] with { Format = words[i].Format with { Font = FallbackFont, Color = words[i].Format.Color is "#000000" ? null : words[i].Format.Color } };
+        }
+
+        // Seals and signatures: what is left in colour. A word printed in the mark's colour inside it is part of it (the
+        // "CÔNG VĂN ĐẾN" stamp with its handwritten number) and goes with the picture; black words across it stay text.
+        var marks = new List<Item>();
+        foreach (var bounds in ScanRules.Marks(bitmap, content.Width, content.Height))
+        {
+            if (CropMark(original, bitmap, bounds, content) is not { } path)
+                continue;
+            marks.Add(new Item { PicturePath = path, PictureBounds = bounds });
+            for (var i = 0; i < words.Count; i++)
+            {
+                var word = words[i];
+                if (word.Recognized && word.Format.Color is not null && word.Left >= bounds.Left && word.Right <= bounds.Right
+                    && word.Bottom >= bounds.Bottom && word.Top <= bounds.Top)
+                    drop.Add(i);
+            }
+        }
+        foreach (var i in drop.OrderDescending())
+            words.RemoveAt(i);
+        return (rules, marks);
+    }
+
+    /// <summary>
+    /// Tesseract reads a table's vertical rule as "|", alone or stuck to the word beside it ("|điệntửxã"): such a word
+    /// reaches over the rule, and the grid finder takes a rule through a word for no table. The bars are taken out of
+    /// recognized words (the box shrinks by their share of its letters) and words of bars only are dropped. Printed
+    /// administrative text has no "|" of its own.
+    /// </summary>
+    internal static void RemoveRuleBars<T>(List<T> words, Func<T, (string Text, bool Recognized, double Left, double Right)> get,
+        Func<T, string, double, double, T> with)
+    {
+        for (var i = words.Count - 1; i >= 0; i--)
+        {
+            var (text, recognized, left, right) = get(words[i]);
+            if (!recognized || !text.Contains('|', StringComparison.Ordinal))
+                continue;
+            var trimmed = text.Replace("|", "", StringComparison.Ordinal).Trim();
+            if (trimmed.Length == 0)
+            {
+                words.RemoveAt(i);
+                continue;
+            }
+            var share = (right - left) / text.Length;
+            var lead = text.Length - text.TrimStart('|', ' ').Length;
+            var tail = text.Length - text.TrimEnd('|', ' ').Length;
+            words[i] = with(words[i], trimmed, left + lead * share, right - tail * share);
+        }
+    }
+
+    private static void RemoveRuleBars(List<TextWord> words) =>
+        RemoveRuleBars(words, w => (w.Text, w.Recognized, w.Left, w.Right), (w, text, left, right) => w with { Text = text, Left = left, Right = right });
+
+    /// <summary>
+    /// A scanned page with no print: hardly any dark or coloured ink (the back of a sheet, where the other side only
+    /// shows through in light grey).
+    /// </summary>
+    private bool IsBlankScan(int pageIndex)
+    {
+        using var bitmap = Render(pageIndex, annotations: false);
+        return ScanRules.IsBlank(bitmap);
+    }
+
+    /// <summary>
+    /// A seal or signature cut out of the scan (PNG): its coloured ink and the dark ink of no recognized word (a black
+    /// signature), on transparent paper. <paramref name="cleaned"/> is the scan with the recognized words painted out:
+    /// where it differs from <paramref name="page"/> in neutral ink, a black word was, which stays text.
+    /// </summary>
+    private string? CropMark(SKBitmap page, SKBitmap cleaned, PdfRectangle bounds, PageContent content)
+    {
+        var scaleX = page.Width / content.Width;
+        var scaleY = page.Height / content.Height;
+        var rect = SKRectI.Round(new SKRect(
+            (float)(bounds.Left * scaleX), (float)((content.Height - bounds.Top) * scaleY),
+            (float)(bounds.Right * scaleX), (float)((content.Height - bounds.Bottom) * scaleY)));
+        rect.Intersect(new SKRectI(0, 0, page.Width, page.Height));
+        if (rect.Width < 4 || rect.Height < 4)
+            return null;
+        using var part = new SKBitmap(rect.Width, rect.Height, SKColorType.Rgba8888, SKAlphaType.Unpremul);
+        var source = page.Pixels;
+        var after = cleaned.Pixels;
+        var pixels = new SKColor[rect.Width * rect.Height];
+        for (var y = 0; y < rect.Height; y++)
+        {
+            for (var x = 0; x < rect.Width; x++)
+            {
+                var at = (rect.Top + y) * page.Width + rect.Left + x;
+                var c = source[at];
+                var blackWord = after[at] != c && !ScanRules.IsColourInk(c);
+                pixels[y * rect.Width + x] = ScanRules.IsInk(c) && !blackWord ? c : SKColors.Transparent;
+            }
+        }
+        part.Pixels = pixels;
+        var path = NewMediaPath("png");
+        using var image = SKImage.FromBitmap(part);
+        using var data = image.Encode(SKEncodedImageFormat.Png, 100);
+        File.WriteAllBytes(path, data.ToArray());
+        return path;
+    }
+
+    /// <summary>Rules and marks found in the pixels of a scanned page.</summary>
+    private static class ScanRules
+    {
+        /// <summary>Shortest rule (points): the narrowest table column of a form ("STT") is wider.</summary>
+        private const double MinLength = 18;
+
+        /// <summary>Thickest rule (points); a thicker dark run is a filled box or a bold glyph.</summary>
+        private const double MaxThickness = 4;
+
+        /// <summary>Gap (pixels) a scan leaves in a printed rule that still continues it.</summary>
+        private const int Gap = 2;
+
+        /// <summary>Smallest seal or signature (points across).</summary>
+        private const double MinMark = 28;
+
+        /// <summary>Dark, neutral ink: rules and black print (a red seal's ring is not a table).</summary>
+        internal static bool IsRuleInk(SKColor c) => Luma(c) < 150 && Chroma(c) < 70;
+
+        /// <summary>Any ink: darker than paper, or clearly coloured.</summary>
+        internal static bool IsInk(SKColor c) => Luma(c) < 170 || Chroma(c) >= 70 && Luma(c) < 235;
+
+        /// <summary>Coloured ink: a red seal, a blue signature.</summary>
+        private static bool IsColour(SKColor c) => Chroma(c) >= 70 && Luma(c) < 225;
+
+        /// <summary>Ink with some colour in it (the pale edge of a seal's stroke too).</summary>
+        internal static bool IsColourInk(SKColor c) => Chroma(c) >= 45;
+
+        /// <summary>
+        /// The horizontal and vertical rules of <paramref name="bitmap"/> (the page at <paramref name="width"/> ×
+        /// <paramref name="height"/> points), in points with y up from the bottom of the page.
+        /// </summary>
+        public static List<Rule> Find(SKBitmap bitmap, double width, double height)
+        {
+            var w = bitmap.Width;
+            var h = bitmap.Height;
+            if (w < 16 || h < 16)
+                return [];
+            var pixels = bitmap.Pixels;
+            var dark = new bool[w * h];
+            for (var i = 0; i < dark.Length; i++)
+                dark[i] = IsRuleInk(pixels[i]);
+            var scaleX = w / width;
+            var scaleY = h / height;
+            var result = new List<Rule>();
+            foreach (var (across, start, end, thickness) in Lines(dark, w, h, horizontal: true, (int)Math.Ceiling(MinLength * scaleX), MaxThickness * scaleY))
+                result.Add(new Rule(true, height - (across + 0.5) / scaleY, start / scaleX, (end + 1) / scaleX, Math.Max(0.25, thickness / scaleY), "#000000", false));
+            foreach (var (across, start, end, thickness) in Lines(dark, w, h, horizontal: false, (int)Math.Ceiling(MinLength * scaleY), MaxThickness * scaleX))
+                result.Add(new Rule(false, (across + 0.5) / scaleX, height - (end + 1) / scaleY, height - start / scaleY, Math.Max(0.25, thickness / scaleX), "#000000", false));
+            return result;
+        }
+
+        /// <summary>
+        /// Lines along one direction: runs of dark pixels at least <paramref name="minLength"/> long (gaps of
+        /// <see cref="Gap"/> pixels allowed), joined with the overlapping runs of the next pixel rows. Each line gives its
+        /// position across (mean, pixels), its extent along and its mean thickness.
+        /// </summary>
+        private static List<(double Across, int Start, int End, double Thickness)> Lines(bool[] dark, int w, int h, bool horizontal,
+            int minLength, double maxThickness)
+        {
+            var (length, count) = horizontal ? (w, h) : (h, w);
+            bool At(int along, int across) => horizontal ? dark[across * w + along] : dark[along * w + across];
+
+            // Runs per pixel row (column), and a union of the runs that overlap from one row to the next.
+            var runs = new List<(int Across, int Start, int End, int Ink)>();
+            var previous = new List<int>();
+            var parent = new List<int>();
+            int Find(int i)
+            {
+                while (parent[i] != i)
+                    i = parent[i] = parent[parent[i]];
+                return i;
+            }
+            for (var across = 0; across < count; across++)
+            {
+                var current = new List<int>();
+                var along = 0;
+                while (along < length)
+                {
+                    if (!At(along, across))
+                    {
+                        along++;
+                        continue;
+                    }
+                    var start = along;
+                    var ink = 0;
+                    var last = along;
+                    while (along < length && along - last <= Gap + 1)
+                    {
+                        if (At(along, across))
+                        {
+                            ink++;
+                            last = along;
+                        }
+                        along++;
+                    }
+                    if (last - start + 1 >= minLength && runs.Count < 200_000)
+                    {
+                        runs.Add((across, start, last, ink));
+                        parent.Add(runs.Count - 1);
+                        current.Add(runs.Count - 1);
+                        foreach (var p in previous)
+                        {
+                            if (runs[p].Start <= last + Gap && runs[p].End >= start - Gap)
+                                parent[Find(p)] = Find(runs.Count - 1);
+                        }
+                    }
+                }
+                previous = current;
+            }
+
+            var result = new List<(double Across, int Start, int End, double Thickness)>();
+            foreach (var group in Enumerable.Range(0, runs.Count).GroupBy(Find))
+            {
+                var parts = group.Select(i => runs[i]).ToList();
+                var start = parts.Min(r => r.Start);
+                var end = parts.Max(r => r.End);
+                var span = end - start + 1;
+                var ink = parts.Sum(r => (double)r.Ink);
+                var thickness = ink / span;
+                var rows = parts.Max(r => r.Across) - parts.Min(r => r.Across) + 1;
+                // A thick run is a filled box; rows far beyond the thickness are a block of print, not a turned rule.
+                if (thickness > maxThickness || rows > 1.5 * thickness + 0.03 * span + 3)
+                    continue;
+                var across = parts.Sum(r => r.Across * (double)r.Ink) / ink;
+                result.Add((across, start, end, thickness));
+            }
+            return result;
+        }
+
+        /// <summary>
+        /// Seals and signatures left in colour on <paramref name="bitmap"/> once the words are painted out: boxes (in
+        /// points) of the clusters of coloured ink at least <see cref="MinMark"/> across.
+        /// </summary>
+        public static List<PdfRectangle> Marks(SKBitmap bitmap, double width, double height)
+        {
+            var w = bitmap.Width;
+            var h = bitmap.Height;
+            // Cells of 8 × 8 pixels with coloured ink, joined with their neighbours two cells around (a seal's ring and
+            // the text inside it, the strokes of a signature).
+            const int cell = 8;
+            var cw = (w + cell - 1) / cell;
+            var ch = (h + cell - 1) / cell;
+            var ink = new int[cw * ch];
+            var pixels = bitmap.Pixels;
+            for (var y = 0; y < h; y++)
+            {
+                for (var x = 0; x < w; x++)
+                {
+                    if (IsColour(pixels[y * w + x]))
+                        ink[y / cell * cw + x / cell]++;
+                }
+            }
+            var marked = ink.Select(n => n >= 3).ToArray();
+            var seen = new bool[marked.Length];
+            var result = new List<PdfRectangle>();
+            var scaleX = w / width;
+            var scaleY = h / height;
+            var stack = new Stack<int>();
+            for (var i = 0; i < marked.Length; i++)
+            {
+                if (!marked[i] || seen[i])
+                    continue;
+                int x0 = i % cw, x1 = x0, y0 = i / cw, y1 = y0, total = 0;
+                seen[i] = true;
+                stack.Push(i);
+                while (stack.Count > 0)
+                {
+                    var j = stack.Pop();
+                    int jx = j % cw, jy = j / cw;
+                    (x0, x1, y0, y1) = (Math.Min(x0, jx), Math.Max(x1, jx), Math.Min(y0, jy), Math.Max(y1, jy));
+                    total += ink[j];
+                    for (var dy = -2; dy <= 2; dy++)
+                    {
+                        for (var dx = -2; dx <= 2; dx++)
+                        {
+                            int nx = jx + dx, ny = jy + dy;
+                            if (nx < 0 || ny < 0 || nx >= cw || ny >= ch)
+                                continue;
+                            var n = ny * cw + nx;
+                            if (marked[n] && !seen[n])
+                            {
+                                seen[n] = true;
+                                stack.Push(n);
+                            }
+                        }
+                    }
+                }
+                var boxWidth = (x1 - x0 + 1) * cell / scaleX;
+                var boxHeight = (y1 - y0 + 1) * cell / scaleY;
+                // Big enough, and enough ink for its size (not a coloured hairline or a few specks).
+                if (Math.Max(boxWidth, boxHeight) < MinMark || Math.Min(boxWidth, boxHeight) < MinMark / 4
+                    || total < 0.01 * (x1 - x0 + 1) * (y1 - y0 + 1) * cell * cell)
+                    continue;
+                var pad = cell;
+                result.Add(new PdfRectangle(
+                    Math.Max(0, (x0 * cell - pad) / scaleX), Math.Max(0, height - ((y1 + 1) * cell + pad) / scaleY),
+                    Math.Min(width, ((x1 + 1) * cell + pad) / scaleX), Math.Min(height, height - (y0 * cell - pad) / scaleY)));
+            }
+            return result;
+        }
+
+        /// <summary>Less than this share of the page in print is a blank page: a page number alone is more.</summary>
+        private const double BlankShare = 0.0004;
+
+        /// <summary>The page has almost no print: dark ink (Luma below 110) or coloured ink.</summary>
+        public static bool IsBlank(SKBitmap bitmap)
+        {
+            var pixels = bitmap.Pixels;
+            var print = 0;
+            foreach (var c in pixels)
+            {
+                if (Luma(c) < 110 || IsColour(c) && Luma(c) < 180)
+                    print++;
+            }
+            return print < BlankShare * pixels.Length;
+        }
+
+        private static int Luma(SKColor c) => (299 * c.Red + 587 * c.Green + 114 * c.Blue) / 1000;
+
+        private static int Chroma(SKColor c) => Math.Max(c.Red, Math.Max(c.Green, c.Blue)) - Math.Min(c.Red, Math.Min(c.Green, c.Blue));
+    }
+}

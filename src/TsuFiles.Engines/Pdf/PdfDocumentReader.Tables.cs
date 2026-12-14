@@ -216,16 +216,19 @@ internal sealed partial class PdfDocumentReader
     /// Ruled tables of a page; the words in them are taken out of <paramref name="words"/>. Grids are tried largest
     /// first, and a grid inside a table already found (a table in a cell) stays part of that cell.
     /// </summary>
-    private static List<RuledTable> RuledTables(IEnumerable<PdfPath> paths, List<TextWord> words)
+    private static List<RuledTable> RuledTables(IEnumerable<PdfPath> paths, List<TextWord> words, List<Rule>? scanRules = null)
     {
         var (rules, shades) = PageRules(paths);
+        // A scan's rules come from its pixels (ScanRules), joined like drawn ones: a scan breaks a printed line.
+        if (scanRules is { Count: > 0 })
+            rules = JoinRules([.. rules, .. scanRules]);
         var tables = new List<RuledTable>();
         foreach (var group in Grids(rules).OrderByDescending(g => Area(Extent(g))))
         {
             var extent = Extent(group);
             if (tables.Any(t => Overlaps(t.Bounds, extent)))
                 continue;
-            if (Table(group, words, shades) is not { } table)
+            if (Table(group, words, shades, scan: scanRules is not null) is not { } table)
                 continue;
             tables.Add(table);
             var taken = table.Cells.SelectMany(c => c.Words).ToHashSet();
@@ -325,7 +328,9 @@ internal sealed partial class PdfDocumentReader
     }
 
     /// <summary>The table a grid of rules draws, with the words in its cells; null when it does not look like one.</summary>
-    private static RuledTable? Table(List<Rule> group, List<TextWord> words, List<(PdfRectangle Bounds, string Color)> shades)
+    /// <param name="scan">The rules come from a scan's pixels: a boxed row of three or more columns is a table too (the
+    /// rest of a table from the page before), as a scan has no drawing that would look like one.</param>
+    private static RuledTable? Table(List<Rule> group, List<TextWord> words, List<(PdfRectangle Bounds, string Color)> shades, bool scan = false)
     {
         var extent = Extent(group);
         var horizontal = group.Where(r => r.Horizontal).ToList();
@@ -337,6 +342,8 @@ internal sealed partial class PdfDocumentReader
         // Grid lines that separate no two units anywhere (a rule too short to bound a cell) are dropped.
         bool VerticalEdge(int c, int r) => Covering(vertical, xs[c], ys[r + 1], ys[r]) is not null;
         bool HorizontalEdge(int r, int c) => Covering(horizontal, ys[r], xs[c], xs[c + 1]) is not null;
+        bool Boxed() => Enumerable.Range(0, xs.Count).All(c => Enumerable.Range(0, ys.Count - 1).All(r => VerticalEdge(c, r)))
+                        && Enumerable.Range(0, ys.Count).All(r => Enumerable.Range(0, xs.Count - 1).All(c => HorizontalEdge(r, c)));
         while (true)
         {
             var column = Enumerable.Range(1, Math.Max(0, xs.Count - 2)).FirstOrDefault(c => !Enumerable.Range(0, ys.Count - 1).Any(r => VerticalEdge(c, r)));
@@ -351,7 +358,7 @@ internal sealed partial class PdfDocumentReader
             ys.RemoveAt(row);
         }
         var (rows, columns) = (ys.Count - 1, xs.Count - 1);
-        if (rows < 2 || columns < 2 || rows * columns > 2500)
+        if (rows < (scan && columns >= 3 && Boxed() ? 1 : 2) || columns < 2 || rows * columns > 2500)
             return null;
 
         // Units of the grid joined where no rule separates them; each group must be a rectangle (a cell).
@@ -394,13 +401,16 @@ internal sealed partial class PdfDocumentReader
             var (x, y) = ((word.Left + word.Right) / 2, (word.Top + word.Bottom) / 2);
             if (!Inside(x, y))
                 continue;
+            // A recognized word's box is only roughly where the scan shows it: Tesseract sets every word of what it takes
+            // for a line on that line's baseline, and its lines run across a table's columns. Such a word goes by its
+            // centre and the part before a rule; it can't tell that the grid is no table.
             var band = (word.Top - word.Bottom) * 0.3;
-            if (horizontal.Any(h => h.Position > word.Bottom + band && h.Position < word.Top - band && h.Start < word.Right - 1 && h.End > word.Left + 1))
+            if (!word.Recognized && horizontal.Any(h => h.Position > word.Bottom + band && h.Position < word.Top - band && h.Start < word.Right - 1 && h.End > word.Left + 1))
                 return null;
             var through = vertical.Where(v => v.Position > word.Left + 1 && v.Position < word.Right - 1 && v.Start < y && v.End > y).ToList();
             if (through.Count > 0)
             {
-                if (--overflows < 0)
+                if (!word.Recognized && --overflows < 0)
                     return null;
                 x = (word.Left + through.Min(v => v.Position)) / 2;
             }

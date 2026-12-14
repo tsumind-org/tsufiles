@@ -182,7 +182,7 @@ internal sealed partial class PdfDocumentReader
     /// </summary>
     private static List<PageWord> ComplexWords(List<Letter> letters)
     {
-        var horizontal = letters.Where(l => l.TextOrientation == TextOrientation.Horizontal).ToList();
+        var horizontal = letters.Where(l => Level(l.TextOrientation, [l])).ToList();
 
         // Letters → clusters.
         var clusters = new List<Cluster>();
