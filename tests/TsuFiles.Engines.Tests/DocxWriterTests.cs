@@ -164,7 +164,7 @@ public class DocxWriterTests(EngineFixture fx) : IClassFixture<EngineFixture>
         var table = ReadBack(sheetDocx).Sections.SelectMany(s => s.Blocks).OfType<HTable>().Single();
         var title = table.Rows[0].Cells[0];
         Assert.Equal((2, "#1F4E79"), (title.ColSpan, title.Fill));
-        Assert.Equal("1,350,000원", TextOf((HParagraph)table.Rows[1].Cells[1].Blocks[0]));
+        Assert.Equal("1.350.000원", TextOf((HParagraph)table.Rows[1].Cells[1].Blocks[0]));
 
         var pptx = new PptxBuilder();
         pptx.Slide(pptx.Title("사업 보고") + pptx.Shape("ellipse", 838200, 4400000, 3000000, 1500000, "#7F77DD", "강조"));

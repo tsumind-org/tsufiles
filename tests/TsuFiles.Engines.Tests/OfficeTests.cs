@@ -229,7 +229,7 @@ public class OfficeTests(EngineFixture fx) : IClassFixture<EngineFixture>
         Assert.Equal("4", (string?)title.Element(Hp + "cellSpan")!.Attribute("colSpan"));
         // Frozen rows repeat on every page.
         Assert.Equal(2, sales.Descendants(Hp + "tr").Count(r => r.Elements(Hp + "tc").All(c => (string?)c.Attribute("header") == "1")));
-        Assert.Contains("2,220,000원", sales.Value);
+        Assert.Contains("2.220.000원", sales.Value);
         Assert.Contains("faceColor=\"#1F4E79\"", Xml(hwpx, "Contents/header.xml").ToString());
 
         // Portrait for the narrow sheets, landscape for the wide one.
