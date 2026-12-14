@@ -105,6 +105,26 @@ public class OcrRouteTests
     }
 
     [Fact]
+    public async Task Without_an_ocr_engine_a_scanned_pdf_converts_as_before_and_says_how_to_recognize_it()
+    {
+        // 26.12.1201 on a computer without Tesseract: the scan detector still answers, the OCR route had no engine and
+        // the file failed with "no engine can do pdf → docx", where 26.12.1101 converted it.
+        using var dir = new TempDir();
+        var pdf = dir.File("qd.pdf");
+        var tesseract = new FakeRecorder("tesseract", OcrEdges) { HasScans = true, Installed = false };
+        var writer = new FakeRecorder("docx", new ConversionEdge("pdf", "docx"));
+        await using var queue = new JobQueue(new ConverterCatalog([tesseract, writer]));
+
+        var job = new ConversionJob([pdf], new Preset { TargetFormat = "docx" }, "Test");
+        await queue.RunAsync(job);
+
+        Assert.Equal(JobState.Completed, job.State);
+        Assert.Equal([("pdf", "docx", false)], writer.Steps);
+        Assert.Empty(tesseract.Steps);
+        Assert.Equal("notice.ocr_engine_missing", job.Files[0].NoticeKey);
+    }
+
+    [Fact]
     public async Task Pdfs_merged_into_one_are_recognized_first()
     {
         using var dir = new TempDir();

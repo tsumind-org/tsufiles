@@ -127,7 +127,10 @@ internal sealed class FakeRecorder(string id, params ConversionEdge[] edges) : I
     /// <summary>The animation speed each step was asked for: (to, speed).</summary>
     public List<(string To, double Speed)> Speeds { get; } = [];
 
-    public EngineStatus GetStatus() => EngineStatus.Available();
+    /// <summary>False: the engine is not installed (its scan detector still answers, as Tesseract's does).</summary>
+    public bool Installed { get; set; } = true;
+
+    public EngineStatus GetStatus() => Installed ? EngineStatus.Available() : EngineStatus.Unavailable("engine.reason.not_installed");
 
     public Task<IReadOnlyList<string>> ConvertAsync(ConversionStep step, IProgress<double>? progress, CancellationToken cancellationToken)
     {
