@@ -684,6 +684,10 @@ bị ống lệnh từ chối ⇒ buộc dừng app; thẻ "Đã có bản mới
 - [x] #287-#289 + #293 (rà độc lập opus: 3 lỗi sửa kèm test), thử Windows thật bản giả lập; 👤 ký + Publish; `phien-ban.json` #294, Scoop #65,
       bản kê github + scoop = 26.12.1201, `/tai-ve/`, phiếu WEB-0034
 
+**R7 - Bản 26.12.1401** (bản vá OCR #311 + TG5, 14/12/2026) - XONG:
+- [x] #315 (BuildNumber 5, rà độc lập opus ĐẠT); 👤 ký + Publish; `phien-ban.json` #316, Scoop #67, bản kê github + scoop = 26.12.1401,
+      `/tai-ve/`, `gh attestation verify` ĐẠT, phiếu WEB-0037
+
 **Phụ thuộc 👤**: ký + Publish (R5); ký tuyên bố liên tục khoá (R3); quyết định WEB2 khối Linux (ảnh hưởng `/tai-ve/` ở R0 -
 mặc định nếu chưa chốt: giữ nguyên khối Linux 2.4.1 như hiện nay). Không chặn bởi: `WINGET_TOKEN` (winget đi sau), SignPath (C6).
 
