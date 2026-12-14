@@ -410,8 +410,21 @@ vẫn cần Microsoft Office đã cài (`Office/MicrosoftOfficeConverter.cs`, CO
       theo `FontLineHeights` (bảng tách ra từ `DocxReader`, phông lạ 130%). **ODS rich text**: `text:span` có kiểu (`style:family="text"`,
       lồng nhau, kế thừa cha) ⇒ `SheetCell.Runs`, đoạn chỉ ghi phần đổi (nghiêng giữ đậm của ô). **Màu phông XLS**: chỉ số màu của bản
       ghi `FONT` + bảng `PALETTE` (0x0092), không có thì bảng 56 màu mặc định; 0x7FFF/0x40 = tự động. Test `SheetFontTests`
-- [ ] **Sửa lớp chữ PDF của đường dựng sẵn** (sau 2 mục trên): chấm bằng pdfium trên bộ mẫu thật, mục tiêu chữ thu hồi >= 0,98; còn lỗi thì
-      mới tính chèn dấu cách thật (glyph space/ActualText) - test so chữ trích ra với văn bản nguồn
+- [x] (14/12) **Chấm lại lớp chữ PDF** bằng `rhwp.exe` Windows (HWPX dựng trên WSL với bộ tra phông giả lập `C:\Windows\Fonts`, chữ trích bằng
+      pdfium, so từng từ với bản Word/Excel; máy đo `tsft\tg5\DoTg5Tam.cs.txt` + `phu.py`, kết quả `tsft\tg5\do14-ketqua.log`, không commit).
+      **DOCX: 11/11 tệp có lớp chữ đạt thu hồi >= 0,99** (phần lệch còn lại là gạch nối "NĐ-CP"/"NĐCP" và chấm dẫn "……kính"; 1 tệp là ảnh scan,
+      không có lớp chữ ở cả bản Word). Lỗi thật tìm được và đã sửa: hộp văn bản `wrap="none"` (PDF chuyển sang Word, mỗi dòng một hộp vừa khít)
+      - `DocxReader` bỏ qua thuộc tính này, rhwp đo chữ Việt rộng hơn Word nên ngắt từ cuối xuống dòng vẽ ĐÈ lên hộp dưới ("trực, treo" trên
+      "Quốc kỳ"); `lineWrap="KEEP"` rhwp không theo ⇒ hộp không viền/không nền nới thêm 25% về phía chữ mọc ra (theo căn lề). Tệp
+      ".signed": 0,964 → 1,000. **XLSX (8 tệp có bản chuẩn) còn 3 nguyên nhân** - mục dưới
+- [ ] Bảng tính: **pdfium đoán nhầm hướng chữ** - trang bảng rộng, chữ thưa (độ phủ ngang 0,64 < dọc 0,66, `phu.py`) bị
+      `FindTextlineFlowOrientation` coi là chữ dọc ⇒ mỗi chữ cái một dòng khi tìm/chép trong Edge ("BaoCaoThongKeDonVi" thu hồi 0,087; "đối khớp"
+      0,997 trang 1 nhưng các trang sau hỏng; "ĐỀ NGHỊ…" 0,817). Vị trí glyph đúng bề rộng phông (đã kiểm). Hướng: đổi cách dàn trang (Excel in
+      khổ dọc 3 trang) hoặc tăng độ phủ ngang - cần thử trước khi chọn
+- [ ] Bảng tính: chữ tràn sang ô trống bên cạnh (Excel hiện, ta cắt) và số trang ("BC ngay 13…": Excel 15 trang, ta 96; thu hồi 0,854; "Vinhhoa"
+      thiếu dòng tiêu đề 0,934)
+- [ ] Bảng tính: **dấu phân cách số theo vùng Windows** - Excel trên máy vi-VN in `2.370` / `3,0`, `NumberFormatter` in `2,370` / `3.0` ("Báo cáo An
+      Lợi" 0,891). Sản phẩm chỉ tiếng Việt (ADR-0021) ⇒ cân nhắc định dạng vi-VN (ảnh hưởng mọi đường ra bảng tính, cần ADR nhỏ)
 - [ ] **Độ rộng chữ tiếng Việt cho rhwp**: đưa bảng độ rộng phông thật (đọc từ tệp phông máy) vào HWPX hoặc bù khoảng chữ theo phông,
       mục tiêu cùng số trang >= 18/20 và F1 > 0,6 trên bộ đo trên
 - [x] (13/12, [ADR-0012](adr/0012-bo-doc-doc-rtf-dung-san.md) **đề xuất**: DocSharp.Binary.Doc + DocSharp.Docx RtfToDocx, MIT, C# thuần,

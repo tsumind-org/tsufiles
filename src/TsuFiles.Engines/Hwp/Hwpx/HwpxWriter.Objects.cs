@@ -153,6 +153,9 @@ internal sealed partial class HwpxWriter
     {
         var id = NextId();
         var (w, h) = (box.Width, box.Height);
+        var anchor = box.Anchor;
+        if (box.NoWrap)
+            (w, anchor) = Unwrapped(box);
         var verticalAlign = box.VerticalAlign switch
         {
             HVerticalAlign.Center => "CENTER",
@@ -186,10 +189,55 @@ internal sealed partial class HwpxWriter
         sb.Append("</hp:drawText>");
         sb.Append(ellipse ? EllipseGeometry(w, h) : RectangleGeometry(w, h));
         sb.Append($"<hp:sz width=\"{w}\" widthRelTo=\"ABSOLUTE\" height=\"{h}\" heightRelTo=\"ABSOLUTE\" protect=\"0\"/>");
-        sb.Append(Position(box.Anchor));
+        sb.Append(Position(anchor));
         sb.Append("<hp:outMargin left=\"0\" right=\"0\" top=\"0\" bottom=\"0\"/>");
         sb.Append($"</hp:{element}>");
         return sb.ToString();
+    }
+
+    /// <summary>Room added to a box whose lines never wrap, as a share of its width.</summary>
+    private const double UnwrappedRoom = 0.25;
+
+    /// <summary>
+    /// Width and position of a box whose lines never wrap (Word's wrap="none": a PDF turned into Word puts every line in
+    /// one, sized to the line). 한글 has no such box and rhwp measures Vietnamese wider than Word, so the last word went
+    /// to a second line drawn over the box below ("trực, treo" on "Quốc kỳ"). An invisible box (no outline, no fill)
+    /// grows on the side its text grows to: right of left-aligned text, both sides of centred text, left of right-aligned
+    /// text; the text stays where it was. A box that shows keeps its size.
+    /// </summary>
+    private static (int Width, HAnchor? Anchor) Unwrapped(HTextBox box)
+    {
+        var (w, anchor) = (box.Width, box.Anchor);
+        if (box.Fill is not null || box.Gradient is not null || box.Line.Style != HBorderStyle.None || anchor is null)
+            return (w, anchor);
+        var aligns = box.Blocks.OfType<HParagraph>().Select(p => p.Format.Align switch
+        {
+            HAlign.Center => HAlign.Center,
+            HAlign.Right => HAlign.Right,
+            _ => HAlign.Left,
+        }).Distinct().ToList();
+        if (aligns.Count > 1)
+            return (w, anchor);
+        var align = aligns.FirstOrDefault(HAlign.Left);
+        var room = (int)(w * UnwrappedRoom);
+        if (anchor.HorizontalAlign == "LEFT")
+        {
+            // NonNegative moves a box reaching left of the page or column to the paper edge; other references cannot,
+            // so there the box may not start left of them.
+            if (anchor.HorizontalRelativeTo is not ("PAGE" or "COLUMN"))
+            {
+                room = align switch
+                {
+                    HAlign.Center => Math.Min(room, 2 * anchor.HorizontalOffset),
+                    HAlign.Right => Math.Min(room, anchor.HorizontalOffset),
+                    _ => room,
+                };
+            }
+            var shift = align switch { HAlign.Center => room / 2, HAlign.Right => room, _ => 0 };
+            return (w + room, anchor with { HorizontalOffset = anchor.HorizontalOffset - shift });
+        }
+        // Aligned to the page or column: a centred box stays centred, so only centred text keeps its place.
+        return anchor.HorizontalAlign == "CENTER" && align == HAlign.Center ? (w + room, anchor) : (w, anchor);
     }
 
     private static string RectangleGeometry(int w, int h) =>
