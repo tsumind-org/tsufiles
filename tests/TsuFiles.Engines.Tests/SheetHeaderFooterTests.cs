@@ -1,10 +1,11 @@
 // Excel page headers and footers on the PDF of a spreadsheet: the code string is read from XLSX, parsed into left,
 // centre and right parts with page numbers, and printed on every page (TG5: "Báo cáo An Lợi" lacked
-// "Phụ lục số liệu …" and "Page 2").
+// "Phụ lục số liệu …" and "Page 2"). ODS page styles' headers and footers are turned into the same codes.
 
 using TsuFiles.Core.Conversion;
 using TsuFiles.Core.Presets;
 using TsuFiles.Engines.Hwp.Hwpx;
+using TsuFiles.Engines.Office;
 using TsuFiles.Engines.Office.Sheets;
 using UglyToad.PdfPig;
 using static TsuFiles.Engines.Tests.XlsxBuilder;
@@ -138,6 +139,67 @@ public class SheetHeaderFooterTests(EngineFixture fx) : IClassFixture<EngineFixt
         Assert.Empty(section.Footers);
         Assert.Equal(1134, section.Page!.Header);
         Assert.Null(section.StartPageNumber);
+    }
+
+    private string Ods(string master, string textStyles = "", string cellStyles = "")
+    {
+        const string table = "<style:style style:name=\"ta1\" style:family=\"table\" style:master-page-name=\"In\"><style:table-properties table:display=\"true\"/></style:style>";
+        return OdsBuilder.Save(Path.Combine(fx.NewFolder(), "in.ods"), table,
+            "<table:table table:name=\"Số liệu\" table:style-name=\"ta1\"><table:table-row><table:table-cell office:value-type=\"string\"><text:p>A</text:p></table:table-cell></table:table-row></table:table>",
+            styles: cellStyles, pageStyles: textStyles,
+            masterStyles: $"<style:master-page style:name=\"In\" style:page-layout-name=\"pm1\">{master}</style:master-page>");
+    }
+
+    [Fact]
+    public void Ods_calc_default_header_and_footer_print_the_sheet_name_and_page()
+    {
+        // What a new LibreOffice Calc file saves in its Default page style (Vietnamese UI).
+        var path = Ods("<style:header><text:p><text:sheet-name>???</text:sheet-name></text:p></style:header>" +
+                       "<style:header-left style:display=\"false\"/><style:header-first style:display=\"false\"/>" +
+                       "<style:footer><text:p>Trang <text:page-number>1</text:page-number></text:p></style:footer>");
+
+        var sheet = SpreadsheetConverter.Read(path, "ods").Sheets.Single();
+        Assert.Equal("&C&010&A", sheet.Header);
+        Assert.Equal("&C&010Trang &P", sheet.Footer);
+        Assert.False(sheet.DifferentFirst);
+
+        var section = SheetDocument.Build(SpreadsheetConverter.Read(path, "ods")).Sections.Single();
+        Assert.Equal(["Center:Số liệu"], Parts(section.Headers.Single().Blocks.Single()));
+        Assert.Equal(["Center:Trang {P}"], Parts(section.Footers.Single().Blocks.Single()));
+        var size = ((HParagraph)section.Footers.Single().Blocks.Single()).Inlines.OfType<HText>().First().Format.Size;
+        Assert.Equal(1000, size); // Calc's 10 pt, not Excel's 11
+    }
+
+    [Fact]
+    public void Ods_regions_fields_and_span_formats_become_excel_codes()
+    {
+        const string textStyles = "<style:style style:name=\"T1\" style:family=\"text\"><style:text-properties fo:font-weight=\"bold\" fo:font-size=\"12pt\" fo:color=\"#c00000\"/></style:style>";
+        var path = Ods("<style:header><style:region-left><text:p>Phụ lục &amp; <text:span text:style-name=\"T1\">số 1</text:span></text:p></style:region-left>" +
+                       "<style:region-right><text:p><text:date>14/12/2026</text:date><text:s text:c=\"2\"/><text:file-name>a.ods</text:file-name></text:p></style:region-right></style:header>" +
+                       "<style:footer style:display=\"false\"><text:p>ẩn</text:p></style:footer>" +
+                       "<style:footer-first><style:region-center><text:p>Bìa <text:page-number>1</text:page-number>/<text:page-count>3</text:page-count></text:p></style:region-center></style:footer-first>",
+            textStyles);
+
+        var sheet = SpreadsheetConverter.Read(path, "ods").Sheets.Single();
+        Assert.Equal("&L&010Phụ lục && &B&012&KC00000số 1&R&B&010&K000000&D  ", sheet.Header);
+        Assert.Null(sheet.Footer);
+        Assert.True(sheet.DifferentFirst);
+        Assert.Equal(sheet.Header, sheet.FirstHeader); // no first header of its own: the same as the others
+        Assert.Equal("&C&010Bìa &P/&N", sheet.FirstFooter);
+
+        var block = SheetHeaderFooter.Block(sheet.Header, sheet.Name, null, 1, 30000, Now);
+        Assert.Equal(["Left:Phụ lục & số 1", "Right:14/12/2026  "], Parts(block));
+        var bold = ((HParagraph)((HTable)block!).Rows[0].Cells[0].Blocks.Single()).Inlines.OfType<HText>().Last();
+        Assert.Equal(("số 1", true, 1200, "#C00000"), (bold.Text, bold.Format.Bold == true, bold.Format.Size, bold.Format.Color));
+    }
+
+    [Fact]
+    public void Ods_without_header_text_has_none()
+    {
+        var sheet = SpreadsheetConverter.Read(Ods("<style:header><text:p/></style:header><style:footer><style:region-left><text:p>  </text:p></style:region-left></style:footer>"), "ods").Sheets.Single();
+        Assert.Null(sheet.Header);
+        Assert.Null(sheet.Footer);
+        Assert.False(sheet.DifferentFirst);
     }
 
     [Fact]
