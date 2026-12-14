@@ -22,10 +22,10 @@
 
 ## Hàng đợi task (làm từ trên xuống)
 
-- [ ] ⚡ 14/12: **Bản `v26.12.1401` (BuildNumber 5)** - bản vá OCR #311 + TG5 #304-#313: #315 gộp, thẻ đẩy, bản nháp đủ 9 tệp (VirusTotal 0/73, attestation ĐẠT); 👤 ký 2 `.sig` + Publish 14/12 17:04; `phien-ban.json` moiNhat 5 (PR này). Đang kiểm bản kê/Scoop/`/tai-ve/`.
-- [ ] ⚡ **Phát hành bản vá OCR (#311)**: 26.12.1201 lỗi "Không có bộ xử lý nào thực hiện được chuyển đổi này (pdf → docx)" với PDF có trang scan trên máy
-      CHƯA cài Tesseract (tự bật OCR của #271 không kiểm engine). Đã sửa ở `main` 14/12; cần bản phát hành kế (👤 ký + Publish) để tới người dùng.
-      Tạm thời: người dùng cài Tesseract OCR trong Bộ xử lý. AKB ISS ghi dưới tsufiles.
+- [x] 14/12: **ĐÃ PHÁT HÀNH `v26.12.1401`** (BuildNumber 5; bản vá OCR #311 + TG5 #304-#313, #298): #315 (rà độc lập opus ĐẠT, sửa 1 câu XLS),
+      👤 ký 2 `.sig` + Publish 17:04; bản nháp đủ 9 tệp, VirusTotal 0/73, `gh attestation verify` (provenance + SBOM + bundle) ĐẠT trước và sau Publish;
+      bản kê github + scoop = 26.12.1401 (`kenh-phat-hanh.yml` tự nâng github, chạy tay nâng scoop); `phien-ban.json` moiNhat 5 (#316); Scoop bucket #67
+      (cài thử thật xanh); `/tai-ve/` đã lên; phiếu WEB-0037 gửi tsumind. CÒN: winget (`WINGET_TOKEN`); chưa đo chế độ máy bay/proxy trên Windows cho bản này.
 - [ ] ⚡ TIẾP: **TG5 lớp chữ PDF** - (1) bề rộng đậm/nghiêng XONG (#304); (2) phông ô bảng tính XONG (#305); (3) rich text ô XLSX + phông XLS XONG (#306); (4) khoảng dòng ô + rich text ODS + màu phông XLS XONG (#308). (5) chấm lại lớp chữ 14/12: DOCX 11/11 >= 0,99 sau khi sửa hộp `wrap="none"` (#310); (6) dấu phân cách số tiếng Việt trên trang in bảng tính (ADR-0013, #313). Kế: 2 mục bảng tính còn ở PLAN TG5 (pdfium đoán nhầm hướng chữ trang bảng thưa; chữ tràn ô + số trang). Máy đo: `tsft\tg5\DoTg5Tam.cs.txt` (chép vào `tests/TsuFiles.Engines.Tests/DoTg5Tam.cs` khi đo, KHÔNG commit).
       Kế: chấm lại lớp chữ bộ mẫu thật bằng **`rhwp.exe` Windows** (`tsft\ung-vien\engines\rhwp`, chạy từ WSL) - đo trên Linux sai phông
       (AKB LES-20261213-2137-f3fd). Bản thay `pdftoppm` bằng pdfium cho `sosanh.py`: scratchpad phiên này (mất khi khởi động lại). Cách đo đúng: AKB
