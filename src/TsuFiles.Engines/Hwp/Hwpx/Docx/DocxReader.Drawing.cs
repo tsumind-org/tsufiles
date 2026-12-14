@@ -185,6 +185,7 @@ internal sealed partial class DocxReader
                 "b" => HVerticalAlign.Bottom,
                 _ => HVerticalAlign.Top,
             },
+            NoWrap = Attr(bodyPr, "wrap") == "none",
         }.Build();
         ReadTextBoxContent(content, box.Blocks);
         return box;
@@ -211,6 +212,7 @@ internal sealed partial class DocxReader
         public HBorder Line { get; init; } = HBorder.Thin;
         public HInsets Padding { get; init; } = DefaultTextBoxPadding;
         public HVerticalAlign VerticalAlign { get; init; }
+        public bool NoWrap { get; init; }
 
         public HTextBox Build() => new()
         {
@@ -221,6 +223,7 @@ internal sealed partial class DocxReader
             Line = Line,
             Padding = Padding,
             VerticalAlign = VerticalAlign,
+            NoWrap = NoWrap,
         };
     }
 

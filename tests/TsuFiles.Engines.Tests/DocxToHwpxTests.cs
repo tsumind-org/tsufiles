@@ -295,6 +295,38 @@ public class DocxToHwpxTests(EngineFixture fx) : IClassFixture<EngineFixture>
     }
 
     [Fact]
+    public async Task An_invisible_box_that_never_wraps_grows_on_the_side_its_text_grows_to()
+    {
+        // A PDF turned into Word: every line in a box of its own, sized to the line, wrap="none". rhwp measures
+        // Vietnamese wider than Word, so a box of the line's size wrapped its last word over the line below.
+        var docx = new DocxBuilder();
+        const string Invisible = "<a:noFill/><a:ln><a:noFill/></a:ln>";
+        string Box(string text, string jc, string spPr, string wrap = "none") =>
+            Anchor(ShapeUri,
+                "<wps:wsp><wps:spPr><a:xfrm><a:off x=\"0\" y=\"0\"/><a:ext cx=\"2000000\" cy=\"200000\"/></a:xfrm><a:prstGeom prst=\"rect\"/>" + spPr + "</wps:spPr>" +
+                $"<wps:txbx><w:txbxContent>{P(R(text), $"<w:jc w:val=\"{jc}\"/>")}</w:txbxContent></wps:txbx><wps:bodyPr wrap=\"{wrap}\" lIns=\"0\" tIns=\"0\" rIns=\"0\" bIns=\"0\"/></wps:wsp>",
+                2000000, 200000, "<wp:positionH relativeFrom=\"page\"><wp:posOffset>1270000</wp:posOffset></wp:positionH>",
+                "<wp:positionV relativeFrom=\"page\"><wp:posOffset>1270000</wp:posOffset></wp:positionV>", "<wp:wrapNone/>");
+        docx.Paragraph(P(Box("trái phân công trực, treo", "left", Invisible) + Box("giữa Quốc kỳ", "center", Invisible) +
+                         Box("phải Văn phòng", "right", Invisible) + Box("viền giữ nguyên", "left", "<a:noFill/><a:ln w=\"12700\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:ln>") +
+                         Box("ngắt dòng giữ nguyên", "left", Invisible, "square")));
+
+        var section = Xml(await ConvertAsync(docx, "nowrap"));
+
+        (int Width, int Offset) Of(string start)
+        {
+            var box = section.Descendants(Hp + "rect").Single(r => r.Element(Hp + "drawText")?.Value.StartsWith(start, StringComparison.Ordinal) == true);
+            return (Int(box.Element(Hp + "sz")!, "width"), Int(box.Element(Hp + "pos")!, "horzOffset"));
+        }
+        const int Width = 15748, Offset = 10000, Room = Width / 4; // 2,000,000 EMU; 1,270,000 EMU; 25 %
+        Assert.Equal((Width + Room, Offset), Of("trái"));
+        Assert.Equal((Width + Room, Offset - Room / 2), Of("giữa"));
+        Assert.Equal((Width + Room, Offset - Room), Of("phải"));
+        Assert.Equal((Width, Offset), Of("viền"));
+        Assert.Equal((Width, Offset), Of("ngắt"));
+    }
+
+    [Fact]
     public async Task Notes_links_bookmarks_and_page_breaks()
     {
         var docx = new DocxBuilder();
