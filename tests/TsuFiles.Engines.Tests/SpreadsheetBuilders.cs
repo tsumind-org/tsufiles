@@ -169,6 +169,15 @@ internal sealed class XlsSheet(XlsBuilder book, string name, bool hidden)
         return this;
     }
 
+    private readonly List<(int Id, byte[] Data)> _records = [];
+
+    /// <summary>A record written before the cells, as Excel writes the print settings (PRINTGRIDLINES, margins, SETUP, HEADER).</summary>
+    public XlsSheet Record(int id, byte[] data)
+    {
+        _records.Add((id, data));
+        return this;
+    }
+
     private XlsSheet Cell(int id, int row, int column, int xf, byte[] value)
     {
         _cells[(row, column)] = [.. XlsBuilder.U16(id), .. XlsBuilder.U16(row), .. XlsBuilder.U16(column), .. XlsBuilder.U16(xf), .. value];
@@ -179,6 +188,8 @@ internal sealed class XlsSheet(XlsBuilder book, string name, bool hidden)
     {
         XlsBuilder.Record(stream, 0x0809, XlsBuilder.Bof(0x0010));
         XlsBuilder.Record(stream, 0x0225, [.. XlsBuilder.U16(0), .. XlsBuilder.U16(300)]); // DEFAULTROWHEIGHT: 15 pt
+        foreach (var (id, data) in _records)
+            XlsBuilder.Record(stream, id, data);
         foreach (var (column, width, hide) in _columns)
         {
             // COLINFO: width in 1/256 characters; fUserSet so readers take the width.
@@ -320,14 +331,18 @@ internal static class OdsBuilder
     /// <param name="styles">Children of office:styles in styles.xml.</param>
     /// <param name="settings">settings.xml content (without the declaration), or null.</param>
     /// <param name="encrypted">Declares content.xml as encrypted in the manifest, as password-protected files do.</param>
-    public static string Save(string path, string automaticStyles, string tables, string styles = "", string? settings = null, bool encrypted = false)
+    /// <param name="pageStyles">Children of office:automatic-styles in styles.xml (style:page-layout).</param>
+    /// <param name="masterStyles">Children of office:master-styles in styles.xml (style:master-page).</param>
+    public static string Save(string path, string automaticStyles, string tables, string styles = "", string? settings = null, bool encrypted = false,
+        string pageStyles = "", string masterStyles = "")
     {
         using var zip = ZipFile.Open(path, ZipArchiveMode.Create);
         Add(zip, "mimetype", "application/vnd.oasis.opendocument.spreadsheet", CompressionLevel.NoCompression);
         Add(zip, "content.xml", OpcWriter.Declaration +
             $"<office:document-content {Namespaces} office:version=\"1.3\"><office:automatic-styles>{automaticStyles}</office:automatic-styles>" +
             $"<office:body><office:spreadsheet>{tables}</office:spreadsheet></office:body></office:document-content>");
-        Add(zip, "styles.xml", OpcWriter.Declaration + $"<office:document-styles {Namespaces} office:version=\"1.3\"><office:styles>{styles}</office:styles></office:document-styles>");
+        Add(zip, "styles.xml", OpcWriter.Declaration + $"<office:document-styles {Namespaces} office:version=\"1.3\"><office:styles>{styles}</office:styles>" +
+            $"<office:automatic-styles>{pageStyles}</office:automatic-styles><office:master-styles>{masterStyles}</office:master-styles></office:document-styles>");
         if (settings is not null)
             Add(zip, "settings.xml", OpcWriter.Declaration + settings);
         Add(zip, "META-INF/manifest.xml", OpcWriter.Declaration +

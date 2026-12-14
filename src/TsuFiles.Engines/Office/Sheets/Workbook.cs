@@ -43,6 +43,34 @@ internal sealed class Worksheet(string name)
     /// <summary>0-based rows that start a new printed page (page breaks set in Excel: Page Layout → Breaks).</summary>
     public SortedSet<int> RowBreaks { get; } = [];
 
+    /// <summary>
+    /// Page header and footer in Excel's code ("&amp;LText&amp;CPage &amp;P of &amp;N"; SheetHeaderFooter reads it), or null.
+    /// With <see cref="DifferentFirst"/> the first page prints <see cref="FirstHeader"/> / <see cref="FirstFooter"/> instead.
+    /// </summary>
+    public string? Header { get; set; }
+    public string? Footer { get; set; }
+    public bool DifferentFirst { get; set; }
+    public string? FirstHeader { get; set; }
+    public string? FirstFooter { get; set; }
+
+    /// <summary>Number of the first printed page (Page Setup → First page number), or null for automatic.</summary>
+    public int? FirstPageNumber { get; set; }
+
+    /// <summary>Page Setup → Landscape was chosen (a sheet too wide for a portrait page is printed landscape anyway).</summary>
+    public bool Landscape { get; set; }
+
+    /// <summary>Page Setup → Adjust to n % (10-400), or null when the sheet prints at 100 % or is fitted to pages.</summary>
+    public int? PrintScale { get; set; }
+
+    /// <summary>
+    /// Page Setup → Sheet → Gridlines: whether the grid prints where cells have no border; null when the file has no
+    /// print settings (CSV, TSV), whose tables then get a light grid to be readable.
+    /// </summary>
+    public bool? PrintGridLines { get; set; }
+
+    /// <summary>Page Setup → Margins, or null when the file sets none (the PDF then uses narrow 8 mm margins).</summary>
+    public PageMargins? Margins { get; set; }
+
     public void Set(int row, int column, SheetCell cell)
     {
         if (!Rows.TryGetValue(row, out var cells))
@@ -59,14 +87,24 @@ internal sealed class Worksheet(string name)
     /// The smallest range holding every cell with text, fill or borders (merged areas included); null for an empty
     /// sheet.
     /// </summary>
-    public CellRange? UsedRange()
+    public CellRange? UsedRange() => Range(print: false);
+
+    /// <summary>
+    /// <see cref="UsedRange"/> as Excel prints it: an empty cell whose only formatting is a white fill (a sheet painted
+    /// white to hide the grid) prints nothing on white paper, and a merged area reaching past the last filled column (a
+    /// title merged across A:W above a table in A:E) is cut at it, its text wrapped in what is left.
+    /// </summary>
+    public CellRange? PrintRange() => Range(print: true);
+
+    private CellRange? Range(bool print)
     {
         int top = int.MaxValue, left = int.MaxValue, bottom = -1, right = -1;
         foreach (var (row, cells) in Rows)
         {
             foreach (var (column, cell) in cells)
             {
-                if (!cell.HasContent)
+                if (!cell.HasContent || print && cell.Text.Length == 0 && !cell.Style.HasBorders
+                    && string.Equals(cell.Style.Fill, "#FFFFFF", StringComparison.OrdinalIgnoreCase))
                     continue;
                 top = Math.Min(top, row);
                 bottom = Math.Max(bottom, row);
@@ -76,13 +114,29 @@ internal sealed class Worksheet(string name)
         }
         if (bottom < 0)
             return null;
-        foreach (var merge in Merges.Where(m => m.Top <= bottom && m.Left <= right && m.Top >= top && m.Left >= left))
+        foreach (var merge in Merges.Where(m => !print && m.Top <= bottom && m.Left <= right && m.Top >= top && m.Left >= left))
         {
             bottom = Math.Max(bottom, merge.Bottom);
             right = Math.Max(right, merge.Right);
         }
         return new CellRange(top, left, bottom, right);
     }
+}
+
+/// <summary>
+/// Page margins in inches, as XLSX stores them: <paramref name="Top"/> and <paramref name="Bottom"/> reach the table,
+/// <paramref name="Header"/> and <paramref name="Footer"/> the header and footer text.
+/// </summary>
+internal readonly record struct PageMargins(double Left, double Right, double Top, double Bottom, double Header, double Footer)
+{
+    /// <summary>Excel's "Normal" margins, for the values a file leaves out.</summary>
+    public static readonly PageMargins Normal = new(0.7, 0.7, 0.75, 0.75, 0.3, 0.3);
+
+    /// <summary>The margins with every value a number between 0 and 3 inches (a broken file can say anything).</summary>
+    public PageMargins Sane() => new(Fix(Left, Normal.Left), Fix(Right, Normal.Right), Fix(Top, Normal.Top), Fix(Bottom, Normal.Bottom),
+        Fix(Header, Normal.Header), Fix(Footer, Normal.Footer));
+
+    private static double Fix(double inches, double fallback) => double.IsFinite(inches) ? Math.Clamp(inches, 0, 3) : fallback;
 }
 
 /// <summary>An inclusive, 0-based range of cells.</summary>

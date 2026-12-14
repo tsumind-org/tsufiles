@@ -273,6 +273,36 @@ internal sealed class XlsxReader
             if (CellRange.Parse((string?)merge.Attribute("ref")) is { } range && (range.Bottom > range.Top || range.Right > range.Left))
                 sheet.Merges.Add(range);
 
+        if (xml.Element(S + "headerFooter") is { } headerFooter)
+        {
+            sheet.Header = (string?)headerFooter.Element(S + "oddHeader");
+            sheet.Footer = (string?)headerFooter.Element(S + "oddFooter");
+            sheet.DifferentFirst = On(headerFooter.Attribute("differentFirst"));
+            sheet.FirstHeader = (string?)headerFooter.Element(S + "firstHeader");
+            sheet.FirstFooter = (string?)headerFooter.Element(S + "firstFooter");
+        }
+        // Excel writes both on every sheet it saves; a file without them (another app) keeps the grid unprinted too.
+        sheet.PrintGridLines = On(xml.Element(S + "printOptions")?.Attribute("gridLines"));
+        if (xml.Element(S + "pageMargins") is { } margins)
+        {
+            double Inches(string name, double fallback) =>
+                double.TryParse((string?)margins.Attribute(name), NumberStyles.Float, CultureInfo.InvariantCulture, out var value) ? value : fallback;
+            var normal = PageMargins.Normal;
+            sheet.Margins = new PageMargins(Inches("left", normal.Left), Inches("right", normal.Right), Inches("top", normal.Top),
+                Inches("bottom", normal.Bottom), Inches("header", normal.Header), Inches("footer", normal.Footer)).Sane();
+        }
+        if (xml.Element(S + "pageSetup") is { } setup)
+        {
+            if (On(setup.Attribute("useFirstPageNumber"))
+                && int.TryParse((string?)setup.Attribute("firstPageNumber"), out var firstPage) && firstPage is > 0 and < 100000)
+                sheet.FirstPageNumber = firstPage;
+            sheet.Landscape = (string?)setup.Attribute("orientation") == "landscape";
+            // "Fit to" pages wins over the percentage, which Excel then keeps only for the dialog.
+            var fitted = On(xml.Element(S + "sheetPr")?.Element(S + "pageSetUpPr")?.Attribute("fitToPage"));
+            if (!fitted && int.TryParse((string?)setup.Attribute("scale"), out var percent) && percent is >= 10 and <= 400 and not 100)
+                sheet.PrintScale = percent;
+        }
+
         // <brk id="20"/>: the break is above 0-based row 20, which starts the next page.
         foreach (var brk in xml.Element(S + "rowBreaks")?.Elements(S + "brk") ?? [])
             if (int.TryParse((string?)brk.Attribute("id"), out var breakRow) && breakRow > 0)

@@ -74,6 +74,11 @@ internal static class XlsReader
 
         if (layout is not null)
         {
+            sheet.PrintGridLines = layout.PrintGridLines;
+            sheet.Margins = layout.Margins;
+            sheet.Landscape = layout.Landscape;
+            sheet.PrintScale = layout.Scale;
+            sheet.FirstPageNumber = layout.FirstPageNumber;
             foreach (var (c, (width, hidden)) in layout.Columns)
             {
                 if (hidden)
@@ -110,6 +115,15 @@ internal static class XlsReader
                 else if (Math.Abs(width - Worksheet.StandardColumnWidth) > 0.005)
                     sheet.ColumnWidths[c] = width;
             }
+        }
+
+        if (reader.HeaderFooter is { } headerFooter)
+        {
+            sheet.Header = headerFooter.OddHeader;
+            sheet.Footer = headerFooter.OddFooter;
+            sheet.DifferentFirst = headerFooter.HasDifferentFirst;
+            sheet.FirstHeader = headerFooter.FirstHeader;
+            sheet.FirstFooter = headerFooter.FirstFooter;
         }
 
         foreach (var merge in reader.MergeCells ?? [])
