@@ -1,4 +1,4 @@
-// PDF → DOCX with the exact layout (PdfOptions.WordLayout = Exact, the default): the page without its text as the
+// PDF → DOCX with the exact layout (PdfOptions.WordLayout = Exact; flowing is the default): the page without its text as the
 // picture behind, the words in text boxes at their place, the annotation layer in front (PdfDocumentReader.Exact,
 // PdfHiddenText).
 
@@ -109,7 +109,7 @@ public class PdfExactLayoutTests(EngineFixture fx) : IClassFixture<EngineFixture
     {
         var path = Form(fx.NewFolder());
 
-        var exact = await ConvertAsync(path);
+        var exact = await ConvertAsync(path, PdfWordLayout.Exact);
         ValidPackage(exact);
         var body = Body(exact);
         var bodyPr = body.Descendants(Wps + "bodyPr").Where(b => b.Parent!.Element(Wps + "txbx") is not null).ToList();
@@ -118,18 +118,19 @@ public class PdfExactLayoutTests(EngineFixture fx) : IClassFixture<EngineFixture
         Assert.Contains(body.Descendants(Wp + "anchor"), a => (string?)a.Attribute("behindDoc") == "1");
         Assert.Contains("Nguyen Van A", string.Concat(body.Descendants(W + "t").Select(t => t.Value)), StringComparison.Ordinal);
 
-        var flowing = await ConvertAsync(path, PdfWordLayout.Flowing);
+        var flowing = await ConvertAsync(path);
         var flowingBody = Body(flowing);
         Assert.Empty(flowingBody.Descendants(Wps + "txbx"));
         Assert.Contains("Nguyen Van A", string.Concat(flowingBody.Descendants(W + "t").Select(t => t.Value)), StringComparison.Ordinal);
     }
 
     [Fact]
-    public void A_preset_saved_before_the_option_reads_as_exact()
+    public void The_flowing_layout_is_the_default()
     {
-        Assert.Equal(PdfWordLayout.Exact, new PdfOptions().WordLayout);
-        var options = System.Text.Json.JsonSerializer.Deserialize<PdfOptions>("""{"Ocr":false,"WordLayout":"Flowing"}""")!;
-        Assert.Equal(PdfWordLayout.Flowing, options.WordLayout);
-        Assert.Equal(PdfWordLayout.Exact, System.Text.Json.JsonSerializer.Deserialize<PdfOptions>("""{"WordLayout":"Unknown"}""")!.WordLayout);
+        Assert.Equal(PdfWordLayout.Flowing, new PdfOptions().WordLayout);
+        Assert.Equal(PdfWordLayout.Flowing, System.Text.Json.JsonSerializer.Deserialize<PdfOptions>("""{"Ocr":false}""")!.WordLayout);
+        var options = System.Text.Json.JsonSerializer.Deserialize<PdfOptions>("""{"Ocr":false,"WordLayout":"Exact"}""")!;
+        Assert.Equal(PdfWordLayout.Exact, options.WordLayout);
+        Assert.Equal(PdfWordLayout.Flowing, System.Text.Json.JsonSerializer.Deserialize<PdfOptions>("""{"WordLayout":"Unknown"}""")!.WordLayout);
     }
 }

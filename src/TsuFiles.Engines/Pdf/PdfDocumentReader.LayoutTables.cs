@@ -13,6 +13,22 @@ namespace TsuFiles.Engines.Pdf;
 
 internal sealed partial class PdfDocumentReader
 {
+    /// <summary>
+    /// One line of text in the middle of the text area, its parts on one baseline: a centred line with blanks left in it
+    /// ("(Kèm theo Công văn số        /TTCĐSAG-HTNTS ngày     tháng 11 năm 2026"), not blocks side by side (TG6).
+    /// </summary>
+    private static bool CentredLine(List<Item> members, double areaLeft, double areaRight)
+    {
+        if (members.Any(m => m.Lines.Count != 1))
+            return false;
+        var baseline = members[0].Lines[0].Baseline;
+        if (members.Any(m => Math.Abs(m.Lines[0].Baseline - baseline) > 0.3 * m.Size))
+            return false;
+        var (left, right) = (members.Min(m => m.Left), members.Max(m => m.Right));
+        var width = areaRight - areaLeft;
+        return left - areaLeft > 0.04 * width && Math.Abs((left + right) / 2 - (areaLeft + areaRight) / 2) <= Math.Max(6, 0.03 * width);
+    }
+
     /// <summary>A band taller than this share of the page is a column layout, not a block side by side.</summary>
     private const double MaxBandShare = 0.45;
 
@@ -27,6 +43,7 @@ internal sealed partial class PdfDocumentReader
         if (text.Count < 2)
             return [];
 
+        var (areaLeft, areaRight) = (text.Min(i => i.Left), text.Max(i => i.Right));
         var bands = new List<Band>();
         var used = new HashSet<Item>();
         foreach (var seed in text.OrderByDescending(i => i.Top))
@@ -47,7 +64,7 @@ internal sealed partial class PdfDocumentReader
                     grown = true;
                 }
             }
-            if (members.Count < 2 || top - bottom > MaxBandShare * pageHeight)
+            if (members.Count < 2 || top - bottom > MaxBandShare * pageHeight || CentredLine(members, areaLeft, areaRight))
                 continue;
             var gaps = ColumnGaps(members);
             if (gaps.Count == 0)
@@ -87,7 +104,6 @@ internal sealed partial class PdfDocumentReader
 
         // A block goes on under the last band in one of its columns: the signer's name under the room left for the
         // signature, the subject line ("V/v …") under the document number.
-        var (areaLeft, areaRight) = (text.Min(i => i.Left), text.Max(i => i.Right));
         foreach (var group in groups)
         {
             var last = group[^1];

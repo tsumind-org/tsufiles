@@ -26,9 +26,14 @@
       👤 ký 2 `.sig` + Publish 17:04; bản nháp đủ 9 tệp, VirusTotal 0/73, `gh attestation verify` (provenance + SBOM + bundle) ĐẠT trước và sau Publish;
       bản kê github + scoop = 26.12.1401 (`kenh-phat-hanh.yml` tự nâng github, chạy tay nâng scoop); `phien-ban.json` moiNhat 5 (#316); Scoop bucket #67
       (cài thử thật xanh); `/tai-ve/` đã lên; phiếu WEB-0037 gửi tsumind. CÒN: winget (`WINGET_TOKEN`); chưa đo chế độ máy bay/proxy trên Windows cho bản này.
+- [ ] ⚡⚡ TIẾP NGAY (15/12, phiếu mới ưu tiên cao từ bộ quy ước): **LO-0040** (bảo mật: gỡ bản cài theo máy `runas` bản sao
+      `uninstall.exe` trong `%TEMP%` = leo thang quyền, `src/TsuFiles.Setup/Program.cs:246-255`) → **HD-0214.tsufiles** (tự mở lại app sau cập
+      nhật) → **HD-0211.tsufiles** (cổng "cập nhật để tiếp tục dùng" chạy thật trước phát hành). Phiếu ở `logs/handover/20261215_*`; luật
+      F/G/H `check-install-update.sh` TRƯỢT từ 01/02/2027.
 - [ ] ⚡ TIẾP: **Phase TG6** (chủ dự án 14/12, ảnh Word chữ trắng + ô shape): mục 1-2 XONG (PR TG6: PDF scan đã OCR → Word liền mạch, bảng từ
-      đường kẻ scan, con dấu thành ảnh; sửa lỗi bỏ chữ OCR nghiêng 0,34°). Kế: đổi mặc định PDF thường sang liền mạch (đo 18 PDF trước) - PLAN TG6.
-      Máy đo: `tsft\tg6\DoTg6Tam.cs.txt` (chép vào `tests/TsuFiles.Engines.Tests/DoTg6Tam.cs` khi đo, KHÔNG commit; `TG6_FONTDIR=/mnt/c/Windows/Fonts`
+      đường kẻ scan, con dấu thành ảnh; sửa lỗi bỏ chữ OCR nghiêng 0,34°). Mục 3 XONG 15/12: **mặc định PDF → Word = liền mạch** (schema 90;
+      số trang khớp Word 13/14 PDF mẫu, còn tờ rơi) - PR TG6 mặc định. Kế: OCR trong ô bảng; kiểm chứng đường kẻ ngắn ở trang scan - PLAN TG6.
+      Máy đo: `tsft\tg6\DoTg6Tam-b.cs.txt` (bản mới 15/12; bộ đo `tsft\tg6\b\` + `vong.sh` trong scratchpad cũ đã mất) (chép vào `tests/TsuFiles.Engines.Tests/DoTg6Tam.cs` khi đo, KHÔNG commit; `TG6_FONTDIR=/mnt/c/Windows/Fonts`
       để đo phông Times trên Linux); bản OCR mẫu ở `tsft\tg6\ra`, `tsft\tg6\ra2`. Ghi CHANGELOG ở lần phát hành kế.
 - [ ] ⚡ TIẾP: **TG5 lớp chữ PDF** - (1) bề rộng đậm/nghiêng XONG (#304); (2) phông ô bảng tính XONG (#305); (3) rich text ô XLSX + phông XLS XONG (#306); (4) khoảng dòng ô + rich text ODS + màu phông XLS XONG (#308). (5) chấm lại lớp chữ 14/12: DOCX 11/11 >= 0,99 sau khi sửa hộp `wrap="none"` (#310); (6) dấu phân cách số tiếng Việt trên trang in bảng tính (ADR-0013, #313); (7) 14/12 pdfium đoán nhầm hướng chữ trang bảng thưa XONG (`PdfTextFlow`, ký tự ẩn kéo ngang chân trang; "ĐỀ NGHỊ" 0,817 → 0,989, BaoCao 0,087 → 0,644). (8) 14/12 đầu/chân trang Excel + vùng in (bỏ nền trắng, không nới theo ô gộp) + khổ ngang/tỉ lệ của Page Setup XONG (`SheetHeaderFooter`, `PrintRange`). (9) 14/12 lưới in + lề theo tệp (XLSX/XLS/ODS; CSV giữ lưới nhạt + 8 mm; chủ dự án ủy quyền agent chọn) - #319. (10) 14/12 đầu/chân trang ODS XONG. Kế: PLAN TG5 (chữ tràn ô cần tệp thử; độ rộng chữ tiếng Việt cho rhwp). Máy đo: `tsft\tg5\DoTg5Tam.cs.txt` (chép vào `tests/TsuFiles.Engines.Tests/DoTg5Tam.cs` khi đo, KHÔNG commit).
       Kế: chấm lại lớp chữ bộ mẫu thật bằng **`rhwp.exe` Windows** (`tsft\ung-vien\engines\rhwp`, chạy từ WSL) - đo trên Linux sai phông

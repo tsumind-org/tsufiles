@@ -217,6 +217,12 @@ internal sealed partial class PdfDocumentReader
         public PdfRectangle? PictureBounds { get; init; }
         public RuledTable? Table { get; init; }
 
+        /// <summary>A short rule standing alone right under the paragraph's last line (under a motto or a title, PdfDocumentReader.Fit).</summary>
+        public Rule? RuleBelow { get; set; }
+
+        /// <summary>One of paragraphs stacked on a common centre in a cell of a table without rules (<see cref="MarkCentredStacks"/>).</summary>
+        public bool Centred { get; set; }
+
         private PdfRectangle? Box => PictureBounds ?? Table?.Bounds;
 
         public double Left => Box?.Left ?? Lines.Min(l => l.Left);
@@ -363,6 +369,8 @@ internal sealed partial class PdfDocumentReader
         // Documents (DOCX, HWPX, ODT): blocks of text side by side become tables without borders (found before tabbed
         // rows are joined: "Nơi nhận:" and the signer's title are two blocks, not a row with a tab), and the annotation
         // layer (signatures, seals, the stamped number of a signed document) floats in front of the text.
+        // Short rules standing alone: under a motto, a body's name or a title (a paragraph's rule), or under words (underlined).
+        var lone = _layout ? LoneRules(page.Paths, scanRules, tables, words) : [];
         if (_layout)
         {
             if (words.Count > 0)
@@ -375,6 +383,12 @@ internal sealed partial class PdfDocumentReader
             content.Overlays = AnnotationOverlays(page, content);
         }
         content.Items = words.Count > 0 ? TextItems(words) : [];
+        if (lone.Count > 0)
+        {
+            AttachRules(content.Items, lone);
+            foreach (var table in tables)
+                table.Separators.AddRange(lone.Where(r => table.Cells.Any(c => c.Words.Any(r.Row.Contains))));
+        }
         content.Items.AddRange(tables.Select(t => new Item { Table = t }));
         // A picture in a table cell goes into that cell, the others stay pictures of the page.
         if (!_textOnly)
@@ -574,6 +588,10 @@ internal sealed partial class PdfDocumentReader
             Color: Color(letter.Color));
     }
 
+    /// <summary>Style words at the end of a font name with spaces ("Times New Roman Bold Italic").</summary>
+    private static readonly Regex TrailingStyle = new("(\\s+(Bold|Italic|Oblique|Regular|BoldItalic|BoldOblique))+$",
+        RegexOptions.Compiled | RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
+
     /// <summary>"ABCDEF+TimesNewRomanPS-BoldMT" → "Times New Roman"; null for names that are no family (F1, T3Font_0).</summary>
     internal static string? FontFamily(string postScriptName)
     {
@@ -581,6 +599,10 @@ internal sealed partial class PdfDocumentReader
         var cut = name.IndexOfAny(['-', ',']);
         if (cut > 0)
             name = name[..cut];
+        // A name with spaces may carry its style too ("Times New Roman Bold,Bold", as some PDF makers write it): the family
+        // is the name without it, or Word looks for a "Times New Roman Bold" font that no PC has (TG6).
+        if (name.Contains(' ', StringComparison.Ordinal))
+            name = TrailingStyle.Replace(name, "");
         foreach (var suffix in new[] { "PSMT", "MT", "PS" })
         {
             if (name.Length > suffix.Length + 2 && name.EndsWith(suffix, StringComparison.Ordinal))
@@ -862,9 +884,12 @@ internal sealed partial class PdfDocumentReader
                 Item? previous = null;
                 foreach (var item in page.Items)
                 {
-                    blocks.Add(item.IsPicture ? PictureParagraph(item, previous)
-                        : item.IsTable ? TableBlock(item, lineRatio)
-                        : TextParagraph(item, previous, headingLevels, lineRatio));
+                    var block = item.IsPicture ? PictureParagraph(item, previous)
+                        : item.IsTable ? TableBlock(item, lineRatio, _fonts)
+                        : (HBlock)TextParagraph(item, previous, headingLevels, lineRatio, _fonts);
+                    AddAfterRule(blocks, block, previous);
+                    if (item.RuleBelow is { } rule)
+                        blocks.Add(RuleParagraph(item, rule));
                     previous = item;
                 }
                 if (blocks.Count == first)
@@ -993,7 +1018,9 @@ internal sealed partial class PdfDocumentReader
     /// In a cell of a table without rules, whose edges are only estimated: lines of different widths sharing their
     /// middle are centred even when the widest one touches the cell's edge.
     /// </param>
-    private static HParagraph TextParagraph(Item item, Item? previous, Dictionary<double, int> headingLevels, double lineRatio, bool looseCell = false)
+    /// <param name="fonts">Measures the text in the fonts Word will use, to keep a condensed paragraph's lines (<see cref="Condensed"/>).</param>
+    private static HParagraph TextParagraph(Item item, Item? previous, Dictionary<double, int> headingLevels, double lineRatio, ExactFonts? fonts,
+        bool looseCell = false)
     {
         var size = item.Size;
         var paragraph = new HParagraph();
@@ -1016,7 +1043,7 @@ internal sealed partial class PdfDocumentReader
             align = HAlign.Left;
         else if (item.Lines.All(l => Math.Abs((l.Left - item.ContainerLeft) - (item.ContainerRight - l.Right)) < tolerance) && lefts.Min() > containerWidth * 0.04)
             align = HAlign.Center;
-        else if (looseCell && CentredLines(item))
+        else if (looseCell && (item.Centred || CentredLines(item)))
             align = HAlign.Center;
         else if (ends.All(r => r < 3) && starts.Min() > containerWidth * 0.15)
             align = HAlign.Right;
@@ -1058,6 +1085,8 @@ internal sealed partial class PdfDocumentReader
             RightToLeft: rightToLeft ? true : null);
         paragraph.MarkFormat = new HCharFormat(Size: (int)(Math.Round(size * 2) * 50));
         Runs(item, paragraph.Inlines, rightToLeft);
+        if (fonts is not null && Condensed(item, fonts) is { } tracking)
+            Condense(paragraph.Inlines, tracking);
         return paragraph;
     }
 

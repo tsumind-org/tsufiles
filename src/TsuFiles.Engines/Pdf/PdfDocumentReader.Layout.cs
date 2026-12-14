@@ -110,13 +110,31 @@ internal sealed partial class PdfDocumentReader
         var rows = lines.GroupBy(l => l.Row).Select(g => g.ToList()).ToList();
         if (items.Count == 0 || rows.All(r => r.Count == 1))
             return null;
-        var gutters = Gutters(items, items.Min(i => i.Left), items.Max(i => i.Right));
+        var (areaLeft, areaRight) = (items.Min(i => i.Left), items.Max(i => i.Right));
+        var gutters = Gutters(items, areaLeft, areaRight);
+
+        // A row in the middle of the text with blanks left in it ("(Kèm theo Công văn số        /TTCĐSAG-HTNTS ngày     tháng
+        // 11 năm 2026", the number and the day filled in when it is signed) is one centred line: its parts as tabbed text
+        // lost the centring and took a line more (TG6). It is joined again with the blanks as spaces, as in a cell.
+        var centred = new HashSet<int>();
+        foreach (var row in rows.Where(r => r.Count > 1))
+        {
+            var (left, right) = (row[0].Left, row[^1].Right);
+            var width = areaRight - areaLeft;
+            var acrossGutter = Enumerable.Range(1, row.Count - 1)
+                .Any(p => gutters.Any(g => g.Start >= row[p - 1].Right - 2 && g.End <= row[p].Left + 2));
+            if (!acrossGutter && left - areaLeft > 0.04 * width
+                && Math.Abs((left + right) / 2 - (areaLeft + areaRight) / 2) <= Math.Max(6, 0.03 * width))
+                centred.Add(row[0].Row);
+        }
 
         // Gaps that may be tabs: (row, index of the part after the gap, where that part starts).
         var candidates = new List<(int Row, int Part, double X)>();
         var tabs = new HashSet<(int Row, int Part)>();
         foreach (var row in rows)
         {
+            if (centred.Contains(row[0].Row))
+                continue;
             for (var p = 1; p < row.Count; p++)
             {
                 var (before, after) = (row[p - 1], row[p]);
@@ -128,7 +146,7 @@ internal sealed partial class PdfDocumentReader
                     tabs.Add((before.Row, p));
             }
         }
-        if (tabs.Count == 0)
+        if (tabs.Count == 0 && centred.Count == 0)
             return null;
         for (var grown = true; grown;)
         {
@@ -143,6 +161,11 @@ internal sealed partial class PdfDocumentReader
         var result = new List<TextLine>();
         foreach (var row in rows)
         {
+            if (centred.Contains(row[0].Row))
+            {
+                result.AddRange(JoinRows(row));
+                continue;
+            }
             var current = row[0];
             for (var p = 1; p < row.Count; p++)
             {
@@ -175,6 +198,7 @@ internal sealed partial class PdfDocumentReader
     {
         var items = new List<Item>();
         var pagePitch = DominantPitch(lines);
+        var textLeft = lines.Count > 0 ? lines.Min(l => l.Left) : 0;
         foreach (var line in lines)
         {
             Item? best = null;
@@ -209,7 +233,7 @@ internal sealed partial class PdfDocumentReader
                     (best, bestDistance) = (item, distance);
             }
 
-            if (best is not null && !StartsParagraph(best, line))
+            if (best is not null && !StartsParagraph(best, line, textLeft))
             {
                 best.Lines.Add(line);
             }
@@ -258,7 +282,8 @@ internal sealed partial class PdfDocumentReader
         return bestCount >= 3 ? bestPitch : 0;
     }
 
-    private static bool StartsParagraph(Item item, TextLine line)
+    /// <param name="textLeft">Where the leftmost line of the text (the page or the cell) starts.</param>
+    private static bool StartsParagraph(Item item, TextLine line, double textLeft)
     {
         var last = item.Lines[^1];
         var em = line.Size;
@@ -276,9 +301,16 @@ internal sealed partial class PdfDocumentReader
             return last.Left - 0.3 * em - firstWord > start + 0.5 * em && item.Right - start > 10 * em;
         }
 
-        // First-line indent: this line starts further right than the paragraph's other lines.
+        // First-line indent: this line starts further right than the paragraph's other lines. A list item's lines may
+        // hang under its text ("1.  Text", wrapped under "Text"); the "- " items of Vietnamese documents wrap to the margin
+        // instead, and a line under such an item that starts where its dash does is the next paragraph.
         var bodyLeft = item.Lines.Count > 1 ? item.Lines.Skip(1).Min(l => l.Left) : last.Left;
-        if (line.Left > bodyLeft + 0.8 * em && !listItem && (item.Lines.Count > 1 || line.Left > last.Left + 0.8 * em))
+        var head = item.Lines[0];
+        var hanging = listItem && (item.Lines.Count == 1 || bodyLeft > head.Left - 0.3 * em);
+        if (line.Left > bodyLeft + 0.8 * em && !hanging && (item.Lines.Count > 1 || line.Left > last.Left + 0.8 * em))
+            return true;
+        if (listItem && head.Tabs.Count == 0 && Math.Abs(line.Left - head.Left) <= 0.3 * em && head.Left > textLeft + 0.8 * em
+            && (item.Lines.Count == 1 || bodyLeft < head.Left - 0.3 * em))
             return true;
 
         // The previous line ended although the next word would have fitted: the paragraph ended there.
