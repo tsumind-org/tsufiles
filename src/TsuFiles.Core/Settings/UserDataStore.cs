@@ -1196,6 +1196,24 @@ internal static class SettingsMigrations
         //      these targets stays and says no engine converts it.
         if (from < 89)
             changed |= RemoveUnconvertibleFormats(presets, profiles);
+        // v90 (TsuFiles, phiếu TG6): PDF → Word lays the text out as paragraphs and tables by default. The exact layout
+        //      was the default until now and every preset was saved with it, so a preset cannot tell a choice from the old
+        //      default: all of them move to flowing. The exact layout stays an option ("keep the pages for printing").
+        //      An imported bundle keeps its layout: that is someone's choice.
+        if (from < 90)
+            changed |= FlowingWordLayout(presets);
+        return changed;
+    }
+
+    /// <summary>Schema 90 on a library: presets with the exact PDF → Word layout (the old default) take the flowing one.</summary>
+    internal static bool FlowingWordLayout(List<Preset> presets)
+    {
+        var changed = false;
+        foreach (var preset in presets.Where(p => p.Pdf.WordLayout == PdfWordLayout.Exact))
+        {
+            preset.Pdf.WordLayout = PdfWordLayout.Flowing;
+            changed = true;
+        }
         return changed;
     }
 

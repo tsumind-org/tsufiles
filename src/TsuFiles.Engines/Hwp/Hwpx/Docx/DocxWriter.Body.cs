@@ -235,8 +235,24 @@ internal sealed partial class DocxWriter
             sb.Append("<w:widowControl w:val=\"0\"/>");
         if (paragraph.List is { Numbered: true } list)
             sb.Append($"<w:numPr><w:ilvl w:val=\"{Number(Math.Clamp(list.Level, 0, 8))}\"/><w:numId w:val=\"{Number(NumberingId(list.Numbering))}\"/></w:numPr>");
-        if (format.LeftBar is { } bar)
-            sb.Append("<w:pBdr>").Append(Border("left", bar, space: 6)).Append("</w:pBdr>");
+        if (format.LeftBar is not null || format.Borders is not null)
+        {
+            // CT_PBdr order: top, left, bottom, right. A block quote's bar is the left edge; a rule under a heading
+            // or a motto (PDF → DOCX) is a top or bottom edge, with the text right at it.
+            var borders = format.Borders ?? HBorders.Empty;
+            sb.Append("<w:pBdr>");
+            if (borders.Top.Style != HBorderStyle.None)
+                sb.Append(Border("top", borders.Top));
+            if (format.LeftBar is { } bar)
+                sb.Append(Border("left", bar, space: 6));
+            else if (borders.Left.Style != HBorderStyle.None)
+                sb.Append(Border("left", borders.Left, space: 4));
+            if (borders.Bottom.Style != HBorderStyle.None)
+                sb.Append(Border("bottom", borders.Bottom));
+            if (borders.Right.Style != HBorderStyle.None)
+                sb.Append(Border("right", borders.Right, space: 4));
+            sb.Append("</w:pBdr>");
+        }
         if (Hex(format.Fill) is { } paragraphFill)
             sb.Append($"<w:shd w:val=\"clear\" w:color=\"auto\" w:fill=\"{paragraphFill}\"/>");
 

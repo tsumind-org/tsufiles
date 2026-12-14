@@ -478,10 +478,16 @@ Chủ dự án báo (ảnh Word 14/12, `2324_UBND-VP`): sau khi chuyển sang Wo
       động; con dấu/chữ ký màu cắt thành ảnh nền trong suốt (chữ màu trong dấu đi theo ảnh); vết OCR 1-2 ký tự không có mực bị bỏ; mặt sau
       trắng của tờ scan bị bỏ. Đo 5 văn bản scan thật (2324_UBND-VP, 13nd, 154-cp, 59-cp, BC rà soát): đủ chữ, bảng dựng lại, mở bằng Word
       không còn text box. Test `PdfScanLayoutTests`
-- [ ] **Bố cục mặc định PDF thường (không scan) sang Word**: Exact cũng là text box trên ảnh nền ⇒ cùng lỗi chữ trắng ở giao diện tối của
-      Word. Đo bố cục liền mạch trên 18 PDF hành chính (số trang, F1 nét mực, bảng, chữ ký) so với Exact; bù phần liền mạch còn thiếu
-      (đường kẻ ngắn dưới quốc hiệu/tên cơ quan → viền đoạn, khung, hình vẽ); rồi đổi mặc định sang liền mạch (giữ Exact là tuỳ chọn
-      "giữ nguyên trang để in"), kèm chuyển đổi cài đặt cũ (schema)
+- [x] (15/12) **Bố cục mặc định PDF thường (không scan) sang Word = liền mạch** (schema 90 chuyển preset cũ; Exact còn là tuỳ chọn
+      "Giữ nguyên trang để in"; CLI `--word-layout` mặc định `flowing`). Đo 15 PDF có lớp chữ của bộ mẫu thật (bỏ 5 PDF scan: đường OCR
+      đã liền mạch), CLI Windows → Word 16 xuất PDF → chấm: số trang khớp 6/14 → **13/14** (còn tờ rơi `TỜ RƠI` 2 → 4 trang: ấn phẩm thiết
+      kế, nên dùng Exact), chữ F1 0,992-1,000 (Exact 0,905-1,000). Bù phần thiếu: đường kẻ ngắn dưới quốc hiệu/tên cơ quan/tiêu đề → đoạn
+      viền dưới đúng bề rộng (`LoneRules`); đường kẻ trùng mép từ → gạch chân; giãn ký tự âm của văn bản gốc (`Condensed`); hàng bảng cao
+      đúng PDF (Word cộng lề ô + viền vào `trHeight`; lề dọc ô theo hàng chật nhất); ô trống cỡ chữ của bảng; dòng căn giữa chừa chỗ số/ngày
+      giữ một dòng; hai dòng quốc hiệu căn giữa trong ô; đoạn "- …" kết thúc khi dòng sau bắt đầu ở vị trí dấu "-"; tên phông
+      "Times New Roman Bold,Bold" → "Times New Roman"; DOCX ghi viền đoạn (`w:pBdr`). Test `PdfFlowingFitTests`, `FlowingWordLayoutTests`
+- [ ] Liền mạch: khung/hình vẽ trang trí (hộp màu, khung chữ không phải bảng) chưa giữ - chỉ ảnh hưởng ấn phẩm thiết kế (tờ rơi); làm khi
+      có mẫu văn bản hành chính cần
 - [ ] Chất lượng OCR trong ô bảng: Tesseract đọc ngang qua cột ("thôngtin | khoản 7 Điều | Riềng") ⇒ nhận dạng lại từng ô (cắt ảnh theo ô,
       `--psm 6`) khi trang có bảng; dính chữ thiếu dấu cách ("Kếtnối")
 - [ ] Đường kẻ ngắn dưới quốc hiệu/tên cơ quan ở trang scan → viền dưới đoạn

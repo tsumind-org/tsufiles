@@ -115,7 +115,8 @@ public sealed partial class PresetEditorViewModel : ObservableObject
         Rotations = Enum.GetValues<ImageRotation>().Select(v => new Choice<ImageRotation>(v, loc[$"presets.rotation.{v}"])).ToList();
         Flips = Enum.GetValues<ImageFlip>().Select(v => new Choice<ImageFlip>(v, loc[$"presets.flip.{v}"])).ToList();
         PageSizes = Enum.GetValues<PdfPageSize>().Select(v => new Choice<PdfPageSize>(v, loc[$"presets.page_size.{v}"])).ToList();
-        WordLayouts = Enum.GetValues<PdfWordLayout>().Select(v => new Choice<PdfWordLayout>(v, loc[$"presets.word_layout.{v}"])).ToList();
+        // The flowing layout, the default, first (phiếu TG6).
+        WordLayouts = Enum.GetValues<PdfWordLayout>().OrderByDescending(v => v == PdfWordLayout.Flowing).Select(v => new Choice<PdfWordLayout>(v, loc[$"presets.word_layout.{v}"])).ToList();
         CompressionLevels = Enum.GetValues<PdfCompression>().Select(v => new Choice<PdfCompression>(v, loc[$"presets.pdf_compression.{v}"])).ToList();
         // Each language under its own name; one not downloaded yet shows its size (it downloads with the first file).
         OcrHint = loc["presets.ocr_hint"];
@@ -1020,7 +1021,7 @@ public sealed partial class PresetEditorViewModel : ObservableObject
         pdf.PasswordLeftOut = false;
         // Only where the option is shown, as with SaveEveryFrame below.
         pdf.Ocr = Recognizes;
-        pdf.WordLayout = ShowWordLayout ? WordLayout.Value : PdfWordLayout.Exact;
+        pdf.WordLayout = ShowWordLayout ? WordLayout.Value : PdfWordLayout.Flowing;
         AddOcrLanguage(); // picked in the list without pressing Add: it looks chosen, so it counts
         pdf.OcrLanguage = OcrLanguages.Join([OcrLanguage.Value, .. MoreOcrLanguages.Select(l => l.Value)]);
         if (pdf.Ocr)

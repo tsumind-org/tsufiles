@@ -71,9 +71,10 @@ public class PdfTableTests(EngineFixture fx) : IClassFixture<EngineFixture>
 
         var table = Assert.IsType<HTable>(blocks[1]);
         Assert.Equal([["Name", "Format", "Size"], ["Report", "PDF", "120 KB"], ["Photo", "JPEG", "2.4 MB"]], Texts(table));
-        // Column widths from the rules (points × 100), rows at least as high as in the PDF.
+        // Column widths from the rules (points × 100), rows at least as high as in the PDF (20 pt) once Word adds the cells'
+        // top and bottom margins (1 pt each) and the rule above (0.5 pt) to the height asked for.
         Assert.Equal([15000, 15000, 19500], table.ColumnWidths!.Select(w => (int)Math.Round(w / 100.0) * 100));
-        Assert.All(table.Rows, r => Assert.InRange(r.Height ?? 0, 1900, 2100));
+        Assert.All(table.Rows, r => Assert.InRange(r.Height ?? 0, 1650, 1850));
         // Every cell has its four borders; the header keeps its bold font.
         Assert.All(table.Rows.SelectMany(r => r.Cells), c =>
         {

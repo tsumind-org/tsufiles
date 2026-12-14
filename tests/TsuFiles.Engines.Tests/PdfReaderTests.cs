@@ -578,6 +578,9 @@ public class PdfReaderTests(EngineFixture fx) : IClassFixture<EngineFixture>
     [InlineData("DejaVuSans-Bold", "DejaVu Sans")]
     [InlineData("LiberationSerif-Italic", "Liberation Serif")]
     [InlineData("Mangal", "Mangal")]
+    [InlineData("ABCDEE+Times New Roman Bold,Bold", "Times New Roman")]
+    [InlineData("Times New Roman Bold Italic", "Times New Roman")]
+    [InlineData("Times New Roman,BoldItalic", "Times New Roman")]
     [InlineData("F1", null)]
     [InlineData("T3Font_2", null)]
     public void Font_names_become_families(string postScript, string? family) =>

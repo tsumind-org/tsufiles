@@ -71,6 +71,12 @@ public sealed class PresetKindJsonConverter : LenientEnumJsonConverter<PresetKin
     protected override PresetKind Unknown => PresetKind.Group;
 }
 
+/// <summary>A PDF → Word layout this version doesn't know reads as the default, the flowing one (phiếu TG6).</summary>
+public sealed class PdfWordLayoutJsonConverter : LenientEnumJsonConverter<PdfWordLayout>
+{
+    protected override PdfWordLayout Unknown => PdfWordLayout.Flowing;
+}
+
 /// <summary>
 /// Reads like the lenient converter and, when writing, never emits <see cref="ResizeMode.Custom"/> or
 /// <see cref="ResizeMode.MinShortEdge"/> (editor-only choices): a preset with custom sizing stores Resize None plus
@@ -1239,13 +1245,14 @@ public sealed class PdfOptions
     public string OcrLanguage { get; set; } = "vie";
 
     /// <summary>
-    /// For PDF → DOCX: <see cref="PdfWordLayout.Exact"/> (the default) keeps every page as the PDF draws it (lines,
-    /// boxes, colours, pictures and signatures behind the text, each line of text at its place), <see cref="PdfWordLayout.Flowing"/>
-    /// writes the text as paragraphs that Word lays out again. A preset saved before this option reads as Exact.
-    /// With <see cref="Ocr"/> the recognized text of scans is written flowing.
+    /// For PDF → DOCX: <see cref="PdfWordLayout.Flowing"/> (the default since settings schema 90, phiếu TG6) writes the
+    /// text as paragraphs and tables that Word lays out again, <see cref="PdfWordLayout.Exact"/> keeps every page as the
+    /// PDF draws it (lines, boxes, colours, pictures and signatures behind the text, each line of text at its place, in
+    /// text boxes: Word's dark mode showed their text white on the white page). A preset saved without the option reads
+    /// as Flowing. The recognized text of scans is written flowing in either layout.
     /// </summary>
-    [JsonConverter(typeof(LenientEnumJsonConverter<PdfWordLayout>))]
-    public PdfWordLayout WordLayout { get; set; }
+    [JsonConverter(typeof(PdfWordLayoutJsonConverter))]
+    public PdfWordLayout WordLayout { get; set; } = PdfWordLayout.Flowing;
 
     public PdfOptions Clone() => (PdfOptions)MemberwiseClone();
 }

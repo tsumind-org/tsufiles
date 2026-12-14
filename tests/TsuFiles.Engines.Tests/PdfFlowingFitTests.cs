@@ -1,0 +1,186 @@
+// PDF → DOCX in the flowing layout, the default since phiếu TG6, kept as close to the PDF's pages as Word allows: the
+// short rules under the motto, the body's name and the title as paragraph borders, rules under words as underlines,
+// table rows as high as in the PDF (Word adds the cells' margins and the rule to a row's height), empty cells as small
+// as the table's text, "- " items of Vietnamese documents ending where the next paragraph starts at the dash, centred
+// lines with blanks left for a number kept as one centred line, and two centred lines of a heading cell centred.
+
+using TsuFiles.Core.Conversion;
+using TsuFiles.Core.Presets;
+using TsuFiles.Engines.Hwp.Hwpx;
+using TsuFiles.Engines.Pdf;
+using static TsuFiles.Engines.Tests.DocxAssert;
+
+namespace TsuFiles.Engines.Tests;
+
+public class PdfFlowingFitTests(EngineFixture fx) : IClassFixture<EngineFixture>
+{
+    private async Task<string> ConvertAsync(string input)
+    {
+        // The default preset: flowing.
+        var job = await fx.ConvertAsync([input], new Preset { TargetFormat = "docx", Pdf = { AutoOcr = false } });
+        Assert.True(job.State == JobState.Completed, string.Join("; ", job.Files.Select(f => $"{f.ErrorKey} {f.ErrorDetail}")));
+        return job.Outputs.Single();
+    }
+
+    private HDocument Read(string path) => PdfDocumentReader.ReadLayout(path, Path.Combine(fx.NewFolder(), "media"));
+
+    private static void Centred(PdfBuilder pdf, string text, double size, bool bold, double center, double y)
+    {
+        var font = pdf.Font(bold);
+        pdf.Line(text, size, font, center - pdf.Width(text, size, font) / 2, y);
+    }
+
+    /// <summary>The heading of an administrative document with its three short rules, and a line of body text.</summary>
+    private static string Heading(string folder)
+    {
+        var pdf = new PdfBuilder().NewPage();
+        Centred(pdf, "PROVINCE", 12, false, 150, 60);
+        Centred(pdf, "DEPARTMENT OF INFORMATION", 12, true, 150, 75);
+        pdf.Rule(120, 80, 180, 80, 0.8);
+        Centred(pdf, "SOCIALIST REPUBLIC OF VIET NAM", 12, true, 400, 60);
+        Centred(pdf, "Independence - Freedom", 12, true, 400, 75);
+        pdf.Rule(320, 80, 480, 80, 0.8); // wider than the line, as Word users draw it
+        Centred(pdf, "DECISION", 14, true, 297, 130);
+        Centred(pdf, "On the training course", 13, true, 297, 147);
+        pdf.Rule(260, 152, 334, 152, 0.8);
+        pdf.Line("The office asks every unit to register its officers for the course.", 12, pdf.Font(), 60, 190);
+        return pdf.Save(Path.Combine(folder, "heading.pdf"));
+    }
+
+    [Fact]
+    public async Task Short_rules_under_a_line_become_paragraph_borders_as_wide_as_the_rule()
+    {
+        var path = Heading(fx.NewFolder());
+
+        var document = Read(path);
+        var all = Paragraphs(document.Sections.SelectMany(s => s.Blocks)).ToList();
+        var rules = all.Where(p => p.Format.Borders is { Bottom.Style: HBorderStyle.Solid }).ToList();
+        Assert.Equal(3, rules.Count);
+        Assert.All(rules, r => Assert.Empty(r.Inlines));
+        Assert.All(rules, r => Assert.Equal(HLineSpacingKind.Fixed, r.Format.LineSpacing!.Value.Kind));
+        // The title's rule runs from 260 to 334 pt; the text area from 54 pt (the body's name) to 505 pt (the motto's rule
+        // side): the paragraph is indented to the rule's ends.
+        var title = rules[^1];
+        Assert.InRange((title.Format.Left ?? 0) / 100.0, 203, 208);
+        Assert.InRange((title.Format.Right ?? 0) / 100.0, 165, 176);
+        Assert.DoesNotContain(all.SelectMany(p => p.Inlines).OfType<HText>(), t => t.Format.Underline == true);
+
+        var body = Body(await ConvertAsync(path));
+        var borders = body.Descendants(W + "pBdr").ToList();
+        Assert.Equal(3, borders.Count);
+        Assert.All(borders, b => Assert.NotNull(b.Element(W + "bottom")));
+    }
+
+    [Fact]
+    public void A_rule_from_the_first_word_to_the_last_underlines_them()
+    {
+        var folder = fx.NewFolder();
+        var pdf = new PdfBuilder().NewPage();
+        var font = pdf.Font();
+        pdf.Line("Read the", 12, font, 60, 100);
+        var start = 60 + pdf.Width("Read the ", 12, font);
+        pdf.Line("training guide", 12, font, start, 100);
+        pdf.Line("first.", 12, font, start + pdf.Width("training guide ", 12, font), 100);
+        pdf.Rule(start, 102, start + pdf.Width("training guide", 12, font), 102, 0.6);
+        var path = pdf.Save(Path.Combine(folder, "underline.pdf"));
+
+        var paragraphs = Paragraphs(Read(path).Sections.SelectMany(s => s.Blocks)).ToList();
+
+        var underlined = paragraphs.SelectMany(p => p.Inlines).OfType<HText>().Where(t => t.Format.Underline == true).Select(t => t.Text.Trim());
+        Assert.Equal("training guide", string.Join(" ", underlined).Replace("  ", " ", StringComparison.Ordinal).Trim());
+        Assert.DoesNotContain(paragraphs, p => p.Format.Borders is not null);
+    }
+
+    /// <summary>A ruled table of 7 pt figures in rows 14 pt high, half its cells empty.</summary>
+    private static string Figures(string folder)
+    {
+        var pdf = new PdfBuilder().NewPage();
+        double[] xs = [60, 160, 220, 280];
+        double[] ys = [100, 114, 128, 142];
+        foreach (var y in ys)
+            pdf.Rule(xs[0], y, xs[^1], y);
+        foreach (var x in xs)
+            pdf.Rule(x, ys[0], x, ys[^1]);
+        var font = pdf.Font();
+        for (var r = 0; r < 3; r++)
+        {
+            pdf.Line($"Row {r + 1}", 7, font, 63, ys[r] + 10);
+            pdf.Line($"{(r + 1) * 12}", 7, font, 163, ys[r] + 10);
+        }
+        return pdf.Save(Path.Combine(folder, "figures.pdf"));
+    }
+
+    [Fact]
+    public void Rows_keep_the_height_of_the_PDF_in_Word_and_empty_cells_the_size_of_the_text()
+    {
+        var path = Figures(fx.NewFolder());
+
+        var table = Read(path).Sections.SelectMany(s => s.Blocks).OfType<HTable>().Single();
+
+        // 14 pt in the PDF: Word adds the cells' top and bottom margins and the rule above (0.5 pt).
+        var margins = (table.CellMargin!.Value.Top + table.CellMargin.Value.Bottom) / 100.0;
+        Assert.All(table.Rows, row => Assert.InRange(row.Height!.Value / 100.0 + margins + 0.5, 13.5, 14.5));
+        var empty = table.Rows.SelectMany(r => r.Cells).Where(c => Paragraphs(c.Blocks).All(p => TextOf(p).Length == 0)).ToList();
+        Assert.Equal(3, empty.Count);
+        Assert.All(empty, c => Assert.Equal(700, ((HParagraph)c.Blocks.Single()).MarkFormat.Size));
+    }
+
+    [Fact]
+    public void A_line_starting_at_the_dash_of_the_item_above_starts_a_paragraph()
+    {
+        var folder = fx.NewFolder();
+        var pdf = new PdfBuilder().NewPage();
+        var font = pdf.Font();
+        pdf.Paragraph("Some text before the list sets where the lines of the page start on the left margin.", 12, font, 60, 80, 470, 16);
+        pdf.Line("- Working hours: from 7 to 17 on the same day.", 12, font, 96, 130);
+        pdf.Line("The office asks all officers to follow this notice.", 12, font, 96, 146);
+        var path = pdf.Save(Path.Combine(folder, "dash.pdf"));
+
+        var texts = Paragraphs(Read(path).Sections.SelectMany(s => s.Blocks)).Select(TextOf).Where(t => t.Length > 0).ToList();
+
+        Assert.Contains(texts, t => t.StartsWith("- Working hours", StringComparison.Ordinal) && t.EndsWith("same day.", StringComparison.Ordinal));
+        Assert.Contains(texts, t => t.StartsWith("The office asks", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void A_centred_line_with_blanks_for_the_number_stays_one_centred_line()
+    {
+        var folder = fx.NewFolder();
+        var pdf = new PdfBuilder().NewPage();
+        var italic = pdf.Font(italic: true);
+        pdf.Paragraph("The body of the page, a long line of text from the left margin to the right one, sets the text area.", 12, pdf.Font(), 60, 60, 475, 16);
+        var (first, second) = ("(Attached to letter No.", "/OFF-IT of month 11 year 2026)");
+        var width = pdf.Width(first, 12, italic) + 90 + pdf.Width(second, 12, italic);
+        var left = (60 + 535) / 2.0 - width / 2;
+        pdf.Line(first, 12, italic, left, 120);
+        pdf.Line(second, 12, italic, left + width - pdf.Width(second, 12, italic), 120);
+        var path = pdf.Save(Path.Combine(folder, "blank.pdf"));
+
+        var paragraph = Paragraphs(Read(path).Sections.SelectMany(s => s.Blocks)).Single(p => TextOf(p).Contains("Attached", StringComparison.Ordinal));
+
+        Assert.Equal(HAlign.Center, paragraph.Format.Align);
+        Assert.Null(paragraph.Format.Tabs);
+        Assert.Contains("No.  ", TextOf(paragraph), StringComparison.Ordinal);
+        Assert.Contains("/OFF-IT", TextOf(paragraph), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_motto_and_the_line_under_it_are_centred_in_their_cell()
+    {
+        var folder = fx.NewFolder();
+        var pdf = new PdfBuilder().NewPage();
+        Centred(pdf, "PROVINCE", 12, false, 150, 60);
+        Centred(pdf, "DEPARTMENT", 12, true, 150, 75);
+        // Two paragraphs of one line each, sharing a centre: neither is wider than the other by accident.
+        Centred(pdf, "SOCIALIST REPUBLIC OF VIET NAM", 12, true, 400, 60);
+        Centred(pdf, "Independence - Freedom - Happiness", 13, true, 400, 78);
+        var path = pdf.Save(Path.Combine(folder, "motto.pdf"));
+
+        var table = Read(path).Sections.SelectMany(s => s.Blocks).OfType<HTable>().First();
+        var right = Paragraphs(table.Rows.SelectMany(r => r.Cells).Where(c => c.Column == 1).SelectMany(c => c.Blocks))
+            .Where(p => TextOf(p).Length > 0).ToList();
+
+        Assert.Contains(right, p => TextOf(p).StartsWith("SOCIALIST", StringComparison.Ordinal));
+        Assert.All(right, p => Assert.Equal(HAlign.Center, p.Format.Align));
+    }
+}

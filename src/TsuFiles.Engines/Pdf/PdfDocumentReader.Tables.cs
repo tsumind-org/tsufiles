@@ -22,6 +22,9 @@ namespace TsuFiles.Engines.Pdf;
 
 internal sealed partial class PdfDocumentReader
 {
+    /// <summary>Space (points) above and below the text in a cell of a table read from a PDF.</summary>
+    private const double CellMarginY = 1;
+
     /// <summary>Thickest line (points) still taken for a rule; thicker filled rectangles are shading.</summary>
     private const double MaxRuleThickness = 4;
 
@@ -78,6 +81,9 @@ internal sealed partial class PdfDocumentReader
 
         /// <summary>A table without rules made from blocks of text side by side (PdfDocumentReader.LayoutTables).</summary>
         public bool Layout { get; init; }
+
+        /// <summary>Paragraph rules (<see cref="LoneRule"/>) under text in the table's cells.</summary>
+        public List<LoneRule> Separators { get; } = [];
 
         /// <summary>Distance from a cell's left edge to its text in left-aligned cells (the PDF's cell padding).</summary>
         public double Padding { get; set; }
@@ -476,16 +482,18 @@ internal sealed partial class PdfDocumentReader
     /// The table of a ruled table item: column widths and row heights from the PDF, each cell's text read like a page
     /// (paragraphs, alignment within the cell, fonts), borders and shading per cell.
     /// </summary>
-    private static HTable TableBlock(Item item, double lineRatio)
+    private static HTable TableBlock(Item item, double lineRatio, ExactFonts? fonts)
     {
         var grid = item.Table!;
         var padding = grid.Padding;
+        var rules = Enumerable.Range(0, grid.Rows.Length - 1).Select(r => RowRule(grid, r)).ToArray();
+        var marginY = CellMarginsY(grid, rules);
         var table = new HTable
         {
             ColumnCount = grid.Columns.Length - 1,
             ColumnWidths = [.. grid.Columns.Zip(grid.Columns.Skip(1), (a, b) => Hwp(b - a))],
             Borders = HBorders.Empty,
-            CellMargin = new HInsets(Hwp(padding), Hwp(padding), Hwp(1), Hwp(1)),
+            CellMargin = new HInsets(Hwp(padding), Hwp(padding), Hwp(marginY), Hwp(marginY)),
         };
         var containerWidth = item.ContainerRight - item.ContainerLeft;
         var center = (grid.Bounds.Left + grid.Bounds.Right) / 2;
@@ -495,8 +503,17 @@ internal sealed partial class PdfDocumentReader
             table.Indent = Hwp(grid.Bounds.Left - item.ContainerLeft);
 
         for (var r = 0; r < grid.Rows.Length - 1; r++)
-            table.Rows.Add(new HRow { Height = Hwp(grid.Rows[r] - grid.Rows[r + 1]) });
+        {
+            // Word sets a row at least this high plus the cells' top and bottom margins and the rule above it (measured
+            // with Word 16: a 13.3 pt row of the PDF came out 16.1 pt, and a table of 23 rows ran onto a second page).
+            var height = grid.Rows[r] - grid.Rows[r + 1] - 2 * marginY - rules[r];
+            table.Rows.Add(new HRow { Height = Hwp(Math.Max(1, height)) });
+        }
         var noHeadings = new Dictionary<double, int>();
+        // An empty cell still holds a paragraph: at the document's default size (10 pt, Word's single spacing) it made
+        // every row of a table of 7 pt figures taller than the PDF's, and the table ran over more pages (TG6).
+        var sizes = grid.Cells.SelectMany(c => c.Words).Select(w => w.Size).ToList();
+        var emptySize = sizes.Count > 0 ? sizes.Min() : 10;
         foreach (var cell in grid.Cells.OrderBy(c => c.Row).ThenBy(c => c.Column))
         {
             var hcell = new HCell
@@ -508,8 +525,12 @@ internal sealed partial class PdfDocumentReader
                 Fill = cell.Fill,
             };
             // Text and pictures from top to bottom as in the PDF; pictures side by side share a paragraph.
-            var items = (cell.Words.Count > 0 ? TextItems(cell.Words, grid.Layout) : []).Concat(cell.Pictures)
-                .OrderByDescending(i => i.Top).ThenBy(i => i.Left).ToList();
+            var texts = cell.Words.Count > 0 ? TextItems(cell.Words, grid.Layout) : [];
+            if (grid.Separators.Count > 0)
+                AttachRules(texts, grid.Separators);
+            if (grid.Layout)
+                MarkCentredStacks(texts);
+            var items = texts.Concat(cell.Pictures).OrderByDescending(i => i.Top).ThenBy(i => i.Left).ToList();
             var (innerLeft, innerRight) = (cell.Bounds.Left + padding, cell.Bounds.Right - padding);
             Item? previous = null;
             for (var i = 0; i < items.Count; i++)
@@ -518,7 +539,9 @@ internal sealed partial class PdfDocumentReader
                 (part.ContainerLeft, part.ContainerRight) = (innerLeft, innerRight);
                 if (!part.IsPicture)
                 {
-                    hcell.Blocks.Add(TextParagraph(part, previous, noHeadings, lineRatio, grid.Layout));
+                    AddAfterRule(hcell.Blocks, TextParagraph(part, previous, noHeadings, lineRatio, fonts, grid.Layout), previous);
+                    if (part.RuleBelow is { } rule)
+                        hcell.Blocks.Add(RuleParagraph(part, rule));
                     previous = part;
                     continue;
                 }
@@ -529,15 +552,52 @@ internal sealed partial class PdfDocumentReader
                     (next.ContainerLeft, next.ContainerRight) = (innerLeft, innerRight);
                     row.Add(next);
                 }
-                hcell.Blocks.Add(PictureParagraph(row, previous, innerRight - innerLeft));
+                AddAfterRule(hcell.Blocks, PictureParagraph(row, previous, innerRight - innerLeft), previous);
                 previous = row.MinBy(p => p.Bottom);
             }
             if (items.Count > 0)
                 hcell.VerticalAlign = VerticalAlign(cell, items);
+            else
+                hcell.Blocks.Add(EmptyCellParagraph(emptySize));
             table.Rows[cell.Row].Cells.Add(hcell);
         }
         return table;
     }
+
+    /// <summary>The thickest rule (points) over row <paramref name="row"/> of <paramref name="grid"/>.</summary>
+    private static double RowRule(RuledTable grid, int row) =>
+        grid.Cells.Where(c => c.Row == row).Select(c => c.Borders.Top.Style == HBorderStyle.None ? 0 : c.Borders.Top.WidthMm * 72 / 25.4)
+            .DefaultIfEmpty(0).Max();
+
+    /// <summary>
+    /// Space (points) above and below the text in the cells: <see cref="CellMarginY"/>, or less when a row of one line of
+    /// text leaves less room in the PDF. Word sets a line of 13 pt Times 15 pt high: with a point of margin above and below,
+    /// the 15.4 pt rows of a schedule came out 17.5 pt, and a page of 26 rows pushed its last row onto a page of its own.
+    /// </summary>
+    private static double CellMarginsY(RuledTable grid, double[] rules)
+    {
+        var margin = CellMarginY;
+        foreach (var cell in grid.Cells.Where(c => c.RowSpan == 1 && c.Words.Count > 0))
+        {
+            var size = cell.Words.Max(w => w.Size);
+            var first = cell.Words[0].Baseline;
+            if (cell.Words.Any(w => Math.Abs(w.Baseline - first) > 0.3 * size))
+                continue; // more than one line
+            var room = grid.Rows[cell.Row] - grid.Rows[cell.Row + 1] - rules[cell.Row] - LineHeight * size;
+            margin = Math.Min(margin, Math.Max(0, room / 2));
+        }
+        return margin;
+    }
+
+    /// <summary>The height of a single-spaced line in Word, relative to its size (Times New Roman, Arial: about 1.15).</summary>
+    private const double LineHeight = 1.15;
+
+    /// <summary>The paragraph of an empty cell: as small as the table's smallest text, so the row keeps the PDF's height.</summary>
+    private static HParagraph EmptyCellParagraph(double size) => new()
+    {
+        Format = new HParaFormat(Before: 0, After: 0, LineSpacing: new HLineSpacing(HLineSpacingKind.AtLeast, Hwp(size))),
+        MarkFormat = new HCharFormat(Size: (int)(Math.Round(size * 2) * 50)),
+    };
 
     /// <summary>Two pictures next to each other: they overlap over at least half the height of the smaller one.</summary>
     private static bool SideBySide(Item a, Item b) =>
