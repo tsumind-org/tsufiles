@@ -423,8 +423,10 @@ vẫn cần Microsoft Office đã cài (`Office/MicrosoftOfficeConverter.cs`, CO
       khổ dọc 3 trang) hoặc tăng độ phủ ngang - cần thử trước khi chọn
 - [ ] Bảng tính: chữ tràn sang ô trống bên cạnh (Excel hiện, ta cắt) và số trang ("BC ngay 13…": Excel 15 trang, ta 96; thu hồi 0,854; "Vinhhoa"
       thiếu dòng tiêu đề 0,934)
-- [ ] Bảng tính: **dấu phân cách số theo vùng Windows** - Excel trên máy vi-VN in `2.370` / `3,0`, `NumberFormatter` in `2,370` / `3.0` ("Báo cáo An
-      Lợi" 0,891). Sản phẩm chỉ tiếng Việt (ADR-0021) ⇒ cân nhắc định dạng vi-VN (ảnh hưởng mọi đường ra bảng tính, cần ADR nhỏ)
+- [x] (14/12, [ADR-0013](adr/0013-dau-phan-cach-so-tieng-viet-tren-trang-in.md)) Bảng tính: **dấu phân cách số** - Excel trên máy vi-VN in
+      `2.370` / `3,0`, `NumberFormatter` in `2,370` / `3.0` ("Báo cáo An Lợi" 0,891). Đã sửa: `SheetDocument.Shown` in số theo dấu tiếng Việt
+      (cố định, không đọc vùng Windows) khi dựng tài liệu; chữ ô trong bộ đọc + CSV giữ dấu bất biến; chữ tệp mang theo (ODS, trường CSV) giữ
+      nguyên. Test `SheetNumberTests`
 - [ ] **Độ rộng chữ tiếng Việt cho rhwp**: đưa bảng độ rộng phông thật (đọc từ tệp phông máy) vào HWPX hoặc bù khoảng chữ theo phông,
       mục tiêu cùng số trang >= 18/20 và F1 > 0,6 trên bộ đo trên
 - [x] (13/12, [ADR-0012](adr/0012-bo-doc-doc-rtf-dung-san.md) **đề xuất**: DocSharp.Binary.Doc + DocSharp.Docx RtfToDocx, MIT, C# thuần,

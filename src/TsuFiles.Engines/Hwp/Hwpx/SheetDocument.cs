@@ -4,6 +4,7 @@
 // Layout choices, since a sheet has no page of its own: A4 with narrow margins, landscape when the columns are much
 // wider than a portrait page, columns (and text) scaled down to fit the width like "Fit all columns on one page",
 // light grey grid lines where cells have no border, the rows to repeat at the top (or frozen top rows) on every page.
+// Numbers show Vietnamese separators ("2.370", "3,0"), as Excel prints them on a vi-VN Windows (ADR-0013).
 
 using TsuFiles.Engines.Office.Sheets;
 
@@ -41,6 +42,22 @@ internal static class SheetDocument
             return (null, null);
         var eastAsian = RhwpFonts.Language(text) != "" && !RhwpFonts.IsEastAsian(fontName) ? EastAsianDefault : null;
         return (fontName, eastAsian);
+    }
+
+    private static readonly NumberFormatter Invariant = new();
+    private static readonly NumberFormatter Vietnamese = new(culture: NumberFormatter.Vietnamese);
+
+    /// <summary>
+    /// What a person reads in the cell: a number in the reader's own text ("2,370.5" under "#,##0.0") with
+    /// Vietnamese separators ("2.370,5"). Text a file brought along (an ODS cell, a CSV field like "3.0"), rich text
+    /// and TRUE / FALSE stay as they are.
+    /// </summary>
+    internal static string Shown(SheetCell cell)
+    {
+        if (cell is not { IsNumber: true, Value: { } value, IsBoolean: false, Runs: null }
+            || Invariant.Format(value, cell.NumberFormat) != cell.Text)
+            return cell.Text;
+        return Vietnamese.Format(value, cell.NumberFormat);
     }
 
     public static HDocument Build(Workbook book)
@@ -186,7 +203,7 @@ internal static class SheetDocument
         var paragraph = new HParagraph { Format = new HParaFormat(Align: align), MarkFormat = new HCharFormat(Size: size) };
         // A rich text cell keeps each run's font ("(Kèm theo Công văn…)" in italic under a bold title); a run
         // without a font of its own is in the cell's.
-        var runs = value?.Runs ?? [new CellRun(value?.Text ?? "", null)];
+        var runs = value?.Runs ?? [new CellRun(value is null ? "" : Shown(value), null)];
         var linePercent = 0.0;
         foreach (var run in runs)
         {

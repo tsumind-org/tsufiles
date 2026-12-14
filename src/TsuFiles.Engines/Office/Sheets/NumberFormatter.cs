@@ -1,14 +1,28 @@
 // Excel number formats → the text a cell shows, shared by the XLSX, XLS and ODS readers so a value looks the same
 // whichever file it came from. Formatting is done by ExcelNumberFormat (MIT); dates are Excel serial days.
+//
+// Cell text is kept with the invariant separators ("2,370.5"), as CSV and other machine-read outputs need; what a
+// person reads (a sheet on a PDF page) goes through Vietnamese separators ("2.370,5"), as Excel prints on a vi-VN
+// Windows: in a format code "," and "." stand for the regional separators (ADR-0013).
 
+using System.Collections.Concurrent;
 using System.Globalization;
 using ExcelNumberFormat;
 
 namespace TsuFiles.Engines.Office.Sheets;
 
-/// <summary>Formats cell values with Excel number format codes; parsed formats are cached per instance.</summary>
-internal sealed class NumberFormatter(bool date1904 = false)
+/// <summary>
+/// Formats cell values with Excel number format codes; parsed formats are cached per instance (safe to share
+/// between threads).
+/// </summary>
+/// <param name="culture">Separators to show; null = invariant ("1,234.5").</param>
+internal sealed class NumberFormatter(bool date1904 = false, CultureInfo? culture = null)
 {
+    /// <summary>Vietnamese separators ("1.234,5", "12,5%"); dates and month names stay invariant.</summary>
+    public static readonly CultureInfo Vietnamese = VietnameseSeparators();
+
+    private readonly CultureInfo _culture = culture ?? CultureInfo.InvariantCulture;
+
     /// <summary>Built-in number formats (ECMA-376 18.8.30); 14 uses the ISO date order most locales read.</summary>
     public static readonly IReadOnlyDictionary<int, string> BuiltInFormats = new Dictionary<int, string>
     {
@@ -42,7 +56,10 @@ internal sealed class NumberFormatter(bool date1904 = false)
         [49] = "@",
     };
 
-    private readonly Dictionary<string, NumberFormat> _formats = [];
+    /// <summary>Most format codes kept; a workbook has a few dozen, the cap only bounds a shared instance.</summary>
+    private const int MaxCached = 4096;
+
+    private readonly ConcurrentDictionary<string, NumberFormat> _formats = new(StringComparer.Ordinal);
 
     /// <summary>True for a missing format or "General" (any case).</summary>
     public static bool IsGeneral(string? format) =>
@@ -52,14 +69,14 @@ internal sealed class NumberFormatter(bool date1904 = false)
     public string Format(double value, string? format)
     {
         if (IsGeneral(format) || Parse(format!) is not { } parsed)
-            return General(value);
+            return General(value, _culture);
         try
         {
-            return parsed.Format(value, CultureInfo.InvariantCulture, date1904);
+            return parsed.Format(value, _culture, date1904);
         }
         catch (Exception ex) when (ex is ArgumentException or FormatException or OverflowException)
         {
-            return General(value);
+            return General(value, _culture);
         }
     }
 
@@ -70,17 +87,31 @@ internal sealed class NumberFormatter(bool date1904 = false)
     private NumberFormat? Parse(string format)
     {
         if (!_formats.TryGetValue(format, out var parsed))
-            _formats[format] = parsed = new NumberFormat(format);
+        {
+            if (_formats.Count >= MaxCached)
+                _formats.Clear();
+            parsed = _formats.GetOrAdd(format, static code => new NumberFormat(code));
+        }
         return parsed.IsValid ? parsed : null;
     }
 
     /// <summary>Excel's General format: up to 11 significant characters, no trailing zeros.</summary>
-    public static string General(double value)
+    public static string General(double value, CultureInfo? culture = null)
     {
+        culture ??= CultureInfo.InvariantCulture;
         if (value == Math.Floor(value) && Math.Abs(value) < 1e11)
-            return value.ToString("0", CultureInfo.InvariantCulture);
-        var text = value.ToString("G10", CultureInfo.InvariantCulture);
-        return text.Contains('E') ? value.ToString("0.#####E+00", CultureInfo.InvariantCulture) : text;
+            return value.ToString("0", culture);
+        var text = value.ToString("G10", culture);
+        return text.Contains('E') ? value.ToString("0.#####E+00", culture) : text;
+    }
+
+    private static CultureInfo VietnameseSeparators()
+    {
+        var culture = (CultureInfo)CultureInfo.InvariantCulture.Clone();
+        var number = culture.NumberFormat;
+        number.NumberDecimalSeparator = number.PercentDecimalSeparator = number.CurrencyDecimalSeparator = ",";
+        number.NumberGroupSeparator = number.PercentGroupSeparator = number.CurrencyGroupSeparator = ".";
+        return CultureInfo.ReadOnly(culture);
     }
 
     /// <summary>
