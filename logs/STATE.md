@@ -22,6 +22,7 @@
 
 ## Hàng đợi task (làm từ trên xuống)
 
+- [ ] ⚡ 14/12: **Bản `v26.12.1401` (BuildNumber 5)** - bản vá OCR #311 + TG5 #304-#313: PR phát hành mở, sau gộp gắn thẻ ⇒ bản nháp; 👤 ký `SHA256SUMS` + Publish.
 - [ ] ⚡ **Phát hành bản vá OCR (#311)**: 26.12.1201 lỗi "Không có bộ xử lý nào thực hiện được chuyển đổi này (pdf → docx)" với PDF có trang scan trên máy
       CHƯA cài Tesseract (tự bật OCR của #271 không kiểm engine). Đã sửa ở `main` 14/12; cần bản phát hành kế (👤 ký + Publish) để tới người dùng.
       Tạm thời: người dùng cài Tesseract OCR trong Bộ xử lý. AKB ISS ghi dưới tsufiles.
