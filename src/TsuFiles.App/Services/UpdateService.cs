@@ -72,10 +72,11 @@ public sealed partial class UpdateService : ObservableObject
 
     /// <summary>
     /// Setup with no window at all (APP_INTEGRITY.md 2.7 bước 3): no wizard, no progress window, no message box. Updates
-    /// keep the earlier choices anyway, and Setup starts TsuFiles again when it is done (--background --whats-new), which
-    /// reopens what was on screen (<see cref="UpdateResume"/>).
+    /// keep the earlier choices anyway. /RELAUNCH tells Setup the app's own updater started it, so it starts TsuFiles again
+    /// when it is done (--background --whats-new, APP_INTEGRITY.md 2.7.2, HD-0214), which reopens what was on screen
+    /// (<see cref="UpdateResume"/>).
     /// </summary>
-    internal const string InstallerArguments = "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART";
+    internal const string InstallerArguments = "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /RELAUNCH";
 
     /// <summary>
     /// Runs after the installer is downloaded and verified, right before it starts (Setup closes TsuFiles): the app asks

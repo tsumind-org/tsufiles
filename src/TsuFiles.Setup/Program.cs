@@ -151,7 +151,7 @@ internal static class Program
         {
             result = runner.Install(choices, new SyncProgress<SetupProgress>(_ => { }));
             exitCode = result.Succeeded ? ExitOk : ExitFailed;
-            launch = result.Launch;
+            launch = UpdateRelaunch.Plan(result, silent: true, options.Relaunch);
         }
         else
         {
@@ -163,7 +163,7 @@ internal static class Program
             RunWindow(model, texts, options.Ui == SetupUi.Silent);
             result = model.Result;
             exitCode = model.ExitCode;
-            launch = options.Ui == SetupUi.Silent ? result?.Launch : model.Launch;
+            launch = options.Ui == SetupUi.Silent ? UpdateRelaunch.Plan(result, silent: true, options.Relaunch) : model.Launch;
         }
 
         if (result is { Succeeded: false } failed && options.IsSilent)
