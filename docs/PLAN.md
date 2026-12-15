@@ -488,9 +488,16 @@ Chủ dự án báo (ảnh Word 14/12, `2324_UBND-VP`): sau khi chuyển sang Wo
       "Times New Roman Bold,Bold" → "Times New Roman"; DOCX ghi viền đoạn (`w:pBdr`). Test `PdfFlowingFitTests`, `FlowingWordLayoutTests`
 - [ ] Liền mạch: khung/hình vẽ trang trí (hộp màu, khung chữ không phải bảng) chưa giữ - chỉ ảnh hưởng ấn phẩm thiết kế (tờ rơi); làm khi
       có mẫu văn bản hành chính cần
-- [ ] Chất lượng OCR trong ô bảng: Tesseract đọc ngang qua cột ("thôngtin | khoản 7 Điều | Riềng") ⇒ nhận dạng lại từng ô (cắt ảnh theo ô,
-      `--psm 6`) khi trang có bảng; dính chữ thiếu dấu cách ("Kếtnối")
-- [ ] Đường kẻ ngắn dưới quốc hiệu/tên cơ quan ở trang scan → viền dưới đoạn
+- [x] (15/12) Chất lượng OCR trong ô bảng: trang scan có bảng kẻ ⇒ Tesseract đọc trang đã xoá bảng + từng ô riêng (`--psm 6`, một lượt
+      chạy cho mọi ô) rồi ghép lớp chữ đúng chỗ (`TableCellPictures`, lưới ô từ `ScanCells` = cùng bộ dò bảng của bộ đọc); viền ô dò theo đường
+      kẻ nghiêng thật, phần nhô của đường kẻ bị xoá; Tesseract lỗi ⇒ đọc cả trang như cũ. Bộ đọc: cỡ chữ OCR trong ô đồng đều, dòng sau bắt đầu
+      chữ thường và dòng trước không kết câu ⇒ cùng đoạn. `2324_UBND-VP`: "Kếtnối với Hệ thống / giámsá," → "Kết nối với Hệ thống giám sát,
+      đo lường..." liền đoạn; còn sai dấu lẻ của Tesseract ("tính An Giang") và dính chữ ngoài bảng ("côngnghệ"). Test `ScanTableOcrTests`
+      (gồm Tesseract thật khi có)
+- [x] (15/12) Đường kẻ ngắn dưới quốc hiệu/tên cơ quan ở trang scan → viền dưới đoạn (đã có từ #323 qua `LoneRules`). Sửa lỗi #323 chưa phát
+      hành: chân chữ scan dính nhau bị nhận là đường kẻ ⇒ viền dưới giả dưới hàng trăm đoạn (`ScanRules.IsPrint`: mực cao hơn nét kẻ trên
+      > 15% chiều dài = dòng chữ). Số viền dưới đoạn trên 5 văn bản scan: 13nd 137 → 6, 154-cp 40 → 1, 59-cp 35 → 5, 2324 3 → 1, BC 2 → 2
+      (còn lại đều là kẻ thật dưới quốc hiệu/tên cơ quan/trích yếu)
 
 Nghiệm thu: PDF scan sang Word mở bằng Word (cả giao diện tối) không có text box, chữ đọc được và sửa được, bảng là bảng Word; test tự động.
 

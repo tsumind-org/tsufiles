@@ -282,6 +282,15 @@ internal sealed partial class PdfDocumentReader
         return bestCount >= 3 ? bestPitch : 0;
     }
 
+    /// <summary>
+    /// Recognized print that goes on in the middle of a sentence: the line starts with a small letter and the one before
+    /// it ended without a stop. Where a line of a scan ends is only roughly known, and the narrow columns of a table leave
+    /// room for one more short word on many lines.
+    /// </summary>
+    private static bool RunsOn(TextLine previous, TextLine line) =>
+        line.First.Recognized && previous.Last.Recognized && char.IsLower(line.First.Text[0]) && !ListStart.IsMatch(line.First.Text)
+        && previous.Last.Text[^1] is not ('.' or ';' or ':' or '!' or '?');
+
     /// <param name="textLeft">Where the leftmost line of the text (the page or the cell) starts.</param>
     private static bool StartsParagraph(Item item, TextLine line, double textLeft)
     {
@@ -312,6 +321,9 @@ internal sealed partial class PdfDocumentReader
         if (listItem && head.Tabs.Count == 0 && Math.Abs(line.Left - head.Left) <= 0.3 * em && head.Left > textLeft + 0.8 * em
             && (item.Lines.Count == 1 || bodyLeft < head.Left - 0.3 * em))
             return true;
+
+        if (RunsOn(last, line))
+            return false;
 
         // The previous line ended although the next word would have fitted: the paragraph ended there.
         var right = Math.Max(item.Right, line.Right);

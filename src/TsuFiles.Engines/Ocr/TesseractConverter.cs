@@ -5,7 +5,8 @@
 // (PdfDocumentReader reads the layer when the preset asks for OCR).
 //
 // A PDF keeps its pages that already have text (born-digital pages are never turned into pictures); only pages
-// without any are rendered at 300 dpi and recognized, page by page, at most four at a time. A small picture (a
+// without any are rendered at 300 dpi and recognized, page by page, at most four at a time. The cells of a ruled table
+// are recognized one by one (TableCellPictures): read across, its columns ran into each other. A small picture (a
 // screenshot) is read from a copy at twice its size, as its letters are too small for Tesseract (#138); the page still
 // shows the picture itself, with the words in their places on it. The language data comes from OcrLanguages,
 // downloaded the first time a language is used, and is copied into the job's folder so Tesseract reads only it. A
@@ -100,7 +101,7 @@ public sealed class TesseractConverter : IConverter, IScanDetector
             return [];
         if (step.From == "pdf")
         {
-            await RecognizePdfAsync(step, scratch, output, Runs, (picture, page, token) => ocr.ToPdfAsync(picture, page, Dpi, token),
+            await RecognizePdfAsync(step, scratch, output, Runs, (picture, page, token) => ocr.PageToPdfAsync(picture, page, Dpi, Dpi, token),
                 progress, cancellationToken);
         }
         else
@@ -116,7 +117,7 @@ public sealed class TesseractConverter : IConverter, IScanDetector
             }
             else
             {
-                await ocr.ToPdfAsync(picture, "page", HasResolution(step.InputPath) ? null : Dpi, cancellationToken);
+                await ocr.PageToPdfAsync(picture, "page", HasResolution(step.InputPath) ? null : Dpi, SinglePageDpi(Path.Combine(scratch, picture)), cancellationToken);
                 File.Move(Path.Combine(scratch, "page.pdf"), output, overwrite: true);
             }
         }
@@ -411,6 +412,26 @@ public sealed class TesseractConverter : IConverter, IScanDetector
     }
 
     /// <summary>
+    /// The resolution of a picture of one page (<see cref="PictureDpi"/>), or null when its tables are not read cell by
+    /// cell: a TIFF of several pages, or a file ImageMagick cannot read.
+    /// </summary>
+    private static double? SinglePageDpi(string path)
+    {
+        try
+        {
+            if (MagickImageInfo.ReadCollection(path).Skip(1).Any())
+                return null;
+            using var image = new MagickImage();
+            image.Ping(path);
+            return Math.Max(PictureDpi(image), LeastCredibleDpi);
+        }
+        catch (MagickException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>
     /// A picture whose short side is under this many pixels is enlarged before recognition. Tesseract reads text best
     /// when its letters are about 20–30 pixels tall (its guidance: accuracy drops below 10 pt at 300 dpi, rapidly below
     /// 8 pt). Screenshots and pictures saved from the web are made at screen resolution, where body text is 10–16
@@ -537,15 +558,54 @@ public sealed class TesseractConverter : IConverter, IScanDetector
     private sealed record Run(string Executable, string Folder, string Languages)
     {
         /// <summary>
+        /// Reads a page's picture and writes <c>{outputBase}.pdf</c>. A page with ruled tables is read in two runs: the
+        /// page without them, then every cell on its own (<see cref="TableCellPictures"/>).
+        /// </summary>
+        /// <param name="dpi">The resolution Tesseract is told, null for the one the picture declares.</param>
+        /// <param name="pictureDpi">The picture's resolution; null reads the page in one run, tables and all.</param>
+        public async Task PageToPdfAsync(string picture, string outputBase, int? dpi, double? pictureDpi, CancellationToken cancellationToken)
+        {
+            var tables = pictureDpi is { } resolution ? TableCellPictures.Write(Folder, picture, outputBase, resolution) : null;
+            if (tables is null)
+            {
+                await ToPdfAsync(picture, outputBase, dpi, cancellationToken);
+                return;
+            }
+            var told = (int)Math.Round(pictureDpi!.Value);
+            var read = false;
+            try
+            {
+                await ToPdfAsync(tables.Page, outputBase + "-text", told, cancellationToken, textOnly: true);
+                await ToPdfAsync(tables.List, outputBase + "-cells", told, cancellationToken, textOnly: true, oneBlock: true);
+                tables.Compose(PdfPictures.Readable(Path.Combine(Folder, picture), Folder), Path.Combine(Folder, outputBase + "-text.pdf"),
+                    Path.Combine(Folder, outputBase + "-cells.pdf"), tables.Width * 72 / pictureDpi.Value, tables.Height * 72 / pictureDpi.Value,
+                    Path.Combine(Folder, outputBase + ".pdf"));
+                read = true;
+            }
+            catch (Exception ex) when (ex is InvalidOperationException or InvalidDataException)
+            {
+                // A Tesseract that does not take a list of pictures, or skips one of them: the page is read whole, below.
+            }
+            foreach (var file in Directory.GetFiles(Folder, outputBase + "-*"))
+                File.Delete(file);
+            if (!read)
+                await ToPdfAsync(picture, outputBase, dpi, cancellationToken);
+        }
+
+        /// <summary>
         /// Reads <paramref name="input"/> and writes <c>{outputBase}.pdf</c>, both names in <see cref="Folder"/>; with
         /// <paramref name="textOnly"/> the page has only the invisible text, not the picture (Tesseract 3.05 and later).
+        /// <paramref name="oneBlock"/>: the picture is one block of text (<c>--psm 6</c>), not a page to be laid out.
         /// </summary>
-        public async Task ToPdfAsync(string input, string outputBase, int? dpi, CancellationToken cancellationToken, bool textOnly = false)
+        public async Task ToPdfAsync(string input, string outputBase, int? dpi, CancellationToken cancellationToken, bool textOnly = false,
+            bool oneBlock = false)
         {
             // tessedit_create_pdf instead of the "pdf" config file, which lives in Tesseract's own tessdata folder.
             List<string> args = [input, outputBase, "--tessdata-dir", "tessdata", "-l", Languages, "-c", "tessedit_create_pdf=1"];
             if (textOnly)
                 args.AddRange(["-c", "textonly_pdf=1"]);
+            if (oneBlock)
+                args.AddRange(["--psm", "6"]);
             if (dpi is { } value)
                 args.AddRange(["--dpi", value.ToString(System.Globalization.CultureInfo.InvariantCulture)]);
             var result = await ProcessRunner.RunAsync(Executable, args, Timeout, cancellationToken, workingDirectory: Folder, environment: Environment);

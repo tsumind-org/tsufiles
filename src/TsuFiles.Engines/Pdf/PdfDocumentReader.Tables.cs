@@ -239,8 +239,28 @@ internal sealed partial class PdfDocumentReader
             tables.Add(table);
             var taken = table.Cells.SelectMany(c => c.Words).ToHashSet();
             words.RemoveAll(taken.Contains);
+            foreach (var cell in table.Cells)
+                EvenSizes(cell.Words);
         }
         return tables;
+    }
+
+    /// <summary>
+    /// Gives the recognized words of a cell one size, their median, where they are about that size. A line's size is
+    /// measured from its words' widths, or is Tesseract's guess without the font; in a narrow column a line has two or three
+    /// words, and a line read as 16 pt among 13 pt ones became a paragraph of its own.
+    /// </summary>
+    private static void EvenSizes(List<TextWord> words)
+    {
+        var sizes = words.Where(w => w.Recognized).Select(w => w.Size).ToList();
+        if (sizes.Count == 0)
+            return;
+        var size = Median(sizes);
+        for (var i = 0; i < words.Count; i++)
+        {
+            if (words[i].Recognized && Math.Abs(words[i].Size - size) <= 0.35 * size)
+                words[i] = words[i] with { Size = size, Format = words[i].Format with { Size = (int)Math.Round(size * 100) } };
+        }
     }
 
     /// <summary>Groups of rules that touch each other (a horizontal and a vertical rule crossing or meeting).</summary>
@@ -333,10 +353,13 @@ internal sealed partial class PdfDocumentReader
         return covered >= 0.5 * length ? best : null;
     }
 
-    /// <summary>The table a grid of rules draws, with the words in its cells; null when it does not look like one.</summary>
+    /// <summary>The cells a grid of rules draws: its column and row edges, and the cell (index) each unit belongs to.</summary>
+    private sealed record CellGrid(List<double> Columns, List<double> Rows, int[,] Owner, List<RuledCell> Cells);
+
+    /// <summary>The cells of a grid of rules, still without words; null when the rules draw no table.</summary>
     /// <param name="scan">The rules come from a scan's pixels: a boxed row of three or more columns is a table too (the
     /// rest of a table from the page before), as a scan has no drawing that would look like one.</param>
-    private static RuledTable? Table(List<Rule> group, List<TextWord> words, List<(PdfRectangle Bounds, string Color)> shades, bool scan = false)
+    private static CellGrid? CellsOf(List<Rule> group, bool scan)
     {
         var extent = Extent(group);
         var horizontal = group.Where(r => r.Horizontal).ToList();
@@ -395,6 +418,19 @@ internal sealed partial class PdfDocumentReader
         }
         if (cells.Count < 4 && (cells.Select(c => c.Row).Distinct().Count() < 2 || cells.Select(c => c.Column).Distinct().Count() < 2))
             return null;
+        return new CellGrid(xs, ys, owner, cells);
+    }
+
+    /// <summary>The table a grid of rules draws, with the words in its cells; null when it does not look like one.</summary>
+    /// <param name="scan">The rules come from a scan's pixels (<see cref="CellsOf"/>).</param>
+    private static RuledTable? Table(List<Rule> group, List<TextWord> words, List<(PdfRectangle Bounds, string Color)> shades, bool scan = false)
+    {
+        if (CellsOf(group, scan) is not { } grid)
+            return null;
+        var (xs, ys, owner, cells) = grid;
+        var (rows, columns) = (ys.Count - 1, xs.Count - 1);
+        var horizontal = group.Where(r => r.Horizontal).ToList();
+        var vertical = group.Where(r => !r.Horizontal).ToList();
 
         // Words by their centre; a rule through the middle of a word means this is no table around text. Except a word
         // that runs on past its cell's right rule: a spreadsheet cuts long text off at the cell (the PDF only clips the
