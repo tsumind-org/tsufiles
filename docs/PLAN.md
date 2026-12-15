@@ -453,6 +453,17 @@ vẫn cần Microsoft Office đã cài (`Office/MicrosoftOfficeConverter.cs`, CO
       nguyên. Test `SheetNumberTests` (#313)
 - [ ] **Độ rộng chữ tiếng Việt cho rhwp**: đưa bảng độ rộng phông thật (đọc từ tệp phông máy) vào HWPX hoặc bù khoảng chữ theo phông,
       mục tiêu cùng số trang >= 18/20 và F1 > 0,6 trên bộ đo trên
+- [x] (15/12) **Văn bản hành chính DOCX qua rhwp - bố cục** (đo lại bộ 12 DOCX bằng `rhwp.exe` Windows, F1 nét mực chấm bằng pdfium):
+      bù khoảng chữ có sẵn đã đủ cho chữ Việt dựng sẵn (lớp chữ >= 0,995), F1 thấp do LỆCH DỌC/NGẮT DÒNG. Đã sửa: (a) `secPr` vào đoạn neo
+      của bảng đầu tiên (đoạn rỗng riêng đẩy trang 1 xuống một dòng); (b) bảng DOCX `Tight` (bỏ 5 mm + dòng trống dưới bảng); (c) phông
+      ghi kèm kiểu ("Times New Roman Bold") → họ phông + đậm/nghiêng (`RhwpInput.ApplyStyledFaces`); (d) `atLeast` không thấp hơn dòng tự
+      nhiên của phông (14 pt Times: 16,1 pt); (e) khoảng giữa hai đoạn lấy số lớn hơn như Word, trừ khi tệp bật
+      `doNotUseHTMLParagraphAutoSpacing`; (f) đoạn căn đều: lề phải trả lại một dấu cách (rhwp tính dấu cách cuối dòng vào bề rộng;
+      `RhwpInput.Justify`). Thử nén dấu cách (`condense` 10-25%): ra thiếu 1 trang ở công văn ⇒ bỏ. Kết quả 12 DOCX: F1 0,510 → **0,588**,
+      cùng số trang 7/12 → **9/12**. Còn: (1) vùng đầu trang ẩn ở trang 1 (`titlePg`, số trang từ trang 2 - Nghị định 30) vẫn chiếm chỗ
+      ~0,3 inch ở trang 1 (HWPX chỉ một vùng đầu trang cho cả section); (2) chữ NGHIÊNG ngắt dòng sớm hơn Word ("DU THAO" 2/3 trang) -
+      giả thuyết: rhwp dàn chữ nghiêng theo bề rộng chữ thường; (3) dòng chấm "……" ngắn hơn Word; số trang đầu trang "Ke hoach" lệch trái,
+      sai phông. Bảng tính: "Báo cáo thống kê đối khớp" 3/6 trang, thu hồi 0,915 trên cả `main` (khác lượt 14/12) - cần xem riêng
 - [x] (13/12, [ADR-0012](adr/0012-bo-doc-doc-rtf-dung-san.md) **đề xuất**: DocSharp.Binary.Doc + DocSharp.Docx RtfToDocx, MIT, C# thuần,
       không gọi mạng ở hai gói này) Nghiên cứu bộ đọc DOC/RTF dựng sẵn (.NET, giấy phép MIT/BSD, an toàn bộ nhớ, fuzz) để DOC/RTF → DOCX/PDF không cần
       LibreOffice - ADR trước khi chọn thư viện

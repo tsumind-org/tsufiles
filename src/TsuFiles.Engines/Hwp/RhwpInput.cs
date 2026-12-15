@@ -19,6 +19,8 @@
 // - Equation lines (#143): in paragraphs without stored lines (Word equations written by TsuFiles) rhwp draws a fraction,
 //   matrix or sum partly below its line, over the next line. Those paragraphs get the overhang as space after them.
 //
+// - Justified lines (RhwpInput.Justify): broken where Word breaks them, up to the right margin.
+//
 // - Floating pictures in headers and footers (#1152): rhwp's way with them left out what comes after them; see
 //   GroupFloatingHeaderPictures.
 //
@@ -93,6 +95,8 @@ internal static partial class RhwpInput
                     if (text.Length < 200_000)
                         text.Append(t.Value);
             lookup ??= RhwpFonts.Find;
+            if (ApplyStyledFaces(header, lookup))
+                changed["Contents/header.xml"] = header;
             if (ApplyFonts(header, text.ToString(), lookup))
                 changed["Contents/header.xml"] = header;
             if (WidenPunctuation(header, sections.Select(s => s.Xml).ToList(), lookup))
@@ -106,7 +110,7 @@ internal static partial class RhwpInput
             {
                 if (FixShapeSizes(xml) | NormaliseEquations(xml) | GroupFloatingHeaderPictures(xml) | ShowHeaderPictures(xml) | (fromHwp && AnchorTablesInCells(xml)))
                     changed[name] = xml;
-                if (SpaceEquationLines(xml, header))
+                if (SpaceEquationLines(xml, header) | FitJustifiedLines(xml, header, lookup))
                 {
                     changed[name] = xml;
                     changed["Contents/header.xml"] = header;
@@ -176,6 +180,75 @@ internal static partial class RhwpInput
             if (plan.TryGetValue((font.Slot, font.Face), out var replacement))
                 font.Element.SetAttributeValue("face", replacement);
         return plan.Count > 0;
+    }
+
+    /// <summary>
+    /// Font names that end in a style ("Times New Roman Bold", as some Word templates name the font of a heading): Word
+    /// draws them with the family's bold or italic face, rhwp finds no font of that name and drew the text with a
+    /// fallback of its own (the national motto of a Vietnamese official letter came out narrow, regular and unevenly
+    /// spaced). The family's name is written instead, and the character shapes whose Latin font it was get the style.
+    /// True when something changed.
+    /// </summary>
+    internal static bool ApplyStyledFaces(XDocument header, Func<string, InstalledFont?> lookup)
+    {
+        var styled = new Dictionary<string, (bool Bold, bool Italic)>(StringComparer.Ordinal); // LATIN font id → style
+        var changed = false;
+        foreach (var font in header.Descendants().Where(e => e.Name.LocalName == "font" && e.Parent?.Name.LocalName == "fontface"))
+        {
+            if (StyledFace((string?)font.Attribute("face") ?? "", lookup) is not { } found)
+                continue;
+            font.SetAttributeValue("face", found.Family);
+            if ((string?)font.Parent!.Attribute("lang") == "LATIN" && (string?)font.Attribute("id") is { } id)
+                styled[id] = (found.Bold, found.Italic);
+            changed = true;
+        }
+        foreach (var shape in header.Descendants().Where(e => e.Name.LocalName == "charPr"))
+        {
+            if ((string?)Child(shape, "fontRef")?.Attribute("latin") is not { } id || !styled.TryGetValue(id, out var style))
+                continue;
+            if (style.Italic)
+                AddFlag(shape, "italic");
+            if (style.Bold)
+                AddFlag(shape, "bold");
+        }
+        return changed;
+    }
+
+    /// <summary>The family and style a font name ending in style words stands for, or null when it names an installed family or none.</summary>
+    internal static (string Family, bool Bold, bool Italic)? StyledFace(string face, Func<string, InstalledFont?> lookup)
+    {
+        var words = face.Split(' ', StringSplitOptions.RemoveEmptyEntries).ToList();
+        bool bold = false, italic = false, stripped = false;
+        while (words.Count > 1)
+        {
+            var word = words[^1];
+            if (word.Equals("Bold", StringComparison.OrdinalIgnoreCase))
+                bold = true;
+            else if (word.Equals("Italic", StringComparison.OrdinalIgnoreCase) || word.Equals("Oblique", StringComparison.OrdinalIgnoreCase))
+                italic = true;
+            else if (!word.Equals("Regular", StringComparison.OrdinalIgnoreCase) && !word.Equals("Normal", StringComparison.OrdinalIgnoreCase))
+                break;
+            words.RemoveAt(words.Count - 1);
+            stripped = true;
+        }
+        if (!stripped || lookup(face) is { Family: { } own } && own.Equals(face, StringComparison.OrdinalIgnoreCase))
+            return null;
+        var family = string.Join(' ', words);
+        return lookup(family) is { Usable: true } ? (family, bold, italic) : null;
+    }
+
+    /// <summary>Adds an empty flag element (bold, italic) to a character shape, in the order 한글 writes them.</summary>
+    private static void AddFlag(XElement shape, string name)
+    {
+        if (Child(shape, name) is not null)
+            return;
+        string[] order = ["fontRef", "ratio", "spacing", "relSz", "offset", "italic", "bold"];
+        var rank = Array.IndexOf(order, name);
+        var flag = new XElement(shape.Name.Namespace + name);
+        if (shape.Elements().LastOrDefault(e => Array.IndexOf(order, e.Name.LocalName) is var k && k >= 0 && k < rank) is { } before)
+            before.AddAfterSelf(flag);
+        else
+            shape.AddFirst(flag);
     }
 
     /// <summary>

@@ -96,6 +96,31 @@ public class DocxLineHeightTests(EngineFixture fx) : IClassFixture<EngineFixture
     }
 
     [Fact]
+    public void At_least_is_never_less_than_the_line_of_the_font()
+    {
+        // 14 pt Times New Roman lines are 16.1 pt high in Word; rhwp took the 14 pt of the font size.
+        var paragraph = Assert.Single(Read(new DocxBuilder()
+            .Paragraph(P(R("at least", Times + "<w:sz w:val=\"28\"/>"), "<w:spacing w:line=\"240\" w:lineRule=\"atLeast\"/>"))));
+
+        Assert.Equal(new HLineSpacing(HLineSpacingKind.AtLeast, 1610), paragraph.Format.LineSpacing);
+    }
+
+    [Theory]
+    [InlineData(120, 120, "", 0)] // Word leaves 6 pt between the two, not 12
+    [InlineData(60, 200, "", 700)] // 10 pt: 3 under the first, 7 above the second
+    [InlineData(200, 60, "", 0)]
+    [InlineData(120, 120, "<w:compat><w:doNotUseHTMLParagraphAutoSpacing/></w:compat>", 600)]
+    public void Between_paragraphs_the_larger_spacing_counts(int after, int before, string settings, int expected)
+    {
+        var paragraphs = Read(new DocxBuilder { Settings = settings }
+            .Paragraph(P(R("first"), $"<w:spacing w:after=\"{after}\"/>"))
+            .Paragraph(P(R("second"), $"<w:spacing w:before=\"{before}\"/>")));
+
+        Assert.Equal(after * 5, paragraphs[0].Format.After);
+        Assert.Equal(expected, paragraphs[1].Format.Before);
+    }
+
+    [Fact]
     public void The_document_grid_counts_the_height_of_the_font()
     {
         // 12 pt of Calibri is 14.65 pt high: one cell of a 15 pt grid, where 130% (15.6 pt) would need two.
