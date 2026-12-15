@@ -2,7 +2,7 @@
 """Gộp các tệp cobertura của `dotnet test --collect "Code Coverage;Format=cobertura"` thành độ phủ dòng lệnh của mã sản phẩm.
 
 Một assembly xuất hiện trong nhiều lượt test; dòng tính là đã phủ khi BẤT KỲ lượt nào chạy qua. Không tính dự án test và mã sinh (obj/).
-Dùng: python3 -I tools/do-phu.py <thư mục kết quả> [--nguong 80]   (thoát 1 khi dưới ngưỡng, 2 khi không có số đo)
+Dùng: python3 -I tools/do-phu.py <thư mục kết quả> [--nguong 80]   (thoát 1 khi dưới ngưỡng, 2 khi thiếu số đo)
 """
 import argparse
 import glob
@@ -35,11 +35,16 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("thu_muc")
     p.add_argument("--nguong", type=float)
+    p.add_argument("--can", action="append", default=[], help="assembly bắt buộc có số đo (lặp lại được)")
     a = p.parse_args()
     dong = gop(glob.glob(os.path.join(a.thu_muc, "**", "*.cobertura.xml"), recursive=True))
     tong = sum(len(v) for v in dong.values())
     if not tong:
         print("Không có số đo độ phủ nào", file=sys.stderr)
+        return 2
+    thieu = [t for t in a.can if not dong.get(t.lower())]
+    if thieu:
+        print("Thiếu số đo của: " + ", ".join(thieu) + " - không tính tổng", file=sys.stderr)
         return 2
     print("| Assembly | Dòng | Đã phủ |\n| --- | ---: | ---: |")
     for ten, v in sorted(dong.items()):

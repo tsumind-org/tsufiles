@@ -13,6 +13,7 @@ on:
 
 permissions:
   contents: read
+  actions: read   # tải số đo của chính lần chạy này
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -20,9 +21,26 @@ concurrency:
 
 jobs:
   do-phu:
-    name: Độ phủ test (Windows)
+    name: Đo (${{ matrix.phan }})
     runs-on: windows-latest
-    timeout-minutes: 180
+    timeout-minutes: 90
+    # Test giao diện chia ba như ci.yml (giữ bộ lọc khớp): một lượt đủ 2.004 test chạy xanh mà không sinh tệp số đo (16/12/2026).
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - phan: loi
+            du_an: TsuFiles.slnx
+            loc: FullyQualifiedName!~TsuFiles.App.Tests
+          - phan: ui-r-w
+            du_an: tests/TsuFiles.App.Tests
+            loc: FullyQualifiedName~TsuFiles.App.Tests.R|FullyQualifiedName~TsuFiles.App.Tests.W
+          - phan: ui-a-d
+            du_an: tests/TsuFiles.App.Tests
+            loc: FullyQualifiedName~TsuFiles.App.Tests.A|FullyQualifiedName~TsuFiles.App.Tests.B|FullyQualifiedName~TsuFiles.App.Tests.C|FullyQualifiedName~TsuFiles.App.Tests.D
+          - phan: ui-con-lai
+            du_an: tests/TsuFiles.App.Tests
+            loc: FullyQualifiedName!~TsuFiles.App.Tests.R&FullyQualifiedName!~TsuFiles.App.Tests.W&FullyQualifiedName!~TsuFiles.App.Tests.A&FullyQualifiedName!~TsuFiles.App.Tests.B&FullyQualifiedName!~TsuFiles.App.Tests.C&FullyQualifiedName!~TsuFiles.App.Tests.D
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -41,8 +59,9 @@ jobs:
         shell: pwsh
         run: ./build/fetch-fonts.ps1
 
+      # Setup đặt DebugType none: không có ký hiệu thì trình đo bỏ qua cả assembly.
       - name: Build
-        run: dotnet build TsuFiles.slnx --no-restore -c Release
+        run: dotnet build TsuFiles.slnx --no-restore -c Release -p:DebugType=portable
 
       - name: Restore Zig toolchain
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -62,25 +81,33 @@ jobs:
       - name: Test
         env:
           TSUFILES_TEST_EXIFTOOL: ${{ github.workspace }}\engines\exiftool\exiftool.exe
-        run: dotnet test TsuFiles.slnx --no-build -c Release --filter "FullyQualifiedName!~TsuFiles.App.Tests" --collect "Code Coverage;Format=cobertura" --results-directory TestResults
-
-      - name: Test UI
-        if: ${{ !cancelled() }}
-        run: dotnet test tests/TsuFiles.App.Tests --no-build -c Release --blame-hang-timeout 5m --collect "Code Coverage;Format=cobertura" --results-directory TestResults
-
-      - name: Tổng hợp độ phủ
-        if: ${{ !cancelled() }}
-        shell: bash
-        env:
-          PYTHONUTF8: '1'
-        run: |
-          set -o pipefail
-          python -I -X utf8 tools/do-phu.py TestResults | tee -a "$GITHUB_STEP_SUMMARY"
+          DU_AN: ${{ matrix.du_an }}
+          LOC: ${{ matrix.loc }}
+        run: dotnet test $env:DU_AN --no-build -c Release --filter "$env:LOC" --collect "Code Coverage;Format=cobertura" --results-directory TestResults
 
       - name: Lưu số đo
-        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: do-phu
+          name: do-phu-${{ matrix.phan }}
           path: TestResults/**/*.cobertura.xml
           if-no-files-found: error
+
+  tong-hop:
+    name: Độ phủ test
+    needs: do-phu
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Tải số đo
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" -p 'do-phu-*' -D so-do
+
+      - name: Tổng hợp độ phủ
+        run: |
+          set -o pipefail
+          python3 -I tools/do-phu.py so-do --can tsufiles --can tsufiles.setup --can tsufiles.core --can tsufiles.engines --can tsufiles-cli | tee -a "$GITHUB_STEP_SUMMARY"
