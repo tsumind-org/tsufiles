@@ -74,10 +74,11 @@ Stop-App
 Start-Process $app
 Confirm-That (Wait-Until { (Get-App).Count -ge 1 } 60) 'bản trước mở được'
 Start-Sleep -Seconds 15
-# Trạng thái updater của app ghi ngay trước khi chạy Setup (UpdateResume): đang mở cửa sổ ở trang Cài đặt.
+# Trạng thái updater của app ghi ngay trước khi chạy Setup (UpdateResume): đang mở cửa sổ ở trang Cấu hình sẵn
+# (khoá và thứ tự trang: MainWindowViewModel.Items).
 New-Item -ItemType Directory -Force -Path $data | Out-Null
 $resume = Join-Path $data 'update-resume.json'
-@{ v = 1; page = 'settings'; shown = $true; at = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds() } | ConvertTo-Json -Compress | Set-Content $resume -Encoding utf8NoBOM
+@{ v = 1; page = 'presets'; shown = $true; at = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds() } | ConvertTo-Json -Compress | Set-Content $resume -Encoding utf8NoBOM
 $before = @(Get-ChildItem $data -File | Where-Object Name -ne 'update-resume.json' | ForEach-Object Name)
 Invoke-Program $Setup $updater '2-cap-nhat.log'
 Confirm-That (Wait-Until { (Get-App).Count -ge 1 } 60) 'app tự mở lại sau cập nhật'
@@ -89,6 +90,14 @@ Confirm-That ($running[0].CommandLine -match '--whats-new') 'Setup mở app vớ
 Confirm-That ((Get-Item $app).VersionInfo.ProductVersion -like "$Version*") "app đang chạy là bản $Version"
 Confirm-That (-not (Test-Path $resume)) 'app đã đọc trạng thái cần khôi phục (dùng đúng một lần)'
 Confirm-That ((Get-Process -Id $running[0].ProcessId).MainWindowHandle -ne 0) 'cửa sổ chính mở lại'
+Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
+$window = [System.Windows.Automation.AutomationElement]::FromHandle((Get-Process -Id $running[0].ProcessId).MainWindowHandle)
+$isItem = [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::ControlTypeProperty, [System.Windows.Automation.ControlType]::ListItem)
+$selected = @(foreach ($item in $window.FindAll([System.Windows.Automation.TreeScope]::Descendants, $isItem)) {
+        $item.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Current.IsSelected
+    })
+Write-Host "   Trang đang chọn: thứ $([Array]::IndexOf($selected, $true) + 1) trong $($selected.Count)"
+Confirm-That ($selected.Count -ge 5 -and [Array]::IndexOf($selected, $true) -eq 4) 'mở lại đúng trang Cấu hình sẵn'
 Confirm-That (@($before | Where-Object { -not (Test-Path (Join-Path $data $_)) }).Count -eq 0) 'dữ liệu người dùng còn nguyên'
 try {
     Add-Type -AssemblyName System.Windows.Forms, System.Drawing
