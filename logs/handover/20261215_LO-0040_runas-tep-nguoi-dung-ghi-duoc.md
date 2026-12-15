@@ -3,7 +3,7 @@
 - **Mã phiếu**: LO-0040
 - **Từ**: `tsumind-org/tsumind-standards` (phiên điều phối, rà toàn hệ theo XD-0066 điểm 4) - **Đến**: `tsumind-org/tsufiles`
 - **Thời điểm**: 15/12/2026
-- **Trạng thái**: ĐANG XỬ LÝ (mã #324, #325 + thử thật #329 xong; chờ phát hành bản `required`, còn 👤 thử một lần hộp UAC)
+- **Trạng thái**: ĐANG XỬ LÝ (mã #324, #325, #336 + thử thật #329, #336 xong; chờ phát hành 26.12.1601 mức `required`, còn 👤 thử hộp UAC)
 - **Ưu tiên / hạn**: cao - lỗ hổng bảo mật (leo thang quyền cục bộ); sửa ở bản phát hành kế, trước mọi bản mới
 - **Liên quan**: XD-0066, XD-0066-BS1 (tsucwico), bộ quy ước `v13.95.0`, `INSTALL_LOCATIONS.md` v1.4.0 mục 1A.5 + 1B, `SECURITY_BASELINE.md` 12.4
 
@@ -48,3 +48,5 @@ chỉ các chỗ nâng quyền tệp nằm ở thư mục người dùng ghi đ�
 - **Thử thật 15/12/2026** (#329, runner Windows Server 2025): gỡ theo người dùng đạt; gỡ theo máy chạy từ bản sao trong `%ProgramData%` chỉ SYSTEM +
   Administrators ghi được, không có bản sao trong `%TEMP%`, thư mục cài + mục HKLM + bản sao tự dọn. Chưa phủ: nhánh xin nâng quyền (`Elevate`, hộp UAC) vì runner đã có quyền quản trị - mới có test đơn vị.
 - **Ghi chú cho phiên gửi**: đóng phiếu khi bản kế phát hành ở mức `required`.
+- **16/12/2026** (#336): hai rủi ro cùng loại đã sửa - thư mục cài theo máy ngoài Program Files chỉ quản trị sửa được (bản cài mới từ chối thư mục cha ai cũng
+  thay được); Setup nâng quyền ghi nhật ký + `/LAUNCHFILE` dưới quyền người đăng nhập. Thử thật trên runner Windows ĐẠT.

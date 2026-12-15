@@ -1,6 +1,6 @@
 # PHIẾU ĐIỀU PHỐI LG4 - Bỏ nhắc đăng nhập tự động, không thông báo làm phiền (toàn hệ)
 
-- **Mã phiếu**: 20261126-LG4 - **Từ**: điều phối `projects-82`, 26/11/2026 - **Trạng thái**: MỞ
+- **Mã phiếu**: 20261126-LG4 - **Từ**: điều phối `projects-82`, 26/11/2026 - **Trạng thái**: ĐÓNG 16/12/2026 - dòng tsufiles xong từ 26/11
 - **Thay thế**: `20261126-LG3` (nhắc đăng nhập bằng modal nổi) - LG3 ĐÓNG, không làm tiếp đợt 2.
 - **Quyết định chủ dự án (26/11/2026)**: mục tiêu và định hướng của mọi sản phẩm TsuDEV là **không quảng cáo, không
   thông báo làm phiền**. Bỏ hẳn cơ chế tự động hiện modal/thông báo nhắc đăng nhập tài khoản - kể cả tài khoản của nhà

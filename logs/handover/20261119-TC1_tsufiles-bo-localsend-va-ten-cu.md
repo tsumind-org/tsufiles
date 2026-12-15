@@ -3,7 +3,7 @@
 - **Mã phiếu**: 20261119-TC1 (phiếu con; phiếu tổng `~/projects/logs/handover/20261119-TC1_ten-goi-rieng-toan-he.md`)
 - **Từ**: phiên tsufiles-3c, 19/11/2026, theo yêu cầu trực tiếp của chủ dự án
 - **Đến**: phiên tsufiles (phiên này hoặc kế tiếp)
-- **Trạng thái**: MỞ - việc A XONG (#111, chờ CI/gộp); việc B SẴN SÀNG làm (lotus-share đã trả lời 19/11)
+- **Trạng thái**: ĐÓNG 16/12/2026 - việc A #111, việc B #119; còn 👤 thử thật trên Windows (STATE)
 
 ## 1. Nguồn gốc (đọc lại lịch sử 19/11)
 

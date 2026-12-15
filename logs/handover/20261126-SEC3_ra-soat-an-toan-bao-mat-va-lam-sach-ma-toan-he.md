@@ -1,6 +1,6 @@
 # PHIẾU ĐIỀU PHỐI SEC3 - Rà soát an toàn bảo mật thông tin + làm sạch mã + dọn GitHub (toàn hệ)
 
-- **Mã phiếu**: 20261126-SEC3 - **Từ**: phiên tsudev-CP0, 26/11/2026 - **Trạng thái**: MỞ
+- **Mã phiếu**: 20261126-SEC3 - **Từ**: phiên tsudev-CP0, 26/11/2026 - **Trạng thái**: ĐÓNG 16/12/2026 - #135, #139; cảnh báo tư thế ghi ở THREAT_MODEL 6.1
 - **Yêu cầu chủ dự án (26/11/2026)**: agent của MỌI dự án hệ TsuDEV rà soát/kiểm tra an toàn bảo mật thông tin cho
   repo của mình, gồm xử lý cảnh báo CodeQL và PR/nhánh trên GitHub, để mọi repo có mã sạch.
 - **Uỷ quyền**: agent của repo tự sửa, tự commit/push/mở PR/gộp khi CI xanh, tự đánh dấu cảnh báo đã KIỂM CHỨNG là

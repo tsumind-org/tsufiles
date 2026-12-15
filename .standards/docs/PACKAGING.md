@@ -1,4 +1,4 @@
-# PHÂN PHỐI VÀ CÀI ĐẶT BẰNG LỆNH (v1.6.2)
+# PHÂN PHỐI VÀ CÀI ĐẶT BẰNG LỆNH (v1.6.3)
 
 > Mọi app/tool TsuMIND có bản cài cho máy tính `SHOULD` cài được bằng **một lệnh terminal** qua trình quản lý gói
 > chính thống của từng hệ điều hành, với gói do chính TsuMIND đóng gói, ký và kiểm. Tài liệu này quy định kênh,
@@ -106,16 +106,16 @@ winget, Scoop, công thức Homebrew, cấu hình `nfpm` (deb/rpm) và khối "C
 ```json
 {
   "schema": 1,
-  "name": "tsudev-files",
+  "name": "tsumind-files",
   "winget": "tsumind.TsuFiles",
   "homepage": "https://files.tsumind.com",
   "license": "MIT",
   "description": { "vi": "Quản lý tệp nhanh, an toàn", "en": "Fast, secure file manager" },
   "assets": {
-    "windows-x64":  { "file": "tsudev-files-{version}-win-x64.zip",  "kind": "portable", "bin": "tsudev-files.exe" },
-    "linux-x64":    { "file": "tsudev-files-{version}-linux-x64.tar.gz", "kind": "tar", "bin": "tsudev-files" },
-    "linux-arm64":  { "file": "tsudev-files-{version}-linux-arm64.tar.gz", "kind": "tar", "bin": "tsudev-files" },
-    "macos-arm64":  { "file": "tsudev-files-{version}-osx-arm64.tar.gz", "kind": "tar", "bin": "tsudev-files" }
+    "windows-x64":  { "file": "tsumind-files-{version}-win-x64.zip",  "kind": "portable", "bin": "tsumind-files.exe" },
+    "linux-x64":    { "file": "tsumind-files-{version}-linux-x64.tar.gz", "kind": "tar", "bin": "tsumind-files" },
+    "linux-arm64":  { "file": "tsumind-files-{version}-linux-arm64.tar.gz", "kind": "tar", "bin": "tsumind-files" },
+    "macos-arm64":  { "file": "tsumind-files-{version}-osx-arm64.tar.gz", "kind": "tar", "bin": "tsumind-files" }
   },
   "channels": ["winget", "scoop", "apt", "rpm", "brew"]
 }

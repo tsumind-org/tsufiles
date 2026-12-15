@@ -2,7 +2,7 @@
 
 - **Mã phiếu**: 20261117-01
 - **Từ**: phiên tsufiles 16-17/11/2026 (tiếp nối phiên bị tắt đột ngột 16/11)
-- **Trạng thái**: MỞ (việc tiếp theo ở mục 2; #90-#94 đã gộp, website deploy `db06ecac`)
+- **Trạng thái**: ĐÓNG 16/12/2026 - S1/S2 đã phát hành từ 26.12.1101; app iOS gốc không làm (ADR-0009 bộ quy ước)
 
 ## 1. Đã làm
 

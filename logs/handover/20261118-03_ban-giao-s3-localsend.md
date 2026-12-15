@@ -2,7 +2,7 @@
 
 - **Mã phiếu**: 20261118-03
 - **Từ**: phiên tsufiles-3c, 18/11/2026 (tiếp nối phiếu `20261117-02`)
-- **Trạng thái**: MỞ (việc tiếp theo ở mục 2)
+- **Trạng thái**: ĐÓNG 16/12/2026 - S3 LocalSend đã gỡ theo TC1 (ADR-0004 mục 5)
 
 ## 1. Đã làm
 
