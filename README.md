@@ -37,6 +37,7 @@ gốc build: `gh attestation verify <tệp> -R tsumind-org/tsufiles` (bản tớ
 - Tải bản phát hành: <https://github.com/tsumind-org/tsufiles/releases/latest>
 - Báo lỗi / đề xuất: <https://github.com/tsumind-org/tsufiles/issues>
 - Báo lỗ hổng bảo mật: xem [SECURITY.md](SECURITY.md) (KHÔNG mở issue công khai)
+- Vai trò, cách quyết định và lộ trình: [docs/GOVERNANCE.md](docs/GOVERNANCE.md)
 - Ủng hộ tính năng mới: <https://tsumind.com/ung-ho?app=tsufiles>
 
 ## Điểm nổi bật

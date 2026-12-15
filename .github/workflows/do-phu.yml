@@ -1,0 +1,86 @@
+# TsuFiles (PLAN C1): đo độ phủ dòng lệnh của toàn bộ test trên Windows, hằng tuần. Không chặn PR; số đo ở Summary của lần chạy.
+# Trình đo có sẵn trong Microsoft.NET.Test.Sdk, không thêm gói phụ thuộc.
+name: Độ phủ test
+
+on:
+  schedule:
+    - cron: '23 4 * * 0'   # 11:23 Chủ nhật giờ Việt Nam
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/do-phu.yml
+      - tools/do-phu.py
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  do-phu:
+    name: Độ phủ test (Windows)
+    runs-on: windows-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+        with:
+          global-json-file: global.json
+          cache: true
+          cache-dependency-path: '**/packages.lock.json'
+
+      - name: Restore
+        run: dotnet restore TsuFiles.slnx --locked-mode
+
+      - name: Fonts
+        shell: pwsh
+        run: ./build/fetch-fonts.ps1
+
+      - name: Build
+        run: dotnet build TsuFiles.slnx --no-restore -c Release
+
+      - name: Restore Zig toolchain
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: build/.cache/zig-x86_64-windows-0.16.0
+          key: zig-0.16.0-x86_64-windows
+
+      - name: Build Explorer menu extension
+        timeout-minutes: 30
+        shell: pwsh
+        run: ./build/build-explorer-menu.ps1
+
+      - name: Fetch rhwp, 7-Zip and ExifTool
+        shell: pwsh
+        run: ./build/fetch-engines.ps1 -Only rhwp,7zip,exiftool
+
+      - name: Test
+        env:
+          TSUFILES_TEST_EXIFTOOL: ${{ github.workspace }}\engines\exiftool\exiftool.exe
+        run: dotnet test TsuFiles.slnx --no-build -c Release --filter "FullyQualifiedName!~TsuFiles.App.Tests" --collect "Code Coverage;Format=cobertura" --results-directory TestResults
+
+      - name: Test UI
+        if: ${{ !cancelled() }}
+        run: dotnet test tests/TsuFiles.App.Tests --no-build -c Release --blame-hang-timeout 5m --collect "Code Coverage;Format=cobertura" --results-directory TestResults
+
+      - name: Tổng hợp độ phủ
+        if: ${{ !cancelled() }}
+        shell: bash
+        env:
+          PYTHONUTF8: '1'
+        run: |
+          set -o pipefail
+          python -I -X utf8 tools/do-phu.py TestResults | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Lưu số đo
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: do-phu
+          path: TestResults/**/*.cobertura.xml
+          if-no-files-found: error

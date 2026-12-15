@@ -110,3 +110,17 @@ The exact answers submitted (status + justification per criterion) are in
 | `dynamic_analysis_unsafe` | N/A | Managed C# code; native engines are third-party binaries pinned by SHA-256 |
 | `dynamic_analysis_enable_assertions` | Met | Test builds run with assertions and `--blame-crash` |
 | `dynamic_analysis_fixed` | Met | Fuzz findings become regression tests |
+
+## Silver level (drafted 16/12/2026, not submitted yet)
+
+Answers are in [`best-practices.json`](best-practices.json). Silver is **not reachable yet**; these required criteria are open:
+
+| Criterion | State | What is missing |
+| --- | --- | --- |
+| `access_continuity` | Unmet | A second person with access to the GitHub organization, the domain and the signing keys (owner decision) |
+| `test_statement_coverage80` | not answered | Line coverage of the whole product, measured by `.github/workflows/do-phu.yml` (TsuFiles.Core alone: 89.4% on 16/12/2026) |
+| `build_repeatable` | not answered | Two builds of the same commit compared byte for byte |
+| `build_standard_variables` | not answered | `build/build-explorer-menu.ps1` does not read `CFLAGS`/`LDFLAGS` |
+
+`build_preserve_debug` and `hardening` are not answered either. Answered Unmet on purpose, all suggested or "should" criteria: `dco`,
+`bus_factor`, `crypto_algorithm_agility`, `crypto_used_network`, `version_tags_signed`.

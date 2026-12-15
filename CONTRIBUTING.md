@@ -29,7 +29,7 @@ file, so run the script on its NuGet pull requests too.
 
 ## Linux and macOS development
 
-Linux packages (x64, ARM64) are released like Windows; macOS stays a preview until it is notarized. Install .NET 10
+Linux and macOS packages are paused (ADR-0005, ADR-0008); the sections below are kept for when they resume. Install .NET 10
 and PowerShell 7, then build on the target OS. Supported package targets are `linux-x64`, `linux-arm64`, `osx-x64` and `osx-arm64`.
 
 ```sh
@@ -109,6 +109,11 @@ Read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) first. In short:
 - `tests/TsuFiles.App.Tests` - gesture state machine, donut geometry, translations and headless UI rendering.
   Screenshots of every page land in `tests/TsuFiles.App.Tests/bin/<config>/net10.0/screenshots` - attach them to
   UI pull requests.
+
+**Test policy (required):** a pull request that adds or changes functionality must add or update automated tests for it, and a bug
+fix must come with a test that fails without the fix. If something cannot be tested automatically (a real UAC prompt, for
+example), say so in the pull request and describe how you checked it. `.github/workflows/do-phu.yml` measures the line
+coverage of the whole suite every week.
 
 ## Pull requests
 
