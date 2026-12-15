@@ -187,19 +187,53 @@ internal sealed partial class PdfDocumentReader
             var scaleX = w / width;
             var scaleY = h / height;
             var result = new List<Rule>();
-            foreach (var (across, start, end, thickness) in Lines(dark, w, h, horizontal: true, (int)Math.Ceiling(MinLength * scaleX), MaxThickness * scaleY))
+            foreach (var (across, start, end, thickness, first, last) in Lines(dark, w, h, horizontal: true, (int)Math.Ceiling(MinLength * scaleX), MaxThickness * scaleY))
+            {
+                if (IsPrint(dark, w, h, start, end, first, last, thickness))
+                    continue;
                 result.Add(new Rule(true, height - (across + 0.5) / scaleY, start / scaleX, (end + 1) / scaleX, Math.Max(0.25, thickness / scaleY), "#000000", false));
-            foreach (var (across, start, end, thickness) in Lines(dark, w, h, horizontal: false, (int)Math.Ceiling(MinLength * scaleY), MaxThickness * scaleX))
+            }
+            foreach (var (across, start, end, thickness, _, _) in Lines(dark, w, h, horizontal: false, (int)Math.Ceiling(MinLength * scaleY), MaxThickness * scaleX))
                 result.Add(new Rule(false, (across + 0.5) / scaleX, height - (end + 1) / scaleY, height - start / scaleY, Math.Max(0.25, thickness / scaleX), "#000000", false));
             return result;
+        }
+
+        /// <summary>More than this share of a horizontal run with letters standing on it or hanging from it is print.</summary>
+        private const double MaxAttached = 0.15;
+
+        /// <summary>
+        /// The horizontal run is the feet (or the tops) of a line of print, not a rule: the serifs of scanned letters run
+        /// into each other, and decrees scanned at a low resolution got a rule under a hundred of their paragraphs (TG6).
+        /// Over a rule's whole length the ink is as high as the rule; over letters it rises with every stem.
+        /// </summary>
+        private static bool IsPrint(bool[] dark, int w, int h, int start, int end, int first, int last, double thickness)
+        {
+            var (inked, attached) = (0, 0);
+            for (var x = start; x <= end; x++)
+            {
+                var y = first;
+                while (y <= last && !dark[y * w + x])
+                    y++;
+                if (y > last)
+                    continue;
+                var (top, bottom) = (y, y);
+                while (top > 0 && dark[(top - 1) * w + x])
+                    top--;
+                while (bottom < h - 1 && dark[(bottom + 1) * w + x])
+                    bottom++;
+                inked++;
+                if (bottom - top + 1 > 1.5 * thickness + 2)
+                    attached++;
+            }
+            return attached > MaxAttached * inked;
         }
 
         /// <summary>
         /// Lines along one direction: runs of dark pixels at least <paramref name="minLength"/> long (gaps of
         /// <see cref="Gap"/> pixels allowed), joined with the overlapping runs of the next pixel rows. Each line gives its
-        /// position across (mean, pixels), its extent along and its mean thickness.
+        /// position across (mean, pixels), its extent along, its mean thickness and the first and last pixel row it lies on.
         /// </summary>
-        private static List<(double Across, int Start, int End, double Thickness)> Lines(bool[] dark, int w, int h, bool horizontal,
+        private static List<(double Across, int Start, int End, double Thickness, int First, int Last)> Lines(bool[] dark, int w, int h, bool horizontal,
             int minLength, double maxThickness)
         {
             var (length, count) = horizontal ? (w, h) : (h, w);
@@ -253,7 +287,7 @@ internal sealed partial class PdfDocumentReader
                 previous = current;
             }
 
-            var result = new List<(double Across, int Start, int End, double Thickness)>();
+            var result = new List<(double Across, int Start, int End, double Thickness, int First, int Last)>();
             foreach (var group in Enumerable.Range(0, runs.Count).GroupBy(Find))
             {
                 var parts = group.Select(i => runs[i]).ToList();
@@ -262,12 +296,13 @@ internal sealed partial class PdfDocumentReader
                 var span = end - start + 1;
                 var ink = parts.Sum(r => (double)r.Ink);
                 var thickness = ink / span;
-                var rows = parts.Max(r => r.Across) - parts.Min(r => r.Across) + 1;
+                var (first, last) = (parts.Min(r => r.Across), parts.Max(r => r.Across));
+                var rows = last - first + 1;
                 // A thick run is a filled box; rows far beyond the thickness are a block of print, not a turned rule.
                 if (thickness > maxThickness || rows > 1.5 * thickness + 0.03 * span + 3)
                     continue;
                 var across = parts.Sum(r => r.Across * (double)r.Ink) / ink;
-                result.Add((across, start, end, thickness));
+                result.Add((across, start, end, thickness, first, last));
             }
             return result;
         }

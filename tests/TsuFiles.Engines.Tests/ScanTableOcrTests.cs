@@ -1,0 +1,196 @@
+// The tables of a scan read cell by cell (TableCellPictures), and print that is no rule (TG6).
+
+using SkiaSharp;
+using TsuFiles.Core.Conversion;
+using TsuFiles.Core.Presets;
+using TsuFiles.Engines.Hwp.Hwpx;
+using TsuFiles.Engines.Ocr;
+using TsuFiles.Engines.Pdf;
+
+namespace TsuFiles.Engines.Tests;
+
+public class ScanTableOcrTests(EngineFixture fx) : IClassFixture<EngineFixture>
+{
+    private const int Dpi = 300;
+
+    private static int Px(double points) => (int)Math.Round(points * Dpi / 72);
+
+    private static readonly int[] ColumnEdges = [60, 150, 240, 330];
+
+    private static readonly int[] RowEdges = [100, 160, 220];
+
+    /// <summary>
+    /// A page scanned at 300 dpi with a 2 × 3 table, its rules a little off level; <paramref name="cell"/> draws a cell's
+    /// print (row, column, the cell's box in pixels). The last cell is left empty.
+    /// </summary>
+    private static string TablePage(string folder, Action<SKCanvas, int, int, SKRect> cell)
+    {
+        using var bitmap = new SKBitmap(Px(400), Px(560));
+        using (var canvas = new SKCanvas(bitmap))
+        {
+            canvas.Clear(new SKColor(250, 249, 245));
+            using var ink = new SKPaint { Color = new SKColor(35, 35, 35), StrokeWidth = 4, IsAntialias = false };
+            foreach (var y in RowEdges)
+                canvas.DrawLine(Px(60), Px(y), Px(330), Px(y) + 8, ink);
+            foreach (var x in ColumnEdges)
+                canvas.DrawLine(Px(x), Px(100), Px(x), Px(220) + 8, ink);
+            for (var r = 0; r < 2; r++)
+            {
+                for (var c = 0; c < 3; c++)
+                {
+                    if (r * 3 + c < 5)
+                        cell(canvas, r, c, new SKRect(Px(ColumnEdges[c]), Px(RowEdges[r]), Px(ColumnEdges[c + 1]), Px(RowEdges[r + 1])));
+                }
+            }
+        }
+        using var data = bitmap.Encode(SKEncodedImageFormat.Png, 100);
+        var path = Path.Combine(folder, "table.png");
+        File.WriteAllBytes(path, data.ToArray());
+        return path;
+    }
+
+    private static void Bars(SKCanvas canvas, int row, int column, SKRect box)
+    {
+        using var ink = new SKPaint { Color = new SKColor(35, 35, 35), IsAntialias = false };
+        for (var i = 0; i < 12; i++)
+            canvas.DrawRect(box.Left + 40 + i * 14, box.Top + 90, 5, 34, ink);
+    }
+
+    [Fact]
+    public void Each_cell_with_print_becomes_a_picture_without_its_rules()
+    {
+        var folder = fx.NewFolder();
+        TablePage(folder, Bars);
+
+        var cells = TableCellPictures.Write(folder, "table.png", "p0", Dpi);
+
+        Assert.NotNull(cells);
+        var names = File.ReadAllLines(Path.Combine(folder, cells.List));
+        Assert.Equal(5, names.Length); // the empty cell is not read
+        Assert.Equal(5, cells.Places.Count);
+        Assert.InRange(cells.Places[1].MidX, Px(195) - 6, Px(195) + 6); // row by row, left to right
+        foreach (var name in names)
+        {
+            using var picture = SKBitmap.Decode(Path.Combine(folder, name));
+            var dark = picture.Pixels.Count(c => c.Red < 128);
+            Assert.Equal(12 * 5 * 34, dark); // the print as it was, nothing of the rules
+        }
+        // The page read as a whole has no table any more (a corner where rules cross may leave a speck).
+        using var page = SKBitmap.Decode(Path.Combine(folder, cells.Page));
+        Assert.InRange(page.Pixels.Count(c => c.Red < 128), 0, 60);
+    }
+
+    [Fact]
+    public void A_page_without_a_ruled_table_is_read_as_it_is()
+    {
+        var folder = fx.NewFolder();
+        using var bitmap = new SKBitmap(Px(400), Px(560));
+        using (var canvas = new SKCanvas(bitmap))
+        {
+            canvas.Clear(SKColors.White);
+            Bars(canvas, 0, 0, new SKRect(Px(60), Px(100), Px(150), Px(160)));
+        }
+        using (var file = File.Create(Path.Combine(folder, "page.png")))
+            bitmap.Encode(file, SKEncodedImageFormat.Png, 100);
+
+        Assert.Null(TableCellPictures.Write(folder, "page.png", "p0", Dpi));
+        Assert.Equal(["page.png"], Directory.GetFiles(folder).Select(Path.GetFileName));
+    }
+
+    [Fact]
+    public void The_text_of_every_cell_lies_over_its_cell()
+    {
+        var folder = fx.NewFolder();
+        var picture = TablePage(folder, Bars);
+        var cells = TableCellPictures.Write(folder, "table.png", "p0", Dpi)!;
+        // What Tesseract writes: the page's own text, and a page per cell as large as its picture.
+        var page = new PdfBuilder().NewPage(400, 560);
+        page.Invisible("Heading", 12, page.Font(), 60, 500).Save(Path.Combine(folder, "text.pdf"));
+        var texts = new PdfBuilder();
+        for (var i = 0; i < cells.Places.Count; i++)
+        {
+            texts.NewPage(cells.Places[i].Width * 72.0 / Dpi, cells.Places[i].Height * 72.0 / Dpi);
+            texts.Invisible($"cell{i}", 10, texts.Font(), 20, 30);
+        }
+        texts.Save(Path.Combine(folder, "cells.pdf"));
+        var output = Path.Combine(folder, "out.pdf");
+
+        cells.Compose(picture, Path.Combine(folder, "text.pdf"), Path.Combine(folder, "cells.pdf"), 400, 560, output);
+
+        var document = PdfDocumentReader.ReadWithOcrLayer(output, Path.Combine(fx.NewFolder(), "media"), layout: true);
+        var blocks = document.Sections.SelectMany(s => s.Blocks).ToList();
+        var table = Assert.Single(blocks.OfType<HTable>());
+        Assert.Equal([["cell0", "cell1", "cell2"], ["cell3", "cell4", ""]],
+            table.Rows.Select(r => r.Cells.Select(c => Text(c.Blocks)).ToArray()).ToArray());
+        Assert.Contains("Heading", Text(blocks));
+    }
+
+    private static string Text(IEnumerable<HBlock> blocks) =>
+        string.Join(" ", blocks.OfType<HParagraph>().Select(p => string.Concat(p.Inlines.OfType<HText>().Select(t => t.Text)))).Trim();
+
+    [Fact]
+    public async Task Tesseract_reads_neighbouring_cells_apart()
+    {
+        Assert.SkipUnless(TesseractConverter.Locate() is not null, "Tesseract is not installed (pwsh build/fetch-engines.ps1 -Only 7zip,tesseract)");
+        var folder = fx.NewFolder();
+        string[][] print = [["system", "must be", "Clause"], ["connects", "reported", "unused"]];
+        string[][] second = [["that", "seven", "eleven"], ["the page", "by law", "unused"]];
+        var png = TablePage(folder, (canvas, row, column, box) =>
+        {
+            // Print that nearly fills its column, two lines close together: read across, the rows run into one another.
+            using var ink = new SKPaint { Color = new SKColor(35, 35, 35), IsAntialias = true };
+            using var font = new SKFont(SKTypeface.FromFamilyName("Arial"), Px(16));
+            canvas.DrawText(print[row][column], box.Left + 16, box.Top + Px(22 + 4 * column), font, ink);
+            canvas.DrawText(second[row][column], box.Left + 16, box.Top + Px(42 + 4 * column), font, ink);
+        });
+        var scan = (await fx.ConvertAsync([png], new Preset { TargetFormat = "pdf" })).Outputs.Single();
+
+        var job = await fx.ConvertAsync([scan], new Preset { TargetFormat = "pdf", Pdf = { Ocr = true, OcrLanguage = "eng" } });
+
+        Assert.True(job.State == JobState.Completed, string.Join("; ", job.Files.Select(f => $"{f.ErrorKey} {f.ErrorDetail}")));
+        var document = PdfDocumentReader.ReadWithOcrLayer(job.Outputs.Single(), Path.Combine(fx.NewFolder(), "media"), layout: true);
+        var table = Assert.Single(document.Sections.SelectMany(s => s.Blocks).OfType<HTable>());
+        Assert.Equal([["system that", "must be seven", "Clause eleven"], ["connects the page", "reported by law", ""]],
+            table.Rows.Select(r => r.Cells.Select(c => Text(c.Blocks)).ToArray()).ToArray());
+    }
+
+    /// <summary>
+    /// A line of scanned print whose letters' feet run into each other is no rule; the short rule centred under a title
+    /// is one, and becomes the bottom border of a paragraph.
+    /// </summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Only_a_rule_standing_alone_is_a_paragraphs_rule(bool ruled)
+    {
+        const int scale = 2;
+        var folder = fx.NewFolder();
+        using var bitmap = new SKBitmap(595 * scale, 842 * scale);
+        using (var canvas = new SKCanvas(bitmap))
+        {
+            canvas.Clear(SKColors.White);
+            using var ink = new SKPaint { Color = new SKColor(30, 30, 30), IsAntialias = false };
+            // Stems 8 pt high, from 200 to 400 pt, baseline 120 pt from the top; their serifs joined over the middle.
+            for (var x = 200; x < 400; x += 5)
+                canvas.DrawRect(x * scale, 112 * scale, 2, 8 * scale, ink);
+            canvas.DrawRect(250 * scale, 120 * scale - 2, 100 * scale, 2, ink);
+            if (ruled)
+                canvas.DrawRect(260 * scale, 126 * scale, 80 * scale, 2, ink);
+        }
+        var png = Path.Combine(folder, "page.png");
+        using (var file = File.Create(png))
+            bitmap.Encode(file, SKEncodedImageFormat.Png, 100);
+        var pdf = new PdfBuilder().NewPage();
+        pdf.Picture(png, 0, 0, 595, 842);
+        var font = pdf.Font();
+        const string title = "Regulations on personal data";
+        pdf.Invisible(title, 12 * 200 / pdf.Width(title, 12, font), font, 200, 120);
+        var path = pdf.Save(Path.Combine(folder, "page.pdf"));
+
+        var document = PdfDocumentReader.ReadWithOcrLayer(path, Path.Combine(folder, "media"), layout: true);
+
+        var paragraphs = document.Sections.SelectMany(s => s.Blocks).OfType<HParagraph>().ToList();
+        Assert.Contains(title, Text(paragraphs));
+        Assert.Equal(ruled ? 1 : 0, paragraphs.Count(p => p.Format.Borders is { Bottom.Style: not HBorderStyle.None }));
+    }
+}

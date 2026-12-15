@@ -1219,7 +1219,7 @@ internal sealed partial class PdfDocumentReader
     {
         var previous = item.Lines[l - 1];
         var line = item.Lines[l];
-        if (previous.Last.Text.EndsWith('-'))
+        if (previous.Last.Text.EndsWith('-') || RunsOn(previous, line))
             return false;
         var em = line.Size;
         var column = item.ContainerRight - item.ContainerLeft;
