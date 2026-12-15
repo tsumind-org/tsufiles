@@ -40,9 +40,8 @@
       Máy đo OCR: `tsft\tg6\c\may\` (`DoTg6Tam-c.cs.txt` + `do.sh`; Tesseract Windows qua WSL hay lỗi `accept4` khi máy bận ⇒ do.sh gọi lại).
       Máy đo cũ: `tsft\tg6\DoTg6Tam-b.cs.txt` (bản mới 15/12; bộ đo `tsft\tg6\b\` + `vong.sh` trong scratchpad cũ đã mất) (chép vào `tests/TsuFiles.Engines.Tests/DoTg6Tam.cs` khi đo, KHÔNG commit; `TG6_FONTDIR=/mnt/c/Windows/Fonts`
       để đo phông Times trên Linux); bản OCR mẫu ở `tsft\tg6\ra`, `tsft\tg6\ra2`. Ghi CHANGELOG ở lần phát hành kế.
-- [ ] ⚡ 15/12: **HD-0217** phần đổi XONG ở PR `chore/hd-0217-ma-goi-tsumind` (Phase HD0217 trong PLAN): `packaging/package.json` tên gói `tsufiles`
-      + `formerNames`; `doi-ten-tsufiles.py --kiem` sạch; `check-ma-goi.py` (bản PR #434) ĐẠT. CÒN: sync bộ quy ước >= v13.98.0 khi nhãn có
-      (PR tsumind-standards #434 chưa gộp); `linux.command` đổi khi khôi phục Linux; phiếu gửi linux-packages (`tenRieng`).
+- [x] 15/12: **HD-0217** XONG (#334 + sync bộ quy ước v13.98.0): gói `tsufiles` + `formerNames`, `check-ma-goi.py` ĐẠT. `linux.command` đổi khi khôi phục
+      Linux (ADR-0008; phiếu XD-0070 đã gửi linux-packages).
 - [x] 15/12: **TG5 văn bản hành chính DOCX qua rhwp** - ĐÃ GỘP #332 (6 sửa bố cục, F1 12 DOCX 0,510 → 0,588,
       cùng số trang 7/12 → 9/12; chi tiết PLAN TG5 mục 15/12). Kế: chữ nghiêng ngắt dòng sớm, vùng đầu trang ẩn ở trang 1. Máy đo: `tsft\tg5\DoTg5Tam.cs.txt`
       + `ChamTg5Tam.cs.txt` (F1 nét mực bằng pdfium, không cần pdftoppm); rhwp Windows nay ở `tsft\tg5\rhwp\` (thư mục `tsft\ung-vien\engines` bị xoá
