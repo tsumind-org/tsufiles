@@ -72,9 +72,11 @@ public sealed record UninstallResult(Exception? Error = null, int DeletedAtResta
 /// <param name="RolledBack">The install folder is as it was before (the previous TsuFiles still works).</param>
 /// <param name="Reopen">TsuFiles (CN2c-3): a failed update closed the TsuFiles that was running; this starts the version
 /// kept (null when its program is gone).</param>
-/// <param name="ClosedApp">TsuFiles (CN2c-3): the update failed after closing the TsuFiles that was running.</param>
+/// <param name="ClosedApp">TsuFiles (CN2c-3): the update closed the TsuFiles that was running (and, when it failed, did so after
+/// closing it).</param>
+/// <param name="Update">TsuFiles (HD-0214): an update of an installed TsuFiles, not a fresh install.</param>
 public sealed record InstallResult(LaunchRequest? Launch, IReadOnlyList<SetupWarning> Warnings, Exception? Error = null, bool RolledBack = false,
-    LaunchRequest? Reopen = null, bool ClosedApp = false)
+    LaunchRequest? Reopen = null, bool ClosedApp = false, bool Update = false)
 {
     public bool Succeeded => Error is null;
 }
