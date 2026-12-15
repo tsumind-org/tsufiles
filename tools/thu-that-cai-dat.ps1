@@ -5,7 +5,7 @@
   ở đây là registry, thư mục và tiến trình thật.
 
 .DESCRIPTION
-  CHỈ chạy trên runner: script cài và gỡ TsuFiles thật, nên từ chối khi không có GITHUB_ACTIONS=true.
+  CHỈ chạy trên runner: script cài và gỡ TsuFiles thật, nên từ chối khi không phải runner của GitHub.
 
 .PARAMETER Previous
   Bộ cài của bản đã phát hành gần nhất (N-1).
@@ -25,12 +25,13 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-if ($env:GITHUB_ACTIONS -ne 'true') { throw 'Script này cài và gỡ TsuFiles thật: chỉ chạy trên runner GitHub Actions.' }
+if ($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_ENVIRONMENT -ne 'github-hosted') { throw 'Script này cài và gỡ TsuFiles thật: chỉ chạy trên runner dùng một lần của GitHub.' }
 New-Item -ItemType Directory -Force -Path $Logs | Out-Null
 
 $perUser = Join-Path $env:LOCALAPPDATA 'Programs\TsuMIND\TsuFiles'
 $data = Join-Path $env:APPDATA 'TsuMIND\TsuFiles'
-# Đúng chuỗi UpdateService.InstallerArguments.
+# UpdateService.InstallerArguments của mã hiện tại. Updater 26.12.1401 chưa biết /RELAUNCH: nó chạy đúng $quiet, app được mở
+# lại vì Setup đã đóng app đang chạy (UpdateRelaunch.Plan).
 $updater = '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/RELAUNCH'
 $quiet = '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART'
 
@@ -80,7 +81,11 @@ New-Item -ItemType Directory -Force -Path $data | Out-Null
 $resume = Join-Path $data 'update-resume.json'
 @{ v = 1; page = 'presets'; shown = $true; at = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds() } | ConvertTo-Json -Compress | Set-Content $resume -Encoding utf8NoBOM
 $before = @(Get-ChildItem $data -File | Where-Object Name -ne 'update-resume.json' | ForEach-Object Name)
-Invoke-Program $Setup $updater '2-cap-nhat.log'
+Confirm-That ($before.Count -gt 0) "bản trước đã ghi dữ liệu người dùng ($($before -join ', '))"
+$mark = Join-Path $data 'moc-thu-cai-dat.txt'
+$content = [Guid]::NewGuid().ToString()
+Set-Content $mark $content -NoNewline
+Invoke-Program $Setup $quiet '2-cap-nhat.log'
 Confirm-That (Wait-Until { (Get-App).Count -ge 1 } 60) 'app tự mở lại sau cập nhật'
 Start-Sleep -Seconds 15
 $running = Get-App
@@ -98,7 +103,7 @@ $selected = @(foreach ($item in $window.FindAll([System.Windows.Automation.TreeS
     })
 Write-Host "   Trang đang chọn: thứ $([Array]::IndexOf($selected, $true) + 1) trong $($selected.Count)"
 Confirm-That ($selected.Count -ge 5 -and [Array]::IndexOf($selected, $true) -eq 4) 'mở lại đúng trang Cấu hình sẵn'
-Confirm-That (@($before | Where-Object { -not (Test-Path (Join-Path $data $_)) }).Count -eq 0) 'dữ liệu người dùng còn nguyên'
+Confirm-That (@($before | Where-Object { -not (Test-Path (Join-Path $data $_)) }).Count -eq 0 -and (Get-Content $mark -Raw) -ceq $content) 'các tệp dữ liệu vẫn còn, tệp mốc không đổi nội dung'
 try {
     Add-Type -AssemblyName System.Windows.Forms, System.Drawing
     $screen = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
@@ -113,12 +118,16 @@ Stop-App
 Invoke-Program $Setup $quiet '3-cai-lai-ngam.log'
 Start-Sleep -Seconds 10
 Confirm-That ((Get-App).Count -eq 0) 'app vẫn tắt'
+Write-Host '== 2b. Updater của app chạy Setup (/RELAUNCH), app đã tắt: app được mở'
+Invoke-Program $Setup $updater '3b-relaunch.log'
+Confirm-That (Wait-Until { (Get-App).Count -eq 1 } 60) 'cờ /RELAUNCH mở app'
+Stop-App
 
 Write-Host '== 3. Gỡ bản theo người dùng'
 Invoke-Program (Join-Path $perUser 'uninstall.exe') $quiet '4-go-theo-nguoi-dung.log'
 Confirm-That (Wait-Until { -not (Test-Path $perUser) } 60) 'thư mục cài đã xoá'
 Confirm-That ($null -eq (Get-UninstallEntry 'HKCU')) 'mục gỡ cài đặt (HKCU) đã xoá'
-Confirm-That (Test-Path $data) 'dữ liệu người dùng được giữ khi gỡ ngầm'
+Confirm-That ((Get-Content $mark -Raw) -ceq $content) 'dữ liệu người dùng được giữ khi gỡ ngầm'
 
 Write-Host '== 4. Cài rồi gỡ bản theo máy (LO-0040)'
 Invoke-Program $Setup ($quiet + '/ALLUSERS') '5-cai-theo-may.log'
@@ -133,11 +142,12 @@ $process = Start-Process (Join-Path $machine 'uninstall.exe') -ArgumentList ($qu
 $writable = $null
 $copies = 0
 while (-not $process.HasExited) {
-    foreach ($copy in Get-ChildItem $env:ProgramData -Directory -Filter 'TsuFiles-Uninstall-*' -ErrorAction SilentlyContinue) {
+    $folders = @(Get-ChildItem $env:ProgramData -Directory -Filter 'TsuFiles-Uninstall-*' -ErrorAction SilentlyContinue)
+    foreach ($copy in $folders + @($folders | ForEach-Object { Get-Item (Join-Path $_.FullName 'uninstall.exe') -ErrorAction SilentlyContinue })) {
         try { $acl = Get-Acl -LiteralPath $copy.FullName } catch { continue }
         $copies++
         $others = $acl.Access | Where-Object {
-            $_.AccessControlType -eq 'Allow' -and ($_.FileSystemRights -band [System.Security.AccessControl.FileSystemRights]'WriteData, AppendData, Delete, ChangePermissions, TakeOwnership') -and
+            $_.AccessControlType -eq 'Allow' -and ($_.FileSystemRights -band [System.Security.AccessControl.FileSystemRights]'WriteData, AppendData, WriteAttributes, WriteExtendedAttributes, Delete, DeleteSubdirectoriesAndFiles, ChangePermissions, TakeOwnership') -and
             $_.IdentityReference.Translate([System.Security.Principal.SecurityIdentifier]).Value -notin 'S-1-5-18', 'S-1-5-32-544'
         }
         if ($others) { $writable = "$($copy.FullName): $($others.IdentityReference -join ', ')" }
@@ -145,8 +155,8 @@ while (-not $process.HasExited) {
     Start-Sleep -Milliseconds 100
 }
 Confirm-That ($process.ExitCode -eq 0) 'trình gỡ thoát mã 0'
-Confirm-That ($copies -gt 0) 'trình gỡ chạy từ bản sao trong %ProgramData%'
-Confirm-That ($null -eq $writable) "chỉ quản trị ghi được vào thư mục bản sao $writable"
+Confirm-That ($copies -gt 0 -and (Select-String -Path $log -SimpleMatch "Continuing from $(Join-Path $env:ProgramData 'TsuFiles-Uninstall-')" -Quiet)) 'trình gỡ chạy từ bản sao trong %ProgramData%'
+Confirm-That ($null -eq $writable) "chỉ quản trị ghi được vào thư mục và tệp bản sao $writable"
 Confirm-That (@(Get-ChildItem $env:TEMP -Directory -Filter 'TsuFiles-Uninstall-*').Count -eq 0) 'không có bản sao trong %TEMP%'
 Confirm-That (Wait-Until { -not (Test-Path $machine) } 60) 'thư mục cài theo máy đã xoá'
 Confirm-That ($null -eq (Get-UninstallEntry 'HKLM')) 'mục gỡ cài đặt (HKLM) đã xoá'

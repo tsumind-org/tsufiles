@@ -8,6 +8,10 @@ on:
     paths:
       - 'src/TsuFiles.Setup/**'
       - 'src/TsuFiles.App/Services/Update*.cs'
+      - 'src/TsuFiles.App/Services/WindowService.cs'
+      - 'src/TsuFiles.App/ViewModels/MainWindowViewModel.cs'
+      - 'src/TsuFiles.App/App.axaml.cs'
+      - 'src/TsuFiles.Core/Settings/DataLocations.cs'
       - 'build/build-installer.ps1'
       - 'build/tools/make-setup.cs'
       - 'tools/thu-that-cai-dat.ps1'

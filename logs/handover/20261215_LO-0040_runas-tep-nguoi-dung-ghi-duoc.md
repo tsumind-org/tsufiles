@@ -46,5 +46,5 @@ chỉ các chỗ nâng quyền tệp nằm ở thư mục người dùng ghi đ�
 - **Ngày**: 15/12/2026
 - **Bổ sung 15/12** (bộ quy ước v13.95.1, 1B điểm 5): tạo thư mục xong kiểm không phải reparse point + chủ sở hữu là Administrators/SYSTEM + rỗng, sai ⇒ dừng (#sau #324).
 - **Thử thật 15/12/2026** (#329, runner Windows Server 2025): gỡ theo người dùng đạt; gỡ theo máy chạy từ bản sao trong `%ProgramData%` chỉ SYSTEM +
-  Administrators ghi được, không có bản sao trong `%TEMP%`, thư mục cài + mục HKLM + bản sao tự dọn. Chưa phủ: hộp UAC (runner đã có quyền quản trị).
+  Administrators ghi được, không có bản sao trong `%TEMP%`, thư mục cài + mục HKLM + bản sao tự dọn. Chưa phủ: nhánh xin nâng quyền (`Elevate`, hộp UAC) vì runner đã có quyền quản trị - mới có test đơn vị.
 - **Ghi chú cho phiên gửi**: đóng phiếu khi bản kế phát hành ở mức `required`.
