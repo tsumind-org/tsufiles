@@ -42,6 +42,9 @@ internal sealed partial class DocxReader
     private Part? _endnotesPart;
     private bool _evenAndOddHeaders;
 
+    /// <summary>w:doNotUseHTMLParagraphAutoSpacing: see <see cref="CollapseSpacing"/>.</summary>
+    private bool _addsParagraphSpacing;
+
     /// <summary>Width of each section's text column (HWPUNIT), for equations that don't fit a line.</summary>
     private readonly List<int> _columnWidths = [];
 
@@ -179,7 +182,9 @@ internal sealed partial class DocxReader
         LoadTheme(theme);
         LoadThemeColors(theme);
         LoadNumbering(RelatedPart(main, "/numbering"));
-        _evenAndOddHeaders = RelatedPart(main, "/settings")?.Xml.Root?.Element(W + "evenAndOddHeaders") is { } evenOdd && Val(evenOdd) is not ("0" or "false");
+        var settings = RelatedPart(main, "/settings")?.Xml.Root;
+        _evenAndOddHeaders = settings?.Element(W + "evenAndOddHeaders") is { } evenOdd && Val(evenOdd) is not ("0" or "false");
+        _addsParagraphSpacing = settings?.Element(W + "compat")?.Element(W + "doNotUseHTMLParagraphAutoSpacing") is { } adds && Val(adds) is not ("0" or "false");
         _footnotesPart = RelatedPart(main, "/footnotes");
         _endnotesPart = RelatedPart(main, "/endnotes");
         foreach (var note in _footnotesPart?.Xml.Root?.Elements(W + "footnote") ?? [])
@@ -410,13 +415,38 @@ internal sealed partial class DocxReader
     }
 
     /// <summary>
+    /// Between two paragraphs Word leaves the larger of the space after the first and before the second, 한글 both: the
+    /// second one keeps only what goes beyond the first one's. Not in documents with the compatibility setting
+    /// w:doNotUseHTMLParagraphAutoSpacing, where Word adds them up.
+    /// </summary>
+    private void CollapseSpacing(HParagraph previous, HParagraph current)
+    {
+        if (_addsParagraphSpacing || current.PageBreakBefore || current.ColumnBreakBefore
+            || previous.Format.After is not > 0 || current.Format.Before is not > 0)
+            return;
+        current.Format = current.Format with { Before = Math.Max(0, current.Format.Before.Value - previous.Format.After.Value) };
+    }
+
+    /// <summary>
     /// Gives a paragraph with "multiple" line spacing the height its fonts have in Word: 한글's percentage is of the font
     /// size, and a single Calibri line is 122% of it where one in Times New Roman is 115%.
     /// </summary>
     private static void FitLineSpacing(HParagraph paragraph, ParaProps props)
     {
-        if (props.LineRule is "exact" or "atLeast")
+        if (props.LineRule == "exact")
             return;
+        if (props.LineRule == "atLeast")
+        {
+            // At least that much, but never less than the font's own line in Word; rhwp only takes the font size, so
+            // "at least 12 pt" gave 14 pt text lines of 14 pt instead of 16.1.
+            if (paragraph.Format.LineSpacing is { Kind: HLineSpacingKind.AtLeast } atLeast
+                && (MaxFontSize(paragraph.Inlines) ?? paragraph.MarkFormat.Size) is { } size)
+            {
+                var natural = (int)Math.Round(size * SingleLinePercent(paragraph) / 100.0); // 1/100 pt = HWPUNIT
+                paragraph.Format = paragraph.Format with { LineSpacing = atLeast with { Value = Math.Max(atLeast.Value, natural) } };
+            }
+            return;
+        }
         var percent = (int)Math.Round((props.Line ?? 240) / 240.0 * SingleLinePercent(paragraph));
         paragraph.Format = paragraph.Format with { LineSpacing = new HLineSpacing(HLineSpacingKind.Percent, percent) };
     }
@@ -666,6 +696,7 @@ internal sealed partial class DocxReader
             {
                 JoinBorders(previous, Current);
                 _reader.ApplyContextualSpacing(previous, Current, _props);
+                _reader.CollapseSpacing(previous, Current);
             }
             _reader.RememberParagraphStyle(Current, _props);
             _output.Add(Current);

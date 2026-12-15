@@ -104,7 +104,10 @@ internal sealed partial class HwpxWriter
         }
 
         var body = new StringBuilder(SectionOpenTag());
-        var blocks = section.Blocks.Count == 0 || section.Blocks[0] is not HParagraph
+        // The section setup goes in the first block's paragraph, a table's anchor paragraph included: an empty paragraph
+        // of its own took a line above a document that starts with a table (the two-column heading of a Vietnamese
+        // official letter), and everything on the first page came out that much lower than in Word.
+        var blocks = section.Blocks.Count == 0 || section.Blocks[0] is not (HParagraph or HTable { Rows.Count: > 0 })
             ? section.Blocks.Prepend(new HParagraph()).ToList()
             : section.Blocks;
         for (var i = 0; i < blocks.Count; i++)

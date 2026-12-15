@@ -25,6 +25,9 @@ internal sealed partial class DocxReader
                 _ => HAlign.Left,
             },
             Indent = HwpxUnits.FromTwips(Twips(tblPr?.Element(W + "tblInd"), "w") ?? 0),
+            // Word puts the next paragraph right under a table: no 5 mm space and no empty line of its own, which
+            // pushed the text under the heading table of an official letter (and every page after) down.
+            Tight = true,
         };
 
         // Borders and cell margins: table style chain, then the table's own properties.

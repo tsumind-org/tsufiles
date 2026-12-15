@@ -29,8 +29,9 @@ namespace TsuFiles.Engines.Hwp;
 /// The same in the family's bold and/or italic face (code point, bold, italic), null when not measured: bold letters
 /// are wider than regular ones, and rhwp draws them with the bold face.
 /// </param>
+/// <param name="Family">The family the name was found as, when known ("Times New Roman" for "Times New Roman Bold").</param>
 internal sealed record InstalledFont(bool Usable, Func<int, bool> Has, Func<int, double?>? Advance = null,
-    Func<int, bool, bool, double?>? StyledAdvance = null)
+    Func<int, bool, bool, double?>? StyledAdvance = null, string? Family = null)
 {
     /// <summary>Advance width in the given style, falling back to the regular face's when the style is not measured.</summary>
     public double? Width(int codePoint, bool bold, bool italic) =>
@@ -232,7 +233,7 @@ internal static class RhwpFonts
                         italic ? SKFontStyleSlant.Italic : SKFontStyleSlant.Upright)) ?? typeface;
                 }
                 return new InstalledFont(IsUsable(typeface), codePoint => typeface.GetGlyph(codePoint) != 0, codePoint => Advance(typeface, codePoint),
-                    (codePoint, bold, italic) => Advance(bold || italic ? Styled(bold, italic) : typeface, codePoint));
+                    (codePoint, bold, italic) => Advance(bold || italic ? Styled(bold, italic) : typeface, codePoint), typeface.FamilyName);
             }
             // Not disposed: SkiaSharp hands out one wrapper per native typeface, so this may be the very object the
             // CAD font cache, Svg.Skia or the UI's font manager still draws with. Disposing it would leave them a
