@@ -785,8 +785,9 @@ Chuẩn: bộ quy ước `INSTALL_LOCATIONS.md` v1.4.0 mục 1B. Mối đe doạ
 - [x] Gỡ bản cài theo máy: xin quyền cho chính `uninstall.exe` trong thư mục cài; tiến trình đã nâng quyền chép bản sao vào
       `%ProgramData%\TsuFiles-Uninstall-<GUID>` (ACL chỉ quản trị ghi) - `UninstallPlan`, `AdminOnlyFolder`, test `UninstallPlanTests`.
 - [x] Rà `ExplorerMenuRegistration` (PowerShell `runas` với `-Command` nguyên văn): chấp nhận, ghi THREAT_MODEL 2.4.
-- [ ] Thử thật trên Windows: gỡ bản cài theo máy (UAC một lần, thư mục cài + bản sao trong `%ProgramData%` biến mất, không còn
-      `uninstall.exe` sót), gỡ bản theo người dùng không hỏi UAC.
+- [x] (15/12, #329 - workflow `Thử cài đặt thật`, runner Windows Server 2025) Thử thật: gỡ bản cài theo máy (thư mục cài + bản sao trong
+      `%ProgramData%` biến mất, không còn `uninstall.exe` sót), gỡ bản theo người dùng
+- [ ] 👤 Thử một lần trên máy thường: gỡ bản theo máy hỏi UAC đúng một lần (nhánh xin nâng quyền chưa chạy thật), gỡ bản theo người dùng không hỏi (runner không có UAC)
 - [ ] CHANGELOG bản phát hành kế: mức `required` (bảo mật), một dòng "sửa lỗi bảo mật khi gỡ bản cài cho mọi người dùng" - không nêu cách khai thác.
 - [ ] Thư mục cài theo máy tự chọn ngoài Program Files: đặt ACL hạn chế (THREAT_MODEL 6).
 - [ ] Nhật ký `/LOG=` của tiến trình đã nâng quyền: không ghi vào `%TEMP%` người dùng (mở chặn liên kết hoặc nhật ký riêng chỉ quản trị ghi) (THREAT_MODEL 6).

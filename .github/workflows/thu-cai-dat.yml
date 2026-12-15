@@ -1,0 +1,83 @@
+# Thử thật bộ cài Windows trên runner dùng một lần: cập nhật từ bản đã phát hành gần nhất rồi app tự mở lại (HD-0214), gỡ bản
+# theo người dùng và theo máy (LO-0040) - tools/thu-that-cai-dat.ps1. CI thường chỉ chạy Setup trong sandbox với app giả.
+# Tự chạy khi PR chạm trình cài đặt hoặc luồng cập nhật; chạy tay trước mỗi lần phát hành. Không phải check bắt buộc.
+name: Thử cài đặt thật
+
+on:
+  pull_request:
+    paths:
+      - 'src/TsuFiles.Setup/**'
+      - 'src/TsuFiles.App/Services/Update*.cs'
+      - 'src/TsuFiles.App/Services/WindowService.cs'
+      - 'src/TsuFiles.App/ViewModels/MainWindowViewModel.cs'
+      - 'src/TsuFiles.App/App.axaml.cs'
+      - 'src/TsuFiles.Core/Settings/DataLocations.cs'
+      - 'build/build-installer.ps1'
+      - 'build/tools/make-setup.cs'
+      - 'tools/thu-that-cai-dat.ps1'
+      - '.github/workflows/thu-cai-dat.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: thu-cai-dat-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  cai-dat:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+        with:
+          global-json-file: global.json
+
+      - name: Tải bộ cài của bản đã phát hành gần nhất
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          $tag = gh release view -R $env:REPO --json tagName --jq .tagName
+          if ($LASTEXITCODE -ne 0 -or $tag -cnotmatch '^v[0-9]{2}\.[1-9][0-9]?\.[0-3][0-9]{3}$') { throw "Không đọc được bản phát hành gần nhất: $tag" }
+          $version = $tag.Substring(1)
+          gh release download $tag -R $env:REPO -D truoc -p "tsudev-files-$version-win-Setup.exe" -p "tsudev-files-$version-SHA256SUMS.txt"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $file = "tsudev-files-$version-win-Setup.exe"
+          $hash = (Get-FileHash "truoc/$file" -Algorithm SHA256).Hash
+          if (-not (Select-String -Path "truoc/tsudev-files-$version-SHA256SUMS.txt" -Pattern "^$hash\s+\*?$([regex]::Escape($file))$")) { throw "SHA-256 của $file không khớp" }
+          "PREVIOUS=$((Resolve-Path "truoc/$file").Path)" >> $env:GITHUB_ENV
+          # Cao hơn bản đã phát hành trong cùng ngày: bộ cài coi là bản cập nhật.
+          $parts = $version.Split('.')
+          "VERSION=$($parts[0]).$($parts[1]).$([int]$parts[2] + 1)" >> $env:GITHUB_ENV
+
+      - name: Fonts
+        run: ./build/fetch-fonts.ps1
+
+      - name: Restore Zig toolchain
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: build/.cache/zig-x86_64-windows-0.16.0
+          key: zig-0.16.0-x86_64-windows
+
+      - name: Dựng bộ cài
+        run: ./build/build-installer.ps1 -Version $env:VERSION -OutputDir sau
+
+      - name: Cài, cập nhật, gỡ thật
+        run: ./tools/thu-that-cai-dat.ps1 -Previous $env:PREVIOUS -Setup (Resolve-Path "sau/tsudev-files-$env:VERSION-win-Setup.exe").Path -Version $env:VERSION
+
+      - name: Giữ nhật ký
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: nhat-ky-cai-dat
+          path: nhat-ky-cai-dat/
+          if-no-files-found: ignore
