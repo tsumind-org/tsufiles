@@ -14,6 +14,15 @@ public sealed record RunningProgram(int Id, string Path);
 
 public interface ISetupSystem
 {
+    /// <summary>TsuFiles (SEC-GO): throws when a new per-machine install must not go into <paramref name="folder"/>.</summary>
+    void CheckMachineFolder(string folder);
+
+    /// <summary>
+    /// TsuFiles (SEC-GO): creates or protects the folder of a per-machine install, so only administrators can change it.
+    /// </summary>
+    /// <param name="ownFiles">An update: the files TsuFiles installed (it is never refused); null for a new install.</param>
+    void SecureMachineFolder(string folder, IReadOnlyList<string>? ownFiles);
+
     /// <summary>Windows 11 on x64: the top-level Explorer menu exists and Setup may offer it.</summary>
     bool ExplorerMenuSupported { get; }
 
@@ -73,6 +82,10 @@ public class WindowsSetupSystem(SetupLog log, bool seeOtherAccounts = false) : I
 {
     protected SetupLog Log { get; } = log;
 
+    public virtual void CheckMachineFolder(string folder) => MachineInstallFolder.Check(folder, Log);
+
+    public virtual void SecureMachineFolder(string folder, IReadOnlyList<string>? ownFiles) => MachineInstallFolder.Secure(folder, ownFiles, Log);
+
     public virtual bool ExplorerMenuSupported => ExplorerMenuRegistration.IsSupportedOs;
 
     public virtual bool IsExplorerMenuRegistered()
@@ -118,7 +131,19 @@ public class WindowsSetupSystem(SetupLog log, bool seeOtherAccounts = false) : I
     /// <summary>Windows PowerShell with Setup's rights (the Appx cmdlets); the error message, or null.</summary>
     private string? RunPowerShell(Func<string, string> buildScript)
     {
-        var errorFile = Path.Combine(Path.GetTempPath(), $"TsuFiles-Setup-powershell-{Guid.NewGuid():N}.txt");
+        // TsuFiles (SEC-GO): with administrator rights, PowerShell writes it where nobody else can put a link in its place.
+        string? adminFolder = null;
+        try
+        {
+            adminFolder = NativeMethods.IsElevated()
+                ? AdminOnlyFolder.Create(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "TsuFiles-Setup-")
+                : null;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            return ex.Message;
+        }
+        var errorFile = Path.Combine(adminFolder ?? Path.GetTempPath(), $"TsuFiles-Setup-powershell-{Guid.NewGuid():N}.txt");
         try
         {
             using var process = Process.Start(ExplorerMenuRegistration.CreateStartInfo(buildScript(errorFile), elevated: false));
@@ -141,6 +166,19 @@ public class WindowsSetupSystem(SetupLog log, bool seeOtherAccounts = false) : I
         finally
         {
             TryDelete(errorFile);
+            if (adminFolder is not null)
+                TryDeleteFolder(adminFolder);
+        }
+    }
+
+    private static void TryDeleteFolder(string folder)
+    {
+        try
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
         }
     }
 
@@ -334,6 +372,14 @@ public class WindowsSetupSystem(SetupLog log, bool seeOtherAccounts = false) : I
 [SupportedOSPlatform("windows")]
 public sealed class SandboxSetupSystem(SetupLog log, string dataFolder) : WindowsSetupSystem(log)
 {
+    public override void CheckMachineFolder(string folder)
+    {
+    }
+
+    public override void SecureMachineFolder(string folder, IReadOnlyList<string>? ownFiles)
+    {
+    }
+
     public override bool ExplorerMenuSupported => false;
 
     public override bool IsExplorerMenuRegistered() => false;

@@ -49,7 +49,7 @@ internal static class Program
         var start = SetupStart.Of(exe, options.Uninstall);
         var payload = start.Payload;
         var uninstall = start.Mode == StartMode.Uninstall;
-        var log = new SetupLog(options.LogFile ?? SetupLog.DefaultFile(paths.Temp, uninstall ? "TsuFiles-Uninstall" : "TsuFiles-Setup"));
+        var log = OpenLog(options, paths, uninstall ? "TsuFiles-Uninstall" : "TsuFiles-Setup");
         log.Info($"{(uninstall ? "Uninstaller" : "Setup")} {SetupInfo.Version}{(payload is null ? "" : $" with TsuFiles {payload.Manifest.Version}")}: " +
                  $"{exe} {SetupOptions.Join(args)}; administrator: {NativeMethods.IsElevated()}; Windows {Environment.OSVersion.Version} " +
                  $"{RuntimeInformation.OSArchitecture}{(sandbox is null ? "" : $"; sandbox {sandbox}")}");
@@ -96,6 +96,28 @@ internal static class Program
         finally
         {
             payload?.Dispose();
+        }
+    }
+
+    private static SetupLog OpenLog(SetupOptions options, SetupPaths paths, string prefix)
+    {
+        switch (SetupLog.PlanFor(options, NativeMethods.IsElevated()))
+        {
+            case SetupLogPlace.AsSignedInUser:
+                return new SetupLog(options.LogFile, NativeMethods.TryAsShellUser);
+            case SetupLogPlace.AdminFolder:
+                try
+                {
+                    return new SetupLog(SetupLog.DefaultFile(AdminOnlyFolder.Create(paths.ProgramData, "TsuFiles-Log-"), prefix));
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
+                {
+                    var log = new SetupLog(null);
+                    log.Warn($"No log file: {ex.Message}");
+                    return log;
+                }
+            default:
+                return new SetupLog(options.LogFile ?? SetupLog.DefaultFile(paths.Temp, prefix));
         }
     }
 
@@ -277,8 +299,9 @@ internal static class Program
             // This one and the unelevated one that asked for administrator rights (if any) wait for the copy.
             var waiting = string.Join(',', options.FirstPhase.Prepend(Environment.ProcessId)
                 .Select(id => id.ToString(System.Globalization.CultureInfo.InvariantCulture)));
-            var childArgs = args.Where(a => !HasName(a, "/DIR") && !HasName(a, "/LOG") && !HasName(a, "/UNINSTALL") && !HasName(a, "/FIRSTPHASE"))
-                .Concat(["/UNINSTALL", $"/DIR={folder}", $"/LOG={log.File}", $"/FIRSTPHASE={waiting}"]);
+            var childArgs = args.Where(a => !HasName(a, "/DIR") && !HasName(a, "/LOG") && !HasName(a, "/USERLOG") && !HasName(a, "/UNINSTALL") && !HasName(a, "/FIRSTPHASE"))
+                .Concat(["/UNINSTALL", $"/DIR={folder}", $"/FIRSTPHASE={waiting}"])
+                .Concat(log.Arguments(asSignedInUser: false));
             log.Info($"Continuing from {copy}");
             // Waits for the copy, or for its word that only this uninstall.exe is left (it then deletes it). The copy has the
             // same rights as this process: started without asking.
@@ -291,7 +314,9 @@ internal static class Program
 
         // Phase 2: from the copy.
         var fromTemp = UninstallPlan.IsCopyFolder(exeFolder);
-        var trash = fromTemp ? Path.Combine(exeFolder, "trash") : Path.Combine(paths.Temp, $"{UninstallPlan.CopyFolderPrefix}{Guid.NewGuid():N}");
+        var trash = fromTemp ? Path.Combine(exeFolder, "trash")
+            : sandbox is null && NativeMethods.IsElevated() ? AdminOnlyFolder.Create(paths.ProgramData, UninstallPlan.CopyFolderPrefix)
+            : Path.Combine(paths.Temp, $"{UninstallPlan.CopyFolderPrefix}{Guid.NewGuid():N}");
         var runner = new SetupRunner(context, null, null, folder, record, trash)
         {
             ReleaseFirstPhase = options.FirstPhase.Count > 0 && fromTemp ? () => ReleaseFirstPhase(exeFolder, options.FirstPhase, log) : null,
@@ -402,9 +427,9 @@ internal static class Program
     /// </summary>
     private static int RunElevated(string exe, string[] args, SetupPaths paths, SetupLog log, string? launchFile)
     {
-        var childArgs = args.Where(a => !HasName(a, "/LAUNCHFILE") && !HasName(a, "/LOG"))
+        var childArgs = args.Where(a => !HasName(a, "/LAUNCHFILE") && !HasName(a, "/LOG") && !HasName(a, "/USERLOG"))
             .Concat(launchFile is null ? [] : [$"/LAUNCHFILE={launchFile}"])
-            .Append($"/LOG={log.File}");
+            .Concat(log.Arguments(asSignedInUser: true));
         log.Info("Asking for administrator rights");
         var code = RunAndWait(exe, childArgs, elevated: true, log);
         if (launchFile is not null && File.Exists(launchFile))
@@ -472,12 +497,39 @@ internal static class Program
     private static bool HasName(string arg, string name) =>
         arg.Equals(name, StringComparison.OrdinalIgnoreCase) || arg.StartsWith(name + "=", StringComparison.OrdinalIgnoreCase);
 
+    /// <summary>
+    /// TsuFiles (SEC-GO): the launch file is in the user's %TEMP%, so the elevated Setup writes it with the user's rights, never
+    /// its own (a link there would overwrite any file).
+    /// </summary>
+    private static void WriteLaunchFile(string launchFile, IReadOnlyList<string> lines)
+    {
+        void Write() => File.WriteAllLines(launchFile, lines);
+        if (!NativeMethods.IsElevated())
+        {
+            Write();
+        }
+        else
+        {
+            var written = false;
+            try
+            {
+                written = NativeMethods.TryAsShellUser(Write);
+            }
+            catch (Exception ex) when (ex is InvalidOperationException or System.Security.SecurityException)
+            {
+                throw new IOException(ex.Message, ex);
+            }
+            if (!written)
+                throw new IOException("There is no signed-in user to write it as.");
+        }
+    }
+
     /// <summary>TsuFiles (CN2c-3): the elevated Setup tells the one that started it what to do after a failed update.</summary>
     private static bool HandOver(string launchFile, LaunchRequest? launch, bool updateFailed, SetupLog log)
     {
         try
         {
-            File.WriteAllLines(launchFile, FailedUpdate.LaunchFileLines(launch, updateFailed));
+            WriteLaunchFile(launchFile, FailedUpdate.LaunchFileLines(launch, updateFailed));
             log.Info($"After the failed update, the unelevated Setup {(launch is null ? "does not start TsuFiles" : "starts the kept TsuFiles")}" +
                      (updateFailed ? " and leaves the marker" : ""));
             return true;
@@ -499,7 +551,7 @@ internal static class Program
         {
             try
             {
-                File.WriteAllLines(launchFile, [launch.Executable, launch.Arguments]);
+                WriteLaunchFile(launchFile, [launch.Executable, launch.Arguments]);
                 log.Info($"TsuFiles starts from the unelevated Setup: {launch.Arguments}");
                 return;
             }

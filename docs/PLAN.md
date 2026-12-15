@@ -809,8 +809,11 @@ Chuẩn: bộ quy ước `INSTALL_LOCATIONS.md` v1.4.0 mục 1B. Mối đe doạ
       `%ProgramData%` biến mất, không còn `uninstall.exe` sót), gỡ bản theo người dùng
 - [ ] 👤 Thử một lần trên máy thường: gỡ bản theo máy hỏi UAC đúng một lần (nhánh xin nâng quyền chưa chạy thật), gỡ bản theo người dùng không hỏi (runner không có UAC)
 - [ ] CHANGELOG bản phát hành kế: mức `required` (bảo mật), một dòng "sửa lỗi bảo mật khi gỡ bản cài cho mọi người dùng" - không nêu cách khai thác.
-- [ ] Thư mục cài theo máy tự chọn ngoài Program Files: đặt ACL hạn chế (THREAT_MODEL 6).
-- [ ] Nhật ký `/LOG=` của tiến trình đã nâng quyền: không ghi vào `%TEMP%` người dùng (mở chặn liên kết hoặc nhật ký riêng chỉ quản trị ghi) (THREAT_MODEL 6).
+- [x] (16/12) Thư mục cài theo máy tự chọn ngoài Program Files (`MachineInstallFolder`): bản cài mới tạo thư mục (và thư mục cha chưa có) với quyền
+      `AdminOnlyFolder`, từ chối khi thư mục cha ai cũng thay được; bản cập nhật không bao giờ bị chặn, siết quyền khi thư mục chỉ có tệp TsuFiles.
+- [x] (16/12) Tiến trình đã nâng quyền không mở tệp trong `%TEMP%` của người dùng bằng quyền của nó: nhật ký + `/LAUNCHFILE` ghi dưới quyền người
+      đang đăng nhập (`/USERLOG`), nhật ký không ai chỉ định và tệp lỗi PowerShell nằm trong thư mục chỉ quản trị ghi ở `%ProgramData%`.
+      `/LAUNCHFILE` + tệp lỗi PowerShell là hai chỗ tìm thêm khi sửa mục này. Thử thật: `tools/thu-that-cai-dat.ps1` mục 5.
 
 Nghiệm thu: không `runas` tệp nào dưới `%TEMP%`/`%LOCALAPPDATA%` khi gỡ bản theo máy (test); CI xanh; thử thật đạt.
 

@@ -196,6 +196,30 @@ internal static partial class NativeMethods
     }
 
     /// <summary>
+    /// Runs <paramref name="action"/> on this thread with the rights of the desktop's process (the signed-in user, not
+    /// elevated): for files in folders that user can change, where a link could stand in for the file. False when there is
+    /// no such process; what the action throws passes through.
+    /// </summary>
+    public static bool TryAsShellUser(Action action)
+    {
+        var shell = OpenShellProcess(out _);
+        if (shell == 0)
+            return false;
+        try
+        {
+            if (!OpenProcessToken(shell, TOKEN_QUERY | TOKEN_DUPLICATE, out var token))
+                return false;
+            using var user = new Microsoft.Win32.SafeHandles.SafeAccessTokenHandle(token);
+            WindowsIdentity.RunImpersonated(user, action);
+            return true;
+        }
+        finally
+        {
+            CloseHandle(shell);
+        }
+    }
+
+    /// <summary>
     /// Whether this program runs as the account of the desktop's process, whatever its rights; false when that can't be
     /// told. Compares the accounts' SIDs: names can be the same in a domain and on this PC.
     /// </summary>

@@ -1,7 +1,7 @@
 <#
 .SYNOPSIS
   Thử thật trình cài đặt trên máy Windows dùng một lần (runner GitHub Actions): cập nhật từ bản đã phát hành rồi app tự mở
-  lại (HD-0214), gỡ bản theo người dùng, gỡ bản theo máy (LO-0040). Khác build-installer.ps1 -CheckOnly (sandbox, app giả):
+  lại (HD-0214), gỡ bản theo người dùng, gỡ bản theo máy (LO-0040), bản theo máy ngoài Program Files (SEC-GO). Khác build-installer.ps1 -CheckOnly (sandbox, app giả):
   ở đây là registry, thư mục và tiến trình thật.
 
 .DESCRIPTION
@@ -161,6 +161,43 @@ Confirm-That (@(Get-ChildItem $env:TEMP -Directory -Filter 'TsuFiles-Uninstall-*
 Confirm-That (Wait-Until { -not (Test-Path $machine) } 60) 'thư mục cài theo máy đã xoá'
 Confirm-That ($null -eq (Get-UninstallEntry 'HKLM')) 'mục gỡ cài đặt (HKLM) đã xoá'
 Confirm-That (Wait-Until { @(Get-ChildItem $env:ProgramData -Directory -Filter 'TsuFiles-Uninstall-*').Count -eq 0 } 60) 'bản sao trong %ProgramData% đã tự xoá'
+
+Write-Host '== 5. Bản theo máy ngoài Program Files: chỉ quản trị sửa được (SEC-GO)'
+$writeRights = [System.Security.AccessControl.FileSystemRights]'WriteData, AppendData, WriteAttributes, WriteExtendedAttributes, Delete, DeleteSubdirectoriesAndFiles, ChangePermissions, TakeOwnership'
+function Get-OtherWriter([string]$path) {
+    (Get-Acl -LiteralPath $path).Access | Where-Object {
+        $_.AccessControlType -eq 'Allow' -and ($_.FileSystemRights -band $writeRights) -and
+        $_.IdentityReference.Translate([System.Security.Principal.SecurityIdentifier]).Value -notin 'S-1-5-18', 'S-1-5-32-544'
+    }
+}
+# Thư mục cha ai cũng sửa được: từ chối, không để lại gì.
+$open = Join-Path $env:SystemDrive 'TsuFiles-Thu-Mo'
+New-Item -ItemType Directory -Force -Path $open | Out-Null
+icacls $open /grant '*S-1-5-11:(OI)(CI)M' | Out-Null
+$process = Start-Process $Setup -ArgumentList ($quiet + '/ALLUSERS' + "/DIR=`"$open\TsuFiles`"" + "/LOG=`"$(Join-Path $Logs '7-thu-muc-mo.log')`"") -PassThru
+if (-not $process.WaitForExit(300000)) { throw 'Setup không kết thúc' }
+Confirm-That ($process.ExitCode -ne 0) "Setup từ chối thư mục mà tài khoản thường sửa được (mã $($process.ExitCode))"
+Confirm-That (-not (Test-Path "$open\TsuFiles") -and $null -eq (Get-UninstallEntry 'HKLM')) 'không cài gì vào đó'
+# Thư mục mới ngay dưới ổ đĩa: tạo với quyền hạn chế, cả thư mục cha mới. Không có /LOG: nhật ký nằm ở thư mục chỉ quản trị ghi.
+$parent = Join-Path $env:SystemDrive 'TsuFiles-Thu-Kin'
+$own = Join-Path $parent 'TsuFiles'
+$logsBefore = @(Get-ChildItem $env:ProgramData -Directory -Filter 'TsuFiles-Log-*').Count
+$process = Start-Process $Setup -ArgumentList ($quiet + '/ALLUSERS' + '/NOLAUNCH' + "/DIR=`"$own`"") -PassThru
+if (-not $process.WaitForExit(300000)) { throw 'Setup không kết thúc' }
+$newLogs = @(Get-ChildItem $env:ProgramData -Directory -Filter 'TsuFiles-Log-*')
+Get-ChildItem $newLogs.FullName -File -ErrorAction SilentlyContinue | Copy-Item -Destination $Logs
+Confirm-That ($process.ExitCode -eq 0) "Setup cài vào $own"
+Confirm-That ($newLogs.Count -eq $logsBefore + 1 -and $null -eq ($newLogs | ForEach-Object { Get-OtherWriter $_.FullName })) 'nhật ký của Setup nâng quyền nằm ở thư mục chỉ quản trị ghi được'
+foreach ($path in $parent, $own, (Join-Path $own 'TsuFiles.exe'), (Join-Path $own 'uninstall.exe')) {
+    Confirm-That ($null -eq (Get-OtherWriter $path)) "chỉ quản trị sửa được $path"
+}
+# Bản cũ nằm ở thư mục ai cũng sửa được: cập nhật không bị chặn và siết quyền thư mục cài.
+icacls $own /grant '*S-1-5-11:(OI)(CI)M' | Out-Null
+Confirm-That ($null -ne (Get-OtherWriter $own)) 'nới quyền thư mục cài để thử'
+Invoke-Program $Setup ($quiet + '/NOLAUNCH') '8-cap-nhat-siet-quyen.log'
+Confirm-That ($null -eq (Get-OtherWriter $own) -and $null -eq (Get-OtherWriter (Join-Path $own 'uninstall.exe'))) 'bản cập nhật siết lại quyền thư mục cài'
+Invoke-Program (Join-Path $own 'uninstall.exe') $quiet '9-go-thu-muc-rieng.log'
+Confirm-That (Wait-Until { -not (Test-Path $own) } 60) 'thư mục cài riêng đã xoá'
 
 $os = Get-CimInstance Win32_OperatingSystem
 Write-Host "THỬ THẬT ĐẠT: $(Get-Date -Format 'dd/MM/yyyy') - $($os.Caption) $($os.Version)"

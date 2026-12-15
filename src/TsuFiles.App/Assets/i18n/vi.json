@@ -1298,6 +1298,7 @@
   "installer.error.damaged": "Tệp cài đặt này bị hỏng. Hãy tải xuống lại từ github.com/tsumind-org/tsufiles/releases.",
   "installer.error.incomplete": "Tệp cài đặt này chưa đầy đủ, có thể do tải xuống chưa xong. Hãy tải xuống lại từ github.com/tsumind-org/tsufiles/releases.",
   "installer.error.files": "Trình cài đặt không ghi được các tệp của TsuFiles: {0}",
+  "installer.error.machine_folder": "Không dùng {0} để cài cho mọi người dùng được, vì tài khoản thường có thể sửa thư mục ở đó. Hãy chọn thư mục trong Program Files hoặc một thư mục mới ngay dưới ổ đĩa (ví dụ D:\\TsuFiles), hoặc chỉ cài cho riêng bạn.",
   "installer.error.unexpected": "Đã xảy ra lỗi: {0}",
   "installer.error.windows": "TsuFiles cần Windows 10 64 bit phiên bản 1809 trở lên.",
   "installer.error.rolled_back": "Trình cài đặt đã khôi phục mọi thứ: TsuFiles trước đó vẫn hoạt động.",
