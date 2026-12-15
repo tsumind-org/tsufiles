@@ -3,7 +3,7 @@
 - **Mã phiếu**: HD-0086
 - **Từ**: `tsumind-org/tsumind-standards` (phiên điều phối, KN-0050) - **Đến**: `tsumind-org/tsufiles`
 - **Thời điểm**: 22:43 09/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: HOÀN THÀNH 16/12/2026 - `version_raise` + `kenh-phat-hanh.yml`; bản 26.12.1401 tự nâng kênh github, `--kiem-sau` ĐẠT
 - **Ưu tiên / hạn**: cao - trước bản phát hành kế tiếp; `check-standards.sh` 5e TRƯỢT từ 01/01/2027 khi thiếu `version_raise`
 - **Phiếu liên quan**: KN-0050 (tsufiles), HD-0065 (tsumind - token nâng riêng từng sản phẩm), đợt HD-0066..HD-0077 (cổng cài đặt)
 

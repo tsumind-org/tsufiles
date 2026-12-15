@@ -4,7 +4,7 @@
     "https://github.com/tsumind-org/tsufiles"
   ],
   "tacGia": {
-    "commit": 612,
+    "commit": 662,
     "taiKhoan": [
       "nguyentrangtinhsu",
       "tsudev-tsudev",
@@ -15,7 +15,7 @@
     "id": 13937016,
     "login": "KnifeLemon",
     "commit": {
-      "goc": 1986,
+      "goc": 1988,
       "tsufiles": 1363
     },
     "ten": "Myeonggu Kim",
@@ -27,7 +27,7 @@
       "id": 153299123,
       "login": "adnan-bhaldar",
       "commit": {
-        "goc": 285,
+        "goc": 286,
         "tsufiles": 181
       },
       "ten": "Adnan Bhaldar",
@@ -37,7 +37,7 @@
       "id": 168519979,
       "login": "cre8ive-marketing",
       "commit": {
-        "goc": 160,
+        "goc": 161,
         "tsufiles": 114
       },
       "ten": "Cre8ive Marketing",
@@ -866,10 +866,24 @@
   ],
   "phienBan": [
     {
+      "tag": "v26.12.1401",
+      "ngay": "14/12/2026",
+      "url": "https://github.com/tsumind-org/tsufiles/releases/tag/v26.12.1401",
+      "moiNhat": true,
+      "thuNghiem": false
+    },
+    {
+      "tag": "v26.12.1201",
+      "ngay": "12/12/2026",
+      "url": "https://github.com/tsumind-org/tsufiles/releases/tag/v26.12.1201",
+      "moiNhat": false,
+      "thuNghiem": false
+    },
+    {
       "tag": "v26.12.1101",
       "ngay": "11/12/2026",
       "url": "https://github.com/tsumind-org/tsufiles/releases/tag/v26.12.1101",
-      "moiNhat": true,
+      "moiNhat": false,
       "thuNghiem": false
     },
     {

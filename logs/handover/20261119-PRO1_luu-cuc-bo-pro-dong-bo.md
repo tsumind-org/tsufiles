@@ -3,8 +3,7 @@
 - **Mã phiếu**: 20261119-PRO1 (phiếu con)
 - **Từ**: agent-qulythuchi (phiên `qulythuchi-b2`), 19/11/2026, theo yêu cầu trực tiếp của chủ dự án
 - **Đến**: phiên kế tiếp của repo `tsufiles`
-- **Trạng thái**: MỞ - chưa viết mã trước khi tsudev-standards v3.9.0 (PRO-A) phát hành; phần nào cần máy chủ quyền lợi
-  thì chờ PRO-B
+- **Trạng thái**: ĐÓNG 16/12/2026 - được thay: không gói Pro, không tài khoản, không đồng bộ đám mây (ADR-0008, ADR-0030 bộ quy ước; HD-0103 đã gỡ)
 - **Phiếu gốc (ĐỌC TRƯỚC)**: `~/projects/logs/handover/20261119-PRO1_ke-hoach-luu-cuc-bo-pro-dong-bo-toan-he.md` - mục 1 (yêu cầu nguyên văn tóm tắt), 2 (nguyên tắc N1-N8), 3 (thông báo nhiều
   thiết bị, chu kỳ 30 ngày), 5 (khung việc mỗi repo), 7 (nghiệm thu), 8 (câu hỏi 👤). Phiếu này THAY hàng T7 của
   `~/projects/logs/handover/20261119-01_ke-hoach-toan-he-v3.8.0.md` cho repo này.

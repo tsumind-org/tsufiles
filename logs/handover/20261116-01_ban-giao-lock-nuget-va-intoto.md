@@ -2,7 +2,7 @@
 
 - **Mã phiếu**: 20261116-01
 - **Từ**: phiên agent-files (16/11/2026) - **Đến**: phiên kế tiếp của repo này
-- **Trạng thái**: MỞ - phần agent đã xong; mục 2 còn lại là việc 👤 và việc chờ bản phát hành tới
+- **Trạng thái**: ĐÓNG 16/12/2026 - bundle `*.intoto.jsonl` có trong bản 26.12.1401, lock file đang dùng; không còn việc
 - **Phiếu trước**: `20261115-02` (ĐÓNG; việc còn mở chép sang mục 2 dưới đây)
 
 ## 0. Đọc trước

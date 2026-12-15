@@ -3,8 +3,7 @@
 - **Mã phiếu**: 20261114-01
 - **Lập**: phiên 52 của repo `tsudev`, 14/11/2026, theo uỷ quyền của chủ dự án ("tự chọn phương án chuyên nghiệp,
   hiện đại nhất, cập nhật vào kế hoạch để phiên sau làm đến khi hoàn thành 100%")
-- **Trạng thái**: MỞ - mỗi phiên của mỗi repo đọc mục 1 + đúng dòng của repo mình ở mục 3, làm, rồi đánh dấu tiến độ
-  ở BẢN SAO phiếu trong repo mình (không sửa bản trung tâm này trừ phiên tsudev)
+- **Trạng thái**: ĐÓNG 16/12/2026 - dòng tsufiles xong (catalog, bản phát hành); winget theo DP-0006, SignPath theo C6 trong STATE
 - **Chi tiết kỹ thuật + quyết định đã chốt (D1-D9)**: `tsudev/docs/de-xuat-bao-mat-cms-cai-bang-lenh.md`
 
 ## 1. Quy tắc chung cho mọi phiên (đọc trước)

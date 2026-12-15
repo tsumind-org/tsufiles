@@ -1,6 +1,6 @@
 # PHIẾU ĐIỀU PHỐI SYN1 - Dữ liệu chỉ ở thiết bị: bỏ đồng bộ đám mây + Pro Q3, đồng bộ trực tiếp Tsu Link
 
-- **Mã phiếu**: 20261125-SYN1 - **Từ**: điều phối `projects-05`, 25/11/2026 - **Trạng thái**: MỞ
+- **Mã phiếu**: 20261125-SYN1 - **Từ**: điều phối `projects-05`, 25/11/2026 - **Trạng thái**: ĐÓNG 16/12/2026 - tsufiles không gửi dữ liệu người dùng ra ngoài (kiểm kê NB1R, cổng `check-network-egress.sh`), không có chữ "đồng bộ đám mây"
 - **Quyết định chủ dự án (25/11/2026)**: không đồng bộ/di chuyển/gửi dữ liệu người dùng lên internet hay tài khoản của
   nền tảng thứ ba; đồng bộ giữa hai thiết bị bằng cùng Wi-Fi/Bluetooth/mã QR khi hai app đang mở; **bỏ hẳn Pro Q3**;
   đăng nhập bên thứ ba chỉ để định danh, ghi nhận đóng góp/ủng hộ/sản phẩm đã dùng, chống lạm dụng.

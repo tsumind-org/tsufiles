@@ -1,6 +1,6 @@
 # PHIẾU TG1 - Kế hoạch tinh gọn TsuFiles (bỏ ngôn ngữ, engine, tính năng dư thừa)
 
-- **Mã phiếu**: 20261126-TG1 - **Từ**: phiên `tsufiles-c9`, 26/11/2026 - **Trạng thái**: MỞ
+- **Mã phiếu**: 20261126-TG1 - **Từ**: phiên `tsufiles-c9`, 26/11/2026 - **Trạng thái**: HOÀN THÀNH 16/12/2026 - G0-G6 xong (Phase TG2, TG3, TG4)
 - **Yêu cầu chủ dự án (26/11/2026)**: mục tiêu là bộ chuyển định dạng chuyên nghiệp đầy đủ cho văn phòng/công sở (đặc biệt UBND, hệ thống chính trị VN, cả chuyên viên địa chính); app quá nặng làm build/deploy chậm. Chuẩn hóa kế hoạch: chỉ giữ **tiếng Việt +
   tiếng Anh**, bỏ tính năng trùng lặp/xung đột/dễ lỗi khi chuyển định dạng; app viết bằng ngôn ngữ mạnh, chuyên nghiệp,
   xử lý/tải nhanh.

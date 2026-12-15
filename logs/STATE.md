@@ -12,12 +12,15 @@
       ADR-0003). Rủi ro: không có thì không lên winget / CI deploy dừng sau 01/01.
 - [ ] **C - tầng 1 Cloudflare**: `~/.config/tsumind/cloudflare-tsumind-workers.env` (dự phòng khi CI hỏng; tầng 0 Environment `production`
       ĐÃ CÓ - deploy CI chạy xanh 08/12 16:22, bản Worker `0a7f9034`).
-- [ ] **C - ký tuyên bố liên tục khoá** (DP-0005, sau khi bộ quy ước có XD-0045 + agent chốt SHA-256): ký `docs/key-continuity/tsufiles.json`
+- [ ] **C - ký tuyên bố liên tục khoá** (DP-0005; SHA-256 đã chốt 16/12): ký `docs/key-continuity/tsufiles.json`
       bằng khoá chính + dự phòng theo `docs/key-continuity/README.md` mục Ký. Rủi ro: thiếu ⇒ chưa công bố được trên tsumind.com.
 - [ ] **DỪNG - ruleset**: ruleset duyệt (phiếu `20261116-01` mục 2) + RQ1 ruleset ADR-0011 (phiên điều phối áp).
 - [ ] **C - pháp lý**: rà câu chữ `/privacy/` (kèm câu về thư mục dữ liệu, #225), `/terms/` (LEGAL_COMPLIANCE mục 7 O7, luật sư rà lần cuối).
-- [ ] **C - quyết định**: WEB2 - bỏ khối Linux ở `/tai-ve/` hay giữ lệnh cài 2.4.1 kèm nhãn "tạm dừng" (`docs/PLAN.md` Phase WEB2).
+- [ ] **C - quyết định**: ADR-0009 (tải tệp từ liên kết kéo thả, ngoại lệ E5, đang TẮT mặc định) - duyệt để đóng phiếu NB1R. ADR-0012 - cho phép thử bộ đọc DOC/RTF.
+- [ ] **C - quyết định**: DP-0006 - đóng PR winget #477194 (mã cũ `tsudev.Files`) và nộp `tsumind.TsuFiles` (kho bên thứ ba, cần `WINGET_TOKEN`).
+- [ ] **C - máy chủ dự án** (từ REL1 R4): chép `history.json` từ `%APPDATA%\TsuMIND\TsuFiles.r4-giu` về `%APPDATA%\TsuMIND\TsuFiles` nếu ở đó chưa có, rồi xoá thư mục `.r4-giu`.
 - [ ] **C - thiết bị**: thử thật nút "Gửi bằng Lotus Share" trên Windows (#119, cài cả hai app).
+- [ ] **C - thiết bị**: thử một lần hộp UAC khi cài/gỡ bản cho mọi người dùng trên máy thường (LO-0040; runner CI không có hộp UAC).
 - [ ] **C - 📅 đầu 01/2027**: nộp SignPath nếu đo lại đạt >= 4/6 (phiếu `20261125-02` mục 5).
 
 ## Hàng đợi task (làm từ trên xuống)
@@ -26,12 +29,11 @@
       👤 ký 2 `.sig` + Publish 17:04; bản nháp đủ 9 tệp, VirusTotal 0/73, `gh attestation verify` (provenance + SBOM + bundle) ĐẠT trước và sau Publish;
       bản kê github + scoop = 26.12.1401 (`kenh-phat-hanh.yml` tự nâng github, chạy tay nâng scoop); `phien-ban.json` moiNhat 5 (#316); Scoop bucket #67
       (cài thử thật xanh); `/tai-ve/` đã lên; phiếu WEB-0037 gửi tsumind. CÒN: winget (`WINGET_TOKEN`); chưa đo chế độ máy bay/proxy trên Windows cho bản này.
-- [ ] 15/12: **LO-0040** ĐÃ GỘP (#324, #325), thử thật trên runner Windows ĐẠT (#329, workflow `Thử cài đặt thật`): còn CHANGELOG bản kế
-      mức `required` + 👤 thử một lần hộp UAC (nhánh xin nâng quyền) trên máy thường (Phase SEC-GO). Sync v13.95.1 XONG (#326); v13.95.2 sync 15/12.
+- [ ] ⚡ 16/12: **PHÁT HÀNH 26.12.1601** (PLAN REL1 R8; mức `required` vì LO-0040): PR chuẩn bị `chore/don-phieu-va-state`. Sau Publish mới đóng LO-0040 + HD-0211.
+- [x] 16/12: rà toàn bộ phiếu cũ: 29 phiếu đã xong hoặc bị thay được đóng kèm lý do. Còn mở thật: LO-0040, HD-0211 (chờ bản phát hành), DP-0005, DP-0006, NB1R (chờ 👤).
 - [x] 15/12: **HD-0214** XONG (#327 + thử thật #329: cập nhật thật từ 26.12.1401 bằng lệnh của updater bản đó ⇒ app tự mở lại đúng trang,
       dữ liệu còn; `device_check` đã ghi).
-- [ ] 15/12: **HD-0211** ở PR #328 (cổng đã nối trong `release.yml`, `--kiem-sau` + Issue trong `kenh-phat-hanh.yml`, `unofficial_test` = na ⇒
-      Phase KY1): còn thử thật modal "Cần cập nhật ứng dụng" ở bản kế. Mỗi PR chạm Setup/updater nay tự chạy `Thử cài đặt thật` (#329).
+- [ ] 15/12: **HD-0211** gộp #328; còn thử thật modal "Cần cập nhật ứng dụng" ngay sau khi 26.12.1601 phát hành.
 - [x] 15/12: **Phase TG6 XONG** (nghiệm thu đạt; mục khung trang trí ⏸ chờ mẫu). Sync bộ quy ước v13.95.2 (PR chore/sync-standards-v13.95.2;
       INSTALL_LOCATIONS 1B.5 lấy mẫu từ `AdminOnlyFolder.cs` - đã đối chiếu đủ 6 bước). Lịch sử TG6: (chủ dự án 14/12, ảnh Word chữ trắng + ô shape): mục 1-2 XONG (PR TG6: PDF scan đã OCR → Word liền mạch, bảng từ
       đường kẻ scan, con dấu thành ảnh; sửa lỗi bỏ chữ OCR nghiêng 0,34°). Mục 3 XONG 15/12: **mặc định PDF → Word = liền mạch** (schema 90;
@@ -40,10 +42,9 @@
       Máy đo OCR: `tsft\tg6\c\may\` (`DoTg6Tam-c.cs.txt` + `do.sh`; Tesseract Windows qua WSL hay lỗi `accept4` khi máy bận ⇒ do.sh gọi lại).
       Máy đo cũ: `tsft\tg6\DoTg6Tam-b.cs.txt` (bản mới 15/12; bộ đo `tsft\tg6\b\` + `vong.sh` trong scratchpad cũ đã mất) (chép vào `tests/TsuFiles.Engines.Tests/DoTg6Tam.cs` khi đo, KHÔNG commit; `TG6_FONTDIR=/mnt/c/Windows/Fonts`
       để đo phông Times trên Linux); bản OCR mẫu ở `tsft\tg6\ra`, `tsft\tg6\ra2`. Ghi CHANGELOG ở lần phát hành kế.
-- [x] 16/12: **SEC-GO** hai mục còn lại XONG ở PR `fix/sec-go-thu-muc-va-nhat-ky` (thư mục cài theo máy ngoài Program Files; nhật ký + `/LAUNCHFILE`
-      của Setup nâng quyền ghi dưới quyền người dùng). Còn CHANGELOG bản kế + 👤 thử hộp UAC.
-- [x] 15/12: **HD-0217** XONG (#334 + sync bộ quy ước v13.98.0): gói `tsufiles` + `formerNames`, `check-ma-goi.py` ĐẠT. `linux.command` đổi khi khôi phục
-      Linux (ADR-0008; phiếu XD-0070 đã gửi linux-packages).
+- [x] 16/12: **SEC-GO** hai mục còn lại GỘP #336 (thư mục cài theo máy ngoài Program Files; nhật ký + `/LAUNCHFILE`
+      của Setup nâng quyền ghi dưới quyền người dùng). CHANGELOG đã viết (26.12.1601); còn 👤 thử hộp UAC.
+- [x] 16/12: **HD-0217** XONG (#334, #335, v13.98.1): gói `tsufiles` + `formerNames`, `linux.command` `tsufiles-app`, `check-ma-goi.py` ĐẠT.
 - [x] 15/12: **TG5 văn bản hành chính DOCX qua rhwp** - ĐÃ GỘP #332 (6 sửa bố cục, F1 12 DOCX 0,510 → 0,588,
       cùng số trang 7/12 → 9/12; chi tiết PLAN TG5 mục 15/12). Kế: chữ nghiêng ngắt dòng sớm, vùng đầu trang ẩn ở trang 1. Máy đo: `tsft\tg5\DoTg5Tam.cs.txt`
       + `ChamTg5Tam.cs.txt` (F1 nét mực bằng pdfium, không cần pdftoppm); rhwp Windows nay ở `tsft\tg5\rhwp\` (thư mục `tsft\ung-vien\engines` bị xoá

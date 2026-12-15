@@ -3,7 +3,7 @@
 - **Mã phiếu**: 20261203-HD9R (`HD` - quy tắc mới áp mọi repo sản phẩm, phiếu gốc `20261203-HD9` ở bộ quy ước)
 - **Từ**: tsumind-standards (phiên điều phối) - **Đến**: tsufiles
 - **Thời điểm**: 03/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: HOÀN THÀNH 16/12/2026 - huy hiệu đã kiểm trên Windows thật 10/12 (khay, thanh tác vụ, `-hc`), phát hành từ 26.12.1101
 - **Ưu tiên / hạn**: vừa - TRƯỚC bản phát hành kế tiếp có cổng phiên bản (cổng 5e báo LƯU Ý khi thiếu `update_gate.badge`)
 - **AKB**: không
 

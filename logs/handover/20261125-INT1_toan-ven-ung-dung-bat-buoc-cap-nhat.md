@@ -1,6 +1,6 @@
 # PHIẾU ĐIỀU PHỐI INT1 - Toàn vẹn ứng dụng: bắt buộc cập nhật, chứng thực app, làm rối mã PRIVATE
 
-- **Mã phiếu**: 20261125-INT1 - **Từ**: điều phối `projects-05`, 25/11/2026 - **Trạng thái**: MỞ
+- **Mã phiếu**: 20261125-INT1 - **Từ**: điều phối `projects-05`, 25/11/2026 - **Trạng thái**: ĐÓNG 16/12/2026 - cổng phiên bản + modal khoá xong (REL1 R2a-R2c, từ 26.12.1101); modal "không chính thức" ở Phase KY1
 - **Quyết định chủ dự án (25/11/2026)**: có bản mới ⇒ bản cũ bị **khoá ngay** bằng modal toàn màn (chỉ **Cập nhật** +
   **Xuất dữ liệu**); app/thiết bị bị can thiệp không cập nhật được qua app, không kết nối tài nguyên/dữ liệu của hệ thống;
   dự án **PRIVATE** làm rối mã mạnh, không hỏng tính năng, không bị antivirus báo nhầm; không gửi dữ liệu người dùng ra ngoài.

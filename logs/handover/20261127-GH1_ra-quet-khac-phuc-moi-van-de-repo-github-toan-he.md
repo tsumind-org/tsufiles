@@ -1,6 +1,6 @@
 # PHIẾU ĐIỀU PHỐI GH1 - Rà quét + khắc phục MỌI vấn đề/lỗi đang tồn tại trên repo GitHub (mọi dự án trong `~/projects`)
 
-- **Mã phiếu**: 20261127-GH1 - **Từ**: phiên `tsudev` CP4a (`mot-cong-dang-nhap-cp3`), 27/11/2026 - **Trạng thái**: MỞ
+- **Mã phiếu**: 20261127-GH1 - **Từ**: phiên `tsudev` CP4a (`mot-cong-dang-nhap-cp3`), 27/11/2026 - **Trạng thái**: ĐÓNG 16/12/2026 - dòng tsufiles xong (#136-#138, #150)
 - **Yêu cầu chủ dự án (27/11/2026)**: phiên điều phối TsuDEV và agent của TẤT CẢ dự án đang có trên máy (`~/projects/*`)
   rà quét và khắc phục/xử lý tất cả vấn đề/lỗi đang tồn tại trên repo GitHub của mình.
 - **Quan hệ với SEC3**: GH1 RỘNG hơn [`20261126-SEC3`](20261126-SEC3_ra-soat-an-toan-bao-mat-va-lam-sach-ma-toan-he.md):

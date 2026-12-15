@@ -11,7 +11,7 @@
       "icons": "src/TsuFiles.App/Assets/UpdateBadge",
       "test": "tests/TsuFiles.Core.Tests/ManifestGateTests.cs"
     },
-    "unofficial_test": { "na": "Bản Windows chưa ký Authenticode (chờ SignPath, Kế hoạch huy hiệu C6, 01/2027): chưa có chữ ký để so; gói cập nhật vẫn kiểm .sig Ed25519 + SHA-256. Có chứng thư ⇒ làm modal mục 2.3 (docs/PLAN.md Phase KY1)" },
+    "unofficial_test": { "na": "Bản Windows chưa ký Authenticode (chờ SignPath, Kế hoạch huy hiệu C6, 01/2027): chưa có chữ ký để so; gói cập nhật vẫn kiểm .sig ECDSA P-256 + SHA-256. Có chứng thư ⇒ làm modal mục 2.3 (docs/PLAN.md Phase KY1)" },
     "relaunch": { "test": "tests/TsuFiles.Setup.Tests/UpdateRelaunchTests.cs", "device_check": "15/12/2026 - Windows Server 2025 (10.0.26100), runner GitHub Actions dùng một lần, cập nhật thật 26.12.1401 lên bản dựng từ mã (tools/thu-that-cai-dat.ps1, PR #329)" }
   },
   "legacy_mechanism": "https://files.tsumind.com/phien-ban.json",

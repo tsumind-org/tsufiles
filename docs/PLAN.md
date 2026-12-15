@@ -569,7 +569,7 @@ bản cài theo máy hiện UAC); lỗi tải mở trang tải trong trình duy�
       `{C8686E06-…}_is1`, `AppsAndFeaturesEntries` `DisplayVersion` = thẻ bỏ `v` (Setup ghi nguyên `2.4.1-vn.1`), mã thoát 2 = huỷ; `--kiem` chạy ở CI `security.yml`;
       `winget validate` đạt với bản 2.4.1-vn.1. Trang `/tai-ve/` chỉ hiện đoạn cài theo người dùng khi bản mới nhất > 2.4.1.
       Còn ngoài repo: nộp `winget-pkgs` chờ 👤 DP-0006 G8 + `WINGET_TOKEN`; thử `winget install --manifest` trên Windows Sandbox.)
-- [ ] CN2e - `app-integrity.json` (làm cùng INT1 đợt 2): `install_scope: "per-user"`, `silent_update: true` chỉ khi CN2c + test xong.
+- [x] (đã khai, thử thật #329) CN2e - `app-integrity.json` (làm cùng INT1 đợt 2): `install_scope: "per-user"`, `silent_update: true` chỉ khi CN2c + test xong.
 
 Nghiệm thu: Setup/App/Core tests xanh; test nâng cấp 2.4.1 → bản mới giữ đủ cài đặt/preset/lịch sử; cổng 5e đạt (không LƯU Ý
 `install_scope`/`silent_update`); kiểm tay trên Windows thật: cài không UAC, cập nhật không cửa sổ Setup, gỡ không xoá dữ liệu.
@@ -679,7 +679,7 @@ không cần bản cầu nối; Scoop qua phiếu HD-0063 ở `scoop-bucket`, á
 **R3 - Liên tục khoá ký** (phiếu DP-0005, hạn **18/12/2026**) - soạn XONG 10/12, chờ cổng nhận `ecdsa-p256` (XD-0045):
 - [x] Kiểm kê khoá ký tự quản: 2 khoá ECDSA P-256 (chính - có trong 2.4.0-vn.1/2.4.1-vn.1; dự phòng ngoại tuyến UQ3), không khoá nào
       khác (`docs/key-continuity/README.md`); soạn `docs/key-continuity/tsufiles.json` từ khoá CÔNG KHAI, vân tay = SHA-256 SPKI DER
-- [ ] Cổng bộ quy ước chỉ nhận minisign/ed25519/openpgp ⇒ phiếu XD-0045 (kèm bản vá thuần Python đã thử) gửi bộ quy ước; có tag ⇒
+- [x] (16/12: `--nhap` thoát 3, SHA-256 đã chốt trong DP-0005) Cổng bộ quy ước chỉ nhận minisign/ed25519/openpgp ⇒ phiếu XD-0045 (kèm bản vá thuần Python đã thử) gửi bộ quy ước; có tag ⇒
       sync, `kiem-lien-tuc-khoa.py --nhap` thoát 3 ⇒ chốt SHA-256 vào DP-0005
 - [ ] 👤 ký bằng hai khoá (`docs/key-continuity/README.md` mục Ký; agent không chạm khoá riêng) ⇒ PR thêm `.sig`, cổng thoát 0 ⇒ phiếu `WEB`
 
@@ -763,6 +763,12 @@ bị ống lệnh từ chối ⇒ buộc dừng app; thẻ "Đã có bản mới
 - [x] #315 (BuildNumber 5, rà độc lập opus ĐẠT); 👤 ký + Publish; `phien-ban.json` #316, Scoop #67, bản kê github + scoop = 26.12.1401,
       `/tai-ve/`, `gh attestation verify` ĐẠT, phiếu WEB-0037
 
+**R8 - Bản 26.12.1601** (bảo mật LO-0040/SEC-GO, TG5, TG6, HD-0214; 16/12/2026):
+- [x] PR chuẩn bị (BuildNumber 6, CHANGELOG mức `required`)
+- [ ] Thẻ `v26.12.1601` ⇒ bản nháp; `gh attestation verify`, VirusTotal
+- [ ] 👤 ký 2 tệp SHA256SUMS + Publish (`docs/vi/PHAT-HANH.md` mục 3 bước 4-5)
+- [ ] Sau Publish: `phien-ban.json` (`moiNhat` 6), Scoop, `/tai-ve/`, phiếu `WEB`, thử modal "Cần cập nhật ứng dụng" từ 26.12.1401 (HD-0211), đóng LO-0040 + HD-0211
+
 **Phụ thuộc 👤**: ký + Publish (R5); ký tuyên bố liên tục khoá (R3); quyết định WEB2 khối Linux (ảnh hưởng `/tai-ve/` ở R0 -
 mặc định nếu chưa chốt: giữ nguyên khối Linux 2.4.1 như hiện nay). Không chặn bởi: `WINGET_TOKEN` (winget đi sau), SignPath (C6).
 
@@ -808,7 +814,7 @@ Chuẩn: bộ quy ước `INSTALL_LOCATIONS.md` v1.4.0 mục 1B. Mối đe doạ
 - [x] (15/12, #329 - workflow `Thử cài đặt thật`, runner Windows Server 2025) Thử thật: gỡ bản cài theo máy (thư mục cài + bản sao trong
       `%ProgramData%` biến mất, không còn `uninstall.exe` sót), gỡ bản theo người dùng
 - [ ] 👤 Thử một lần trên máy thường: gỡ bản theo máy hỏi UAC đúng một lần (nhánh xin nâng quyền chưa chạy thật), gỡ bản theo người dùng không hỏi (runner không có UAC)
-- [ ] CHANGELOG bản phát hành kế: mức `required` (bảo mật), một dòng "sửa lỗi bảo mật khi gỡ bản cài cho mọi người dùng" - không nêu cách khai thác.
+- [x] (16/12, bản 26.12.1601) CHANGELOG bản phát hành kế: mức `required` (bảo mật), một dòng "sửa lỗi bảo mật khi gỡ bản cài cho mọi người dùng" - không nêu cách khai thác.
 - [x] (16/12) Thư mục cài theo máy tự chọn ngoài Program Files (`MachineInstallFolder`): bản cài mới tạo thư mục (và thư mục cha chưa có) với quyền
       `AdminOnlyFolder`, từ chối khi thư mục cha ai cũng thay được; bản cập nhật không bao giờ bị chặn, siết quyền khi thư mục chỉ có tệp TsuFiles.
 - [x] (16/12) Tiến trình đã nâng quyền không mở tệp trong `%TEMP%` của người dùng bằng quyền của nó: nhật ký + `/LAUNCHFILE` ghi dưới quyền người
@@ -838,9 +844,8 @@ Chuẩn: bộ quy ước `NAMING_CONVENTION.md` 21.4 + `PACKAGING.md` 2.2 (v13.9
 - [x] User-Agent website `tsufiles-website`; `doi-ten-tsufiles.py --kiem` sạch (bỏ qua 2 tệp nguyên văn có chủ đích).
 - [x] Giữ có chủ đích (rào 21.4 mục 3): bộ tên tệp cũ `tsudev-files-<ver>-*` (trình cập nhật 2.4.x đã cài chỉ tìm tên này -
       `LegacyUpdaterCompatTests`), đường `/.well-known/tsudev/`, khoá ký/updater, `security@tsudev.com` (`EMAIL.md`), lịch sử.
-- [x] Đồng bộ bộ quy ước v13.98.0 (15/12/2026); `check-standards.sh` đạt, mục 5m (`check-ma-goi.py`) ĐẠT.
-- ⏸ Khi khôi phục Linux (ADR-0008 mục 2.1): đổi `linux.command` (`tsudev-files`) sang tên mới không trùng `links` (`tsufiles` → CLI,
-      cùng nghĩa với `installer/linux/install.sh`), kho gói thêm `tenRieng: "tsufiles"` (phiếu XD-0070 đã gửi linux-packages).
+- [x] Đồng bộ bộ quy ước v13.98.0 rồi v13.98.1 (16/12/2026); `check-standards.sh` đạt, mục 5m (`check-ma-goi.py`) ĐẠT.
+- [x] (16/12, v13.98.1) `linux.command` → `tsufiles-app` (không trùng liên kết `tsufiles` của CLI). Khi khôi phục Linux, kho gói thêm `tenRieng: "tsufiles"` (XD-0070).
 - [x] Không có kênh mới ⇒ không cần phiếu `WEB` (website đã in `tsumind.TsuFiles`, `tsumind/tsufiles`).
 
 Nghiệm thu: `check-ma-goi.py` ĐẠT với bộ quy ước đã đồng bộ; `doi-ten-tsufiles.py --kiem` sạch; CI xanh.
@@ -872,4 +877,4 @@ Nghiệm thu: `check-ma-goi.py` ĐẠT với bộ quy ước đã đồng bộ; 
 
 - [x] Lập kế hoạch + rà hồ sơ C1 (03/12/2026, phiếu HH1)
 - [ ] C1 silver: soạn câu trả lời silver vào `docs/best-practices.json` (mục `?` còn 62), làm cho đạt trước khi khai
-- [ ] Sync bộ quy ước `13.2.0` khi phát hành (phiếu HH1 mục 2.4)
+- [x] Sync bộ quy ước `13.2.0` khi phát hành (phiếu HH1 mục 2.4) - nay 13.98.1

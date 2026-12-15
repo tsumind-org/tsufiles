@@ -4,7 +4,7 @@
 - **Loại**: HD (đổi hợp đồng dùng chung)
 - **Từ**: `tsumind-org/tsumind-standards` (phiên điều phối) - **Đến**: `tsumind-org/tsufiles`
 - **Thời điểm**: 10/12/2026
-- **Trạng thái**: MỞ (xong một phần 11/12: nút chính, bo góc, bóng; còn kính mờ - PLAN R2h)
+- **Trạng thái**: HOÀN THÀNH 16/12/2026 - R2g, R2h xong, đã phát hành; không làm mờ nền vì Avalonia không hỗ trợ trong cùng cửa sổ
 - **Ưu tiên / hạn**: vừa - lần phát hành kế có sửa giao diện
 - **Phiếu liên quan**: HD-0136, [ADR-0033](https://github.com/tsumind-org/tsumind-standards/blob/main/docs/adr/0033-mau-duoc-trung-chuan-app-chung.md)
 
