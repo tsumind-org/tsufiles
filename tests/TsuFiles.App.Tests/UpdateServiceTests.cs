@@ -338,7 +338,8 @@ public class UpdateServiceTests
     public void Installer_runs_without_the_wizard_and_without_restarting_windows()
     {
         // CN2c-2 (APP_INTEGRITY.md 2.7 bước 3): no Setup window at all, no message box.
-        Assert.Equal(["/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART"], UpdateService.InstallerArguments.Split(' '));
+        // HD-0214 (2.7.2): /RELAUNCH - Setup mở lại TsuFiles sau khi cài xong.
+        Assert.Equal(["/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/RELAUNCH"], UpdateService.InstallerArguments.Split(' '));
     }
 
     private static UpdateService Updates(FakeRelease network, long installerSize)

@@ -24,6 +24,10 @@
 //
 // TsuFiles's own:
 //   /NOLAUNCH               don't start TsuFiles at the end
+//   /RELAUNCH               internal: TsuFiles's own updater started this Setup, so a silent update starts TsuFiles again
+//                           (APP_INTEGRITY.md 2.7.2, HD-0214). Without it a silent update starts TsuFiles only when it closed
+//                           the TsuFiles that was running (updaters of versions before the switch); winget, Scoop or a user
+//                           running Setup while TsuFiles is closed leave it closed
 //   /SANDBOX="folder"       test run: everything (registry, Start menu, desktop, PATH, %APPDATA%) goes into this folder,
 //                           nothing on the PC is touched and no administrator rights are asked for
 //   /UNINSTALL              uninstall (uninstall.exe, which has no payload, does this without the switch)
@@ -74,6 +78,9 @@ public sealed record SetupOptions
     public string? LogFile { get; init; }
     public bool ForceCloseApplications { get; init; } = true;
     public bool NoLaunch { get; init; }
+
+    /// <summary>/RELAUNCH: TsuFiles's own updater started this Setup (HD-0214).</summary>
+    public bool Relaunch { get; init; }
     public bool Uninstall { get; init; }
     public string? Sandbox { get; init; }
     public string? LaunchFile { get; init; }
@@ -154,6 +161,9 @@ public sealed record SetupOptions
                     break;
                 case "NOLAUNCH":
                     options = options with { NoLaunch = true };
+                    break;
+                case "RELAUNCH":
+                    options = options with { Relaunch = true };
                     break;
                 case "UNINSTALL":
                     options = options with { Uninstall = true };

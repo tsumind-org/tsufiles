@@ -126,7 +126,7 @@ public sealed class Installer(SetupContext context, SetupPayload payload)
             progress?.Report(new SetupProgress(SetupStep.Finishing, 1));
             Log.Info("Done");
             var launch = choices.Portable ? null : new LaunchRequest(Path.Combine(folder, SetupNames.AppExe), LaunchArguments(choices, update, updatedFrom: previous?.Version));
-            return new InstallResult(launch, warnings);
+            return new InstallResult(launch, warnings, ClosedApp: update && closedApp, Update: update);
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
