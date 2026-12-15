@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Đo độ phủ (.github/workflows/do-phu.yml): chỉ mã managed của TsuFiles. Đo cả thư viện bên thứ ba và mã native thì trình đo hỏng
-     lúc ghi XML (một tên chứa ký tự 0x01) và KHÔNG sinh tệp nào trong khi test vẫn xanh (16/12/2026). -->
+<!-- Đo độ phủ (.github/workflows/do-phu.yml): chỉ mã managed của TsuFiles, không đo thư viện bên thứ ba và mã native. -->
 <RunSettings>
   <DataCollectionRunSettings>
     <DataCollectors>

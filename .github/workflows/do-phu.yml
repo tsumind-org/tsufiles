@@ -60,9 +60,10 @@ jobs:
         shell: pwsh
         run: ./build/fetch-fonts.ps1
 
-      # Setup đặt DebugType none: không có ký hiệu thì trình đo bỏ qua cả assembly.
+      # Setup đặt DebugType none: không có ký hiệu thì trình đo bỏ qua cả assembly. Avalonia rút gọn tên hàm phụ ở Release thành tên
+      # chứa ký tự 0x01: trình đo hỏng lúc ghi XML và không sinh tệp nào dù test xanh.
       - name: Build
-        run: dotnet build TsuFiles.slnx --no-restore -c Release -p:DebugType=portable
+        run: dotnet build TsuFiles.slnx --no-restore -c Release -p:DebugType=portable -p:AvaloniaXamlIlCompactHelperNames=false
 
       - name: Restore Zig toolchain
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
