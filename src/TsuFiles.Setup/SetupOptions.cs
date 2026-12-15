@@ -19,7 +19,8 @@
 //                           rights; the Windows 11 top-level menu is left out). Neither switch: the scope of the TsuFiles
 //                           already installed (an all-users one stays so), else this user (TsuFiles: INSTALL_LOCATIONS.md)
 //   /PORTABLE=1             only unpack TsuFiles into /DIR (no uninstaller, registry, shortcuts or PATH)
-//   /LOG, /LOG="file"       Setup always logs (%TEMP%\TsuFiles-Setup-*.log); /LOG= names the file
+//   /LOG, /LOG="file"       Setup always logs (%TEMP%\TsuFiles-Setup-*.log; started with administrator rights:
+//                           %ProgramData%\TsuFiles-Log-*\); /LOG= names the file
 //   /COMPONENTS= /TYPE= /GROUP= /PASSWORD= /LOADINF= /SAVEINF=   accepted and ignored (TsuFiles has none of these)
 //
 // TsuFiles's own:
@@ -33,6 +34,7 @@
 //   /UNINSTALL              uninstall (uninstall.exe, which has no payload, does this without the switch)
 //   /LAUNCHFILE="file"      internal: the unelevated Setup that asked for administrator rights starts TsuFiles as the
 //                           signed-in user from what the elevated one writes into this file
+//   /USERLOG                internal: the /LOG= file is the unelevated Setup's; the elevated one writes it as the signed-in user
 //   /FIRSTPHASE=<id>[,<id>] internal: the uninstaller's copy lets the uninstallers started from the install folder
 //                           (processes <id>: the one that asked for administrator rights too) end before it deletes
 //                           their file
@@ -76,6 +78,9 @@ public sealed record SetupOptions
     public InstallScope? Scope { get; init; }
     public bool Portable { get; init; }
     public string? LogFile { get; init; }
+
+    /// <summary>/USERLOG: <see cref="LogFile"/> is in a folder of the signed-in user (TsuFiles, SEC-GO).</summary>
+    public bool UserLog { get; init; }
     public bool ForceCloseApplications { get; init; } = true;
     public bool NoLaunch { get; init; }
 
@@ -164,6 +169,9 @@ public sealed record SetupOptions
                     break;
                 case "RELAUNCH":
                     options = options with { Relaunch = true };
+                    break;
+                case "USERLOG":
+                    options = options with { UserLog = true };
                     break;
                 case "UNINSTALL":
                     options = options with { Uninstall = true };

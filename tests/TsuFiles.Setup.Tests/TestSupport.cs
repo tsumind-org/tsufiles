@@ -74,6 +74,19 @@ public sealed class FakeSystem : ISetupSystem
     /// <summary>Windows refuses to schedule deletions for the next restart (always without administrator rights).</summary>
     public bool RestartListRefuses { get; set; }
 
+    /// <summary>Why a new per-machine install may not go into the chosen folder.</summary>
+    public SetupException? MachineFolderError { get; set; }
+
+    public void CheckMachineFolder(string folder)
+    {
+        Calls.Add($"check-machine-folder {folder}");
+        if (MachineFolderError is { } error)
+            throw error;
+    }
+
+    public void SecureMachineFolder(string folder, IReadOnlyList<string>? ownFiles) =>
+        Calls.Add($"secure-machine-folder {folder} {(ownFiles is null ? "new" : "update")}");
+
     public bool IsExplorerMenuRegistered() => MenuRegistered;
 
     public bool IsExplorerMenuCurrent(string installFolder) => MenuRegistered && MenuCurrent;

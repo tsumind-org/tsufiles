@@ -284,7 +284,7 @@ public class InstallerTests
         Assert.False(result.RolledBack);
         Assert.False(Directory.Exists(bench.InstallFolder));
         Assert.False(bench.Registry.KeyExists(Hive.LocalMachine, Key));
-        Assert.Empty(bench.System.Calls);
+        Assert.DoesNotContain(bench.System.Calls, c => !c.StartsWith("check-machine-folder", StringComparison.Ordinal)); // only looked at
     }
 
     [Fact]

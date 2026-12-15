@@ -49,6 +49,9 @@ public sealed class Installer(SetupContext context, SetupPayload payload)
         {
             progress?.Report(new SetupProgress(SetupStep.Verifying, 0));
             CheckSpace(folder);
+            var machineFolder = choices is { Scope: InstallScope.Machine, Portable: false };
+            if (machineFolder && !update)
+                System.CheckMachineFolder(folder);
             payload.Verify(Scaled(progress, SetupStep.Verifying, 0, 0.08), cancellation);
             Log.Info("Payload checksum OK");
 
@@ -67,6 +70,8 @@ public sealed class Installer(SetupContext context, SetupPayload payload)
 
             // 4. Unpack and check.
             createdFolder = !Directory.Exists(folder);
+            if (machineFolder)
+                System.SecureMachineFolder(folder, update ? previous!.Record?.Files ?? [] : null);
             Directory.CreateDirectory(folder);
             RemoveLeftoverWorkFolders(folder);
             var work = Path.Combine(folder, FileSwap.WorkFolderPrefix + Guid.NewGuid().ToString("N")[..8]);

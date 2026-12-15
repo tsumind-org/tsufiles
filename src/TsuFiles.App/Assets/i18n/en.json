@@ -1298,6 +1298,7 @@
   "installer.error.damaged": "This setup file is damaged. Download it again from github.com/tsumind-org/tsufiles/releases.",
   "installer.error.incomplete": "This setup file is incomplete, probably because the download didn't finish. Download it again from github.com/tsumind-org/tsufiles/releases.",
   "installer.error.files": "Setup couldn't write TsuFiles's files: {0}",
+  "installer.error.machine_folder": "Standard accounts can change the folder that holds {0}, so TsuFiles can't be installed for all users there. Choose a folder in Program Files or a new folder directly on a drive (such as D:\\TsuFiles), or install only for yourself.",
   "installer.error.unexpected": "Something went wrong: {0}",
   "installer.error.windows": "TsuFiles needs 64-bit Windows 10 version 1809 or later.",
   "installer.error.rolled_back": "Setup put everything back: the previous TsuFiles still works.",

@@ -604,7 +604,10 @@ have no semibold) instead of the app's embedded Noto fonts.
 - **Rights**: Setup starts unelevated (asInvoker) and, for an install for all users, starts itself again with
   administrator rights (one UAC prompt) and waits. The elevated copy writes what to start at the end into a file
   (`/LAUNCHFILE`), and the unelevated one starts TsuFiles from it as the signed-in user. Elevated without such a parent
-  (run as administrator, a package manager), it starts TsuFiles with Explorer's token.
+  (run as administrator, a package manager), it starts TsuFiles with Explorer's token. Files in the user's folders (the log
+  passed with `/LOG=` + `/USERLOG`, the launch file) are written with the signed-in user's rights; a log nobody named goes into
+  `%ProgramData%\TsuFiles-Log-*`, which only administrators can change. A per-machine install outside Program Files gets a folder
+  only administrators can change, and is refused where standard accounts could replace it (`MachineInstallFolder`).
 - **Install** (`Installer`): checks the free space and the payload's hash first, closes TsuFiles (`--quit`, then ends
   what still runs from the folder), unpacks into `<folder>\~setup-*\new` checking every file, checks that every
   program finds the Microsoft C++ runtime it imports (next to it or in System32; `RuntimeCheck`), then swaps the files
