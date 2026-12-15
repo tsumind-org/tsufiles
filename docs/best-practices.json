@@ -363,6 +363,10 @@
   "assurance_case": [
    "Met",
    "Threat model, trust boundaries, design principles and countered weaknesses: https://github.com/tsumind-org/tsufiles/blob/main/docs/THREAT_MODEL.md and https://github.com/tsumind-org/tsufiles/blob/main/docs/vi/KIEN-TRUC-BAO-MAT.md"
+  ],
+  "test_statement_coverage80": [
+   "Met",
+   "Measured 16/12/2026 on Windows CI: 83.1% line coverage of all .NET code of the product (74,490 lines, generated code excluded). Re-measured every week: https://github.com/tsumind-org/tsufiles/blob/main/.github/workflows/do-phu.yml"
   ]
  }
 }

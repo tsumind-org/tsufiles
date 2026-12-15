@@ -118,9 +118,10 @@ Answers are in [`best-practices.json`](best-practices.json). Silver is **not rea
 | Criterion | State | What is missing |
 | --- | --- | --- |
 | `access_continuity` | Unmet | A second person with access to the GitHub organization, the domain and the signing keys (owner decision) |
-| `test_statement_coverage80` | not answered | Line coverage of the whole product, measured by `.github/workflows/do-phu.yml` (TsuFiles.Core alone: 89.4% on 16/12/2026) |
 | `build_repeatable` | not answered | Two builds of the same commit compared byte for byte |
 | `build_standard_variables` | not answered | `build/build-explorer-menu.ps1` does not read `CFLAGS`/`LDFLAGS` |
+
+`test_statement_coverage80` is met: 83.1% on 16/12/2026 (Windows CI, all .NET code; the small C Explorer menu module is not measured).
 
 `build_preserve_debug` and `hardening` are not answered either. Answered Unmet on purpose, all suggested or "should" criteria: `dco`,
 `bus_factor`, `crypto_algorithm_agility`, `crypto_used_network`, `version_tags_signed`.
