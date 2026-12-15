@@ -825,7 +825,7 @@ Chuẩn: bộ quy ước `APP_INTEGRITY.md` 2.3. Hiện `app-integrity.json` kha
 
 Nghiệm thu: test 3 ca xanh; cổng `check-install-update.sh` luật G ĐẠT không cần `na`.
 
-## Phase HD0217 - Mã gói/định danh `tsudev` → `tsumind` (phiếu HD-0217.tsufiles, 15/12/2026, trước bản phát hành kế)
+## Phase HD0217 - Mã gói/định danh `tsudev` → `tsumind` (phiếu HD-0217.tsufiles) - XONG 15/12/2026
 
 Chuẩn: bộ quy ước `NAMING_CONVENTION.md` 21.4 + `PACKAGING.md` 2.2 (v13.98.0, PR tsumind-standards #434). Đo 15/12: cổng
 `check-ma-goi.py` (bản PR #434) ĐẠT trên `main` - winget `tsumind.TsuFiles`, Scoop `tsumind/tsufiles` đã đúng từ trước.
@@ -835,10 +835,10 @@ Chuẩn: bộ quy ước `NAMING_CONVENTION.md` 21.4 + `PACKAGING.md` 2.2 (v13.9
 - [x] User-Agent website `tsufiles-website`; `doi-ten-tsufiles.py --kiem` sạch (bỏ qua 2 tệp nguyên văn có chủ đích).
 - [x] Giữ có chủ đích (rào 21.4 mục 3): bộ tên tệp cũ `tsudev-files-<ver>-*` (trình cập nhật 2.4.x đã cài chỉ tìm tên này -
       `LegacyUpdaterCompatTests`), đường `/.well-known/tsudev/`, khoá ký/updater, `security@tsudev.com` (`EMAIL.md`), lịch sử.
-- [ ] Đồng bộ bộ quy ước >= v13.98.0 khi phát hành (15/12 mới có PR #434, nhãn chưa có) rồi chạy `check-standards.sh` (mục 5l).
-- [ ] Khi khôi phục Linux (ADR-0008 mục 2.1): đổi `linux.command` (`tsudev-files`) sang tên mới không trùng `links` (`tsufiles` → CLI,
-      cùng nghĩa với `installer/linux/install.sh`), kho gói thêm `tenRieng: "tsufiles"` (phiếu gửi linux-packages).
-- [ ] Không có kênh mới ⇒ không cần phiếu `WEB` (website đã in `tsumind.TsuFiles`, `tsumind/tsufiles`).
+- [x] Đồng bộ bộ quy ước v13.98.0 (15/12/2026); `check-standards.sh` đạt, mục 5m (`check-ma-goi.py`) ĐẠT.
+- ⏸ Khi khôi phục Linux (ADR-0008 mục 2.1): đổi `linux.command` (`tsudev-files`) sang tên mới không trùng `links` (`tsufiles` → CLI,
+      cùng nghĩa với `installer/linux/install.sh`), kho gói thêm `tenRieng: "tsufiles"` (phiếu XD-0070 đã gửi linux-packages).
+- [x] Không có kênh mới ⇒ không cần phiếu `WEB` (website đã in `tsumind.TsuFiles`, `tsumind/tsufiles`).
 
 Nghiệm thu: `check-ma-goi.py` ĐẠT với bộ quy ước đã đồng bộ; `doi-ten-tsufiles.py --kiem` sạch; CI xanh.
 
