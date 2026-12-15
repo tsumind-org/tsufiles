@@ -10,6 +10,7 @@ on:
     paths:
       - .github/workflows/do-phu.yml
       - tools/do-phu.py
+      - tests/do-phu.runsettings
 
 permissions:
   contents: read
@@ -24,7 +25,7 @@ jobs:
     name: Đo (${{ matrix.phan }})
     runs-on: windows-latest
     timeout-minutes: 90
-    # Test giao diện chia ba như ci.yml (giữ bộ lọc khớp): một lượt đủ 2.004 test chạy xanh mà không sinh tệp số đo (16/12/2026).
+    # Test giao diện chia ba như ci.yml (giữ bộ lọc khớp) cho nhanh.
     strategy:
       fail-fast: false
       matrix:
@@ -83,7 +84,7 @@ jobs:
           TSUFILES_TEST_EXIFTOOL: ${{ github.workspace }}\engines\exiftool\exiftool.exe
           DU_AN: ${{ matrix.du_an }}
           LOC: ${{ matrix.loc }}
-        run: dotnet test $env:DU_AN --no-build -c Release --filter "$env:LOC" --collect "Code Coverage;Format=cobertura" --results-directory TestResults --diag "TestResults/chan-doan/vstest.log"
+        run: dotnet test $env:DU_AN --no-build -c Release --filter "$env:LOC" --collect "Code Coverage" --settings tests/do-phu.runsettings --results-directory TestResults --diag "TestResults/chan-doan/vstest.log"
 
       - name: Lưu số đo
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
