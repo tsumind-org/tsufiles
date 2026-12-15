@@ -1,4 +1,4 @@
-# VỊ TRÍ CÀI ĐẶT VÀ DỮ LIỆU CHUẨN (v1.4.1)
+# VỊ TRÍ CÀI ĐẶT VÀ DỮ LIỆU CHUẨN (v1.4.2)
 
 > **Bắt buộc cho mọi phần mềm, app, trò chơi, công cụ chạy trên máy người dùng của hệ TsuMIND** (chủ dự án 02/12/2026, quyết định
 > D-NB3 phiếu `20261202-NB1`, Phase CN2, bộ quy ước v13.22.0). Mục tiêu: mọi sản phẩm cài ở **cùng một kiểu chỗ** trên ổ hệ thống, theo
@@ -8,6 +8,9 @@
 > [ADR-0008](adr/0008-du-lieu-tuyet-doi-o-thiet-bi.md) (dữ liệu tuyệt đối ở thiết bị), [ADR-0009](adr/0009-thu-tu-nen-tang-website-windows-android.md)
 > (thứ tự nền tảng), [`TSUMIND_MIGRATION.md`](TSUMIND_MIGRATION.md) mục 0.5-0.5.1 (đổi định danh quyết định thư mục),
 > [`PACKAGING.md`](PACKAGING.md), [`NAMING_CONVENTION.md`](NAMING_CONVENTION.md).
+
+> **v1.4.2** (15/12/2026, bộ quy ước v13.95.2, mẫu tsufiles LO-0040 PR #324, chủ dự án duyệt bổ sung): mục 1B điểm 5 thành mẫu
+> đầy đủ "thư mục chỉ quản trị ghi" (thứ tự nâng quyền, OWNER RIGHTS, chủ sở hữu Administrators cho cả tệp chép vào, kiểm thư mục trống).
 
 > **v1.4.1** (15/12/2026, bộ quy ước v13.95.1, kinh nghiệm LO-0040 từ tsufiles, AKB `LES-20261215-0818-5990`): bỏ ví dụ sai
 > `%ProgramData%\TsuMIND\<Sp>` ở 1A.5 - người dùng thường TẠO TRƯỚC được thư mục con của `%ProgramData%` và làm chủ nó; thêm 1B điểm 5.
@@ -131,10 +134,21 @@ nâng quyền nằm ở chỗ người dùng thường ghi được: mã độc 
    ghi được (không `-File <đường dẫn người dùng>`, không `. <script>` từ `%APPDATA%`).
 5. **`%ProgramData%` KHÔNG mặc nhiên là "chỉ quản trị ghi"** (kinh nghiệm LO-0040 tsufiles): ACL mặc định cho người dùng thường TẠO thư mục
    con và làm chủ nó ⇒ mã độc tạo trước `%ProgramData%\TsuMIND` (hoặc `<Sp>`) rồi đặt sẵn tệp/liên kết bên trong. `MUST NOT` dùng thư mục
-   hãng/sản phẩm cố định dưới `%ProgramData%` làm nơi đặt tệp sẽ chạy với quyền quản trị. Cần thư mục tạm cho tiến trình nâng quyền ⇒ ưu
-   tiên thư mục con của Program Files; nếu buộc dùng `%ProgramData%`: tên NGẪU NHIÊN (vd. `<Sp>-<GUID>`) đặt thẳng dưới `%ProgramData%`, tạo
-   bằng `CreateDirectoryW` kèm DACL tường minh (chỉ SYSTEM + Administrators ghi, không kế thừa) ngay lúc tạo, thất bại nếu đã tồn tại, kiểm
-   chủ sở hữu + không reparse point sau khi tạo; không dùng lại thư mục có sẵn.
+   hãng/sản phẩm cố định dưới `%ProgramData%` làm nơi đặt tệp sẽ chạy với quyền quản trị. Ưu tiên thư mục con của Program Files. Cần thư mục
+   riêng (vd. bản sao trình gỡ phải chạy ngoài thư mục cài để xoá được thư mục cài) ⇒ **mẫu bắt buộc** (`MUST` đủ các bước, mẫu đã chạy:
+   tsufiles `src/TsuFiles.Setup/Platform/AdminOnlyFolder.cs` + `Program.cs` luồng gỡ, PR tsufiles #324):
+   1. **Nâng quyền TRƯỚC, chép SAU**: `runas` chính tệp nằm trong thư mục cài ở Program Files (vd. `uninstall.exe`); tiến trình ĐÃ nâng quyền
+      mới tạo thư mục, chép bản sao, rồi chạy bản sao KHÔNG `runas` lần nữa (bản sao thừa hưởng quyền của tiến trình cha, không UAC thứ hai).
+   2. **Tên ngẫu nhiên, nằm thẳng dưới `%ProgramData%`** (`<Sp>-<GUID>`; cha do Windows đặt ACL: người thường không xoá/đổi tên được thư
+      mục của người khác); trùng tên thì thử lại tên mới (tối đa vài lần), không dùng thư mục có sẵn.
+   3. **Tạo kèm bảo mật trong MỘT bước** (`DirectoryInfo.Create(DirectorySecurity)` / `CreateDirectoryW` với `SECURITY_ATTRIBUTES`) - không
+      có khoảnh khắc mang ACL của cha. DACL bảo vệ, không kế thừa: SYSTEM + Administrators `FullControl`; `BUILTIN\Users` chỉ
+      `ReadAndExecute`; thêm mục **OWNER RIGHTS (`S-1-3-4`) chỉ `ReadAndExecute`** để người tạo tệp bên trong mất quyền ngầm định đổi ACL
+      (`WRITE_DAC`); chủ sở hữu thư mục = nhóm **Administrators**.
+   4. **Kiểm ngay sau khi tạo**, sai một điều là ném lỗi, không chạy gì: không phải reparse point; chủ sở hữu là Administrators hoặc SYSTEM;
+      thư mục **trống** (người khác tạo trước cùng tên thì `Create` không báo lỗi - kiểm này bắt).
+   5. **Tệp chép vào** đặt chủ sở hữu = nhóm Administrators (`SetOwner`), không để chủ là tài khoản đang chạy.
+   6. Dọn thư mục khi xong/huỷ. Test: ca thư mục cùng tên có sẵn (khác chủ / không trống / là liên kết) ⇒ từ chối.
 
 ## 2. Bảng vị trí chuẩn
 

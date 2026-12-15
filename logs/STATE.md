@@ -27,12 +27,13 @@
       bản kê github + scoop = 26.12.1401 (`kenh-phat-hanh.yml` tự nâng github, chạy tay nâng scoop); `phien-ban.json` moiNhat 5 (#316); Scoop bucket #67
       (cài thử thật xanh); `/tai-ve/` đã lên; phiếu WEB-0037 gửi tsumind. CÒN: winget (`WINGET_TOKEN`); chưa đo chế độ máy bay/proxy trên Windows cho bản này.
 - [ ] 15/12: **LO-0040** ĐÃ GỘP (#324, #325), thử thật trên runner Windows ĐẠT (#329, workflow `Thử cài đặt thật`): còn CHANGELOG bản kế
-      mức `required` + 👤 thử một lần hộp UAC (nhánh xin nâng quyền) trên máy thường (Phase SEC-GO). Sync v13.95.1 XONG (#326); v13.95.2 đã có, sync ở PR kế.
+      mức `required` + 👤 thử một lần hộp UAC (nhánh xin nâng quyền) trên máy thường (Phase SEC-GO). Sync v13.95.1 XONG (#326); v13.95.2 sync 15/12.
 - [x] 15/12: **HD-0214** XONG (#327 + thử thật #329: cập nhật thật từ 26.12.1401 bằng lệnh của updater bản đó ⇒ app tự mở lại đúng trang,
       dữ liệu còn; `device_check` đã ghi).
 - [ ] 15/12: **HD-0211** ở PR #328 (cổng đã nối trong `release.yml`, `--kiem-sau` + Issue trong `kenh-phat-hanh.yml`, `unofficial_test` = na ⇒
       Phase KY1): còn thử thật modal "Cần cập nhật ứng dụng" ở bản kế. Mỗi PR chạm Setup/updater nay tự chạy `Thử cài đặt thật` (#329).
-- [ ] ⚡ TIẾP: **Phase TG6** (chủ dự án 14/12, ảnh Word chữ trắng + ô shape): mục 1-2 XONG (PR TG6: PDF scan đã OCR → Word liền mạch, bảng từ
+- [x] 15/12: **Phase TG6 XONG** (nghiệm thu đạt; mục khung trang trí ⏸ chờ mẫu). Sync bộ quy ước v13.95.2 (PR chore/sync-standards-v13.95.2;
+      INSTALL_LOCATIONS 1B.5 lấy mẫu từ `AdminOnlyFolder.cs` - đã đối chiếu đủ 6 bước). Lịch sử TG6: (chủ dự án 14/12, ảnh Word chữ trắng + ô shape): mục 1-2 XONG (PR TG6: PDF scan đã OCR → Word liền mạch, bảng từ
       đường kẻ scan, con dấu thành ảnh; sửa lỗi bỏ chữ OCR nghiêng 0,34°). Mục 3 XONG 15/12: **mặc định PDF → Word = liền mạch** (schema 90;
       số trang khớp Word 13/14 PDF mẫu, còn tờ rơi) - PR TG6 mặc định. 15/12: OCR từng ô bảng + sửa viền dưới giả ở trang scan
       (PR TG6 ô bảng). Còn mục "khung trang trí" (chờ mẫu văn bản hành chính cần) - PLAN TG6.

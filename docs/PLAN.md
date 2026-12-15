@@ -463,7 +463,7 @@ vẫn cần Microsoft Office đã cài (`Office/MicrosoftOfficeConverter.cs`, CO
 
 Nghiệm thu: số đo trước/sau trong PLAN; ADR cho thư viện mới; THREAT_MODEL cập nhật nếu thêm bộ đọc tệp không tin cậy.
 
-## Phase TG6 - PDF scan/PDF sang Word: chữ sửa được, không text box (14/12/2026, chủ dự án ủy quyền toàn diện)
+## Phase TG6 - PDF scan/PDF sang Word: chữ sửa được, không text box (14/12/2026, chủ dự án ủy quyền toàn diện) - XONG 15/12 (#330; còn mục ⏸ chờ mẫu)
 
 Chủ dự án báo (ảnh Word 14/12, `2324_UBND-VP`): sau khi chuyển sang Word, chữ màu trắng và bị chia vào các ô shape. Nguyên nhân đo được:
 (1) PDF scan đã OCR đi bố cục Exact: 170 text box trên ảnh scan cả trang, chữ màu tự động ⇒ Word giao diện tối vẽ chữ TRẮNG trên ảnh trắng;
@@ -486,7 +486,7 @@ Chủ dự án báo (ảnh Word 14/12, `2324_UBND-VP`): sau khi chuyển sang Wo
       đúng PDF (Word cộng lề ô + viền vào `trHeight`; lề dọc ô theo hàng chật nhất); ô trống cỡ chữ của bảng; dòng căn giữa chừa chỗ số/ngày
       giữ một dòng; hai dòng quốc hiệu căn giữa trong ô; đoạn "- …" kết thúc khi dòng sau bắt đầu ở vị trí dấu "-"; tên phông
       "Times New Roman Bold,Bold" → "Times New Roman"; DOCX ghi viền đoạn (`w:pBdr`). Test `PdfFlowingFitTests`, `FlowingWordLayoutTests`
-- [ ] Liền mạch: khung/hình vẽ trang trí (hộp màu, khung chữ không phải bảng) chưa giữ - chỉ ảnh hưởng ấn phẩm thiết kế (tờ rơi); làm khi
+- [ ] ⏸ (chờ mẫu, không chặn nghiệm thu) Liền mạch: khung/hình vẽ trang trí (hộp màu, khung chữ không phải bảng) chưa giữ - chỉ ảnh hưởng ấn phẩm thiết kế (tờ rơi); làm khi
       có mẫu văn bản hành chính cần
 - [x] (15/12) Chất lượng OCR trong ô bảng: trang scan có bảng kẻ ⇒ Tesseract đọc trang đã xoá bảng + từng ô riêng (`--psm 6`, một lượt
       chạy cho mọi ô) rồi ghép lớp chữ đúng chỗ (`TableCellPictures`, lưới ô từ `ScanCells` = cùng bộ dò bảng của bộ đọc); viền ô dò theo đường
@@ -500,6 +500,8 @@ Chủ dự án báo (ảnh Word 14/12, `2324_UBND-VP`): sau khi chuyển sang Wo
       (còn lại đều là kẻ thật dưới quốc hiệu/tên cơ quan/trích yếu)
 
 Nghiệm thu: PDF scan sang Word mở bằng Word (cả giao diện tối) không có text box, chữ đọc được và sửa được, bảng là bảng Word; test tự động.
+**ĐẠT 15/12** (5 văn bản scan thật đo trên Word Windows; test `PdfScanLayoutTests`, `ScanTableOcrTests`, `PdfFlowingFitTests`). Còn lỗi OCR nhỏ
+(dấu lẻ, dính chữ ngoài bảng "côngnghệ") theo dõi ở Phase sau nếu chủ dự án gặp.
 
 ## Phase WEB2 - Chuẩn hoá toàn diện files.tsumind.com (03/12/2026, chủ dự án yêu cầu) - XONG 13/12
 
