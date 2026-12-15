@@ -29,7 +29,7 @@ file, so run the script on its NuGet pull requests too.
 
 ## Linux and macOS development
 
-Linux packages (x64, ARM64) are released like Windows; macOS stays a preview until it is notarized. Install .NET 10
+Linux and macOS packages are paused (ADR-0005, ADR-0008); the sections below are kept for when they resume. Install .NET 10
 and PowerShell 7, then build on the target OS. Supported package targets are `linux-x64`, `linux-arm64`, `osx-x64` and `osx-arm64`.
 
 ```sh
@@ -76,8 +76,7 @@ Before releasing a port's packages, verify the installed package, CLI conversion
 and spaced paths, drag and keyboard gestures, permissions denied/granted, Retina/scaling, tray, login startup,
 engine downloads, watch folders, and uninstall. CI GUI startup alone does not validate these interactions.
 
-The website lives in `website/` (files.tsumind.com). Its downloads must match real release assets and keep macOS
-marked as a preview until it is notarized.
+The website lives in `website/` (files.tsumind.com). Its downloads must match real release assets.
 
 ## Where things live
 
@@ -110,6 +109,11 @@ Read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) first. In short:
   Screenshots of every page land in `tests/TsuFiles.App.Tests/bin/<config>/net10.0/screenshots` - attach them to
   UI pull requests.
 
+**Test policy (required):** a pull request that adds or changes functionality must add or update automated tests for it, and a bug
+fix must come with a test that fails without the fix. If something cannot be tested automatically (a real UAC prompt, for
+example), say so in the pull request and describe how you checked it. `.github/workflows/do-phu.yml` measures the line
+coverage of the whole suite every week.
+
 ## Pull requests
 
 1. Fork, create a branch, make your change with tests.
@@ -119,7 +123,7 @@ Read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) first. In short:
 ## Releasing (maintainers)
 
 Releases follow **[docs/vi/PHAT-HANH.md](docs/vi/PHAT-HANH.md)**: tag, `.github/workflows/release.yml` (tests,
-`build/build-installer.ps1 -Portable`, Linux and macOS packages, SBOM and build provenance), checksums signed with
+`build/build-installer.ps1 -Portable`, SBOM and build provenance), checksums signed with
 TsuFiles's own update key (`build/sign-checksums.ps1`). Windows files are not Authenticode-signed yet.
 
 The update key is made once with `pwsh build/new-update-key.ps1 -PrivateKeyPath <file outside the repository>`. Its

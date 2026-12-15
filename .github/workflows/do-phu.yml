@@ -1,0 +1,124 @@
+# TsuFiles (PLAN C1): đo độ phủ dòng lệnh của toàn bộ test trên Windows, hằng tuần. Không chặn PR; số đo ở Summary của lần chạy.
+# Trình đo có sẵn trong Microsoft.NET.Test.Sdk, không thêm gói phụ thuộc.
+name: Độ phủ test
+
+on:
+  schedule:
+    - cron: '23 4 * * 0'   # 11:23 Chủ nhật giờ Việt Nam
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/do-phu.yml
+      - tools/do-phu.py
+      - tests/do-phu.runsettings
+
+permissions:
+  contents: read
+  actions: read   # tải số đo của chính lần chạy này
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  do-phu:
+    name: Đo (${{ matrix.phan }})
+    runs-on: windows-latest
+    timeout-minutes: 90
+    # Test giao diện chia ba như ci.yml (giữ bộ lọc khớp) cho nhanh.
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - phan: loi
+            du_an: TsuFiles.slnx
+            loc: FullyQualifiedName!~TsuFiles.App.Tests
+          - phan: ui-r-w
+            du_an: tests/TsuFiles.App.Tests
+            loc: FullyQualifiedName~TsuFiles.App.Tests.R|FullyQualifiedName~TsuFiles.App.Tests.W
+          - phan: ui-a-d
+            du_an: tests/TsuFiles.App.Tests
+            loc: FullyQualifiedName~TsuFiles.App.Tests.A|FullyQualifiedName~TsuFiles.App.Tests.B|FullyQualifiedName~TsuFiles.App.Tests.C|FullyQualifiedName~TsuFiles.App.Tests.D
+          - phan: ui-con-lai
+            du_an: tests/TsuFiles.App.Tests
+            loc: FullyQualifiedName!~TsuFiles.App.Tests.R&FullyQualifiedName!~TsuFiles.App.Tests.W&FullyQualifiedName!~TsuFiles.App.Tests.A&FullyQualifiedName!~TsuFiles.App.Tests.B&FullyQualifiedName!~TsuFiles.App.Tests.C&FullyQualifiedName!~TsuFiles.App.Tests.D
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+        with:
+          global-json-file: global.json
+          cache: true
+          cache-dependency-path: '**/packages.lock.json'
+
+      - name: Restore
+        run: dotnet restore TsuFiles.slnx --locked-mode
+
+      - name: Fonts
+        shell: pwsh
+        run: ./build/fetch-fonts.ps1
+
+      # Setup đặt DebugType none: không có ký hiệu thì trình đo bỏ qua cả assembly. Avalonia rút gọn tên hàm phụ ở Release thành tên
+      # chứa ký tự 0x01: trình đo hỏng lúc ghi XML và không sinh tệp nào dù test xanh.
+      - name: Build
+        run: dotnet build TsuFiles.slnx --no-restore -c Release -p:DebugType=portable -p:AvaloniaXamlIlCompactHelperNames=false
+
+      - name: Restore Zig toolchain
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: build/.cache/zig-x86_64-windows-0.16.0
+          key: zig-0.16.0-x86_64-windows
+
+      - name: Build Explorer menu extension
+        timeout-minutes: 30
+        shell: pwsh
+        run: ./build/build-explorer-menu.ps1
+
+      - name: Fetch rhwp, 7-Zip and ExifTool
+        shell: pwsh
+        run: ./build/fetch-engines.ps1 -Only rhwp,7zip,exiftool
+
+      - name: Test
+        env:
+          TSUFILES_TEST_EXIFTOOL: ${{ github.workspace }}\engines\exiftool\exiftool.exe
+          DU_AN: ${{ matrix.du_an }}
+          LOC: ${{ matrix.loc }}
+        run: dotnet test $env:DU_AN --no-build -c Release --filter "$env:LOC" --collect "Code Coverage" --settings tests/do-phu.runsettings --results-directory TestResults --diag "TestResults/chan-doan/vstest.log"
+
+      - name: Lưu số đo
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: do-phu-${{ matrix.phan }}
+          path: TestResults/**/*.cobertura.xml
+          if-no-files-found: error
+
+      # Trình đo có lúc không sinh tệp mà test vẫn xanh: giữ nhật ký của nó để tìm nguyên nhân.
+      - name: Lưu nhật ký chẩn đoán
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: chan-doan-${{ matrix.phan }}
+          path: TestResults/chan-doan/
+          if-no-files-found: ignore
+
+  tong-hop:
+    name: Độ phủ test
+    needs: do-phu
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Tải số đo
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" -p 'do-phu-*' -D so-do
+
+      - name: Tổng hợp độ phủ
+        run: |
+          set -o pipefail
+          python3 -I tools/do-phu.py so-do --can tsufiles --can tsufiles.setup --can tsufiles.core --can tsufiles.engines --can tsufiles-cli --can tsufiles.platform.windows --nguong 80 | tee -a "$GITHUB_STEP_SUMMARY"

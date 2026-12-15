@@ -195,6 +195,178 @@
   "dynamic_analysis_fixed": [
    "Met",
    "No exploitable medium or higher vulnerability has been found by fuzzing; findings would be fixed and turned into regression tests."
+  ],
+  "dco": [
+   "Unmet",
+   "Contributions are accepted under the repository's MIT license; no DCO or CLA sign-off is required today."
+  ],
+  "governance": [
+   "Met",
+   "One project owner decides; technical decisions are recorded as ADRs: https://github.com/tsumind-org/tsufiles/blob/main/docs/GOVERNANCE.md"
+  ],
+  "code_of_conduct": [
+   "Met",
+   "Contributor Covenant: https://github.com/tsumind-org/tsufiles/blob/main/CODE_OF_CONDUCT.md"
+  ],
+  "roles_responsibilities": [
+   "Met",
+   "Roles and their duties: https://github.com/tsumind-org/tsufiles/blob/main/docs/GOVERNANCE.md and https://github.com/tsumind-org/tsufiles/blob/main/.github/CODEOWNERS"
+  ],
+  "access_continuity": [
+   "Unmet",
+   "Only one person holds the GitHub organization, the domain and the signing keys: https://github.com/tsumind-org/tsufiles/blob/main/docs/GOVERNANCE.md"
+  ],
+  "bus_factor": [
+   "Unmet",
+   "The bus factor is 1; stated openly in https://github.com/tsumind-org/tsufiles/blob/main/docs/GOVERNANCE.md"
+  ],
+  "documentation_roadmap": [
+   "Met",
+   "What the project will and will not do in the next 12 months: https://github.com/tsumind-org/tsufiles/blob/main/docs/GOVERNANCE.md ; tasks: https://github.com/tsumind-org/tsufiles/blob/main/docs/PLAN.md"
+  ],
+  "documentation_architecture": [
+   "Met",
+   "https://github.com/tsumind-org/tsufiles/blob/main/docs/ARCHITECTURE.md"
+  ],
+  "documentation_security": [
+   "Met",
+   "Protections and accepted risks: https://github.com/tsumind-org/tsufiles/blob/main/docs/vi/KIEN-TRUC-BAO-MAT.md and https://github.com/tsumind-org/tsufiles/blob/main/docs/THREAT_MODEL.md"
+  ],
+  "documentation_quick_start": [
+   "Met",
+   "https://github.com/tsumind-org/tsufiles#readme and https://files.tsumind.com/huong-dan/"
+  ],
+  "documentation_current": [
+   "Met",
+   "Documentation changes land with the code in the same pull request; outdated passages are corrected when found."
+  ],
+  "documentation_achievements": [
+   "Met",
+   "The README front page shows the OpenSSF Best Practices and Scorecard badges: https://github.com/tsumind-org/tsufiles#readme"
+  ],
+  "accessibility_best_practices": [
+   "Met",
+   "App controls carry UI Automation names (AutomationProperties); website pages are checked automatically in light and dark themes (website/, check:a11y)."
+  ],
+  "internationalization": [
+   "Met",
+   "App and installer strings live in resource files and a test checks the keys match (command line strings are in the code). The product ships in Vietnamese only by decision: https://github.com/tsumind-org/tsufiles/blob/main/docs/GOVERNANCE.md section 4"
+  ],
+  "sites_password_security": [
+   "N/A",
+   "The project sites store no user passwords; the product has no accounts."
+  ],
+  "maintenance_or_update": [
+   "Met",
+   "The latest release is supported and installed copies update to it: https://github.com/tsumind-org/tsufiles/blob/main/SECURITY.md"
+  ],
+  "vulnerability_report_credit": [
+   "N/A",
+   "No externally reported vulnerability was resolved in the last 12 months. The crediting policy is in https://github.com/tsumind-org/tsufiles/blob/main/SECURITY.md"
+  ],
+  "vulnerability_response_process": [
+   "Met",
+   "https://github.com/tsumind-org/tsufiles/blob/main/SECURITY.md"
+  ],
+  "coding_standards": [
+   "Met",
+   ".editorconfig and the Code style section: https://github.com/tsumind-org/tsufiles/blob/main/CONTRIBUTING.md"
+  ],
+  "coding_standards_enforced": [
+   "Met",
+   "CI runs dotnet format --verify-no-changes and warnings are build errors: https://github.com/tsumind-org/tsufiles/blob/main/.github/workflows/ci.yml"
+  ],
+  "build_non_recursive": [
+   "Met",
+   "A single MSBuild solution with explicit project references (TsuFiles.slnx)."
+  ],
+  "installation_common": [
+   "Met",
+   "Scoop, or a Windows installer that also uninstalls: https://github.com/tsumind-org/tsufiles#readme"
+  ],
+  "installation_standard_variables": [
+   "Met",
+   "The installer takes the install location with /DIR=, per user or per machine: https://github.com/tsumind-org/tsufiles/blob/main/src/TsuFiles.Setup/SetupOptions.cs"
+  ],
+  "installation_development_quick": [
+   "Met",
+   "dotnet restore, build and test after installing the .NET SDK: https://github.com/tsumind-org/tsufiles/blob/main/CONTRIBUTING.md"
+  ],
+  "external_dependencies": [
+   "Met",
+   "Central package versions plus lock files: https://github.com/tsumind-org/tsufiles/blob/main/Directory.Packages.props ; each release carries a CycloneDX SBOM."
+  ],
+  "dependency_monitoring": [
+   "Met",
+   "Dependabot monthly; a CI check on every pull request and every week fails on High or Critical NuGet advisories: https://github.com/tsumind-org/tsufiles/blob/main/.github/dependabot.yml and https://github.com/tsumind-org/tsufiles/blob/main/.github/workflows/security.yml"
+  ],
+  "updateable_reused_components": [
+   "Met",
+   "Dependencies come from NuGet with one central version each, or are downloads pinned by SHA-256."
+  ],
+  "interfaces_current": [
+   "Met",
+   "Compiler warnings, which include obsolete API use, are build errors (TreatWarningsAsErrors)."
+  ],
+  "automated_integration_testing": [
+   "Met",
+   "Every pull request that touches code runs the unit, engine, installer and headless UI tests: https://github.com/tsumind-org/tsufiles/blob/main/.github/workflows/ci.yml"
+  ],
+  "regression_tests_added50": [
+   "Met",
+   "Measured 16/12/2026 on commits since 10/11/2026: 31 of the 34 fix commits that touch src/ also change tests/ (91%)."
+  ],
+  "test_policy_mandated": [
+   "Met",
+   "Section Tests, Test policy (required): https://github.com/tsumind-org/tsufiles/blob/main/CONTRIBUTING.md"
+  ],
+  "implement_secure_design": [
+   "Met",
+   "STRIDE threat model with a defence or a documented accepted risk for each threat, least privilege, safe defaults: https://github.com/tsumind-org/tsufiles/blob/main/docs/THREAT_MODEL.md"
+  ],
+  "input_validation": [
+   "Met",
+   "Untrusted files are checked for size, path traversal, XML entities and decompression bombs; parsers are fuzzed weekly: https://github.com/tsumind-org/tsufiles/blob/main/docs/THREAT_MODEL.md"
+  ],
+  "crypto_algorithm_agility": [
+   "Unmet",
+   "The update signature is ECDSA P-256 only and carries no algorithm name; migration plan in section 5 of https://github.com/tsumind-org/tsufiles/blob/main/docs/THREAT_MODEL.md"
+  ],
+  "crypto_credential_agility": [
+   "Unmet",
+   "A PDF password the user saves in a preset is kept in the settings file with the other options, not in a separate store: https://github.com/tsumind-org/tsufiles/blob/main/docs/THREAT_MODEL.md section 6. The product holds no other credentials or private keys."
+  ],
+  "crypto_used_network": [
+   "Unmet",
+   "Update checks and engine downloads use HTTPS. Two optional features, both off by default, can use plain HTTP: downloading a link the user drags in, and sharing on the local network: https://github.com/tsumind-org/tsufiles/blob/main/docs/THREAT_MODEL.md"
+  ],
+  "crypto_tls12": [
+   "Met",
+   "HTTPS uses the .NET HttpClient with the Windows TLS defaults (TLS 1.2 and 1.3)."
+  ],
+  "crypto_certificate_verification": [
+   "Met",
+   "The default .NET certificate validation is used; no code overrides it."
+  ],
+  "crypto_verification_private": [
+   "Met",
+   "Certificates are verified during the TLS handshake, before any header is sent."
+  ],
+  "signed_releases": [
+   "Met",
+   "Packages carry build attestations users verify with gh attestation verify, as the README explains: https://github.com/tsumind-org/tsufiles#readme ; the checksum file is signed too (ECDSA P-256), checked by the updater. The private key is never on GitHub: https://github.com/tsumind-org/tsufiles/blob/main/docs/vi/PHAT-HANH.md"
+  ],
+  "version_tags_signed": [
+   "Unmet",
+   "Release tags are not signed yet; packages are covered by build attestations and a signed checksum file."
+  ],
+  "assurance_case": [
+   "Met",
+   "Threat model, trust boundaries, design principles and countered weaknesses: https://github.com/tsumind-org/tsufiles/blob/main/docs/THREAT_MODEL.md and https://github.com/tsumind-org/tsufiles/blob/main/docs/vi/KIEN-TRUC-BAO-MAT.md"
+  ],
+  "test_statement_coverage80": [
+   "Met",
+   "Measured 16/12/2026 on Windows CI: 83.1% line coverage of all .NET code of the product (about 74,000 lines, generated code excluded). Re-measured weekly; the run fails below 80%: https://github.com/tsumind-org/tsufiles/blob/main/.github/workflows/do-phu.yml"
   ]
  }
 }

@@ -1,5 +1,8 @@
 # Adding a language
 
+> **Status (16/12/2026):** TsuFiles ships in Vietnamese only ([GOVERNANCE.md](GOVERNANCE.md) section 4); `en.json` is kept as the reference for
+> keys. This guide describes the mechanism, in case languages are added again.
+
 1. Copy `src/TsuFiles.App/Assets/i18n/en.json` to `<code>.json` (e.g. `ja.json`, `de.json`, `zh-TW.json`).
    The file is a flat list of `"key": "text"` pairs.
 2. Translate the values. Keep `{0}`, `{1}` placeholders — a test checks they match English.
@@ -25,15 +28,14 @@
 
 Missing keys fall back to English at runtime, but the test suite requires every language to be complete.
 
-Portuguese ships as `pt-PT` and `pt-BR`. Automatic selection uses `pt-BR` for Brazil (including `pt-Latn-BR`),
-and `pt-PT` for neutral `pt` and other Portuguese regions. An explicit selection always wins.
-Only the region subtag counts: a private-use suffix in `pt-PT-x-br` must not select Brazil.
+The OS language is not detected today: `LocalizationService.Resolve` always returns Vietnamese. If Portuguese is added again, ship it as
+`pt-PT` and `pt-BR`.
 The UI language changes `CurrentUICulture`; number and date formatting continue to use the user's regional
 `CurrentCulture`. Do not change machine-readable filenames, pattern tokens or command-line switches when translating.
 
 The Windows installer embeds the same JSON files, including the `installer.*` keys. Test the language with
 `TsuFiles.Setup.Tests` as well, and extend `SetupTexts.Resolve` when a region needs a distinct catalog. The CLI
-currently has a separate, English-only text provider.
+keeps its strings in the code (`CliLanguage.T`) and prints Vietnamese.
 
 Native macOS text also needs `<language>.lproj/ServicesMenu.strings` and, for permission explanations,
 `InfoPlist.strings`, plus a `CFBundleLocalizations` entry in `installer/macos/Info.plist`. Keep the English service
