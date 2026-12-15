@@ -155,7 +155,7 @@ let boNho: Promise<BanPhatHanh | null> | undefined;
  */
 export function banMoiNhat(): Promise<BanPhatHanh | null> {
   boNho ??= (async () => {
-    const headers: Record<string, string> = { Accept: 'application/vnd.github+json', 'User-Agent': 'tsudev-files-website' };
+    const headers: Record<string, string> = { Accept: 'application/vnd.github+json', 'User-Agent': 'tsufiles-website' };
     if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
     const res = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`, { headers });
     if (res.status === 404) return null;

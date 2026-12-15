@@ -41,7 +41,10 @@ SOLUTIONS_OLD, SOLUTION_NEW = ("Filee.slnx", "tsudev-files.slnx"), "TsuFiles.sln
 
 # Lịch sử và tài liệu bản quyền giữ nguyên chữ cũ.
 SKIP_PREFIXES = (".standards/", "logs/", "docs/adr/", "CHANGELOG.md", "LICENSE", "THIRD-PARTY-NOTICES.md",
-                 "tools/doi-ten-tsufiles.py", ".standards-upstream", ".gitleaksignore")
+                 "tools/doi-ten-tsufiles.py", ".standards-upstream", ".gitleaksignore",
+                 # Nguyên văn có chủ đích (HD-0217): tuyên bố liên tục khoá sẽ được KÝ (chữ cũ là sự thật lịch sử) và bản
+                 # chép từng ký tự mã trình cập nhật 2.4.x đã nằm trên máy người dùng.
+                 "docs/key-continuity/tsufiles.json", "tests/TsuFiles.App.Tests/LegacyUpdaterCompatTests.cs")
 TEXT_SUFFIXES = {".cs", ".csproj", ".props", ".targets", ".slnx", ".axaml", ".xaml", ".json", ".jsonc", ".xml", ".yml",
                  ".yaml", ".ps1", ".psm1", ".sh", ".py", ".md", ".txt", ".plist", ".resx", ".manifest", ".js", ".mjs",
                  ".ts", ".astro", ".toml", ".editorconfig", ".runsettings", ".c", ".h", ".rc", ".def", ".iss", ".cmd",

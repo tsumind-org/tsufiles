@@ -40,10 +40,9 @@
       Máy đo OCR: `tsft\tg6\c\may\` (`DoTg6Tam-c.cs.txt` + `do.sh`; Tesseract Windows qua WSL hay lỗi `accept4` khi máy bận ⇒ do.sh gọi lại).
       Máy đo cũ: `tsft\tg6\DoTg6Tam-b.cs.txt` (bản mới 15/12; bộ đo `tsft\tg6\b\` + `vong.sh` trong scratchpad cũ đã mất) (chép vào `tests/TsuFiles.Engines.Tests/DoTg6Tam.cs` khi đo, KHÔNG commit; `TG6_FONTDIR=/mnt/c/Windows/Fonts`
       để đo phông Times trên Linux); bản OCR mẫu ở `tsft\tg6\ra`, `tsft\tg6\ra2`. Ghi CHANGELOG ở lần phát hành kế.
-- [ ] ⚡ TIẾP 15/12: **HD-0217** (phiếu `logs/handover/20261215_HD-0217.tsufiles_chuan-hoa-ma-goi-tsumind.md`, ƯU TIÊN CAO, làm ở bản phát hành kế):
-      mã gói `tsudev-files`/`tsudev.*` → `tsumind`; sync bộ quy ước >= 13.98.0; `check-ma-goi.py` ĐẠT (trượt từ 01/02/2027); KHÔNG đổi tên repo,
-      khoá ký/updater. Ghi chú: `doi-ten-tsufiles.py --kiem` đang báo 2 tệp (`docs/key-continuity/tsufiles.json`,
-      `tests/TsuFiles.App.Tests/LegacyUpdaterCompatTests.cs`) cả trên `main` - xem cùng HD-0217.
+- [ ] ⚡ 15/12: **HD-0217** phần đổi XONG ở PR `chore/hd-0217-ma-goi-tsumind` (Phase HD0217 trong PLAN): `packaging/package.json` tên gói `tsufiles`
+      + `formerNames`; `doi-ten-tsufiles.py --kiem` sạch; `check-ma-goi.py` (bản PR #434) ĐẠT. CÒN: sync bộ quy ước >= v13.98.0 khi nhãn có
+      (PR tsumind-standards #434 chưa gộp); `linux.command` đổi khi khôi phục Linux; phiếu gửi linux-packages (`tenRieng`).
 - [x] 15/12: **TG5 văn bản hành chính DOCX qua rhwp** - ĐÃ GỘP #332 (6 sửa bố cục, F1 12 DOCX 0,510 → 0,588,
       cùng số trang 7/12 → 9/12; chi tiết PLAN TG5 mục 15/12). Kế: chữ nghiêng ngắt dòng sớm, vùng đầu trang ẩn ở trang 1. Máy đo: `tsft\tg5\DoTg5Tam.cs.txt`
       + `ChamTg5Tam.cs.txt` (F1 nét mực bằng pdfium, không cần pdftoppm); rhwp Windows nay ở `tsft\tg5\rhwp\` (thư mục `tsft\ung-vien\engines` bị xoá

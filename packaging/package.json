@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "name": "tsudev-files",
+  "name": "tsufiles",
   "winget": "tsumind.TsuFiles",
   "homepage": "https://files.tsumind.com",
   "license": "MIT",
@@ -43,6 +43,9 @@
   },
   "linux": {
     "command": "tsudev-files",
+    "formerNames": [
+      "tsudev-files"
+    ],
     "links": {
       "tsufiles": "tsufiles-cli"
     },
