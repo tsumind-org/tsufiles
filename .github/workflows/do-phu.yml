@@ -83,7 +83,7 @@ jobs:
           TSUFILES_TEST_EXIFTOOL: ${{ github.workspace }}\engines\exiftool\exiftool.exe
           DU_AN: ${{ matrix.du_an }}
           LOC: ${{ matrix.loc }}
-        run: dotnet test $env:DU_AN --no-build -c Release --filter "$env:LOC" --collect "Code Coverage;Format=cobertura" --results-directory TestResults
+        run: dotnet test $env:DU_AN --no-build -c Release --filter "$env:LOC" --collect "Code Coverage;Format=cobertura" --results-directory TestResults --diag "TestResults/chan-doan/vstest.log"
 
       - name: Lưu số đo
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
@@ -91,6 +91,15 @@ jobs:
           name: do-phu-${{ matrix.phan }}
           path: TestResults/**/*.cobertura.xml
           if-no-files-found: error
+
+      # Trình đo có lúc không sinh tệp mà test vẫn xanh: giữ nhật ký của nó để tìm nguyên nhân.
+      - name: Lưu nhật ký chẩn đoán
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: chan-doan-${{ matrix.phan }}
+          path: TestResults/chan-doan/
+          if-no-files-found: ignore
 
   tong-hop:
     name: Độ phủ test
