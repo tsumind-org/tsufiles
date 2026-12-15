@@ -75,8 +75,10 @@ public class SetupOptionsTests
     public void Setup_switches_and_unknown_arguments()
     {
         var options = SetupOptions.Parse(["/NOLAUNCH", "/UNINSTALL", "/SANDBOX=D:\\scratch", "/LAUNCHFILE=C:\\t\\x.launch", "/FIRSTPHASE=4242", "--weird", "/WHAT", "file.txt"]);
-        Assert.Equal(4242, options.FirstPhase);
-        Assert.Null(SetupOptions.Parse(["/FIRSTPHASE=-1"]).FirstPhase);
+        Assert.Equal([4242], options.FirstPhase);
+        Assert.Empty(SetupOptions.Parse(["/FIRSTPHASE=-1"]).FirstPhase);
+        Assert.Equal([12, 34], SetupOptions.Parse(["/FIRSTPHASE=12,34"]).FirstPhase);
+        Assert.Empty(SetupOptions.Parse(["/FIRSTPHASE=12,"]).FirstPhase);
         Assert.True(options.NoLaunch);
         Assert.True(options.Uninstall);
         Assert.Equal(@"D:\scratch", options.Sandbox);

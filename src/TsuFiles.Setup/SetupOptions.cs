@@ -29,8 +29,9 @@
 //   /UNINSTALL              uninstall (uninstall.exe, which has no payload, does this without the switch)
 //   /LAUNCHFILE="file"      internal: the unelevated Setup that asked for administrator rights starts TsuFiles as the
 //                           signed-in user from what the elevated one writes into this file
-//   /FIRSTPHASE=<id>        internal: the uninstaller's copy in %TEMP% lets the uninstaller in the install folder
-//                           (process <id>) end before it deletes its file
+//   /FIRSTPHASE=<id>[,<id>] internal: the uninstaller's copy lets the uninstallers started from the install folder
+//                           (processes <id>: the one that asked for administrator rights too) end before it deletes
+//                           their file
 
 namespace TsuFiles.Setup;
 
@@ -76,7 +77,8 @@ public sealed record SetupOptions
     public bool Uninstall { get; init; }
     public string? Sandbox { get; init; }
     public string? LaunchFile { get; init; }
-    public int? FirstPhase { get; init; }
+    /// <summary>The uninstallers from the install folder that wait for the copy (TsuFiles, LO-0040: the elevated one and the one that elevated it).</summary>
+    public IReadOnlyList<int> FirstPhase { get; init; } = [];
 
     /// <summary>Inno Setup switches that are accepted but change nothing.</summary>
     public IReadOnlyList<string> Ignored { get; init; } = [];
@@ -159,8 +161,8 @@ public sealed record SetupOptions
                 case "SANDBOX" when !string.IsNullOrWhiteSpace(value):
                     options = options with { Sandbox = value };
                     break;
-                case "FIRSTPHASE" when int.TryParse(value, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var id):
-                    options = options with { FirstPhase = id };
+                case "FIRSTPHASE" when value is not null && ProcessIds(value) is { } ids:
+                    options = options with { FirstPhase = ids };
                     break;
                 case "LAUNCHFILE" when !string.IsNullOrWhiteSpace(value):
                     options = options with { LaunchFile = value };
@@ -176,6 +178,19 @@ public sealed record SetupOptions
             }
         }
         return options with { Ignored = ignored, Unknown = unknown };
+    }
+
+    /// <summary>Process ids separated by commas; null when any of them isn't one.</summary>
+    private static int[]? ProcessIds(string value)
+    {
+        var parts = value.Split(',');
+        var ids = new int[parts.Length];
+        for (var i = 0; i < parts.Length; i++)
+        {
+            if (!int.TryParse(parts[i], System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out ids[i]))
+                return null;
+        }
+        return ids;
     }
 
     /// <summary>Inno Setup takes /DIR="C:\a b" and /DIR=C:\a b alike; quotes left over from a hand-made command line go.</summary>

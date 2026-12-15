@@ -26,6 +26,8 @@
       👤 ký 2 `.sig` + Publish 17:04; bản nháp đủ 9 tệp, VirusTotal 0/73, `gh attestation verify` (provenance + SBOM + bundle) ĐẠT trước và sau Publish;
       bản kê github + scoop = 26.12.1401 (`kenh-phat-hanh.yml` tự nâng github, chạy tay nâng scoop); `phien-ban.json` moiNhat 5 (#316); Scoop bucket #67
       (cài thử thật xanh); `/tai-ve/` đã lên; phiếu WEB-0037 gửi tsumind. CÒN: winget (`WINGET_TOKEN`); chưa đo chế độ máy bay/proxy trên Windows cho bản này.
+- [ ] 15/12: **LO-0040** mã XONG ở nhánh `fix/lo-0040-go-cai-theo-may` (Phase SEC-GO trong PLAN): còn CI + thử thật Windows gỡ theo máy/người dùng;
+      CHANGELOG bản kế mức `required`. Bộ quy ước repo còn 13.89.0 - HD-0211/HD-0214 cần sync 13.95.0 trước.
 - [ ] ⚡⚡ TIẾP NGAY (15/12, phiếu mới ưu tiên cao từ bộ quy ước): **LO-0040** (bảo mật: gỡ bản cài theo máy `runas` bản sao
       `uninstall.exe` trong `%TEMP%` = leo thang quyền, `src/TsuFiles.Setup/Program.cs:246-255`) → **HD-0214.tsufiles** (tự mở lại app sau cập
       nhật) → **HD-0211.tsufiles** (cổng "cập nhật để tiếp tục dùng" chạy thật trước phát hành). Phiếu ở `logs/handover/20261215_*`; luật

@@ -778,6 +778,21 @@ Phiếu `logs/handover/20261125-BQ1_trang-ban-quyen-tac-gia-contributors.md` (M�
 Nghiệm thu: `files.tsumind.com/ban-quyen/` hiện đủ 4 khối từ JSON đã commit, không yêu cầu mạng ngoài lúc xem; workflow tuần chạy
 xanh bằng `workflow_dispatch`; phiếu BQ1 HOÀN THÀNH.
 
+## Phase SEC-GO - Nâng quyền chỉ nhắm tệp chỉ quản trị ghi được (phiếu LO-0040, 15/12/2026)
+
+Chuẩn: bộ quy ước `INSTALL_LOCATIONS.md` v1.4.0 mục 1B. Mối đe doạ: `docs/THREAT_MODEL.md` 2.2, 2.4, 6.
+
+- [x] Gỡ bản cài theo máy: xin quyền cho chính `uninstall.exe` trong thư mục cài; tiến trình đã nâng quyền chép bản sao vào
+      `%ProgramData%\TsuFiles-Uninstall-<GUID>` (ACL chỉ quản trị ghi) - `UninstallPlan`, `AdminOnlyFolder`, test `UninstallPlanTests`.
+- [x] Rà `ExplorerMenuRegistration` (PowerShell `runas` với `-Command` nguyên văn): chấp nhận, ghi THREAT_MODEL 2.4.
+- [ ] Thử thật trên Windows: gỡ bản cài theo máy (UAC một lần, thư mục cài + bản sao trong `%ProgramData%` biến mất, không còn
+      `uninstall.exe` sót), gỡ bản theo người dùng không hỏi UAC.
+- [ ] CHANGELOG bản phát hành kế: mức `required` (bảo mật), một dòng "sửa lỗi bảo mật khi gỡ bản cài cho mọi người dùng" - không nêu cách khai thác.
+- [ ] Thư mục cài theo máy tự chọn ngoài Program Files: đặt ACL hạn chế (THREAT_MODEL 6).
+- [ ] Nhật ký `/LOG=` của tiến trình đã nâng quyền: không ghi vào `%TEMP%` người dùng (mở chặn liên kết hoặc nhật ký riêng chỉ quản trị ghi) (THREAT_MODEL 6).
+
+Nghiệm thu: không `runas` tệp nào dưới `%TEMP%`/`%LOCALAPPDATA%` khi gỡ bản theo máy (test); CI xanh; thử thật đạt.
+
 ## Phase chờ bên ngoài (giữ ở TM7b)
 
 - TM7XR: đồng bộ bộ quy ước v10.10.0 khi `tsumind-standards` có tag.

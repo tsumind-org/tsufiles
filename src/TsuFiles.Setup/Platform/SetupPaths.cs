@@ -17,6 +17,8 @@ namespace TsuFiles.Setup.Platform;
 /// Velopack copy.</param>
 /// <param name="Temp">Setup's temporary files.</param>
 /// <param name="SystemFolder">System32 (the Microsoft C++ runtime, if installed).</param>
+/// <param name="ProgramData">%ProgramData%: the copy a per-machine uninstall runs from, in a folder only administrators can
+/// write to (TsuFiles, LO-0040).</param>
 public sealed record SetupPaths(
     string ProgramFiles,
     string UserPrograms,
@@ -27,7 +29,8 @@ public sealed record SetupPaths(
     string AppData,
     string LocalAppData,
     string Temp,
-    string SystemFolder)
+    string SystemFolder,
+    string ProgramData)
 {
     /// <summary>TsuFiles's settings folder (UserDataStore.DefaultDirectory without TSUFILES_DATA_DIR, once copied).</summary>
     public string SettingsFolder => DataLocations.UserDataFolder(AppData, publisherLayout: true);
@@ -90,7 +93,8 @@ public sealed record SetupPaths(
             Folder(Environment.SpecialFolder.ApplicationData),
             localAppData,
             Path.GetTempPath(),
-            Environment.SystemDirectory);
+            Environment.SystemDirectory,
+            Folder(Environment.SpecialFolder.CommonApplicationData));
     }
 
     /// <summary>Every folder inside <paramref name="root"/> (System32 stays the real one: it is only read).</summary>
@@ -108,6 +112,7 @@ public sealed record SetupPaths(
             Sub("AppData"),
             Sub("LocalAppData"),
             Sub("Temp"),
-            Environment.SystemDirectory);
+            Environment.SystemDirectory,
+            Sub("ProgramData"));
     }
 }

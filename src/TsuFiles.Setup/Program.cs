@@ -5,8 +5,9 @@
 // an all-users TsuFiles is installed already (TsuFiles, Phase CN2a). An install for all users starts itself again
 // with them (one UAC prompt) and waits; the elevated copy writes what to start at the end into a file, and this
 // unelevated one starts TsuFiles as the signed-in user: TsuFiles must not run elevated (Windows blocks drag and drop from
-// Explorer into elevated windows). The uninstaller first copies itself to %TEMP% and runs from there (with
-// administrator rights when needed), so the install folder can be deleted.
+// Explorer into elevated windows). The uninstaller first copies itself and runs from the copy, so the install folder can
+// be deleted: to %TEMP% for a per-user install; for a per-machine one, the uninstall.exe in the install folder asks for
+// administrator rights first and then copies itself into a folder only administrators can write to (LO-0040).
 
 using System.ComponentModel;
 using System.Diagnostics;
@@ -236,36 +237,64 @@ internal static class Program
             return ExitInitFailed;
         }
         var context = CreateContext(sandbox, paths, log, seeOtherAccounts: true);
-        var hive = PreviousInstall.HiveOf(record.Scope);
-        var needsAdmin = record.Scope == InstallScope.Machine && sandbox is null && !NativeMethods.IsElevated();
-
-        // Phase 1: running from the install folder, which can't be deleted while this runs. Copy to %TEMP% and wait.
         var exeFolder = Path.TrimEndingDirectorySeparator(Path.GetDirectoryName(exe)!);
-        if (exeFolder.Equals(folder, StringComparison.OrdinalIgnoreCase))
+        var step = UninstallPlan.Next(exe, folder, record.Scope, NativeMethods.IsElevated(), sandbox is not null);
+
+        if (step.Kind == UninstallStepKind.Elevate)
         {
-            var temp = Path.Combine(paths.Temp, $"TsuFiles-Uninstall-{Guid.NewGuid():N}");
-            Directory.CreateDirectory(temp);
+            // TsuFiles (LO-0040): administrator rights only for the uninstall.exe in the install folder, never for a copy in
+            // a folder the user can write to. This process waits, so its file is in use until the copy releases it too.
+            if (!File.Exists(step.Elevate))
+            {
+                log.Error($"No {step.Elevate}");
+                Tell(options, texts.Format("installer.uninstall.not_installed", folder), NativeMethods.MB_ICONERROR);
+                return ExitInitFailed;
+            }
+            var elevatedArgs = args.Where(a => !HasName(a, "/FIRSTPHASE"))
+                .Append($"/FIRSTPHASE={Environment.ProcessId.ToString(System.Globalization.CultureInfo.InvariantCulture)}")
+                .ToArray();
+            return RunElevated(step.Elevate!, elevatedArgs, paths, log, launchFile: null);
+        }
+
+        // Phase 1: running from the install folder, which can't be deleted while this runs. Copy and wait.
+        if (step.Kind is UninstallStepKind.CopyToUserTemp or UninstallStepKind.CopyToAdminFolder)
+        {
+            var parent = UninstallPlan.CopyParent(step.Kind, paths);
+            string temp;
+            if (step.Kind == UninstallStepKind.CopyToAdminFolder)
+            {
+                temp = AdminOnlyFolder.Create(parent, UninstallPlan.CopyFolderPrefix);
+            }
+            else
+            {
+                temp = Path.Combine(parent, $"{UninstallPlan.CopyFolderPrefix}{Guid.NewGuid():N}");
+                Directory.CreateDirectory(temp);
+            }
             var copy = Path.Combine(temp, SetupNames.UninstallerExe);
             File.Copy(exe, copy);
+            if (step.Kind == UninstallStepKind.CopyToAdminFolder)
+                AdminOnlyFolder.OwnByAdministrators(copy);
+            // This one and the unelevated one that asked for administrator rights (if any) wait for the copy.
+            var waiting = string.Join(',', options.FirstPhase.Prepend(Environment.ProcessId)
+                .Select(id => id.ToString(System.Globalization.CultureInfo.InvariantCulture)));
             var childArgs = args.Where(a => !HasName(a, "/DIR") && !HasName(a, "/LOG") && !HasName(a, "/UNINSTALL") && !HasName(a, "/FIRSTPHASE"))
-                .Concat(["/UNINSTALL", $"/DIR={folder}", $"/LOG={log.File}", $"/FIRSTPHASE={Environment.ProcessId}"]);
+                .Concat(["/UNINSTALL", $"/DIR={folder}", $"/LOG={log.File}", $"/FIRSTPHASE={waiting}"]);
             log.Info($"Continuing from {copy}");
-            // Waits for the copy, or for its word that only this uninstall.exe is left (it then deletes it).
+            // Waits for the copy, or for its word that only this uninstall.exe is left (it then deletes it). The copy has the
+            // same rights as this process: started without asking.
             var released = Path.Combine(temp, ReleasedFile);
-            var code = RunAndWait(copy, childArgs, elevated: needsAdmin, log, until: () => File.Exists(released));
+            var code = RunAndWait(copy, childArgs, elevated: false, log, until: () => File.Exists(released));
             if (code == ExitCancelled)
                 TryDeleteFolder(temp);
             return code;
         }
-        if (needsAdmin)
-            return RunElevated(exe, args, paths, log, launchFile: null);
 
-        // Phase 2: from a copy in %TEMP%.
-        var fromTemp = Path.GetFileName(exeFolder).StartsWith("TsuFiles-Uninstall-", StringComparison.OrdinalIgnoreCase);
-        var trash = fromTemp ? Path.Combine(exeFolder, "trash") : Path.Combine(paths.Temp, $"TsuFiles-Uninstall-{Guid.NewGuid():N}");
+        // Phase 2: from the copy.
+        var fromTemp = UninstallPlan.IsCopyFolder(exeFolder);
+        var trash = fromTemp ? Path.Combine(exeFolder, "trash") : Path.Combine(paths.Temp, $"{UninstallPlan.CopyFolderPrefix}{Guid.NewGuid():N}");
         var runner = new SetupRunner(context, null, null, folder, record, trash)
         {
-            ReleaseFirstPhase = options.FirstPhase is { } first && fromTemp ? () => ReleaseFirstPhase(exeFolder, first, log) : null,
+            ReleaseFirstPhase = options.FirstPhase.Count > 0 && fromTemp ? () => ReleaseFirstPhase(exeFolder, options.FirstPhase, log) : null,
         };
         int exitCode;
         if (options.Ui == SetupUi.VerySilent)
@@ -302,23 +331,45 @@ internal static class Program
     /// <summary>Written by the uninstaller's copy when only uninstall.exe is left (see <see cref="Uninstaller.Run"/>).</summary>
     private const string ReleasedFile = "released";
 
-    /// <summary>Tells the uninstaller in the install folder that it may end, and waits until it has.</summary>
-    private static void ReleaseFirstPhase(string temp, int processId, SetupLog log)
+    /// <summary>Tells the uninstallers from the install folder that they may end, and waits until they have.</summary>
+    private static void ReleaseFirstPhase(string temp, IReadOnlyList<int> processIds, SetupLog log)
     {
+        // Opened before the word goes out, so an id isn't reused by another process meanwhile.
+        var first = new List<Process>();
+        foreach (var id in processIds)
+        {
+            try
+            {
+                first.Add(Process.GetProcessById(id));
+            }
+            catch (ArgumentException)
+            {
+                // Ended already.
+            }
+            catch (Exception ex) when (ex is Win32Exception or InvalidOperationException)
+            {
+                log.Warn($"Could not see the uninstaller {id}: {ex.Message}");
+            }
+        }
         try
         {
-            using var first = Process.GetProcessById(processId);
             File.WriteAllText(Path.Combine(temp, ReleasedFile), "0");
-            if (!first.WaitForExit(TimeSpan.FromSeconds(30)))
-                log.Warn("The first uninstaller did not end");
-        }
-        catch (ArgumentException)
-        {
-            // Ended already.
+            var until = DateTime.UtcNow + TimeSpan.FromSeconds(30);
+            foreach (var process in first)
+            {
+                var left = until - DateTime.UtcNow;
+                if (!process.WaitForExit(left > TimeSpan.Zero ? left : TimeSpan.Zero))
+                    log.Warn($"The uninstaller {process.Id} did not end");
+            }
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or Win32Exception or InvalidOperationException)
         {
             log.Warn($"Could not release the first uninstaller: {ex.Message}");
+        }
+        finally
+        {
+            foreach (var process in first)
+                process.Dispose();
         }
     }
 

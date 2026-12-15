@@ -44,6 +44,7 @@ ngoài chạy tiến trình riêng.
 | T | Hạ cấp về bản có lỗ hổng | Chỉ nhận số phiên bản lớn hơn bản đang chạy |
 | I, T | Lộ/mất khoá ký | Khoá ngoài repo, mã hoá bằng passphrase (`.enc.pem`), dự phòng ngoại tuyến; quy trình xoay khoá `docs/vi/PHAT-HANH.md` |
 | E | Trình cài đặt bị chiếm tệp tạm (planting) | Tệp tạm mang tên ngẫu nhiên (GUID); chỉ xin quyền quản trị khi người dùng chọn cài cho cả máy |
+| E | Gỡ bản cài theo máy: thay bản sao trình gỡ trong khe trước UAC (LO-0040, `INSTALL_LOCATIONS.md` 1B) | Chỉ xin quyền cho chính `uninstall.exe` trong thư mục cài; tiến trình đã nâng quyền tự chép bản sao vào `%ProgramData%\TsuFiles-Uninstall-<GUID>` (ACL riêng không kế thừa: SYSTEM + Administrators ghi, người dùng chỉ đọc/chạy, chủ sở hữu Administrators, OWNER RIGHTS bỏ quyền ngầm của người tạo) và chạy tiếp từ đó - không `runas` tệp nào ở `%TEMP%`/`%LOCALAPPDATA%` (`UninstallPlan`, test `UninstallPlanTests`). Bản tới 26.12.1401 chép ra `%TEMP%` rồi nâng quyền - sửa ở bản kế |
 | D | Máy chủ phát hành không phản hồi | Hết thời gian chờ, không chặn app; lỗi chỉ báo, không thử lại vô hạn |
 
 ### 2.3. Kéo thả từ trình duyệt (tải theo URL)
@@ -63,6 +64,7 @@ ngoài chạy tiến trình riêng.
 | STRIDE | Mối đe dọa | Lớp phòng thủ |
 | --- | --- | --- |
 | E, T | DLL menu Explorer (C, chạy trong `explorer.exe`) bị khai thác | Mô-đun nhỏ, không C runtime, không đọc nội dung tệp người dùng, không mạng; chỉ đọc một tệp tiêu đề của app và khởi chạy TsuFiles bên cạnh DLL. Miễn quy tắc 2: mục 3 |
+| E | PowerShell nâng quyền (`runas`) đăng ký/gỡ gói menu Explorer (`ExplorerMenuRegistration`) | Script truyền nguyên văn qua `-Command` (không `-File`, không nạp script từ thư mục người dùng - `INSTALL_LOCATIONS.md` 1B điểm 4); `Add-AppxPackage -ExternalLocation <thư mục cài>` chỉ đăng ký gói cho Explorer chạy DLL với quyền người dùng, tiến trình nâng quyền không chạy mã trong gói - chấp nhận |
 | S | Tiến trình khác giả gói MSIX/CLSID | Gói ký, CLSID cố định khớp manifest; đường dẫn tệp chạy lấy từ vị trí DLL, không từ registry ghi được |
 | T | Danh sách tệp dài truyền qua tệp tạm (`--convert-list`) bị sửa | Tệp trong thư mục tạm của người dùng, app xoá sau khi đọc (`CommandLine.DeleteListFile`); mỗi đường dẫn xử lý như đầu vào thường |
 | E | Mục menu Nautilus/Nemo/Dolphin (Linux), Finder Services (macOS) bị lợi dụng chạy lệnh | Tệp tích hợp do app ghi vào thư mục của người dùng (`LinuxDesktopIntegration`), dòng `Exec` của tệp `.desktop` truyền đường dẫn làm đối số |
@@ -156,6 +158,8 @@ do dự án upstream của chúng fuzz (nhiều dự án ở OSS-Fuzz); TsuFiles
 | --- | --- | --- |
 | HTTP chưa mã hoá khi chia sẻ trong LAN | Phiên ngắn, duyệt từng thiết bị, chỉ mạng nội bộ | Khi bỏ chia sẻ HTTP để chỉ dùng Lotus Share (ADR-0004) |
 | Chưa có chứng thư Authenticode | Đã có chữ ký ECDSA riêng cho cập nhật; SignPath chưa đạt ngưỡng | Đo lại 01/2027 (STATE) |
+| Bản cài theo máy vào thư mục tự chọn ngoài Program Files (vd. `D:\Apps`) kế thừa ACL của ổ, người dùng thường có thể ghi được | Mặc định là `Program Files\TsuMIND\TsuFiles`; chọn thư mục khác cho cả máy hiếm | Phase SEC-GO trong `docs/PLAN.md` (đặt ACL hạn chế cho thư mục cài theo máy) |
+| Tiến trình đã nâng quyền ghi nhật ký vào tệp `/LOG=` trong `%TEMP%` của người dùng (có thể bị thay bằng liên kết) | Chỉ nối thêm dòng chữ nhật ký, cần mã độc đã chạy với quyền người dùng và đúng lúc gỡ/cài theo máy | Phase SEC-GO trong `docs/PLAN.md` |
 | Cài song song với bản gốc dùng chung khoá registry/thư mục | Hard fork, bản gốc hiếm khi cùng máy | `docs/vi/KIEN-TRUC-BAO-MAT.md` mục 6 |
 
 ### 6.1. Cảnh báo code scanning chấp nhận / dương tính giả (RQ1, `SECURITY_BASELINE.md` 4.5)
