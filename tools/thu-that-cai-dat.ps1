@@ -204,7 +204,7 @@ $process = Start-Process $Setup -ArgumentList ($quiet + '/CURRENTUSER' + '/NOLAU
 if (-not $process.WaitForExit(300000)) { throw 'Setup không kết thúc' }
 Confirm-That ($process.ExitCode -eq 0) 'Setup chạy xong với /USERLOG'
 if (Get-Process explorer -ErrorAction SilentlyContinue) {
-    Confirm-That ((Test-Path $userLog) -and (Select-String -Path $userLog -SimpleMatch 'Exit code 0' -Quiet)) 'nhật ký ghi được dưới quyền người đang đăng nhập'
+    Confirm-That ((Test-Path $userLog) -and (Select-String -Path $userLog -SimpleMatch 'Exit code 0' -Quiet)) 'nhật ký /USERLOG ghi được vào thư mục người dùng'
     Copy-Item $userLog (Join-Path $Logs '10-userlog.log')
 }
 else { Confirm-That (-not (Test-Path $userLog)) 'không có người đăng nhập: không ghi vào thư mục người dùng' }

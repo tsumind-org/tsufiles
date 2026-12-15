@@ -765,6 +765,7 @@ bị ống lệnh từ chối ⇒ buộc dừng app; thẻ "Đã có bản mới
 
 **R8 - Bản 26.12.1601** (bảo mật LO-0040/SEC-GO, TG5, TG6, HD-0214; 16/12/2026):
 - [x] PR chuẩn bị (BuildNumber 6, CHANGELOG mức `required`)
+- [ ] Trước Publish, trên Windows thật: thử chế độ máy bay + đo proxy (`docs/vi/PHAT-HANH.md` mục 3 bước 1); cổng tĩnh `check-network-egress.sh` đã ĐẠT
 - [ ] Thẻ `v26.12.1601` ⇒ bản nháp; `gh attestation verify`, VirusTotal
 - [ ] 👤 ký 2 tệp SHA256SUMS + Publish (`docs/vi/PHAT-HANH.md` mục 3 bước 4-5)
 - [ ] Sau Publish: `phien-ban.json` (`moiNhat` 6), Scoop, `/tai-ve/`, phiếu `WEB`, thử modal "Cần cập nhật ứng dụng" từ 26.12.1401 (HD-0211), đóng LO-0040 + HD-0211

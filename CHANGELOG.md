@@ -36,7 +36,7 @@ vi: TsuFiles tự mở lại sau khi cập nhật, về đúng trang đang xem
   - PDF scan đã nhận dạng chữ ra văn bản màu thường, không còn chữ trắng trên nền ảnh hay hàng trăm hộp chữ; con dấu giữ thành ảnh.
   - Trang scan có bảng kẻ: nhận dạng chữ từng ô nên chữ trong ô liền câu hơn. Chất lượng vẫn tuỳ bản scan; hãy soát lại dấu tiếng Việt.
 - Chuyển sang PDF khi máy không có Microsoft Office (đường dựng sẵn của TsuFiles):
-  - Bảng tính in đầu trang, chân trang, vùng in, khổ ngang, tỉ lệ, lề và đường lưới theo thiết lập in của tệp (XLSX, XLS, ODS); tìm và chép
+  - Bảng tính in đầu trang, chân trang, khổ ngang, tỉ lệ, lề và đường lưới theo thiết lập in của tệp (XLSX, XLS, ODS); tìm và chép
     chữ trong PDF đúng thứ tự ở các trang ít chữ.
   - Văn bản Word giữ khoảng cách đoạn, ngắt dòng và số trang gần Word hơn, nhất là văn bản hành chính.
 - Sau khi bấm "Cập nhật ngay", TsuFiles tự mở lại đúng trang đang xem. Cài ngầm khi TsuFiles đang tắt thì không tự bật TsuFiles.
