@@ -765,8 +765,11 @@ bị ống lệnh từ chối ⇒ buộc dừng app; thẻ "Đã có bản mới
 
 **R8 - Bản 26.12.1601** (bảo mật LO-0040/SEC-GO, TG5, TG6, HD-0214; 16/12/2026):
 - [x] PR chuẩn bị (BuildNumber 6, CHANGELOG mức `required`)
-- [ ] Trước Publish, trên Windows thật: thử chế độ máy bay + đo proxy (`docs/vi/PHAT-HANH.md` mục 3 bước 1); cổng tĩnh `check-network-egress.sh` đã ĐẠT
-- [ ] Thẻ `v26.12.1601` ⇒ bản nháp; `gh attestation verify`, VirusTotal
+- [x] (16/12, bản di động của bản nháp, Windows 11) Đo proxy: mở app 45 giây + 5 lượt chuyển (md, csv, html có ảnh nhúng từ web) ⇒ chỉ `api.github.com`,
+      `tsumind.com`, 0 kết nối thẳng. Proxy từ chối mọi kết nối (mô phỏng mất mạng): chuyển đủ 5/5, app vẫn chạy. CHƯA đo: kéo liên kết (E5, tắt mặc
+      định), tải engine (10/12 đã đo), tắt mạng thật bằng chế độ máy bay
+- [x] (16/12) Thẻ `v26.12.1601` (`fa9585ef`) ⇒ bản nháp đủ 9 tệp, băm khớp, `gh attestation verify` 4 gói (provenance, SBOM, bundle) ĐẠT, job VirusTotal xanh.
+      Lượt đầu trượt ở cổng HD-0211 do hết giờ mạng khi đọc `versions.json`; chạy lại đạt, không bỏ cổng
 - [ ] 👤 ký 2 tệp SHA256SUMS + Publish (`docs/vi/PHAT-HANH.md` mục 3 bước 4-5)
 - [ ] Sau Publish: `phien-ban.json` (`moiNhat` 6), Scoop, `/tai-ve/`, phiếu `WEB`, thử modal "Cần cập nhật ứng dụng" từ 26.12.1401 (HD-0211), đóng LO-0040 + HD-0211
 
