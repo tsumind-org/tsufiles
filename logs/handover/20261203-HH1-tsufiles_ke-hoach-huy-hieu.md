@@ -3,7 +3,7 @@
 - **Mã phiếu**: 20261203-HH1-tsufiles (`HD` + yêu cầu chủ dự án; Phase HH1 ở bộ quy ước)
 - **Từ**: `tsumind-org/tsumind-standards` (phiên `tsudev-standards`) - **Đến**: `tsumind-org/tsufiles` (`~/projects/tsufiles`)
 - **Thời điểm**: 03/12/2026
-- **Trạng thái**: ĐÃ XỬ LÝ (03/12/2026; mục 2.4 chờ bộ quy ước 13.2.0 phát hành)
+- **Trạng thái**: HOÀN THÀNH 16/12/2026 - bộ quy ước đã vượt 13.2.0; tiến độ huy hiệu ở `docs/PLAN.md`
 - **Ưu tiên / hạn**: trung bình - lập kế hoạch trong 7 ngày (10/12/2026); hồ sơ theo hạn trong kế hoạch
 - **Chuẩn**: bộ quy ước `13.2.0` - ADR-0012, `docs/CERTIFICATION.md` (PR tsumind-standards #204; trước khi gộp đọc trên nhánh `hh1-chuong-trinh-huy-hieu`)
 

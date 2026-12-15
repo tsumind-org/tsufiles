@@ -14,6 +14,33 @@ repeat; a language without lines shows the English ones):
 - `recommended`: bug fixes. The card shows once per version.
 - `optional`: new features only. No card, the sidebar button only.
 
+## 26.12.1601
+
+<!-- update
+level: required
+vi: Sửa lỗi bảo mật khi cài và gỡ bản TsuFiles dùng chung cho mọi người trên máy
+vi: PDF sang Word mặc định ra văn bản liền mạch, sửa được; PDF scan không còn chữ trắng hay chia thành nhiều hộp chữ
+vi: PDF scan có bảng: nhận dạng chữ từng ô, bảng thành bảng Word thật
+vi: Word, Excel sang PDF trên máy không có Microsoft Office giữ trang, lề, đầu và chân trang sát bản gốc hơn
+vi: TsuFiles tự mở lại sau khi cập nhật, về đúng trang đang xem
+-->
+
+### Chi tiết (tiếng Việt)
+
+- **Bảo mật**: sửa lỗi bảo mật ở trình cài đặt và trình gỡ của bản cài cho mọi người dùng trên máy. Bản cài cho mọi người dùng nay không
+  nhận thư mục mà tài khoản thường sửa được; hãy dùng Program Files hoặc một thư mục mới ngay dưới ổ đĩa. Bản cài cho riêng bạn (mặc định)
+  không thay đổi.
+- PDF sang Word:
+  - Mặc định là văn bản liền mạch: đoạn văn, bảng, quốc hiệu và đường kẻ thành nội dung Word sửa được, số trang gần như PDF gốc. Cần giữ y
+    nguyên từng trang để in thì chọn "Giữ nguyên trang để in" trong cấu hình; cấu hình có sẵn được chuyển sang kiểu mới.
+  - PDF scan đã nhận dạng chữ ra văn bản màu thường, không còn chữ trắng trên nền ảnh hay hàng trăm hộp chữ; con dấu giữ thành ảnh.
+  - Trang scan có bảng kẻ: nhận dạng chữ từng ô nên chữ trong ô liền câu hơn. Chất lượng vẫn tuỳ bản scan; hãy soát lại dấu tiếng Việt.
+- Chuyển sang PDF khi máy không có Microsoft Office (đường dựng sẵn của TsuFiles):
+  - Bảng tính in đầu trang, chân trang, khổ ngang, tỉ lệ, lề và đường lưới theo thiết lập in của tệp (XLSX, XLS, ODS); tìm và chép
+    chữ trong PDF đúng thứ tự ở các trang ít chữ.
+  - Văn bản Word giữ khoảng cách đoạn, ngắt dòng và số trang gần Word hơn, nhất là văn bản hành chính.
+- Sau khi bấm "Cập nhật ngay", TsuFiles tự mở lại đúng trang đang xem. Cài ngầm khi TsuFiles đang tắt thì không tự bật TsuFiles.
+
 ## 26.12.1401
 
 <!-- update

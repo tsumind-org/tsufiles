@@ -198,6 +198,17 @@ Invoke-Program $Setup ($quiet + '/NOLAUNCH') '8-cap-nhat-siet-quyen.log'
 Confirm-That ($null -eq (Get-OtherWriter $own) -and $null -eq (Get-OtherWriter (Join-Path $own 'uninstall.exe'))) 'bản cập nhật siết lại quyền thư mục cài'
 Invoke-Program (Join-Path $own 'uninstall.exe') $quiet '9-go-thu-muc-rieng.log'
 Confirm-That (Wait-Until { -not (Test-Path $own) } 60) 'thư mục cài riêng đã xoá'
+# Nhật ký do Setup không nâng quyền giao lại (/USERLOG): ghi dưới quyền người đang đăng nhập (tiến trình của màn hình Explorer).
+$userLog = Join-Path $env:TEMP "TsuFiles-Thu-$([Guid]::NewGuid()).log"
+$process = Start-Process $Setup -ArgumentList ($quiet + '/CURRENTUSER' + '/NOLAUNCH' + "/LOG=`"$userLog`"" + '/USERLOG') -PassThru
+if (-not $process.WaitForExit(300000)) { throw 'Setup không kết thúc' }
+Confirm-That ($process.ExitCode -eq 0) 'Setup chạy xong với /USERLOG'
+if (Get-Process explorer -ErrorAction SilentlyContinue) {
+    Confirm-That ((Test-Path $userLog) -and (Select-String -Path $userLog -SimpleMatch 'Exit code 0' -Quiet)) 'nhật ký /USERLOG ghi được vào thư mục người dùng'
+    Copy-Item $userLog (Join-Path $Logs '10-userlog.log')
+}
+else { Confirm-That (-not (Test-Path $userLog)) 'không có người đăng nhập: không ghi vào thư mục người dùng' }
+Invoke-Program (Join-Path $perUser 'uninstall.exe') $quiet '11-go-sau-userlog.log'
 
 $os = Get-CimInstance Win32_OperatingSystem
 Write-Host "THỬ THẬT ĐẠT: $(Get-Date -Format 'dd/MM/yyyy') - $($os.Caption) $($os.Version)"

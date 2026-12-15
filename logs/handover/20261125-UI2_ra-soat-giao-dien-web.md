@@ -2,7 +2,7 @@
 
 - **Mã phiếu**: 20261125-UI2 (phiếu con của `~/projects/logs/handover/20261125-UI2_ra-soat-giao-dien-web-toan-he.md`)
 - **Từ**: chủ dự án (25/11/2026), phát bởi phiên `tsudev-3e` - **Đến**: agent của repo `tsufiles`
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÓNG 16/12/2026 - phần A #126; phần còn lại đã làm ở Phase WEB2
 - **Phạm vi**: A + B (thuộc hệ sinh thái TsuDEV)
 - **Ủy quyền**: chủ dự án cho agent TỰ MỞ TRÌNH DUYỆT (Playwright/Chromium headless) để rà website của repo này.
 

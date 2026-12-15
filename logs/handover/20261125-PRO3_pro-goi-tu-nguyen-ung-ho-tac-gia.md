@@ -1,6 +1,6 @@
 # PHIẾU YÊU CẦU PRO3 - Pro là gói TỰ NGUYỆN ủng hộ tác giả; sản phẩm miễn phí, mã nguồn mở
 
-- **Mã phiếu**: 20261125-PRO3 (bản sao cho repo) - **Từ**: điều phối `projects-d6`, 25/11/2026, theo quyết định chủ dự án - **Trạng thái**: MỞ
+- **Mã phiếu**: 20261125-PRO3 (bản sao cho repo) - **Từ**: điều phối `projects-d6`, 25/11/2026, theo quyết định chủ dự án - **Trạng thái**: ĐÓNG 16/12/2026 - được thay bằng kênh ủng hộ (HD-0103; ADR-0030 bộ quy ước: không gói Pro)
 - **Phiếu gốc (ĐỌC mục 0 TRƯỚC)**: `~/projects/logs/handover/20261125-PRO3_pro-goi-tu-nguyen-ung-ho-tac-gia-toan-he.md`
 - **Chuẩn**: tsudev-standards v6.1.0, `docs/PRODUCT_POLICY.md` mục **3.7** (nguyên văn câu định vị + ô xác nhận vi/en ở 3.7.3).
 

@@ -2,7 +2,7 @@
 
 - **Mã phiếu**: 20261117-02
 - **Từ**: phiên tsufiles 17/11/2026 (tiếp nối phiếu `20261117-01`)
-- **Trạng thái**: MỞ (việc tiếp theo ở mục 2)
+- **Trạng thái**: ĐÓNG 16/12/2026 - S2 đã phát hành từ 26.12.1101, V1 xong
 
 ## 1. Đã làm
 

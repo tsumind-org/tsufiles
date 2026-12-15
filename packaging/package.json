@@ -42,7 +42,7 @@
     }
   },
   "linux": {
-    "command": "tsudev-files",
+    "command": "tsufiles-app",
     "formerNames": [
       "tsudev-files"
     ],
