@@ -21,7 +21,8 @@ TsuFiles do TsuMIND xây dựng, sở hữu và quản lý, theo mô hình **m�
 | Người bảo trì | Nhóm `@tsumind-org/maintainers` | Duyệt PR chạm vùng nhạy cảm ([`.github/CODEOWNERS`](../.github/CODEOWNERS)); phân loại issue; gộp Dependabot |
 | Người đóng góp | Bất kỳ ai gửi PR hoặc issue | Theo CONTRIBUTING.md và [Quy tắc ứng xử](../CODE_OF_CONDUCT.md) |
 
-Mọi thay đổi vào `main` qua pull request; ruleset `main-protection` đòi CI xanh và một người duyệt, không ai được bỏ qua.
+Mọi thay đổi vào `main` qua pull request; ruleset `main-protection` đòi CI xanh và một lượt duyệt, không ai được bỏ qua.
+Nhóm bảo trì hiện cũng do chủ dự án phụ trách, nên lượt duyệt này chưa phải là rà soát của một người độc lập.
 
 ## 3. Tính liên tục
 

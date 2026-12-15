@@ -159,6 +159,7 @@ do dự án upstream của chúng fuzz (nhiều dự án ở OSS-Fuzz); TsuFiles
 | Rủi ro | Lý do chấp nhận | Khi nào xử lý |
 | --- | --- | --- |
 | HTTP chưa mã hoá khi chia sẻ trong LAN | Phiên ngắn, duyệt từng thiết bị, chỉ mạng nội bộ | Khi bỏ chia sẻ HTTP để chỉ dùng Lotus Share (ADR-0004) |
+| Mật khẩu mở PDF đặt trong cấu hình sẵn nằm dạng chữ thường trong tệp cài đặt của người dùng | Giao diện báo rõ mật khẩu được lưu cùng cấu hình; lịch sử và gói xuất không chứa mật khẩu; tệp nằm trong hồ sơ người dùng Windows | Mã hoá bằng DPAPI theo người dùng (`docs/PLAN.md`, C1) |
 | Chưa có chứng thư Authenticode | Đã có chữ ký ECDSA riêng cho cập nhật; SignPath chưa đạt ngưỡng | Đo lại 01/2027 (STATE) |
 | Bản cập nhật của bản cài theo máy nằm ngoài Program Files, trong thư mục lẫn tệp khác hoặc dưới thư mục cha ai cũng sửa được | Chặn cập nhật thì bản vá bảo mật không tới máy; không đổi quyền thư mục có tệp của người dùng. Nhật ký cài đặt ghi cảnh báo; bản cài mới thì từ chối chỗ đó | Không có kế hoạch (ca hiếm) |
 | Cài song song với bản gốc dùng chung khoá registry/thư mục | Hard fork, bản gốc hiếm khi cùng máy | `docs/vi/KIEN-TRUC-BAO-MAT.md` mục 6 |

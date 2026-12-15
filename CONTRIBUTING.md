@@ -76,8 +76,7 @@ Before releasing a port's packages, verify the installed package, CLI conversion
 and spaced paths, drag and keyboard gestures, permissions denied/granted, Retina/scaling, tray, login startup,
 engine downloads, watch folders, and uninstall. CI GUI startup alone does not validate these interactions.
 
-The website lives in `website/` (files.tsumind.com). Its downloads must match real release assets and keep macOS
-marked as a preview until it is notarized.
+The website lives in `website/` (files.tsumind.com). Its downloads must match real release assets.
 
 ## Where things live
 
@@ -124,7 +123,7 @@ coverage of the whole suite every week.
 ## Releasing (maintainers)
 
 Releases follow **[docs/vi/PHAT-HANH.md](docs/vi/PHAT-HANH.md)**: tag, `.github/workflows/release.yml` (tests,
-`build/build-installer.ps1 -Portable`, Linux and macOS packages, SBOM and build provenance), checksums signed with
+`build/build-installer.ps1 -Portable`, SBOM and build provenance), checksums signed with
 TsuFiles's own update key (`build/sign-checksums.ps1`). Windows files are not Authenticode-signed yet.
 
 The update key is made once with `pwsh build/new-update-key.ps1 -PrivateKeyPath <file outside the repository>`. Its

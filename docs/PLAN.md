@@ -871,5 +871,13 @@ Nghiệm thu: `check-ma-goi.py` ĐẠT với bộ quy ước đã đồng bộ; 
 | C11 | Quyền tác giả phần mềm | không áp dụng: có phí (nguyên tắc chi phí 0, 👤 chốt 03/12/2026); bảo vệ bằng `LICENSE` + thông báo bản quyền | - | - | - |
 
 - [x] Lập kế hoạch + rà hồ sơ C1 (03/12/2026, phiếu HH1)
-- [ ] C1 silver: soạn câu trả lời silver vào `docs/best-practices.json` (mục `?` còn 62), làm cho đạt trước khi khai
+- [x] (16/12, #338) C1 silver: soạn 43 câu trả lời vào `docs/best-practices.json`; độ phủ cả sản phẩm 83,1%, đo hằng tuần (`do-phu.yml`)
+- [ ] C1 silver, còn mở trước khi nộp (bảng ở `docs/best-practices.md`):
+  - [ ] Mật khẩu mở PDF trong cấu hình sẵn: mã hoá bằng DPAPI theo người dùng, chuyển đổi tệp cài đặt cũ, có test (`crypto_credential_agility`)
+  - [ ] Chạy test menu Explorer (C) dưới AddressSanitizer (`dynamic_analysis_unsafe`)
+  - [ ] So hai lần dựng cùng commit từng byte (`build_repeatable`)
+  - [ ] `build/build-explorer-menu.ps1` nhận `CFLAGS`/`LDFLAGS` (`build_standard_variables`)
+  - [ ] Thêm mục lập luận nguyên tắc thiết kế an toàn vào THREAT_MODEL (`assurance_case`)
+  - [ ] 👤 Người thứ hai giữ quyền tổ chức GitHub, tên miền, khoá ký (`access_continuity`)
+- [ ] Sau khi 26.12.1601 phát hành: soạn GitHub Security Advisory cho LO-0040 (SECURITY.md bước 3), 👤 duyệt trước khi công bố
 - [ ] Sync bộ quy ước `13.2.0` khi phát hành (phiếu HH1 mục 2.4)

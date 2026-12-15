@@ -27,7 +27,7 @@
 | Engine tải về bị tráo | Chiếm nguồn tải FFmpeg/LibreOffice/... | SHA-256 ghim sẵn trong mã (`EngineDownloads`/`EngineInstaller`), sai thì hủy |
 | Chuỗi cung ứng CI | Tag action bị sửa, workflow bị lạm dụng | Action ghim SHA commit, `permissions` tối thiểu, `persist-credentials: false` ở workflow mới, `pull_request_target` không checkout mã PR |
 | Lộ bí mật trong repo | Commit nhầm khóa/token | gitleaks trong CI, `.gitignore` chuẩn TsuMIND, cổng kiểm `scripts/check-standards.sh` |
-| Phụ thuộc có lỗ hổng | Gói NuGet | Quản lý phiên bản tập trung (`Directory.Packages.props`), Dependabot hằng tuần, CI chặn gói High/Critical |
+| Phụ thuộc có lỗ hổng | Gói NuGet | Quản lý phiên bản tập trung (`Directory.Packages.props`), Dependabot hằng tháng, CI (mỗi PR và hằng tuần) chặn gói High/Critical |
 | Đầu vào dòng lệnh | Biến môi trường `TSUFILES_*` | Ngôn ngữ cố định tiếng Việt (ADR-0021): `TSUFILES_LANG` không còn được đọc |
 | Chia sẻ trong mạng nội bộ (ADR-0004, `tsufiles share`) | Máy lạ trong cùng Wi-Fi dò cổng, gửi tệp độc, đọc trộm đường truyền | `Core/Share/`: tắt mặc định, chỉ nhận địa chỉ nội bộ (`LocalNetwork`), mã phiên 128 bit so sánh thời gian hằng, mỗi thiết bị mới phải được duyệt, tự tắt sau 15 phút; HTTP tối giản (8 KB đầu yêu cầu, bắt buộc Content-Length, chặn tiêu đề trùng chống smuggling, chặn `..`); tệp nhận làm sạch tên, không ghi đè, chặn đuôi chạy được, gắn Mark-of-the-Web; CSP `script-src 'self'`. **Giới hạn chấp nhận**: HTTP trong LAN chưa mã hóa - trang ghi rõ chỉ dùng mạng tin cậy |
 
@@ -37,7 +37,7 @@
 | --- | --- | --- |
 | `ci.yml` (upstream) | Build + toàn bộ test trên Windows x64 (+ Linux cho metadata; ARM64 chỉ khi chạy tay, ADR-0010) | Có |
 | `security.yml` | CodeQL `security-extended` (C#), gitleaks, `dotnet list package --vulnerable`, `tools/check_i18n_vi.py` | Có (khi bật branch protection) |
-| Dependabot | NuGet + GitHub Actions, thứ Hai hằng tuần | - |
+| Dependabot | NuGet + GitHub Actions + npm, hằng tháng | - |
 
 ## 4. Nguyên tắc khi sửa mã
 

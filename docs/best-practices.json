@@ -238,7 +238,7 @@
   ],
   "documentation_current": [
    "Met",
-   "Documentation changes land with the code in the same pull request; known gaps are tracked in docs/PLAN.md."
+   "Documentation changes land with the code in the same pull request; outdated passages are corrected when found."
   ],
   "documentation_achievements": [
    "Met",
@@ -250,7 +250,7 @@
   ],
   "internationalization": [
    "Met",
-   "UI strings live in resource files outside the code and a test checks the keys match; the product ships in Vietnamese only by decision: https://github.com/tsumind-org/tsufiles/blob/main/docs/ADDING-A-LANGUAGE.md"
+   "App and installer strings live in resource files and a test checks the keys match (command line strings are in the code). The product ships in Vietnamese only by decision: https://github.com/tsumind-org/tsufiles/blob/main/docs/GOVERNANCE.md section 4"
   ],
   "sites_password_security": [
    "N/A",
@@ -298,7 +298,7 @@
   ],
   "dependency_monitoring": [
    "Met",
-   "Dependabot weekly and a CI gate on vulnerable NuGet packages: https://github.com/tsumind-org/tsufiles/blob/main/.github/dependabot.yml and https://github.com/tsumind-org/tsufiles/blob/main/.github/workflows/security.yml"
+   "Dependabot monthly; a CI check on every pull request and every week fails on High or Critical NuGet advisories: https://github.com/tsumind-org/tsufiles/blob/main/.github/dependabot.yml and https://github.com/tsumind-org/tsufiles/blob/main/.github/workflows/security.yml"
   ],
   "updateable_reused_components": [
    "Met",
@@ -322,7 +322,7 @@
   ],
   "implement_secure_design": [
    "Met",
-   "STRIDE threat model with a defence for each threat, least privilege, safe defaults: https://github.com/tsumind-org/tsufiles/blob/main/docs/THREAT_MODEL.md"
+   "STRIDE threat model with a defence or a documented accepted risk for each threat, least privilege, safe defaults: https://github.com/tsumind-org/tsufiles/blob/main/docs/THREAT_MODEL.md"
   ],
   "input_validation": [
    "Met",
@@ -333,12 +333,12 @@
    "The update signature is ECDSA P-256 only and carries no algorithm name; migration plan in section 5 of https://github.com/tsumind-org/tsufiles/blob/main/docs/THREAT_MODEL.md"
   ],
   "crypto_credential_agility": [
-   "Met",
-   "Signing keys are stored outside the repository; a primary and a backup key are trusted so one can be replaced: https://github.com/tsumind-org/tsufiles/blob/main/docs/vi/PHAT-HANH.md"
+   "Unmet",
+   "A PDF password the user saves in a preset is kept in the settings file with the other options, not in a separate store: https://github.com/tsumind-org/tsufiles/blob/main/docs/THREAT_MODEL.md section 6. The product holds no other credentials or private keys."
   ],
   "crypto_used_network": [
    "Unmet",
-   "Updates and downloads use HTTPS only, but the optional local network sharing (off by default) still uses plain HTTP, a documented risk: https://github.com/tsumind-org/tsufiles/blob/main/docs/THREAT_MODEL.md"
+   "Update checks and engine downloads use HTTPS. Two optional features, both off by default, can use plain HTTP: downloading a link the user drags in, and sharing on the local network: https://github.com/tsumind-org/tsufiles/blob/main/docs/THREAT_MODEL.md"
   ],
   "crypto_tls12": [
    "Met",
@@ -354,7 +354,7 @@
   ],
   "signed_releases": [
    "Met",
-   "The checksum file of each release is signed (ECDSA P-256) and packages carry build attestations; the private key is never on GitHub: https://github.com/tsumind-org/tsufiles/blob/main/docs/vi/PHAT-HANH.md"
+   "Packages carry build attestations users verify with gh attestation verify, as the README explains: https://github.com/tsumind-org/tsufiles#readme ; the checksum file is signed too (ECDSA P-256), checked by the updater. The private key is never on GitHub: https://github.com/tsumind-org/tsufiles/blob/main/docs/vi/PHAT-HANH.md"
   ],
   "version_tags_signed": [
    "Unmet",
@@ -366,7 +366,7 @@
   ],
   "test_statement_coverage80": [
    "Met",
-   "Measured 16/12/2026 on Windows CI: 83.1% line coverage of all .NET code of the product (74,490 lines, generated code excluded). Re-measured every week: https://github.com/tsumind-org/tsufiles/blob/main/.github/workflows/do-phu.yml"
+   "Measured 16/12/2026 on Windows CI: 83.1% line coverage of all .NET code of the product (about 74,000 lines, generated code excluded). Re-measured weekly; the run fails below 80%: https://github.com/tsumind-org/tsufiles/blob/main/.github/workflows/do-phu.yml"
   ]
  }
 }

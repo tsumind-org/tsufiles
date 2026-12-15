@@ -121,4 +121,4 @@ jobs:
       - name: Tổng hợp độ phủ
         run: |
           set -o pipefail
-          python3 -I tools/do-phu.py so-do --can tsufiles --can tsufiles.setup --can tsufiles.core --can tsufiles.engines --can tsufiles-cli | tee -a "$GITHUB_STEP_SUMMARY"
+          python3 -I tools/do-phu.py so-do --can tsufiles --can tsufiles.setup --can tsufiles.core --can tsufiles.engines --can tsufiles-cli --can tsufiles.platform.windows --nguong 80 | tee -a "$GITHUB_STEP_SUMMARY"

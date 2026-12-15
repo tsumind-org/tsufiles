@@ -107,7 +107,7 @@ The exact answers submitted (status + justification per criterion) are in
 | `static_analysis_fixed` | Met | Alerts triaged; false positives documented in `logs/STATE.md` |
 | `static_analysis_often` | Met | Every push and pull request, plus weekly |
 | `dynamic_analysis` | Met (suggested) | Weekly fuzzing of the in-house parsers (`.github/workflows/fuzz.yml`) |
-| `dynamic_analysis_unsafe` | N/A | Managed C# code; native engines are third-party binaries pinned by SHA-256 |
+| `dynamic_analysis_unsafe` | Unmet (suggested) | The C Explorer menu extension is not run under AddressSanitizer yet |
 | `dynamic_analysis_enable_assertions` | Met | Test builds run with assertions and `--blame-crash` |
 | `dynamic_analysis_fixed` | Met | Fuzz findings become regression tests |
 
@@ -118,6 +118,8 @@ Answers are in [`best-practices.json`](best-practices.json). Silver is **not rea
 | Criterion | State | What is missing |
 | --- | --- | --- |
 | `access_continuity` | Unmet | A second person with access to the GitHub organization, the domain and the signing keys (owner decision) |
+| `crypto_credential_agility` | Unmet | PDF passwords saved in a preset need a store apart from the settings file (docs/PLAN.md, C1) |
+| `dynamic_analysis_unsafe` | Unmet | A test run of the C Explorer menu extension under AddressSanitizer |
 | `build_repeatable` | not answered | Two builds of the same commit compared byte for byte |
 | `build_standard_variables` | not answered | `build/build-explorer-menu.ps1` does not read `CFLAGS`/`LDFLAGS` |
 

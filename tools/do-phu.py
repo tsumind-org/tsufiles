@@ -38,7 +38,11 @@ def main():
     p.add_argument("--can", action="append", default=[], help="assembly bắt buộc có số đo (lặp lại được)")
     a = p.parse_args()
     dong = gop(glob.glob(os.path.join(a.thu_muc, "**", "*.cobertura.xml"), recursive=True))
-    tong = sum(len(v) for v in dong.values())
+    chung = {}   # tệp nguồn liên kết vào hai assembly chỉ tính một lần ở dòng Tổng
+    for v in dong.values():
+        for khoa, phu in v.items():
+            chung[khoa] = chung.get(khoa, False) or phu
+    tong = len(chung)
     if not tong:
         print("Không có số đo độ phủ nào", file=sys.stderr)
         return 2
@@ -49,7 +53,7 @@ def main():
     print("| Assembly | Dòng | Đã phủ |\n| --- | ---: | ---: |")
     for ten, v in sorted(dong.items()):
         print(f"| {ten} | {len(v)} | {100 * sum(v.values()) / len(v):.1f}% |")
-    phu = 100 * sum(sum(v.values()) for v in dong.values()) / tong
+    phu = 100 * sum(chung.values()) / tong
     print(f"| **Tổng** | {tong} | **{phu:.1f}%** |")
     return 1 if a.nguong is not None and phu < a.nguong else 0
 
