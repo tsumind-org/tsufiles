@@ -46,16 +46,24 @@ internal static class AdminOnlyFolder
             if (Directory.Exists(path) || File.Exists(path))
                 continue;
             var folder = new DirectoryInfo(path);
-            // Creates with this security in one step (no moment with the parent's permissions); one that appeared in
-            // between gets the security set again, which fails unless it is ours to change.
+            // Creates with this security in one step (no moment with the parent's permissions). A folder someone else made
+            // in between (Create then does nothing) fails the checks below: INSTALL_LOCATIONS.md mục 1B điểm 5.
             folder.Create(Security());
-            folder.SetAccessControl(Security());
+            folder.Refresh();
+            if ((folder.Attributes & FileAttributes.ReparsePoint) != 0)
+                throw new IOException($"{path} is a link");
+            if (!IsAdministrators(folder.GetAccessControl().GetOwner(typeof(SecurityIdentifier))))
+                throw new IOException($"{path} is not ours");
             if (folder.EnumerateFileSystemInfos().Any())
                 throw new IOException($"{path} is not new");
             return path;
         }
         throw new IOException($"Could not create a new folder in {parent}");
     }
+
+    /// <summary>Owned by the Administrators group or SYSTEM: not by an account without administrator rights.</summary>
+    public static bool IsAdministrators(IdentityReference? owner) =>
+        owner is not null && (owner.Equals(Sid(WellKnownSidType.BuiltinAdministratorsSid)) || owner.Equals(Sid(WellKnownSidType.LocalSystemSid)));
 
     /// <summary>Makes the Administrators group the owner of <paramref name="file"/> (one copied into the folder).</summary>
     public static void OwnByAdministrators(string file)

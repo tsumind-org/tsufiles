@@ -107,6 +107,8 @@ public class UninstallPlanTests
         Assert.True(security.AreAccessRulesProtected);
         foreach (FileSystemAccessRule rule in security.GetAccessRules(true, true, typeof(SecurityIdentifier)))
             Assert.False(rule.IsInherited);
+        Assert.True(AdminOnlyFolder.IsAdministrators(security.GetOwner(typeof(SecurityIdentifier))));
+        Assert.False(AdminOnlyFolder.IsAdministrators(WindowsIdentity.GetCurrent().User));
         var file = Path.Combine(folder, SetupNames.UninstallerExe);
         File.WriteAllText(file, "x");
         AdminOnlyFolder.OwnByAdministrators(file);

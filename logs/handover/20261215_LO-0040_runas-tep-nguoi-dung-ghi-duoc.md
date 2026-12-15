@@ -44,4 +44,5 @@ chỉ các chỗ nâng quyền tệp nằm ở thư mục người dùng ghi đ�
   theo máy tự chọn ngoài Program Files; nhật ký `/LOG=` của tiến trình nâng quyền ở `%TEMP%`) ghi THREAT_MODEL mục 6 + `docs/PLAN.md` Phase SEC-GO.
   Ghi chú phát hành bản kế: mức `required`, không nêu cách khai thác.
 - **Ngày**: 15/12/2026
+- **Bổ sung 15/12** (bộ quy ước v13.95.1, 1B điểm 5): tạo thư mục xong kiểm không phải reparse point + chủ sở hữu là Administrators/SYSTEM + rỗng, sai ⇒ dừng (#sau #324).
 - **Ghi chú cho phiên gửi**: còn thử thật Windows (gỡ theo máy + theo người dùng) trước khi đóng phiếu.
