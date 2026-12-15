@@ -793,6 +793,17 @@ Chuẩn: bộ quy ước `INSTALL_LOCATIONS.md` v1.4.0 mục 1B. Mối đe doạ
 
 Nghiệm thu: không `runas` tệp nào dưới `%TEMP%`/`%LOCALAPPDATA%` khi gỡ bản theo máy (test); CI xanh; thử thật đạt.
 
+## Phase KY1 - Ký mã Windows + modal "Phiên bản không chính thức" ⏰ (chờ chứng thư SignPath, C6; phiếu HD-0211)
+
+Chuẩn: bộ quy ước `APP_INTEGRITY.md` 2.3. Hiện `app-integrity.json` khai `update_gate.unofficial_test` = `{"na"}` vì bản Windows chưa ký Authenticode.
+
+- [ ] Ký Authenticode `TsuFiles.exe` + Setup trong `release.yml` (SignPath Foundation, khi đủ điều kiện).
+- [ ] Ghim chủ thể chứng thư; khi chạy `WinVerifyTrust` chính tệp chạy: khớp ⇒ không modal; khác hoặc không đọc được ⇒ modal "Phiên bản
+      không chính thức" (câu chữ mục 2.3, nút "Tải bản chính thức" + "Xuất dữ liệu").
+- [ ] Test 3 ca (khớp / khác / không đọc được) và đổi `unofficial_test` thành đường dẫn test.
+
+Nghiệm thu: test 3 ca xanh; cổng `check-install-update.sh` luật G ĐẠT không cần `na`.
+
 ## Phase chờ bên ngoài (giữ ở TM7b)
 
 - TM7XR: đồng bộ bộ quy ước v10.10.0 khi `tsumind-standards` có tag.

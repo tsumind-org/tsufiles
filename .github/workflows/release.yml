@@ -40,6 +40,16 @@ jobs:
       - name: Cổng cài đặt + cập nhật một chạm
         run: .standards/scripts/check-install-update.sh --root .
 
+      # HD-0211 (APP_INTEGRITY.md 8.1): bản kê thật có mục sản phẩm và `latest` kênh github >= Release chính thức mới nhất -
+      # TRƯỚC khi dựng/ký/xuất bản (kể cả bản thử). Đọc kết quả công khai, không cần token ghi; job chỉ có contents: read.
+      - name: Cổng đã nối - bản kê thật có mục sản phẩm (APP_INTEGRITY.md 8.1, HD-0211)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          VERSION="${GITHUB_REF_NAME#v}"
+          python3 -I .standards/scripts/nang-ban-ke.py --kiem-da-noi --version "$VERSION"
+
   # TsuFiles (Phase TG2, ADR-0010): UI test chia 3 mảnh chạy song song như ci.yml (job ui-tests) thay vì một lượt
   # khoảng 50 phút trong job windows; bản phát hành vẫn chỉ ra khi mọi mảnh xanh. Bộ lọc mảnh GIỮ KHỚP ci.yml.
   # Job này chỉ đọc (không quyền ghi, không chứng thực).

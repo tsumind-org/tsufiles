@@ -10,7 +10,8 @@
     "badge": {
       "icons": "src/TsuFiles.App/Assets/UpdateBadge",
       "test": "tests/TsuFiles.Core.Tests/ManifestGateTests.cs"
-    }
+    },
+    "unofficial_test": { "na": "Bản Windows chưa ký Authenticode (chờ SignPath, Kế hoạch huy hiệu C6, 01/2027): chưa có chữ ký để so; gói cập nhật vẫn kiểm .sig Ed25519 + SHA-256. Có chứng thư ⇒ làm modal mục 2.3 (docs/PLAN.md Phase KY1)" }
   },
   "legacy_mechanism": "https://files.tsumind.com/phien-ban.json",
   "install_scope": "per-user",
