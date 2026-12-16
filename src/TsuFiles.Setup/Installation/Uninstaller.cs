@@ -39,8 +39,11 @@ public sealed class Uninstaller(SetupContext context)
 
     private static readonly TimeSpan LockWait = TimeSpan.FromMilliseconds(250);
 
-    /// <summary>Renamed files Windows won't delete at the next restart; nothing runs them now.</summary>
+    /// <summary>Files and folders in (or being) the install folder that go neither now nor at the next restart.</summary>
     private readonly List<string> _kept = [];
+
+    /// <summary>Files moved into the trash folder that Windows won't delete at the next restart.</summary>
+    private readonly List<string> _keptInTrash = [];
 
     /// <summary>
     /// After <see cref="Run"/>: TsuFiles's own cleanup never finished, so the signed-in user may still have its Explorer menu
@@ -48,7 +51,10 @@ public sealed class Uninstaller(SetupContext context)
     /// </summary>
     public bool CleanupFailed { get; private set; }
 
-    /// <summary>After <see cref="Run"/>: the install folder, when renamed files stay in it for the user to delete; else null.</summary>
+    /// <summary>
+    /// After <see cref="Run"/>: where files or folders stay for the user to delete (the install folder, the trash folder,
+    /// or both), because they could be neither deleted now nor scheduled for the next restart; else null.
+    /// </summary>
     public string? FilesLeftIn { get; private set; }
 
     /// <param name="trash">A folder outside the install folder (same volume if possible) for files still in use.</param>
@@ -155,7 +161,6 @@ public sealed class Uninstaller(SetupContext context)
         releaseUninstaller?.Invoke();
         DeleteFile(Path.Combine(folder, SetupNames.UninstallerExe), trash, later, stuck);
         GiveUpOnLockedFiles(stuck, trash, later);
-        later.AddRange(stuck);
         FileSwap.RemoveEmptyFolders(folder);
         try
         {
@@ -169,10 +174,11 @@ public sealed class Uninstaller(SetupContext context)
             DeleteFolderAtRestart(folder, later);
         }
         FileSwap.RemoveEmptyVendorFolder(folder); // TsuFiles (Phase CN2a): <Programs>\TsuMIND
-        if (_kept.Count > 0)
+        if (_kept.Count + _keptInTrash.Count > 0)
         {
-            Log.Warn($"Stay until they are deleted by hand: {string.Join(", ", _kept)}");
-            FilesLeftIn = folder;
+            Log.Warn($"Stay until they are deleted by hand: {string.Join(", ", _kept.Concat(_keptInTrash))}");
+            string?[] places = [_kept.Count > 0 ? folder : null, _keptInTrash.Count > 0 ? trash : null];
+            FilesLeftIn = string.Join(", ", places.OfType<string>());
         }
         progress?.Report(new SetupProgress(SetupStep.Removing, 1));
         Log.Info("Uninstalled");
@@ -282,7 +288,7 @@ public sealed class Uninstaller(SetupContext context)
         foreach (var path in stuck)
         {
             Log.Warn($"Still locked: {path}");
-            System.DeleteAtRestart(path);
+            (System.DeleteAtRestart(path) ? later : _kept).Add(path);
         }
     }
 
@@ -298,9 +304,9 @@ public sealed class Uninstaller(SetupContext context)
 
     /// <summary>
     /// Deletes a file; one in use is moved into <paramref name="trash"/> (or renamed in place) and deleted at the next
-    /// restart. False when it can't even be renamed: it is still there under its own name. One renamed in place that
-    /// Windows won't delete at the restart (it takes administrator rights) stays too, but nothing runs it now and
-    /// uninstalling again wouldn't know its new name: the user is told.
+    /// restart. False when it can't even be renamed: it is still there under its own name. One that Windows won't delete
+    /// at the restart (it takes administrator rights, and a path no standard account can swap) stays, in the trash folder
+    /// or under its new name; nothing runs it now and uninstalling again wouldn't know it: the user is told.
     /// </summary>
     private bool RemoveFile(string path, string trash, List<string> later)
     {
@@ -331,10 +337,7 @@ public sealed class Uninstaller(SetupContext context)
                 return false;
             }
         }
-        if (System.DeleteAtRestart(aside) || !left)
-            later.Add(aside);
-        else
-            _kept.Add(aside);
+        (System.DeleteAtRestart(aside) ? later : left ? _kept : _keptInTrash).Add(aside);
         return true;
     }
 
@@ -393,8 +396,7 @@ public sealed class Uninstaller(SetupContext context)
         foreach (var dir in Directory.EnumerateDirectories(folder, "*", SearchOption.AllDirectories)
                      .OrderByDescending(d => d.Length).Append(folder))
         {
-            System.DeleteAtRestart(dir);
-            later.Add(dir);
+            (System.DeleteAtRestart(dir) ? later : _kept).Add(dir);
         }
     }
 }

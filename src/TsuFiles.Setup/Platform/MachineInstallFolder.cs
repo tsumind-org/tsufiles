@@ -24,6 +24,12 @@ internal static class MachineInstallFolder
 
     private const FileSystemRights WriteRights = ReplaceRights | FileSystemRights.WriteData | FileSystemRights.AppendData;
 
+    /// <summary>
+    /// Rights that let an account turn an entry scheduled for deletion, or its folder once emptied, into a link:
+    /// FILE_WRITE_ATTRIBUTES alone is enough to set a reparse point.
+    /// </summary>
+    internal const FileSystemRights LinkRights = WriteRights | FileSystemRights.WriteAttributes;
+
     /// <summary>GENERIC_ALL and GENERIC_WRITE: in an entry that wasn't mapped to file rights.</summary>
     private const FileSystemRights GenericAll = (FileSystemRights)0x10000000;
     private const FileSystemRights GenericWrite = (FileSystemRights)0x40000000;
@@ -68,15 +74,15 @@ internal static class MachineInstallFolder
             var directory = new DirectoryInfo(full);
             if (directory.Exists)
             {
-                if (Weakness(directory, WriteRights) is not null)
+                if (Weakness(directory, LinkRights) is not null)
                     return false;
             }
             else if (File.Exists(full)
-                && Weakness(new FileInfo(full).GetAccessControl(AccessControlSections.Access | AccessControlSections.Owner), WriteRights) is not null)
+                && Weakness(new FileInfo(full).GetAccessControl(AccessControlSections.Access | AccessControlSections.Owner), LinkRights) is not null)
             {
                 return false;
             }
-            if (Weakness(parent, WriteRights) is not null)
+            if (Weakness(parent, LinkRights) is not null)
                 return false;
             for (var above = parent.Parent; above is not null; above = above.Parent)
             {
@@ -85,7 +91,7 @@ internal static class MachineInstallFolder
             }
             return true;
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException or PlatformNotSupportedException)
+        catch (Exception ex) when (ex is ArgumentException or IOException or UnauthorizedAccessException or InvalidOperationException or PlatformNotSupportedException)
         {
             return false;
         }
