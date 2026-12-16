@@ -71,9 +71,23 @@ internal static class MediaJoining
             && a.Codec == sound.Codec && a.SampleRate == sound.SampleRate && a.Channels == sound.Channels && a.Ordinal == sound.Ordinal);
     }
 
+    private static readonly char[] NotInConcatList = ['\n', '\r', '\0'];
+
+    /// <summary>
+    /// True when every path fits on one line of the concat demuxer's list. A line break in a file name (Linux, macOS)
+    /// would start a directive of its own there.
+    /// </summary>
+    public static bool CanUseConcatList(IEnumerable<string> paths) => paths.All(IsOneLine);
+
+    private static bool IsOneLine(string path) =>
+        path.IndexOfAny(NotInConcatList) < 0 && Path.GetFullPath(path).IndexOfAny(NotInConcatList) < 0;
+
     /// <summary>The list of the concat demuxer: one <c>file '…'</c> line per clip, quotes escaped.</summary>
+    /// <exception cref="ArgumentException">A path doesn't fit on one line (<see cref="CanUseConcatList"/>).</exception>
     public static string ConcatList(IEnumerable<string> paths) =>
-        string.Concat(paths.Select(path => "file '" + Path.GetFullPath(path).Replace("'", @"'\''", StringComparison.Ordinal) + "'\n"));
+        string.Concat(paths.Select(path => IsOneLine(path)
+            ? "file '" + Path.GetFullPath(path).Replace("'", @"'\''", StringComparison.Ordinal) + "'\n"
+            : throw new ArgumentException("A path in a concat list cannot contain a line break or null character.", nameof(paths))));
 
     /// <summary>Clips that share codecs and size, copied one after the other into one MP4 (<see cref="CanCopyVideos"/>).</summary>
     public static List<string> CopyVideos(string listFile, string output, MediaInfo first)
