@@ -35,7 +35,7 @@
       16/12 (HD-0228): 2 mục mức thấp gộp #358 (rà opus ĐẠT, đi cùng bản kế); VirusTotal bản này 0/73 cả 5 tệp; thử thật cập nhật bắt buộc
       26.12.1601 sang 26.12.1602 ĐẠT (run 49849028030). CÒN: 👤 duyệt công bố advisory (công bố xong đóng LO-0040, HD-0221); chưa đo chế độ máy
       bay/proxy trên Windows cho bản này; winget #507801 (1601) chờ moderator, nộp 1602 sau khi gói được nhận.
-- [ ] Phiếu `HD-0227.tsufiles` (chữ "Đồng hành" thay "Ủng hộ", ADR-0038, bộ quy ước >= 13.102.0) - việc kế tiếp của agent; làn C.
+- [ ] Phiếu `HD-0227.tsufiles` (chữ "Đồng hành"): mã + website XONG ở PR chore/sync-standards-v13.102.0; CÒN dòng CHANGELOG `vi:` khi gắn thẻ bản kế.
 - [x] 16/12: Phiếu `HD-0222b` ĐÓNG, không áp dụng: TsuFiles không nói giao thức Lotus v2, chỉ mở app Lotus Share kèm tệp.
 - [x] 14/12: **ĐÃ PHÁT HÀNH `v26.12.1401`** (BuildNumber 5; bản vá OCR #311 + TG5 #304-#313, #298): #315 (rà độc lập opus ĐẠT, sửa 1 câu XLS),
       👤 ký 2 `.sig` + Publish 17:04; bản nháp đủ 9 tệp, VirusTotal 0/73, `gh attestation verify` (provenance + SBOM + bundle) ĐẠT trước và sau Publish;

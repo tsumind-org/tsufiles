@@ -1,6 +1,6 @@
-<!-- TsuFiles (REL1 R2d): modal "Ủng hộ tính năng mới" (bộ quy ước PRODUCT_POLICY 3.7, mẫu UNG_HO_VA_MO_NGOAI_APP.md mục 2, nguyên
-     văn). Chỉ mở từ nút "Ủng hộ" ở Cài đặt → Chung và Giới thiệu; không tự bật. Không số tài khoản, mã QR, số tiền gợi ý, đếm
-     ngược hay lời cảm ơn: ứng dụng không xử lý tiền và không biết ai đã ủng hộ. "Mở trang ủng hộ" đi qua modal xác nhận
+<!-- TsuFiles (REL1 R2d): modal "Mời tác giả ly cà phê" (bộ quy ước PRODUCT_POLICY 3.7, mẫu UNG_HO_VA_MO_NGOAI_APP.md mục 2, nguyên
+     văn). Chỉ mở từ nút "Đồng hành" ở Cài đặt → Chung và Giới thiệu; không tự bật. Không số tài khoản, mã QR, số tiền gợi ý, đếm
+     ngược hay lời cảm ơn: ứng dụng không xử lý tiền và không biết ai đã đồng hành. "Mở trang đồng hành" đi qua modal xác nhận
      (Services/ExternalLinks) tới https://tsumind.com/ung-ho?app=tsufiles. -->
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"

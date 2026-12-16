@@ -74,8 +74,8 @@ public partial class ExternalLinksTests
         Assert.False(task.IsCompleted);
         Assert.Empty(links.Opened);
         Assert.True(dialog.IsVisible);
-        Assert.Equal("Mở trang ủng hộ trên tsumind.com?", dialog.FindControl<TextBlock>("TitleText")!.Text);
-        Assert.Equal("Mở trang ủng hộ", dialog.OpenAction.Content);
+        Assert.Equal("Mở trang đồng hành trên tsumind.com?", dialog.FindControl<TextBlock>("TitleText")!.Text);
+        Assert.Equal("Mở trang đồng hành", dialog.OpenAction.Content);
         Assert.Equal("Huỷ", dialog.CancelAction.Content);
         Assert.Contains(Reserialised, dialog.FindControl<SelectableTextBlock>("AddressText")!.Inlines!.Text);
         // Focus mặc định ở Huỷ; không có "Đừng hỏi lại".

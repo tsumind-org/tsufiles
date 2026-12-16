@@ -45,7 +45,7 @@ public partial class AboutPage : UserControl
     private async void OnIssue(object? sender, RoutedEventArgs e) =>
         await ExternalLinks.OpenAsync(UpdateService.FeedbackUrl, ExternalLinks.Issue, sender as Control);
 
-    // TsuFiles (REL1 R2d): modal "Ủng hộ tính năng mới" (PRODUCT_POLICY 3.7); chỉ ở đây và Cài đặt → Chung.
+    // TsuFiles (REL1 R2d): modal "Mời tác giả ly cà phê" (PRODUCT_POLICY 3.7); chỉ ở đây và Cài đặt → Chung.
     private async void OnSupport(object? sender, RoutedEventArgs e)
     {
         if (sender is Control origin)

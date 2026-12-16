@@ -8,7 +8,7 @@ using TsuFiles.Core.Localization;
 namespace TsuFiles.App.Views;
 
 /// <summary>
-/// "Ủng hộ tính năng mới": ba đoạn nguyên văn của mẫu, "Mở trang ủng hộ" và "Đóng". Nút chính mở modal xác nhận đè lên cửa sổ
+/// "Mời tác giả ly cà phê": ba đoạn nguyên văn của mẫu, "Mở trang đồng hành" và "Đóng". Nút chính mở modal xác nhận đè lên cửa sổ
 /// này (hai lớp modal là có chủ đích: lớp thứ hai nói rõ ứng dụng sắp rời sang trình duyệt); mở xong thì cửa sổ này đóng,
 /// Huỷ thì người dùng quay lại đây.
 /// </summary>
@@ -45,7 +45,7 @@ public partial class SupportWindow : Window
 
     internal IEnumerable<string> Texts => [TitleText.Text ?? "", Paragraph1.Text ?? "", Paragraph2.Text ?? "", Paragraph3.Text ?? ""];
 
-    /// <summary>Mở modal "Ủng hộ tính năng mới" trên cửa sổ của nút <paramref name="origin"/>; trả focus về nút khi đóng.</summary>
+    /// <summary>Mở modal "Mời tác giả ly cà phê" trên cửa sổ của nút <paramref name="origin"/>; trả focus về nút khi đóng.</summary>
     public static async Task ShowFromAsync(Control origin)
     {
         var window = Create(AppHost.Get<ILocalizer>());

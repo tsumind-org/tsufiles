@@ -37,7 +37,7 @@ mọi trang giới thiệu, mọi bản mô tả repo:
 
 Từ v4.1.0 (bộ quy ước v7.2.0) ba vai này chia thành ba vùng tên miền theo [`CONTROL_PLANE.md`](CONTROL_PLANE.md):
 `tsumind.com` (công khai, chỉ đọc), `id.tsumind.com` (cổng xác thực - issuer OIDC `https://tsumind.com/oidc`),
-`console.tsumind.com` (trạm điều hành sau Cloudflare Access). Website sản phẩm `MUST NOT` có trang quản trị riêng.
+`console.tsumind.com` (trạm điều hành sau Cloudflare Access). Website sản phẩm `MUST NOT` có trang quản trị riêng (trừ [ADR-0037](adr/0037-danh-ba-ky-so-va-may-chu-quan-tri-rieng.md)).
 
 Mô tả chuẩn, dùng nguyên văn khi cần một câu giới thiệu:
 

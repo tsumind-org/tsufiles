@@ -21,7 +21,7 @@ public partial class GeneralPage : UserControl
     private async void OnWhySignIn(object? sender, RoutedEventArgs e) =>
         await ExternalLinks.OpenAsync(WhySignInUrl.AbsoluteUri, ExternalLinks.Privacy, sender as Control);
 
-    // TsuFiles (REL1 R2d): modal "Ủng hộ tính năng mới" (PRODUCT_POLICY 3.7); chỉ ở đây và trang Giới thiệu.
+    // TsuFiles (REL1 R2d): modal "Mời tác giả ly cà phê" (PRODUCT_POLICY 3.7); chỉ ở đây và trang Giới thiệu.
     private async void OnSupport(object? sender, RoutedEventArgs e)
     {
         if (sender is Control origin)

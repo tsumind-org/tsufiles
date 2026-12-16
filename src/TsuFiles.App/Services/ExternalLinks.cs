@@ -1,5 +1,5 @@
 // TsuFiles (REL1 R2d, phiếu HD-0103): CHỖ DUY NHẤT của ứng dụng mở trình duyệt (bộ quy ước PRODUCT_POLICY 3.9, ADR-0030).
-// Mọi lối ra ngoài (Giới thiệu, Ủng hộ, góp ý, đề nghị định dạng, trang phông, tải thủ công, liên kết trong ghi chú) gọi
+// Mọi lối ra ngoài (Giới thiệu, Đồng hành, góp ý, đề nghị định dạng, trang phông, tải thủ công, liên kết trong ghi chú) gọi
 // OpenAsync: URL qua danh sách trắng (Core/Links/LinkPolicy) rồi modal xác nhận (Views/OpenExternalWindow), và chỉ khi người
 // dùng bấm "Mở" mới mở chuỗi đã tuần tự hoá lại (uri.AbsoluteUri). URL bị từ chối: không modal, không mở, một dòng log cục bộ
 // chỉ gồm scheme + máy chủ. Test ExternalLinksTests kiểm tĩnh không còn Launcher/NavigateUri/Process.Start URL ở nơi khác.

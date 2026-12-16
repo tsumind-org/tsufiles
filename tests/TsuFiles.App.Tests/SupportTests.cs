@@ -1,4 +1,4 @@
-// TsuFiles (REL1 R2d, phiếu HD-0103): nút "Ủng hộ" và modal "Ủng hộ tính năng mới" (bộ quy ước PRODUCT_POLICY 3.7, ADR-0030).
+// TsuFiles (REL1 R2d, phiếu HD-0103): nút "Đồng hành" và modal "Mời tác giả ly cà phê" (bộ quy ước PRODUCT_POLICY 3.7, ADR-0030).
 // Nội dung modal so NGUYÊN VĂN với mẫu .standards/docs/templates/UNG_HO_VA_MO_NGOAI_APP.md mục 2; đích duy nhất là
 // https://tsumind.com/ung-ho?app=tsufiles. Ca (e) của mẫu (bản dựng play/appstore không có nút) không áp: TsuFiles chỉ phát
 // hành bản Windows tải trực tiếp, winget và Scoop - các kênh đều "Có" nút theo PRODUCT_POLICY 3 điểm 4.
@@ -84,6 +84,16 @@ public partial class SupportTests
             .Order(StringComparer.Ordinal)
             .ToArray();
         Assert.Equal(["Views/Pages/AboutPage.axaml.cs", "Views/Pages/GeneralPage.axaml.cs"], users);
+    }
+
+    [Fact]
+    public void The_interface_no_longer_says_ung_ho_for_giving_money()
+    {
+        var vi = File.ReadAllText(Path.Combine(TestPaths.RepoRoot, "src/TsuFiles.App/Assets/i18n/vi.json"));
+        Assert.DoesNotContain("Ủng hộ", vi, StringComparison.Ordinal);
+        Assert.DoesNotContain("ủng hộ", vi, StringComparison.Ordinal);
+        foreach (var page in Directory.EnumerateFiles(Path.Combine(TestPaths.RepoRoot, "website/src/pages"), "*.astro"))
+            Assert.DoesNotContain("Ủng hộ", File.ReadAllText(page).Replace("(ủng hộ tự nguyện)", "", StringComparison.Ordinal), StringComparison.Ordinal);
     }
 
     [Fact]
