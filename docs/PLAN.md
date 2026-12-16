@@ -883,7 +883,7 @@ Nghiệm thu: `check-ma-goi.py` ĐẠT với bộ quy ước đã đồng bộ; 
   - [ ] Chạy test menu Explorer (C) dưới AddressSanitizer (`dynamic_analysis_unsafe`)
   - [ ] So hai lần dựng cùng commit từng byte (`build_repeatable`)
   - [ ] `build/build-explorer-menu.ps1` nhận `CFLAGS`/`LDFLAGS` (`build_standard_variables`)
-  - [ ] Thêm mục lập luận nguyên tắc thiết kế an toàn vào THREAT_MODEL (`assurance_case`)
+  - [x] (16/12) Thêm mục lập luận nguyên tắc thiết kế an toàn vào THREAT_MODEL (`assurance_case`, mục 7)
   - [ ] 👤 Người thứ hai giữ quyền tổ chức GitHub, tên miền, khoá ký (`access_continuity`)
 - [ ] Sau khi 26.12.1601 phát hành: soạn GitHub Security Advisory cho LO-0040 và SEC-GO #336 (SECURITY.md bước 3), 👤 duyệt trước khi công bố
 - [x] Sync bộ quy ước `13.2.0` khi phát hành (phiếu HH1 mục 2.4) - nay 13.98.1

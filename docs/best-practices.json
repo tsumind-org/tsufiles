@@ -362,7 +362,7 @@
   ],
   "assurance_case": [
    "Met",
-   "Threat model, trust boundaries, design principles and countered weaknesses: https://github.com/tsumind-org/tsufiles/blob/main/docs/THREAT_MODEL.md and https://github.com/tsumind-org/tsufiles/blob/main/docs/vi/KIEN-TRUC-BAO-MAT.md"
+   "Section 7 of https://github.com/tsumind-org/tsufiles/blob/main/docs/THREAT_MODEL.md: the security claim, the threat model and the four trust boundaries (sections 1-2), how each Saltzer and Schroeder design principle is applied, the common weaknesses (CWE) countered and where, and the evidence (tests, fuzzing, CodeQL, Scorecard, signed and attested releases)."
   ],
   "test_statement_coverage80": [
    "Met",
