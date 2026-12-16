@@ -817,7 +817,7 @@ GHSA-x2fp-2ch7-5fvx (cao), GHSA-vq2m-qq38-mxx3 (= LO-0040, đã vá ở 26.12.16
       `%TEMP%\.net` (`23dac2c0`), DLL khác chỉ từ System32; test + thử thật trên runner Windows
 - [x] (16/12, #351) PR 2 (bộ đọc tệp): ODS `64ff12b9`, bảng `92959d82`, thư mục lồng `70ed9afa`, MOBI `18ee0115`, gói nén lại `9894e09b`, ImageMagick `83098cd4`,
       PDFsharp `c8e4b30a`, danh sách concat FFmpeg `079eba94` + `f939438d`, test `7a6a1d6e` + `60a8b318`
-- [ ] THREAT_MODEL: mối đe doạ + cách chặn; quy trình theo dõi advisory của dự án gốc định kỳ (nguyên nhân gốc: ADR-0002 nói "theo dõi thủ công" nhưng
+- [x] (16/12, #350-#352) THREAT_MODEL: mối đe doạ + cách chặn; quy trình theo dõi advisory của dự án gốc định kỳ (nguyên nhân gốc: ADR-0002 nói "theo dõi thủ công" nhưng
       không có bước nào nhắc)
 - [x] (16/12) Trước phát hành (rà độc lập #350, không chặn gộp): `~setup-*` xoá với `userFolder=false` (`FileSwap.Cleanup`, `Installer.RemoveLeftoverWorkFolders`,
       `Uninstaller`), xoá trượt thì `DeleteAtRestart` theo đường dẫn bằng quyền SYSTEM - khi thư mục cài không xác nhận được chỉ quản trị ghi thì dùng
@@ -825,6 +825,8 @@ GHSA-x2fp-2ch7-5fvx (cao), GHSA-vq2m-qq38-mxx3 (= LO-0040, đã vá ở 26.12.16
       Làm ở một chỗ chung: `SetupSystem.DeleteAtRestart` chỉ lên lịch khi `MachineInstallFolder.SafeToDeleteByPath`
 - [ ] Sau #351 (rà độc lập, không chặn): thư mục cấu hình ImageMagick (`MagickSecurity.Folder`) ở temp dùng chung, tên đoán được, không kiểm chủ sở hữu -
       phải sửa trước khi làm lại Linux (ADR-0008)
+- [ ] (ghi chú rà #354, mức thấp) báo đúng tệp không lên lịch xoá được (`Uninstaller` RemoveFile/DeleteFolderAtRestart); `SafeToDeleteByPath`
+      thêm `WriteAttributes`, bắt `ArgumentException`
 - [ ] Bản phát hành mức `required` (👤 ký)
 - [ ] Sau phát hành: một advisory gộp LO-0040 + SEC-GO + Phase này (bản nháp riêng tư), 👤 duyệt công bố
 

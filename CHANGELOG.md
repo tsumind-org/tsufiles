@@ -14,6 +14,22 @@ repeat; a language without lines shows the English ones):
 - `recommended`: bug fixes. The card shows once per version.
 - `optional`: new features only. No card, the sidebar button only.
 
+## 26.12.1602
+
+<!-- update
+level: required
+vi: Sửa lỗi bảo mật ở trình cài đặt và khi mở tệp được dựng cố ý
+vi: Mật khẩu mở PDF lưu trong cấu hình sẵn nay được Windows mã hoá
+vi: Báo lỗi, góp ý và tải về nay mở trang files.tsumind.com
+-->
+
+### Chi tiết (tiếng Việt)
+
+- **Bảo mật**: sửa lỗi bảo mật ở trình cài đặt, trình gỡ và ở bộ đọc tệp. Nên cập nhật ngay.
+- Tệp quá lớn bất thường (bảng tính trải cả trang, tài liệu lồng quá sâu) nay bị từ chối kèm thông báo, không làm treo máy.
+- Mật khẩu mở PDF trong cấu hình sẵn được mã hoá bằng DPAPI của Windows, không còn lưu dạng chữ thường.
+- Liên kết báo lỗi, góp ý và tải về trong ứng dụng và trình cài đặt trỏ về files.tsumind.com.
+
 ## 26.12.1601
 
 <!-- update

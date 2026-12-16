@@ -24,12 +24,12 @@
 
 ## Hàng đợi task (làm từ trên xuống)
 
-- [ ] ⚡⚡⚡ 16/12: **Phase SEC-UP** (PLAN, phiếu bàn giao `logs/handover/20261216_HD-0221_sec-up-va-bao-mat-goc.md`) - dự án gốc đã công bố 3 advisory vá ở Filee 2.5.0 (16/11) mà ta CHƯA chép; GHSA-x2fp-2ch7-5fvx mức CAO
-      (Setup nâng quyền xoá xuyên junction) còn trong mọi bản tới 26.12.1601. PR #350 (Setup: `LinkSafeDelete` + `NativeLibraries`, chờ CI Windows;
-      cổng "Quy ước tsumind" đỏ trên CI nhưng `./scripts/check-standards.sh` tại máy ĐẠT - đọc log khi run xong). PR #351 nháp (bộ đọc tệp, chưa dựng/test;
-      bỏ phần HwpxReader/Kepub/TableSheets không có ở ta; còn giới hạn ô gộp `SheetDocument`/`OdsWriter`). Sau đó: rà độc lập opus, phát hành `required`,
-      advisory gộp LO-0040 + SEC-GO + SEC-UP, thêm bước theo dõi advisory dự án gốc định kỳ. Bản vá gốc: `/tmp/.../scratchpad/va/*.patch` (mất khi khởi động lại;
-      tạo lại: clone KnifeLemon/Filee, `git format-patch -1 <sha>`).
+- [ ] ⚡⚡⚡ 16/12: **Phase SEC-UP** (PLAN, phiếu HD-0221) - MÃ ĐÃ VÁ HẾT trên `main`: #350 (Setup), #351 (bộ đọc tệp), #352 (theo dõi advisory dự án
+      gốc, workflow `advisory-goc.yml` chạy thật đạt), #353 (fuzz bấm giờ sai), #354 (xoá lúc khởi động lại); mỗi PR làn C rà opus độc lập. Commit
+      gốc còn lại sau 2.5.0 đã đối chiếu: chỉ chạm mã ta không có (cue, GeoPackage, PST, XCF, Gerber, VTF, MSI, .sup, MIDI) ⇒ không chép.
+      CÒN: phát hành `v26.12.1602` (`required`, BuildNumber 7; 👤 ký 2 `.sig` + Publish) → `phien-ban.json`, Scoop, `/tai-ve/`, phiếu WEB →
+      advisory gộp LO-0040 + SEC-GO + SEC-UP (👤 duyệt).
+- [ ] Phiếu `HD-0222b` (lotus-share #201: máy nhận Lotus v2 chặt hơn) - kiểm client của ta trước bản Lotus Share kế.
 - [x] 14/12: **ĐÃ PHÁT HÀNH `v26.12.1401`** (BuildNumber 5; bản vá OCR #311 + TG5 #304-#313, #298): #315 (rà độc lập opus ĐẠT, sửa 1 câu XLS),
       👤 ký 2 `.sig` + Publish 17:04; bản nháp đủ 9 tệp, VirusTotal 0/73, `gh attestation verify` (provenance + SBOM + bundle) ĐẠT trước và sau Publish;
       bản kê github + scoop = 26.12.1401 (`kenh-phat-hanh.yml` tự nâng github, chạy tay nâng scoop); `phien-ban.json` moiNhat 5 (#316); Scoop bucket #67
