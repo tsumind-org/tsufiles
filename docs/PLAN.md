@@ -884,7 +884,10 @@ Nghiệm thu: `check-ma-goi.py` ĐẠT với bộ quy ước đã đồng bộ; 
 - [ ] C1 silver, còn mở trước khi nộp (bảng ở `docs/best-practices.md`):
   - [x] (16/12) Mật khẩu mở PDF trong cấu hình sẵn: mã hoá bằng DPAPI theo người dùng, chuyển đổi tệp cài đặt cũ, có test (`crypto_credential_agility`); ghi ghi chú phát hành ở bản kế
   - [ ] Chạy test menu Explorer (C) dưới AddressSanitizer (`dynamic_analysis_unsafe`)
-  - [ ] So hai lần dựng cùng commit từng byte (`build_repeatable`)
+  - [ ] So hai lần dựng cùng commit từng byte (`build_repeatable`). Đo 16/12 (commit 8e1226e9, publish win-x64 R2R từ Linux, hai thư mục
+        khác tên): không cờ ⇒ 7 DLL + PDB của TsuFiles khác; `-p:ContinuousIntegrationBuild=true` ⇒ 292/294 tệp giống từng byte, chỉ
+        `TsuFiles.dll` (app, qua trình biên dịch XAML Avalonia) + `TsuFiles.pdb` khác, DLL app chứa đường dẫn PDB tuyệt đối. Việc kế: dựng
+        lại ở hai thư mục CÙNG độ dài để tách lỗi đường dẫn khỏi lỗi tất định của Avalonia; đặt `ContinuousIntegrationBuild` cho bản phát hành
   - [x] (16/12) `build/build-explorer-menu.ps1` nhận `CFLAGS`/`LDFLAGS` (`build_standard_variables`)
   - [x] (16/12) Thêm mục lập luận nguyên tắc thiết kế an toàn vào THREAT_MODEL (`assurance_case`, mục 7)
   - [ ] 👤 Người thứ hai giữ quyền tổ chức GitHub, tên miền, khoá ký (`access_continuity`)
