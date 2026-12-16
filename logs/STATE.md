@@ -29,7 +29,7 @@
       👤 ký 2 `.sig` + Publish 17:04; bản nháp đủ 9 tệp, VirusTotal 0/73, `gh attestation verify` (provenance + SBOM + bundle) ĐẠT trước và sau Publish;
       bản kê github + scoop = 26.12.1401 (`kenh-phat-hanh.yml` tự nâng github, chạy tay nâng scoop); `phien-ban.json` moiNhat 5 (#316); Scoop bucket #67
       (cài thử thật xanh); `/tai-ve/` đã lên; phiếu WEB-0037 gửi tsumind. CÒN: winget (`WINGET_TOKEN`); chưa đo chế độ máy bay/proxy trên Windows cho bản này.
-- [ ] ⚡ 16/12: **PHÁT HÀNH 26.12.1601** (PLAN REL1 R8; mức `required` vì LO-0040): PR chuẩn bị `chore/don-phieu-va-state`. Sau Publish mới đóng LO-0040 + HD-0211.
+- [ ] ⚡ 16/12: **PHÁT HÀNH 26.12.1601** (PLAN REL1 R8; mức `required` vì LO-0040): #337 gộp, bản nháp đã dựng và kiểm ĐẠT, **chờ 👤 ký + Publish**. Sau Publish mới đóng LO-0040 + HD-0211.
 - [x] 16/12: rà toàn bộ phiếu cũ: 29 phiếu đã xong hoặc bị thay được đóng kèm lý do. Còn mở thật: LO-0040, HD-0211 (chờ bản phát hành), DP-0005, DP-0006, NB1R (chờ 👤).
 - [x] 15/12: **HD-0214** XONG (#327 + thử thật #329: cập nhật thật từ 26.12.1401 bằng lệnh của updater bản đó ⇒ app tự mở lại đúng trang,
       dữ liệu còn; `device_check` đã ghi).
