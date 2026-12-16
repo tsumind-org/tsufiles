@@ -548,7 +548,15 @@ cài sao chép được. Chuẩn: `PRODUCT_POLICY.md` 3.10; cổng `check-lien-k
 - [ ] Theo dõi phiếu con tới khi `check-lien-ket-github.py` ĐẠT ở mọi repo (trước 01/03/2027); repo copyleft (qulythuchi, tsuscan, tsusync AGPL;
       tsutramon giấy phép riêng) có trang "Mã nguồn tương ứng" trên miền TsuMIND
 - [x] Website chính ĐẠT cổng (44 ⇒ 0, tsumind PR #688); bài học nội dung động ⇒ `PRODUCT_POLICY.md` 3.10 điểm 7a (`v13.99.1`)
-- [ ] Đo lệnh `scoop bucket add` qua địa chỉ `tsumind.com` (chuyển hướng git) - đạt thì đổi lệnh hiển thị (ADR-0036 mục 2 điểm 3)
+- [x] Đo lệnh `scoop bucket add` qua địa chỉ `tsumind.com` (16/12/2026, máy chủ chuyển hướng cục bộ, git 2.56.1): 301/302 kèm giữ hậu tố
+      đường dẫn + query (`/info/refs?service=git-upload-pack`) ⇒ `ls-remote` + `clone` ĐẠT; `http.followRedirects=false` ⇒ hỏng. `origin` GIỮ
+      địa chỉ `tsumind.com` ⇒ mọi `scoop update` về sau đi qua chuyển hướng (thêm một gốc tin cậy lâu dài cho chuỗi cập nhật: chiếm
+      `tsumind.com` = chiếm bucket). Hiện `tsumind.com` CHƯA có chuyển hướng (404). Chưa đổi lệnh hiển thị - 👤 [OWNER] chọn: giữ URL GitHub
+      (đang đúng ADR-0036) hay thêm chuyển hướng ở website chính rồi đo lại trên production
+- [x] Chốt 16/12/2026 (chủ dự án ủy quyền chọn phương án tối ưu, tin cậy nhất): **GIỮ URL GitHub** trong lệnh `scoop bucket add`, KHÔNG
+      thêm chuyển hướng `tsumind.com/scoop-bucket`. Lý do: chuyển hướng biến website chính thành gốc tin cậy vĩnh viễn của chuỗi cập nhật
+      (`origin` giữ URL website) và thêm một điểm hỏng; GitHub là nơi đã giữ bucket nên trỏ thẳng là ít mắt xích nhất; khớp ADR-0036 mục 2
+      điểm 3. `PACKAGING.md` giữ nguyên.
 
 Nghiệm thu: mọi repo ĐẠT `check-lien-ket-github.py`; `tsumind.com` không còn liên kết GitHub của hệ ngoài khối lệnh cài.
 

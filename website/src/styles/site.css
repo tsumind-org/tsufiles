@@ -273,7 +273,7 @@ kbd { border: 1px solid var(--border-strong); border-bottom-width: 2px; border-r
   .menu li:first-child a { padding-left: 0; }
 }
 
-/* Trang Ủng hộ: mỗi kênh một thẻ */
+/* Trang Đồng hành: mỗi kênh một thẻ */
 .bang__ghi-chu { margin: 0.3rem 0 0; font-weight: 400; font-size: 0.85rem; color: var(--text-secondary); }
 /* Bảng bằng chứng của /security/: tên + ghi chú dài phải xuống dòng (ghi đè nowrap của .van-ban th[scope=row]) */
 .bang--bang-chung th[scope="row"] { white-space: normal; min-width: 14rem; }

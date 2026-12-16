@@ -54,13 +54,13 @@ public static class ForkDefaults
     public const string FeedbackPageUrl = ProductPageUrl + "/gop-y/";
 
     /// <summary>
-    /// Mã sản phẩm ở tham số <c>app=</c> của trang ủng hộ chung (bộ quy ước ADR-0030, mẫu UNG_HO_VA_MO_NGOAI_APP mục 2).
+    /// Mã sản phẩm ở tham số <c>app=</c> của trang đồng hành chung (bộ quy ước ADR-0030, mẫu UNG_HO_VA_MO_NGOAI_APP mục 2).
     /// </summary>
     public const string SupportSlug = "tsufiles";
 
     /// <summary>
-    /// Trang ủng hộ DUY NHẤT của hệ (PRODUCT_POLICY 3.7.5: chỉ tsumind.com nhận ủng hộ). Nút "Ủng hộ" ở Cài đặt và Giới thiệu
-    /// mở modal "Ủng hộ tính năng mới" rồi modal xác nhận tới đây; không kèm tham số nào khác (không mã cài đặt, phiên bản).
+    /// Trang đồng hành DUY NHẤT của hệ (PRODUCT_POLICY 3.7.5: chỉ tsumind.com nhận ủng hộ). Nút "Đồng hành" ở Cài đặt và Giới thiệu
+    /// mở modal "Mời tác giả ly cà phê" rồi modal xác nhận tới đây; không kèm tham số nào khác (không mã cài đặt, phiên bản).
     /// </summary>
     public const string SupportPageUrl = HomepageUrl + "/ung-ho?app=" + SupportSlug;
 

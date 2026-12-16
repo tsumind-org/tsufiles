@@ -25,7 +25,7 @@ public partial class OpenExternalWindow : Window
     }
 
     /// <param name="uri">Đã qua <see cref="Core.Links.LinkPolicy"/>; địa chỉ hiển thị là chuỗi sẽ được mở.</param>
-    /// <param name="destinationKey">Khoá chuỗi của đích, vd. <c>link.dest.support</c> ("trang ủng hộ").</param>
+    /// <param name="destinationKey">Khoá chuỗi của đích, vd. <c>link.dest.support</c> ("trang đồng hành").</param>
     public OpenExternalWindow(ILocalizer loc, Uri uri, string destinationKey) : this()
     {
         Uri = uri;
