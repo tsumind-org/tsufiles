@@ -20,12 +20,15 @@ const don = JSON.parse(readFileSync(join(thuMuc, 'don.json'), 'utf8'));
 const tepNguoi = ['.config/tsumind', '.config/tsudev'].map((d) => join(homedir(), d, 'signpath-applicant.json')).find((p) => existsSync(p)); // TMNC-EXCEPTION: thư mục cũ
 if (!tepNguoi) throw new Error('Thiếu ~/.config/tsumind/signpath-applicant.json (họ tên/email người nộp).');
 const nguoi = JSON.parse(readFileSync(tepNguoi, 'utf8'));
+// GHLINK-MAY: repo để đo số liệu đơn SignPath qua API (hồ sơ nộp duyệt, ngoài phạm vi ADR-0036 mục 2 điểm 6)
 const REPO = 'tsumind-org/tsufiles';
 
 // Số đo thật lúc chạy - không gõ tay.
+// GHLINK-MAY: gọi API GitHub lấy số đo repo/Release cho đơn SignPath, không hiển thị
 const gh = async (u) => (await fetch(`https://api.github.com/${u}`, { headers: { 'User-Agent': 'tsufiles-signpath' } })).json();
 const repo = await gh(`repos/${REPO}`);
 const rel = (await gh(`repos/${REPO}/releases?per_page=100`)).filter((r) => !r.draft);
+// GHLINK-MAY: API Scorecard đọc điểm repo cho đơn SignPath, không hiển thị
 const sc = await (await fetch(`https://api.securityscorecards.dev/projects/github.com/${REPO}`)).json();
 // winget: ID mới tsumind.TsuFiles (TM7 B10); bản đã lên kho với ID cũ vẫn tính tới khi kho đổi xong.
 const WINGET = [['tsumind', 'tsumind.TsuFiles'], ['tsudev', 'tsudev.TsuFiles']]; // TMNC-EXCEPTION: ID winget cũ

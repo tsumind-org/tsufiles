@@ -3,7 +3,7 @@
 // tự nhận tiền (không QR, số tài khoản, cổng thanh toán, danh sách người ủng hộ) - chỉ dẫn tới trang ủng hộ duy nhất của hệ,
 // tsumind.com/ung-ho?app=tsufiles. Đường dẫn /ung-ho/ được giữ vì bản 2.4.x đã cài và các liên kết cũ còn trỏ về đây.
 import TaiLieu from '../components/TaiLieu.astro';
-import { REPO_URL } from '../lib/noi-dung';
+import { TRANG_GOP_Y } from '../lib/noi-dung';
 
 const TRANG_UNG_HO = 'https://tsumind.com/ung-ho?app=tsufiles';
 ---
@@ -15,9 +15,7 @@ const TRANG_UNG_HO = 'https://tsumind.com/ung-ho?app=tsufiles';
 
   <h2 id="khong-ton-tien">Ủng hộ không tốn tiền</h2>
   <ul>
-    <li>Gắn ⭐ cho <a href={REPO_URL} target="_blank" rel="noopener noreferrer">mã nguồn trên GitHub</a> để nhiều người tìm thấy dự án hơn.</li>
-    <li><a href={`${REPO_URL}/issues`} target="_blank" rel="noopener noreferrer">Báo lỗi hoặc góp ý</a>: một báo cáo kèm tệp mẫu giúp sửa lỗi nhanh hơn nhiều.</li>
-    <li>Góp tài liệu hoặc mã theo <a href={`${REPO_URL}/blob/main/CONTRIBUTING.md`} target="_blank" rel="noopener noreferrer">hướng dẫn đóng góp</a>.</li>
+    <li><a href={TRANG_GOP_Y}>Báo lỗi hoặc góp ý</a>: một báo cáo kèm tệp mẫu giúp sửa lỗi nhanh hơn nhiều.</li>
     <li>Giới thiệu TsuFiles với bạn bè, đồng nghiệp cần chuyển đổi tệp mà không muốn tải tệp lên mạng.</li>
   </ul>
 </TaiLieu>

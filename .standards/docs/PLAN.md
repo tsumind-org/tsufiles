@@ -536,6 +536,22 @@ kèm đọc khoá cũ, `TSUMIND_MIGRATION.md` 0.5 dòng Web).
 
 Nghiệm thu: mọi repo trong danh sách `check-ma-goi.py` ĐẠT; phiếu HD-0217 mục 6 đạt.
 
+## Phase TM14 - Không dẫn tới GitHub của hệ trên bề mặt người dùng thấy (HD-0220, ADR-0036, `v13.99.0`)
+
+Chủ dự án 16/12/2026: gỡ liên kết/nút tới repo/Org GitHub khỏi sản phẩm, giữ repo Public; giữ URL lớp máy (updater, winget, Scoop) và khối lệnh
+cài sao chép được. Chuẩn: `PRODUCT_POLICY.md` 3.10; cổng `check-lien-ket-github.py` (5n) LƯU Ý tới hết 28/02/2027, TRƯỢT từ 01/03/2027.
+
+- [x] ADR-0036; `PRODUCT_POLICY.md` 3.7.7/3.9/3.10; `PACKAGING.md` 4/5.1/8; `APP_INTEGRITY.md` 0/2.1; `DISTRIBUTION_TRUST.md` 2; mẫu mở ngoài app
+- [x] Cổng + 17 ca test + mục 5n; đo 16/12: tsutramon 42, tsumind (website chính) 44, tsufiles 31, lotus-share 26, tsuguard 26, tsucwico 25, tsutmylink 15, tsucontact 9, tsudisk 8, tsuscan 7, sound-db 6, tsuswico 5, qulythuchi 4, linux-packages 3 (đo lại sau rà độc lập); 0: app-la-ban, wedding-sumy, scoop-bucket, homebrew-tap, tsulink, tsusync, tsugamelabs/*
+- [x] Phiếu con `HD-0220.<repo>` cho 14 repo có vi phạm (website chính làm trước: nút Tải về, security.txt, `sameAs`, người đóng góp)
+- [x] KN-0063: `APP_INTEGRITY.md` 2.7 + 2.7.2; phiếu con lotus-share, tsuscan
+- [ ] Theo dõi phiếu con tới khi `check-lien-ket-github.py` ĐẠT ở mọi repo (trước 01/03/2027); repo copyleft (qulythuchi, tsuscan, tsusync AGPL;
+      tsutramon giấy phép riêng) có trang "Mã nguồn tương ứng" trên miền TsuMIND
+- [x] Website chính ĐẠT cổng (44 ⇒ 0, tsumind PR #688); bài học nội dung động ⇒ `PRODUCT_POLICY.md` 3.10 điểm 7a (`v13.99.1`)
+- [ ] Đo lệnh `scoop bucket add` qua địa chỉ `tsumind.com` (chuyển hướng git) - đạt thì đổi lệnh hiển thị (ADR-0036 mục 2 điểm 3)
+
+Nghiệm thu: mọi repo ĐẠT `check-lien-ket-github.py`; `tsumind.com` không còn liên kết GitHub của hệ ngoài khối lệnh cài.
+
 ## Phase CT1 - Chuẩn bố cục `~/projects/<org>/<kind>-<slug>` + tầng điều hướng agent (ADR-0010, `v12.2.0`) - Opus
 
 Chủ dự án yêu cầu 03/12/2026 (hai bản nháp `TSUMIND-PROJECTS-RESTRUCTURE-SPEC.md`, `TSU-STD-001_*` ở thư mục vỏ); chọn phương án "Lai"

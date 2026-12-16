@@ -20,7 +20,7 @@ internal static class UpdateCommand
         var setup = package is null && windows
                     && (fileExists(Path.Combine(folder, "uninstall.exe")) || fileExists(Path.Combine(folder, "unins000.exe")));
         var channel = package is not null ? package.ManagerName.ToLowerInvariant() : setup ? "setup" : "download";
-        var download = ForkDefaults.RepositoryUrl + "/releases/latest";
+        var download = ForkDefaults.DownloadPageUrl; // HD-0220: trang tải về trên website, không phải trang Release GitHub
         if (options.Json)
         {
             Cli.WriteJsonDocument(output, json =>

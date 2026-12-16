@@ -440,10 +440,9 @@ public class UpdateServiceTests
     }
 
     [Fact]
-    public void Download_page_is_the_latest_release()
+    public void Download_page_is_the_website()
     {
-        Assert.EndsWith("/releases/latest", UpdateService.LatestReleaseUrl);
-        Assert.StartsWith(UpdateService.RepositoryUrl.TrimEnd('/'), UpdateService.LatestReleaseUrl);
+        Assert.Equal("https://files.tsumind.com/tai-ve/", UpdateService.ManualDownloadUrl); // HD-0220: không mở trang Release GitHub
     }
 
     [Theory]

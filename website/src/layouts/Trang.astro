@@ -8,7 +8,7 @@ import '../styles/fonts-display.css';
 import '../../../.standards/tokens/tokens.css';
 import '../../../.standards/tokens/products.css';
 import '../styles/site.css';
-import { REPO_URL, SAN_PHAM, SITE, TRANG_CHU } from '../lib/noi-dung';
+import { SAN_PHAM, SITE, TRANG_CHU, TRANG_GOP_Y } from '../lib/noi-dung';
 
 interface Props {
   tieuDe?: string;     // Tên trang; bỏ trống ở trang chủ
@@ -88,7 +88,6 @@ const dangO = (href: string) => duongDan.startsWith(href);
           </ul>
         </nav>
         <div class="dau-trang__nut">
-          <a class="nut nut--phu nut--nho" href={REPO_URL} target="_blank" rel="noopener noreferrer">Mã nguồn</a>
           <a class="nut nut--chinh nut--nho" href="/tai-ve/" aria-current={dangO('/tai-ve/') ? 'page' : undefined}>Tải về</a>
         </div>
       </div>
@@ -122,8 +121,7 @@ const dangO = (href: string) => duongDan.startsWith(href);
               <li><a href="/security/">Bảo mật và tin cậy</a></li>
               <li><a href="/code-signing-policy/" lang="en">Code signing policy</a></li>
               <li><a href="/ung-ho/">Ủng hộ</a></li>
-              <li><a href={REPO_URL} target="_blank" rel="noopener noreferrer">Mã nguồn</a></li>
-              <li><a href={`${REPO_URL}/issues`} target="_blank" rel="noopener noreferrer">Báo lỗi, góp ý</a></li>
+              <li><a href={TRANG_GOP_Y} aria-current={dangO(TRANG_GOP_Y) ? 'page' : undefined}>Báo lỗi, góp ý</a></li>
             </ul>
           </nav>
         </div>

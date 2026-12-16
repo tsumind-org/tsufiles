@@ -107,23 +107,27 @@ public sealed partial class UpdateService : ObservableObject
         _http.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
     }
 
-    /// <summary>GitHub repository from Directory.Build.props (TsuFilesRepositoryUrl).</summary>
+    /// <summary>
+    /// GitHub repository from Directory.Build.props (TsuFilesRepositoryUrl): machine layer only, for the Release API call in
+    /// <see cref="RefreshAsync"/>. Never shown or opened (PRODUCT_POLICY 3.10, ADR-0036, phiếu HD-0220).
+    /// </summary>
     public static string RepositoryUrl =>
         typeof(UpdateService).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>()
+            // GHLINK-MAY: dự phòng địa chỉ repo cho lệnh gọi API Release của trình cập nhật
             .FirstOrDefault(a => a.Key == "RepositoryUrl")?.Value ?? "https://github.com/tsumind-org/tsufiles";
 
     public static string CurrentVersion =>
         typeof(UpdateService).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0]
         ?? typeof(UpdateService).Assembly.GetName().Version?.ToString(3) ?? "0.0.0";
 
-    /// <summary>GitHub's "new issue" page (bug report or feature request template).</summary>
-    public static string NewIssueUrl => RepositoryUrl.TrimEnd('/') + "/issues/new/choose";
+    /// <summary>Báo lỗi, góp ý: trang trên website sản phẩm (HD-0220 thay trang "new issue" của GitHub).</summary>
+    public const string FeedbackUrl = ForkDefaults.FeedbackPageUrl;
 
-    /// <summary>Release page with every file, including the portable zip.</summary>
-    public static string LatestReleaseUrl => RepositoryUrl.TrimEnd('/') + "/releases/latest";
-
-    /// <summary>The website: one big download button, friendlier than the GitHub release page.</summary>
-    public const string WebsiteUrl = "https://github.com/tsumind-org/tsufiles/releases/latest";
+    /// <summary>
+    /// The download page on the product website (installer, winget/Scoop commands, SHA-256). HD-0220: the app never opens the
+    /// GitHub release page, not even for the portable copy.
+    /// </summary>
+    public const string WebsiteUrl = ForkDefaults.DownloadPageUrl;
 
     /// <summary>
     /// True when this copy was installed by Setup on Windows (uninstall.exe; the Inno Setup installer of 1.x put unins000.exe there)
@@ -263,8 +267,8 @@ public sealed partial class UpdateService : ObservableObject
     /// <summary>Where the last update stopped, while <see cref="Step"/> is <see cref="UpdateStep.Failed"/>.</summary>
     [ObservableProperty] private UpdateFailure _failure;
 
-    /// <summary>The page for "Tải thủ công" when an update fails: the latest release, opened only when the user asks.</summary>
-    public static string ManualDownloadUrl => LatestReleaseUrl;
+    /// <summary>The page for "Tải thủ công" when an update fails: the website download page, opened only when the user asks.</summary>
+    public static string ManualDownloadUrl => WebsiteUrl;
 
     /// <summary>Where a Windows update downloads the installer (a test points it elsewhere).</summary>
     internal string WindowsUpdateFolder { get; init; } = Path.Combine(Path.GetTempPath(), "TsuFiles-update");
@@ -304,6 +308,7 @@ public sealed partial class UpdateService : ObservableObject
     {
         try
         {
+            // GHLINK-MAY: API Release của GitHub mà trình cập nhật đọc để tìm bản mới (không hiển thị)
             var api = RepositoryUrl.TrimEnd('/').Replace("https://github.com/", "https://api.github.com/repos/", StringComparison.OrdinalIgnoreCase)
                       + "/releases/latest";
             using var response = await _http.GetAsync(api, cancellationToken);
@@ -840,11 +845,11 @@ public sealed partial class UpdateService : ObservableObject
     }
 
     /// <summary>
-    /// Opens a download page: the website for installed copies, the release page (portable zip) otherwise. TsuFiles (REL1
-    /// R2d): through the confirmation and the allowlist like every other way out of the app (Services/ExternalLinks).
+    /// Opens the website download page (it also offers the portable zip). TsuFiles (REL1 R2d): through the confirmation and
+    /// the allowlist like every other way out of the app (Services/ExternalLinks).
     /// </summary>
     public Task<bool> OpenDownloadPage(Avalonia.Controls.Control? origin = null) =>
-        ExternalLinks.OpenAsync(IsInstalled ? WebsiteUrl : LatestReleaseUrl, ExternalLinks.Download, origin);
+        ExternalLinks.OpenAsync(WebsiteUrl, ExternalLinks.Download, origin);
 
     /// <summary>Last error encountered by <see cref="UpdateAsync"/>.</summary>
     internal Exception? LastError { get; private set; }

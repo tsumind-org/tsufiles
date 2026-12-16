@@ -20,7 +20,12 @@ public static class ForkDefaults
     /// <summary>Ngôn ngữ dự phòng khi thiếu bản dịch một chuỗi: tiếng Anh (bản gốc, luôn đầy đủ).</summary>
     public const string FallbackLanguage = "en";
 
-    /// <summary>Repo phát hành của bản fork (trình cập nhật đọc giá trị build TsuFilesRepositoryUrl; đây là bản sao để hiển thị).</summary>
+    /// <summary>
+    /// Repo phát hành của bản fork: CHỈ lớp máy (trình cập nhật đọc giá trị build TsuFilesRepositoryUrl; test ForkUpdateTests giữ
+    /// hai giá trị khớp nhau). KHÔNG hiện, không mở cho người dùng (PRODUCT_POLICY 3.10, ADR-0036, phiếu HD-0220): lối tải về,
+    /// góp ý, báo lỗi dùng <see cref="DownloadPageUrl"/>, <see cref="FeedbackPageUrl"/>.
+    /// </summary>
+    // GHLINK-MAY: hằng đối chiếu với TsuFilesRepositoryUrl mà trình cập nhật dùng gọi API Release, không hiển thị
     public const string RepositoryUrl = "https://github.com/tsumind-org/tsufiles";
 
     /// <summary>Nhà phát hành (ECOSYSTEM_IDENTITY mục 2.3): thương hiệu luôn viết thường.</summary>
@@ -41,6 +46,12 @@ public static class ForkDefaults
     /// ước ADR-0008); test ForkDefaultsTests giữ nó khớp "files." + <see cref="EcosystemDomain"/>.
     /// </summary>
     public const string ProductPageUrl = "https://files.tsumind.com";
+
+    /// <summary>Trang tải về (tệp cài, lệnh winget/Scoop, SHA-256): lối "Tải thủ công", "Ghi chú phát hành", dòng lệnh `update`.</summary>
+    public const string DownloadPageUrl = ProductPageUrl + "/tai-ve/";
+
+    /// <summary>Trang báo lỗi và góp ý (thư tới contact@tsumind.com; HD-0220 thay GitHub Issues). Mục "#dinh-dang": đề xuất định dạng.</summary>
+    public const string FeedbackPageUrl = ProductPageUrl + "/gop-y/";
 
     /// <summary>
     /// Mã sản phẩm ở tham số <c>app=</c> của trang ủng hộ chung (bộ quy ước ADR-0030, mẫu UNG_HO_VA_MO_NGOAI_APP mục 2).

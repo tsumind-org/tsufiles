@@ -33,14 +33,10 @@
       nâng bản kê github (kiểm sau đạt); `gh attestation verify` sau Publish đạt; `/tai-ve/` đã lên; `phien-ban.json` moiNhat 6 (PR này); Scoop bucket #68
       (SHA-256 đối chiếu với tệp tải từ Release). CÒN: soạn advisory LO-0040 + SEC-GO
       (👤 duyệt). Phiếu WEB-0041 đã xử lý; winget #507801 chờ duyệt.
-- [ ] ⚡ 16/12: **HD-0220** (gỡ liên kết GitHub của hệ khỏi bề mặt người dùng, giữ URL updater; bộ quy ước v13.99.0; làm ở bản phát hành kế,
-      cổng TRƯỢT từ 01/03/2027). Đo 16/12 bằng cổng ở nhánh `feat/hd-0220-kn-0063-lien-ket-github` của bộ quy ước (thẻ v13.99.0 CHƯA phát hành):
-      đúng 24 dòng như phiếu. Worktree sẵn: `~/.cache/tsufiles-hd0220` (nhánh `fix/hd-0220-lien-ket-github`, chưa sửa gì). Hướng xử lý:
-      i18n `installer.error.*` ⇒ `files.tsumind.com/tai-ve/`; `UpdateService`/`SetupInfo` `RepositoryUrl`, `WebsiteUrl`, `ForkDefaults.RepositoryUrl`
-      ⇒ tách URL máy (đánh `GHLINK-MAY`) khỏi URL hiển thị (website); `tools/signpath/nop-don.mjs`, `website/scripts/tac-gia.mjs` (API, dựng)
-      ⇒ `GHLINK-MAY`; `security.txt` ⇒ `mailto:` + `Policy:` tsumind.com; trang website `bao-mat`, `dinh-dang`, `huong-dan`, `tai-ve`,
-      `noi-dung.ts`, `ban-quyen.astro` (`hoSo` hồ sơ tác giả - xem có phải ghi công bên thứ ba không). App: bỏ nút "Mã nguồn" ở Giới thiệu,
-      bỏ `github.com` khỏi `LinkPolicy` (ca test thành Trượt), "Ghi chú phát hành"/"Tải thủ công" mở trang TsuMIND. Đồng bộ bộ quy ước khi có thẻ.
+- [ ] ⚡ 16/12: **HD-0220** mã + website XONG ở PR `fix/hd-0220-lien-ket-github` (bộ quy ước v13.99.1, cổng 31 ⇒ 0 dòng ĐẠT; chi tiết
+      phiếu mục 5). CÒN: gộp PR (làn C - Setup/updater/website: cần `--ra-doc-lap`); khi gắn thẻ bản kế thêm vào CHANGELOG dòng
+      `vi: Báo lỗi, góp ý và tải về nay mở trang files.tsumind.com`; sửa trường hiển thị manifest winget/Scoop ở lần nộp kế (DP-0006);
+      👤 quyết có gỡ lệnh `gh attestation verify -R <repo>` ở `/nhat-ky/`, `/code-signing-policy/` không (phiếu mục 5 "Còn").
 - [x] 16/12: **C1 silver** gộp #338 (hồ sơ + độ phủ 83,1%), #339 (mật khẩu PDF mã hoá DPAPI, rà độc lập 2 lượt ĐẠT), #341 (CFLAGS/LDFLAGS),
       #342 (THREAT_MODEL mục 7 assurance case). Còn: ASan cho menu C, `build_repeatable` (PLAN), 👤 người thứ hai.
 - [x] 16/12: rà toàn bộ phiếu cũ: 29 phiếu đã xong hoặc bị thay được đóng kèm lý do. Còn mở thật: LO-0040, HD-0211 (chờ bản phát hành), DP-0005, DP-0006, NB1R (chờ 👤).

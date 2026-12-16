@@ -55,14 +55,9 @@
             </StackPanel>
             <TextBlock Classes="muted" Text="{Binding BasedOn}" TextWrapping="Wrap" />
             <TextBlock Classes="muted" Text="{DynamicResource about.license}" TextWrapping="Wrap" />
-            <Button Classes="ghost" Padding="0" Click="OnOpenRepository" Margin="0,4,0,0">
-              <StackPanel Orientation="Horizontal" Spacing="6">
-                <PathIcon Width="13" Height="13" Data="{StaticResource Icon.Link}" Foreground="{DynamicResource AccentBrush}" />
-                <TextBlock Text="{Binding RepositoryUrl}" Foreground="{DynamicResource AccentBrush}" TextWrapping="Wrap" />
-              </StackPanel>
-            </Button>
-            <!-- TsuFiles: liên kết trang sản phẩm và trang chủ tsumind (ECOSYSTEM_IDENTITY mục 2.3). -->
-            <Button Classes="ghost" Padding="0" Click="OnOpenProduct"
+            <!-- TsuFiles: liên kết trang sản phẩm và trang chủ tsumind (ECOSYSTEM_IDENTITY mục 2.3). Không có liên kết repo
+                 GitHub (PRODUCT_POLICY 3.10, ADR-0036, phiếu HD-0220). -->
+            <Button Classes="ghost" Padding="0" Click="OnOpenProduct" Margin="0,4,0,0"
                     AutomationProperties.Name="{x:Static fork:ForkDefaults.ProductPageUrl}">
               <StackPanel Orientation="Horizontal" Spacing="6">
                 <PathIcon Width="13" Height="13" Data="{StaticResource Icon.Link}" Foreground="{DynamicResource AccentBrush}" />

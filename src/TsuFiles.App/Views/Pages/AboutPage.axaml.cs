@@ -35,21 +35,15 @@ public partial class AboutPage : UserControl
     }
 
     // TsuFiles (REL1 R2d): mọi liên kết đi qua modal xác nhận + danh sách trắng (Services/ExternalLinks).
-    private async void OnOpenRepository(object? sender, RoutedEventArgs e)
-    {
-        if (DataContext is AboutPageViewModel vm)
-            await ExternalLinks.OpenAsync(vm.RepositoryUrl, ExternalLinks.Source, sender as Control);
-    }
-
     private async void OnOpenProduct(object? sender, RoutedEventArgs e) =>
         await ExternalLinks.OpenAsync(ForkDefaults.ProductPageUrl, ExternalLinks.Product, sender as Control);
 
     private async void OnOpenHome(object? sender, RoutedEventArgs e) =>
         await ExternalLinks.OpenAsync(ForkDefaults.HomepageUrl, ExternalLinks.Home, sender as Control);
 
-    // A star is given on the repository page itself.
+    // TsuFiles (HD-0220): báo lỗi, góp ý mở trang trên website sản phẩm, không mở GitHub.
     private async void OnIssue(object? sender, RoutedEventArgs e) =>
-        await ExternalLinks.OpenAsync(UpdateService.NewIssueUrl, ExternalLinks.Issue, sender as Control);
+        await ExternalLinks.OpenAsync(UpdateService.FeedbackUrl, ExternalLinks.Issue, sender as Control);
 
     // TsuFiles (REL1 R2d): modal "Ủng hộ tính năng mới" (PRODUCT_POLICY 3.7); chỉ ở đây và Cài đặt → Chung.
     private async void OnSupport(object? sender, RoutedEventArgs e)

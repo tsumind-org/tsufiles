@@ -19,7 +19,6 @@ public static class ExternalLinks
     /// <summary>Đích hiển thị trong modal ("Mở {đích} trên {miền}?"): khoá chuỗi <c>link.dest.*</c>.</summary>
     public const string Home = "link.dest.home";
     public const string Product = "link.dest.product";
-    public const string Source = "link.dest.source";
     public const string Support = "link.dest.support";
     public const string Issue = "link.dest.issue";
     public const string RequestFormat = "link.dest.format_request";

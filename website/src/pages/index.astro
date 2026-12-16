@@ -1,6 +1,6 @@
 ---
 import Trang from '../layouts/Trang.astro';
-import { banMoiNhat, laBoCaiWindows, REPO_URL, SITE } from '../lib/noi-dung';
+import { banMoiNhat, laBoCaiWindows, SITE } from '../lib/noi-dung';
 // Sinh lúc build bởi scripts/cai-bang-lenh.mjs (phiếu 20261114-02) - không sửa tay.
 import caiBangLenh from '../data/cai-bang-lenh.generated.json';
 
@@ -54,7 +54,7 @@ const hoiDap = [
   { h: 'Có cần cài Microsoft Office không?', d: 'Không. Phần lớn chuyển đổi Word, Excel, PowerPoint, PDF chạy bằng bộ đọc, bộ ghi có sẵn. Định dạng khó hơn dùng LibreOffice, tải về khi bạn cần; có Office thì TsuFiles dùng được Office.' },
   { h: 'Windows cảnh báo SmartScreen khi chạy bộ cài?', d: 'Bản Windows chưa có chứng thư ký mã Authenticode nên SmartScreen có thể cảnh báo ở lần chạy đầu. Kiểm SHA-256 của tệp theo trang Tải về, rồi chọn Thông tin thêm, Vẫn chạy.' },
   { h: 'Cập nhật thế nào?', d: 'Ứng dụng tự báo khi có bản mới và chỉ cài bản có chữ ký đúng của TsuFiles. Cài qua Scoop thì cập nhật bằng Scoop.' },
-  { h: 'Gặp lỗi chuyển đổi thì báo ở đâu?', d: 'Mở báo lỗi trên GitHub Issues, đính kèm tệp nhật ký tsufiles-<ngày>.log nếu được. Nhật ký chỉ nằm trên máy bạn cho tới khi chính bạn gửi đi.' },
+  { h: 'Gặp lỗi chuyển đổi thì báo ở đâu?', d: 'Gửi thư theo trang Báo lỗi, góp ý (contact@tsumind.com), đính kèm tệp nhật ký tsufiles-<ngày>.log nếu được. Nhật ký chỉ nằm trên máy bạn cho tới khi chính bạn gửi đi.' },
 ];
 // JSON-LD SoftwareApplication (PRODUCT_POLICY 5.1 điểm 5): <script type="application/ld+json"> là dữ liệu, trình duyệt
 // không chạy nên CSP script-src 'self' không chặn; check-dist.mjs chỉ cho phép đúng loại này ngoài /theme.js.
@@ -73,7 +73,6 @@ const jsonLd = {
   ...(ban ? { softwareVersion: ban.phienBan, downloadUrl: `${SITE}/tai-ve/` } : {}),
   image: `${SITE}/og-image.png`,
   publisher: { '@type': 'Organization', name: 'TsuMIND', url: 'https://tsumind.com' },
-  sameAs: [REPO_URL],
 };
 ---
 <Trang moTa="TsuFiles: chuyển đổi tệp ngoại tuyến bằng kéo thả, hơn 250 định dạng, giao diện tiếng Việt, miễn phí, mã nguồn mở, không tải tệp lên mạng." duongDan="/">
@@ -232,7 +231,6 @@ const jsonLd = {
       <h2 id="nguon-goc">Mã nguồn và ghi công</h2>
       <p class="muc__dan">TsuFiles do TsuMIND xây dựng và phát triển độc lập tại Việt Nam, mã nguồn mở theo giấy phép MIT (thông báo bản quyền đầy đủ ở trang <a href="/ban-quyen/">Bản quyền</a>). Muốn ủng hộ TsuFiles, xem trang <a href="/ung-ho/">Ủng hộ</a>.</p>
       <div class="mo-dau__nut">
-        <a class="nut nut--phu" href={REPO_URL} target="_blank" rel="noopener noreferrer">Mã nguồn trên GitHub</a>
         <a class="nut nut--phu" href="/ban-quyen/">Bản quyền</a>
       </div>
     </div>

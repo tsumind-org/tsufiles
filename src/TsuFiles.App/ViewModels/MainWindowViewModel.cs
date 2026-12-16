@@ -54,9 +54,6 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     private const double NavExpandedWidth = 230;
     private const double NavCollapsedWidth = 64;
 
-    /// <summary>The repository, for the GitHub button above the version.</summary>
-    public string RepositoryUrl => UpdateService.RepositoryUrl;
-
     public MainWindowViewModel(IServiceProvider services, ILocalizer loc, UpdateService updates, UserDataStore store)
     {
         _services = services;

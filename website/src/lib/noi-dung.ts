@@ -4,16 +4,20 @@ import { dirname, join, normalize } from 'node:path';
 import { Marked } from 'marked';
 
 export const SAN_PHAM = 'TsuFiles';
+// GHLINK-MAY: tên repo cho lệnh gọi API Release lúc build (danh sách gói, SHA-256), không hiển thị
 export const REPO = 'tsumind-org/tsufiles';
-export const REPO_URL = `https://github.com/${REPO}`;
-export const RELEASES_URL = `${REPO_URL}/releases/latest`;
+/** Trang tải về, trang báo lỗi/góp ý, thư bảo mật: thay mọi lối tới GitHub (PRODUCT_POLICY 3.10, ADR-0036, phiếu HD-0220). */
+export const TRANG_TAI_VE = '/tai-ve/';
+export const TRANG_GOP_Y = '/gop-y/';
+export const THU_LIEN_HE = 'contact@tsumind.com';
+export const THU_BAO_MAT = 'security@tsumind.com';
 import { SITE } from './ten-mien.mjs';
 export { SITE, TRANG_CHU, TEN_MIEN } from './ten-mien.mjs';
 
 // Gốc repo: build chạy trong thư mục website/ (npm run build), nên gốc là thư mục cha.
 const GOC = normalize(join(process.cwd(), '..'));
 
-/** Tệp .md của repo -> đường dẫn trên website. Tệp khác của repo trỏ về GitHub. */
+/** Tệp .md của repo -> đường dẫn trên website. Tệp khác của repo không thành liên kết (HD-0220: không dẫn tới GitHub). */
 export const TRANG_MD: Record<string, string> = {
   'README.md': '/',
   'SECURITY.md': '/bao-mat/',
@@ -39,14 +43,62 @@ export function slug(text: string): string {
   return s.replace(/&[a-z#0-9]+;/g, '').replace(/[^\p{L}\p{N}\s_-]/gu, '').replace(/\s/g, '-');
 }
 
-function viTriLienKet(href: string, tepMd: string): string {
-  if (/^(https?:|mailto:|#)/.test(href)) return href;
+/** Trang website của một tệp repo (`SECURITY.md`, `docs/x.md` + neo), hoặc null khi tệp không có trang. */
+function trangCuaTep(tuyetDoi: string, neo: string | undefined): string | null {
+  const trang = TRANG_MD[tuyetDoi.replace(/\/$/, '')];
+  if (!trang) return null;
+  return neo ? `${trang.split('#')[0]}#${neo}` : trang;
+}
+
+/** Đích trên website của một liên kết trong .md của repo; null = không thành liên kết (chỉ giữ chữ). */
+function viTriLienKet(href: string, tepMd: string): string | null {
+  if (/^(https?:|mailto:|#)/.test(href)) return laGithubCuaHe(href) ? doiLienKetGithub(href) : href;
   const [duong = '', neo] = href.split('#', 2);
-  const tuyetDoi = normalize(join(dirname(tepMd), decodeURI(duong))).replace(/\\/g, '/').replace(/\/$/, '');
-  const trang = TRANG_MD[tuyetDoi];
-  if (trang) return neo ? `${trang.split('#')[0]}#${neo}` : trang;
-  const loai = /\.[A-Za-z0-9_-]+$/.test(tuyetDoi) ? 'blob' : 'tree';
-  return `${REPO_URL}/${loai}/main/${encodeURI(tuyetDoi)}${neo ? '#' + neo : ''}`;
+  const tuyetDoi = normalize(join(dirname(tepMd), decodeURI(duong))).replace(/\\/g, '/');
+  return trangCuaTep(tuyetDoi, neo);
+}
+
+/**
+ * Org/tài khoản GitHub của hệ (PRODUCT_POLICY 3.10 điểm 1). Mục 7a: nội dung động (Markdown của repo, dữ liệu API lúc build)
+ * cổng tĩnh không thấy, nên lớp hiển thị lọc qua đây; scripts/check-dist.mjs kiểm lại toàn bộ HTML đã dựng.
+ */
+const HE = '(?:tsumind-org|tsudev-org|tsudev-tsudev|tsumind-tsudev|nguyentrangtinhsu|tsugamelabs|tsutmylink)';
+const GITHUB_HE = new RegExp(
+  `^https?:\\/\\/(?:www\\.)?(?:github\\.com\\/+(?:orgs\\/+|users\\/+|sponsors\\/+)?|gist\\.github\\.com\\/+|raw\\.githubusercontent\\.com\\/+|codeload\\.github\\.com\\/+|api\\.github\\.com\\/+(?:repos|orgs|users)\\/+)${HE}(?:[/?#]|$)`
+  + `|^https?:\\/\\/${HE}\\.github\\.io(?:[/?#]|$)`,
+  'i',
+);
+
+export function laGithubCuaHe(url: string): boolean {
+  return GITHUB_HE.test(url.trim());
+}
+
+/** Chuỗi có chứa địa chỉ GitHub của hệ ở BẤT KỲ đâu (vd. tham số `?uri=github.com/<chủ>/...` của trang bên thứ ba). */
+const GITHUB_HE_TRONG = new RegExp(
+  `(?:github\\.com|githubusercontent\\.com)(?:\\/|%2f)+(?:(?:orgs|users|sponsors)(?:\\/|%2f)+)?${HE}(?![a-z0-9-])|${HE}\\.github\\.io`,
+  'i',
+);
+
+export function chuaGithubCuaHe(chuoi: string): boolean {
+  return GITHUB_HE_TRONG.test(chuoi);
+}
+
+/** Liên kết GitHub của hệ -> trang thay thế (Release -> Tải về, Issues -> Góp ý, Advisory -> thư bảo mật, tệp có trang); null = bỏ liên kết. */
+export function doiLienKetGithub(url: string): string | null {
+  let u: URL;
+  try {
+    u = new URL(url);
+  } catch {
+    return null;
+  }
+  // /<chủ>/<repo>/<phần còn lại>
+  const phan = u.pathname.split('/').slice(3).join('/');
+  if (/^releases(\/|$)/.test(phan)) return TRANG_TAI_VE;
+  if (/^(issues|discussions)(\/|$)/.test(phan)) return TRANG_GOP_Y;
+  if (/^security(\/|$)/.test(phan)) return `mailto:${THU_BAO_MAT}`;
+  const tep = /^(?:blob|tree)\/[^/]+\/(.+)$/.exec(phan)?.[1];
+  if (tep) return trangCuaTep(decodeURI(tep), u.hash.slice(1) || undefined);
+  return null;
 }
 
 /** Liên kết ngoài = http(s) tới host khác trang này (so hostname, không so chuỗi đầu: "files.tsumind.com.evil.example" là ngoài). */
@@ -85,13 +137,20 @@ export function renderMd(tepMd: string, opts: { boTieuDeDau?: boolean; md?: stri
         return `<h${d} id="${idDuyNhat(slug(text))}">${text}</h${d}>\n`;
       },
       link({ href, title, tokens }) {
-        const text = this.parser.parseInline(tokens);
+        let text = this.parser.parseInline(tokens);
         const dich = viTriLienKet(href, tepMd);
+        // Chữ của liên kết tự động (<https://github.com/...>) là chính địa chỉ: thay bằng địa chỉ trang thay thế.
+        if (laGithubCuaHe(text.replace(/&amp;/g, '&'))) {
+          text = dich ? thoat(dich.startsWith('mailto:') ? dich.slice(7) : dich.startsWith('/') ? new URL(SITE).host + dich : dich) : '';
+        }
+        if (!dich) return text;
         const ngoai = laNgoai(dich) ? ' target="_blank" rel="noopener noreferrer"' : '';
         return `<a href="${thoat(dich)}"${title ? ` title="${thoat(title)}"` : ''}${ngoai}>${text}</a>`;
       },
       image({ href, title, text }) {
-        return `<img src="${thoat(viTriLienKet(href, tepMd))}" alt="${thoat(text)}"${title ? ` title="${thoat(title)}"` : ''} loading="lazy">`;
+        const nguon = viTriLienKet(href, tepMd);
+        if (!nguon || laGithubCuaHe(href)) return '';
+        return `<img src="${thoat(nguon)}" alt="${thoat(text)}"${title ? ` title="${thoat(title)}"` : ''} loading="lazy">`;
       },
     },
   });
@@ -121,7 +180,7 @@ export interface GoiTai { nenTang: string; ten: string; url: string; sha256: str
 
 /** Bộ cài Windows x64 (nút tải chính). */
 export const laBoCaiWindows = (g: GoiTai) => g.nenTang === 'win-x64' && g.loai === 'Bộ cài';
-export interface BanPhatHanh { tag: string; phienBan: string; ngay: string; url: string; goi: GoiTai[]; tepSums: { ten: string; url: string }[] }
+export interface BanPhatHanh { tag: string; phienBan: string; ngay: string; url: string; goi: GoiTai[]; tepSums: { ten: string; url: string; sig?: string | undefined }[] }
 
 /**
  * Nền tảng theo hậu tố tên tệp (build/build-installer.ps1, build/build-portable.ps1). Thứ tự = thứ tự hiển thị.
@@ -148,6 +207,9 @@ function loaiGoi(ten: string): string {
 
 let boNho: Promise<BanPhatHanh | null> | undefined;
 
+/** Đường tải trên website cho một tệp đính kèm Release: public/_redirects chuyển 302 tới tệp đó (lớp máy). */
+const taiQua = (the: string, ten: string): string => `/tai/${encodeURIComponent(the)}/${encodeURIComponent(ten)}`;
+
 /**
  * Bản phát hành mới nhất, lấy lúc build từ GitHub (SHA-256 từ các tệp *SHA256SUMS.txt).
  * Trả null khi repo chưa có bản phát hành nào (API trả 404): trang vẫn build và chỉ tới trang phát hành.
@@ -157,6 +219,7 @@ export function banMoiNhat(): Promise<BanPhatHanh | null> {
   boNho ??= (async () => {
     const headers: Record<string, string> = { Accept: 'application/vnd.github+json', 'User-Agent': 'tsufiles-website' };
     if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
+    // GHLINK-MAY: API Release lúc build (danh sách gói + SHA-256), không hiển thị
     const res = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`, { headers });
     if (res.status === 404) return null;
     if (!res.ok) throw new Error(`GitHub API ${res.status}`);
@@ -177,7 +240,8 @@ export function banMoiNhat(): Promise<BanPhatHanh | null> {
       // Bản có cả hai bộ tên: chỉ hiện khuôn mới (bộ tên cũ cùng nội dung, chỉ để trình cập nhật 2.4.x đọc).
       const moi = khop.filter((x) => KHUON_MOI.test(x.name));
       for (const a of moi.length > 0 ? moi : khop) {
-        goi.push({ nenTang: nt.ma, ten: a.name, url: a.browser_download_url, sha256: bang.get(a.name) ?? '', kichThuoc: a.size, loai: loaiGoi(a.name) });
+        // Nút tải dẫn /tai/<thẻ>/<tệp> trên website; public/_redirects chuyển tiếp tới tệp đính kèm Release (lớp máy, HD-0220).
+        goi.push({ nenTang: nt.ma, ten: a.name, url: taiQua(r.tag_name, a.name), sha256: bang.get(a.name) ?? '', kichThuoc: a.size, loai: loaiGoi(a.name) });
       }
     }
     const sumsMoi = tepSums.filter((s) => s.name === TEP_SUMS);
@@ -185,9 +249,14 @@ export function banMoiNhat(): Promise<BanPhatHanh | null> {
       tag: r.tag_name,
       phienBan: r.tag_name.replace(/^v/, ''),
       ngay: r.published_at.slice(0, 10).split('-').reverse().join('/'),
-      url: r.html_url,
+      url: '/nhat-ky/',
       goi,
-      tepSums: (sumsMoi.length > 0 ? sumsMoi : tepSums).map((s) => ({ ten: s.name, url: s.browser_download_url })),
+      // Tệp SHA-256 + chữ ký .sig tải qua /tai/ như gói (HD-0220): người dùng tự kiểm được mà không vào trang Release.
+      tepSums: (sumsMoi.length > 0 ? sumsMoi : tepSums).map((s) => ({
+        ten: s.name,
+        url: taiQua(r.tag_name, s.name),
+        sig: r.assets.some((a) => a.name === `${s.name}.sig`) ? taiQua(r.tag_name, `${s.name}.sig`) : undefined,
+      })),
     };
   })();
   return boNho;

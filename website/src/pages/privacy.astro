@@ -5,7 +5,7 @@
 // đối chiếu mã khi sửa (UpdateService, ForcedUpdateService, Engines/, WebDownloader, Share/), network-egress.json (cổng
 // check-network-egress.sh, bộ quy ước ADR-0008) và docs/THREAT_MODEL.md.
 import Trang from '../layouts/Trang.astro';
-import { REPO_URL, TRANG_CHU } from '../lib/noi-dung';
+import { TRANG_CHU } from '../lib/noi-dung';
 const ngoai = { target: '_blank', rel: 'noopener noreferrer' };
 const HIEU_LUC = '03/12/2026';
 const ketNoi = [
@@ -104,7 +104,7 @@ const ketNoi = [
         </table>
       </div>
       <p>Tắt "Kiểm tra bản mới" trong Cài đặt thì ứng dụng không tự kết nối mạng nữa; khi đó bạn tự theo dõi bản vá bảo
-        mật ở <a href={`${REPO_URL}/releases`} {...ngoai}>GitHub Releases ↗</a>. Nút "Gửi bằng Lotus Share" chỉ mở ứng dụng
+        mật ở trang <a href="/tai-ve/">Tải về</a>. Nút "Gửi bằng Lotus Share" chỉ mở ứng dụng
         Lotus Share đã cài trên máy, TsuFiles không tự gửi gì qua mạng.</p>
 
       <h2 id="website">Website files.tsumind.com</h2>
@@ -114,7 +114,8 @@ const ketNoi = [
         <li>Lựa chọn giao diện Sáng/Tối được lưu trong bộ nhớ trình duyệt của bạn (<code>localStorage</code>), không gửi
           đi đâu.</li>
         <li>Website chạy trên Cloudflare. Như mọi máy chủ web, Cloudflare ghi nhận địa chỉ IP và thông tin yêu cầu để
-          chuyển trang và chống tấn công. Tệp tải về nằm trên GitHub Releases.</li>
+          chuyển trang và chống tấn công. Tệp tải về nằm trên GitHub Releases: nút Tải về chuyển tiếp trình duyệt của bạn
+          tới đó.</li>
         <li>Trang <a href="/ban-quyen/#nguoi-dong-gop">Bản quyền</a> hiện tên, ảnh đại diện và số commit công khai trên
           GitHub của những người đóng góp mã nguồn, để ghi công tác giả. Ảnh được lưu cùng website (trình duyệt không gọi
           GitHub); ai muốn gỡ thông tin của mình xem hướng dẫn ở cuối mục đó.</li>

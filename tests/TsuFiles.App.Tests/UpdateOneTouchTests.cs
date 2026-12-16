@@ -344,8 +344,9 @@ public sealed class UpdateOneTouchTests : IDisposable
     }
 
     [Fact]
-    public void Manual_download_is_the_latest_release_page() =>
-        Assert.EndsWith("/releases/latest", UpdateService.ManualDownloadUrl, StringComparison.Ordinal);
+    public void Manual_download_is_the_website_download_page() =>
+        // HD-0220 (PRODUCT_POLICY 3.10): "Tải thủ công" mở trang tải về trên website, không mở trang Release GitHub.
+        Assert.Equal("https://files.tsumind.com/tai-ve/", UpdateService.ManualDownloadUrl);
 
     private void AssertStopped(UpdateService updates, UpdateFailure failure)
     {
