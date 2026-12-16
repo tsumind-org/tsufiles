@@ -99,7 +99,8 @@ internal static partial class RhwpInput
                 changed["Contents/header.xml"] = header;
             if (ApplyFonts(header, text.ToString(), lookup))
                 changed["Contents/header.xml"] = header;
-            if (WidenPunctuation(header, sections.Select(s => s.Xml).ToList(), lookup))
+            var bodies = sections.Select(s => s.Xml).ToList();
+            if (UseLatinPunctuation(header, bodies, lookup) | WidenPunctuation(header, bodies, lookup))
             {
                 changed["Contents/header.xml"] = header;
                 foreach (var (name, xml) in sections)

@@ -24,7 +24,7 @@
 
 ## Hàng đợi task (làm từ trên xuống)
 
-- [ ] ⚡⚡⚡ 16/12: **Phase SEC-UP** (PLAN; phiên sau đọc phiếu HD-0228 trong logs/handover trước) - MÃ ĐÃ VÁ HẾT trên `main`: #350 (Setup), #351 (bộ đọc tệp), #352 (theo dõi advisory dự án
+- [x] 17/12: **Phase SEC-UP** XONG (còn 1 mục chỉ cho Linux, làm khi mở lại Linux - PLAN; phiếu HD-0228 đóng) - MÃ ĐÃ VÁ HẾT trên `main`: #350 (Setup), #351 (bộ đọc tệp), #352 (theo dõi advisory dự án
       gốc, workflow `advisory-goc.yml` chạy thật đạt), #353 (fuzz bấm giờ sai), #354 (xoá lúc khởi động lại); mỗi PR làn C rà opus độc lập. Commit
       gốc còn lại sau 2.5.0 đã đối chiếu: chỉ chạm mã ta không có (cue, GeoPackage, PST, XCF, Gerber, VTF, MSI, .sup, MIDI) ⇒ không chép.
       ĐÃ PHÁT HÀNH `v26.12.1602` (16/12 15:30 UTC, BuildNumber 7, `required`): 👤 ký 2 `.sig` (kiểm độc lập bằng khoá chính HỢP LỆ), chủ dự án ủy
@@ -33,6 +33,7 @@
       16/12 (HD-0228): 2 mục mức thấp gộp #358 (rà opus ĐẠT, đi cùng bản kế); VirusTotal bản này 0/73 cả 5 tệp; thử thật cập nhật bắt buộc
       26.12.1601 sang 26.12.1602 ĐẠT (run 49849028030). Advisory GHSA-qpqg-8mqx-h6hr ĐÃ CÔNG BỐ 16/12 (chủ dự án ủy quyền), LO-0040 + HD-0221 đóng. CÒN: chưa đo chế độ máy
       bay/proxy trên Windows cho bản này; winget #507801 (1601) chờ moderator, nộp 1602 sau khi gói được nhận.
+- [x] 17/12: TG5 dấu "…"/dấu câu qua rhwp (PLAN TG5). Còn: đoạn nghiêng "DU THAO" trang 1 + trang trống. Máy đo `DoTg5Tam` không gọi `PdfTextFlow` nên số XLSX của nó không phản ánh sản phẩm.
 - [ ] Phiếu `HD-0227.tsufiles` (chữ "Đồng hành"): mã + website XONG ở PR chore/sync-standards-v13.102.0; CÒN dòng CHANGELOG `vi:` khi gắn thẻ bản kế.
 - [x] 16/12: Phiếu `HD-0222b` ĐÓNG, không áp dụng: TsuFiles không nói giao thức Lotus v2, chỉ mở app Lotus Share kèm tệp.
 - [x] 14/12: **ĐÃ PHÁT HÀNH `v26.12.1401`** (BuildNumber 5; bản vá OCR #311 + TG5 #304-#313, #298): #315 (rà độc lập opus ĐẠT, sửa 1 câu XLS),
