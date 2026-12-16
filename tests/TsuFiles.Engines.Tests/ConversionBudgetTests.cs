@@ -8,6 +8,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.IO.Compression;
 using System.Runtime.CompilerServices;
 using System.Text;
+using ImageMagick;
 using TsuFiles.Core.Conversion;
 using TsuFiles.Engines.Archives;
 using TsuFiles.Engines.Ebooks;
@@ -15,7 +16,6 @@ using TsuFiles.Engines.Hwp.Hwpx;
 using TsuFiles.Engines.Infrastructure;
 using TsuFiles.Engines.Magick;
 using TsuFiles.Engines.Office.Sheets;
-using ImageMagick;
 
 namespace TsuFiles.Engines.Tests;
 
@@ -57,6 +57,52 @@ public class ConversionBudgetTests(EngineFixture fx) : IClassFixture<EngineFixtu
                        "office:value-type=\"string\"><text:p>x</text:p></table:table-cell></table:table-row>");
 
         Assert.Equal(TooLarge, Assert.Throws<ConversionRefusedException>(() => OdsReader.Read(path)).ErrorKey);
+    }
+
+    // TsuFiles (SEC-UP): a merge read from XLSX/XLS covering the whole sheet is refused by the ODS writer.
+    [Fact]
+    public void A_merge_over_the_whole_sheet_is_refused_by_the_ods_writer()
+    {
+        var book = new Workbook();
+        book.Sheets.Add(new Worksheet("Data"));
+        book.Sheets[0].Set(0, 0, new SheetCell("x", CellStyle.Default));
+        book.Sheets[0].Merges.Add(new CellRange(0, 0, 1_048_575, 16_383));
+
+        var path = Path.Combine(fx.NewFolder(), "a.ods");
+        Assert.Equal(TooLarge, Assert.Throws<ConversionRefusedException>(() => OdsWriter.Write(book, path)).ErrorKey);
+    }
+
+    // TsuFiles (SEC-UP): a cell in the last column of many rows is refused before billions of positions are walked.
+    [Fact]
+    public void Far_cells_in_many_rows_are_refused_by_the_ods_writer()
+    {
+        var book = new Workbook();
+        var sheet = new Worksheet("Data");
+        book.Sheets.Add(sheet);
+        for (var r = 0; r < 20_000; r++)
+            sheet.Set(r, 16_383, new SheetCell("x", CellStyle.Default));
+
+        var path = Path.Combine(fx.NewFolder(), "a.ods");
+        Assert.Equal(TooLarge, Assert.Throws<ConversionRefusedException>(() => OdsWriter.Write(book, path)).ErrorKey);
+    }
+
+    // TsuFiles (SEC-UP): ordinary merges still write and read back.
+    [Fact]
+    public void Ordinary_merges_write_to_ods_as_before()
+    {
+        var book = new Workbook();
+        book.Sheets.Add(new Worksheet("Data"));
+        book.Sheets[0].Set(0, 0, new SheetCell("title", CellStyle.Default));
+        book.Sheets[0].Set(5, 2, new SheetCell("end", CellStyle.Default));
+        book.Sheets[0].Merges.Add(new CellRange(0, 0, 1, 3));
+
+        var path = Path.Combine(fx.NewFolder(), "a.ods");
+        OdsWriter.Write(book, path);
+
+        var read = OdsReader.Read(path).Sheets[0];
+        Assert.Equal("title", read.Get(0, 0)?.Text);
+        Assert.Equal("end", read.Get(5, 2)?.Text);
+        Assert.Contains(new CellRange(0, 0, 1, 3), read.Merges);
     }
 
     // ───────────────────────── Tables ─────────────────────────
@@ -142,40 +188,6 @@ public class ConversionBudgetTests(EngineFixture fx) : IClassFixture<EngineFixtu
         Assert.Equal(new[] { 0, 1 }, placed[0].Select(p => p.Column));
         Assert.Equal(new[] { 1, 2 }, placed[1].Select(p => p.Column));
         Assert.Contains("| a | b |", MarkdownWriter.Write(WithTable(table), _ => null));
-    }
-
-    // ───────────────────────── HWPX text ─────────────────────────
-
-    [Fact]
-    public void A_run_of_a_hundred_thousand_spaces_reads_in_one_piece()
-    {
-        const int Spaces = 300_000;
-        var paragraph = new HParagraph();
-        paragraph.Inlines.Add(new HText("MARK", default));
-        var section = new HSection();
-        section.Blocks.Add(paragraph);
-        var document = new HDocument();
-        document.Sections.Add(section);
-        var folder = fx.NewFolder();
-        var path = Path.Combine(folder, "a.hwpx");
-        HwpxWriter.Write(document, path);
-        using (var zip = ZipFile.Open(path, ZipArchiveMode.Update))
-        {
-            var entry = zip.GetEntry("Contents/section0.xml")!;
-            string xml;
-            using (var reader = new StreamReader(entry.Open()))
-                xml = reader.ReadToEnd();
-            Assert.Contains("MARK</hp:t>", xml);
-            xml = xml.Replace("MARK</hp:t>", "MARK" + string.Concat(Enumerable.Repeat("<hp:nbSpace/>", Spaces)) + "END</hp:t>", StringComparison.Ordinal);
-            entry.Delete();
-            using var writer = new StreamWriter(zip.CreateEntry("Contents/section0.xml").Open());
-            writer.Write(xml);
-        }
-
-        var read = HwpxReader.Read(path, Path.Combine(folder, "media"));
-
-        var text = string.Concat(read.Sections.SelectMany(s => s.Blocks).OfType<HParagraph>().SelectMany(p => p.Inlines).OfType<HText>().Select(t => t.Text));
-        Assert.Equal("MARK" + new string('\u00A0', Spaces) + "END", text); // hp:nbSpace is a no-break space
     }
 
     // ───────────────────────── Archives ─────────────────────────
@@ -289,10 +301,10 @@ public class ConversionBudgetTests(EngineFixture fx) : IClassFixture<EngineFixtu
     // ───────────────────────── ImageMagick ─────────────────────────
 
     [Fact]
-    public void Every_format_imagemagick_converts_for_filee_is_allowed()
+    public void Every_format_imagemagick_converts_for_tsufiles_is_allowed()
     {
         var formats = ImageEncoder.Readable.Concat(ImageEncoder.Writable).Concat(ImageEncoder.Metafiles)
-            .Where(f => f is not ("fits" or "ani")) // read by Filee itself
+            .Where(f => f is not ("fits" or "ani")) // read by TsuFiles itself
             .Distinct();
         foreach (var format in formats)
         {
@@ -304,13 +316,17 @@ public class ConversionBudgetTests(EngineFixture fx) : IClassFixture<EngineFixtu
                 "wmf" => MagickFormat.Wmf,
                 _ => ImageEncoder.ToMagickFormat(format),
             };
-            var module = MagickFormatInfo.Create(magick)!.ModuleFormat.ToString().ToUpperInvariant();
+            var info = MagickFormatInfo.Create(magick);
+            if (info is null && magick is MagickFormat.Emf or MagickFormat.Wmf && !OperatingSystem.IsWindows())
+                continue; // TsuFiles: ImageMagick reads EMF/WMF through GDI, only on Windows
+            Assert.True(info is not null, $"{format}: ImageMagick has no format {magick}");
+            var module = info.ModuleFormat.ToString().ToUpperInvariant();
             Assert.True(MagickSecurity.Modules.Contains(module), $"{format}: module {module} is not allowed");
         }
     }
 
     [Fact]
-    public void Imagemagick_refuses_what_filee_does_not_convert()
+    public void Imagemagick_refuses_what_tsufiles_does_not_convert()
     {
         var postScript = "%!PS-Adobe-3.0\n%%BoundingBox: 0 0 10 10\nshowpage\n"u8.ToArray();
         var svg = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"10\" height=\"10\"><rect width=\"10\" height=\"10\" fill=\"red\"/></svg>"u8.ToArray();

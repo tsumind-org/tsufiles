@@ -819,6 +819,9 @@ GHSA-x2fp-2ch7-5fvx (cao), GHSA-vq2m-qq38-mxx3 (= LO-0040, đã vá ở 26.12.16
       PDFsharp `c8e4b30a`, danh sách concat FFmpeg `079eba94` + `f939438d`, test `7a6a1d6e` + `60a8b318`
 - [ ] THREAT_MODEL: mối đe doạ + cách chặn; quy trình theo dõi advisory của dự án gốc định kỳ (nguyên nhân gốc: ADR-0002 nói "theo dõi thủ công" nhưng
       không có bước nào nhắc)
+- [ ] Trước phát hành (rà độc lập #350, không chặn gộp): `~setup-*` xoá với `userFolder=false` (`FileSwap.Cleanup`, `Installer.RemoveLeftoverWorkFolders`,
+      `Uninstaller`), xoá trượt thì `DeleteAtRestart` theo đường dẫn bằng quyền SYSTEM - khi thư mục cài không xác nhận được chỉ quản trị ghi thì dùng
+      `userFolder: true`; rà cùng lớp `Uninstaller.DeleteFolderAtRestart`, `GiveUpOnLockedFiles`; thêm test `DeleteUserFile` với thư mục cha là junction
 - [ ] Bản phát hành mức `required` (👤 ký)
 - [ ] Sau phát hành: một advisory gộp LO-0040 + SEC-GO + Phase này (bản nháp riêng tư), 👤 duyệt công bố
 

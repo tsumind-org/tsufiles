@@ -8,6 +8,7 @@ using System.Globalization;
 using System.IO.Compression;
 using System.Security;
 using System.Text;
+using TsuFiles.Core.Conversion;
 
 namespace TsuFiles.Engines.Office.Sheets;
 
@@ -27,6 +28,18 @@ internal static class OdsWriter
 
     /// <summary>Columns written per sheet: LibreOffice before 7.4 stops at 1024 and warns about anything beyond.</summary>
     private const int SheetColumns = 1024;
+
+    /// <summary>
+    /// Cells a sheet's merged areas may cover: one merge A1:XFD1048576 in a few bytes of XLSX would otherwise be
+    /// seventeen billion covered positions (SEC-UP, the same bound as OdsReader's cells).
+    /// </summary>
+    internal const long MaxMergedCells = 10_000_000;
+
+    /// <summary>
+    /// Cell positions walked for the rows that hold something: a cell in a far column of each of many rows is a small
+    /// file but billions of positions (SEC-UP).
+    /// </summary>
+    internal const long MaxPositions = 200_000_000;
 
     /// <summary>
     /// Excel's default font size, so a workbook from Excel keeps its proportions (LibreOffice's own default is 10 pt).
@@ -91,27 +104,36 @@ internal static class OdsWriter
         // Merged areas: the top-left cell spans, the others are covered cells.
         var anchors = new Dictionary<(int, int), CellRange>();
         var covered = new HashSet<(int, int)>();
+        var coveredRows = new HashSet<int>();
+        var mergedCells = 0L;
         foreach (var merge in sheet.Merges)
         {
             if (anchors.ContainsKey((merge.Top, merge.Left)) || covered.Contains((merge.Top, merge.Left)))
                 continue; // overlapping merges are invalid; keep the first
+            mergedCells += ((long)merge.Bottom - merge.Top + 1) * ((long)merge.Right - merge.Left + 1);
+            if (mergedCells > MaxMergedCells)
+                throw new ConversionRefusedException("error.document_too_large", $"{name}: merged areas over {MaxMergedCells:N0} cells");
             anchors[(merge.Top, merge.Left)] = merge;
             for (var r = merge.Top; r <= merge.Bottom; r++)
                 for (var c = merge.Left; c <= merge.Right; c++)
                     if (r != merge.Top || c != merge.Left)
+                    {
                         covered.Add((r, c));
+                        coveredRows.Add(r);
+                    }
         }
 
+        var positionsLeft = MaxPositions;
         for (var r = 0; r <= bottom;)
         {
             var height = sheet.RowHeights.TryGetValue(r, out var points) ? points : (double?)null;
             var hidden = sheet.HiddenRows.Contains(r);
             var visibility = hidden ? " table:visibility=\"collapse\"" : "";
-            if (IsEmptyRow(sheet, r, right, covered))
+            if (IsEmptyRow(sheet, r, coveredRows))
             {
                 // Runs of empty rows alike become one repeated row.
                 var count = 1;
-                while (r + count <= bottom && IsEmptyRow(sheet, r + count, right, covered) && sheet.HiddenRows.Contains(r + count) == hidden &&
+                while (r + count <= bottom && IsEmptyRow(sheet, r + count, coveredRows) && sheet.HiddenRows.Contains(r + count) == hidden &&
                        (sheet.RowHeights.TryGetValue(r + count, out var next) ? next : (double?)null) == height)
                     count++;
                 sb.Append(CultureInfo.InvariantCulture, $"<table:table-row table:style-name=\"{styles.Row(height)}\"{Repeated("rows", count)}{visibility}><table:table-cell{Repeated("columns", right + 1)}/></table:table-row>");
@@ -119,6 +141,9 @@ internal static class OdsWriter
                 continue;
             }
 
+            positionsLeft -= right + 1;
+            if (positionsLeft < 0)
+                throw new ConversionRefusedException("error.document_too_large", $"{name}: over {MaxPositions:N0} cell positions");
             sb.Append(CultureInfo.InvariantCulture, $"<table:table-row table:style-name=\"{styles.Row(height)}\"{visibility}>");
             for (var c = 0; c <= right;)
             {
@@ -142,8 +167,8 @@ internal static class OdsWriter
         sb.Append("</table:table>");
     }
 
-    private static bool IsEmptyRow(Worksheet sheet, int row, int right, HashSet<(int, int)> covered) =>
-        !sheet.Rows.ContainsKey(row) && !Enumerable.Range(0, right + 1).Any(c => covered.Contains((row, c)));
+    private static bool IsEmptyRow(Worksheet sheet, int row, HashSet<int> coveredRows) =>
+        !sheet.Rows.ContainsKey(row) && !coveredRows.Contains(row);
 
     private static void Cell(StringBuilder sb, SheetCell? cell, CellRange? merge, AutomaticStyles styles)
     {

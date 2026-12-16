@@ -1,6 +1,6 @@
 // ImageMagick reads a few hundred formats and picks one by the file's content, whatever the file is called: a picture
 // in a document or a book named cover.jpg can be PostScript (run by Ghostscript when it is installed), an HTML page, a
-// text file or a URL. Filee hands ImageMagick the raster formats it converts, so before ImageMagick's first use its
+// text file or a URL. TsuFiles hands ImageMagick the raster formats it converts, so before ImageMagick's first use its
 // policy is set to register only the modules of those formats (ImageMagick reads its policy once, when it starts).
 // SVG stays: HTML pictures are rasterized through it, by librsvg, which loads nothing from outside the SVG's folder;
 // MSVG, ImageMagick's own SVG renderer that follows any file or URL, stays off. The policy also limits the pixels
@@ -19,7 +19,7 @@ namespace TsuFiles.Engines.Magick;
 internal static class MagickSecurity
 {
     /// <summary>
-    /// The ImageMagick modules Filee reads or writes (a module holds a format and its variants: JPEG also JPG and JPE,
+    /// The ImageMagick modules TsuFiles reads or writes (a module holds a format and its variants: JPEG also JPG and JPE,
     /// PNM the Netpbm family, DNG every camera RAW format, HEIC also AVIF). XC, GRADIENT and PLASMA make pictures
     /// out of nothing, and RGB, GRAY and CMYK are raw pixel data. PDF is only written: reading it would run Ghostscript.
     /// DIB, a BMP without its file header, is looked up by Magick.NET whenever it lists its formats.
@@ -92,14 +92,14 @@ internal static class MagickSecurity
     }
 
     /// <summary>
-    /// A folder in the temp folder with the configuration files, named after their content, so every Filee process
+    /// A folder in the temp folder with the configuration files, named after their content, so every TsuFiles process
     /// with the same files shares it instead of leaving one behind each. A folder whose files were changed is not used.
     /// </summary>
     private static string Folder(IConfigurationFiles files)
     {
         var all = files.All.ToList();
         var hash = SHA256.HashData(Encoding.UTF8.GetBytes(string.Concat(all.Select(f => f.FileName + "\0" + f.Data + "\0"))));
-        var folder = Path.Combine(Path.GetTempPath(), "filee-magick-" + Convert.ToHexStringLower(hash)[..16]);
+        var folder = Path.Combine(Path.GetTempPath(), "tsufiles-magick-" + Convert.ToHexStringLower(hash)[..16]);
         if (!Directory.Exists(folder))
         {
             var staging = folder + "-" + Guid.NewGuid().ToString("N")[..8];
@@ -112,7 +112,7 @@ internal static class MagickSecurity
             }
             catch (IOException) when (Directory.Exists(folder))
             {
-                Directory.Delete(staging, recursive: true); // another Filee process was first
+                Directory.Delete(staging, recursive: true); // another TsuFiles process was first
             }
         }
         foreach (var file in all)
