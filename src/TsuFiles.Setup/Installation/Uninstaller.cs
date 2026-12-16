@@ -147,9 +147,9 @@ public sealed class Uninstaller(SetupContext context)
             foreach (var data in new[] { context.Paths.SettingsFolder, context.Paths.LegacySettingsFolder, context.Paths.LogsFolder })
             {
                 Log.Info($"Deleting the settings in {data}");
-                FileSwap.DeleteTree(data, System, Log);
+                FileSwap.DeleteTree(data, System, Log, userFolder: true);
             }
-            RemoveEmptyPublisherFolders(context.Paths);
+            RemoveEmptyPublisherFolders(context.Paths, Log);
         }
 
         releaseUninstaller?.Invoke();
@@ -364,7 +364,7 @@ public sealed class Uninstaller(SetupContext context)
     /// TsuFiles (CN2b): bỏ các thư mục cha đã trống của dữ liệu (TsuMIND\TsuFiles\Data, TsuMIND\TsuFiles, TsuMIND) ở
     /// AppData và LocalAppData. Thư mục TsuMIND còn sản phẩm khác thì ở lại.
     /// </summary>
-    private static void RemoveEmptyPublisherFolders(SetupPaths paths)
+    private static void RemoveEmptyPublisherFolders(SetupPaths paths, SetupLog log)
     {
         var folders = new[]
         {
@@ -376,7 +376,7 @@ public sealed class Uninstaller(SetupContext context)
             try
             {
                 if (Directory.Exists(folder) && !Directory.EnumerateFileSystemEntries(folder).Any())
-                    Directory.Delete(folder);
+                    FileSwap.DeleteUserFile(folder, log); // thư mục của người dùng: không đi qua liên kết (SEC-UP)
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
