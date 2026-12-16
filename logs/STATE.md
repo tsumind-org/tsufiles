@@ -28,9 +28,10 @@
       gốc, workflow `advisory-goc.yml` chạy thật đạt), #353 (fuzz bấm giờ sai), #354 (xoá lúc khởi động lại); mỗi PR làn C rà opus độc lập. Commit
       gốc còn lại sau 2.5.0 đã đối chiếu: chỉ chạm mã ta không có (cue, GeoPackage, PST, XCF, Gerber, VTF, MSI, .sup, MIDI) ⇒ không chép.
       ĐÃ PHÁT HÀNH `v26.12.1602` (16/12 15:30 UTC, BuildNumber 7, `required`): 👤 ký 2 `.sig` (kiểm độc lập bằng khoá chính HỢP LỆ), chủ dự án ủy
-      quyền agent Publish; SHA256SUMS + `gh attestation verify` đạt sau Publish; bản kê github = 26.12.1602 (tự nâng); Scoop bucket #69; phiếu
-      WEB-0043 (repo tsumind, chưa có phiên nhận). CÒN: đo `/tai-ve/` sau build website; advisory gộp LO-0040 + SEC-GO + SEC-UP (👤 duyệt) - làm 2 mục mức
-      thấp trong PLAN SEC-UP trước khi công bố; chưa đo chế độ máy bay/proxy cho bản này.
+      quyền agent Publish; SHA256SUMS + `gh attestation verify` đạt sau Publish; bản kê github = 26.12.1602 (tự nâng); Scoop bucket #69, bản kê scoop = 26.12.1602; `/tai-ve/`
+      và `phien-ban.json` (#356) đã lên; phiếu WEB-0043 (repo tsumind, chưa có phiên nhận). Advisory gộp đã soạn NHÁP riêng tư GHSA-qpqg-8mqx-h6hr.
+      CÒN: 2 mục mức thấp trong PLAN SEC-UP, rồi 👤 duyệt công bố advisory (công bố xong đóng LO-0040, HD-0221); chưa đo VirusTotal và chế độ máy
+      bay/proxy cho bản này.
 - [ ] Phiếu `HD-0222b` (lotus-share #201: máy nhận Lotus v2 chặt hơn) - kiểm client của ta trước bản Lotus Share kế.
 - [x] 14/12: **ĐÃ PHÁT HÀNH `v26.12.1401`** (BuildNumber 5; bản vá OCR #311 + TG5 #304-#313, #298): #315 (rà độc lập opus ĐẠT, sửa 1 câu XLS),
       👤 ký 2 `.sig` + Publish 17:04; bản nháp đủ 9 tệp, VirusTotal 0/73, `gh attestation verify` (provenance + SBOM + bundle) ĐẠT trước và sau Publish;

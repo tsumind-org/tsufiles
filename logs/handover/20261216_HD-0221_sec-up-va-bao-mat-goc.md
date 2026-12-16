@@ -3,7 +3,7 @@
 - **Mã phiếu**: HD-0221
 - **Từ**: phiên agent tsufiles 16/12/2026 (Opus) - **Đến**: phiên agent tsufiles kế tiếp
 - **Thời điểm**: 16/12/2026
-- **Trạng thái**: ĐANG XỬ LÝ (còn mục 7-8: phát hành + advisory)
+- **Trạng thái**: ĐANG XỬ LÝ (mục 7 xong; mục 8 chờ chủ dự án duyệt công bố GHSA-qpqg-8mqx-h6hr)
 - **Ưu tiên / hạn**: **CAO NHẤT** - lỗ hổng leo thang quyền mức cao đã CÔNG KHAI từ 16/11/2026, mọi bản TsuFiles tới 26.12.1601 còn lỗi.
   Làm trước mọi việc khác trong STATE (kể cả TG5, C1, winget).
 - **Liên quan**: `docs/PLAN.md` Phase SEC-UP; PR #350, #351 (nháp); LO-0040, Phase SEC-GO; ADR-0002 (hard fork, mục 4 "theo dõi thủ công");
@@ -96,5 +96,6 @@ Nguyên nhân gốc (quy trình): ADR-0002 nói "bản vá bảo mật của ups
 ## 6. Kết quả (phiên nhận điền)
 
 - **Đã làm**: mục 1-6 xong - #350, #351, #352 (+ #353 sửa fuzz, #354 xử lý ghi chú rà #350); AKB ISS-20261216-1506-c3e4,
-  LES-20261216-1525-0dad; phiếu KN-0064 (bộ quy ước đã đóng, v13.100.0). Còn mục 7 (đang chuẩn bị 26.12.1602) và 8.
+  LES-20261216-1525-0dad; phiếu KN-0064 (bộ quy ước đã đóng, v13.100.0). Mục 7 xong: `v26.12.1602` đã Publish, Scoop #69, `phien-ban.json` #356, WEB-0043. Mục 8: nháp GHSA-qpqg-8mqx-h6hr (dữ liệu gốc chỉ ghi
+  1ceS1amese là người báo của GHSA-vq2m, không của GHSA-x2fp).
 - **Ngày**: 16/12/2026
