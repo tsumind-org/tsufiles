@@ -64,7 +64,7 @@ function viTriLienKet(href: string, tepMd: string): string | null {
  */
 const HE = '(?:tsumind-org|tsudev-org|tsudev-tsudev|tsumind-tsudev|nguyentrangtinhsu|tsugamelabs|tsutmylink)';
 const GITHUB_HE = new RegExp(
-  `^https?:\\/\\/(?:www\\.)?(?:github\\.com\\/(?:orgs\\/|users\\/|sponsors\\/)?|gist\\.github\\.com\\/|raw\\.githubusercontent\\.com\\/|codeload\\.github\\.com\\/|api\\.github\\.com\\/(?:repos|orgs|users)\\/)${HE}(?:[/?#]|$)`
+  `^https?:\\/\\/(?:www\\.)?(?:github\\.com\\/+(?:orgs\\/+|users\\/+|sponsors\\/+)?|gist\\.github\\.com\\/+|raw\\.githubusercontent\\.com\\/+|codeload\\.github\\.com\\/+|api\\.github\\.com\\/+(?:repos|orgs|users)\\/+)${HE}(?:[/?#]|$)`
   + `|^https?:\\/\\/${HE}\\.github\\.io(?:[/?#]|$)`,
   'i',
 );
@@ -75,7 +75,7 @@ export function laGithubCuaHe(url: string): boolean {
 
 /** Chuỗi có chứa địa chỉ GitHub của hệ ở BẤT KỲ đâu (vd. tham số `?uri=github.com/<chủ>/...` của trang bên thứ ba). */
 const GITHUB_HE_TRONG = new RegExp(
-  `(?:github\\.com|githubusercontent\\.com)(?:\\/|%2f)(?:(?:orgs|users|sponsors)(?:\\/|%2f))?${HE}(?![a-z0-9-])|${HE}\\.github\\.io`,
+  `(?:github\\.com|githubusercontent\\.com)(?:\\/|%2f)+(?:(?:orgs|users|sponsors)(?:\\/|%2f)+)?${HE}(?![a-z0-9-])|${HE}\\.github\\.io`,
   'i',
 );
 
@@ -180,7 +180,7 @@ export interface GoiTai { nenTang: string; ten: string; url: string; sha256: str
 
 /** Bộ cài Windows x64 (nút tải chính). */
 export const laBoCaiWindows = (g: GoiTai) => g.nenTang === 'win-x64' && g.loai === 'Bộ cài';
-export interface BanPhatHanh { tag: string; phienBan: string; ngay: string; url: string; goi: GoiTai[]; tepSums: { ten: string; url: string }[] }
+export interface BanPhatHanh { tag: string; phienBan: string; ngay: string; url: string; goi: GoiTai[]; tepSums: { ten: string; url: string; sig?: string | undefined }[] }
 
 /**
  * Nền tảng theo hậu tố tên tệp (build/build-installer.ps1, build/build-portable.ps1). Thứ tự = thứ tự hiển thị.
@@ -206,6 +206,9 @@ function loaiGoi(ten: string): string {
 }
 
 let boNho: Promise<BanPhatHanh | null> | undefined;
+
+/** Đường tải trên website cho một tệp đính kèm Release: public/_redirects chuyển 302 tới tệp đó (lớp máy). */
+const taiQua = (the: string, ten: string): string => `/tai/${encodeURIComponent(the)}/${encodeURIComponent(ten)}`;
 
 /**
  * Bản phát hành mới nhất, lấy lúc build từ GitHub (SHA-256 từ các tệp *SHA256SUMS.txt).
@@ -238,7 +241,7 @@ export function banMoiNhat(): Promise<BanPhatHanh | null> {
       const moi = khop.filter((x) => KHUON_MOI.test(x.name));
       for (const a of moi.length > 0 ? moi : khop) {
         // Nút tải dẫn /tai/<thẻ>/<tệp> trên website; public/_redirects chuyển tiếp tới tệp đính kèm Release (lớp máy, HD-0220).
-        goi.push({ nenTang: nt.ma, ten: a.name, url: `/tai/${encodeURIComponent(r.tag_name)}/${encodeURIComponent(a.name)}`, sha256: bang.get(a.name) ?? '', kichThuoc: a.size, loai: loaiGoi(a.name) });
+        goi.push({ nenTang: nt.ma, ten: a.name, url: taiQua(r.tag_name, a.name), sha256: bang.get(a.name) ?? '', kichThuoc: a.size, loai: loaiGoi(a.name) });
       }
     }
     const sumsMoi = tepSums.filter((s) => s.name === TEP_SUMS);
@@ -248,7 +251,12 @@ export function banMoiNhat(): Promise<BanPhatHanh | null> {
       ngay: r.published_at.slice(0, 10).split('-').reverse().join('/'),
       url: '/nhat-ky/',
       goi,
-      tepSums: (sumsMoi.length > 0 ? sumsMoi : tepSums).map((s) => ({ ten: s.name, url: s.browser_download_url })),
+      // Tệp SHA-256 + chữ ký .sig tải qua /tai/ như gói (HD-0220): người dùng tự kiểm được mà không vào trang Release.
+      tepSums: (sumsMoi.length > 0 ? sumsMoi : tepSums).map((s) => ({
+        ten: s.name,
+        url: taiQua(r.tag_name, s.name),
+        sig: r.assets.some((a) => a.name === `${s.name}.sig`) ? taiQua(r.tag_name, `${s.name}.sig`) : undefined,
+      })),
     };
   })();
   return boNho;

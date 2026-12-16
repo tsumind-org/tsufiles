@@ -98,6 +98,13 @@ const sums = ban?.tepSums.some((s) => s.ten === TEP_SUMS) ? TEP_SUMS : 'tsudev-f
 
       <h2 id="kiem-tra">Kiểm tra tệp trước khi chạy</h2>
       <p>Mỗi bản phát hành có tệp <code>{sums}</code> chứa mã SHA-256 của từng gói, kèm chữ ký <code>.sig</code>. So mã của tệp bạn tải với mã ở trên hoặc trong tệp đó.</p>
+      {ban && ban.tepSums.length > 0 && (
+        <ul>
+          {ban.tepSums.map((s) => (
+            <li><a href={s.url}>Tải {s.ten}</a>{s.sig && <> · <a href={s.sig}>chữ ký {s.ten}.sig</a></>}</li>
+          ))}
+        </ul>
+      )}
       <p>Windows (PowerShell):</p>
       <pre tabindex="0"><code>{`Get-FileHash .\\${vd} -Algorithm SHA256`}</code></pre>
       <p>Git Bash hoặc WSL (đặt tệp SHA256SUMS cùng thư mục):</p>
