@@ -98,6 +98,30 @@ public class MachineInstallFolderTests
         Assert.True(MachineInstallFolder.SafeToDeleteByPath(Path.Combine(Environment.SystemDirectory, "kernel32.dll")));
     }
 
+    // FILE_WRITE_ATTRIBUTES alone can set a reparse point; read and execute can't.
+    [Theory]
+    [InlineData("O:BAG:SYD:PAI(A;;FA;;;BA)(A;;FA;;;SY)(A;;0x100;;;BU)", false)]
+    [InlineData("O:BAG:SYD:PAI(A;;FA;;;BA)(A;;FA;;;SY)(A;;0x1200a9;;;BU)", true)]
+    public void Knows_which_folders_standard_accounts_can_turn_into_a_link(string sddl, bool safe)
+    {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "Windows permissions.");
+        if (!OperatingSystem.IsWindows())
+            return;
+        var security = new DirectorySecurity();
+        security.SetSecurityDescriptorSddlForm(sddl);
+        Assert.Equal(safe, MachineInstallFolder.Weakness(security, MachineInstallFolder.LinkRights) is null);
+    }
+
+    [Fact]
+    public void A_path_that_is_no_path_is_not_deleted_at_the_next_restart()
+    {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "Windows permissions.");
+        if (!OperatingSystem.IsWindows())
+            return;
+        Assert.False(MachineInstallFolder.SafeToDeleteByPath(""));
+        Assert.False(MachineInstallFolder.SafeToDeleteByPath("C:\\a\0b"));
+    }
+
     [Fact]
     public void A_folder_of_the_user_is_refused()
     {

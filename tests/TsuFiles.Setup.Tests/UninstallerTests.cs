@@ -475,6 +475,74 @@ public class UninstallerTests
     }
 
     [Fact]
+    public void A_file_in_the_trash_windows_will_not_delete_later_is_not_promised_for_the_restart()
+    {
+        var (bench, record) = Installed();
+        using var _ = bench;
+        var dll = Path.Combine(bench.InstallFolder, "FileeExplorerMenu.dll");
+        File.Copy(Path.Combine(Environment.SystemDirectory, "msimg32.dll"), dll, overwrite: true);
+        var library = NativeLibrary.Load(dll);
+        bench.System.RestartListRefuses = true;
+        try
+        {
+            var trash = bench.Temp.Sub("trash");
+            var uninstaller = new Uninstaller(bench.Context);
+            var later = uninstaller.Run(bench.InstallFolder, record, deleteSettings: false, trash);
+
+            Assert.Empty(later);
+            Assert.Equal(trash, uninstaller.FilesLeftIn);
+            Assert.Single(Directory.GetFiles(trash));
+        }
+        finally
+        {
+            NativeLibrary.Free(library);
+        }
+    }
+
+    [Fact]
+    public void A_folder_windows_will_not_delete_later_is_not_promised_for_the_restart()
+    {
+        var (bench, record) = Installed();
+        using var _ = bench;
+        var (trash, library) = LoadedDllAndNoTrash(bench);
+        bench.System.RefusesToSchedule = path => path == bench.InstallFolder;
+        try
+        {
+            var uninstaller = new Uninstaller(bench.Context);
+            var later = uninstaller.Run(bench.InstallFolder, record, deleteSettings: false, trash);
+
+            Assert.EndsWith(".old", Assert.Single(later), StringComparison.Ordinal);
+            Assert.Equal(bench.InstallFolder, uninstaller.FilesLeftIn);
+        }
+        finally
+        {
+            NativeLibrary.Free(library);
+        }
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_locked_uninstaller_is_promised_for_the_restart_only_when_it_was_scheduled(bool refused)
+    {
+        var (bench, record) = Installed();
+        using var _ = bench;
+        var exe = Path.Combine(bench.InstallFolder, SetupNames.UninstallerExe);
+        File.WriteAllText(exe, "uninstaller");
+        bench.System.RestartListRefuses = refused;
+
+        using (new FileStream(exe, FileMode.Open, FileAccess.Read, FileShare.None))
+        {
+            var uninstaller = new Uninstaller(bench.Context);
+            var later = uninstaller.Run(bench.InstallFolder, record, deleteSettings: false, bench.Temp.Sub("trash"));
+
+            Assert.Contains($"delete-at-restart {exe}", bench.System.Calls);
+            Assert.Equal(!refused, later.Contains(exe));
+            Assert.Equal(refused ? bench.InstallFolder : null, uninstaller.FilesLeftIn);
+        }
+    }
+
+    [Fact]
     public void Install_record_round_trip_and_bad_records()
     {
         using var temp = new TempFolder();

@@ -74,6 +74,9 @@ public sealed class FakeSystem : ISetupSystem
     /// <summary>Windows refuses to schedule deletions for the next restart (always without administrator rights).</summary>
     public bool RestartListRefuses { get; set; }
 
+    /// <summary>Paths Windows refuses to schedule for the next restart, when it takes the others.</summary>
+    public Func<string, bool> RefusesToSchedule { get; set; } = _ => false;
+
     /// <summary>Why a new per-machine install may not go into the chosen folder.</summary>
     public SetupException? MachineFolderError { get; set; }
 
@@ -142,7 +145,7 @@ public sealed class FakeSystem : ISetupSystem
     public bool DeleteAtRestart(string path)
     {
         Calls.Add($"delete-at-restart {path}");
-        return !RestartListRefuses;
+        return !RestartListRefuses && !RefusesToSchedule(path);
     }
 }
 
