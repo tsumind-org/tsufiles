@@ -157,10 +157,14 @@ do dự án upstream của chúng fuzz (nhiều dự án ở OSS-Fuzz); TsuFiles
 ### 5.1. Mật khẩu mở PDF trong cấu hình sẵn
 
 Trên Windows, `presets.json` giữ mật khẩu mở PDF đã mã hoá bằng DPAPI theo người dùng (`CryptProtectData`, không hiện hộp
-thoại), dạng `dpapi:v1:<base64>` (tên thuật toán + phiên bản, đổi được về sau): chỉ đúng tài khoản Windows đó trên đúng máy đó
-đọc lại được. Mật khẩu chỉ ở dạng rõ trong bộ nhớ. Tệp do bản cũ ghi dạng chữ thường được mã hoá ngay lần mở đầu tiên (mã hoá
-không được thì giữ nguyên tệp, không làm mất mật khẩu). Tệp chép từ máy/tài khoản khác: mật khẩu không giải mã được, cấu hình
-từ chối tạo PDF thiếu mật khẩu cho tới khi người dùng nhập lại. Lịch sử và gói xuất không chứa mật khẩu ở dạng nào.
+thoại), dạng `dpapi:v1:<base64>` (tên thuật toán + phiên bản, đổi được về sau): chỉ đúng tài khoản Windows đó đọc lại được
+(trên máy đó; hồ sơ chuyển vùng/domain mang khoá DPAPI theo người dùng). Mật khẩu chỉ ở dạng rõ trong bộ nhớ. Tệp do bản cũ
+ghi dạng chữ thường được mã hoá ngay lần mở đầu tiên. DPAPI lỗi (hồ sơ người dùng chưa nạp) thì mật khẩu được ghi như bản cũ
+thay vì mất, và mã hoá lại ở lần mở sau. Tệp chép từ máy/tài khoản khác: mật khẩu không giải mã được, cấu hình từ chối tạo PDF
+thiếu mật khẩu (`error.pdf_password_elsewhere`) cho tới khi người dùng nhập lại. Lịch sử và gói xuất cấu hình sẵn không chứa
+mật khẩu ở dạng nào; zip "Xuất dữ liệu" chép nguyên `presets.json` nên mang bản đã mã hoá. Giới hạn: bản cũ (tới 26.12.1601)
+mở tệp mới thấy cấu hình có mật khẩu bị lược nên từ chối chạy, nhưng lưu lại trong trình sửa của bản cũ thì bỏ khoá; bản chữ
+thường cũ có thể còn trong `presets.json.broken` hay zip "Xuất dữ liệu" cũ.
 Bản Linux/macOS (tạm dừng, ADR-0008) chưa có kho tương đương nên vẫn giữ chữ thường trong tệp quyền 600; làm khi khôi phục nền tảng đó.
 Mã: `src/TsuFiles.Platform.Windows/DpapiSecretProtector.cs`, `UserDataStore.OpenPasswords`/`ForDisk`.
 

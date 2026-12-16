@@ -136,6 +136,7 @@
   "error.conversion_failed": "Bộ xử lý báo lỗi",
   "error.pdf_no_tables": "PDF này không có bảng kẻ bằng đường kẻ nên không có gì để đưa vào bảng tính. PDF quét thì hoàn toàn không có văn bản.",
   "error.ai_postscript": "Tệp Illustrator này được lưu không kèm tương thích PDF nên là PostScript, TsuFiles không đọc được. Hãy mở trong Illustrator và lưu lại với tuỳ chọn “Create PDF Compatible File”.",
+  "error.pdf_password_elsewhere": "Mật khẩu PDF của cấu hình sẵn này được mã hoá cho máy hoặc tài khoản Windows khác nên không dùng được ở đây. Hãy nhập lại mật khẩu trong trình sửa cấu hình sẵn.",
   "error.pdf_password_gone": "Mật khẩu PDF của cấu hình sẵn không được lưu trong lịch sử, và cấu hình sẵn đó không còn mật khẩu. Hãy chuyển đổi lại các tệp bằng một cấu hình sẵn có mật khẩu.",
   "error.web_download_failed": "Không thể tải xuống tệp",
   "error.web_page": "Liên kết mở ra một trang web, không phải tệp. TsuFiles không thể tải xuống tệp cần đăng nhập: hãy lưu tệp từ trình duyệt trước",

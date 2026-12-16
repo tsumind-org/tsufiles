@@ -92,9 +92,12 @@ public class PdfPasswordPrivacyTests
         old.SaveLibrary();
         Assert.Contains("secret-1234", PresetFile(dir));
 
-        // Encryption that fails leaves the file alone rather than losing the password.
-        Assert.Equal("secret-1234", Open(dir, new FakeProtector("a", works: false)).FindPreset("locked")!.Pdf.Password);
+        // Encryption that fails keeps the password as before rather than losing it, on loading and on saving.
+        var failing = Open(dir, new FakeProtector("a", works: false));
+        Assert.Equal("secret-1234", failing.FindPreset("locked")!.Pdf.Password);
+        failing.SaveLibrary();
         Assert.Contains("secret-1234", PresetFile(dir));
+        Assert.False(Open(dir, null).FindPreset("locked")!.Pdf.PasswordLeftOut);
 
         Assert.Equal("secret-1234", Open(dir, new FakeProtector("a")).FindPreset("locked")!.Pdf.Password);
         Assert.DoesNotContain("secret-1234", PresetFile(dir));
@@ -117,6 +120,21 @@ public class PdfPasswordPrivacyTests
         Assert.DoesNotContain("fake:", File.ReadAllText(bundle));
 
         Assert.Equal("secret-1234", Open(dir, new FakeProtector("a")).FindPreset("locked")!.Pdf.Password);
+    }
+
+    [Fact]
+    public async Task A_password_encrypted_elsewhere_refuses_the_job_and_says_why()
+    {
+        using var dir = new TempDir();
+        await using var queue = new JobQueue(new ConverterCatalog([new FakeConverter("magick", new ConversionEdge("jpg", "pdf"))]));
+        var copied = new Preset { Id = "locked", TargetFormat = "pdf", Pdf = { ProtectedPassword = "fake:b:AAAA", PasswordLeftOut = true } };
+        var job = new ConversionJob([dir.File("a.jpg")], copied, "Test");
+
+        await queue.RunAsync(job);
+
+        Assert.Equal(JobState.Failed, job.State);
+        Assert.Equal("error.pdf_password_elsewhere", job.Files[0].ErrorKey);
+        Assert.False(File.Exists(Path.Combine(dir.Path, "a.pdf")));
     }
 
     [Fact]

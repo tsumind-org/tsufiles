@@ -331,8 +331,7 @@ public sealed class UserDataStore
         {
             if (string.IsNullOrEmpty(pdf.ProtectedPassword))
             {
-                // Only when it can be encrypted: rewriting the file without it would lose the user's password.
-                plain |= !string.IsNullOrEmpty(pdf.Password) && _secrets?.Protect(pdf.Password) is not null;
+                plain |= _secrets is not null && !string.IsNullOrEmpty(pdf.Password);
             }
             else if (_secrets?.Unprotect(pdf.ProtectedPassword) is { } password)
             {
@@ -351,17 +350,23 @@ public sealed class UserDataStore
         Write(PresetsPath, _secrets is null ? Presets : Presets.Select(ForDisk).ToList(), TsuFilesJsonContext.Default.ListPreset);
 
     /// <summary>
-    /// <paramref name="preset"/> as it goes to disk: its PDF password encrypted, never as text. PasswordLeftOut goes with
-    /// it, so a TsuFiles that doesn't know the encrypted password refuses the job instead of writing the PDF without one.
+    /// <paramref name="preset"/> as it goes to disk: its PDF password encrypted. PasswordLeftOut goes with it, so a
+    /// TsuFiles that doesn't know the encrypted password refuses the job instead of writing the PDF without one. When the
+    /// system can't encrypt it (a profile not loaded), it is written as text, as before, rather than lost: the preset would
+    /// otherwise stop working, and saving it again in the editor would make PDFs without a password. The next start
+    /// encrypts it.
     /// </summary>
     private Preset ForDisk(Preset preset)
     {
         if (string.IsNullOrEmpty(preset.Pdf.Password))
             return preset;
+        if (_secrets!.Protect(preset.Pdf.Password) is not { } encrypted)
+        {
+            _log.LogWarning("The PDF password of a preset could not be encrypted; it is saved as before until the next start");
+            return preset;
+        }
         var copy = preset.WithoutPassword(mark: true);
-        copy.Pdf.ProtectedPassword = _secrets!.Protect(preset.Pdf.Password);
-        if (copy.Pdf.ProtectedPassword is null)
-            _log.LogWarning("The PDF password of a preset could not be encrypted, so it was not saved");
+        copy.Pdf.ProtectedPassword = encrypted;
         return copy;
     }
 

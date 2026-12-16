@@ -136,6 +136,7 @@
   "error.conversion_failed": "The engine reported an error",
   "error.pdf_no_tables": "This PDF has no tables drawn with lines, so there is nothing to put in a spreadsheet. A scanned PDF has no text at all.",
   "error.ai_postscript": "This Illustrator file was saved without PDF compatibility, so it is PostScript, which TsuFiles doesn't read. Open it in Illustrator and save it again with “Create PDF Compatible File” ticked.",
+  "error.pdf_password_elsewhere": "This preset's PDF password was encrypted for another computer or Windows account, so it can't be used here. Enter the password again in the preset editor.",
   "error.pdf_password_gone": "The preset's PDF password isn't kept in the history, and the preset no longer has one. Convert the files again with a preset that has the password.",
   "error.web_download_failed": "Couldn't download the file",
   "error.web_page": "The link opens a web page, not a file. TsuFiles can't download a file that needs you to sign in: save it from the browser first",
