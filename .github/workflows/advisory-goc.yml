@@ -47,10 +47,10 @@ jobs:
           ma=$?
           set -e
           cat "$RUNNER_TEMP/moi.md" | tee -a "$GITHUB_STEP_SUMMARY"
-          if [ "$ma" -eq 2 ]; then exit 1; fi
+          if [ "$ma" -ne 0 ] && [ "$ma" -ne 10 ]; then exit 1; fi
           echo "moi=$ma" >> "$GITHUB_OUTPUT"
       - name: Có mục mới ⇒ mở hoặc cập nhật issue
-        if: steps.kiem.outputs.moi == '1'
+        if: steps.kiem.outputs.moi == '10'
         env:
           GH_TOKEN: ${{ github.token }}
           NHAN: bao-mat-goc
