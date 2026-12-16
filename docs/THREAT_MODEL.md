@@ -192,3 +192,49 @@ mức repo; `gh-ra-quet.sh --cong` vẫn đếm là vi phạm cho tới khi bộ
 | Scorecard Maintained (`MaintainedID`) | Repo tạo 09/11/2026 (chuyển vào org, ADR-0003) - Scorecard cho 0 điểm mọi repo dưới 90 ngày tuổi, bất kể hoạt động | Dismiss "won't fix"; tự hết sau 07/02/2027 |
 | Scorecard Vulnerabilities (`VulnerabilitiesID`, GHSA-37g9-w4hg-h9qr `ws` < 8.23.0) | Lỗ hổng thật nhưng chỉ ở công cụ dev website (`wrangler` → `miniflare` ghim cứng `ws` 8.21.0), không vào sản phẩm | SỬA: `overrides.ws = 8.23.1` trong `website/package.json`, `npm audit` = 0. Không dismiss - tự đóng ở lượt Scorecard kế; bỏ `overrides` khi `miniflare` tự nâng `ws` |
 | Scorecard Pinned-Dependencies (`.standards/scripts/ci-cho.sh`, `curl \| python3`) | Thật, trong bản sao bộ quy ước | SỬA: sync bộ quy ước v13.0.0 (đã giữ phản hồi trong biến). Không dismiss |
+
+## 7. Lập luận đảm bảo (assurance case)
+
+**Khẳng định**: TsuFiles đáp ứng yêu cầu bảo mật của mình: tệp người dùng (D3) không rời máy, tệp đầu vào độc hại không
+chạy được mã hay ghi ra ngoài thư mục đích, chỉ bản cập nhật do dự án ký được cài, và không tiến trình nào được thêm
+quyền ngoài ý người dùng. Lập luận gồm bốn phần; mỗi phần trỏ tới bằng chứng kiểm lại được.
+
+### 7.1. Mô hình mối đe dọa và ranh giới tin cậy
+
+Bốn ranh giới tin cậy ở mục 1 (nội dung tệp, mạng, tiến trình khác trên máy, chuỗi cung ứng) được phân rã thành tám bề
+mặt ở mục 2; mỗi mối đe dọa STRIDE có lớp phòng thủ tại vị trí mã cụ thể, hoặc nằm ở bảng rủi ro chấp nhận (mục 6) kèm
+lý do và thời điểm xử lý. Tính năng mới chạm dữ liệu, mạng hay quyền phải cập nhật tệp này trước khi viết mã (đầu tệp).
+
+### 7.2. Nguyên tắc thiết kế an toàn được áp dụng
+
+| Nguyên tắc (Saltzer và Schroeder) | Áp dụng trong TsuFiles |
+| --- | --- |
+| Cơ chế tiết kiệm (economy of mechanism) | Không máy chủ, không tài khoản, không telemetry; DLL menu Explorer nhỏ, không C runtime, không mạng (2.4); máy chủ HTTP chia sẻ tối giản (2.5) |
+| Mặc định an toàn (fail-safe defaults) | Tải theo URL, chia sẻ mạng nội bộ tắt mặc định; giá trị lạ của biến môi trường về mặc định (2.6); chữ ký cập nhật sai thì không cài (2.2); dữ liệu không đọc được thì dùng mặc định và giữ tệp hỏng để xem |
+| Kiểm tra mọi truy cập (complete mediation) | Mọi URL mở ra ngoài qua một chỗ `ExternalLinks` + danh sách trắng (2.8); mọi đường dẫn giải nén qua `ArchiveSafety`; từng địa chỉ IP của mỗi lần chuyển hướng qua `LocalNetwork.IsLocal` (2.3) |
+| Thiết kế mở (open design) | Mã nguồn công khai; an toàn dựa vào khoá ký (ngoài repo) và thuật toán chuẩn (ECDSA P-256, SHA-256, AES-256), không dựa vào giấu cách làm |
+| Tách đặc quyền (separation of privilege) | Bản phát hành cần cả hai: CI dựng từ thẻ trên `main` (mã vào `main` qua PR, CODEOWNERS cho vùng nhạy cảm) và chữ ký `SHA256SUMS` bằng khoá chỉ chủ dự án giữ, ký ngoài CI; ứng dụng chỉ cài bản có chữ ký đúng (2.2, 2.7) |
+| Đặc quyền tối thiểu (least privilege) | Cài theo người dùng là mặc định, chỉ xin quyền quản trị khi người dùng chọn cài cho cả máy; tiến trình nâng quyền không ghi vào thư mục người dùng ghi được (2.2, 2.4); workflow `permissions` tối thiểu (2.7) |
+| Ít cơ chế dùng chung (least common mechanism) | Engine ngoài chạy tiến trình riêng, tệp tạm trong thư mục tạm riêng (2.1); mutex + named pipe theo người dùng (2.6) |
+| Chấp nhận tâm lý (psychological acceptability) | Modal rời ứng dụng ghi rõ đích, focus Huỷ (2.8); thiết bị lạ phải được duyệt từng cái (2.5); giao diện chỉ tiếng Việt |
+
+### 7.3. Lỗ hổng phổ biến đã được chặn
+
+| Lớp lỗi (CWE) | Chặn bằng |
+| --- | --- |
+| Lỗi an toàn bộ nhớ (CWE-787, CWE-125) | Bộ đọc định dạng viết bằng C# managed; mã C duy nhất (menu Explorer) không đọc nội dung tệp (mục 3); fuzz bộ đọc tự viết (mục 4) |
+| Duyệt đường dẫn, zip slip, liên kết (CWE-22, CWE-59) | `ArchiveSafety` chặn `..`, đường dẫn tuyệt đối, symlink; Setup nâng quyền không ghi `%TEMP%` người dùng (2.4) |
+| XXE, thực thể XML (CWE-611, CWE-776) | XML tắt DTD/resolver, giới hạn thực thể (2.1) |
+| SSRF (CWE-918) | Chỉ http/https, kiểm IP từng bước chuyển hướng, cấm mạng nội bộ (2.3) |
+| Cạn tài nguyên (CWE-400, CWE-409) | Giới hạn số mục/dung lượng/số bản ghi, kiểm dung lượng trống, tác vụ hủy được, fuzz đo thời gian và cấp phát (2.1) |
+| Chuyển hướng mở (CWE-601) | Danh sách trắng `LinkPolicy` + modal xác nhận (2.8) |
+| Tải mã không kiểm tính toàn vẹn (CWE-494) | Engine ghim SHA-256 trong mã; cập nhật kiểm SHA-256 + chữ ký ECDSA (2.1, 2.2) |
+| Đua kiểm tra rồi dùng khi nâng quyền (CWE-367) | Trình gỡ nâng quyền chạy từ bản sao trong thư mục chỉ quản trị ghi (2.2) |
+| Lộ bí mật trong mã (CWE-798) | Khoá ký ngoài repo; gitleaks + GitGuardian trên mọi PR (2.7) |
+
+### 7.4. Bằng chứng
+
+- Test tự động trên mọi PR (CI Windows), độ phủ cả sản phẩm đo hằng tuần với ngưỡng 80% (`.github/workflows/do-phu.yml`).
+- Fuzz bộ đọc tự viết (mục 4), CodeQL C#, OpenSSF Scorecard, kiểm phụ thuộc NuGet có lỗ hổng.
+- Bản phát hành có SBOM CycloneDX và GitHub artifact attestation; `SHA256SUMS` ký ECDSA kiểm được độc lập.
+- Cảnh báo quét mã đã rà và lý do chấp nhận: mục 6.1.
