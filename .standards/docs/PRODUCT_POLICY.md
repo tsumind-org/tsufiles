@@ -1,7 +1,11 @@
-# CHÍNH SÁCH SẢN PHẨM TOÀN HỆ TSUMIND (v7.3.0)
+# CHÍNH SÁCH SẢN PHẨM TOÀN HỆ TSUMIND (v7.4.1)
 
 > Áp dụng cho MỌI phần mềm / tool / app / trò chơi / website sản phẩm của hệ sinh thái TsuMIND, ở mọi giai đoạn xây
 > dựng và phát triển. Quyết định của chủ dự án ngày **19/11/2026**. Tài liệu này nói **sản phẩm phải như thế nào**;
+> **v7.4.0** (16/12/2026, bộ quy ước v13.99.0, phiếu `HD-0220` từ tsumind, chủ dự án yêu cầu 16/12/2026, ADR-0036): mục 3.10 MỚI - bề mặt người
+> dùng thấy `MUST NOT` dẫn tới repo/Org GitHub của hệ; giữ URL lớp máy (updater, winget, Scoop) và lệnh cài sao chép được; 3.7.7 nhãn OPEN không
+> còn liên kết repo; 3.9 bỏ `github.com` khỏi danh sách trắng mở ngoài app.
+>
 > **v7.3.0** (15/12/2026, bộ quy ước v13.96.0, phiếu `XD-0068` từ tsutmylink, chủ dự án xác nhận): ngoại lệ đăng nhập duy nhất - app công vụ
 > dùng định danh đơn vị chủ quản (ADR-0035), hiện chỉ `tsutmylink`.
 >
@@ -193,13 +197,13 @@ nhãn theo **trạng thái hiển thị thật của repo GitHub** chứa mã ng
 
 | Repo GitHub | Nhãn | Được hiện | `MUST NOT` |
 | --- | --- | --- | --- |
-| **Public** | **OPEN** | Nút/liên kết tới repo, Releases, giấy phép, "mã nguồn mở", số người đóng góp | - |
-| **Private** | **PRIVATE** | Chỉ phần **giới thiệu**: tên, mô tả, ảnh, nền tảng, website sản phẩm, lệnh cài/tải từ kênh công khai (repo `*-releases` công khai, `PACKAGING.md`) | Nút/liên kết tới repo nguồn hay tổ chức chứa repo private, chữ "mã nguồn mở"/"open source", tệp mã nguồn đính kèm, liên kết studio/nội bộ |
+| **Public** | **OPEN** | Tên giấy phép, chữ "mã nguồn mở", số người đóng góp (không liên kết), lệnh cài sao chép được (mục 3.10 điểm 3) | Nút/liên kết/biểu tượng tới repo, Org, Releases, hồ sơ GitHub (mục 3.10, từ v7.4.0) |
+| **Private** | **PRIVATE** | Chỉ phần **giới thiệu**: tên, mô tả, ảnh, nền tảng, website sản phẩm, lệnh cài/tải từ kênh công khai (repo `*-releases` công khai, `PACKAGING.md`) | Nút/liên kết tới repo nguồn hay tổ chức chứa repo private (và mọi liên kết GitHub của hệ, mục 3.10), chữ "mã nguồn mở"/"open source", tệp mã nguồn đính kèm, liên kết studio/nội bộ |
 
 - Nguồn sự thật là GitHub, **không khai tay**: build đọc `visibility` của từng repo (`gh api repos/<owner>/<repo>
   --jq .visibility`, chạy trong CI hoặc script chụp như `contributors.json`, không gọi GitHub lúc người dùng tải
-  trang) và test chặn: khai `OPEN` mà repo private, hoặc `PRIVATE` mà còn liên kết repo. Repo đổi trạng thái ⇒ build
-  kế tiếp tự đổi nhãn.
+  trang) và test chặn: khai `OPEN` mà repo private, hoặc có liên kết tới GitHub của hệ ở BẤT KỲ nhãn nào (đổi chiều từ v7.4.0 - trước đó
+  OPEN được liên kết repo). Repo đổi trạng thái ⇒ build kế tiếp tự đổi nhãn.
 - Chuyển repo private → public là quyết định của chủ dự án (rà bí mật/lịch sử trước - `SECURITY_BASELINE`).
 - Nhãn là thông tin, không phải nút: chữ hiển thị tiếng Anh `OPEN` / `PRIVATE`, nhãn đọc màn hình tiếng Việt ("mã nguồn
   mở" / "mã nguồn riêng tư"). Chữ trên nhãn `MUST` đạt **≥ 4.5:1 trên MỌI điểm** của nền (kể cả nền chuyển sắc và lớp
@@ -233,12 +237,11 @@ Bấm nhầm không được đưa người dùng ra khỏi app. Áp cho app đi
 trong website.
 
 1. Mọi hành động dẫn ra ngoài app (trình duyệt, cửa hàng, ứng dụng khác) - "Trang chủ tsumind.com", "Trang sản phẩm", "Ghi chú phát
-   hành", "Mã nguồn", "Ủng hộ", "Đánh giá trên cửa hàng"... - `MUST` qua **modal xác nhận**: tiêu đề nói đích, một câu mô tả việc sẽ xảy
+   hành", "Mã nguồn tương ứng" (trang trên miền TsuMIND, mục 3.10 điểm 5), "Ủng hộ", "Đánh giá trên cửa hàng"... - `MUST` qua **modal xác nhận**: tiêu đề nói đích, một câu mô tả việc sẽ xảy
    ra, địa chỉ đầy đủ (tên miền in đậm), nút chính "Mở <đích>" + nút "Huỷ". Focus mặc định ở "Huỷ"; Esc/nút quay lại/chạm ngoài = Huỷ.
    Không có "Đừng hỏi lại".
-2. Chỉ mở URL khớp **danh sách trắng ghim trong mã**: `https` tới `tsumind.com`, `*.tsumind.com` (so theo nhãn tên miền), `github.com/tsumind-org/...`
-   (app ở org khác thêm đúng org/repo của nó), trang cửa hàng của chính app; hoặc scheme cửa hàng trong danh sách đóng (`market://details`,
-   `ms-windows-store://pdp`). Mở đúng chuỗi tuần tự hoá lại từ URL đã phân tích. URL ngoài danh sách (kể cả tới từ bản kê có chữ ký, tệp
+2. Chỉ mở URL khớp **danh sách trắng ghim trong mã**: `https` tới `tsumind.com`, `*.tsumind.com` (so theo nhãn tên miền), trang cửa hàng của chính app; hoặc scheme cửa hàng trong danh sách đóng (`market://details`,
+   `ms-windows-store://pdp`). Từ v7.4.0 `github.com` KHÔNG còn trong danh sách trắng (mục 3.10; app gỡ ở bản phát hành kế). Mở đúng chuỗi tuần tự hoá lại từ URL đã phân tích. URL ngoài danh sách (kể cả tới từ bản kê có chữ ký, tệp
    nhập, QR) ⇒ không mở. Mục đích: app không bị lợi dụng làm đường chuyển hướng; vì vậy mọi host `*.tsumind.com` `MUST NOT` có chuyển hướng
    mở và bản ghi DNS trỏ dịch vụ bên ngoài `MUST` gỡ khi bỏ dịch vụ.
 3. Nút "Cập nhật" của modal khoá cập nhật bắt buộc (`APP_INTEGRITY.md`) nằm trong luồng cập nhật một chạm, không phải lối ra ngoài app ⇒
@@ -253,6 +256,40 @@ trong website.
    cuối, không `xn--`, mở chuỗi tuần tự hoá lại) và có ca test; (c) repo `MUST` có ADR ghi phạm vi ngoại lệ. Lối ra của chính app (cập nhật,
    tải bản chính thức, Ủng hộ, trang sản phẩm) vẫn đúng điểm 1-2; liên kết nhập từ nguồn ngoài chưa được người dùng xác nhận (tệp nhập, QR,
    bản kê) vẫn qua danh sách trắng hoặc phải được người dùng chấp nhận trước khi lưu.
+
+### 3.10. Không dẫn tới GitHub của hệ trên bề mặt người dùng thấy (v7.4.0 - chủ dự án 16/12/2026, ADR-0036, phiếu `HD-0220`)
+
+Mục đích: hạn chế người ngoài tìm tới, xem, sao chép, tấn công repo/Org, trong khi repo vẫn Public để dùng tính năng bảo mật miễn phí của
+GitHub. Đây KHÔNG là biện pháp bảo mật (ADR-0036 mục 3): mọi rào hiện có giữ nguyên.
+
+1. Bề mặt người dùng thấy (website mọi `*.tsumind.com`, giao diện app, trang cửa hàng, email, ghi chú phát hành hiển thị trong app/web, ảnh
+   chụp, mã QR, `sameAs` JSON-LD, `security.txt`) `MUST NOT` có liên kết, nút, biểu tượng hay địa chỉ dạng chữ tới repo/Org/tài khoản GitHub
+   của hệ: `github.com/<chủ>`, `raw.githubusercontent.com/<chủ>`, `codeload.github.com/<chủ>`, `<chủ>.github.io`, chuỗi `<chủ>/<repo>`
+   (`<chủ>`: `tsumind-org`, `tsudev-org`, `tsudev-tsudev`, `tsumind-tsudev`, `nguyentrangtinhsu`, `TsuGameLabs`, `TsuTmyLINK`, org mới).
+   Gồm cả huy hiệu, nút "Mã nguồn"/"Releases"/"Báo lỗi trên GitHub", hồ sơ đội ngũ/người đóng góp dẫn GitHub.
+2. **Lớp máy giữ nguyên**: endpoint updater, trường `url` bản kê phiên bản, URL tệp cài trong manifest winget/Scoop/Homebrew, `catalog.json`
+   của bucket/tap, `install.ps1`/`install.sh`, `network-egress.json`. App `MUST NOT` hiện/mở các URL đó cho người dùng: "Ghi chú phát hành",
+   "Tải thủ công" mở trang trên `tsumind.com`/website sản phẩm. Trường hiển thị của manifest (`homepage` Scoop, `PackageUrl`, `PublisherUrl`,
+   `ReleaseNotesUrl`, `LicenseUrl` winget) `SHOULD` trỏ website TsuMIND từ bản phát hành kế.
+3. **Lệnh cài sao chép được GIỮ công khai** (chủ dự án 16/12/2026): khối "Cài bằng lệnh" (`PACKAGING.md` mục 8) và README hiện nguyên văn lệnh
+   cần URL GitHub để chạy (vd. `scoop bucket add tsumind https://github.com/tsumind-org/scoop-bucket`) - là chữ trong khối mã có nút chép,
+   `MUST NOT` là liên kết bấm được, không kèm nút/liên kết riêng tới repo bucket/tap.
+4. Đường thay thế: Tải về/Ghi chú phát hành ⇒ trang trên miền TsuMIND; báo lỗ hổng ⇒ email bảo mật (`security.txt`: `Contact: mailto:` +
+   `Policy:` trên `tsumind.com`); kiểm tệp ⇒ SHA-256 + chữ ký công bố trên website (`DISTRIBUTION_TRUST.md` mục 2).
+5. Giấy phép copyleft buộc chỉ nơi lấy mã nguồn tương ứng (AGPL-3.0 mục 13, GPL, MPL, bản fork) ⇒ trang "Mã nguồn tương ứng" trên miền TsuMIND
+   phát gói mã nguồn đúng phiên bản (tệp trên `tsumind.com` hoặc chuyển hướng cố định tới tệp đính kèm Release, không tới trang repo). Chưa có
+   trang ⇒ giữ dòng chỉ nguồn mà giấy phép bắt buộc, miễn trừ CÓ HẠN ở cổng. Ghi công/NOTICE của bên thứ ba giữ nguyên văn.
+6. Ngoài phạm vi: liên kết tới repo bên thứ ba; tệp nằm trong repo (README, CONTRIBUTING, SECURITY.md, `docs/`, workflow); hồ sơ nộp duyệt;
+   đăng nhập GitHub OAuth; liên kết là dữ liệu người dùng (3.9 điểm 5).
+7. `MUST NOT` viết câu chữ khiến người dùng hiểu sai (vd. "mã nguồn riêng tư" khi repo Public).
+7a. **Nội dung động** (v7.4.1, kinh nghiệm website chính HD-0220): URL đến từ cơ sở dữ liệu, CMS, API, bản chụp dữ liệu lúc build (vd. `repoUrl`,
+   `externalUrl`) cổng tĩnh KHÔNG thấy ⇒ lớp hiển thị `MUST` lọc trước khi dựng liên kết (hàm kiểm URL GitHub của hệ, mẫu `isEcosystemGithubUrl`
+   ở tsumind PR #688) và có test; dữ liệu cũ trong DB dọn bằng migration/seed mới.
+8. Cổng: `.standards/scripts/check-lien-ket-github.py` (mục 5n `check-standards.sh`) - LƯU Ý tới hết 28/02/2027, TRƯỢT từ 01/03/2027. Miễn trừ
+   theo dòng: `GHLINK-MAY: <URL dùng vào việc gì>` (lớp máy, vĩnh viễn), `GHLINK-EXCEPTION: <lý do> hạn DD/MM/YYYY` (BẮT BUỘC hạn, <= 180 ngày); theo tệp:
+   `.standards-lien-ket-github-bo-qua` ở gốc repo (`<tệp cụ thể>[ :: <chuỗi>]  # máy: <lý do>` hoặc `<glob>  # <lý do> hạn DD/MM/YYYY`).
+   Dòng có liên kết bấm được không nhận `GHLINK-MAY`. Áp ở bản phát hành kế
+   của từng repo (phiếu con `HD-0220.<repo>`).
 
 ## 4. (Bỏ từ v7.0.0) Huy hiệu Pro / Ủng hộ
 
