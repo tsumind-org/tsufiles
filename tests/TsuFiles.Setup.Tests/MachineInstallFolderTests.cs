@@ -84,6 +84,21 @@ public class MachineInstallFolderTests
     }
 
     [Fact]
+    public void Nothing_a_standard_account_can_swap_is_deleted_at_the_next_restart()
+    {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "Windows permissions.");
+        if (!OperatingSystem.IsWindows())
+            return;
+        using var temp = new TempFolder();
+        var file = temp.Write(@"apps\TsuFiles\~setup-1234abcd\a.txt");
+
+        Assert.False(MachineInstallFolder.SafeToDeleteByPath(file));
+        Assert.False(MachineInstallFolder.SafeToDeleteByPath(Path.GetDirectoryName(file)!));
+        Assert.True(MachineInstallFolder.SafeToDeleteByPath(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "TsuFiles", "a.txt")));
+        Assert.True(MachineInstallFolder.SafeToDeleteByPath(Path.Combine(Environment.SystemDirectory, "kernel32.dll")));
+    }
+
+    [Fact]
     public void A_folder_of_the_user_is_refused()
     {
         Assert.SkipUnless(OperatingSystem.IsWindows(), "Windows permissions.");

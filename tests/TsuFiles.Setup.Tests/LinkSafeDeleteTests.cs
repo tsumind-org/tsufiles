@@ -68,6 +68,18 @@ public class LinkSafeDeleteTests
     }
 
     [Fact]
+    public void A_user_file_in_a_folder_that_is_a_junction_stays()
+    {
+        using var temp = new TempFolder();
+        var outside = temp.Write(@"outside\canary.txt", "keep");
+        Junction(temp.Sub("root"), temp.Sub("outside"));
+
+        FileSwap.DeleteUserFile(temp.Sub(@"root\canary.txt"), new SetupLog(null));
+
+        Assert.Equal("keep", File.ReadAllText(outside));
+    }
+
+    [Fact]
     public void A_file_whose_folder_was_swapped_for_a_junction_is_not_deleted()
     {
         using var temp = new TempFolder();
