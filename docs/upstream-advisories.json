@@ -1,0 +1,31 @@
+{
+  "_ghi_chu": "Advisory đã công bố của dự án gốc (ADR-0002 mục 4) và cách TsuFiles xử lý. Workflow advisory-goc.yml mở issue khi có mã mới chưa ở đây. Thêm mã vào đây chỉ khi đã chép bản vá hoặc xác nhận không ảnh hưởng.",
+  "ban_goc_da_ra": "v2.6.0",
+  "advisories": [
+    {
+      "ghsa": "GHSA-hfq7-46jj-38qw",
+      "muc": "medium",
+      "xu_ly": "có sẵn trong nền 2.4.0 (khoá ký bản kê cập nhật, OfficeMacros)"
+    },
+    {
+      "ghsa": "GHSA-gw2f-hq9g-3jc2",
+      "muc": "medium",
+      "xu_ly": "có sẵn trong nền 2.4.0 (MarkOfTheWeb, giới hạn giải nén, độ sâu DOCX/PPTX)"
+    },
+    {
+      "ghsa": "GHSA-vq2m-qq38-mxx3",
+      "muc": "medium",
+      "xu_ly": "vá ở 26.12.1601 (LO-0040, Phase SEC-GO)"
+    },
+    {
+      "ghsa": "GHSA-x2fp-2ch7-5fvx",
+      "muc": "high",
+      "xu_ly": "chép bản vá (Phase SEC-UP, PR #350)"
+    },
+    {
+      "ghsa": "GHSA-vcp3-99h4-v3wx",
+      "muc": "medium",
+      "xu_ly": "chép bản vá + giới hạn thêm cho OdsWriter (Phase SEC-UP, PR #351)"
+    }
+  ]
+}
