@@ -71,10 +71,12 @@ function kiemTra(tep, html) {
     }
   } else if (ld.length) loi.push(`${ten}: JSON-LD chỉ đặt ở trang chủ`);
   for (const m of html.matchAll(/(?:href|src)="(\/[^"#?]*)/g)) lienKet.push([ten, m[1]]);
-  // HD-0220: không liên kết nào tới GitHub của hệ; chữ hiển thị cũng không (khối lệnh cài sao chép được trong <pre>/<code>
+  // HD-0220: không liên kết nào tới GitHub của hệ; chữ hiển thị cũng không (chỉ khối lệnh cài sao chép được trong <code>
   // được giữ, PRODUCT_POLICY 3.10 điểm 3). JSON-LD là chữ máy đọc nhưng vẫn là bề mặt (sameAs) nên cũng quét.
   for (const m of html.matchAll(/<[^>]+>/g)) if (GITHUB_HE.test(m[0])) loi.push(`${ten}: thẻ dẫn tới GitHub của hệ: ${m[0].slice(0, 160)}`);
-  const chuHienThi = html.replace(/<pre[\s\S]*?<\/pre>/g, '').replace(/<code>[\s\S]*?<\/code>/g, '').replace(/<[^>]+>/g, ' ');
+  // Chỉ khối mã là LỆNH CÀI được giữ địa chỉ; mã khác (tên repo, lệnh kiểm chứng) vẫn bị quét.
+  const LENH_CAI = /^\s*(?:scoop bucket add|scoop install|winget install|irm |iwr |curl )/;
+  const chuHienThi = html.replace(/<code[^>]*>([\s\S]*?)<\/code>/g, (_, ma) => (LENH_CAI.test(ma) ? ' ' : ` ${ma} `)).replace(/<[^>]+>/g, ' ');
   const thay = GITHUB_HE.exec(chuHienThi);
   if (thay) loi.push(`${ten}: chữ hiển thị có địa chỉ GitHub của hệ: ...${chuHienThi.slice(Math.max(0, thay.index - 60), thay.index + 60).replace(/\s+/g, ' ')}...`);
 }

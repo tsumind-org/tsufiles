@@ -36,9 +36,9 @@
 - [x] 16/12: **HD-0220** mã + website GỘP #346 (bộ quy ước v13.99.1, cổng 31 ⇒ 0 dòng; rà độc lập opus 2 lượt: lượt 1 chặn lối tải SHA256SUMS/.sig
       - đã sửa, lượt 2 ĐẠT). Website đã deploy (run 49728172009): `/gop-y/` 200, `/tai/<thẻ>/<tệp>` 302 đúng tệp, `/tai/x/..%2F..` ⇒ 400 (không thoát
       khỏi repo), security.txt chỉ mailto, 6 trang chính 0 href GitHub của hệ. CÒN: app tới người dùng ở bản kế - khi gắn thẻ thêm CHANGELOG
-      `vi: Báo lỗi, góp ý và tải về nay mở trang files.tsumind.com`; sửa trường hiển thị manifest winget/Scoop ở lần nộp kế (DP-0006);
-      👤 xác nhận hộp thư `contact@`/`security@tsumind.com` nhận thư; 👤 quyết lệnh `gh attestation verify -R <repo>` trong `<code>` ở
-      `/nhat-ky/`, `/code-signing-policy/` (phiếu HD-0220 mục 5 "Còn").
+      `vi: Báo lỗi, góp ý và tải về nay mở trang files.tsumind.com`; nộp winget bản kế bằng `tools/winget-manifest.py`
+      (trường hiển thị đã trỏ website); 👤 xác nhận hộp thư `contact@`/`security@tsumind.com` nhận thư. Chủ dự án ủy quyền gỡ lịch sử không cần
+      thiết (16/12): CHANGELOG + CODE_SIGNING_POLICY hết địa chỉ repo, `check-dist` chỉ còn miễn lệnh cài.
 - [x] 16/12: **C1 silver** gộp #338 (hồ sơ + độ phủ 83,1%), #339 (mật khẩu PDF mã hoá DPAPI, rà độc lập 2 lượt ĐẠT), #341 (CFLAGS/LDFLAGS),
       #342 (THREAT_MODEL mục 7 assurance case). Còn: ASan cho menu C, `build_repeatable` (PLAN), 👤 người thứ hai.
 - [x] 16/12: rà toàn bộ phiếu cũ: 29 phiếu đã xong hoặc bị thay được đóng kèm lý do. Còn mở thật: LO-0040, HD-0211 (chờ bản phát hành), DP-0005, DP-0006, NB1R (chờ 👤).

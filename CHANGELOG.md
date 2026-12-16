@@ -150,10 +150,10 @@ vi: Kéo liên kết (không kèm tệp) từ trình duyệt: mặc định khô
   dẫn riêng (thư mục theo dõi, lịch sử) nay chỉ chủ tài khoản đọc được (quyền 600, thư mục 700); tệp của bản cũ tự về
   600 ở lần lưu kế tiếp.
 - **macOS tạm dừng phát triển** ([ADR-0005](docs/adr/0005-tam-dung-phat-hanh-macos.md)): bản này không có tệp
-  `osx-*`. Bản cuối cho macOS là [2.4.1-vn.1](https://github.com/tsumind-org/tsufiles/releases/tag/v2.4.1-vn.1), vẫn tải
+  `osx-*`. Bản cuối cho macOS là 2.4.1-vn.1, vẫn tải
   được; nếu bản đó báo có phiên bản mới thì trên Mac chưa có gì để cài. Cask Homebrew giữ ở 2.4.1.
 - **Linux tạm dừng phát triển** ([ADR-0008](docs/adr/0008-tam-dung-linux.md)): bản này không có tệp `linux-*`, kho
-  APT/RPM giữ ở 2.4.1. Bản cuối cho Linux là [2.4.1-vn.1](https://github.com/tsumind-org/tsufiles/releases/tag/v2.4.1-vn.1),
+  APT/RPM giữ ở 2.4.1. Bản cuối cho Linux là 2.4.1-vn.1,
   vẫn tải và dùng được; nếu bản đó báo có phiên bản mới thì trên Linux chưa có gì để cài. Thời điểm làm lại chưa ấn
   định.
 - **Chia sẻ với điện thoại** ([ADR-0004](docs/adr/0004-chia-se-giua-thiet-bi-va-ios.md), hướng dẫn
@@ -277,21 +277,17 @@ en: The command line is now tsufiles (filee is gone): update scripts that call f
 
 ### English summary
 
-Filee's Vietnamese fork is now **TsuFiles** ([ADR-0003](https://github.com/tsumind-org/tsufiles/blob/main/docs/adr/0003-ten-san-pham-tsufiles.md)): owl logo and a pitch-black **Night Owl** theme (default for new installs).
+Filee's Vietnamese fork is now **TsuFiles** ([ADR-0003](docs/adr/0003-ten-san-pham-tsufiles.md)): owl logo and a pitch-black **Night Owl** theme (default for new installs).
 
-- **Repository moved to [`tsudev-org/tsufiles`](https://github.com/tsumind-org/tsufiles).** Old links redirect; the in-app updater follows the new address.
 - **New data folder** `%APPDATA%\TsuFiles` (macOS `~/Library/Application Support/TsuFiles`, Linux `~/.config/TsuFiles`); engines in `%LOCALAPPDATA%\TsuFiles\engines` (Linux `~/.local/share/TsuFiles/engines`). The first start moves your settings, presets, history and downloaded engines from the old `Filee` folder.
 - **Breaking:** environment variables are now `TSUFILES_*` (`TSUFILES_LANG=en`, `TSUFILES_DATA_DIR`, ...) and the command line is `tsufiles` (no `filee` alias). Options and JSON output keys are unchanged, so scripts only need the new command name.
 - **Executables:** `TsuFiles.exe` / `TsuFiles` / `TsuFiles.app` (`com.tsudev.tsufiles`); the GNOME extension is now `tsufiles-donut@tsudev.com`. macOS asks once again for Accessibility and Finder Automation permission.
-- **Verify downloads:** every package is listed with its SHA-256 in `tsudev-files-2.4.1-vn.1*-SHA256SUMS.txt` (ECDSA-signed `.sig` next to it), and has a build provenance attestation: `gh attestation verify <file> -R tsudev-org/tsufiles`. A CycloneDX SBOM is attached.
-- **Install with a package manager:** Scoop (`scoop bucket add tsudev https://github.com/tsumind-org/scoop-bucket; scoop install tsudev/tsudev-files`), Homebrew (`brew install --cask tsumind-org/tap/tsudev-files`), APT/DNF from `pkg.tsudev.com` - see <https://files.tsudev.com/tai-ve/#cai-bang-lenh>.
+- **Verify downloads:** every package is listed with its SHA-256 in `tsudev-files-2.4.1-vn.1*-SHA256SUMS.txt` (ECDSA-signed `.sig` next to it), and has a build provenance attestation (verification command in the README). A CycloneDX SBOM is attached.
+- **Install with a package manager:** Scoop, Homebrew, APT/DNF - current commands on <https://files.tsumind.com/tai-ve/#cai-bang-lenh>.
 
 ### Chi tiết (tiếng Việt)
 
 Sản phẩm đổi tên thành **TsuFiles** ([ADR-0003](docs/adr/0003-ten-san-pham-tsufiles.md)).
-
-- **Repo GitHub đổi thành [`tsudev-org/tsufiles`](https://github.com/tsumind-org/tsufiles)** (13/11/2026). Liên kết
-  `tsudev-org/tsudev-files` cũ vẫn chuyển hướng; trình cập nhật lấy bản mới từ địa chỉ mới.
 
 - **Thư mục dữ liệu mới:** cài đặt, preset, lịch sử và nhật ký ở `%APPDATA%\TsuFiles` (macOS:
   `~/Library/Application Support/TsuFiles`, Linux: `~/.config/TsuFiles`), engine đã tải ở `%LOCALAPPDATA%\TsuFiles\engines`
@@ -323,10 +319,10 @@ Sản phẩm đổi tên thành **TsuFiles** ([ADR-0003](docs/adr/0003-ten-san-p
 <!-- update
 level: recommended
 vi: Bản phát hành đầu tiên của tsudev-files: dựa trên Filee 2.4.0, giao diện, trình cài đặt và dòng lệnh tiếng Việt
-vi: Trình cập nhật lấy bản mới từ github.com/tsudev-org/tsufiles và kiểm chữ ký bằng khóa riêng của tsudev-files
+vi: Trình cập nhật lấy bản phát hành chính thức và kiểm chữ ký bằng khóa riêng của tsudev-files
 vi: Trang Giới thiệu liên kết tới tsudev.com và files.tsudev.com
 en: First tsudev-files release: based on Filee 2.4.0, with a Vietnamese interface, installers and command line
-en: Updates come from github.com/tsudev-org/tsufiles and are checked against the tsudev-files update key
+en: Updates come from the official releases and are checked against the tsudev-files update key
 en: The About page links to tsudev.com and files.tsudev.com
 -->
 
@@ -337,7 +333,7 @@ Mọi tính năng và bản sửa của Filee 2.4.0 (mục bên dưới) đều 
   để dùng tiếng Anh). Vẫn đổi được ngôn ngữ trong Cài đặt.
 - **Tên hiển thị tsudev-files:** thanh bên, trang Giới thiệu, lối tắt và tên tệp phát hành
   (`tsudev-files-<phiên bản>-...`). Lệnh dòng lệnh vẫn là `filee`.
-- **Cập nhật an toàn:** trình cập nhật chỉ nhận bản phát hành của `tsudev-org/tsufiles` có tệp SHA256SUMS ký bằng
+- **Cập nhật an toàn:** trình cập nhật chỉ nhận bản phát hành chính thức có tệp SHA256SUMS ký bằng
   khóa ECDSA riêng của tsudev-files. Bản phát hành của Filee gốc không được cài đè.
 - **Trang Giới thiệu:** liên kết tới [tsudev.com](https://tsudev.com) và [files.tsudev.com](https://files.tsudev.com).
 - **Lưu ý Windows:** bộ cài chưa ký Authenticode, SmartScreen có thể cảnh báo lần đầu (chọn *Thêm thông tin* rồi
