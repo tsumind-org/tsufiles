@@ -327,10 +327,11 @@ public sealed class Preset
     /// </summary>
     public Preset WithoutPassword(bool mark)
     {
-        if (Pdf.Password.Length == 0)
+        if (Pdf.Password.Length == 0 && Pdf.ProtectedPassword is null)
             return this;
         var copy = Clone();
         copy.Pdf.Password = "";
+        copy.Pdf.ProtectedPassword = null;
         copy.Pdf.PasswordLeftOut = mark;
         return copy;
     }
@@ -1200,10 +1201,16 @@ public sealed class PdfOptions
     public bool PageNumbers { get; set; }
 
     /// <summary>
-    /// A password the PDF opens with (AES-256); empty for none. Saved with the preset in the settings file, like the
-    /// rest of it.
+    /// A password the PDF opens with (AES-256); empty for none. On Windows the preset file holds it encrypted for the
+    /// user (<see cref="ProtectedPassword"/>), never as text.
     /// </summary>
     public string Password { get; set; } = "";
+
+    /// <summary>
+    /// The <see cref="Password"/> as the preset file keeps it (<see cref="Platform.ISecretProtector"/>). In memory only when
+    /// it could not be decrypted (a file from another computer or user): kept as it is, with <see cref="PasswordLeftOut"/>.
+    /// </summary>
+    public string? ProtectedPassword { get; set; }
 
     /// <summary>
     /// The <see cref="Password"/> was left out of this copy (the one history keeps to convert failed files again): a

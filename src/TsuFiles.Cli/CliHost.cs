@@ -38,7 +38,8 @@ internal sealed class CliHost : IAsyncDisposable
     /// <param name="engines">Installer of the optional engines (tests pass one with their own folder and downloads).</param>
     public static CliHost Create(string? dataDirectory = null, EngineInstaller? engines = null)
     {
-        var store = new UserDataStore(dataDirectory ?? UserDataStore.DefaultDirectory);
+        var store = new UserDataStore(dataDirectory ?? UserDataStore.DefaultDirectory,
+            secrets: OperatingSystem.IsWindows() ? new TsuFiles.Platform.Windows.DpapiSecretProtector() : null);
         store.Load();
         EngineEnvironment.OwnCopies = new Dictionary<string, string>(store.Settings.EngineOwnCopies);
         EngineEnvironment.LibreOfficeForSlides = store.Settings.LibreOfficeForSlides;

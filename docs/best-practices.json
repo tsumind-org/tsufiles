@@ -333,8 +333,8 @@
    "The update signature is ECDSA P-256 only and carries no algorithm name; migration plan in section 5 of https://github.com/tsumind-org/tsufiles/blob/main/docs/THREAT_MODEL.md"
   ],
   "crypto_credential_agility": [
-   "Unmet",
-   "A PDF password the user saves in a preset is kept in the settings file with the other options, not in a separate store: https://github.com/tsumind-org/tsufiles/blob/main/docs/THREAT_MODEL.md section 6. The product holds no other credentials or private keys."
+   "Met",
+   "The only credential TsuFiles keeps is a PDF password a user saves in a preset, changed in the preset editor without rebuilding anything. On Windows the preset file holds it only encrypted for the user with DPAPI, tagged with the method and its version (dpapi:v1:) so the method can change, never as text; history and exported bundles never contain it: https://github.com/tsumind-org/tsufiles/blob/main/docs/THREAT_MODEL.md section 5.1. The product holds no other credentials or private keys."
   ],
   "crypto_used_network": [
    "Unmet",

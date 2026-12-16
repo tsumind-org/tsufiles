@@ -887,7 +887,7 @@
   "presets.watermark": "Hình mờ",
   "presets.watermark_hint": "ví dụ BẢN NHÁP",
   "presets.pdf_password": "Mật khẩu để mở",
-  "presets.pdf_password_hint": "Để trống nếu không cần. Mật khẩu được lưu cùng cấu hình sẵn, nên chỉ dùng cho loại tệp này. PDF/A không thể có mật khẩu, nên tùy chọn này tắt khi PDF/A được chọn.",
+  "presets.pdf_password_hint": "Để trống nếu không cần. Mật khẩu được lưu cùng cấu hình sẵn, mã hoá cho tài khoản Windows của bạn, nên chỉ dùng cho loại tệp này. PDF/A không thể có mật khẩu, nên tùy chọn này tắt khi PDF/A được chọn.",
   "presets.page_numbers": "Số trang (1 / 5 ở cuối trang)",
   "presets.combine_pages_hint": "Đặt mọi trang nối tiếp nhau từ trên xuống trong một ảnh duy nhất.\nKết quả quá dài được thu nhỏ theo giới hạn của định dạng (JPG 65.500 px, WebP 16.383 px).",
   "presets.combine_pages": "Xếp chồng các trang thành một ảnh dài (khi chuyển đổi PDF)",

@@ -36,7 +36,8 @@ public static class AppHost
                 : Path.Combine(dataDirectory, DataLocations.LegacyLogsFolderName)))
             .SetMinimumLevel(LogLevel.Information));
 
-        services.AddSingleton(sp => preloadedStore ?? new UserDataStore(dataDir, sp.GetRequiredService<ILogger<UserDataStore>>()));
+        services.AddSingleton(sp => preloadedStore ?? new UserDataStore(dataDir, sp.GetRequiredService<ILogger<UserDataStore>>(),
+            OperatingSystem.IsWindows() ? new DpapiSecretProtector() : null));
         services.AddSingleton<IPlatformServices>(_ =>
             OperatingSystem.IsWindows() ? new WindowsPlatformServices()
             : OperatingSystem.IsMacOS() ? new MacOSPlatformServices()

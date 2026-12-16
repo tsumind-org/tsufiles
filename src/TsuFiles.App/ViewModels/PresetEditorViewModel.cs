@@ -1018,7 +1018,11 @@ public sealed partial class PresetEditorViewModel : ObservableObject
         pdf.PageNumbers = ShowPdfBuild && PageNumbers;
         // PDF/A can't be encrypted, so the box is off while it is ticked.
         pdf.Password = ShowPdfBuild && !PdfA ? PdfPassword : "";
-        pdf.PasswordLeftOut = false;
+        // A password that couldn't be decrypted on this computer shows as an empty box: saving another change must not turn
+        // the preset into one that writes the PDF without a password. Typing one (or a target without) replaces it.
+        if (!ShowPdfBuild || PdfA || PdfPassword.Length > 0)
+            pdf.ProtectedPassword = null;
+        pdf.PasswordLeftOut = pdf.ProtectedPassword is not null;
         // Only where the option is shown, as with SaveEveryFrame below.
         pdf.Ocr = Recognizes;
         pdf.WordLayout = ShowWordLayout ? WordLayout.Value : PdfWordLayout.Flowing;
