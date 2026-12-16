@@ -36,7 +36,7 @@ only when the user asks, from their official sources, and checks a pinned SHA-25
 | Role | Who |
 | --- | --- |
 | Authors (committers) | Members of the TsuMIND GitHub organization with write access to this repository |
-| Reviewers | Repository maintainers. Every change reaches `main` through a pull request; the branch ruleset requires passing CI (build and tests on Windows and Linux, CodeQL, secret scanning, dependency review) |
+| Reviewers | Repository maintainers. Every change reaches `main` through a pull request; the branch ruleset requires an approving code owner review, the CI gate (Windows build and tests, format check) and secret scanning. CodeQL and a check for known-vulnerable dependencies also run on pull requests |
 | Approvers | Owners of the TsuMIND GitHub organization. Each signing request is approved manually, one release at a time |
 
 All team members use multi-factor authentication. Two-factor authentication is enforced for every member of the
