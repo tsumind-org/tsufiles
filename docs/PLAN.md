@@ -813,7 +813,7 @@ xanh bằng `workflow_dispatch`; phiếu BQ1 HOÀN THÀNH.
 Phát hiện 16/12 khi soạn advisory LO-0040: dự án gốc (nền của ta là 2.4.0) đã công bố 3 advisory vá ở 2.5.0 (16/11/2026) mà repo chưa chép:
 GHSA-x2fp-2ch7-5fvx (cao), GHSA-vq2m-qq38-mxx3 (= LO-0040, đã vá ở 26.12.1601), GHSA-vcp3-99h4-v3wx (trung bình). Các bản tới 26.12.1601 còn bị ảnh hưởng.
 
-- [ ] PR 1 (Setup, chạy quyền quản trị): xoá cây thư mục không đi theo junction/liên kết (`f607b78c`); Skia/HarfBuzz không để .NET giải nén ra
+- [x] (16/12, #350) PR 1 (Setup, chạy quyền quản trị): xoá cây thư mục không đi theo junction/liên kết (`f607b78c`); Skia/HarfBuzz không để .NET giải nén ra
       `%TEMP%\.net` (`23dac2c0`), DLL khác chỉ từ System32; test + thử thật trên runner Windows
 - [ ] PR 2 (bộ đọc tệp): ODS `64ff12b9`, bảng `92959d82`, thư mục lồng `70ed9afa`, MOBI `18ee0115`, gói nén lại `9894e09b`, ImageMagick `83098cd4`,
       PDFsharp `c8e4b30a`, danh sách concat FFmpeg `079eba94` + `f939438d`, test `7a6a1d6e` + `60a8b318`
