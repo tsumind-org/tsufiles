@@ -882,7 +882,7 @@ Nghiệm thu: `check-ma-goi.py` ĐẠT với bộ quy ước đã đồng bộ; 
 - [x] Lập kế hoạch + rà hồ sơ C1 (03/12/2026, phiếu HH1)
 - [x] (16/12, #338) C1 silver: soạn 43 câu trả lời vào `docs/best-practices.json`; độ phủ cả sản phẩm 83,1%, đo hằng tuần (`do-phu.yml`)
 - [ ] C1 silver, còn mở trước khi nộp (bảng ở `docs/best-practices.md`):
-  - [ ] Mật khẩu mở PDF trong cấu hình sẵn: mã hoá bằng DPAPI theo người dùng, chuyển đổi tệp cài đặt cũ, có test (`crypto_credential_agility`)
+  - [x] (16/12) Mật khẩu mở PDF trong cấu hình sẵn: mã hoá bằng DPAPI theo người dùng, chuyển đổi tệp cài đặt cũ, có test (`crypto_credential_agility`); ghi ghi chú phát hành ở bản kế
   - [ ] Chạy test menu Explorer (C) dưới AddressSanitizer (`dynamic_analysis_unsafe`)
   - [ ] So hai lần dựng cùng commit từng byte (`build_repeatable`)
   - [x] (16/12) `build/build-explorer-menu.ps1` nhận `CFLAGS`/`LDFLAGS` (`build_standard_variables`)

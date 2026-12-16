@@ -7,6 +7,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using TsuFiles.Core.Formats;
 using TsuFiles.Core.History;
+using TsuFiles.Core.Platform;
 using TsuFiles.Core.Presets;
 using TsuFiles.Core.Profiles;
 
@@ -19,10 +20,13 @@ public sealed class UserDataStore
 {
     private readonly ILogger _log;
     private readonly object _saveLock = new();
+    private readonly ISecretProtector? _secrets;
 
-    public UserDataStore(string directory, ILogger<UserDataStore>? log = null)
+    /// <param name="secrets">Encrypts the PDF passwords of presets on disk; null where the system has none (Linux, macOS).</param>
+    public UserDataStore(string directory, ILogger<UserDataStore>? log = null, ISecretProtector? secrets = null)
     {
         Directory = directory;
+        _secrets = secrets;
         _log = log ?? (ILogger)NullLogger.Instance;
     }
 
@@ -98,6 +102,8 @@ public sealed class UserDataStore
         Profiles = Read(ProfilesPath, TsuFilesJsonContext.Default.ListToolbarProfile) ?? BuiltInData.CreateProfiles();
         History = Read(HistoryPath, TsuFilesJsonContext.Default.ListHistoryEntry) ?? [];
 
+        var plainPasswords = OpenPasswords();
+
         var schema = Settings.SchemaVersion;
         SettingsMigrations.Apply(Settings);
         var libraryChanged = File.Exists(ProfilesPath) && SettingsMigrations.ApplyToLibrary(schema, Presets, Profiles);
@@ -106,11 +112,10 @@ public sealed class UserDataStore
         // Persist upgrades right away so they run once, even if the user never changes a setting.
         if (schema < AppSettings.CurrentSchemaVersion && File.Exists(SettingsPath))
             Write(SettingsPath, Settings, TsuFilesJsonContext.Default.AppSettings);
+        if (libraryChanged || plainPasswords)
+            WritePresets();
         if (libraryChanged)
-        {
-            Write(PresetsPath, Presets, TsuFilesJsonContext.Default.ListPreset);
             Write(ProfilesPath, Profiles, TsuFilesJsonContext.Default.ListToolbarProfile);
-        }
     }
 
     public void SaveSettings()
@@ -152,7 +157,7 @@ public sealed class UserDataStore
     public void SaveLibrary()
     {
         EnsureConsistency();
-        Write(PresetsPath, Presets, TsuFilesJsonContext.Default.ListPreset);
+        WritePresets();
         Write(ProfilesPath, Profiles, TsuFilesJsonContext.Default.ListToolbarProfile);
         LibraryChanged?.Invoke(this, EventArgs.Empty);
     }
@@ -289,6 +294,7 @@ public sealed class UserDataStore
         {
             // A path to a picture in someone else's bundle is not one of ours to open (a network share, say).
             preset.Image.ForgetBackdropPictures();
+            preset.Pdf.ProtectedPassword = null; // encrypted for another user: of no use here
             Presets.RemoveAll(p => p.Id == preset.Id);
             Presets.Add(preset);
         }
@@ -311,6 +317,57 @@ public sealed class UserDataStore
         }
         SaveLibrary();
         return bundle.Presets.Count + bundle.Profiles.Count;
+    }
+
+    /// <summary>
+    /// Decrypts the PDF passwords just read. One that can't be (the file came from another computer or user) stays
+    /// encrypted, and the preset refuses to write a PDF without it (<see cref="PdfOptions.PasswordLeftOut"/>).
+    /// </summary>
+    /// <returns>True when an older TsuFiles stored a password as text, so the file should be written again.</returns>
+    private bool OpenPasswords()
+    {
+        var plain = false;
+        foreach (var pdf in Presets.Select(p => p.Pdf).OfType<PdfOptions>())
+        {
+            if (string.IsNullOrEmpty(pdf.ProtectedPassword))
+            {
+                plain |= _secrets is not null && !string.IsNullOrEmpty(pdf.Password);
+            }
+            else if (_secrets?.Unprotect(pdf.ProtectedPassword) is { } password)
+            {
+                (pdf.Password, pdf.ProtectedPassword, pdf.PasswordLeftOut) = (password, null, false);
+            }
+            else
+            {
+                pdf.PasswordLeftOut = true;
+                _log.LogWarning("The PDF password of a preset could not be decrypted here; it has to be entered again");
+            }
+        }
+        return plain;
+    }
+
+    private void WritePresets() =>
+        Write(PresetsPath, _secrets is null ? Presets : Presets.Select(ForDisk).ToList(), TsuFilesJsonContext.Default.ListPreset);
+
+    /// <summary>
+    /// <paramref name="preset"/> as it goes to disk: its PDF password encrypted. PasswordLeftOut goes with it, so a
+    /// TsuFiles that doesn't know the encrypted password refuses the job instead of writing the PDF without one. When the
+    /// system can't encrypt it (a profile not loaded), it is written as text, as before, rather than lost: the preset would
+    /// otherwise stop working, and saving it again in the editor would make PDFs without a password. The next start
+    /// encrypts it.
+    /// </summary>
+    private Preset ForDisk(Preset preset)
+    {
+        if (string.IsNullOrEmpty(preset.Pdf.Password))
+            return preset;
+        if (_secrets!.Protect(preset.Pdf.Password) is not { } encrypted)
+        {
+            _log.LogWarning("The PDF password of a preset could not be encrypted; it is saved as before until the next start");
+            return preset;
+        }
+        var copy = preset.WithoutPassword(mark: true);
+        copy.Pdf.ProtectedPassword = encrypted;
+        return copy;
     }
 
     /// <summary>Removes dangling preset references and guarantees at least one mixed-selection profile.</summary>

@@ -154,12 +154,25 @@ do dự án upstream của chúng fuzz (nhiều dự án ở OSS-Fuzz); TsuFiles
   phát hành. Ghi quy trình vào `docs/vi/PHAT-HANH.md` lúc làm. Theo dõi ML-DSA (FIPS 204) để chuyển sang chữ ký lai khi
   .NET hỗ trợ ổn định trên mọi nền tảng phát hành.
 
+### 5.1. Mật khẩu mở PDF trong cấu hình sẵn
+
+Trên Windows, `presets.json` giữ mật khẩu mở PDF đã mã hoá bằng DPAPI theo người dùng (`CryptProtectData`, không hiện hộp
+thoại), dạng `dpapi:v1:<base64>` (tên thuật toán + phiên bản, đổi được về sau): chỉ đúng tài khoản Windows đó đọc lại được
+(trên máy đó; hồ sơ chuyển vùng/domain mang khoá DPAPI theo người dùng). Mật khẩu chỉ ở dạng rõ trong bộ nhớ. Tệp do bản cũ
+ghi dạng chữ thường được mã hoá ngay lần mở đầu tiên. DPAPI lỗi (hồ sơ người dùng chưa nạp) thì mật khẩu được ghi như bản cũ
+thay vì mất, và mã hoá lại ở lần mở sau. Tệp chép từ máy/tài khoản khác: mật khẩu không giải mã được, cấu hình từ chối tạo PDF
+thiếu mật khẩu (`error.pdf_password_elsewhere`) cho tới khi người dùng nhập lại. Lịch sử và gói xuất cấu hình sẵn không chứa
+mật khẩu ở dạng nào; zip "Xuất dữ liệu" chép nguyên `presets.json` nên mang bản đã mã hoá. Giới hạn: bản cũ (tới 26.12.1601)
+mở tệp mới thấy cấu hình có mật khẩu bị lược nên từ chối chạy, nhưng lưu lại trong trình sửa của bản cũ thì bỏ khoá; bản chữ
+thường cũ có thể còn trong `presets.json.broken` hay zip "Xuất dữ liệu" cũ.
+Bản Linux/macOS (tạm dừng, ADR-0008) chưa có kho tương đương nên vẫn giữ chữ thường trong tệp quyền 600; làm khi khôi phục nền tảng đó.
+Mã: `src/TsuFiles.Platform.Windows/DpapiSecretProtector.cs`, `UserDataStore.OpenPasswords`/`ForDisk`.
+
 ## 6. Rủi ro còn lại (chấp nhận có ghi lại)
 
 | Rủi ro | Lý do chấp nhận | Khi nào xử lý |
 | --- | --- | --- |
 | HTTP chưa mã hoá khi chia sẻ trong LAN | Phiên ngắn, duyệt từng thiết bị, chỉ mạng nội bộ | Khi bỏ chia sẻ HTTP để chỉ dùng Lotus Share (ADR-0004) |
-| Mật khẩu mở PDF đặt trong cấu hình sẵn nằm dạng chữ thường trong tệp cài đặt của người dùng | Giao diện báo rõ mật khẩu được lưu cùng cấu hình; lịch sử và gói xuất không chứa mật khẩu; tệp nằm trong hồ sơ người dùng Windows | Mã hoá bằng DPAPI theo người dùng (`docs/PLAN.md`, C1) |
 | Chưa có chứng thư Authenticode | Đã có chữ ký ECDSA riêng cho cập nhật; SignPath chưa đạt ngưỡng | Đo lại 01/2027 (STATE) |
 | Bản cập nhật của bản cài theo máy nằm ngoài Program Files, trong thư mục lẫn tệp khác hoặc dưới thư mục cha ai cũng sửa được | Chặn cập nhật thì bản vá bảo mật không tới máy; không đổi quyền thư mục có tệp của người dùng. Nhật ký cài đặt ghi cảnh báo; bản cài mới thì từ chối chỗ đó | Không có kế hoạch (ca hiếm) |
 | Cài song song với bản gốc dùng chung khoá registry/thư mục | Hard fork, bản gốc hiếm khi cùng máy | `docs/vi/KIEN-TRUC-BAO-MAT.md` mục 6 |

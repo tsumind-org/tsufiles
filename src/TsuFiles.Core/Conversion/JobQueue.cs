@@ -253,8 +253,9 @@ public sealed partial class JobQueue : IAsyncDisposable
     private async Task FinishPdfsAsync(Preset preset, IReadOnlyList<string> outputs, CancellationToken ct)
     {
         // A retry from history whose preset (and so its password) is gone: no PDF without the password it was meant to have.
+        // One encrypted for another computer or Windows user (a copied presets.json) is not there either.
         if (preset.Pdf.PasswordLeftOut && preset.Pdf.Password.Length == 0)
-            throw new ConversionRefusedException("error.pdf_password_gone");
+            throw new ConversionRefusedException(preset.Pdf.ProtectedPassword is null ? "error.pdf_password_gone" : "error.pdf_password_elsewhere");
         if (!preset.Pdf.FinishesPdf || _catalog.All.OfType<IPdfFinisher>().FirstOrDefault() is not { } finisher)
             return;
         foreach (var pdf in outputs.Where(o => FormatRegistry.Detect(o)?.Id == "pdf"))

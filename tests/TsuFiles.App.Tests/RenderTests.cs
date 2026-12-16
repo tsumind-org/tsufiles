@@ -1413,6 +1413,27 @@ public class RenderTests
         Assert.Equal("pässwörd", preset.Pdf.Password);
     }
 
+    [AvaloniaFact]
+    public void Preset_editor_keeps_a_password_it_cannot_read_until_one_is_typed()
+    {
+        TestServices.EnsureInitialized("vi");
+        var loc = AppHost.Get<TsuFiles.Core.Localization.ILocalizer>();
+        var preset = new TsuFiles.Core.Presets.Preset
+        {
+            TargetFormat = "pdf",
+            Name = "Locked",
+            Pdf = { ProtectedPassword = "dpapi:v1:AAAA", PasswordLeftOut = true },
+        };
+
+        var vm = new PresetEditorViewModel(preset, loc) { PageNumbers = true };
+        Assert.True(vm.Apply());
+        Assert.Equal(("dpapi:v1:AAAA", true), (preset.Pdf.ProtectedPassword, preset.Pdf.PasswordLeftOut));
+
+        vm.PdfPassword = "moi-1234";
+        Assert.True(vm.Apply());
+        Assert.Equal(("moi-1234", null, false), (preset.Pdf.Password, preset.Pdf.ProtectedPassword, preset.Pdf.PasswordLeftOut));
+    }
+
     [AvaloniaTheory]
     [InlineData("en")]
     [InlineData("ko")]
