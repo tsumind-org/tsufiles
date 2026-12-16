@@ -18,6 +18,10 @@
   pwsh build/build-explorer-menu.ps1
   pwsh build/build-explorer-menu.ps1 -Destination publish/win-x64 -Version 1.2.0
   pwsh build/build-explorer-menu.ps1 -Destination publish/win-arm64 -Architecture arm64
+  $env:CFLAGS = '-fstack-protector-strong'; pwsh build/build-explorer-menu.ps1
+
+  CFLAGS and LDFLAGS (whitespace-separated) are passed to zig cc after the script's own flags, so they add to or
+  override them; the script's -Werror stays unless CFLAGS says -Wno-error.
 #>
 [CmdletBinding()]
 param(
@@ -83,6 +87,12 @@ function Get-Zig {
     return $exe
 }
 
+# The standard CFLAGS / LDFLAGS a packager sets; none by default.
+function Split-Flags([string]$Flags) {
+    if ([string]::IsNullOrWhiteSpace($Flags)) { return @() }
+    return @($Flags.Trim() -split '\s+')
+}
+
 if (-not $Version) {
     $Version = ([xml](Get-Content (Join-Path $root 'Directory.Build.props'))).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
 }
@@ -107,15 +117,16 @@ $target = @{ 'x64' = 'x86_64-windows-gnu'; 'arm64' = 'aarch64-windows-gnu' }[$Ar
 # -nostdlib: no C runtime inside explorer.exe; the entry point is DllMain itself. -s strips symbols.
 $zigArgs = @('cc', '-target', $target, '-shared', '-O2', '-s', '-nostdlib', '-Wall', '-Wextra', '-Werror',
     '-isystem', (Join-Path (Split-Path $zig) 'lib\libc\include\any-windows-any'),
+    (Split-Flags $env:CFLAGS),
     (Join-Path $source 'TsuFilesExplorerMenu.c'), (Join-Path $source 'TsuFilesExplorerMenu.def'), $rc,
-    '-lkernel32', '-luser32', '-lole32', '-lshell32', '-lshlwapi', '-Wl,--entry=DllMain', '-o', $dll)
+    '-lkernel32', '-luser32', '-lole32', '-lshell32', '-lshlwapi', '-Wl,--entry=DllMain', (Split-Flags $env:LDFLAGS), '-o', $dll)
 # Under x64 emulation on Windows on ARM, zig cc now and then never finishes (it normally takes a minute or two there,
 # seconds on x64), which held CI until its two-hour limit. A run that takes far longer is stopped and tried again with
 # a cache of its own.
 $zigMinutes = 8
 for ($attempt = 1; ; $attempt++) {
     $start = [System.Diagnostics.ProcessStartInfo]::new($zig)
-    foreach ($argument in $zigArgs) { $start.ArgumentList.Add($argument) }
+    foreach ($argument in $zigArgs) { foreach ($one in @($argument)) { if ($one) { $start.ArgumentList.Add($one) } } }
     $start.UseShellExecute = $false
     $process = [System.Diagnostics.Process]::Start($start)
     if ($process.WaitForExit($zigMinutes * 60 * 1000)) {

@@ -280,6 +280,10 @@
    "Met",
    "A single MSBuild solution with explicit project references (TsuFiles.slnx)."
   ],
+  "build_standard_variables": [
+   "Met",
+   "The .NET projects build with MSBuild, which has no C compiler step. The only native code, the Explorer menu DLL, is compiled by build/build-explorer-menu.ps1, which passes CFLAGS and LDFLAGS from the environment to the compiler after its own flags: https://github.com/tsumind-org/tsufiles/blob/main/build/build-explorer-menu.ps1"
+  ],
   "installation_common": [
    "Met",
    "Scoop, or a Windows installer that also uninstalls: https://github.com/tsumind-org/tsufiles#readme"

@@ -121,7 +121,6 @@ Answers are in [`best-practices.json`](best-practices.json). Silver is **not rea
 | `crypto_credential_agility` | Unmet | PDF passwords saved in a preset need a store apart from the settings file (docs/PLAN.md, C1) |
 | `dynamic_analysis_unsafe` | Unmet | A test run of the C Explorer menu extension under AddressSanitizer |
 | `build_repeatable` | not answered | Two builds of the same commit compared byte for byte |
-| `build_standard_variables` | not answered | `build/build-explorer-menu.ps1` does not read `CFLAGS`/`LDFLAGS` |
 
 `test_statement_coverage80` is met: 83.1% on 16/12/2026 (Windows CI, all .NET code; the small C Explorer menu module is not measured).
 
