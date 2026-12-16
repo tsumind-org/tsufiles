@@ -1,10 +1,7 @@
 {
-  "nguon": [
-    "https://github.com/KnifeLemon/Filee",
-    "https://github.com/tsumind-org/tsufiles"
-  ],
+  "nguonGoc": "https://github.com/KnifeLemon/Filee",
   "tacGia": {
-    "commit": 662,
+    "commit": 671,
     "taiKhoan": [
       "nguyentrangtinhsu",
       "tsudev-tsudev",
@@ -14,20 +11,22 @@
   "dongTacGia": {
     "id": 13937016,
     "login": "KnifeLemon",
+    "hoSo": "https://github.com/KnifeLemon",
     "commit": {
-      "goc": 1988,
+      "goc": 2116,
       "tsufiles": 1363
     },
     "ten": "Myeonggu Kim",
     "anh": "/anh/tac-gia/13937016.png"
   },
-  "soNguoiDongGop": 85,
+  "soNguoiDongGop": 92,
   "nguoiDongGop": [
     {
       "id": 153299123,
       "login": "adnan-bhaldar",
+      "hoSo": "https://github.com/adnan-bhaldar",
       "commit": {
-        "goc": 286,
+        "goc": 298,
         "tsufiles": 181
       },
       "ten": "Adnan Bhaldar",
@@ -36,8 +35,9 @@
     {
       "id": 168519979,
       "login": "cre8ive-marketing",
+      "hoSo": "https://github.com/cre8ive-marketing",
       "commit": {
-        "goc": 161,
+        "goc": 192,
         "tsufiles": 114
       },
       "ten": "Cre8ive Marketing",
@@ -46,8 +46,9 @@
     {
       "id": 180237232,
       "login": "SeoJCalive",
+      "hoSo": "https://github.com/SeoJCalive",
       "commit": {
-        "goc": 126,
+        "goc": 127,
         "tsufiles": 104
       },
       "ten": "1e8Doggy",
@@ -56,8 +57,9 @@
     {
       "id": 234531296,
       "login": "lightscape-jm",
+      "hoSo": "https://github.com/lightscape-jm",
       "commit": {
-        "goc": 105,
+        "goc": 111,
         "tsufiles": 40
       },
       "ten": "Jeff Mottle",
@@ -66,16 +68,29 @@
     {
       "id": 228027721,
       "login": "Marouane-elfadli",
+      "hoSo": "https://github.com/Marouane-elfadli",
       "commit": {
-        "goc": 79,
+        "goc": 81,
         "tsufiles": 56
       },
       "ten": "marouane el fadli",
       "anh": "/anh/tac-gia/228027721.jpg"
     },
     {
+      "id": 128176424,
+      "login": "YusufMntm",
+      "hoSo": "https://github.com/YusufMntm",
+      "commit": {
+        "goc": 136,
+        "tsufiles": 0
+      },
+      "ten": "Yusuf MANTAM",
+      "anh": "/anh/tac-gia/128176424.png"
+    },
+    {
       "id": 11444904,
       "login": "Blackspirits",
+      "hoSo": "https://github.com/Blackspirits",
       "commit": {
         "goc": 59,
         "tsufiles": 59
@@ -84,18 +99,9 @@
       "anh": "/anh/tac-gia/11444904.jpg"
     },
     {
-      "id": 128176424,
-      "login": "YusufMntm",
-      "commit": {
-        "goc": 100,
-        "tsufiles": 0
-      },
-      "ten": "Yusuf MANTAM",
-      "anh": "/anh/tac-gia/128176424.png"
-    },
-    {
       "id": 61928763,
       "login": "gtxPrime",
+      "hoSo": "https://github.com/gtxPrime",
       "commit": {
         "goc": 42,
         "tsufiles": 42
@@ -106,6 +112,7 @@
     {
       "id": 152961571,
       "login": "gianabif14",
+      "hoSo": "https://github.com/gianabif14",
       "commit": {
         "goc": 33,
         "tsufiles": 33
@@ -116,6 +123,7 @@
     {
       "id": 84403078,
       "login": "rohitLovesKrishna",
+      "hoSo": "https://github.com/rohitLovesKrishna",
       "commit": {
         "goc": 34,
         "tsufiles": 30
@@ -126,6 +134,7 @@
     {
       "id": 95626020,
       "login": "Tatto05",
+      "hoSo": "https://github.com/Tatto05",
       "commit": {
         "goc": 26,
         "tsufiles": 26
@@ -136,6 +145,7 @@
     {
       "id": 42956795,
       "login": "arielsrossi",
+      "hoSo": "https://github.com/arielsrossi",
       "commit": {
         "goc": 21,
         "tsufiles": 21
@@ -146,6 +156,7 @@
     {
       "id": 174914134,
       "login": "Perricheno",
+      "hoSo": "https://github.com/Perricheno",
       "commit": {
         "goc": 20,
         "tsufiles": 20
@@ -156,16 +167,29 @@
     {
       "id": 222025665,
       "login": "Feraris20",
+      "hoSo": "https://github.com/Feraris20",
       "commit": {
-        "goc": 24,
+        "goc": 29,
         "tsufiles": 6
       },
       "ten": "Feraris20",
       "anh": "/anh/tac-gia/222025665.png"
     },
     {
+      "id": 41564379,
+      "login": "Ugoyo",
+      "hoSo": "https://github.com/Ugoyo",
+      "commit": {
+        "goc": 35,
+        "tsufiles": 0
+      },
+      "ten": "Ugo SIMON",
+      "anh": "/anh/tac-gia/41564379.png"
+    },
+    {
       "id": 16633480,
       "login": "Mustafa1p",
+      "hoSo": "https://github.com/Mustafa1p",
       "commit": {
         "goc": 15,
         "tsufiles": 15
@@ -176,6 +200,7 @@
     {
       "id": 195990789,
       "login": "Stamina9",
+      "hoSo": "https://github.com/Stamina9",
       "commit": {
         "goc": 15,
         "tsufiles": 13
@@ -184,18 +209,9 @@
       "anh": "/anh/tac-gia/195990789.jpg"
     },
     {
-      "id": 41564379,
-      "login": "Ugoyo",
-      "commit": {
-        "goc": 28,
-        "tsufiles": 0
-      },
-      "ten": "Ugo SIMON",
-      "anh": "/anh/tac-gia/41564379.png"
-    },
-    {
       "id": 1078556,
       "login": "smjrifle",
+      "hoSo": "https://github.com/smjrifle",
       "commit": {
         "goc": 13,
         "tsufiles": 13
@@ -206,6 +222,7 @@
     {
       "id": 107137294,
       "login": "flexeykinDev",
+      "hoSo": "https://github.com/flexeykinDev",
       "commit": {
         "goc": 11,
         "tsufiles": 11
@@ -214,8 +231,20 @@
       "anh": "/anh/tac-gia/107137294.jpg"
     },
     {
+      "id": 111563519,
+      "login": "RionHwang0",
+      "hoSo": "https://github.com/RionHwang0",
+      "commit": {
+        "goc": 21,
+        "tsufiles": 0
+      },
+      "ten": "Rion Hwang",
+      "anh": "/anh/tac-gia/111563519.png"
+    },
+    {
       "id": 190297702,
       "login": "yavuzmeteafsar",
+      "hoSo": "https://github.com/yavuzmeteafsar",
       "commit": {
         "goc": 12,
         "tsufiles": 7
@@ -226,6 +255,7 @@
     {
       "id": 182499274,
       "login": "Alenbosh",
+      "hoSo": "https://github.com/Alenbosh",
       "commit": {
         "goc": 10,
         "tsufiles": 7
@@ -234,18 +264,9 @@
       "anh": "/anh/tac-gia/182499274.png"
     },
     {
-      "id": 111563519,
-      "login": "RionHwang0",
-      "commit": {
-        "goc": 16,
-        "tsufiles": 0
-      },
-      "ten": "Rion Hwang",
-      "anh": "/anh/tac-gia/111563519.png"
-    },
-    {
       "id": 48661966,
       "login": "mohamedelghazali",
+      "hoSo": "https://github.com/mohamedelghazali",
       "commit": {
         "goc": 15,
         "tsufiles": 0
@@ -256,6 +277,7 @@
     {
       "id": 202804169,
       "login": "1644ye",
+      "hoSo": "https://github.com/1644ye",
       "commit": {
         "goc": 7,
         "tsufiles": 7
@@ -266,6 +288,7 @@
     {
       "id": 132911026,
       "login": "AzrielTheHellrazor",
+      "hoSo": "https://github.com/AzrielTheHellrazor",
       "commit": {
         "goc": 7,
         "tsufiles": 7
@@ -274,8 +297,20 @@
       "anh": "/anh/tac-gia/132911026.jpg"
     },
     {
+      "id": 177948574,
+      "login": "HarryHeYu",
+      "hoSo": "https://github.com/HarryHeYu",
+      "commit": {
+        "goc": 14,
+        "tsufiles": 0
+      },
+      "ten": "何禹壕",
+      "anh": "/anh/tac-gia/177948574.jpg"
+    },
+    {
       "id": 57872034,
       "login": "mahaveergurjar",
+      "hoSo": "https://github.com/mahaveergurjar",
       "commit": {
         "goc": 6,
         "tsufiles": 6
@@ -286,6 +321,7 @@
     {
       "id": 96926757,
       "login": "nimazerobit",
+      "hoSo": "https://github.com/nimazerobit",
       "commit": {
         "goc": 6,
         "tsufiles": 6
@@ -294,8 +330,20 @@
       "anh": "/anh/tac-gia/96926757.jpg"
     },
     {
+      "id": 167604506,
+      "login": "sharaj-shreyas",
+      "hoSo": "https://github.com/sharaj-shreyas",
+      "commit": {
+        "goc": 12,
+        "tsufiles": 0
+      },
+      "ten": "Sharaj Shreyas",
+      "anh": "/anh/tac-gia/167604506.jpg"
+    },
+    {
       "id": 134874017,
       "login": "amanvir-singh",
+      "hoSo": "https://github.com/amanvir-singh",
       "commit": {
         "goc": 5,
         "tsufiles": 5
@@ -306,6 +354,7 @@
     {
       "id": 65463913,
       "login": "fluentmoheshwar",
+      "hoSo": "https://github.com/fluentmoheshwar",
       "commit": {
         "goc": 5,
         "tsufiles": 5
@@ -316,6 +365,7 @@
     {
       "id": 26645712,
       "login": "ltsammy",
+      "hoSo": "https://github.com/ltsammy",
       "commit": {
         "goc": 10,
         "tsufiles": 0
@@ -326,6 +376,7 @@
     {
       "id": 79605208,
       "login": "PramudithaN",
+      "hoSo": "https://github.com/PramudithaN",
       "commit": {
         "goc": 10,
         "tsufiles": 0
@@ -336,6 +387,7 @@
     {
       "id": 162600900,
       "login": "choksi2212",
+      "hoSo": "https://github.com/choksi2212",
       "commit": {
         "goc": 4,
         "tsufiles": 4
@@ -346,6 +398,7 @@
     {
       "id": 245494865,
       "login": "devohmycode",
+      "hoSo": "https://github.com/devohmycode",
       "commit": {
         "goc": 4,
         "tsufiles": 4
@@ -356,6 +409,7 @@
     {
       "id": 88694166,
       "login": "KAPPI1925",
+      "hoSo": "https://github.com/KAPPI1925",
       "commit": {
         "goc": 4,
         "tsufiles": 4
@@ -366,6 +420,7 @@
     {
       "id": 61956680,
       "login": "LouisChen-TW",
+      "hoSo": "https://github.com/LouisChen-TW",
       "commit": {
         "goc": 4,
         "tsufiles": 4
@@ -376,6 +431,7 @@
     {
       "id": 7658026,
       "login": "pleguen",
+      "hoSo": "https://github.com/pleguen",
       "commit": {
         "goc": 4,
         "tsufiles": 4
@@ -386,6 +442,7 @@
     {
       "id": 222959247,
       "login": "Saad-elnagar",
+      "hoSo": "https://github.com/Saad-elnagar",
       "commit": {
         "goc": 4,
         "tsufiles": 4
@@ -396,6 +453,7 @@
     {
       "id": 124468925,
       "login": "Armone0",
+      "hoSo": "https://github.com/Armone0",
       "commit": {
         "goc": 3,
         "tsufiles": 3
@@ -406,6 +464,7 @@
     {
       "id": 160726565,
       "login": "ashishpavan1819",
+      "hoSo": "https://github.com/ashishpavan1819",
       "commit": {
         "goc": 6,
         "tsufiles": 0
@@ -416,6 +475,7 @@
     {
       "id": 311959550,
       "login": "Frotart",
+      "hoSo": "https://github.com/Frotart",
       "commit": {
         "goc": 6,
         "tsufiles": 0
@@ -426,6 +486,7 @@
     {
       "id": 15892411,
       "login": "mendax-iitm",
+      "hoSo": "https://github.com/mendax-iitm",
       "commit": {
         "goc": 3,
         "tsufiles": 3
@@ -436,6 +497,7 @@
     {
       "id": 264851452,
       "login": "yanscholze",
+      "hoSo": "https://github.com/yanscholze",
       "commit": {
         "goc": 3,
         "tsufiles": 3
@@ -446,6 +508,7 @@
     {
       "id": 113895247,
       "login": "AkiVonAkira",
+      "hoSo": "https://github.com/AkiVonAkira",
       "commit": {
         "goc": 2,
         "tsufiles": 2
@@ -456,6 +519,7 @@
     {
       "id": 64429409,
       "login": "IPedrax",
+      "hoSo": "https://github.com/IPedrax",
       "commit": {
         "goc": 2,
         "tsufiles": 2
@@ -466,6 +530,7 @@
     {
       "id": 101616132,
       "login": "MMNHHK",
+      "hoSo": "https://github.com/MMNHHK",
       "commit": {
         "goc": 2,
         "tsufiles": 2
@@ -476,6 +541,7 @@
     {
       "id": 75166987,
       "login": "Nitjsefnie",
+      "hoSo": "https://github.com/Nitjsefnie",
       "commit": {
         "goc": 2,
         "tsufiles": 2
@@ -486,6 +552,7 @@
     {
       "id": 172928065,
       "login": "raulsokacheski",
+      "hoSo": "https://github.com/raulsokacheski",
       "commit": {
         "goc": 2,
         "tsufiles": 2
@@ -496,6 +563,7 @@
     {
       "id": 180141406,
       "login": "Sadeepa11",
+      "hoSo": "https://github.com/Sadeepa11",
       "commit": {
         "goc": 2,
         "tsufiles": 2
@@ -506,6 +574,7 @@
     {
       "id": 174009190,
       "login": "sh-ayu",
+      "hoSo": "https://github.com/sh-ayu",
       "commit": {
         "goc": 2,
         "tsufiles": 2
@@ -516,6 +585,7 @@
     {
       "id": 8458911,
       "login": "skyhilam",
+      "hoSo": "https://github.com/skyhilam",
       "commit": {
         "goc": 2,
         "tsufiles": 2
@@ -526,6 +596,7 @@
     {
       "id": 203541788,
       "login": "Sudo-Bannawat",
+      "hoSo": "https://github.com/Sudo-Bannawat",
       "commit": {
         "goc": 2,
         "tsufiles": 2
@@ -536,6 +607,7 @@
     {
       "id": 9565322,
       "login": "wavever",
+      "hoSo": "https://github.com/wavever",
       "commit": {
         "goc": 2,
         "tsufiles": 2
@@ -546,6 +618,7 @@
     {
       "id": 41006577,
       "login": "adgjmptw2",
+      "hoSo": "https://github.com/adgjmptw2",
       "commit": {
         "goc": 3,
         "tsufiles": 0
@@ -554,8 +627,20 @@
       "anh": "/anh/tac-gia/41006577.png"
     },
     {
+      "id": 183516038,
+      "login": "Harsha754-ml",
+      "hoSo": "https://github.com/Harsha754-ml",
+      "commit": {
+        "goc": 3,
+        "tsufiles": 0
+      },
+      "ten": "Katta HarshaVardhan",
+      "anh": "/anh/tac-gia/183516038.jpg"
+    },
+    {
       "id": 15842542,
       "login": "zhangkom",
+      "hoSo": "https://github.com/zhangkom",
       "commit": {
         "goc": 3,
         "tsufiles": 0
@@ -566,6 +651,7 @@
     {
       "id": 277483682,
       "login": "allamitsamara-cmd",
+      "hoSo": "https://github.com/allamitsamara-cmd",
       "commit": {
         "goc": 1,
         "tsufiles": 1
@@ -576,6 +662,7 @@
     {
       "id": 108870453,
       "login": "amebaleon",
+      "hoSo": "https://github.com/amebaleon",
       "commit": {
         "goc": 1,
         "tsufiles": 1
@@ -586,6 +673,7 @@
     {
       "id": 214590287,
       "login": "Bddgc",
+      "hoSo": "https://github.com/Bddgc",
       "commit": {
         "goc": 1,
         "tsufiles": 1
@@ -596,6 +684,7 @@
     {
       "id": 169967362,
       "login": "Bortlesboat",
+      "hoSo": "https://github.com/Bortlesboat",
       "commit": {
         "goc": 1,
         "tsufiles": 1
@@ -606,6 +695,7 @@
     {
       "id": 243224260,
       "login": "Cafunw",
+      "hoSo": "https://github.com/Cafunw",
       "commit": {
         "goc": 1,
         "tsufiles": 1
@@ -616,6 +706,7 @@
     {
       "id": 206608076,
       "login": "danielcastro-dev",
+      "hoSo": "https://github.com/danielcastro-dev",
       "commit": {
         "goc": 1,
         "tsufiles": 1
@@ -626,6 +717,7 @@
     {
       "id": 338289513,
       "login": "deinzooshop",
+      "hoSo": "https://github.com/deinzooshop",
       "commit": {
         "goc": 1,
         "tsufiles": 1
@@ -636,6 +728,7 @@
     {
       "id": 57869841,
       "login": "dinhkarate",
+      "hoSo": "https://github.com/dinhkarate",
       "commit": {
         "goc": 1,
         "tsufiles": 1
@@ -646,6 +739,7 @@
     {
       "id": 333511143,
       "login": "eric-gpu",
+      "hoSo": "https://github.com/eric-gpu",
       "commit": {
         "goc": 2,
         "tsufiles": 0
@@ -656,6 +750,7 @@
     {
       "id": 174030451,
       "login": "ganeshmshetty",
+      "hoSo": "https://github.com/ganeshmshetty",
       "commit": {
         "goc": 1,
         "tsufiles": 1
@@ -666,6 +761,7 @@
     {
       "id": 191225580,
       "login": "leishifu666",
+      "hoSo": "https://github.com/leishifu666",
       "commit": {
         "goc": 1,
         "tsufiles": 1
@@ -676,6 +772,7 @@
     {
       "id": 252238345,
       "login": "manish0467",
+      "hoSo": "https://github.com/manish0467",
       "commit": {
         "goc": 2,
         "tsufiles": 0
@@ -686,6 +783,7 @@
     {
       "id": 47145541,
       "login": "mertkayacs",
+      "hoSo": "https://github.com/mertkayacs",
       "commit": {
         "goc": 1,
         "tsufiles": 1
@@ -696,6 +794,7 @@
     {
       "id": 145819361,
       "login": "senthan-07",
+      "hoSo": "https://github.com/senthan-07",
       "commit": {
         "goc": 2,
         "tsufiles": 0
@@ -704,8 +803,20 @@
       "anh": "/anh/tac-gia/145819361.png"
     },
     {
+      "id": 33375656,
+      "login": "StatTark",
+      "hoSo": "https://github.com/StatTark",
+      "commit": {
+        "goc": 2,
+        "tsufiles": 0
+      },
+      "ten": "Ahmet Tarık Şahin",
+      "anh": "/anh/tac-gia/33375656.jpg"
+    },
+    {
       "id": 71001425,
       "login": "SunGang-pine",
+      "hoSo": "https://github.com/SunGang-pine",
       "commit": {
         "goc": 1,
         "tsufiles": 1
@@ -714,8 +825,20 @@
       "anh": "/anh/tac-gia/71001425.jpg"
     },
     {
+      "id": 133395782,
+      "login": "thegr8dooma",
+      "hoSo": "https://github.com/thegr8dooma",
+      "commit": {
+        "goc": 2,
+        "tsufiles": 0
+      },
+      "ten": "Adham Gadelrab",
+      "anh": "/anh/tac-gia/133395782.jpg"
+    },
+    {
       "id": 19848057,
       "login": "yoamzil",
+      "hoSo": "https://github.com/yoamzil",
       "commit": {
         "goc": 1,
         "tsufiles": 1
@@ -726,6 +849,7 @@
     {
       "id": 190391956,
       "login": "AkshatPal2007",
+      "hoSo": "https://github.com/AkshatPal2007",
       "commit": {
         "goc": 1,
         "tsufiles": 0
@@ -734,8 +858,20 @@
       "anh": "/anh/tac-gia/190391956.png"
     },
     {
+      "id": 191352878,
+      "login": "BravoSignal",
+      "hoSo": "https://github.com/BravoSignal",
+      "commit": {
+        "goc": 1,
+        "tsufiles": 0
+      },
+      "ten": "Bennet Elser",
+      "anh": "/anh/tac-gia/191352878.png"
+    },
+    {
       "id": 338274588,
       "login": "collodev21",
+      "hoSo": "https://github.com/collodev21",
       "commit": {
         "goc": 1,
         "tsufiles": 0
@@ -746,6 +882,7 @@
     {
       "id": 91363952,
       "login": "dal1wg",
+      "hoSo": "https://github.com/dal1wg",
       "commit": {
         "goc": 1,
         "tsufiles": 0
@@ -754,8 +891,20 @@
       "anh": "/anh/tac-gia/91363952.png"
     },
     {
+      "id": 94656866,
+      "login": "EntoncesRMFC",
+      "hoSo": "https://github.com/EntoncesRMFC",
+      "commit": {
+        "goc": 1,
+        "tsufiles": 0
+      },
+      "ten": "EntoncesRMFC",
+      "anh": "/anh/tac-gia/94656866.png"
+    },
+    {
       "id": 140976895,
       "login": "Golden007-prog",
+      "hoSo": "https://github.com/Golden007-prog",
       "commit": {
         "goc": 1,
         "tsufiles": 0
@@ -766,6 +915,7 @@
     {
       "id": 98260570,
       "login": "ibrahimx03",
+      "hoSo": "https://github.com/ibrahimx03",
       "commit": {
         "goc": 1,
         "tsufiles": 0
@@ -774,8 +924,20 @@
       "anh": "/anh/tac-gia/98260570.jpg"
     },
     {
+      "id": 131962743,
+      "login": "itzsaad09",
+      "hoSo": "https://github.com/itzsaad09",
+      "commit": {
+        "goc": 1,
+        "tsufiles": 0
+      },
+      "ten": "Hafiz Muhammad Saad",
+      "anh": "/anh/tac-gia/131962743.png"
+    },
+    {
       "id": 185342584,
       "login": "Jaisuryan-web",
+      "hoSo": "https://github.com/Jaisuryan-web",
       "commit": {
         "goc": 1,
         "tsufiles": 0
@@ -786,6 +948,7 @@
     {
       "id": 160479206,
       "login": "lingyicute",
+      "hoSo": "https://github.com/lingyicute",
       "commit": {
         "goc": 1,
         "tsufiles": 0
@@ -796,6 +959,7 @@
     {
       "id": 5303241,
       "login": "MANICX100",
+      "hoSo": "https://github.com/MANICX100",
       "commit": {
         "goc": 1,
         "tsufiles": 0
@@ -806,6 +970,7 @@
     {
       "id": 283240542,
       "login": "prodbysanya",
+      "hoSo": "https://github.com/prodbysanya",
       "commit": {
         "goc": 1,
         "tsufiles": 0
@@ -816,6 +981,7 @@
     {
       "id": 363503290,
       "login": "RubberDuck-OpenSourceTeam",
+      "hoSo": "https://github.com/RubberDuck-OpenSourceTeam",
       "commit": {
         "goc": 1,
         "tsufiles": 0
@@ -824,18 +990,9 @@
       "anh": "/anh/tac-gia/363503290.png"
     },
     {
-      "id": 33375656,
-      "login": "StatTark",
-      "commit": {
-        "goc": 1,
-        "tsufiles": 0
-      },
-      "ten": "Ahmet Tarık Şahin",
-      "anh": "/anh/tac-gia/33375656.jpg"
-    },
-    {
       "id": 96289295,
       "login": "trungduc22",
+      "hoSo": "https://github.com/trungduc22",
       "commit": {
         "goc": 1,
         "tsufiles": 0
@@ -846,6 +1003,7 @@
     {
       "id": 178170117,
       "login": "wskakuj",
+      "hoSo": "https://github.com/wskakuj",
       "commit": {
         "goc": 1,
         "tsufiles": 0
@@ -856,6 +1014,7 @@
     {
       "id": 137247239,
       "login": "xGARIDx",
+      "hoSo": "https://github.com/xGARIDx",
       "commit": {
         "goc": 1,
         "tsufiles": 0
@@ -866,37 +1025,38 @@
   ],
   "phienBan": [
     {
+      "tag": "v26.12.1601",
+      "ngay": "16/12/2026",
+      "moiNhat": true,
+      "thuNghiem": false
+    },
+    {
       "tag": "v26.12.1401",
       "ngay": "14/12/2026",
-      "url": "https://github.com/tsumind-org/tsufiles/releases/tag/v26.12.1401",
-      "moiNhat": true,
+      "moiNhat": false,
       "thuNghiem": false
     },
     {
       "tag": "v26.12.1201",
       "ngay": "12/12/2026",
-      "url": "https://github.com/tsumind-org/tsufiles/releases/tag/v26.12.1201",
       "moiNhat": false,
       "thuNghiem": false
     },
     {
       "tag": "v26.12.1101",
       "ngay": "11/12/2026",
-      "url": "https://github.com/tsumind-org/tsufiles/releases/tag/v26.12.1101",
       "moiNhat": false,
       "thuNghiem": false
     },
     {
       "tag": "v2.4.1-vn.1",
       "ngay": "14/11/2026",
-      "url": "https://github.com/tsumind-org/tsufiles/releases/tag/v2.4.1-vn.1",
       "moiNhat": false,
       "thuNghiem": false
     },
     {
       "tag": "v2.4.0-vn.1",
       "ngay": "11/11/2026",
-      "url": "https://github.com/tsumind-org/tsufiles/releases/tag/v2.4.0-vn.1",
       "moiNhat": false,
       "thuNghiem": false
     }

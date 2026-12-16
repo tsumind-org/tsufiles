@@ -351,7 +351,6 @@ public sealed class Installer(SetupContext context, SetupPayload payload)
         const string key = SetupNames.UninstallKey;
         var version = payload.Manifest.Version;
         var uninstaller = Path.Combine(folder, SetupNames.UninstallerExe);
-        var repository = SetupInfo.RepositoryUrl.TrimEnd('/');
         Registry.DeleteKey(hive, key);
         Registry.SetString(hive, key, "DisplayName", SetupNames.DisplayName); // TsuFiles: tên hiển thị
         Registry.SetString(hive, key, "DisplayVersion", version);
@@ -360,9 +359,10 @@ public sealed class Installer(SetupContext context, SetupPayload payload)
         Registry.SetString(hive, key, "InstallLocation", folder + Path.DirectorySeparatorChar);
         Registry.SetString(hive, key, "UninstallString", SetupOptions.Quote(uninstaller));
         Registry.SetString(hive, key, "QuietUninstallString", SetupOptions.Quote(uninstaller) + " /VERYSILENT /SUPPRESSMSGBOXES /NORESTART");
-        Registry.SetString(hive, key, "URLInfoAbout", repository);
-        Registry.SetString(hive, key, "HelpLink", repository + "/issues");
-        Registry.SetString(hive, key, "URLUpdateInfo", repository + "/releases");
+        // HD-0220: "Apps & features" links to the product website, never to the GitHub repository.
+        Registry.SetString(hive, key, "URLInfoAbout", SetupInfo.WebsiteUrl);
+        Registry.SetString(hive, key, "HelpLink", SetupInfo.FeedbackPageUrl);
+        Registry.SetString(hive, key, "URLUpdateInfo", SetupInfo.DownloadPageUrl);
         Registry.SetString(hive, key, "InstallDate", DateTime.Now.ToString("yyyyMMdd", global::System.Globalization.CultureInfo.InvariantCulture));
         Registry.SetNumber(hive, key, "NoModify", 1);
         Registry.SetNumber(hive, key, "NoRepair", 1);

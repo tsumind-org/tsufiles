@@ -1,6 +1,6 @@
 ---
 import Trang from '../layouts/Trang.astro';
-import { banMoiNhat, laBoCaiWindows, NEN_TANG, RELEASES_URL, REPO, REPO_URL, TEP_SUMS } from '../lib/noi-dung';
+import { banMoiNhat, laBoCaiWindows, NEN_TANG, TEP_SUMS } from '../lib/noi-dung';
 // Sinh lúc build bởi scripts/cai-bang-lenh.mjs từ catalog của các kho gói (phiếu 20261114-02) - không sửa tay.
 import caiBangLenh from '../data/cai-bang-lenh.generated.json';
 
@@ -34,14 +34,13 @@ const sums = ban?.tepSums.some((s) => s.ten === TEP_SUMS) ? TEP_SUMS : 'tsudev-f
       {ban ? (
         <>
           <h1>Tải TsuFiles {ban.phienBan}</h1>
-          <p>Phát hành ngày {ban.ngay}. Mọi gói được GitHub Actions build từ mã nguồn công khai; trang này chỉ dẫn tới <a href={ban.url} target="_blank" rel="noopener noreferrer">trang phát hành trên GitHub</a>, không lưu bản sao.</p>
+          <p>Phát hành ngày {ban.ngay}. Mọi gói được GitHub Actions build từ mã nguồn công khai; nút Tải về lấy tệp gốc của bản phát hành, trang này không lưu bản sao. Thay đổi của bản này ở <a href="/nhat-ky/">Nhật ký thay đổi</a>.</p>
         </>
       ) : (
         <>
           <h1>Tải TsuFiles</h1>
           <div class="chu-y">
-            <p><strong>Bản phát hành đầu tiên đang được chuẩn bị.</strong> Khi có, danh sách gói kèm mã SHA-256 sẽ hiện ngay tại đây và ở <a href={RELEASES_URL} target="_blank" rel="noopener noreferrer">trang phát hành trên GitHub</a>.</p>
-            <p>Trong lúc chờ, bạn có thể tự build từ <a href={REPO_URL} target="_blank" rel="noopener noreferrer">mã nguồn</a> (cần .NET SDK 10), hoặc theo dõi repo trên GitHub (Watch, chọn Releases) để được báo khi có bản mới.</p>
+            <p><strong>Chưa lấy được danh sách gói.</strong> Danh sách gói kèm mã SHA-256 sẽ hiện ngay tại đây; xin quay lại sau ít phút.</p>
           </div>
         </>
       )}
@@ -104,7 +103,7 @@ const sums = ban?.tepSums.some((s) => s.ten === TEP_SUMS) ? TEP_SUMS : 'tsudev-f
       <p>Git Bash hoặc WSL (đặt tệp SHA256SUMS cùng thư mục):</p>
       <pre tabindex="0"><code>{`sha256sum -c --ignore-missing ${sums}`}</code></pre>
       <div class="chu-y">
-        <p><strong>Chỉ tải từ trang này hoặc từ <a href={`${REPO_URL}/releases`} target="_blank" rel="noopener noreferrer">github.com/{REPO}</a>.</strong> Mọi trang khác tự xưng "bản chính thức" đều không liên quan tới TsuMIND.</p>
+        <p><strong>Chỉ tải từ trang này hoặc bằng lệnh cài ở trên.</strong> Mọi trang khác tự xưng "bản chính thức" đều không liên quan tới TsuMIND.</p>
         <p>Bản Windows hiện chưa có chứng thư Authenticode nên SmartScreen có thể cảnh báo ở lần chạy đầu: chọn <em>Thông tin thêm</em>, rồi <em>Vẫn chạy</em> sau khi đã kiểm SHA-256. Trình cập nhật chỉ nhận bản phát hành ký bằng khóa của TsuFiles; tệp tải từ nơi khác bị từ chối. Quy trình ký mã Windows: <a href="/code-signing-policy/" lang="en">Code signing policy</a>.</p>
       </div>
 
@@ -119,7 +118,7 @@ const sums = ban?.tepSums.some((s) => s.ten === TEP_SUMS) ? TEP_SUMS : 'tsudev-f
       <p>Ứng dụng không mở (không cửa sổ, không báo lỗi) trên Windows 10 lâu ngày chưa cập nhật? Xem <a href="/huong-dan/#khong-mo-duoc-tren-windows">cách xử lý</a>.</p>
 
       <h2 id="cap-nhat">Cập nhật</h2>
-      <p>TsuFiles tự báo khi có bản mới trong menu và tự cập nhật, giữ nguyên cài đặt và engine. Trước khi cài, ứng dụng kiểm chữ ký ECDSA của danh sách SHA-256, kiểm số phiên bản phải mới hơn, rồi kiểm SHA-256 của bộ cài; sai bất kỳ bước nào thì dừng và mở trang phát hành. Chi tiết ở trang <a href="/bao-mat/kien-truc/">Kiến trúc bảo mật</a>.</p>
+      <p>TsuFiles tự báo khi có bản mới trong menu và tự cập nhật, giữ nguyên cài đặt và engine. Trước khi cài, ứng dụng kiểm chữ ký ECDSA của danh sách SHA-256, kiểm số phiên bản phải mới hơn, rồi kiểm SHA-256 của bộ cài; sai bất kỳ bước nào thì dừng và chỉ tới trang Tải về này. Chi tiết ở trang <a href="/bao-mat/kien-truc/">Kiến trúc bảo mật</a>.</p>
     </article>
   </div>
 </Trang>

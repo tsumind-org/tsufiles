@@ -14,9 +14,7 @@ public class LinkPolicyTests
     [InlineData("https://files.tsumind.com/", "https://files.tsumind.com/")]
     [InlineData("https://tsumind.com:443/", "https://tsumind.com/")]
     [InlineData("https://tsumind.com/a%20b", "https://tsumind.com/a%20b")]
-    [InlineData("https://github.com/tsumind-org/tsufiles", "https://github.com/tsumind-org/tsufiles")]
-    [InlineData("https://github.com/tsumind-org/tsufiles/issues/new/choose", "https://github.com/tsumind-org/tsufiles/issues/new/choose")]
-    [InlineData("https://github.com/tsumind-org/tsufiles/releases/latest", "https://github.com/tsumind-org/tsufiles/releases/latest")]
+    [InlineData("https://files.tsumind.com/gop-y/#dinh-dang", "https://files.tsumind.com/gop-y/#dinh-dang")]
     [InlineData("https://tsumind.com/privacy#dang-nhap", "https://tsumind.com/privacy#dang-nhap")]
     [InlineData("https://learn.microsoft.com/en-us/typography/font-list/arial", "https://learn.microsoft.com/en-us/typography/font-list/arial")]
     [InlineData("https://fonts.google.com/", "https://fonts.google.com/")]
@@ -40,6 +38,10 @@ public class LinkPolicyTests
     [InlineData("https://tsumind.com\\@evil.vn/")]
     [InlineData("https://%74sumind.com/")]
     [InlineData("https://github.com/khac/tsufiles")]
+    // HD-0220 (PRODUCT_POLICY 3.10, ADR-0036): repo/Org GitHub của hệ không còn trong danh sách trắng.
+    [InlineData("https://github.com/tsumind-org/tsufiles")]
+    [InlineData("https://github.com/tsumind-org/tsufiles/issues/new/choose")]
+    [InlineData("https://github.com/tsumind-org/tsufiles/releases/latest")]
     [InlineData("https://github.com/tsumind-orgx/a")]
     [InlineData("https://github.com/tsumind-org")]
     [InlineData("https://github.com/tsumind-org/../khac/x")]
@@ -78,9 +80,12 @@ public class LinkPolicyTests
     {
         foreach (var url in new[]
         {
-            ForkDefaults.SupportPageUrl, ForkDefaults.HomepageUrl, ForkDefaults.ProductPageUrl, ForkDefaults.RepositoryUrl,
+            ForkDefaults.SupportPageUrl, ForkDefaults.HomepageUrl, ForkDefaults.ProductPageUrl, ForkDefaults.DownloadPageUrl,
+            ForkDefaults.FeedbackPageUrl,
         })
             Assert.True(LinkPolicy.TryAllow(url, out _), url);
+        // Lớp máy (trình cập nhật) thôi, không mở được cho người dùng (HD-0220).
+        Assert.False(LinkPolicy.TryAllow(ForkDefaults.RepositoryUrl, out _));
         Assert.Equal("https://tsumind.com/ung-ho?app=tsufiles", ForkDefaults.SupportPageUrl);
     }
 

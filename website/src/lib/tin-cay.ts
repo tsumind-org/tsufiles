@@ -1,6 +1,6 @@
 // Dữ liệu trang /security/: bằng chứng tin cậy TỰ KIỂM CHỨNG ĐƯỢC (phiếu 20261125-SEC2).
 // Nguồn: docs/security/trust.json, đọc lúc build (không gọi dịch vụ ngoài khi người xem mở trang). Sai dữ liệu thì dừng build.
-import { docTep } from './noi-dung';
+import { chuaGithubCuaHe, docTep, doiLienKetGithub, laGithubCuaHe } from './noi-dung';
 import { HOST } from './ten-mien.mjs';
 
 interface BangChung { ma: string; ten: string; ket_qua: string; lien_ket: string; ngay_do: string; ghi_chu?: string }
@@ -34,6 +34,18 @@ for (const b of duLieu.bang_chung) {
 for (const c of duLieu.chua_co) {
   if (!c.ma?.trim() || !c.ten?.trim() || !c.ly_do?.trim()) throw new Error(`trust.json: mục chưa có "${c.ten ?? '?'}" thiếu ma/ten/ly_do`);
   if (c.lien_ket) kiemLienKet(c.lien_ket, c.ten);
+}
+
+/**
+ * Lối kiểm chứng hiển thị cho một `lien_ket` (PRODUCT_POLICY 3.10, ADR-0036, phiếu HD-0220): URL chứa địa chỉ GitHub của hệ
+ * (Scorecard ?uri=github.com/..., trang Release, tab Security) không thành liên kết. Trang Release -> mục tự kiểm ở
+ * /tai-ve/ (`trong`); còn lại chỉ ghi tên máy chủ để người xem tự tra.
+ */
+export function kiemChung(url: string): { href?: string; trong?: boolean; chu: string } {
+  const chu = new URL(url).hostname.replace(/^www\./, '');
+  if (!chuaGithubCuaHe(url)) return { href: url, chu };
+  if (laGithubCuaHe(url) && doiLienKetGithub(url) === '/tai-ve/') return { href: '/tai-ve/#kiem-tra', trong: true, chu };
+  return { chu };
 }
 
 /** "2026-11-25" -> "25/11/2026" (quy ước ngày DD/MM/YYYY của website). */

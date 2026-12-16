@@ -1,6 +1,7 @@
-// "Request this format": a file type TsuFiles can't read becomes a GitHub issue (the "Format request" form) with its
-// form opened empty: TsuFiles shows the extension in its own notice and the user types it into the form. Nothing from
-// the user's files goes into the address, not even the extension (bộ quy ước ADR-0008 mục 2.2).
+// "Request this format": a file type TsuFiles can't read opens the "Đề xuất định dạng" part of the feedback page on the
+// product website (HD-0220: no GitHub issue form any more). TsuFiles shows the extension in its own notice and the user
+// writes it in the mail. Nothing from the user's files goes into the address, not even the extension (bộ quy ước
+// ADR-0008 mục 2.2).
 
 using TsuFiles.Core.Formats;
 
@@ -27,7 +28,6 @@ public static class FormatRequest
     /// <summary>".ncm" or ".ncm, .qmc".</summary>
     public static string Label(IReadOnlyList<string> extensions) => string.Join(", ", extensions);
 
-    /// <summary>The new-issue page of the "Format request" form, left empty (the extensions are shown by TsuFiles).</summary>
-    public static Uri Url(IReadOnlyList<string> extensions) =>
-        new(UpdateService.RepositoryUrl.TrimEnd('/') + "/issues/new?template=format_request.yml");
+    /// <summary>The "Đề xuất định dạng" part of the feedback page, without the extensions (they are shown by TsuFiles).</summary>
+    public static Uri Url(IReadOnlyList<string> extensions) => new(UpdateService.FeedbackUrl + "#dinh-dang");
 }

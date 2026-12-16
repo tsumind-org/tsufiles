@@ -2,13 +2,17 @@
 // không www, description 120-160 ký tự, không CSS nội tuyến (CSP), script duy nhất là /theme.js nạp chặn trong <head>
 // trước stylesheet và được CSP cho phép, liên kết mở tab mới có rel đủ,
 // chỉ dùng gạch ngang ngắn trong chữ hiển thị (AGENTS.md mục 7), liên kết nội bộ không gãy; chỉ tiếng Việt (không hreflang, /en/* 301), JSON-LD trang chủ,
-// sitemap đủ trang (PRODUCT_POLICY 5.1).
+// sitemap đủ trang (PRODUCT_POLICY 5.1); không liên kết, địa chỉ tới GitHub của hệ (PRODUCT_POLICY 3.10 mục 7a, ADR-0036, HD-0220).
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SITE } from '../src/lib/ten-mien.mjs';
 
 const dist = join(dirname(fileURLToPath(import.meta.url)), '../dist');
+// Địa chỉ GitHub của hệ ở bất kỳ đâu (href, src, chữ, tham số ?uri= của trang bên thứ ba). Cùng danh sách chủ với
+// .standards/scripts/check-lien-ket-github.py; cổng đó quét mã nguồn, bước này quét HTML đã dựng (nội dung động, mục 7a).
+const HE = '(?:tsumind-org|tsudev-org|tsudev-tsudev|tsumind-tsudev|nguyentrangtinhsu|tsugamelabs|tsutmylink)';
+const GITHUB_HE = new RegExp(`(?:github\\.com|githubusercontent\\.com)(?:\\/|%2f)(?:(?:orgs|users|sponsors)(?:\\/|%2f))?${HE}(?![a-z0-9-])|${HE}\\.github\\.io|['"\\s>(]${HE}\\/[a-z0-9._-]+`, 'i');
 const loi = [];
 const lienKet = [];
 function duyet(thuMuc) {
@@ -67,6 +71,12 @@ function kiemTra(tep, html) {
     }
   } else if (ld.length) loi.push(`${ten}: JSON-LD chỉ đặt ở trang chủ`);
   for (const m of html.matchAll(/(?:href|src)="(\/[^"#?]*)/g)) lienKet.push([ten, m[1]]);
+  // HD-0220: không liên kết nào tới GitHub của hệ; chữ hiển thị cũng không (khối lệnh cài sao chép được trong <pre>/<code>
+  // được giữ, PRODUCT_POLICY 3.10 điểm 3). JSON-LD là chữ máy đọc nhưng vẫn là bề mặt (sameAs) nên cũng quét.
+  for (const m of html.matchAll(/<[^>]+>/g)) if (GITHUB_HE.test(m[0])) loi.push(`${ten}: thẻ dẫn tới GitHub của hệ: ${m[0].slice(0, 160)}`);
+  const chuHienThi = html.replace(/<pre[\s\S]*?<\/pre>/g, '').replace(/<code>[\s\S]*?<\/code>/g, '').replace(/<[^>]+>/g, ' ');
+  const thay = GITHUB_HE.exec(chuHienThi);
+  if (thay) loi.push(`${ten}: chữ hiển thị có địa chỉ GitHub của hệ: ...${chuHienThi.slice(Math.max(0, thay.index - 60), thay.index + 60).replace(/\s+/g, ' ')}...`);
 }
 duyet(dist);
 // CSP của production (public/_headers -> dist/_headers): cho phép script cùng nguồn, không 'unsafe-inline'/'unsafe-eval'
@@ -75,7 +85,10 @@ const scriptSrc = csp.split(';').map((x) => x.trim()).find((x) => x.startsWith('
 if (!scriptSrc.split(/\s+/).includes("'self'")) loi.push(`_headers: CSP thiếu script-src 'self' (theme.js sẽ bị chặn): ${csp}`);
 if (/'unsafe-(inline|eval)'/.test(csp)) loi.push(`_headers: CSP không được có 'unsafe-inline'/'unsafe-eval'`);
 if (!existsSync(join(dist, 'theme.js'))) loi.push('thiếu dist/theme.js');
+// Nút tải /tai/<thẻ>/<tệp>: không có tệp trong dist, _redirects chuyển tiếp (kiểm dòng chuyển hướng ở dưới).
+const TAI = /^\/tai\/[^/]+\/[^/]+$/;
 for (const [ten, duong] of lienKet) {
+  if (TAI.test(duong)) continue;
   const dich = join(dist, decodeURI(duong));
   if (!existsSync(dich) && !existsSync(join(dich, 'index.html'))) loi.push(`${ten}: liên kết nội bộ gãy: ${duong}`);
 }
@@ -114,17 +127,20 @@ for (const [ten, duong] of lienKet) {
   }
   // /en/* (đường dẫn tiếng Anh cũ hay đoán) chuyển 301 về trang tiếng Việt (ADR-0021).
   const redirects = existsSync(join(dist, '_redirects')) ? readFileSync(join(dist, '_redirects'), 'utf8') : '';
-  for (const dong of ['/en / 301', '/en/* / 301']) {
+  // GHLINK-MAY: dòng chuyển hướng nút tải tới tệp đính kèm Release (lớp máy), kiểm có mặt trong _redirects
+  const dongTai = '/tai/:the/:tep https://github.com/tsumind-org/tsufiles/releases/download/:the/:tep 302';
+  for (const dong of ['/en / 301', '/en/* / 301', dongTai]) {
     if (!redirects.split('\n').some((d) => d.trim().replace(/\s+/g, ' ') === dong)) loi.push(`_redirects: thiếu "${dong}"`);
   }
   const headers = readFileSync(join(dist, '_headers'), 'utf8');
   if (!/\/phien-ban\.json\n(?:  .+\n)*  Cache-Control: public, max-age=300/.test(headers)) loi.push('_headers: phien-ban.json cần Cache-Control max-age=300');
 }
-// security.txt (RFC 9116, phiếu 20261125-SEC2 E4): có mailto security@tsudev.com, Policy trỏ /security/, Expires còn
+// security.txt (RFC 9116, phiếu 20261125-SEC2 E4): có mailto security@tsumind.com, không Contact GitHub (HD-0220), Policy trỏ /security/, Expires còn
 // >= 30 ngày và không quá 1 năm tính từ lúc build - quá hạn thì dừng build để nhớ gia hạn.
 {
   const st = readFileSync(join(dist, '.well-known/security.txt'), 'utf8');
-  if (!/^Contact: mailto:security@tsudev\.com$/m.test(st)) loi.push('security.txt: thiếu Contact: mailto:security@tsudev.com');
+  if (!/^Contact: mailto:security@tsumind\.com$/m.test(st)) loi.push('security.txt: thiếu Contact: mailto:security@tsumind.com');
+  if (/^Contact: (?!mailto:)/m.test(st) || GITHUB_HE.test(st)) loi.push('security.txt: Contact chỉ là mailto:, không GitHub (HD-0220)');
   if (!/^Policy: https:\/\/files\.tsumind\.com\/security\/$/m.test(st)) loi.push('security.txt: Policy phải là https://files.tsumind.com/security/');
   const het = Date.parse(st.match(/^Expires: (\S+)$/m)?.[1] ?? '');
   const conNgay = (het - Date.now()) / 86_400_000;

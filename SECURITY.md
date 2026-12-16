@@ -2,12 +2,12 @@
 
 ## Phiên bản được hỗ trợ
 
-Chỉ bản phát hành mới nhất tại <https://github.com/tsumind-org/tsufiles/releases/latest> nhận bản vá bảo mật.
+Chỉ bản phát hành mới nhất (trang tải về: <https://files.tsumind.com/tai-ve/>) nhận bản vá bảo mật.
 
 ## Báo cáo lỗ hổng
 
-**Không mở issue công khai.** Dùng tính năng báo cáo riêng của GitHub:
-<https://github.com/tsumind-org/tsufiles/security/advisories/new>
+**Không mở issue công khai.** Gửi thư riêng tới <security@tsumind.com>. Đang xem repo trên GitHub thì cũng có thể dùng
+nút **Report a vulnerability** ở tab Security (báo cáo riêng tư).
 
 Vui lòng gửi kèm: phiên bản, hệ điều hành, tệp mẫu (nếu có thể chia sẻ) hoặc các bước tái hiện, và mức ảnh hưởng.
 

@@ -4,7 +4,7 @@
 //
 // Chỉ https, cổng 443, không thông tin đăng nhập, máy chủ khớp đúng:
 //   - tsumind.com và *.tsumind.com (so theo nhãn, không so chuỗi con);
-//   - github.com với đường dẫn bắt đầu /tsumind-org/;
+//   - KHÔNG còn github.com của hệ (PRODUCT_POLICY 3.10, ADR-0036, phiếu HD-0220, 16/12/2026): app không mở repo/Org GitHub;
 //   - vài trang tài liệu cố định của phông chữ (ADR-0011 của repo): learn.microsoft.com/en-us/typography/font-list/...,
 //     fonts.google.com/, support.apple.com/en-us/108939, github.com/pravins/lohit.
 // TsuFiles không có trên cửa hàng nào có scheme riêng (không applicationId Play, không mã Microsoft Store) nên mọi scheme cửa
@@ -17,9 +17,6 @@ namespace TsuFiles.Core.Links;
 public static class LinkPolicy
 {
     private const string EcosystemHost = "tsumind.com";
-
-    /// <summary>Đường dẫn GitHub được mở: repo của tổ chức TsuMIND.</summary>
-    private const string GitHubOrgPrefix = "/tsumind-org/";
 
     /// <summary>Trang tài liệu phông chữ cố định (ADR-0011): máy chủ và tiền tố đường dẫn (hoặc đường dẫn đúng bằng).</summary>
     private static readonly (string Host, string Path, bool Prefix)[] FontPages =
@@ -68,7 +65,6 @@ public static class LinkPolicy
 
         var path = parsed.AbsolutePath;
         var allowed = IsEcosystemHost(host)
-            || (host == "github.com" && path.StartsWith(GitHubOrgPrefix, StringComparison.Ordinal))
             || FontPages.Any(p => p.Host == host && (p.Prefix ? path.StartsWith(p.Path, StringComparison.Ordinal) : path == p.Path));
         if (!allowed)
             return false;

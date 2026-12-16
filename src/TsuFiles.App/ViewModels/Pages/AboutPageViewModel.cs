@@ -58,7 +58,6 @@ public sealed partial class AboutPageViewModel : ObservableObject, IDisposable
     /// <summary>The version as shown in the pill next to the name ("v2.3.0"); the "v" is not translated.</summary>
     public string VersionBadge { get; }
 
-    public string RepositoryUrl { get; } = UpdateService.RepositoryUrl;
 
     /// <summary>"What's new in TsuFiles 2.0": the slides of the newest version up to this one; null when there are none.</summary>
     public string? WhatsNewText { get; }

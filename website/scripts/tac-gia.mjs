@@ -15,6 +15,7 @@ const OUT = join(goc, '../src/data/tac-gia.generated.json');
 const THU_MUC_ANH = join(goc, '../public/anh/tac-gia');
 const API = 'https://api.github.com';
 const REPO_GOC = 'KnifeLemon/Filee';
+// GHLINK-MAY: repo để gọi API contributors/releases lúc sinh dữ liệu, không hiển thị (HD-0220)
 const REPO = 'tsumind-org/tsufiles';
 // Tài khoản của chủ dự án (tác giả) - gộp vào khối Tác giả, không đếm là người đóng góp.
 const CHU_DU_AN = new Set(['tsumind-tsudev', 'tsudev-tsudev', 'nguyentrangtinhsu']);
@@ -75,7 +76,7 @@ for (const [khoa, repo] of [['goc', REPO_GOC], ['tsufiles', REPO]]) {
     if (!u || typeof u.login !== 'string' || !Number.isInteger(u.id) || !Number.isInteger(u.contributions)) dung(`${repo}: mục contributors lạ`);
     if (LA_BOT(u) || AN.has(u.login)) continue;
     if (!LOGIN.test(u.login)) dung(`${repo}: login không hợp lệ ${JSON.stringify(u.login)}`);
-    const n = nguoi.get(u.id) ?? { id: u.id, login: u.login, avatar: u.avatar_url, commit: { goc: 0, tsufiles: 0 } };
+    const n = nguoi.get(u.id) ?? { id: u.id, login: u.login, avatar: u.avatar_url, hoSo: u.html_url, commit: { goc: 0, tsufiles: 0 } };
     n.commit[khoa] += u.contributions;
     nguoi.set(u.id, n);
   }
@@ -90,8 +91,8 @@ const phienBan = phatHanh
   .sort((a, b) => b.published_at.localeCompare(a.published_at))
   .map((r) => {
     if (!/^v[0-9][0-9A-Za-z.+-]*$/.test(r.tag_name)) dung(`tag lạ ${JSON.stringify(r.tag_name)}`);
-    if (!String(r.html_url).startsWith(`https://github.com/${REPO}/releases/tag/`)) dung(`html_url lạ ${r.html_url}`);
-    return { tag: r.tag_name, ngay: ngay(r.published_at), url: r.html_url, moiNhat: r.tag_name === moiNhat, thuNghiem: !!r.prerelease };
+    // Không giữ html_url: trang không dẫn tới Release trên GitHub (PRODUCT_POLICY 3.10, ADR-0036, HD-0220).
+    return { tag: r.tag_name, ngay: ngay(r.published_at), moiNhat: r.tag_name === moiNhat, thuNghiem: !!r.prerelease };
   });
 if (!phienBan.some((p) => p.moiNhat)) dung(`bản mới nhất ${moiNhat} không có trong danh sách`);
 
@@ -106,8 +107,12 @@ const giuAnh = new Set();
 for (const n of nguoi.values()) {
   if (CHU_DU_AN.has(n.login)) {
     delete n.avatar;
+    delete n.hoSo; // tài khoản của hệ: không dẫn hồ sơ GitHub (HD-0220)
     continue;
   }
+  // Hồ sơ GitHub công khai của người đóng góp bên thứ ba (ghi công): đúng dạng https://github.com/<login>.
+  const hoSo = /^https:\/\/github\.com\/([A-Za-z0-9-]+)$/.exec(String(n.hoSo));
+  if (hoSo?.[1]?.toLowerCase() !== n.login.toLowerCase()) dung(`${n.login}: html_url lạ ${n.hoSo}`);
   const ho = await goi(`${API}/users/${n.login}`);
   n.ten = typeof ho.name === 'string' && ho.name.trim() ? ho.name.trim().replace(/\s+/g, ' ').slice(0, 80) : n.login;
   const url = new URL(String(n.avatar));
@@ -131,13 +136,13 @@ if (!dong) dung(`không thấy tác giả gốc ${DONG_TAC_GIA}`);
 const chu = ds.filter((n) => CHU_DU_AN.has(n.login));
 const khac = ds.filter((n) => !CHU_DU_AN.has(n.login));
 const duLieu = {
-  nguon: [`https://github.com/${REPO_GOC}`, `https://github.com/${REPO}`],
+  nguonGoc: 'https://github.com/KnifeLemon/Filee',
   tacGia: { commit: chu.reduce((s, n) => s + n.commit.tsufiles, 0), taiKhoan: chu.map((n) => n.login).sort() },
   dongTacGia: dong,
   soNguoiDongGop: khac.length, // khác chủ dự án, gồm cả tác giả gốc (phiếu BQ1 mục 4)
   nguoiDongGop: khac.filter((n) => n !== dong).sort((a, b) => tong(b) - tong(a) || a.login.localeCompare(b.login)),
   phienBan,
-  releasesGoc: `https://github.com/${REPO_GOC}/releases`,
+  releasesGoc: 'https://github.com/KnifeLemon/Filee/releases',
 };
 // Xoá ảnh thừa ngay trước khi ghi JSON (mọi bước có thể lỗi đã qua).
 for (const t of readdirSync(THU_MUC_ANH)) if (!giuAnh.has(t)) rmSync(join(THU_MUC_ANH, t));

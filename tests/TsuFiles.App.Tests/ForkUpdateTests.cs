@@ -63,7 +63,7 @@ public sealed class ForkUpdateTests
         Assert.True(string.IsNullOrEmpty(Value("TsuFilesExpectedPublisher")), "chưa có chứng thư riêng thì không ghim nhà phát hành");
         Assert.Equal(ForkDefaults.RepositoryUrl, Value("TsuFilesRepositoryUrl"));
         Assert.Equal(ForkDefaults.RepositoryUrl, UpdateService.RepositoryUrl);
-        Assert.StartsWith(ForkDefaults.RepositoryUrl, UpdateService.WebsiteUrl);
+        Assert.Equal(ForkDefaults.DownloadPageUrl, UpdateService.WebsiteUrl); // HD-0220: trang tải về trên website
     }
 
     private static string FindRepoRoot()

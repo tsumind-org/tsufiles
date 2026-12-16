@@ -115,12 +115,16 @@ public class SetupStartTests
     public void Every_language_says_the_download_is_incomplete()
     {
         var english = new SetupTexts("en")["installer.error.incomplete"];
-        Assert.Contains("github.com/tsumind-org/tsufiles", english);
+        Assert.Contains("files.tsumind.com/tai-ve", english);
         Assert.All(SetupTexts.Languages, l =>
         {
             Assert.True(SetupTexts.Load(l.Code).TryGetValue("installer.error.incomplete", out var text), l.Code);
-            Assert.Contains("github.com/tsumind-org/tsufiles", text);
+            Assert.Contains("files.tsumind.com/tai-ve", text);
+            Assert.DoesNotContain("github.com", text); // HD-0220
         });
+        Assert.Equal(TsuFiles.Core.ForkDefaults.DownloadPageUrl, SetupInfo.DownloadPageUrl);
+        Assert.Equal(TsuFiles.Core.ForkDefaults.FeedbackPageUrl, SetupInfo.FeedbackPageUrl);
+        Assert.Equal(TsuFiles.Core.ForkDefaults.ProductPageUrl, SetupInfo.WebsiteUrl);
     }
 
     /// <summary>A Setup.exe whose header points at a 512-byte certificate table at its end, as signtool leaves it.</summary>
