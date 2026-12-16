@@ -72,6 +72,40 @@ public class ConversionBudgetTests(EngineFixture fx) : IClassFixture<EngineFixtu
         Assert.Equal(TooLarge, Assert.Throws<ConversionRefusedException>(() => OdsWriter.Write(book, path)).ErrorKey);
     }
 
+    // TsuFiles (SEC-UP): a reversed merge does not lower the total of merged cells.
+    [Fact]
+    public void A_reversed_merge_does_not_hide_a_huge_one_from_the_ods_writer()
+    {
+        var book = new Workbook();
+        book.Sheets.Add(new Worksheet("Data"));
+        book.Sheets[0].Set(0, 0, new SheetCell("x", CellStyle.Default));
+        book.Sheets[0].Merges.Add(new CellRange(1_048_575, 0, 0, 16_383));
+        book.Sheets[0].Merges.Add(new CellRange(0, 0, 9_999, 9_999));
+
+        var path = Path.Combine(fx.NewFolder(), "a.ods");
+        Assert.Equal(TooLarge, Assert.Throws<ConversionRefusedException>(() => OdsWriter.Write(book, path)).ErrorKey);
+    }
+
+    // TsuFiles (SEC-UP): one cell in the far corner is refused by the CSV writer.
+    [Fact]
+    public void A_cell_in_the_far_corner_is_refused_by_the_csv_writer()
+    {
+        var sheet = new Worksheet("Data");
+        sheet.Set(1_048_575, 16_383, new SheetCell("x", CellStyle.Default));
+
+        var path = Path.Combine(fx.NewFolder(), "a.csv");
+        Assert.Equal(TooLarge, Assert.Throws<ConversionRefusedException>(() => CsvFormat.Write(sheet, path)).ErrorKey);
+    }
+
+    // TsuFiles (SEC-UP): references past Excel's sheet are not read.
+    [Theory]
+    [InlineData("XFD1048576", true)]
+    [InlineData("XFE1", false)]
+    [InlineData("A1048577", false)]
+    [InlineData("ZZZZZZZZZZZZ1", false)]
+    public void References_past_the_sheet_are_not_cells(string reference, bool accepted) =>
+        Assert.Equal(accepted, CellRange.TryParseCell(reference, out _, out _));
+
     // TsuFiles (SEC-UP): a cell in the last column of many rows is refused before billions of positions are walked.
     [Fact]
     public void Far_cells_in_many_rows_are_refused_by_the_ods_writer()

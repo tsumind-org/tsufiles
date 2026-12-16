@@ -110,6 +110,9 @@ internal static class OdsWriter
         {
             if (anchors.ContainsKey((merge.Top, merge.Left)) || covered.Contains((merge.Top, merge.Left)))
                 continue; // overlapping merges are invalid; keep the first
+            // A reversed merge has a negative area, which would lower the total and let a huge one through (SEC-UP).
+            if (merge.Top < 0 || merge.Left < 0 || merge.Bottom < merge.Top || merge.Right < merge.Left)
+                continue;
             mergedCells += ((long)merge.Bottom - merge.Top + 1) * ((long)merge.Right - merge.Left + 1);
             if (mergedCells > MaxMergedCells)
                 throw new ConversionRefusedException("error.document_too_large", $"{name}: merged areas over {MaxMergedCells:N0} cells");
