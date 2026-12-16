@@ -24,7 +24,7 @@
 
 ## Hàng đợi task (làm từ trên xuống)
 
-- [ ] ⚡⚡⚡ 16/12: **Phase SEC-UP** (PLAN, phiếu HD-0221) - MÃ ĐÃ VÁ HẾT trên `main`: #350 (Setup), #351 (bộ đọc tệp), #352 (theo dõi advisory dự án
+- [ ] ⚡⚡⚡ 16/12: **Phase SEC-UP** (PLAN; phiên sau đọc phiếu HD-0228 trong logs/handover trước) - MÃ ĐÃ VÁ HẾT trên `main`: #350 (Setup), #351 (bộ đọc tệp), #352 (theo dõi advisory dự án
       gốc, workflow `advisory-goc.yml` chạy thật đạt), #353 (fuzz bấm giờ sai), #354 (xoá lúc khởi động lại); mỗi PR làn C rà opus độc lập. Commit
       gốc còn lại sau 2.5.0 đã đối chiếu: chỉ chạm mã ta không có (cue, GeoPackage, PST, XCF, Gerber, VTF, MSI, .sup, MIDI) ⇒ không chép.
       ĐÃ PHÁT HÀNH `v26.12.1602` (16/12 15:30 UTC, BuildNumber 7, `required`): 👤 ký 2 `.sig` (kiểm độc lập bằng khoá chính HỢP LỆ), chủ dự án ủy
