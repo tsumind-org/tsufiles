@@ -150,11 +150,13 @@ vi: Kéo liên kết (không kèm tệp) từ trình duyệt: mặc định khô
   dẫn riêng (thư mục theo dõi, lịch sử) nay chỉ chủ tài khoản đọc được (quyền 600, thư mục 700); tệp của bản cũ tự về
   600 ở lần lưu kế tiếp.
 - **macOS tạm dừng phát triển** ([ADR-0005](docs/adr/0005-tam-dung-phat-hanh-macos.md)): bản này không có tệp
-  `osx-*`. Bản cuối cho macOS là 2.4.1-vn.1, vẫn tải
-  được; nếu bản đó báo có phiên bản mới thì trên Mac chưa có gì để cài. Cask Homebrew giữ ở 2.4.1.
+  `osx-*`. Bản cuối cho macOS là 2.4.1-vn.1, vẫn tải được
+  ([Apple Silicon](https://files.tsumind.com/tai/v2.4.1-vn.1/tsudev-files-2.4.1-vn.1-osx-arm64.dmg),
+  [Intel](https://files.tsumind.com/tai/v2.4.1-vn.1/tsudev-files-2.4.1-vn.1-osx-x64.dmg)); nếu bản đó báo có phiên bản mới thì trên Mac chưa có gì để cài. Cask Homebrew giữ ở 2.4.1.
 - **Linux tạm dừng phát triển** ([ADR-0008](docs/adr/0008-tam-dung-linux.md)): bản này không có tệp `linux-*`, kho
-  APT/RPM giữ ở 2.4.1. Bản cuối cho Linux là 2.4.1-vn.1,
-  vẫn tải và dùng được; nếu bản đó báo có phiên bản mới thì trên Linux chưa có gì để cài. Thời điểm làm lại chưa ấn
+  APT/RPM giữ ở 2.4.1. Bản cuối cho Linux là 2.4.1-vn.1, vẫn tải và dùng được
+  ([x64](https://files.tsumind.com/tai/v2.4.1-vn.1/tsudev-files-2.4.1-vn.1-linux-x64.tar.gz),
+  [ARM64](https://files.tsumind.com/tai/v2.4.1-vn.1/tsudev-files-2.4.1-vn.1-linux-arm64.tar.gz)); nếu bản đó báo có phiên bản mới thì trên Linux chưa có gì để cài. Thời điểm làm lại chưa ấn
   định.
 - **Chia sẻ với điện thoại** ([ADR-0004](docs/adr/0004-chia-se-giua-thiet-bi-va-ios.md), hướng dẫn
   [CHIA-SE-DIEN-THOAI.md](docs/vi/CHIA-SE-DIEN-THOAI.md)): thanh bên trái > **Chia sẻ với điện thoại** > **Bật chia
@@ -283,7 +285,7 @@ Filee's Vietnamese fork is now **TsuFiles** ([ADR-0003](docs/adr/0003-ten-san-ph
 - **Breaking:** environment variables are now `TSUFILES_*` (`TSUFILES_LANG=en`, `TSUFILES_DATA_DIR`, ...) and the command line is `tsufiles` (no `filee` alias). Options and JSON output keys are unchanged, so scripts only need the new command name.
 - **Executables:** `TsuFiles.exe` / `TsuFiles` / `TsuFiles.app` (`com.tsudev.tsufiles`); the GNOME extension is now `tsufiles-donut@tsudev.com`. macOS asks once again for Accessibility and Finder Automation permission.
 - **Verify downloads:** every package is listed with its SHA-256 in `tsudev-files-2.4.1-vn.1*-SHA256SUMS.txt` (ECDSA-signed `.sig` next to it), and has a build provenance attestation (verification command in the README). A CycloneDX SBOM is attached.
-- **Install with a package manager:** Scoop, Homebrew, APT/DNF - current commands on <https://files.tsumind.com/tai-ve/#cai-bang-lenh>.
+- **Install with a package manager:** Scoop - current command on <https://files.tsumind.com/tai-ve/#cai-bang-lenh>. The Homebrew and APT/DNF packages stay at 2.4.1 (macOS and Linux are paused).
 
 ### Chi tiết (tiếng Việt)
 

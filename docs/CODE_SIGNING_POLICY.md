@@ -18,10 +18,12 @@ Only files built from this repository by the release workflow
 version tag `v<version>`:
 
 - `TsuFiles.exe` and the other .NET assemblies of the application, built from this repository's sources.
-- `tsudev-files-<version>-win-Setup.exe`: the installer, built from
+- `tsufiles_<version>_windows-x64-setup.exe` (also published as `tsudev-files-<version>-win-Setup.exe` for the updater of
+  older versions): the installer, built from
   [`src/TsuFiles.Setup`](../src/TsuFiles.Setup) in this repository. The
   same program is the uninstaller (`uninstall.exe`).
-- `tsudev-files-<version>-win-Portable.zip`: the same application files, unpacked by the user.
+- `tsufiles_<version>_windows-x64-portable.zip` (also published as `tsudev-files-<version>-win-Portable.zip`): the same
+  application files, unpacked by the user.
 
 Third-party binaries bundled with the application (the .NET runtime, Avalonia, SkiaSharp, Magick.NET, PDFium and the
 other libraries listed in [THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md))
@@ -34,7 +36,7 @@ only when the user asks, from their official sources, and checks a pinned SHA-25
 | Role | Who |
 | --- | --- |
 | Authors (committers) | Members of the TsuMIND GitHub organization with write access to this repository |
-| Reviewers | Repository maintainers. Every change reaches `main` through a pull request; the branch ruleset requires passing CI (build and tests on Windows, Linux and macOS, CodeQL, secret scanning, dependency review) |
+| Reviewers | Repository maintainers. Every change reaches `main` through a pull request; the branch ruleset requires passing CI (build and tests on Windows and Linux, CodeQL, secret scanning, dependency review) |
 | Approvers | Owners of the TsuMIND GitHub organization. Each signing request is approved manually, one release at a time |
 
 All team members use multi-factor authentication. Two-factor authentication is enforced for every member of the
