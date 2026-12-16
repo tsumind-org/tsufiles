@@ -464,6 +464,11 @@ vẫn cần Microsoft Office đã cài (`Office/MicrosoftOfficeConverter.cs`, CO
       ~0,3 inch ở trang 1 (HWPX chỉ một vùng đầu trang cho cả section); (2) chữ NGHIÊNG ngắt dòng sớm hơn Word ("DU THAO" 2/3 trang) -
       giả thuyết: rhwp dàn chữ nghiêng theo bề rộng chữ thường; (3) dòng chấm "……" ngắn hơn Word; số trang đầu trang "Ke hoach" lệch trái,
       sai phông. Bảng tính: "Báo cáo thống kê đối khớp" 3/6 trang, thu hồi 0,915 trên cả `main` (khác lượt 14/12) - cần xem riêng
+- [x] (17/12) **Dấu "…" và dấu câu chung qua rhwp**: trong DOCX tiếng Việt, rhwp vẽ dấu nháy cong, gạch ngang dài, `• …` bằng phông ô HANGUL (Calibri,
+      Segoe UI) còn Word dùng phông Latin, và dàn "…" của Times New Roman (đứng, đậm) + Arial ở 0,5 em thay vì 1 em ⇒ dòng chấm ngắn 30-50 %.
+      `RhwpInput.UseLatinPunctuation` (chỉ văn bản không CJK, đoạn do TsuFiles dựng). Đo 12 DOCX: F1 trung bình nhích ~0,002 ("3.TO TRINH" 0,573 → 0,590),
+      số trang không đổi 9/12; trang 2 "DU THAO" khớp dòng với Word. Giả thuyết "chữ nghiêng dàn theo bề rộng chữ thường" (15/12) đo ra SAI. CÒN:
+      đoạn nghiêng trang 1 "DU THAO" vẫn dài hơn Word một dòng và thừa trang 3 trống.
 - [x] (13/12, [ADR-0012](adr/0012-bo-doc-doc-rtf-dung-san.md) **đề xuất**: DocSharp.Binary.Doc + DocSharp.Docx RtfToDocx, MIT, C# thuần,
       không gọi mạng ở hai gói này) Nghiên cứu bộ đọc DOC/RTF dựng sẵn (.NET, giấy phép MIT/BSD, an toàn bộ nhớ, fuzz) để DOC/RTF → DOCX/PDF không cần
       LibreOffice - ADR trước khi chọn thư viện
