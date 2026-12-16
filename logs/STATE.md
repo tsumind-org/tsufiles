@@ -8,8 +8,6 @@
 
 > ADR-0014 bộ quy ước mục 2.5-2.6 (phiếu KN9R, phân nhóm 03/12/2026). Nhóm A agent tự làm, không ghi ở đây. Mỗi dòng: việc - rủi ro - lệnh.
 
-- [ ] **C - advisory**: đọc và duyệt công bố GHSA-qpqg-8mqx-h6hr (nháp riêng tư; mã vá đã phát hành ở 26.12.1602). Rủi ro: chưa công bố thì người
-      dùng bản cũ không biết vì sao cần cập nhật. Khi rà: dữ liệu advisory gốc chỉ ghi 1ceS1amese là người báo GHSA-vq2m, chưa thấy bằng chứng cho GHSA-x2fp.
 - [ ] **C - token**: báo agent ngày hết hạn `WINGET_TOKEN` (đã đặt 16/12) để ghi sổ hạn; winget nộp microsoft/winget-pkgs#507801 chờ moderator (DP-0006). 18/12/2026 tạo token CI thay `tsufiles-ci-20261202` (hết 01/01/2027,
       ADR-0003). Rủi ro: không có thì không lên winget / CI deploy dừng sau 01/01.
 - [ ] **C - tầng 1 Cloudflare**: `~/.config/tsumind/cloudflare-tsumind-workers.env` (dự phòng khi CI hỏng; tầng 0 Environment `production`
@@ -33,7 +31,7 @@
       quyền agent Publish; SHA256SUMS + `gh attestation verify` đạt sau Publish; bản kê github = 26.12.1602 (tự nâng); Scoop bucket #69, bản kê scoop = 26.12.1602; `/tai-ve/`
       và `phien-ban.json` (#356) đã lên; phiếu WEB-0043 (repo tsumind, chưa có phiên nhận). Advisory gộp đã soạn NHÁP riêng tư GHSA-qpqg-8mqx-h6hr.
       16/12 (HD-0228): 2 mục mức thấp gộp #358 (rà opus ĐẠT, đi cùng bản kế); VirusTotal bản này 0/73 cả 5 tệp; thử thật cập nhật bắt buộc
-      26.12.1601 sang 26.12.1602 ĐẠT (run 49849028030). CÒN: 👤 duyệt công bố advisory (công bố xong đóng LO-0040, HD-0221); chưa đo chế độ máy
+      26.12.1601 sang 26.12.1602 ĐẠT (run 49849028030). Advisory GHSA-qpqg-8mqx-h6hr ĐÃ CÔNG BỐ 16/12 (chủ dự án ủy quyền), LO-0040 + HD-0221 đóng. CÒN: chưa đo chế độ máy
       bay/proxy trên Windows cho bản này; winget #507801 (1601) chờ moderator, nộp 1602 sau khi gói được nhận.
 - [ ] Phiếu `HD-0227.tsufiles` (chữ "Đồng hành"): mã + website XONG ở PR chore/sync-standards-v13.102.0; CÒN dòng CHANGELOG `vi:` khi gắn thẻ bản kế.
 - [x] 16/12: Phiếu `HD-0222b` ĐÓNG, không áp dụng: TsuFiles không nói giao thức Lotus v2, chỉ mở app Lotus Share kèm tệp.
