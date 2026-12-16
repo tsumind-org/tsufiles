@@ -3,7 +3,7 @@
 - **Mã phiếu**: LO-0040
 - **Từ**: `tsumind-org/tsumind-standards` (phiên điều phối, rà toàn hệ theo XD-0066 điểm 4) - **Đến**: `tsumind-org/tsufiles`
 - **Thời điểm**: 15/12/2026
-- **Trạng thái**: ĐANG XỬ LÝ (mã #324, #325, #336 + thử thật #329, #336 xong; chờ phát hành 26.12.1601 mức `required`, còn 👤 thử hộp UAC)
+- **Trạng thái**: ĐÃ XONG (mã vá 26.12.1601/1602; advisory GHSA-qpqg-8mqx-h6hr công bố 16/12/2026; còn 👤 thử hộp UAC ở STATE)
 - **Ưu tiên / hạn**: cao - lỗ hổng bảo mật (leo thang quyền cục bộ); sửa ở bản phát hành kế, trước mọi bản mới
 - **Liên quan**: XD-0066, XD-0066-BS1 (tsucwico), bộ quy ước `v13.95.0`, `INSTALL_LOCATIONS.md` v1.4.0 mục 1A.5 + 1B, `SECURITY_BASELINE.md` 12.4
 

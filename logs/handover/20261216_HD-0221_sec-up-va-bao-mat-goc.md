@@ -3,7 +3,7 @@
 - **Mã phiếu**: HD-0221
 - **Từ**: phiên agent tsufiles 16/12/2026 (Opus) - **Đến**: phiên agent tsufiles kế tiếp
 - **Thời điểm**: 16/12/2026
-- **Trạng thái**: ĐANG XỬ LÝ (mục 7 xong; mục 8 chờ chủ dự án duyệt công bố GHSA-qpqg-8mqx-h6hr)
+- **Trạng thái**: ĐÃ XONG (advisory GHSA-qpqg-8mqx-h6hr công bố 16/12/2026 theo ủy quyền của chủ dự án)
 - **Ưu tiên / hạn**: **CAO NHẤT** - lỗ hổng leo thang quyền mức cao đã CÔNG KHAI từ 16/11/2026, mọi bản TsuFiles tới 26.12.1601 còn lỗi.
   Làm trước mọi việc khác trong STATE (kể cả TG5, C1, winget).
 - **Liên quan**: `docs/PLAN.md` Phase SEC-UP; PR #350, #351 (nháp); LO-0040, Phase SEC-GO; ADR-0002 (hard fork, mục 4 "theo dõi thủ công");
