@@ -43,7 +43,7 @@ jobs:
           # Bài thử chỉ có nghĩa khi bản kê thật đã báo bản mới nhất (HD-0211: kiểm kết quả, không kiểm mã).
           $manifest = Invoke-RestMethod 'https://tsumind.com/.well-known/tsudev/versions.json'
           $onManifest = $manifest.products.tsufiles.channels.github.latest
-          if ($onManifest -ne $latest) { throw "Bản kê báo '$onManifest', Release mới nhất là $latest: chờ bản kê nâng rồi chạy lại" }
+          if ($onManifest -ne $latest) { throw "Bản kê báo '$onManifest', Release mới nhất là ${latest}: chờ bản kê nâng rồi chạy lại" }
           New-Item -ItemType Directory -Force truoc | Out-Null
           $new = "tsufiles_${previous}_windows-x64-setup.exe"
           gh release download $tags[1] -R $env:REPO -D truoc -p $new -p 'SHA256SUMS.txt'
