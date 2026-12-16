@@ -828,7 +828,7 @@ GHSA-x2fp-2ch7-5fvx (cao), GHSA-vq2m-qq38-mxx3 (= LO-0040, đã vá ở 26.12.16
 - [x] (16/12, HD-0228) (ghi chú rà #354, mức thấp) báo đúng tệp không lên lịch xoá được (`Uninstaller` RemoveFile/DeleteFolderAtRestart); `SafeToDeleteByPath`
       thêm `WriteAttributes`, bắt `ArgumentException`. Siết thêm, không mở đường khai thác mới ⇒ đi cùng bản phát hành kế, không phát hành riêng
 - [x] (16/12, `v26.12.1602`) Bản phát hành mức `required` (👤 ký)
-- [ ] Sau phát hành: một advisory gộp LO-0040 + SEC-GO + Phase này (bản nháp riêng tư GHSA-qpqg-8mqx-h6hr đã soạn 16/12), 👤 duyệt công bố
+- [x] (16/12, công bố GHSA-qpqg-8mqx-h6hr) Sau phát hành: một advisory gộp LO-0040 + SEC-GO + Phase này (bản nháp riêng tư GHSA-qpqg-8mqx-h6hr đã soạn 16/12), 👤 duyệt công bố
 
 Nghiệm thu: mọi test chép từ dự án gốc xanh trên Windows; `thu-that-cai-dat.ps1` đạt; rà độc lập opus ĐẠT.
 
@@ -915,5 +915,5 @@ Nghiệm thu: `check-ma-goi.py` ĐẠT với bộ quy ước đã đồng bộ; 
   - [x] (16/12) `build/build-explorer-menu.ps1` nhận `CFLAGS`/`LDFLAGS` (`build_standard_variables`)
   - [x] (16/12) Thêm mục lập luận nguyên tắc thiết kế an toàn vào THREAT_MODEL (`assurance_case`, mục 7)
   - [ ] 👤 Người thứ hai giữ quyền tổ chức GitHub, tên miền, khoá ký (`access_continuity`)
-- [ ] Advisory LO-0040 + SEC-GO: chuyển vào Phase SEC-UP (chờ vá xong mới công bố)
+- [x] Advisory LO-0040 + SEC-GO: đã công bố trong GHSA-qpqg-8mqx-h6hr; chuyển vào Phase SEC-UP (chờ vá xong mới công bố)
 - [x] Sync bộ quy ước `13.2.0` khi phát hành (phiếu HH1 mục 2.4) - nay 13.98.1
