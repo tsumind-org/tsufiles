@@ -11,6 +11,11 @@ on:
 
 permissions: {}
 
+# bash tường minh = có pipefail: `gh api` lỗi thì job đỏ, không thành "không có advisory mới" (phiếu LO-0046).
+defaults:
+  run:
+    shell: bash
+
 concurrency:
   group: advisory-goc
   cancel-in-progress: false
@@ -34,8 +39,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh api --paginate "/repos/$GOC/security-advisories?state=published&per_page=100" --jq '.[]' \
-            | python3 -I -c 'import json,sys; print(json.dumps([json.loads(l) for l in sys.stdin if l.strip()]))' > "$RUNNER_TEMP/adv.json"
+          gh api --paginate "/repos/$GOC/security-advisories?state=published&per_page=100" --jq '.[]' > "$RUNNER_TEMP/adv.jsonl"
+          python3 -I -c 'import json,sys; print(json.dumps([json.loads(l) for l in sys.stdin if l.strip()]))' < "$RUNNER_TEMP/adv.jsonl" > "$RUNNER_TEMP/adv.json"
           ban=$(gh api "/repos/$GOC/releases/latest" --jq .tag_name)
           set +e
           python3 -I tools/kiem-advisory-goc.py "$RUNNER_TEMP/adv.json" "$ban" > "$RUNNER_TEMP/moi.md"
