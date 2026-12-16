@@ -128,7 +128,9 @@ internal static class XlsReader
 
         foreach (var merge in reader.MergeCells ?? [])
         {
-            if (merge.ToRow > merge.FromRow || merge.ToColumn > merge.FromColumn)
+            // Reversed or negative areas of a damaged or hostile file are dropped (SEC-UP).
+            if (merge.FromRow >= 0 && merge.FromColumn >= 0 && merge.ToRow >= merge.FromRow && merge.ToColumn >= merge.FromColumn
+                && (merge.ToRow > merge.FromRow || merge.ToColumn > merge.FromColumn))
                 sheet.Merges.Add(new CellRange(merge.FromRow, merge.FromColumn, merge.ToRow, merge.ToColumn));
         }
         return sheet;

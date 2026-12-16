@@ -252,6 +252,8 @@ internal sealed class XlsxReader
         {
             var r = int.TryParse((string?)row.Attribute("r"), out var number) ? number - 1 : nextRow;
             nextRow = r + 1;
+            if (r < 0 || r >= CellRange.SheetRows)
+                continue;
             if (On(row.Attribute("hidden")))
                 sheet.HiddenRows.Add(r);
             if (On(row.Attribute("customHeight")) && double.TryParse((string?)row.Attribute("ht"), NumberStyles.Float, CultureInfo.InvariantCulture, out var height))
@@ -264,7 +266,7 @@ internal sealed class XlsxReader
                 nextColumn = c + 1;
                 var (style, format) = Index(cell, "s") is var s && s < _cellFormats.Count ? _cellFormats[s] : (CellStyle.Default, "General");
                 var value = Value(cell, style, format);
-                if (value.HasContent)
+                if (value.HasContent && c < CellRange.SheetColumnLimit)
                     sheet.Set(r, c, value);
             }
         }

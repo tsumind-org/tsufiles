@@ -142,6 +142,12 @@ internal readonly record struct PageMargins(double Left, double Right, double To
 /// <summary>An inclusive, 0-based range of cells.</summary>
 internal readonly record struct CellRange(int Top, int Left, int Bottom, int Right)
 {
+    /// <summary>Excel's sheet size: references past it are not read (SEC-UP).</summary>
+    public const int SheetRows = 1_048_576;
+
+    /// <inheritdoc cref="SheetRows"/>
+    public const int SheetColumnLimit = 16_384;
+
     public bool Contains(int row, int column) => row >= Top && row <= Bottom && column >= Left && column <= Right;
 
     /// <summary>Parses "B2" or "A1:C3".</summary>
@@ -166,8 +172,12 @@ internal readonly record struct CellRange(int Top, int Left, int Bottom, int Rig
         var i = 0;
         var col = 0;
         while (i < reference.Length && char.IsAsciiLetter(reference[i]))
+        {
             col = col * 26 + (char.ToUpperInvariant(reference[i++]) - 'A' + 1);
-        if (i == 0 || i == reference.Length || !int.TryParse(reference.AsSpan(i), out var r) || r < 1)
+            if (col > SheetColumnLimit)
+                return false; // before a long run of letters overflows
+        }
+        if (i == 0 || i == reference.Length || !int.TryParse(reference.AsSpan(i), out var r) || r < 1 || r > SheetRows)
             return false;
         row = r - 1;
         column = col - 1;
