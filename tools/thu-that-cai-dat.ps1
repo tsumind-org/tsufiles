@@ -217,7 +217,7 @@ $target = Join-Path $env:SystemDrive 'TsuFiles-Thu-Moc'
 $canary = Join-Path $target 'moc.txt'
 New-Item -ItemType Directory -Force -Path $target | Out-Null
 Set-Content $canary 'con' -NoNewline
-$old = Join-Path $env:LOCALAPPDATA 'Filee'
+$old = Join-Path $env:LOCALAPPDATA 'Filee'  # TMNC-EXCEPTION: thư mục Velopack của bản 1.1 dự án gốc (GHSA-x2fp)
 New-Item -ItemType Directory -Force -Path (Join-Path $old 'current') | Out-Null
 Set-Content (Join-Path $old 'Update.exe') 'gia' -NoNewline
 New-Item -ItemType Junction -Path (Join-Path $old 'current\lien-ket') -Target $target | Out-Null
