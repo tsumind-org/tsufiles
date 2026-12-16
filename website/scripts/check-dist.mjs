@@ -12,7 +12,7 @@ const dist = join(dirname(fileURLToPath(import.meta.url)), '../dist');
 // Địa chỉ GitHub của hệ ở bất kỳ đâu (href, src, chữ, tham số ?uri= của trang bên thứ ba). Cùng danh sách chủ với
 // .standards/scripts/check-lien-ket-github.py; cổng đó quét mã nguồn, bước này quét HTML đã dựng (nội dung động, mục 7a).
 const HE = '(?:tsumind-org|tsudev-org|tsudev-tsudev|tsumind-tsudev|nguyentrangtinhsu|tsugamelabs|tsutmylink)';
-const GITHUB_HE = new RegExp(`(?:github\\.com|githubusercontent\\.com)(?:\\/|%2f)+(?:(?:orgs|users|sponsors)(?:\\/|%2f)+)?${HE}(?![a-z0-9-])|${HE}\\.github\\.io|['"\\s>(]${HE}\\/[a-z0-9._-]+`, 'i');
+const GITHUB_HE = new RegExp(`(?:github\\.com|githubusercontent\\.com)(?:\\/|%2f)+(?:(?:repos|orgs|users|sponsors)(?:\\/|%2f)+)?${HE}(?![a-z0-9-])|${HE}\\.github\\.io|['"\\s>(]${HE}\\/[a-z0-9._-]+`, 'i');
 const loi = [];
 const lienKet = [];
 function duyet(thuMuc) {
@@ -71,10 +71,13 @@ function kiemTra(tep, html) {
     }
   } else if (ld.length) loi.push(`${ten}: JSON-LD chỉ đặt ở trang chủ`);
   for (const m of html.matchAll(/(?:href|src)="(\/[^"#?]*)/g)) lienKet.push([ten, m[1]]);
-  // HD-0220: không liên kết nào tới GitHub của hệ; chữ hiển thị cũng không (khối lệnh cài sao chép được trong <pre>/<code>
+  // HD-0220: không liên kết nào tới GitHub của hệ; chữ hiển thị cũng không (chỉ khối lệnh cài sao chép được trong <code>
   // được giữ, PRODUCT_POLICY 3.10 điểm 3). JSON-LD là chữ máy đọc nhưng vẫn là bề mặt (sameAs) nên cũng quét.
   for (const m of html.matchAll(/<[^>]+>/g)) if (GITHUB_HE.test(m[0])) loi.push(`${ten}: thẻ dẫn tới GitHub của hệ: ${m[0].slice(0, 160)}`);
-  const chuHienThi = html.replace(/<pre[\s\S]*?<\/pre>/g, '').replace(/<code>[\s\S]*?<\/code>/g, '').replace(/<[^>]+>/g, ' ');
+  // Chỉ bỏ qua ĐÚNG chuỗi lệnh thêm bucket Scoop trong <code> (lệnh cần URL git để chạy); phần còn lại của khối mã vẫn bị quét.
+  // GHLINK-MAY: mẫu lệnh cài Scoop được phép hiện dạng chữ (PRODUCT_POLICY 3.10 điểm 3), dùng để kiểm, không hiển thị
+  const LENH_BUCKET = /scoop bucket add [a-z0-9-]+ https:\/\/github\.com\/tsumind-org\/scoop-bucket(?![\w./-])/g;
+  const chuHienThi = html.replace(/<code(?:\s[^>]*)?>([\s\S]*?)<\/code>/g, (_, ma) => ` ${ma.replace(LENH_BUCKET, ' ')} `).replace(/<[^>]+>/g, ' ');
   const thay = GITHUB_HE.exec(chuHienThi);
   if (thay) loi.push(`${ten}: chữ hiển thị có địa chỉ GitHub của hệ: ...${chuHienThi.slice(Math.max(0, thay.index - 60), thay.index + 60).replace(/\s+/g, ' ')}...`);
 }
