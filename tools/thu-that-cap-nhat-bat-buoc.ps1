@@ -99,15 +99,29 @@ Start-Sleep -Seconds 5
 Save-Screen '3-dang-cap-nhat'
 
 # 4. App phải lên đúng bản mới nhất (updater của bản cũ tải bộ cài từ Release, Setup thay tệp).
-$updated = Wait-Until { (Test-Path $app) -and ((Get-Item $app).VersionInfo.ProductVersion -like "$Expected*") } 600
+$updated = Wait-Until { ((Get-Item $app -ErrorAction SilentlyContinue).VersionInfo.ProductVersion -like "$Expected*") } 600
 Confirm-That ([bool]$updated) "app được cập nhật lên $Expected (đang: $((Get-Item $app -ErrorAction SilentlyContinue).VersionInfo.ProductVersion))"
 
 # 5. Bản mới mở lại (Setup tự mở lại app, HD-0214) hoặc mở tay; không còn modal vì đã là bản mới nhất.
-$reopened = [bool](Wait-Until { (Get-AppIds).Count -gt 0 } 90)
-Write-Host "App tự mở lại sau cập nhật: $reopened"
-if (-not $reopened) { Start-Process -FilePath $app | Out-Null }
-Start-Sleep -Seconds 30
+# "Không có modal" chỉ có nghĩa khi bản mới đang chạy VÀ có cửa sổ chính hiển thị (UI Automation không thấy cửa sổ ẩn/khay).
+function Find-MainWindow {
+    foreach ($process in @(Get-Process -Name TsuFiles -ErrorAction SilentlyContinue)) {
+        if ($process.Path -and (Get-Item $process.Path).VersionInfo.ProductVersion -like "$Expected*" -and $process.MainWindowHandle -ne 0) {
+            return [System.Windows.Automation.AutomationElement]::FromHandle($process.MainWindowHandle)
+        }
+    }
+    return $null
+}
+$reopened = [bool](Wait-Until { Find-MainWindow } 60)
+Write-Host "Bản mới tự mở lại với cửa sổ hiển thị: $reopened"
+if (-not $reopened) {
+    # Có thể đã mở xuống khay: mở tay (một phiên duy nhất đưa cửa sổ của phiên đang chạy lên).
+    Start-Process -FilePath $app | Out-Null
+}
+$window = Wait-Until { Find-MainWindow } 90
+Start-Sleep -Seconds 20
 Save-Screen '5-ban-moi'
+Confirm-That ($null -ne $window) "bản $Expected đang chạy và có cửa sổ chính hiển thị"
 Confirm-That ($null -eq (Find-Modal)) "bản $Expected không hiện modal"
 
 Get-Process -Name TsuFiles -ErrorAction SilentlyContinue | Stop-Process -Force
