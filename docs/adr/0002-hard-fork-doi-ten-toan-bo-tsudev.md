@@ -47,6 +47,12 @@ Giữ nguyên:
 
 - Không còn `git merge upstream/main`. Bản vá bảo mật của upstream được theo dõi và chép thủ công:
   `git format-patch` từ upstream, chạy `python3 -I tools/doi-ten-tsudev.py --tep <tệp>` rồi `git apply`.
+  **Bổ sung 16/12/2026 (Phase SEC-UP, phiếu HD-0221)**: "theo dõi thủ công" không có bước nào nhắc nên 3 advisory vá ở 2.5.0
+  (16/11/2026) một tháng sau mới được phát hiện. Từ nay workflow `.github/workflows/advisory-goc.yml` (thứ Hai + thứ Năm) đọc advisory
+  đã công bố và bản phát hành mới nhất của upstream, so với `docs/upstream-advisories.json`; có mục mới thì mở issue nhãn `bao-mat-goc`.
+  Xử lý xong (chép bản vá hoặc xác nhận không ảnh hưởng) mới thêm mã/bản vào danh sách đó. Script đổi tên nay là
+  `tools/doi-ten-tsufiles.py`; nó chỉ đổi đường dẫn của các dự án khai trong `PROJECTS`, đường dẫn khác trong patch đổi thêm bằng
+  `sed -E 's#(a|b)/(src|tests)/Filee\.#\1/\2/TsuFiles.#g'`.
 - Quy tắc "đánh dấu `tsudev-files:` mỗi chỗ sửa mã upstream" (AGENTS.md B.4) và miễn trừ em-dash theo dòng
   (`.standards-upstream`) hết lý do tồn tại sau P5a; em-dash trong mã được sửa dần theo quy ước mục 7.1, trừ dữ liệu
   test cố ý chứa ký tự ngoài Latin-1.
