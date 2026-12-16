@@ -31,7 +31,7 @@
 - [x] 16/12: **ĐÃ PHÁT HÀNH `v26.12.1601`** (BuildNumber 6, `required` vì LO-0040): 👤 ký 2 `.sig` (chủ dự án ủy quyền agent Publish),
       chữ ký kiểm độc lập bằng khoá chính trong `Directory.Build.props` HỢP LỆ; Publish 01:25 UTC, `releases/latest` = v26.12.1601; `kenh-phat-hanh.yml`
       nâng bản kê github (kiểm sau đạt); `gh attestation verify` sau Publish đạt; `/tai-ve/` đã lên; `phien-ban.json` moiNhat 6 (PR này); Scoop bucket #68
-      (SHA-256 đối chiếu với tệp tải từ Release). CÒN: thử thật modal "Cần cập nhật ứng dụng" từ 26.12.1401 (HD-0211), soạn advisory LO-0040 + SEC-GO
+      (SHA-256 đối chiếu với tệp tải từ Release). CÒN: soạn advisory LO-0040 + SEC-GO
       (👤 duyệt). Phiếu WEB-0041 đã xử lý; winget #507801 chờ duyệt.
 - [ ] ⚡ 16/12: **HD-0220** (gỡ liên kết GitHub của hệ khỏi bề mặt người dùng, giữ URL updater; bộ quy ước v13.99.0; làm ở bản phát hành kế,
       cổng TRƯỢT từ 01/03/2027). Đo 16/12 bằng cổng ở nhánh `feat/hd-0220-kn-0063-lien-ket-github` của bộ quy ước (thẻ v13.99.0 CHƯA phát hành):
@@ -46,7 +46,8 @@
 - [x] 16/12: rà toàn bộ phiếu cũ: 29 phiếu đã xong hoặc bị thay được đóng kèm lý do. Còn mở thật: LO-0040, HD-0211 (chờ bản phát hành), DP-0005, DP-0006, NB1R (chờ 👤).
 - [x] 15/12: **HD-0214** XONG (#327 + thử thật #329: cập nhật thật từ 26.12.1401 bằng lệnh của updater bản đó ⇒ app tự mở lại đúng trang,
       dữ liệu còn; `device_check` đã ghi).
-- [ ] 15/12: **HD-0211** gộp #328; còn thử thật modal "Cần cập nhật ứng dụng" ngay sau khi 26.12.1601 phát hành.
+- [x] 16/12: **HD-0211** XONG: thử thật trên runner Windows dùng một lần 26.12.1401 ⇒ modal "Cần cập nhật ứng dụng" ⇒ "Cập nhật ngay" ⇒
+      26.12.1601, bản mới không còn modal (PR #347, workflow `thu-cap-nhat-bat-buoc.yml` chạy tay sau mỗi lần phát hành).
 - [x] 15/12: **Phase TG6 XONG** (nghiệm thu đạt; mục khung trang trí ⏸ chờ mẫu). Sync bộ quy ước v13.95.2 (PR chore/sync-standards-v13.95.2;
       INSTALL_LOCATIONS 1B.5 lấy mẫu từ `AdminOnlyFolder.cs` - đã đối chiếu đủ 6 bước). Lịch sử TG6: (chủ dự án 14/12, ảnh Word chữ trắng + ô shape): mục 1-2 XONG (PR TG6: PDF scan đã OCR → Word liền mạch, bảng từ
       đường kẻ scan, con dấu thành ảnh; sửa lỗi bỏ chữ OCR nghiêng 0,34°). Mục 3 XONG 15/12: **mặc định PDF → Word = liền mạch** (schema 90;
