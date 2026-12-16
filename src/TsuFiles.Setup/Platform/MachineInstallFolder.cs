@@ -50,6 +50,47 @@ internal static class MachineInstallFolder
         throw new SetupException("installer.error.machine_folder", problem, folder);
     }
 
+    /// <summary>
+    /// Whether <paramref name="path"/> may be scheduled for deletion at the next restart. That deletion goes by path with
+    /// SYSTEM's rights, so no standard account may be able to swap it, or a folder on the way, for a link meanwhile: the
+    /// entry and its folder only administrators can change, the folders above only administrators can replace (SEC-UP).
+    /// </summary>
+    internal static bool SafeToDeleteByPath(string path)
+    {
+        try
+        {
+            var full = Path.GetFullPath(path);
+            if (IsInProgramFiles(full))
+                return true;
+            var parent = new FileInfo(full).Directory;
+            if (parent is not { Exists: true })
+                return false;
+            var directory = new DirectoryInfo(full);
+            if (directory.Exists)
+            {
+                if (Weakness(directory, WriteRights) is not null)
+                    return false;
+            }
+            else if (File.Exists(full)
+                && Weakness(new FileInfo(full).GetAccessControl(AccessControlSections.Access | AccessControlSections.Owner), WriteRights) is not null)
+            {
+                return false;
+            }
+            if (Weakness(parent, WriteRights) is not null)
+                return false;
+            for (var above = parent.Parent; above is not null; above = above.Parent)
+            {
+                if (Weakness(above, ReplaceRights) is not null)
+                    return false;
+            }
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException or PlatformNotSupportedException)
+        {
+            return false;
+        }
+    }
+
     private static string? Problem(string folder)
     {
         try
@@ -146,7 +187,7 @@ internal static class MachineInstallFolder
     }
 
     /// <summary>The first account that isn't an administrator's and has any of <paramref name="rights"/>, or null.</summary>
-    internal static string? Weakness(DirectorySecurity security, FileSystemRights rights)
+    internal static string? Weakness(FileSystemSecurity security, FileSystemRights rights)
     {
         // The owner may always change the permissions.
         var owner = security.GetOwner(typeof(SecurityIdentifier));

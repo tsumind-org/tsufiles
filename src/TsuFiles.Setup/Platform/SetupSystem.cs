@@ -346,6 +346,11 @@ public class WindowsSetupSystem(SetupLog log, bool seeOtherAccounts = false) : I
 
     public virtual bool DeleteAtRestart(string path)
     {
+        if (!MachineInstallFolder.SafeToDeleteByPath(path))
+        {
+            Log.Warn($"Not scheduling {path} for the next restart: standard accounts could swap it for a link before then");
+            return false;
+        }
         if (NativeMethods.MoveFileEx(path, null, NativeMethods.MOVEFILE_DELAY_UNTIL_REBOOT))
             return true;
         Log.Warn($"Could not schedule {path} for deletion at the next restart");
