@@ -29,7 +29,11 @@
       👤 ký 2 `.sig` + Publish 17:04; bản nháp đủ 9 tệp, VirusTotal 0/73, `gh attestation verify` (provenance + SBOM + bundle) ĐẠT trước và sau Publish;
       bản kê github + scoop = 26.12.1401 (`kenh-phat-hanh.yml` tự nâng github, chạy tay nâng scoop); `phien-ban.json` moiNhat 5 (#316); Scoop bucket #67
       (cài thử thật xanh); `/tai-ve/` đã lên; phiếu WEB-0037 gửi tsumind. CÒN: winget (`WINGET_TOKEN`); chưa đo chế độ máy bay/proxy trên Windows cho bản này.
-- [ ] ⚡ 16/12: **PHÁT HÀNH 26.12.1601** (PLAN REL1 R8; mức `required` vì LO-0040): #337 gộp, bản nháp đã dựng và kiểm ĐẠT, **chờ 👤 ký + Publish**. Sau Publish mới đóng LO-0040 + HD-0211.
+- [x] 16/12: **ĐÃ PHÁT HÀNH `v26.12.1601`** (BuildNumber 6, `required` vì LO-0040): 👤 ký 2 `.sig` (chủ dự án ủy quyền agent Publish),
+      chữ ký kiểm độc lập bằng khoá chính trong `Directory.Build.props` HỢP LỆ; Publish 01:25 UTC, `releases/latest` = v26.12.1601; `kenh-phat-hanh.yml`
+      nâng bản kê github (kiểm sau đạt); `gh attestation verify` sau Publish đạt; `/tai-ve/` đã lên; `phien-ban.json` moiNhat 6 (PR này); Scoop bucket #68
+      (SHA-256 đối chiếu với tệp tải từ Release). CÒN: thử thật modal "Cần cập nhật ứng dụng" từ 26.12.1401 (HD-0211), soạn advisory LO-0040 + SEC-GO
+      (👤 duyệt), phiếu WEB, winget (`WINGET_TOKEN`).
 - [ ] ⚡ 16/12: **HD-0220** (gỡ liên kết GitHub của hệ khỏi bề mặt người dùng, giữ URL updater; bộ quy ước v13.99.0; làm ở bản phát hành kế,
       cổng TRƯỢT từ 01/03/2027). Đo 16/12 bằng cổng ở nhánh `feat/hd-0220-kn-0063-lien-ket-github` của bộ quy ước (thẻ v13.99.0 CHƯA phát hành):
       đúng 24 dòng như phiếu. Worktree sẵn: `~/.cache/tsufiles-hd0220` (nhánh `fix/hd-0220-lien-ket-github`, chưa sửa gì). Hướng xử lý:
