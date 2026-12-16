@@ -33,10 +33,12 @@
       nâng bản kê github (kiểm sau đạt); `gh attestation verify` sau Publish đạt; `/tai-ve/` đã lên; `phien-ban.json` moiNhat 6 (PR này); Scoop bucket #68
       (SHA-256 đối chiếu với tệp tải từ Release). CÒN: soạn advisory LO-0040 + SEC-GO
       (👤 duyệt). Phiếu WEB-0041 đã xử lý; winget #507801 chờ duyệt.
-- [ ] ⚡ 16/12: **HD-0220** mã + website XONG ở PR `fix/hd-0220-lien-ket-github` (bộ quy ước v13.99.1, cổng 31 ⇒ 0 dòng ĐẠT; chi tiết
-      phiếu mục 5). CÒN: gộp PR (làn C - Setup/updater/website: cần `--ra-doc-lap`); khi gắn thẻ bản kế thêm vào CHANGELOG dòng
+- [x] 16/12: **HD-0220** mã + website GỘP #346 (bộ quy ước v13.99.1, cổng 31 ⇒ 0 dòng; rà độc lập opus 2 lượt: lượt 1 chặn lối tải SHA256SUMS/.sig
+      - đã sửa, lượt 2 ĐẠT). Website đã deploy (run 49728172009): `/gop-y/` 200, `/tai/<thẻ>/<tệp>` 302 đúng tệp, `/tai/x/..%2F..` ⇒ 400 (không thoát
+      khỏi repo), security.txt chỉ mailto, 6 trang chính 0 href GitHub của hệ. CÒN: app tới người dùng ở bản kế - khi gắn thẻ thêm CHANGELOG
       `vi: Báo lỗi, góp ý và tải về nay mở trang files.tsumind.com`; sửa trường hiển thị manifest winget/Scoop ở lần nộp kế (DP-0006);
-      👤 quyết có gỡ lệnh `gh attestation verify -R <repo>` ở `/nhat-ky/`, `/code-signing-policy/` không (phiếu mục 5 "Còn").
+      👤 xác nhận hộp thư `contact@`/`security@tsumind.com` nhận thư; 👤 quyết lệnh `gh attestation verify -R <repo>` trong `<code>` ở
+      `/nhat-ky/`, `/code-signing-policy/` (phiếu HD-0220 mục 5 "Còn").
 - [x] 16/12: **C1 silver** gộp #338 (hồ sơ + độ phủ 83,1%), #339 (mật khẩu PDF mã hoá DPAPI, rà độc lập 2 lượt ĐẠT), #341 (CFLAGS/LDFLAGS),
       #342 (THREAT_MODEL mục 7 assurance case). Còn: ASan cho menu C, `build_repeatable` (PLAN), 👤 người thứ hai.
 - [x] 16/12: rà toàn bộ phiếu cũ: 29 phiếu đã xong hoặc bị thay được đóng kèm lý do. Còn mở thật: LO-0040, HD-0211 (chờ bản phát hành), DP-0005, DP-0006, NB1R (chờ 👤).
