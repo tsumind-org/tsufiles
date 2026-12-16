@@ -120,7 +120,6 @@ Answers are in [`best-practices.json`](best-practices.json). Silver is **not rea
 | `access_continuity` | Unmet | A second person with access to the GitHub organization, the domain and the signing keys (owner decision) |
 | `dynamic_analysis_unsafe` | Unmet | A test run of the C Explorer menu extension under AddressSanitizer |
 | `build_repeatable` | not answered | Two builds of the same commit compared byte for byte |
-| `build_standard_variables` | not answered | `build/build-explorer-menu.ps1` does not read `CFLAGS`/`LDFLAGS` |
 
 `test_statement_coverage80` is met: 83.1% on 16/12/2026 (Windows CI, all .NET code; the small C Explorer menu module is not measured).
 
