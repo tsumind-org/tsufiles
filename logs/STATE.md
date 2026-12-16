@@ -8,12 +8,11 @@
 
 > ADR-0014 bộ quy ước mục 2.5-2.6 (phiếu KN9R, phân nhóm 03/12/2026). Nhóm A agent tự làm, không ghi ở đây. Mỗi dòng: việc - rủi ro - lệnh.
 
-- [ ] **C - token**: `WINGET_TOKEN` (winget, C5 Kế hoạch huy hiệu); 18/12/2026 tạo token CI thay `tsufiles-ci-20261202` (hết 01/01/2027,
+- [ ] **C - token**: báo agent ngày hết hạn `WINGET_TOKEN` (đã đặt 16/12) để ghi sổ hạn; winget nộp microsoft/winget-pkgs#507801 chờ moderator (DP-0006). 18/12/2026 tạo token CI thay `tsufiles-ci-20261202` (hết 01/01/2027,
       ADR-0003). Rủi ro: không có thì không lên winget / CI deploy dừng sau 01/01.
 - [ ] **C - tầng 1 Cloudflare**: `~/.config/tsumind/cloudflare-tsumind-workers.env` (dự phòng khi CI hỏng; tầng 0 Environment `production`
       ĐÃ CÓ - deploy CI chạy xanh 08/12 16:22, bản Worker `0a7f9034`).
-- [ ] **C - ký tuyên bố liên tục khoá** (DP-0005; SHA-256 đã chốt 16/12): ký `docs/key-continuity/tsufiles.json`
-      bằng khoá chính + dự phòng theo `docs/key-continuity/README.md` mục Ký. Rủi ro: thiếu ⇒ chưa công bố được trên tsumind.com.
+- [x] 16/12: **ký tuyên bố liên tục khoá** (DP-0005): 👤 ký khoá chính + dự phòng, agent kiểm 2/2 hợp lệ, `kiem-lien-tuc-khoa.py` thoát 0; phiếu WEB-0042.
 - [ ] **DỪNG - ruleset**: ruleset duyệt (phiếu `20261116-01` mục 2) + RQ1 ruleset ADR-0011 (phiên điều phối áp).
 - [ ] **C - pháp lý**: rà câu chữ `/privacy/` (kèm câu về thư mục dữ liệu, #225), `/terms/` (LEGAL_COMPLIANCE mục 7 O7, luật sư rà lần cuối).
 - [ ] **C - quyết định**: ADR-0009 (tải tệp từ liên kết kéo thả, ngoại lệ E5, đang TẮT mặc định) - duyệt để đóng phiếu NB1R. ADR-0012 - cho phép thử bộ đọc DOC/RTF.
@@ -33,7 +32,7 @@
       chữ ký kiểm độc lập bằng khoá chính trong `Directory.Build.props` HỢP LỆ; Publish 01:25 UTC, `releases/latest` = v26.12.1601; `kenh-phat-hanh.yml`
       nâng bản kê github (kiểm sau đạt); `gh attestation verify` sau Publish đạt; `/tai-ve/` đã lên; `phien-ban.json` moiNhat 6 (PR này); Scoop bucket #68
       (SHA-256 đối chiếu với tệp tải từ Release). CÒN: thử thật modal "Cần cập nhật ứng dụng" từ 26.12.1401 (HD-0211), soạn advisory LO-0040 + SEC-GO
-      (👤 duyệt), phiếu WEB, winget (`WINGET_TOKEN`).
+      (👤 duyệt). Phiếu WEB-0041 đã xử lý; winget #507801 chờ duyệt.
 - [ ] ⚡ 16/12: **HD-0220** (gỡ liên kết GitHub của hệ khỏi bề mặt người dùng, giữ URL updater; bộ quy ước v13.99.0; làm ở bản phát hành kế,
       cổng TRƯỢT từ 01/03/2027). Đo 16/12 bằng cổng ở nhánh `feat/hd-0220-kn-0063-lien-ket-github` của bộ quy ước (thẻ v13.99.0 CHƯA phát hành):
       đúng 24 dòng như phiếu. Worktree sẵn: `~/.cache/tsufiles-hd0220` (nhánh `fix/hd-0220-lien-ket-github`, chưa sửa gì). Hướng xử lý:

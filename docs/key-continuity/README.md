@@ -34,7 +34,7 @@ set -eu
 d=$(mktemp -d) && cp docs/key-continuity/tsufiles.json "$d/"
 tools/sign-checksums-vn.sh ~/.config/tsudev-files/keys/update-key.enc.pem "$d/tsufiles.json"
 mv "$d/tsufiles.json.sig" docs/key-continuity/tsufiles.json.tsufiles-updater.sig
-tools/sign-checksums-vn.sh ~/.config/tsudev-files/keys/update-key-du-phong.enc.pem "$d/tsufiles.json"
+tools/sign-checksums-vn.sh ~/.config/tsufiles/keys/update-key-du-phong.enc.pem "$d/tsufiles.json"
 mv "$d/tsufiles.json.sig" docs/key-continuity/tsufiles.json.tsufiles-updater-du-phong.sig
 rm -r "$d"
 sha256sum docs/key-continuity/tsufiles.json   # phải trùng SHA-256 đã chốt
