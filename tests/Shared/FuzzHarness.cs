@@ -48,7 +48,8 @@ internal static class FuzzHarness
 
     public static void Run(string label, byte[] input, Action read, bool seedMustPass = true)
     {
-        var task = Task.Run(() =>
+        // Luồng riêng: với Task.Run, thời gian chờ thread pool rảnh (runner bận, test khác giữ luồng) bị tính thành "treo".
+        var task = Task.Factory.StartNew(() =>
         {
             var before = GC.GetAllocatedBytesForCurrentThread();
             try
@@ -60,7 +61,7 @@ internal static class FuzzHarness
             {
                 return (Error: ex, Allocated: GC.GetAllocatedBytesForCurrentThread() - before);
             }
-        });
+        }, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
         if (!task.Wait(TimeBudget))
             Xunit.Assert.Fail($"{label}: treo quá {TimeBudget.TotalSeconds} giây. {Repro(input)}");
         var (error, allocated) = task.Result;
