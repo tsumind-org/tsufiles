@@ -334,7 +334,8 @@ public sealed partial class FfmpegConverter(ILogger? logger = null) : IConverter
                     throw new InvalidOperationException($"{Path.GetFileName(silent)} has no sound.");
                 args = MediaJoining.EncodeAudio(clips, outputPath, media, scratch);
             }
-            else if (MediaJoining.CanCopyVideos([.. clips.Select(c => c.Info)], media))
+            else if (MediaJoining.CanCopyVideos([.. clips.Select(c => c.Info)], media)
+                     && MediaJoining.CanUseConcatList(clips.Select(c => c.Path)))
             {
                 var list = Path.Combine(scratch, "clips.txt");
                 await File.WriteAllTextAsync(list, MediaJoining.ConcatList(clips.Select(c => c.Path)), cancellationToken);

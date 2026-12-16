@@ -808,6 +808,27 @@ Phiếu `logs/handover/20261125-BQ1_trang-ban-quyen-tac-gia-contributors.md` (M�
 Nghiệm thu: `files.tsumind.com/ban-quyen/` hiện đủ 4 khối từ JSON đã commit, không yêu cầu mạng ngoài lúc xem; workflow tuần chạy
 xanh bằng `workflow_dispatch`; phiếu BQ1 HOÀN THÀNH.
 
+## Phase SEC-UP - Chép bản vá bảo mật của dự án gốc sau 2.4.0 (lập 16/12/2026, ưu tiên trước mọi việc khác)
+
+Phát hiện 16/12 khi soạn advisory LO-0040: dự án gốc (nền của ta là 2.4.0) đã công bố 3 advisory vá ở 2.5.0 (16/11/2026) mà repo chưa chép:
+GHSA-x2fp-2ch7-5fvx (cao), GHSA-vq2m-qq38-mxx3 (= LO-0040, đã vá ở 26.12.1601), GHSA-vcp3-99h4-v3wx (trung bình). Các bản tới 26.12.1601 còn bị ảnh hưởng.
+
+- [x] (16/12, #350) PR 1 (Setup, chạy quyền quản trị): xoá cây thư mục không đi theo junction/liên kết (`f607b78c`); Skia/HarfBuzz không để .NET giải nén ra
+      `%TEMP%\.net` (`23dac2c0`), DLL khác chỉ từ System32; test + thử thật trên runner Windows
+- [ ] PR 2 (bộ đọc tệp): ODS `64ff12b9`, bảng `92959d82`, thư mục lồng `70ed9afa`, MOBI `18ee0115`, gói nén lại `9894e09b`, ImageMagick `83098cd4`,
+      PDFsharp `c8e4b30a`, danh sách concat FFmpeg `079eba94` + `f939438d`, test `7a6a1d6e` + `60a8b318`
+- [ ] THREAT_MODEL: mối đe doạ + cách chặn; quy trình theo dõi advisory của dự án gốc định kỳ (nguyên nhân gốc: ADR-0002 nói "theo dõi thủ công" nhưng
+      không có bước nào nhắc)
+- [ ] Trước phát hành (rà độc lập #350, không chặn gộp): `~setup-*` xoá với `userFolder=false` (`FileSwap.Cleanup`, `Installer.RemoveLeftoverWorkFolders`,
+      `Uninstaller`), xoá trượt thì `DeleteAtRestart` theo đường dẫn bằng quyền SYSTEM - khi thư mục cài không xác nhận được chỉ quản trị ghi thì dùng
+      `userFolder: true`; rà cùng lớp `Uninstaller.DeleteFolderAtRestart`, `GiveUpOnLockedFiles`; thêm test `DeleteUserFile` với thư mục cha là junction
+- [ ] Sau #351 (rà độc lập, không chặn): thư mục cấu hình ImageMagick (`MagickSecurity.Folder`) ở temp dùng chung, tên đoán được, không kiểm chủ sở hữu -
+      phải sửa trước khi làm lại Linux (ADR-0008)
+- [ ] Bản phát hành mức `required` (👤 ký)
+- [ ] Sau phát hành: một advisory gộp LO-0040 + SEC-GO + Phase này (bản nháp riêng tư), 👤 duyệt công bố
+
+Nghiệm thu: mọi test chép từ dự án gốc xanh trên Windows; `thu-that-cai-dat.ps1` đạt; rà độc lập opus ĐẠT.
+
 ## Phase SEC-GO - Nâng quyền chỉ nhắm tệp chỉ quản trị ghi được (phiếu LO-0040, 15/12/2026)
 
 Chuẩn: bộ quy ước `INSTALL_LOCATIONS.md` v1.4.0 mục 1B. Mối đe doạ: `docs/THREAT_MODEL.md` 2.2, 2.4, 6.
@@ -891,5 +912,5 @@ Nghiệm thu: `check-ma-goi.py` ĐẠT với bộ quy ước đã đồng bộ; 
   - [x] (16/12) `build/build-explorer-menu.ps1` nhận `CFLAGS`/`LDFLAGS` (`build_standard_variables`)
   - [x] (16/12) Thêm mục lập luận nguyên tắc thiết kế an toàn vào THREAT_MODEL (`assurance_case`, mục 7)
   - [ ] 👤 Người thứ hai giữ quyền tổ chức GitHub, tên miền, khoá ký (`access_continuity`)
-- [ ] Sau khi 26.12.1601 phát hành: soạn GitHub Security Advisory cho LO-0040 và SEC-GO #336 (SECURITY.md bước 3), 👤 duyệt trước khi công bố
+- [ ] Advisory LO-0040 + SEC-GO: chuyển vào Phase SEC-UP (chờ vá xong mới công bố)
 - [x] Sync bộ quy ước `13.2.0` khi phát hành (phiếu HH1 mục 2.4) - nay 13.98.1

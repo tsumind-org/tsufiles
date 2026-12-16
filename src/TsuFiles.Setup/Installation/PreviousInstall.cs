@@ -113,27 +113,14 @@ public static class VelopackInstall
         log.Info($"Removing TsuFiles 1.1 (Velopack) from {root}; settings and engines stay");
         // Its Explorer menu entry points into the folder that goes next.
         system.UnregisterExplorerMenu();
+        // All of it is the user's own and Setup may be elevated: nothing through a link, nothing left for the restart.
         foreach (var file in new[] { "Update.exe", SetupNames.AppExe })
-            DeleteFile(Path.Combine(root, file), system, log);
-        FileSwap.DeleteTree(Path.Combine(root, "current"), system, log);
-        FileSwap.DeleteTree(Path.Combine(root, "packages"), system, log);
+            FileSwap.DeleteUserFile(Path.Combine(root, file), log);
+        FileSwap.DeleteTree(Path.Combine(root, "current"), system, log, userFolder: true);
+        FileSwap.DeleteTree(Path.Combine(root, "packages"), system, log, userFolder: true);
         // TsuFiles: Velopack 1.1 là Filee gốc, lối tắt mang tên cũ.
-        DeleteFile(Path.Combine(paths.UserStartMenu, SetupNames.LegacyShortcutName), system, log);
-        DeleteFile(Path.Combine(paths.UserDesktop, SetupNames.LegacyShortcutName), system, log);
+        FileSwap.DeleteUserFile(Path.Combine(paths.UserStartMenu, SetupNames.LegacyShortcutName), log);
+        FileSwap.DeleteUserFile(Path.Combine(paths.UserDesktop, SetupNames.LegacyShortcutName), log);
         registry.DeleteKey(Hive.CurrentUser, SetupNames.VelopackUninstallKey);
-    }
-
-    private static void DeleteFile(string path, ISetupSystem system, SetupLog log)
-    {
-        try
-        {
-            if (File.Exists(path))
-                File.Delete(path);
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            log.Info($"In use, deleted at the next restart: {path}");
-            system.DeleteAtRestart(path);
-        }
     }
 }

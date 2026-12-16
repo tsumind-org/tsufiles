@@ -5,6 +5,7 @@
 
 using System.Globalization;
 using System.Text;
+using TsuFiles.Core.Conversion;
 using TsuFiles.Engines.Hwp.Hwpx;
 
 namespace TsuFiles.Engines.Office.Sheets;
@@ -53,6 +54,9 @@ internal static class CsvFormat
         var sb = new StringBuilder();
         if (sheet.UsedRange() is { } range)
         {
+            // One far cell or merged area of a small file would otherwise be billions of fields (SEC-UP).
+            if (((long)range.Bottom + 1) * ((long)range.Right + 1) > OdsWriter.MaxPositions)
+                throw new ConversionRefusedException("error.document_too_large", $"{sheet.Name}: over {OdsWriter.MaxPositions:N0} cell positions");
             for (var r = 0; r <= range.Bottom; r++)
             {
                 if (sheet.HiddenRows.Contains(r))
