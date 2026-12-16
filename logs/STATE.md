@@ -8,6 +8,8 @@
 
 > ADR-0014 bộ quy ước mục 2.5-2.6 (phiếu KN9R, phân nhóm 03/12/2026). Nhóm A agent tự làm, không ghi ở đây. Mỗi dòng: việc - rủi ro - lệnh.
 
+- [ ] **C - advisory**: đọc và duyệt công bố GHSA-qpqg-8mqx-h6hr (nháp riêng tư; mã vá đã phát hành ở 26.12.1602). Rủi ro: chưa công bố thì người
+      dùng bản cũ không biết vì sao cần cập nhật. Khi rà: dữ liệu advisory gốc chỉ ghi 1ceS1amese là người báo GHSA-vq2m, chưa thấy bằng chứng cho GHSA-x2fp.
 - [ ] **C - token**: báo agent ngày hết hạn `WINGET_TOKEN` (đã đặt 16/12) để ghi sổ hạn; winget nộp microsoft/winget-pkgs#507801 chờ moderator (DP-0006). 18/12/2026 tạo token CI thay `tsufiles-ci-20261202` (hết 01/01/2027,
       ADR-0003). Rủi ro: không có thì không lên winget / CI deploy dừng sau 01/01.
 - [ ] **C - tầng 1 Cloudflare**: `~/.config/tsumind/cloudflare-tsumind-workers.env` (dự phòng khi CI hỏng; tầng 0 Environment `production`
@@ -30,9 +32,11 @@
       ĐÃ PHÁT HÀNH `v26.12.1602` (16/12 15:30 UTC, BuildNumber 7, `required`): 👤 ký 2 `.sig` (kiểm độc lập bằng khoá chính HỢP LỆ), chủ dự án ủy
       quyền agent Publish; SHA256SUMS + `gh attestation verify` đạt sau Publish; bản kê github = 26.12.1602 (tự nâng); Scoop bucket #69, bản kê scoop = 26.12.1602; `/tai-ve/`
       và `phien-ban.json` (#356) đã lên; phiếu WEB-0043 (repo tsumind, chưa có phiên nhận). Advisory gộp đã soạn NHÁP riêng tư GHSA-qpqg-8mqx-h6hr.
-      CÒN: 2 mục mức thấp trong PLAN SEC-UP, rồi 👤 duyệt công bố advisory (công bố xong đóng LO-0040, HD-0221); chưa đo VirusTotal và chế độ máy
-      bay/proxy cho bản này.
-- [ ] Phiếu `HD-0222b` (lotus-share #201: máy nhận Lotus v2 chặt hơn) - kiểm client của ta trước bản Lotus Share kế.
+      16/12 (HD-0228): 2 mục mức thấp gộp #358 (rà opus ĐẠT, đi cùng bản kế); VirusTotal bản này 0/73 cả 5 tệp; thử thật cập nhật bắt buộc
+      26.12.1601 sang 26.12.1602 ĐẠT (run 49849028030). CÒN: 👤 duyệt công bố advisory (công bố xong đóng LO-0040, HD-0221); chưa đo chế độ máy
+      bay/proxy trên Windows cho bản này; winget #507801 (1601) chờ moderator, nộp 1602 sau khi gói được nhận.
+- [ ] Phiếu `HD-0227.tsufiles` (chữ "Đồng hành" thay "Ủng hộ", ADR-0038, bộ quy ước >= 13.102.0) - việc kế tiếp của agent; làn C.
+- [x] 16/12: Phiếu `HD-0222b` ĐÓNG, không áp dụng: TsuFiles không nói giao thức Lotus v2, chỉ mở app Lotus Share kèm tệp.
 - [x] 14/12: **ĐÃ PHÁT HÀNH `v26.12.1401`** (BuildNumber 5; bản vá OCR #311 + TG5 #304-#313, #298): #315 (rà độc lập opus ĐẠT, sửa 1 câu XLS),
       👤 ký 2 `.sig` + Publish 17:04; bản nháp đủ 9 tệp, VirusTotal 0/73, `gh attestation verify` (provenance + SBOM + bundle) ĐẠT trước và sau Publish;
       bản kê github + scoop = 26.12.1401 (`kenh-phat-hanh.yml` tự nâng github, chạy tay nâng scoop); `phien-ban.json` moiNhat 5 (#316); Scoop bucket #67

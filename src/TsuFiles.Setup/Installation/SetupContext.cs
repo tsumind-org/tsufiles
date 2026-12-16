@@ -64,7 +64,7 @@ public sealed class SetupException(string textKey, string message, params string
 /// <summary>How an uninstall went: <paramref name="Error"/> is null when it worked.</summary>
 /// <param name="DeletedAtRestart">Files and folders still in use, which Windows deletes at the next restart.</param>
 /// <param name="CleanupFailed">TsuFiles is gone, but what it registered for the user (see <see cref="Uninstaller.CleanupFailed"/>) may be left.</param>
-/// <param name="FilesLeftIn">The folder where files that do nothing now stay until the user deletes them (see <see cref="Uninstaller.FilesLeftIn"/>).</param>
+/// <param name="FilesLeftIn">The folder, or the two folders, where files that do nothing now stay until the user deletes them (see <see cref="Uninstaller.FilesLeftIn"/>).</param>
 public sealed record UninstallResult(Exception? Error = null, int DeletedAtRestart = 0, bool CleanupFailed = false, string? FilesLeftIn = null);
 
 /// <summary>How an installation went.</summary>
