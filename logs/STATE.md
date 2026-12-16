@@ -24,7 +24,7 @@
 
 ## Hàng đợi task (làm từ trên xuống)
 
-- [ ] ⚡⚡⚡ 16/12: **Phase SEC-UP** (PLAN) - dự án gốc đã công bố 3 advisory vá ở Filee 2.5.0 (16/11) mà ta CHƯA chép; GHSA-x2fp-2ch7-5fvx mức CAO
+- [ ] ⚡⚡⚡ 16/12: **Phase SEC-UP** (PLAN, phiếu bàn giao `logs/handover/20261216_HD-0221_sec-up-va-bao-mat-goc.md`) - dự án gốc đã công bố 3 advisory vá ở Filee 2.5.0 (16/11) mà ta CHƯA chép; GHSA-x2fp-2ch7-5fvx mức CAO
       (Setup nâng quyền xoá xuyên junction) còn trong mọi bản tới 26.12.1601. PR #350 (Setup: `LinkSafeDelete` + `NativeLibraries`, chờ CI Windows;
       cổng "Quy ước tsumind" đỏ trên CI nhưng `./scripts/check-standards.sh` tại máy ĐẠT - đọc log khi run xong). PR #351 nháp (bộ đọc tệp, chưa dựng/test;
       bỏ phần HwpxReader/Kepub/TableSheets không có ở ta; còn giới hạn ô gộp `SheetDocument`/`OdsWriter`). Sau đó: rà độc lập opus, phát hành `required`,
