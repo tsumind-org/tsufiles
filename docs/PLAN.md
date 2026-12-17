@@ -508,8 +508,10 @@ vẫn cần Microsoft Office đã cài (`Office/MicrosoftOfficeConverter.cs`, CO
       `Absorb`. Cả ba test đỏ khi bỏ phần mã tương ứng. F1 trước → sau: TTr1604 0,279 → 0,330; CV_Y 0,465 → **0,444**; công văn ANM 0,602 → 0,610;
       tờ trình 0,766 → 0,765; thông báo VHVN 0,260 → 0,272; số trang 5/5. CV_Y giảm điểm dù cấu trúc đúng hơn: "Kính gửi" lệch +10 → +5 pt,
       nhưng cuối trang 1 từ +0,5 thành -5 pt (trước đó hai sai lệch bù nhau)
-- [ ] PDF → DOCX: CV_Y còn lệch +5 pt ở "Kính gửi" và -5 pt cuối trang 1 (PDF in co ~0,986: chữ 14,3 pt thành 14,5; "nhân dân" lọt thêm một chữ);
-      PDF → XLSX bảng nhiều trang chưa đo (cần PDF bảng thật có lớp chữ)
+- [ ] PDF → DOCX: CV_Y còn lệch +5 pt ở "Kính gửi" và -5 pt cuối trang 1 (PDF in co ~0,986: chữ 14,3 pt thành 14,5; "nhân dân" lọt thêm một chữ)
+- [x] (17/12 đêm) **PDF → XLSX đo trên 3 PDF bảng thật có lớp chữ** (so từng ô với bảng PyMuPDF đọc từ bản gốc, số so theo giá trị): sao kê 2 trang ghép
+      thành MỘT bảng 27 × 10 (19 + 8 hàng), 225/225 ô khớp; danh sách đơn vị 58/58; báo cáo ngày 25 × 25, 310 ô, không ô nào sai (10 ô gộp đúng).
+      Không số dài > 15 chữ số hay số 0 ở đầu nào bị đổi thành số. Không phải sửa mã. Giới hạn: chỉ một mẫu nhiều trang, 2 trang, không lặp tiêu đề
 - [x] (12/12) `docs/ENGINES.md` còn ghi "Microsoft Office ... never used" - lệch với `MicrosoftOfficeConverter` (#133): sửa cùng G6
 - [x] (13/12: thư viện mới xếp PDF, Văn phòng, Bảng tính, Bản trình bày lên đầu danh sách vòng tròn và trang Thanh công cụ; thư viện đã có giữ thứ tự; test chứng minh không phần mở rộng nào đổi vòng tròn) Hồ sơ trên trang chủ App: nhóm "Văn phòng" (PDF ↔ Word/Excel, gộp/tách/nén PDF, in bảng tính) lên đầu
 
