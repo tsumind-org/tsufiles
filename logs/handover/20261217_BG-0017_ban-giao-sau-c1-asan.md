@@ -3,7 +3,7 @@
 - **Mã phiếu**: BG-0017
 
 - **Từ**: phiên agent tsufiles 17/12 - **Đến**: phiên agent tsufiles kế tiếp
-- **Trạng thái**: MỞ (phiên nhận đọc, xong thì đánh ĐÓNG)
+- **Trạng thái**: ĐÓNG 17/12 (mục 2.1 xử lý ở #368; mục 2.2-2.4 còn nguyên, ghi ở STATE)
 
 ## 1. Đã xong phiên này
 
