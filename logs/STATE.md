@@ -24,7 +24,7 @@
 
 ## Hàng đợi task (làm từ trên xuống)
 
-- [x] 17/12: **C1 silver, ASan menu Explorer** XONG #366. TIẾP: phiếu bàn giao `logs/handover/20261217-02_ban-giao-sau-c1-asan.md`
+- [x] 17/12: **C1 silver, ASan menu Explorer** XONG #366. TIẾP: phiếu bàn giao `logs/handover/20261217_BG-0017_ban-giao-sau-c1-asan.md`
       (`build_repeatable`, rồi TG5).
 - [x] 17/12: **Phase SEC-UP** XONG (còn 1 mục chỉ cho Linux, làm khi mở lại Linux - PLAN; phiếu HD-0228 đóng) - MÃ ĐÃ VÁ HẾT trên `main`: #350 (Setup), #351 (bộ đọc tệp), #352 (theo dõi advisory dự án
       gốc, workflow `advisory-goc.yml` chạy thật đạt), #353 (fuzz bấm giờ sai), #354 (xoá lúc khởi động lại); mỗi PR làn C rà opus độc lập. Commit

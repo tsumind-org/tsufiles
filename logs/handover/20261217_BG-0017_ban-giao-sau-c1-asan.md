@@ -1,5 +1,7 @@
 # Bàn giao phiên 17/12/2026 (trưa-chiều) - sau C1 silver: ASan menu Explorer
 
+- **Mã phiếu**: BG-0017
+
 - **Từ**: phiên agent tsufiles 17/12 - **Đến**: phiên agent tsufiles kế tiếp
 - **Trạng thái**: MỞ (phiên nhận đọc, xong thì đánh ĐÓNG)
 
