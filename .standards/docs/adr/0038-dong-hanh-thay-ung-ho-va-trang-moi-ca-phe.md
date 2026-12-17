@@ -3,6 +3,8 @@
 - **Trạng thái**: ĐÃ CHẤP NHẬN - chủ dự án yêu cầu trực tiếp 16/12/2026 ở phiên bộ quy ước (phiếu `HD-0227`), gộp phiếu `HD-0225` (ngoại lệ
   GitHub Sponsors). Bộ quy ước `v13.102.0`
 - **Ngày**: 16/12/2026
+- **Sửa đổi**: 17/12/2026 - mục 2.2 (nội dung chuyển khoản có mã đối soát, tải QR dạng JPG, ô "Tùy tâm" tự cập nhật +
+  thanh kéo), chủ dự án yêu cầu trực tiếp cho `tsumind.com/ung-ho`, phiếu `HD-0236`, mã ở `tsumind-org/tsumind#713`. Bộ quy ước `v13.104.0`
 - **Sửa một phần**: [ADR-0030](0030-go-pro-chi-ung-ho-mo-ngoai-app-qua-modal.md) mục 3 điểm 2 (tên nút, modal), [ADR-0036](0036-khong-dan-lien-ket-github-tren-be-mat-nguoi-dung.md)
   mục 2 (một ngoại lệ đích danh)
 - **Liên quan**: `PRODUCT_POLICY.md` mục 3, 3.7, 3.10; `templates/UNG_HO_VA_MO_NGOAI_APP.md`; `templates/legal/TERMS_OF_USE.md`
@@ -36,17 +38,21 @@ của hệ, kể cả `github.com/sponsors/nguyentrangtinhsu` (website đang gi�
 | Đầu trang | Bỏ dòng "Hệ sinh thái TsuMIND". Tiêu đề **"Mời tác giả ly cà phê"** + biểu tượng ly cà phê có hoạt ảnh |
 | Lời dẫn (nguyên văn) | "Tất cả công cụ tại TsuMIND đều miễn phí và không quảng cáo khó chịu. Nếu các tiện ích này giúp tiết kiệm thời gian của bạn, hãy mời mình một ly cà phê để có thêm động lực duy trì server nhé!" |
 | Khung cảnh báo cũ | Bỏ khối "Trang này là nơi duy nhất công bố kênh ủng hộ..." |
-| Chuyển khoản ngân hàng (VietQR) | Ảnh mã QR kèm logo VietQR chính thức; nút **"Tải QR về máy"** tải mã tĩnh (đúng tệp ảnh đã ghim SHA-256). Có tải mã kèm số tiền hay không là việc giao diện, hỏi chủ dự án; nếu có thì chỉ tải mã đã qua bước kiểm ở ràng buộc 2; bỏ nút "Chép" ở dòng Số tài khoản, Chủ tài khoản (chữ vẫn chọn được) |
-| Mã QR kèm số tiền | Mức chọn nhanh: "1 Ly cà phê sữa: 20.000đ", "1 Ly cà phê đặc biệt: 50.000đ", "Tiếp sức duy trì Server: 100.000đ", "Tùy tâm" (ô tự nhập). Bấm một mức ⇒ mã VietQR bên cạnh cập nhật ngay số tiền + nội dung chuyển khoản, không cần bấm thêm |
+| Chuyển khoản ngân hàng (VietQR) | Ảnh mã QR kèm logo VietQR chính thức; nút **"Tải QR về máy"** tải ảnh **JPG** (mở được ở thư viện ảnh mọi điện thoại; SVG thì không) vẽ lại từ payload đã qua bước kiểm ở ràng buộc 2: chưa chọn mức ⇒ payload tĩnh ghim trong dữ liệu kênh (kiểm lúc build, cùng dữ liệu với ảnh mã đang hiện), đã chọn mức ⇒ payload dựng từ kênh ghim và kiểm ở trình duyệt. Ảnh nền trắng, vùng lặng 4 ô, kèm dòng chữ ngân hàng, số tài khoản, chủ tài khoản (có số tiền thì thêm số tiền + nội dung) để người nhận ảnh tự đối chiếu. Không tải payload nào chưa qua bước kiểm; bỏ nút "Chép" ở dòng Số tài khoản, Chủ tài khoản (chữ vẫn chọn được) |
+| Mã QR kèm số tiền | Mức chọn nhanh: "1 Ly cà phê sữa: 20.000đ", "1 Ly cà phê đặc biệt: 50.000đ", "Tiếp sức duy trì Server: 100.000đ", "Tùy tâm" (ô tự nhập). Bấm một mức ⇒ mã VietQR bên cạnh cập nhật ngay số tiền + nội dung chuyển khoản, không cần bấm thêm. Ô "Tùy tâm" cập nhật mã ngay khi gõ (không nút "Cập nhật mã"), đơn vị nghìn với đuôi cố định `.000đ` (không đoán đơn vị từ số gõ vào), kèm thanh kéo mệnh giá đồng bộ hai chiều với ô (ô giữ đúng số đã gõ, thanh nhảy về nấc gần nhất); vị trí 0 của thanh kéo = chưa chọn (ràng buộc 1) |
 | Kênh quốc tế | PayPal, GitHub Sponsors (nút có biểu tượng GitHub, mục 2.3) |
 | Bản chất đóng góp (`MUST`) | Một câu ngắn gần vùng mức chọn nhanh hoặc ở câu hỏi thường gặp: "Đồng hành là tự nguyện, không đổi lấy hàng hoá, dịch vụ hay quyền lợi nào." Không thay lời dẫn của chủ dự án; tên mức ("1 Ly cà phê sữa"...) là lời mời, không phải hàng bán (`PRODUCT_POLICY.md` 3.7.4) |
 | Câu hỏi thường gặp | Giữ câu "Làm sao biết đúng tài khoản?" và trả lời thêm cách người dùng tự kiểm: trước khi xác nhận, đối chiếu tên chủ tài khoản app ngân hàng hiện ra với tên in trên trang. Sau khi bỏ khung cảnh báo, đây là chỗ còn lại giúp người dùng nhận ra QR giả |
 
-Ràng buộc `MUST` (không đổi so với trước):
+Ràng buộc `MUST` (điểm 2 sửa 17/12/2026, `HD-0236`; các điểm khác không đổi):
 
 1. **Không chọn sẵn mức nào** (`PRODUCT_POLICY.md` 3.7 điểm 3); không đếm ngược, không câu bêu riếu, không tự bật modal.
 2. **Mã VietQR có số tiền dẫn xuất từ kênh đã ghim**: BIN và số tài khoản không bao giờ đến từ request hay tham số; nội dung chuyển khoản do máy
-   chủ sinh, chỉ ASCII, ≤ 25 ký tự, mặc định `DONG HANH TSUMIND` (có `?app=` hợp lệ thì `DONG HANH <TÊN SẢN PHẨM>`); trình duyệt kiểm lại (CRC,
+   chủ sinh, chỉ ASCII, ≤ 25 ký tự, dạng `DONG HANH <TÊN> <MÃ ĐỐI SOÁT>` (`<TÊN>` = `TSUMIND`, hoặc tên sản phẩm khi `?app=` hợp lệ; tên dài
+   ⇒ `DH <TÊN>`, cắt tên chứ không cắt mã - mã luôn nguyên vẹn ở cuối). Mã đối soát 6 ký tự: 5 ký tự ngẫu nhiên (nguồn ngẫu nhiên mật mã)
+   + 1 ký tự kiểm, bảng `23456789ABCDEFGHJKLMNPQRSTUVWXYZ` (bỏ 0/O/1/I), trọng số lẻ mod 32 để bắt mọi lỗi sai một ký tự. Mã chỉ để người
+   nhận đối soát sao kê: máy chủ cấp một mã ở lượt chọn mức đầu tiên của mỗi lần tải trang (đổi số tiền sau đó thì trình duyệt dựng lại mã từ kênh ghim, giữ nguyên nội dung), KHÔNG lưu, KHÔNG ghi nhật ký kèm IP/thiết bị, KHÔNG gắn với người dùng hay phiên
+   (ADR-0008); trình duyệt kiểm lại (CRC,
    NAPAS, VND, BIN + số tài khoản trùng kênh đã ghim) trước khi vẽ. Bấm nhanh liên tiếp ⇒ chỉ vẽ mã của lần bấm cuối. Lỗi ⇒ báo và chỉ về mã
    không kèm số tiền. Có bản chữ: số tiền, nội dung, số tài khoản luôn hiện để đối chiếu.
 3. **Logo VietQR** là nhãn hiệu của NAPAS: dùng đúng tệp và quy định thương hiệu do NAPAS công bố, không vẽ lại, không đổi màu; tự lưu trữ.

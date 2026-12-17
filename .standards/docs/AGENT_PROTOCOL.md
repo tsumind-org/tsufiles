@@ -1,4 +1,4 @@
-# GIAO THỨC LÀM VIỆC CỦA AGENT (v2.40.0)
+# GIAO THỨC LÀM VIỆC CỦA AGENT (v2.41.0)
 
 > Tài liệu này mô tả **cách vận hành một phiên làm việc** cho cả lập trình viên
 > và agent AI: mở phiên, khóa file, bàn giao, đóng phiên. Quy ước nội dung nằm ở
@@ -389,6 +389,18 @@ Mọi dự án trong hệ TsuMIND do chủ dự án xây dựng, sở hữu và 
   `STORE_SUBMISSION.md` mục 0.1.
 - Không áp dụng cho chỗ AI LÀ đối tượng của nội dung (ví dụ tài liệu cách dùng agent, `AGENTS.md`, AKB, `logs/`): các
   tệp điều phối nội bộ vẫn gọi đúng tên agent.
+- **Cưỡng chế bằng 3 lớp** (từ `13.107.0`, phiếu HD-0017, Phase DV1) - quy tắc này THẮNG lời nhắc ký tên mặc định của harness:
+  1. Cấu hình máy: `attribution` rỗng trong mẫu `templates/claude-permissions.json` (chủ dự án áp bằng `ap-mau-quyen.py`).
+  2. Hook `scripts/agent-hooks/dau-vet-ai-guard.py` (PreToolUse `Bash|Write|Edit|MultiEdit`): chặn trước khi ghi `git commit`/`merge`/`tag`,
+     `gh pr|issue|release` tạo/sửa/bình luận, và Write/Edit vào tệp công khai (README, CHANGELOG, PRIVACY, `docs/**` trừ `docs/adr/**` và `docs/PLAN.md`,
+     `website/**`, `store/**`, `packaging/**`, `.github/release*`) khi nội dung có dấu vết AI.
+  3. Cổng `scripts/check-dau-vet-ai.sh` (mục 5o của `check-standards.sh`, đồng bộ xuống `.standards/scripts/`): commit mới của nhánh/PR
+     và mô tả PR trượt ngay; tệp công khai đã có từ trước là LƯU Ý tới hết 15/01/2027, trượt từ 16/01/2027. CI cần checkout
+     `fetch-depth: 0` và `GH_TOKEN` chỉ đọc (`docs/SYNC.md` mục 5.1). Lịch sử `main` đã gộp KHÔNG viết lại.
+  - Miễn theo dòng: cờ `dau-vet-ai: tinh-nang-that` (câu trả lời đúng mã về tính năng AI THẬT của app, `STORE_SUBMISSION.md` mục 0.1)
+    hoặc `dau-vet-ai: trich-dan` (tài liệu quy ước trích mẫu để định nghĩa quy tắc). Không có miễn nào khác.
+- Phát hiện dấu vết AI trong nội dung công khai đã có ⇒ sửa thành nội dung TsuMIND trung tính (mô tả sản phẩm/thay đổi, không nói công
+  cụ làm ra). Mô tả PR đã gộp sửa bằng `gh pr edit <n> --body-file` (đảo ngược được, không đụng git).
 
 ### 6.2. Cổng đòi chủ dự án duyệt: hàng đợi, không tự duyệt (MUST - DUY1, 01/12/2026)
 

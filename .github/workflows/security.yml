@@ -117,6 +117,10 @@ jobs:
   standards:
     name: Quy ước tsumind
     runs-on: ubuntu-24.04
+    # HD-0017 (SYNC.md 5.1, mục 5o): đọc mô tả PR để bắt dấu vết AI; chỉ đọc.
+    permissions:
+      contents: read
+      pull-requests: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -125,6 +129,7 @@ jobs:
       - run: ./scripts/check-standards.sh
         env:
           STANDARDS_VERIFY_UPSTREAM: '1'
+          GH_TOKEN: ${{ github.token }}   # chỉ đọc: mục 5o đọc mô tả PR, mục 5c đọc codeowners/errors
       # HD-0124, HD-0160 (BRAND_ASSETS 15.1-15.2): logo giao diện không nền, không chữ, trọn hình; icon có mặt nạ vừa vùng an
       # toàn; CSS không bo góc/cắt logo. source/ là ảnh bìa tham chiếu; huy hiệu cập nhật được quét (cổng bỏ qua đầu ra mặc định từ bộ quy ước 13.84.1, XD-0052)
       - name: Kiểm logo không nền, trọn hình (check-logo-nen)
