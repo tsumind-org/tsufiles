@@ -36,7 +36,7 @@ Remove-Item $exe -ErrorAction SilentlyContinue
 & cl.exe /nologo /std:c11 /utf-8 /W4 /WX /Od /Zi /MT /fsanitize=address `
     "/Fo$out\" "/Fd$out\" "/Fe$exe" (Join-Path $root 'tests\TsuFiles.ExplorerMenu.Asan\ExplorerMenuAsan.c') `
     /link /incremental:no kernel32.lib user32.lib ole32.lib shell32.lib shlwapi.lib uuid.lib
-if ($LASTEXITCODE -ne 0) { throw "cl.exe lỗi, mã $LASTEXITCODE" }
+if ($LASTEXITCODE -ne 0) { throw "cl.exe lỗi, mã $LASTEXITCODE (nếu báo thiếu /fsanitize hoặc clang_rt.asan: cài thành phần 'C++ AddressSanitizer' của Visual Studio)" }
 
 # Tràn bộ nhớ có chủ ý phải bị chặn; không chặn nghĩa là bản dịch không có AddressSanitizer và lượt thử bên dưới vô nghĩa.
 $PSNativeCommandUseErrorActionPreference = $false

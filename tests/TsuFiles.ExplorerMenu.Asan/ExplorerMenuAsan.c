@@ -10,17 +10,21 @@
 #define CINTERFACE
 #include <windows.h>
 #include <shobjidl.h>
+#include <shellapi.h>
 #include <shlobj.h>
 #include <shlwapi.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
+static void CleanupTemp(void); // xoá thư mục tạm của lượt thử, kể cả khi một CHECK hỏng
+
 #define CHECK(condition)                                                                                               \
     do                                                                                                                 \
     {                                                                                                                  \
         if (!(condition))                                                                                              \
         {                                                                                                              \
+            CleanupTemp();                                                                                             \
             fprintf(stderr, "HONG dong %d: %s\n", __LINE__, #condition);                                               \
             exit(1);                                                                                                   \
         }                                                                                                              \
@@ -513,6 +517,23 @@ static IExplorerCommand *TestFactory(void)
     return command;
 }
 
+
+// Xoá cả cây thư mục tạm (đường dẫn kết thúc bằng hai ký tự NUL, bỏ dấu '\\' cuối). Bỏ qua lỗi: chỉ gọi khi lượt thử đã hỏng.
+static void CleanupTemp(void)
+{
+    WCHAR path[MAX_PATH + 2];
+    size_t length = wcslen(t_root);
+    if (length == 0 || length >= MAX_PATH) return;
+    memcpy(path, t_root, (length + 1) * sizeof(WCHAR));
+    if (path[length - 1] == L'\\') path[--length] = 0;
+    path[length + 1] = 0;
+    SHFILEOPSTRUCTW operation = {0};
+    operation.wFunc = FO_DELETE;
+    operation.pFrom = path;
+    operation.fFlags = FOF_NOCONFIRMATION | FOF_NOERRORUI | FOF_SILENT;
+    SHFileOperationW(&operation);
+}
+
 int wmain(int argc, WCHAR **argv)
 {
     // Tự kiểm: tràn một byte có chủ ý phải bị AddressSanitizer chặn (không chặn = bản dịch không có ASan).
@@ -528,11 +549,11 @@ int wmain(int argc, WCHAR **argv)
     CHECK(SUCCEEDED(CoInitializeEx(NULL, COINIT_APARTMENTTHREADED)));
     WCHAR temp[MAX_PATH];
     CHECK(GetTempPathW(ARRAYSIZE(temp), temp));
-    wsprintfW(t_root, L"%stsufiles-menu-asan-%lu", temp, GetCurrentProcessId());
+    CHECK(_snwprintf_s(t_root, ARRAYSIZE(t_root) - 1, _TRUNCATE, L"%stsufiles-menu-asan-%lu", temp, GetCurrentProcessId()) > 0);
     CHECK(CreateDirectoryW(t_root, NULL));
     lstrcatW(t_root, L"\\");
-    wsprintfW(t_data, L"%sdata", t_root);
-    wsprintfW(t_titleFile, L"%s\\%s", t_data, TITLE_FILE);
+    CHECK(_snwprintf_s(t_data, ARRAYSIZE(t_data), _TRUNCATE, L"%sdata", t_root) > 0);
+    CHECK(_snwprintf_s(t_titleFile, ARRAYSIZE(t_titleFile), _TRUNCATE, L"%s\\%s", t_data, TITLE_FILE) > 0);
     WCHAR folder[MAX_PATH * 2];
     lstrcpyW(folder, t_titleFile);
     PathRemoveFileSpecW(folder);
