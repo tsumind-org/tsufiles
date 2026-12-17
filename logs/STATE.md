@@ -24,6 +24,7 @@
 
 ## Hàng đợi task (làm từ trên xuống)
 
+- [x] 17/12 (chiều): **TG5 PDF→DOCX căn đều đoạn** XONG #372 (`MarkJustifyEdge`: mép phải chung của dòng không-cuối; trước đó 0 đoạn căn đều vì `ContainerRight` bị dòng ngày/khối ký kéo rộng). CÒN (cần Windows + Word): đo lại số trang/F1 5 PDF hành chính, rồi hạ lệch dọc `before` (PLAN TG5). Sau đó AKB.
 - [x] 17/12: **C1 silver, ASan menu Explorer** XONG #366. TIẾP: phiếu bàn giao `logs/handover/20261217_BG-0017_ban-giao-sau-c1-asan.md`
 - [x] 17/12: **C1 `build_repeatable`** #368: bật `ContinuousIntegrationBuild` trên CI + ghi điều kiện "cùng thư mục" (PHAT-HANH.md); `PathMap`/`DebugType=embedded` không bỏ được đường dẫn PDB do bước XAML Avalonia. CÒN: so hai lần dựng CI cùng commit rồi trả lời Met. TIẾP: TG5 (cần Windows) hoặc ghi chú rà #366 (BG-0017 mục 2.3).
       (`build_repeatable`, rồi TG5).
