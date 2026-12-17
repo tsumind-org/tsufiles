@@ -33,6 +33,11 @@
       16/12 (HD-0228): 2 mục mức thấp gộp #358 (rà opus ĐẠT, đi cùng bản kế); VirusTotal bản này 0/73 cả 5 tệp; thử thật cập nhật bắt buộc
       26.12.1601 sang 26.12.1602 ĐẠT (run 49849028030). Advisory GHSA-qpqg-8mqx-h6hr ĐÃ CÔNG BỐ 16/12 (chủ dự án ủy quyền), LO-0040 + HD-0221 đóng. CÒN: chưa đo chế độ máy
       bay/proxy trên Windows cho bản này; winget #507801 (1601) chờ moderator, nộp 1602 sau khi gói được nhận.
+- [x] 17/12 (tối): **TG5 nén dấu cách rhwp - đo xong, KHÔNG nhận** (PLAN TG5, #364): nén toàn cục sửa "DU THAO" (3 → 2 trang) nhưng làm hai công văn
+      "1. CV ... (1)/(2)" từ 8 còn 7 trang; đừng thử lại. Còn: đoạn nghiêng trang 1 "DU THAO" dài hơn Word một dòng. LO-0048 (tsuguard) ĐÓNG,
+      luật miễn ở `.tsuguard.toml`. Phiếu XD gửi repo ubnd (XD-0072 cổng kiểm trước khi gộp; phiếu tách `frontend/`), chủ dự án ủy quyền
+      agent ubnd tự làm; token Cloudflare UBND ở kho `cloudflare-ubnd-pages`, HẠN 16/01/2027 - nhắc gia hạn ~02/01/2027; thu hồi access token
+      cũ `20261205` của `may-ubnd` sau khi kiểm đạt.
 - [x] 17/12: TG5 dấu "…"/dấu câu qua rhwp (PLAN TG5). Còn: đoạn nghiêng "DU THAO" trang 1 + trang trống. Máy đo `DoTg5Tam` không gọi `PdfTextFlow` nên số XLSX của nó không phản ánh sản phẩm.
 - [ ] Phiếu `HD-0227.tsufiles` (chữ "Đồng hành"): mã + website XONG ở PR chore/sync-standards-v13.102.0; CÒN dòng CHANGELOG `vi:` khi gắn thẻ bản kế.
 - [x] 16/12: Phiếu `HD-0222b` ĐÓNG, không áp dụng: TsuFiles không nói giao thức Lotus v2, chỉ mở app Lotus Share kèm tệp.
