@@ -8,7 +8,7 @@
 
 > ADR-0014 bộ quy ước mục 2.5-2.6 (phiếu KN9R, phân nhóm 03/12/2026). Nhóm A agent tự làm, không ghi ở đây. Mỗi dòng: việc - rủi ro - lệnh.
 
-- [ ] **C - token**: báo agent ngày hết hạn `WINGET_TOKEN` (đặt lại 17/12) để ghi sổ hạn; winget nộp microsoft/winget-pkgs#507801 chờ moderator (DP-0006). 18/12/2026 tạo token CI thay `tsufiles-ci-20261202` (hết 01/01/2027,
+- [ ] **C - token**: `WINGET_TOKEN` hết hạn 16/01/2027 (đã ghi sổ hạn, nhắc từ 02/01); winget nộp microsoft/winget-pkgs#507801 chờ moderator (DP-0006). 18/12/2026 tạo token CI thay `tsufiles-ci-20261202` (hết 01/01/2027,
       ADR-0003). Rủi ro: không có thì không lên winget / CI deploy dừng sau 01/01.
 - [ ] **C - tầng 1 Cloudflare**: `~/.config/tsumind/cloudflare-tsumind-workers.env` (dự phòng khi CI hỏng; tầng 0 Environment `production`
       ĐÃ CÓ - deploy CI chạy xanh 08/12 16:22, bản Worker `0a7f9034`).
@@ -27,8 +27,9 @@
 ## Hàng đợi task (làm từ trên xuống)
 
 - [ ] Phiếu `HD-0017.tsufiles` (MỞ, hạn 16/01/2027, `logs/handover/20261217_HD-0017.tsufiles_cuong-che-khong-dau-vet-ai.md`): đồng bộ bộ quy ước >= 13.107.0, workflow chạy `check-standards.sh` thêm `fetch-depth: 0` + `pull-requests: read` + `GH_TOKEN`, chạy `check-dau-vet-ai.sh --toan-bo` (phiên điều phối đo 0 vi phạm). Workflow ⇒ làn C (rà opus độc lập).
-- [x] 17/12 (đêm): **TG5 CV_Y + test `Absorb`**: tách "Kính gửi" khỏi đoạn dưới, đoạn căn đều giữ bề rộng của trang mình, 3 test mới; số đo ở PLAN TG5
-      (CV_Y F1 giảm 0,021 dù cấu trúc đúng hơn). CÒN: CV_Y ±5 pt trang 1; PDF→XLSX bảng nhiều trang chưa đo.
+- [x] 17/12 (đêm): **TG5 CV_Y + test `Absorb`** #379: tách "Kính gửi" khỏi đoạn dưới, đoạn căn đều giữ bề rộng của trang mình, 3 test mới; số đo ở PLAN TG5
+      (CV_Y F1 giảm 0,021 dù cấu trúc đúng hơn). PDF→XLSX đo 3 PDF bảng thật: mọi ô khớp, bảng 2 trang ghép đúng.
+      CÒN: CV_Y ±5 pt trang 1. TIẾP: phiếu HD-0017 (hạn 16/01/2027); 18/12 thay token CI website.
 - [x] 17/12 (khuya): **TG5 "kèm TTr1604"** XONG #376: `StacksUnder` (khối tiêu đề hai cột không bị coi là dòng căn giữa), `ShiftRight` (thụt trang về đúng lề), `SpaceBefore` sau bảng; 5 PDF hành chính cùng số trang 5/5 trên Word. CÒN: CV_Y lệch dọc ~+12 pt trang 1, `Absorb` chưa có test, PDF→XLSX bảng nhiều trang chưa đo (PLAN TG5).
 - [x] 17/12 (tối): **TG5 PDF→DOCX đo Word** XONG #374: khoảng dòng cố định (`FixedPitch`) + gộp khối Nơi nhận/chữ ký (`Absorb`); 5 PDF hành chính lệch +1 trang từ 3/5 xuống 1/5 (CV_Y F1 0,309→0,468). CÒN: "kèm TTr1604" 3→4 (quốc hiệu ngắt dòng ở bảng tiêu đề, lề bảng chữ ký), `Absorb` chưa có test tự động; PLAN TG5. Máy đo: `tsft\\m17` + `cham.py` ở scratchpad (không commit).
 - [x] 17/12 (chiều): **TG5 PDF→DOCX căn đều đoạn** XONG #372 (`MarkJustifyEdge`: mép phải chung của dòng không-cuối; trước đó 0 đoạn căn đều vì `ContainerRight` bị dòng ngày/khối ký kéo rộng). CÒN (cần Windows + Word): đo lại số trang/F1 5 PDF hành chính, rồi hạ lệch dọc `before` (PLAN TG5). Sau đó AKB.
