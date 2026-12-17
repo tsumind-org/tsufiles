@@ -332,6 +332,26 @@ internal sealed partial class PdfDocumentReader
 
     // ───────────────────────── Reading order ─────────────────────────
 
+    /// <summary>
+    /// Finds the right edge justified paragraphs of the page share: where at least three lines that are not the last of a
+    /// paragraph end together (within half a point) and are at least 40 % of such lines. A wider item elsewhere on the
+    /// page (a date line, a signature block) moves the container's edge past it, so lines ending at the shared edge
+    /// are still told apart from ragged ones.
+    /// </summary>
+    private static List<Item> MarkJustifyEdge(List<Item> items)
+    {
+        var rights = items.Where(i => !i.IsPicture && !i.IsTable && !i.RightToLeft && i.Lines.Count >= 2)
+            .SelectMany(i => i.Lines.Take(i.Lines.Count - 1).Select(l => l.Right)).ToList();
+        if (rights.Count < 3)
+            return items;
+        var best = rights.Select(r => (Edge: r, Count: rights.Count(o => Math.Abs(o - r) <= 0.5))).MaxBy(x => x.Count);
+        if (best.Count < 3 || best.Count < rights.Count * 0.4)
+            return items;
+        foreach (var item in items)
+            item.JustifyRight = best.Edge;
+        return items;
+    }
+
     /// <summary>Orders a page's paragraphs and pictures for reading and sets the column each one sits in.</summary>
     private static List<Item> ReadingOrder(List<Item> items)
     {

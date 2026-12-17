@@ -482,7 +482,10 @@ vẫn cần Microsoft Office đã cài (`Office/MicrosoftOfficeConverter.cs`, CO
       sau khối tiêu đề (khoảng `before` quanh đoạn); (2) Word ngắt dòng sớm/muộn khác bản gốc ("…nhân dân" / "xã Núi Cấm…") vì bản gốc căn đều
       còn ta ra chữ tự nhiên; (3) số "13174" là chữ đóng dấu riêng (trường biểu mẫu) trong PDF ký, sang DOCX thành chỉ số nâng cao cạnh "Số:" và
       "Số:          /TB-VP" dùng dấu cách để căn. Việc kế: xem `PdfDocumentReader.Layout.cs` (tính `before`) và căn đều đoạn
-- [ ] PDF → DOCX: hạ lệch dọc (khoảng `before`) + căn đều đoạn để về cùng số trang >= 4/5; PDF → XLSX bảng nhiều trang chưa đo (cần PDF bảng thật có lớp chữ)
+- [x] (17/12) PDF → DOCX **căn đều đoạn**: nguyên nhân thật - `ContainerRight` = mép phải xa nhất trang (dòng ngày, khối ký) nên mép chữ căn đều
+      cách 13 pt ⇒ MỌI đoạn thân bài ra căn trái ("Thong bao truc le": 0 đoạn căn đều, nay 7). `MarkJustifyEdge`: mép phải mà >= 3 dòng không-cuối
+      (>= 40 %) cùng kết thúc (0,5 pt) của trang. Test `Paragraphs_ending_together_are_justified...`. Chưa đo lại số trang/F1 bằng Word
+- [ ] PDF → DOCX: hạ lệch dọc (khoảng `before`); đo lại số trang/F1 sau căn đều (mục tiêu cùng số trang >= 4/5); PDF → XLSX bảng nhiều trang chưa đo (cần PDF bảng thật có lớp chữ)
 - [x] (12/12) `docs/ENGINES.md` còn ghi "Microsoft Office ... never used" - lệch với `MicrosoftOfficeConverter` (#133): sửa cùng G6
 - [x] (13/12: thư viện mới xếp PDF, Văn phòng, Bảng tính, Bản trình bày lên đầu danh sách vòng tròn và trang Thanh công cụ; thư viện đã có giữ thứ tự; test chứng minh không phần mở rộng nào đổi vòng tròn) Hồ sơ trên trang chủ App: nhóm "Văn phòng" (PDF ↔ Word/Excel, gộp/tách/nén PDF, in bảng tính) lên đầu
 
