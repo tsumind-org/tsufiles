@@ -552,6 +552,13 @@ Chủ dự án báo (ảnh Word 14/12, `2324_UBND-VP`): sau khi chuyển sang Wo
       hành: chân chữ scan dính nhau bị nhận là đường kẻ ⇒ viền dưới giả dưới hàng trăm đoạn (`ScanRules.IsPrint`: mực cao hơn nét kẻ trên
       > 15% chiều dài = dòng chữ). Số viền dưới đoạn trên 5 văn bản scan: 13nd 137 → 6, 154-cp 40 → 1, 59-cp 35 → 5, 2324 3 → 1, BC 2 → 2
       (còn lại đều là kẻ thật dưới quốc hiệu/tên cơ quan/trích yếu)
+- [x] (18/12, chủ dự án yêu cầu: 59-cp.signed.pdf sang DOCX không lỗi chữ) **Sửa dấu chữ OCR từ chính tài liệu** (`Ocr/RecognizedAccents`,
+      `PdfDocumentReader.Accents`): scan 150 dpi làm chữ IN HOA đậm mất dấu ("TÔ CHỨC", "PHÓ", "CU"); dạng cùng khung chữ mà thân văn bản
+      dùng là ứng viên, chọn theo cặp từ trước/sau (gấp >= 4 lần, >= 2 cặp). Tesseract không cứu được: ảnh gốc 150 dpi tốt nhất, phóng
+      Lanczos/450 dpi, Otsu, `--psm 4/6`, mô hình `script/Vietnamese` đều không hơn. 59-cp trang 2: từ sai 8,5% → 1,9%, ký tự 2,2% → 0,7%;
+      cả 29 trang 131 từ được sửa, phông Times New Roman, Word dựng lại 29/29 trang.
+- [ ] Còn ở 59-cp (cùng nguồn scan 150 dpi): vài dòng tiêu đề IN HOA mất chữ đậm (đậm/thường xen kẽ, `BoldStroke`), "Chương II" mất "II",
+      "Chương I" dính dòng dưới ("Chương INHỮNG"), chữ OCR sai khi chính thân văn bản cũng sai đa số ("chỉ tiết").
 
 Nghiệm thu: PDF scan sang Word mở bằng Word (cả giao diện tối) không có text box, chữ đọc được và sửa được, bảng là bảng Word; test tự động.
 **ĐẠT 15/12** (5 văn bản scan thật đo trên Word Windows; test `PdfScanLayoutTests`, `ScanTableOcrTests`, `PdfFlowingFitTests`). Còn lỗi OCR nhỏ
