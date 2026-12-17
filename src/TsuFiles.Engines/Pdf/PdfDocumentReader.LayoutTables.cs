@@ -98,6 +98,19 @@ internal sealed partial class PdfDocumentReader
                 band.Gaps = reduced;
             if (close && previous!.Gaps.Count == band.Gaps.Count && Compatible(previous.Gaps, band.Gaps))
                 last!.Add(band);
+            else if (previous is not null && Absorb(previous, band, others) is { } absorbed)
+            {
+                // The list of recipients goes on between the "Nơi nhận:" band and the band of the signer's name: it is
+                // the left column of one table, not a table, a paragraph and a second table.
+                foreach (var item in absorbed)
+                {
+                    previous.Members.Add(item);
+                    previous.Bottom = Math.Min(previous.Bottom, item.Bottom);
+                    used.Add(item);
+                    others.Remove(item);
+                }
+                last!.Add(band);
+            }
             else
                 groups.Add([band]);
         }
@@ -185,6 +198,46 @@ internal sealed partial class PdfDocumentReader
         for (var g = 0; g < gaps.Count; g++)
             gaps[g] = narrowed[g];
         return next;
+    }
+
+    /// <summary>
+    /// The paragraphs between <paramref name="previous"/> and <paramref name="band"/> (the room under the first and
+    /// above the second) when they all sit in one column of the two bands' shared gaps and the gaps stay open around
+    /// them, so that the two bands are rows of one table; null when they are not (or nothing lies between them).
+    /// </summary>
+    private static List<Item>? Absorb(Band previous, Band band, List<Item> others)
+    {
+        if (previous.Gaps.Count != band.Gaps.Count || !Compatible(previous.Gaps, band.Gaps))
+            return null;
+        var between = others.Where(o => o.Top <= previous.Bottom + 0.3 * o.Size && o.Bottom >= band.Top - 0.3 * o.Size).ToList();
+        // Nothing else of the page may start in the room (a paragraph beside them is a band of its own) or reach past it.
+        if (between.Count == 0 || others.Any(o => !between.Contains(o) && Overlap(o, previous.Bottom, band.Top) > 0))
+            return null;
+        var gaps = Enumerable.Range(0, previous.Gaps.Count)
+            .Select(g => (Start: Math.Max(previous.Gaps[g].Start, band.Gaps[g].Start), End: Math.Min(previous.Gaps[g].End, band.Gaps[g].End))).ToList();
+        foreach (var item in between)
+        {
+            // One column: left of a gap or right of it, with 6 points left free.
+            for (var g = 0; g < gaps.Count; g++)
+            {
+                if (item.Left >= (gaps[g].Start + gaps[g].End) / 2)
+                {
+                    if (item.Left > gaps[g].End)
+                        continue;
+                    gaps[g] = (gaps[g].Start, item.Left);
+                }
+                else
+                {
+                    gaps[g] = (Math.Max(gaps[g].Start, item.Right), gaps[g].End);
+                }
+                if (gaps[g].End - gaps[g].Start < 6)
+                    return null;
+            }
+        }
+        // Both bands now share the narrowed gaps.
+        previous.Gaps = gaps.ToList();
+        band.Gaps = gaps.ToList();
+        return between;
     }
 
     private static double Overlap(Item item, double top, double bottom) => Math.Min(item.Top, top) - Math.Max(item.Bottom, bottom);

@@ -485,7 +485,16 @@ vẫn cần Microsoft Office đã cài (`Office/MicrosoftOfficeConverter.cs`, CO
 - [x] (17/12) PDF → DOCX **căn đều đoạn**: nguyên nhân thật - `ContainerRight` = mép phải xa nhất trang (dòng ngày, khối ký) nên mép chữ căn đều
       cách 13 pt ⇒ MỌI đoạn thân bài ra căn trái ("Thong bao truc le": 0 đoạn căn đều, nay 7). `MarkJustifyEdge`: mép phải mà >= 3 dòng không-cuối
       (>= 40 %) cùng kết thúc (0,5 pt) của trang. Test `Paragraphs_ending_together_are_justified...`. Chưa đo lại số trang/F1 bằng Word
-- [ ] PDF → DOCX: hạ lệch dọc (khoảng `before`); đo lại số trang/F1 sau căn đều (mục tiêu cùng số trang >= 4/5); PDF → XLSX bảng nhiều trang chưa đo (cần PDF bảng thật có lớp chữ)
+- [x] (17/12, Windows + Word) PDF → DOCX **đo lại 5 PDF hành chính** (CLI publish từ nhánh, PDF → DOCX → PDF qua Word, chấm pymupdf 60 dpi): số trang
+      +1 ở 3/5 tệp → **+1 ở 1/5** ("Thông báo trực lễ" 2→3 thành 2→2; "CV_Y kiến" 7→8 thành 7→7, F1 0,309 → 0,468). Hai nguyên nhân thật:
+      (1) khoảng dòng - thân bài 14,5 pt, PDF giãn ~16,1 pt, dòng tự nhiên của Word 1,15 × cỡ = 16,7 pt, "atLeast" không xuống dưới được nên mỗi
+      dòng dôi ~0,6 pt, cộng dồn ~25 pt/trang ⇒ `FixedPitch`: đoạn nhiều dòng có pitch < 1,15 × cỡ dùng khoảng dòng CỐ ĐỊNH (không khi có chữ lớn
+      hơn); (2) khối "Nơi nhận / chữ ký": hai băng (tiêu đề "Nơi nhận:" + chức danh, tên ký ở dưới) không gộp vì danh sách nằm giữa ⇒ hai bảng,
+      dòng trống giữa, và "Lưu: VT." chạy lên TRƯỚC "Các trường học…" (sai thứ tự đọc) ⇒ `Absorb` gộp hai băng thành một bảng, danh sách vào cột
+      trái. CÒN: "(kèm TTr1604)" 3→4 trang vì Word đặt chữ rộng hơn PDF ở bảng tiêu đề (quốc hiệu ngắt "NAM" xuống dòng; cột cuối không có chỗ nới)
+      và lề trái của bảng chữ ký (79,7) lệch lề thân bài (85,1). Thử loại bảng khỏi phép tính lề: tệ hơn (CV_Y 7→8), bỏ. Chưa có test tự động cho
+      `Absorb` (PDF tổng hợp không tái hiện được cấu trúc băng thật)
+- [ ] PDF → DOCX: ngắt dòng quốc hiệu ở bảng tiêu đề + lề bảng chữ ký ("kèm TTr1604"); số trang đầu trang/dòng ngày lệch dọc ~+6 pt ở tiêu đề; PDF → XLSX bảng nhiều trang chưa đo (cần PDF bảng thật có lớp chữ)
 - [x] (12/12) `docs/ENGINES.md` còn ghi "Microsoft Office ... never used" - lệch với `MicrosoftOfficeConverter` (#133): sửa cùng G6
 - [x] (13/12: thư viện mới xếp PDF, Văn phòng, Bảng tính, Bản trình bày lên đầu danh sách vòng tròn và trang Thanh công cụ; thư viện đã có giữ thứ tự; test chứng minh không phần mở rộng nào đổi vòng tròn) Hồ sơ trên trang chủ App: nhóm "Văn phòng" (PDF ↔ Word/Excel, gộp/tách/nén PDF, in bảng tính) lên đầu
 
