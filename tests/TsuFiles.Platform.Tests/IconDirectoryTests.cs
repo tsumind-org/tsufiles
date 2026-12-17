@@ -8,8 +8,13 @@ namespace TsuFiles.Platform.Tests;
 
 public sealed class IconDirectoryTests
 {
-    private static string Repo([System.Runtime.CompilerServices.CallerFilePath] string here = "") =>
-        Path.GetFullPath(Path.Combine(Path.GetDirectoryName(here)!, "..", ".."));
+    // Tìm gốc repo từ thư mục chạy test (không dùng CallerFilePath: dựng CI ánh xạ đường dẫn nguồn thành "/_/").
+    private static string Repo()
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "TsuFiles.slnx"))) dir = dir.Parent;
+        return dir?.FullName ?? throw new InvalidOperationException("Không tìm thấy TsuFiles.slnx từ " + AppContext.BaseDirectory);
+    }
 
     private static byte[] Badge(string name) =>
         File.ReadAllBytes(Path.Combine(Repo(), "src", "TsuFiles.App", "Assets", "UpdateBadge", name));
