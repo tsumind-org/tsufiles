@@ -301,21 +301,21 @@ static void TestTitles(IExplorerCommand *command)
     }
 }
 
-static EXPCMDSTATE StateOf(IExplorerCommand *command, IShellItemArray *items)
+static int StateOf(IExplorerCommand *command, IShellItemArray *items)
 {
     EXPCMDSTATE state = 0x55;
     CHECK(IExplorerCommand_GetState(command, items, FALSE, &state) == S_OK);
-    return state;
+    return (int)state;
 }
 
 static void TestState(IExplorerCommand *command)
 {
     WriteTitle("Convert", 7);
     FakeArray *selection = NewSelection(1, 20);
-    CHECK(StateOf(command, &selection->iface) == ECS_ENABLED);
+    CHECK(StateOf(command, &selection->iface) == (int)ECS_ENABLED);
     selection->attributes = SFGAO_FILESYSTEM;
-    CHECK(StateOf(command, &selection->iface) == ECS_HIDDEN);
-    CHECK(StateOf(command, NULL) == ECS_HIDDEN);
+    CHECK(StateOf(command, &selection->iface) == (int)ECS_HIDDEN);
+    CHECK(StateOf(command, NULL) == (int)ECS_HIDDEN);
     FreeSelection(selection);
 
     // Vùng chọn thật của shell: tệp thì hiện, thư mục thì ẩn.
@@ -325,16 +325,16 @@ static void TestState(IExplorerCommand *command)
         IShellItemArray *items = NULL;
         CHECK(SUCCEEDED(SHCreateItemFromParsingName(folder ? t_data : t_titleFile, NULL, &IID_IShellItem, (void **)&item)));
         CHECK(SUCCEEDED(SHCreateShellItemArrayFromShellItem(item, &IID_IShellItemArray, (void **)&items)));
-        CHECK(StateOf(command, items) == (folder ? ECS_HIDDEN : ECS_ENABLED));
+        CHECK(StateOf(command, items) == (folder ? (int)ECS_HIDDEN : (int)ECS_ENABLED));
         IShellItemArray_Release(items);
         IShellItem_Release(item);
     }
 
     // Không có tệp tiêu đề, không hỏi được thư mục dữ liệu, thư mục dài quá vùng đệm 1024 chữ.
     CHECK(DeleteFileW(t_titleFile));
-    CHECK(StateOf(command, NULL) == ECS_HIDDEN);
+    CHECK(StateOf(command, NULL) == (int)ECS_HIDDEN);
     t_dataFolder = NULL;
-    CHECK(StateOf(command, NULL) == ECS_HIDDEN);
+    CHECK(StateOf(command, NULL) == (int)ECS_HIDDEN);
     static WCHAR longFolder[1101];
     for (int length = 980; length < 1100; length++)
     {
@@ -342,7 +342,7 @@ static void TestState(IExplorerCommand *command)
             longFolder[i] = L'd';
         longFolder[length] = 0;
         t_dataFolder = longFolder;
-        CHECK(StateOf(command, NULL) == ECS_HIDDEN);
+        CHECK(StateOf(command, NULL) == (int)ECS_HIDDEN);
     }
     t_dataFolder = t_data;
 }
@@ -505,7 +505,7 @@ static IExplorerCommand *TestFactory(void)
     LPWSTR tip = (LPWSTR)1;
     IEnumExplorerCommand *commands = (IEnumExplorerCommand *)1;
     CHECK(IExplorerCommand_GetCanonicalName(command, &name) == S_OK && SameGuid(&name, &kClsidCommand));
-    CHECK(IExplorerCommand_GetFlags(command, &flags) == S_OK && flags == ECF_DEFAULT);
+    CHECK(IExplorerCommand_GetFlags(command, &flags) == S_OK && (int)flags == (int)ECF_DEFAULT);
     CHECK(IExplorerCommand_GetToolTip(command, NULL, &tip) == E_NOTIMPL && !tip);
     CHECK(IExplorerCommand_EnumSubCommands(command, &commands) == E_NOTIMPL && !commands);
     CHECK(IExplorerCommand_QueryInterface(command, &kIidUnknown, &other) == S_OK && other == command);
