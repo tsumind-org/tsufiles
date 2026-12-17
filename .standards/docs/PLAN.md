@@ -1014,15 +1014,19 @@ Nghiệm thu: test hook đạt; `check-standards.sh` đạt; rà độc lập op
 
 Nghiệm thu: test hook đạt, cổng kiểm đạt, lượt quét thật bắt được ca homebrew-tap.
 
-## Phase DV1 - Cưỡng chế không dấu vết AI: hook + cổng CI (phiếu HD-0017 mục 2.2-2.4) - CHỜ
+## Phase DV1 - Cưỡng chế không dấu vết AI: hook + cổng CI (phiếu HD-0017 mục 2.2-2.4) - XONG (`13.107.0`)
 
-- [ ] `scripts/agent-hooks/dau-vet-ai-guard.py` (PreToolUse `Bash|Write|Edit|MultiEdit`) + `test-dau-vet-ai-guard.py`; mẫu và phạm vi theo
+- [x] `scripts/agent-hooks/dau-vet-ai-guard.py` (PreToolUse `Bash|Write|Edit|MultiEdit`) + `test-dau-vet-ai-guard.py`; mẫu và phạm vi theo
       HD-0017 mục 2.2, cờ miễn `# dau-vet-ai: tinh-nang-that`; đăng ký trong `ap-mau-quyen.py` chỉ khi tệp đã cài ([OWNER] nếu bộ phân loại chặn).
-- [ ] `scripts/check-dau-vet-ai.sh` (đồng bộ xuống `.standards/scripts/`, `sync-scripts.list`), gọi trong `check-standards.sh`; chỉ commit
+- [x] `scripts/check-dau-vet-ai.sh` (đồng bộ xuống `.standards/scripts/`, `sync-scripts.list`), gọi trong `check-standards.sh`; chỉ commit
       mới (không viết lại lịch sử, HD-0017 mục 2.5) + ca kiểm thử đạt/chặn.
-- [ ] `AGENT_PROTOCOL.md` 6.1: cưỡng chế 3 lớp; nội dung công khai đã có dấu vết ⇒ sửa trung tính. CHANGELOG, phiếu con cho mọi repo.
+- [x] `AGENT_PROTOCOL.md` 6.1: cưỡng chế 3 lớp; nội dung công khai đã có dấu vết ⇒ sửa trung tính. CHANGELOG, phiếu con cho mọi repo.
 
 Nghiệm thu: test hook + cổng có ca đạt và ca chặn; `check-standards.sh` gọi cổng mới và đạt trên repo này.
+
+Kết quả 17/12/2026 (`13.107.0`): hook 40/40 ca, cổng 11/11 ca (đạt + chặn) + ca kiểm lệch mẫu hook/cổng; `check-standards.sh` mục 5o đạt trên
+repo này (1 dòng trích dẫn ở `STORE_SUBMISSION.md` gắn cờ `trich-dan`). Đo 31 repo con: chỉ `tsudev` còn 1 dòng ở tệp công khai. Phiếu con
+`HD-0017.<repo>` đã đặt ở 31 repo. 👤 áp hook vào máy: chạy dòng `!` mà `ap-mau-quyen.py --kiem` in.
 
 ## Phase MAU1 - Màu được trùng, chỉ bố cục website khác; một chuẩn giao diện app bóng kính (phiếu HD-0136, chủ dự án chốt 10/12/2026) - XONG (`13.77.0`)
 

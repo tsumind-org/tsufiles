@@ -3,6 +3,9 @@
 - **Trạng thái**: ĐÃ CHẤP NHẬN - chủ dự án duyệt trực tiếp 16/12/2026 ở phiên bộ quy ước (phương án "duyệt, có Cloudflare Access"), phiếu
   `XD-0075`, bộ quy ước `v13.101.0`
 - **Ngày**: 16/12/2026
+- **Cập nhật**: 17/12/2026 - thêm mục 2.3.1 (phương án thay thế L3-A/L6-A: xác thực chỉ bằng Cloudflare Access), chủ dự án duyệt trực tiếp
+  ở phiên bộ quy ước, phiếu `XD-0077`, bộ quy ước `v13.105.0`; cùng ngày chủ dự án chốt `tsutmylink` chỉ giữ một tài khoản quản trị ⇒ thêm
+  đoạn "Một quản trị viên duy nhất" ở mục 2.3.1, bộ quy ước `v13.106.0`
 - **Thay**: dòng `tsutmylink` ở bảng mục 4 [ADR-0035](0035-app-cong-vu-dung-dinh-danh-don-vi.md) (hết hiệu lực)
 - **Liên quan**: [ADR-0008](0008-du-lieu-tuyet-doi-o-thiet-bi.md), [`CONTROL_PLANE.md`](../CONTROL_PLANE.md) mục 1, 2, 3, 5,
   [`PRODUCT_POLICY.md`](../PRODUCT_POLICY.md) mục 3.9, 7; repo `tsutmylink` ADR-0019 của repo đó
@@ -75,6 +78,32 @@ Là ngoại lệ của `CONTROL_PLANE.md` mục 1, mục 2 điểm 6 và mục 5
 Thêm: runbook cửa khẩn cấp theo `CONTROL_PLANE.md` mục 3 (chỉ chủ dự án, không tài khoản cửa sau trong mã), `noindex`, CSP không tài nguyên bên thứ ba, giới hạn tần suất, sao lưu CSDL có mã hoá và đã diễn tập khôi phục. Website công khai, app
 và tài liệu người dùng `MUST NOT` dẫn tới trang quản trị. Mã trang quản trị và API nằm trong thư mục `admin/` ở gốc repo, dựng và triển khai
 riêng, không vào bộ cài hay website. Trang đăng nhập trong `admin/` khai ở `.central-login-allow` kèm lý do `ADR-0037`.
+
+#### 2.3.1. Phương án thay thế L3-A/L6-A: Cloudflare Access là lớp xác thực duy nhất (từ `v13.105.0`, phiếu `XD-0077`)
+
+Chủ dự án duyệt 17/12/2026: đăng nhập riêng của sản phẩm (passkey/TOTP) sau Access làm quản trị chậm mà không đổi được nhiều. Sản phẩm theo
+ADR này `MAY` thay L3 và L6 bằng L3-A và L6-A dưới đây. Đây là **hạ cấp có chủ đích**: mất yếu tố thứ hai do chính sản phẩm kiểm và mất ràng buộc
+mật mã giữa một lần chạm passkey và một hành động. Repo chọn phương án này `MUST` có ADR riêng nêu rủi ro chấp nhận và cập nhật `THREAT_MODEL.md`
+(chiếm phiên Access, chiếm hộp thư IdP, cấu hình Access sai) trước khi đổi mã.
+
+| Lớp | Yêu cầu |
+| --- | --- |
+| L3-A | Danh tính = email trong JWT Access đã kiểm theo L2; không cookie phiên riêng của sản phẩm. Bảng tài khoản vẫn giữ (email, tên, vai trò, trạng thái) cho L4 và L7; email có trong Access mà chưa có tài khoản ⇒ `403`, không tự cấp vai trò; tài khoản bị khoá ⇒ `403` từ request kế. Policy Allow theo danh sách email cụ thể. **Cấm One-time PIN** cho ứng dụng này; chỉ IdP bật MFA bắt buộc (Google bật xác minh 2 bước, GitHub bật 2FA), chủ dự án kiểm khi thêm email và ghi vào runbook. **MFA độc lập của Cloudflare Access** (khoá bảo mật/TOTP do Access kiểm) `MUST` bật nếu tài khoản Cloudflare có tính năng này; IdP trả `amr` thì thêm luật `Require` MFA. Mặc định chủ dự án giữ ≥ 2 email quản trị độc lập (hai hộp thư, hai thiết bị); chỉ một email thì theo đoạn "Một quản trị viên duy nhất" dưới bảng |
+| L6-A | Một ứng dụng Access **thứ hai** phủ mọi đường nhạy (phát hành, đổi vai trò, tài khoản, xoá, khôi phục, đóng băng, xoay khoá), phiên ≤ 15 phút, đòi đăng nhập lại IdP. Worker với đường nhạy đòi JWT có `aud` của ứng dụng thứ hai **và** `iat` trong 15 phút; thiếu hoặc sai ⇒ `403`. Mỗi thao tác nhạy vẫn có lý do bằng chữ ghi kiểm toán và băm hành động (loại + đối tượng + nội dung) đối chiếu lại ở bước thi hành. Luật hai người của L6 giữ nguyên |
+| CSRF | Không còn mã CSRF suy từ phiên: mọi API ghi đòi header tuỳ chỉnh riêng của sản phẩm, kiểm `Origin`/`Sec-Fetch-Site` đúng tên miền, Worker không bật CORS; có test chéo origin, thiếu header, form POST |
+
+**Một quản trị viên duy nhất** (từ `v13.106.0`): chỉ chủ dự án được chọn, agent không tự chọn. Rủi ro chấp nhận `MUST` ghi vào ADR của repo: không
+có người thứ hai duyệt phát hành, và mất hộp thư hoặc bộ xác thực là mất lối vào thường. Khi đó:
+
+- MFA độc lập của Access `MUST` đang bật; policy Allow của mọi ứng dụng (kể cả App Launcher) chỉ còn đúng email đó, vì email còn trong policy mà chưa
+  đăng ký MFA thì ai chiếm hộp thư cũng tự đăng ký được.
+- `SHOULD` đăng ký ≥ 2 bộ xác thực trên hai thiết bị. Cửa khẩn cấp `MUST` có trong runbook và không phụ thuộc hộp thư đó.
+- Luật hai người để tắt, phát hành ghi kiểm toán là tự duyệt. `MUST NOT` dùng hai email của cùng một người để giả làm hai người. Thêm người quản trị
+  thứ hai thì quay về mặc định.
+
+L1, L2, L4, L5, L7, trần tần suất, đóng băng khẩn cấp, cửa khẩn cấp và mục 2.4 giữ nguyên. Nghiệm thu thêm: `curl` không JWT ⇒ chuyển hướng Access;
+JWT của ứng dụng thường gọi đường nhạy ⇒ `403`; JWT ứng dụng nhạy có `iat` quá 15 phút ⇒ `403`; bộ kiểm cấu hình (hoặc runbook có ảnh chụp) xác nhận
+One-time PIN tắt, danh sách email, hai ứng dụng, `aud` đúng. Đang dùng: `tsutmylink` (ADR-0020 của repo đó).
 
 **Pháp lý**: tài khoản quản trị là dữ liệu cá nhân trên máy chủ ⇒ theo [`LEGAL_COMPLIANCE.md`](../LEGAL_COMPLIANCE.md); chỉ thu tên hiển thị
 và email, có thời hạn giữ và cách xoá.

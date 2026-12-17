@@ -888,6 +888,38 @@ else
   fi
 fi
 
+# 5o. Không dấu vết AI ở commit mới, mô tả PR, tệp công khai (AGENT_PROTOCOL.md 6.1 lớp 3, HD-0017 mục 2.3, Phase DV1). Commit mới
+#     của nhánh/PR và mô tả PR: TRƯỢT ngay. Tệp công khai đã có từ trước: LƯU Ý tới hết 15/01/2027 (phiếu con sửa), TRƯỢT từ 16/01/2027.
+#     Lịch sử `main` KHÔNG kiểm (HD-0017 mục 2.5). CI: checkout `fetch-depth: 0` + GH_TOKEN chỉ đọc để kiểm mô tả PR.
+#     Logic + test: scripts/check-dau-vet-ai.py, test-check-dau-vet-ai.py. Bộ quy ước cũ chưa có cổng ⇒ LƯU Ý.
+echo
+echo "5o. Không dấu vết AI ở commit, PR, tệp công khai (AGENT_PROTOCOL.md mục 6.1)"
+DV_GATE="$STD_DIR/scripts/check-dau-vet-ai.py"
+[[ $IS_CENTRAL == 1 ]] && DV_GATE="scripts/check-dau-vet-ai.py"
+if [[ ! -f "$DV_GATE" ]]; then
+  warn "thiếu $DV_GATE - nâng bộ quy ước lên >= 13.107.0 (./scripts/sync-standards.sh)"
+else
+  dv_base="origin/main"
+  [[ -n "${GITHUB_BASE_REF:-}" ]] && dv_base="origin/$GITHUB_BASE_REF"
+  dv_args=(--root "$ROOT" --base "$dv_base" --han 20270115)
+  if [[ "${GITHUB_EVENT_NAME:-}" == pull_request* && "${GITHUB_REF:-}" =~ ^refs/pull/([0-9]+)/ && -n "${GH_TOKEN:-}${GITHUB_TOKEN:-}" ]]; then
+    dv_args+=(--pr "${BASH_REMATCH[1]}")
+  fi
+  dv_out="$(python3 -I "$DV_GATE" "${dv_args[@]}" 2>&1)"; dv_rc=$?
+  dv_ln="$(printf '%s\n' "$dv_out" | sed -n 's/^LƯU Ý //p' | head -3 | cut -c1-160 | paste -sd ';' -)"
+  if [[ $dv_rc == 0 ]]; then
+    [[ -n "$dv_ln" ]] && warn "dấu vết AI: $dv_ln"
+    pass "không có dấu vết AI ở commit mới, mô tả PR, tệp công khai (check-dau-vet-ai.py)"
+  elif [[ $dv_rc == 3 ]]; then
+    dv_n="$(printf '%s\n' "$dv_out" | grep -c '^LƯU Ý .*mang dấu vết AI' || true)"
+    warn "$dv_n dòng tệp công khai còn dấu vết AI (hạn 16/01/2027, sau đó chặn merge; chạy python3 -I $DV_GATE --root . --toan-bo xem đủ): $dv_ln"
+  else
+    dv_tom="$(printf '%s\n' "$dv_out" | sed -n 's/^VI PHẠM //p' | head -3 | cut -c1-160 | paste -sd ';' -)"
+    [[ -n "$dv_tom" ]] || dv_tom="cổng lỗi: $(printf '%s\n' "$dv_out" | tail -2 | paste -sd ' ' -)"
+    fail "dấu vết AI (AGENT_PROTOCOL.md 6.1 - viết nội dung TsuMIND trung tính; commit của nhánh thì làm lại commit): $dv_tom"
+  fi
+fi
+
 # 5c. CODEOWNERS chỉ team org, không tên người (GIT_WORKFLOW.md mục 7, D-19). Mức LƯU Ý.
 #     Kiểm tĩnh luôn chạy; kiểm GitHub (`codeowners/errors`) chạy khi có `gh` + token (CI: GH_TOKEN=github.token),
 #     không có mạng/token thì bỏ qua - không đổi kết quả cổng.
@@ -1035,6 +1067,13 @@ if [[ $IS_CENTRAL == 1 ]]; then
       pass "ghi-github-guard.py: mọi ca kiểm thử đạt"
     else
       fail "ghi-github-guard.py trượt kiểm thử - chạy: python3 scripts/agent-hooks/test-ghi-github-guard.py"
+    fi
+    if [[ -f scripts/agent-hooks/test-dau-vet-ai-guard.py ]]; then
+      if python3 -I scripts/agent-hooks/test-dau-vet-ai-guard.py >/dev/null 2>&1; then
+        pass "dau-vet-ai-guard.py: chặn dấu vết AI - mọi ca kiểm thử đạt, mẫu khớp cổng CI (AGENT_PROTOCOL 6.1)"
+      else
+        fail "dau-vet-ai-guard.py trượt kiểm thử - chạy: python3 -I scripts/agent-hooks/test-dau-vet-ai-guard.py"
+      fi
     fi
     if [[ -f scripts/agent-hooks/test-quyen-guard.py ]]; then
       if python3 scripts/agent-hooks/test-quyen-guard.py >/dev/null 2>&1; then
