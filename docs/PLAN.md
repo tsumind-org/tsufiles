@@ -468,7 +468,9 @@ vẫn cần Microsoft Office đã cài (`Office/MicrosoftOfficeConverter.cs`, CO
       Segoe UI) còn Word dùng phông Latin, và dàn "…" của Times New Roman (đứng, đậm) + Arial ở 0,5 em thay vì 1 em ⇒ dòng chấm ngắn 30-50 %.
       `RhwpInput.UseLatinPunctuation` (chỉ văn bản không CJK, đoạn do TsuFiles dựng). Đo 12 DOCX: F1 trung bình nhích ~0,002 ("3.TO TRINH" 0,573 → 0,590),
       số trang không đổi 9/12; trang 2 "DU THAO" khớp dòng với Word. Giả thuyết "chữ nghiêng dàn theo bề rộng chữ thường" (15/12) đo ra SAI. CÒN:
-      đoạn nghiêng trang 1 "DU THAO" vẫn dài hơn Word một dòng và thừa trang 3 trống.
+      đoạn nghiêng trang 1 "DU THAO" vẫn dài hơn Word một dòng và thừa trang 3 trống. Đo tiếp 17/12, KHÔNG nhận: nén dấu cách toàn cục
+      (`condense` 15/20 kèm trả lề một dấu cách, 20/25 không trả lề) đưa "DU THAO" về 2 trang (F1 0,339 → 0,56-0,58) và nâng F1 12 DOCX
+      0,590 → 0,592-0,607, nhưng cả bốn mức làm hai công văn "1. CV ... (1)", "(2)" từ 8 còn 7 trang. Đừng thử lại nén toàn cục.
 - [x] (13/12, [ADR-0012](adr/0012-bo-doc-doc-rtf-dung-san.md) **đề xuất**: DocSharp.Binary.Doc + DocSharp.Docx RtfToDocx, MIT, C# thuần,
       không gọi mạng ở hai gói này) Nghiên cứu bộ đọc DOC/RTF dựng sẵn (.NET, giấy phép MIT/BSD, an toàn bộ nhớ, fuzz) để DOC/RTF → DOCX/PDF không cần
       LibreOffice - ADR trước khi chọn thư viện
