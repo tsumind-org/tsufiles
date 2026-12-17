@@ -261,4 +261,75 @@ public class PdfFlowingFitTests(EngineFixture fx) : IClassFixture<EngineFixture>
         Assert.Equal(85, LeftOf("office asks"), 1.0);
         Assert.Equal(70, LeftOf("File:"), 1.0);
     }
+
+    [Fact]
+    public void The_list_of_recipients_between_the_closing_bands_joins_them_in_one_table()
+    {
+        // The closing block of a real letter: "Recipients:" beside the signer's title, the list going on under it while the
+        // right column leaves room for the signature, its last line ("- File: …") beside the signer's name.
+        var pdf = new PdfBuilder().NewPage();
+        var (regular, bold) = (pdf.Font(), pdf.Font(true));
+        pdf.Line("The office asks every unit to register its officers for the course.", 13, regular, 85, 440);
+        pdf.Line("Recipients:", 12, bold, 85, 500);
+        Centred(pdf, "ON BEHALF OF THE COMMITTEE", 13, true, 420, 500);
+        Centred(pdf, "CHAIRMAN", 13, true, 420, 516);
+        string[] list = ["- As above;", "- The schools of the commune;", "- The council of the commune;", "- The office of the committee;"];
+        for (var n = 0; n < list.Length; n++)
+            pdf.Line(list[n], 11, regular, 85, 514 + n * 13);
+        pdf.Line("- File: VT.", 11, regular, 85, 590);
+        Centred(pdf, "Nguyen Van An", 13, true, 420, 590);
+        var path = pdf.Save(Path.Combine(fx.NewFolder(), "closing.pdf"));
+
+        var table = Assert.Single(Read(path).Sections.SelectMany(s => s.Blocks).OfType<HTable>());
+        string Column(int column) => string.Join("|", Paragraphs(table.Rows.SelectMany(r => r.Cells).Where(c => c.Column == column).SelectMany(c => c.Blocks))
+            .Select(TextOf).Where(t => t.Length > 0));
+
+        var left = Column(0);
+        Assert.True(left.IndexOf("Recipients:", StringComparison.Ordinal) < left.IndexOf("schools", StringComparison.Ordinal)
+            && left.IndexOf("schools", StringComparison.Ordinal) < left.IndexOf("File: VT.", StringComparison.Ordinal), left);
+        Assert.Contains("Nguyen Van An", Column(1), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_single_line_set_further_above_than_the_page_pitch_is_a_paragraph_of_its_own()
+    {
+        // "Kính gửi: …" 22.5 points above the first "Căn cứ …" line, the body 16 points apart: no line of one paragraph.
+        var pdf = new PdfBuilder().NewPage();
+        var font = pdf.Font();
+        pdf.Line("To: the department of science and technology.", 14, font, 174, 200);
+        pdf.Line("Under the law on the state budget;", 14, font, 107, 222.5);
+        for (var n = 0; n < 4; n++)
+            pdf.Line((n == 0 ? "Under the decree of the government on the safety of" : "the information systems of the offices of the commune") + " " + n, 14, font, n == 0 ? 107 : 80, 245 + n * 16);
+        var path = pdf.Save(Path.Combine(fx.NewFolder(), "spaced.pdf"));
+
+        var paragraphs = Paragraphs(Read(path).Sections.SelectMany(s => s.Blocks)).Select(TextOf).Where(t => t.Length > 0).ToList();
+
+        Assert.Contains(paragraphs, p => p.StartsWith("To:", StringComparison.Ordinal) && !p.Contains("budget", StringComparison.Ordinal));
+        Assert.Contains(paragraphs, p => p.StartsWith("Under the decree", StringComparison.Ordinal) && p.Contains("systems", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Justified_text_keeps_its_width_when_another_page_reaches_further_right()
+    {
+        // The margin of all pages follows the long line of page 2; the justified text of page 1 must not grow into it.
+        const string Full = "The office asks every unit of the commune to register all of its officers for the";
+        var pdf = new PdfBuilder().NewPage();
+        var font = pdf.Font();
+        for (var p = 0; p < 3; p++)
+        {
+            pdf.Line(Full, 12, font, 60, 100 + p * 60);
+            pdf.Line("course.", 12, font, 60, 115 + p * 60);
+        }
+        pdf.NewPage();
+        const string Wide = Full + " one";
+        pdf.Line(Wide, 12, font, 60, 100);
+        var beyond = pdf.Width(Wide, 12, font) - pdf.Width(Full, 12, font);
+        Assert.InRange(beyond, 5, 36);
+        var path = pdf.Save(Path.Combine(fx.NewFolder(), "narrower.pdf"));
+
+        var paragraphs = Paragraphs(Read(path).Sections.SelectMany(s => s.Blocks)).Where(p => TextOf(p).Contains("course.", StringComparison.Ordinal)).ToList();
+
+        Assert.Equal(3, paragraphs.Count);
+        Assert.All(paragraphs, p => Assert.Equal(beyond, (p.Format.Right ?? 0) / 100.0, 1.0));
+    }
 }

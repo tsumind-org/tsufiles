@@ -502,7 +502,13 @@ vẫn cần Microsoft Office đã cài (`Office/MicrosoftOfficeConverter.cs`, CO
       về đúng chỗ (<= 36 pt); (3) `SpaceBefore` không trừ phần khoảng dòng riêng của đoạn ngay dưới bảng/ảnh. Kết quả (Word, 5 PDF): cùng số
       trang **5/5** (trước 4/5); F1 0,150 → 0,279, 0,468 → 0,465, 0,475 → 0,602, 0,466 → 0,766, 0,176 → 0,260 (CV_Y giảm 0,003 - trong mức
       dao động giữa các lượt Word). Test `The_second_line_of_two_headings...`, `A_page_starting_right_of_the_shared_margin...` (đỏ khi bỏ sửa)
-- [ ] PDF → DOCX: tiêu đề "CV_Y" còn lệch dọc ~+12 pt ở trang 1 (dòng "V/v …" ngắt khác bản gốc trong ô); `Absorb` chưa có test tự động;
+- [x] (17/12 đêm, Windows + Word) PDF → DOCX **CV_Y lệch dọc + test `Absorb`**: (1) "Kính gửi: …" (22,5 pt trên "Căn cứ Luật…", thân bài ~16 pt)
+      bị gộp chung đoạn vì đoạn MỘT dòng chưa có khoảng dòng riêng để so ⇒ so với khoảng dòng chủ đạo của trang (> 1,3 lần, chỉ khi khoảng đó
+      hợp cỡ chữ); (2) `KeepJustifiedWidth`: lề phải là lề nhỏ nhất mọi trang ⇒ đoạn căn đều thụt phải về mép của chính trang; (3) test tự động cho
+      `Absorb`. Cả ba test đỏ khi bỏ phần mã tương ứng. F1 trước → sau: TTr1604 0,279 → 0,330; CV_Y 0,465 → **0,444**; công văn ANM 0,602 → 0,610;
+      tờ trình 0,766 → 0,765; thông báo VHVN 0,260 → 0,272; số trang 5/5. CV_Y giảm điểm dù cấu trúc đúng hơn: "Kính gửi" lệch +10 → +5 pt,
+      nhưng cuối trang 1 từ +0,5 thành -5 pt (trước đó hai sai lệch bù nhau)
+- [ ] PDF → DOCX: CV_Y còn lệch +5 pt ở "Kính gửi" và -5 pt cuối trang 1 (PDF in co ~0,986: chữ 14,3 pt thành 14,5; "nhân dân" lọt thêm một chữ);
       PDF → XLSX bảng nhiều trang chưa đo (cần PDF bảng thật có lớp chữ)
 - [x] (12/12) `docs/ENGINES.md` còn ghi "Microsoft Office ... never used" - lệch với `MicrosoftOfficeConverter` (#133): sửa cùng G6
 - [x] (13/12: thư viện mới xếp PDF, Văn phòng, Bảng tính, Bản trình bày lên đầu danh sách vòng tròn và trang Thanh công cụ; thư viện đã có giữ thứ tự; test chứng minh không phần mở rộng nào đổi vòng tròn) Hồ sơ trên trang chủ App: nhóm "Văn phòng" (PDF ↔ Word/Excel, gộp/tách/nén PDF, in bảng tính) lên đầu
