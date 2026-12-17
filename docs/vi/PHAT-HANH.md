@@ -128,3 +128,11 @@
 - Đặt biến repo `TSUFILES_UNSIGNED_WINDOWS=false` và dùng `build/sign-release.ps1` (đã bỏ bước chép lên gương R2
   của upstream; `-NoMirror` không còn tác dụng).
 - Lựa chọn 0 đồng cho dự án mã nguồn mở: SignPath Foundation (cần duyệt hồ sơ).
+
+## Dựng lại từng byte (C1 `build_repeatable`)
+
+- Dựng bằng `-p:ContinuousIntegrationBuild=true` (CI tự bật qua `GITHUB_ACTIONS`; dựng cục bộ phải truyền cờ này).
+- Hai lần dựng cùng commit, **cùng thư mục, cùng bộ công cụ** (`global.json`, `RestoreLockedMode`) cho 294/294 tệp giống từng byte (đo 17/12/2026,
+  publish win-x64 R2R).
+- Khác thư mục thì `TsuFiles.dll` của app lệch 53 byte (đường dẫn PDB tuyệt đối do bước biên dịch XAML của Avalonia ghi lại sau Roslyn) và `TsuFiles.pdb`
+  lệch. `PathMap` và `DebugType=embedded` đều không tới được bước đó. Người dựng lại để so sánh phải dùng cùng đường dẫn thư mục với bản đối chiếu (bản CI dựng ở `$GITHUB_WORKSPACE`).

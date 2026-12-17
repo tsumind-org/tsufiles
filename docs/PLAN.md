@@ -915,7 +915,7 @@ Nghiệm thu: `check-ma-goi.py` ĐẠT với bộ quy ước đã đồng bộ; 
 - [ ] C1 silver, còn mở trước khi nộp (bảng ở `docs/best-practices.md`):
   - [x] (16/12) Mật khẩu mở PDF trong cấu hình sẵn: mã hoá bằng DPAPI theo người dùng, chuyển đổi tệp cài đặt cũ, có test (`crypto_credential_agility`); ghi ghi chú phát hành ở bản kế
   - [x] (17/12, #366) Chạy test menu Explorer (C) dưới AddressSanitizer (`dynamic_analysis_unsafe`): `build/test-explorer-menu-asan.ps1` + `tests/TsuFiles.ExplorerMenu.Asan`, bước trong job `build-core` (MSVC `/fsanitize=address`; tự kiểm bằng một lần tràn có chủ ý; CI xanh)
-  - [ ] So hai lần dựng cùng commit từng byte (`build_repeatable`). Đo 16/12 (commit 8e1226e9, publish win-x64 R2R từ Linux, hai thư mục
+  - [~] (17/12, PR dựng lại) So hai lần dựng cùng commit từng byte (`build_repeatable`): đã bật `ContinuousIntegrationBuild` trên CI + ghi điều kiện cùng thư mục ở PHAT-HANH.md; `DebugType=embedded` cũng không bỏ được đường dẫn PDB; còn lại: kiểm hai lần dựng CI cùng commit rồi mới trả lời Met. Đo 16/12 (commit 8e1226e9, publish win-x64 R2R từ Linux, hai thư mục
         khác tên): không cờ ⇒ 7 DLL + PDB của TsuFiles khác; `-p:ContinuousIntegrationBuild=true` ⇒ 292/294 tệp giống từng byte, chỉ
         `TsuFiles.dll` (app, qua trình biên dịch XAML Avalonia) + `TsuFiles.pdb` khác, DLL app chứa đường dẫn PDB tuyệt đối. Việc kế: dựng
         lại ở hai thư mục CÙNG độ dài để tách lỗi đường dẫn khỏi lỗi tất định của Avalonia; đặt `ContinuousIntegrationBuild` cho bản phát hành

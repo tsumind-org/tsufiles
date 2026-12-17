@@ -16,6 +16,10 @@
     <!-- TsuFiles: cảnh báo = lỗi (LANGUAGE_SELECTION.md 5.2 quy tắc 4, Phase NN1-B; đo 02/12/2026: 0 cảnh báo trên
          Linux Debug/Release và CI Windows). Tắt một cảnh báo phải có chú thích lý do ngay tại chỗ, như NoWarn ở trên. -->
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- C1 silver build_repeatable: trên CI dựng tất định (đường dẫn nguồn ánh xạ, không dấu thời gian). Hai lần dựng cùng
+         commit CÙNG thư mục giống từng byte (294/294 tệp, đo 17/12/2026); khác thư mục thì bước XAML của Avalonia còn ghi đường dẫn PDB
+         thật vào TsuFiles.dll (PathMap, DebugType=embedded đều không tới được) - xem docs/vi/PHAT-HANH.md mục dựng lại. -->
+    <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
     <!-- Lỗ hổng gói NuGet mức thấp/trung bình (NU1901/NU1902) giữ là cảnh báo: tin báo mới xuất hiện không được chặn
          restore của bản vá khẩn; mức cao/nghiêm trọng (NU1903/NU1904) là lỗi. Dependabot + Scorecard theo dõi cả hai. -->
     <WarningsNotAsErrors>$(WarningsNotAsErrors);NU1901;NU1902</WarningsNotAsErrors>

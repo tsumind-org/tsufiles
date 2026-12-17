@@ -118,7 +118,7 @@ Answers are in [`best-practices.json`](best-practices.json). Silver is **not rea
 | Criterion | State | What is missing |
 | --- | --- | --- |
 | `access_continuity` | Unmet | A second person with access to the GitHub organization, the domain and the signing keys (owner decision) |
-| `build_repeatable` | not answered | Measured 17/12/2026 (commit 42aed936, `-p:ContinuousIntegrationBuild=true`, win-x64 R2R): two builds in the SAME folder are identical byte for byte (294/294 files); in two different folders only `TsuFiles.dll` (53 bytes: the PDB path the Avalonia XAML compiler writes back, `PathMap` does not reach it) and `TsuFiles.pdb` differ. Needs the build folder named, or the XAML step fixed, before answering Met |
+| `build_repeatable` | not answered | Measured 17/12/2026 (commit 42aed936, `-p:ContinuousIntegrationBuild=true`, win-x64 R2R): two builds in the SAME folder are identical byte for byte (294/294 files); in two different folders only `TsuFiles.dll` (53 bytes: the PDB path the Avalonia XAML compiler writes back, `PathMap` does not reach it) and `TsuFiles.pdb` differ. `DebugType=embedded` does not help either (17/12). Answer: Met only with the build folder named in `docs/vi/PHAT-HANH.md` (rebuild section); CI sets `ContinuousIntegrationBuild` via `GITHUB_ACTIONS` |
 
 `test_statement_coverage80` is met: 83.1% on 16/12/2026 (Windows CI, all .NET code; the small C Explorer menu module is not measured).
 
