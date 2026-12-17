@@ -890,6 +890,8 @@ internal sealed partial class PdfDocumentReader
                     var block = item.IsPicture ? PictureParagraph(item, previous)
                         : item.IsTable ? TableBlock(item, lineRatio, _fonts)
                         : (HBlock)TextParagraph(item, previous, headingLevels, lineRatio, _fonts);
+                    if (block is HParagraph justified)
+                        KeepJustifiedWidth(justified, item, page.Width - right);
                     AddAfterRule(blocks, block, previous);
                     if (item.RuleBelow is { } rule)
                         blocks.Add(RuleParagraph(item, rule));
@@ -958,6 +960,24 @@ internal sealed partial class PdfDocumentReader
                     Tabs = paragraph.Format.Tabs?.Select(t => t with { Position = t.Position + shift }).ToList(),
                 };
         }
+    }
+
+    /// <summary>
+    /// The right margin is the smallest of all pages: where the justified text of a page ends further left, its paragraphs
+    /// are indented on the right by the difference, or every line has room for more than in the PDF and breaks elsewhere.
+    /// Word's sizes are half points: text set at 14.5 pt for the PDF's 14.3 is wider by as much, and so is its column.
+    /// </summary>
+    private static void KeepJustifiedWidth(HParagraph paragraph, Item item, double marginRight)
+    {
+        if (paragraph.Format is not { Align: HAlign.Justify, RightToLeft: not true } || item.JustifyRight is not { } edge
+            || item.Lines.Take(item.Lines.Count - 1).Any(l => Math.Abs(l.Right - edge) >= 2.5))
+            return;
+        var scales = item.Lines.SelectMany(l => l.Words).Where(w => w.Size > 0).Select(w => Math.Round(w.Size * 2) / 2 / w.Size).ToList();
+        var left = item.Lines.Skip(1).Min(l => l.Left);
+        // Half a point of room: the PDF's positions are rounded, a full line must not lose its last word.
+        var points = marginRight - (left + (edge - left) * Median(scales) + 0.5);
+        if (points is > 0.5 and <= MaxShift)
+            paragraph.Format = paragraph.Format with { Right = Hwp(points) };
     }
 
     private static int Hwp(double points) => (int)Math.Round(points * Unit);

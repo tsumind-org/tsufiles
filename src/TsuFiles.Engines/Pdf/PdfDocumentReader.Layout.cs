@@ -226,6 +226,10 @@ internal sealed partial class PdfDocumentReader
                     continue;
                 if (item.Lines.Count >= 2 && distance > 1.3 * Pitch(item))
                     continue; // more space than between the lines so far: a new paragraph
+                // A single line has no pitch of its own yet: the page's usual one, when it fits text this size, tells the
+                // space after a paragraph ("Kính gửi: …" 22.5 pt above "Căn cứ …" in 16 pt body lines) from the next line.
+                if (item.Lines.Count == 1 && pagePitch >= mainSize && pagePitch <= 1.5 * mainSize && distance > 1.3 * pagePitch)
+                    continue;
                 var overlap = Math.Min(item.Right, line.Right) - Math.Max(item.Left, line.Left);
                 if (overlap < 0.3 * Math.Min(item.Width, line.Right - line.Left))
                     continue;
