@@ -26,7 +26,10 @@
 
 ## Hàng đợi task (làm từ trên xuống)
 
-- [ ] Phiếu `HD-0017.tsufiles` (MỞ, hạn 16/01/2027, `logs/handover/20261217_HD-0017.tsufiles_cuong-che-khong-dau-vet-ai.md`): đồng bộ bộ quy ước >= 13.107.0, workflow chạy `check-standards.sh` thêm `fetch-depth: 0` + `pull-requests: read` + `GH_TOKEN`, chạy `check-dau-vet-ai.sh --toan-bo` (phiên điều phối đo 0 vi phạm). Workflow ⇒ làn C (rà opus độc lập).
+- [x] 18/12: **HD-0017 XONG** #381 (v13.107.0, job quy ước đọc mô tả PR, 0 vi phạm; rà độc lập ĐẠT). **OCR sửa dấu tiếng Việt** #382
+      (chủ dự án: 59-cp.signed.pdf → DOCX không lỗi chữ): `RecognizedAccents` sửa dấu theo cặp từ của chính tài liệu, trang 2 từ sai 8,5% → 1,9%,
+      Word 29/29 trang, phông Times New Roman. CÒN (PLAN TG6): dòng tiêu đề IN HOA mất đậm, "Chương II" mất "II", "Chương I" dính dòng dưới.
+      AKB LES-20261218-0010-0855. TIẾP: 18/12 thay token CI website; rồi mục còn của TG6.
 - [x] 17/12 (đêm): **TG5 CV_Y + test `Absorb`** #379: tách "Kính gửi" khỏi đoạn dưới, đoạn căn đều giữ bề rộng của trang mình, 3 test mới; số đo ở PLAN TG5
       (CV_Y F1 giảm 0,021 dù cấu trúc đúng hơn). PDF→XLSX đo 3 PDF bảng thật: mọi ô khớp, bảng 2 trang ghép đúng.
       CÒN: CV_Y ±5 pt trang 1. TIẾP: phiếu HD-0017 (hạn 16/01/2027); 18/12 thay token CI website.
