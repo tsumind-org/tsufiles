@@ -221,4 +221,44 @@ public class PdfFlowingFitTests(EngineFixture fx) : IClassFixture<EngineFixture>
 
         Assert.Equal(HLineSpacingKind.Fixed, paragraph.Format.LineSpacing!.Value.Kind);
     }
+
+    [Fact]
+    public void The_second_line_of_two_headings_stays_in_the_table_though_together_it_is_in_the_middle_of_the_page()
+    {
+        // The geometry of a real decision: "XÃ NÚI CẤM" and "Độc lập - Tự do" share a baseline and their common middle is
+        // the middle of the page, like one centred line with a blank in it.
+        var pdf = new PdfBuilder().NewPage();
+        Centred(pdf, "PEOPLE'S COMMITTEE", 13, true, 159, 70);
+        Centred(pdf, "SOCIALIST REPUBLIC OF VIET NAM", 13, true, 400, 70);
+        Centred(pdf, "NUI CAM", 13, true, 159, 86);
+        Centred(pdf, "Independence - Freedom", 13, true, 400, 86);
+        pdf.Line("The chairman decides to establish the editorial board of the portal of the commune", 12, pdf.Font(), 85, 160);
+        pdf.Line("and its members are named below.", 12, pdf.Font(), 85, 176);
+        var path = pdf.Save(Path.Combine(fx.NewFolder(), "stacked.pdf"));
+
+        var table = Assert.Single(Read(path).Sections.SelectMany(s => s.Blocks).OfType<HTable>());
+        string Column(int column) => string.Join("|", Paragraphs(table.Rows.SelectMany(r => r.Cells).Where(c => c.Column == column).SelectMany(c => c.Blocks)).Select(TextOf));
+
+        Assert.Contains("NUI CAM", Column(0), StringComparison.Ordinal);
+        Assert.Contains("Independence", Column(1), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_page_starting_right_of_the_shared_margin_is_indented_to_its_place()
+    {
+        // Page 2 has a list hanging 15 points out to the left: the margin of all pages follows it.
+        var pdf = new PdfBuilder().NewPage();
+        pdf.Line("The office asks every unit to register its officers for the course", 12, pdf.Font(), 85, 100);
+        pdf.Line("before the end of the month.", 12, pdf.Font(), 85, 116);
+        pdf.NewPage();
+        pdf.Line("- File: office of the council.", 12, pdf.Font(), 70, 100);
+        var path = pdf.Save(Path.Combine(fx.NewFolder(), "shifted.pdf"));
+
+        var document = Read(path);
+        var paragraphs = Paragraphs(document.Sections.SelectMany(s => s.Blocks)).ToList();
+        double LeftOf(string text) => (document.Sections[0].Page!.Left + (paragraphs.Single(p => TextOf(p).Contains(text, StringComparison.Ordinal)).Format.Left ?? 0)) / 100.0;
+
+        Assert.Equal(85, LeftOf("office asks"), 1.0);
+        Assert.Equal(70, LeftOf("File:"), 1.0);
+    }
 }

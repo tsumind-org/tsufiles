@@ -895,6 +895,8 @@ internal sealed partial class PdfDocumentReader
                         blocks.Add(RuleParagraph(item, rule));
                     previous = item;
                 }
+                if (page.Items.Count > 0)
+                    ShiftRight(blocks, first, page.Items.Min(i => i.Left) - left);
                 if (blocks.Count == first)
                     blocks.Add(new HParagraph());
             }
@@ -930,6 +932,32 @@ internal sealed partial class PdfDocumentReader
             document.Sections.Add(empty);
         }
         return document;
+    }
+
+    /// <summary>Most a page's text is moved to its place right of the shared margin, points (more is a page of its own kind).</summary>
+    private const double MaxShift = 36;
+
+    /// <summary>
+    /// Indents are measured from the left edge of the page's own text, the margin is the smallest of all pages: where a
+    /// page starts further right (a list on another page hangs out to the left), its blocks are indented by the difference,
+    /// or every line would sit too far left, be longer than in the PDF and break elsewhere.
+    /// </summary>
+    private static void ShiftRight(List<HBlock> blocks, int first, double points)
+    {
+        if (points is <= 2 or > MaxShift)
+            return;
+        var shift = Hwp(points);
+        foreach (var block in blocks.Skip(first))
+        {
+            if (block is HTable { Align: not HAlign.Center } table)
+                table.Indent += shift;
+            else if (block is HParagraph { Format.RightToLeft: not true } paragraph)
+                paragraph.Format = paragraph.Format with
+                {
+                    Left = (paragraph.Format.Left ?? 0) + shift,
+                    Tabs = paragraph.Format.Tabs?.Select(t => t with { Position = t.Position + shift }).ToList(),
+                };
+        }
     }
 
     private static int Hwp(double points) => (int)Math.Round(points * Unit);
@@ -1120,7 +1148,8 @@ internal sealed partial class PdfDocumentReader
         // Edges of the line boxes: a text line reaches about 0.25 em below its baseline and 0.95 em above it.
         var above = previous.Lines.Count == 0 ? previous.Bottom : previous.Lines[^1].Baseline - 0.25 * previous.Size;
         var top = item.Lines.Count == 0 ? item.Top : item.Lines[0].Baseline + 0.95 * item.Size;
-        var normal = item.Lines.Count == 0 || previous.Lines.Count == 0 ? 0 : (lineRatio - 1.2) * item.Size;
+        // What the item's own line distance adds above its text, under a table or a picture as under a line.
+        var normal = item.Lines.Count == 0 ? 0 : (lineRatio - 1.2) * item.Size;
         var extra = above - top - normal;
         return extra > 1 ? Hwp(Math.Min(extra, 72)) : 0;
     }

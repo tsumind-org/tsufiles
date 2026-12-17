@@ -29,6 +29,22 @@ internal sealed partial class PdfDocumentReader
         return left - areaLeft > 0.04 * width && Math.Abs((left + right) / 2 - (areaLeft + areaRight) / 2) <= Math.Max(6, 0.03 * width);
     }
 
+    /// <summary>
+    /// The parts of a line sit centred under the columns of the band right above: the second line of two headings side by
+    /// side ("XÃ NÚI CẤM" and "Độc lập - Tự do - Hạnh phúc"), which together may well be in the middle of the page.
+    /// </summary>
+    private static bool StacksUnder(Band band, Band above)
+    {
+        var size = band.Members.Max(m => m.Size);
+        // Other gaps of the line are blanks in one of its parts ("Số:      /UBND-TH").
+        if (above.Bottom - band.Top > 2 * size || Reduced(above.Gaps, band) is not { } gaps)
+            return false;
+        return Columns(band.Members, gaps).Zip(Columns(above.Members, above.Gaps)).All(c => c.First.Count > 0 && c.Second.Count > 0
+            && Math.Abs(Middle(c.First) - Middle(c.Second)) <= size);
+
+        static double Middle(List<Item> column) => (column.Min(m => m.Left) + column.Max(m => m.Right)) / 2;
+    }
+
     /// <summary>A band taller than this share of the page is a column layout, not a block side by side.</summary>
     private const double MaxBandShare = 0.45;
 
@@ -64,9 +80,11 @@ internal sealed partial class PdfDocumentReader
                     grown = true;
                 }
             }
-            if (members.Count < 2 || top - bottom > MaxBandShare * pageHeight || CentredLine(members, areaLeft, areaRight))
+            if (members.Count < 2 || top - bottom > MaxBandShare * pageHeight)
                 continue;
             var gaps = ColumnGaps(members);
+            if (CentredLine(members, areaLeft, areaRight) && !(bands.Count > 0 && StacksUnder(new Band(members, gaps, top, bottom), bands[^1])))
+                continue;
             if (gaps.Count == 0)
                 continue;
             // Every column holds text: a paragraph and a word far to its right on another line are no block.

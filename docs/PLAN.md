@@ -494,7 +494,16 @@ vẫn cần Microsoft Office đã cài (`Office/MicrosoftOfficeConverter.cs`, CO
       trái. CÒN: "(kèm TTr1604)" 3→4 trang vì Word đặt chữ rộng hơn PDF ở bảng tiêu đề (quốc hiệu ngắt "NAM" xuống dòng; cột cuối không có chỗ nới)
       và lề trái của bảng chữ ký (79,7) lệch lề thân bài (85,1). Thử loại bảng khỏi phép tính lề: tệ hơn (CV_Y 7→8), bỏ. Chưa có test tự động cho
       `Absorb` (PDF tổng hợp không tái hiện được cấu trúc băng thật)
-- [ ] PDF → DOCX: ngắt dòng quốc hiệu ở bảng tiêu đề + lề bảng chữ ký ("kèm TTr1604"); số trang đầu trang/dòng ngày lệch dọc ~+6 pt ở tiêu đề; PDF → XLSX bảng nhiều trang chưa đo (cần PDF bảng thật có lớp chữ)
+- [x] (17/12 tối, Windows + Word) PDF → DOCX **"kèm TTr1604" 3→4 trang** - nguyên nhân KHÔNG phải quốc hiệu bị co chữ: (1) dòng 2 của hai
+      tiêu đề ("XÃ NÚI CẤM" + "Độc lập - Tự do") cùng đường chân, tâm chung trùng tâm trang ⇒ `CentredLine` coi là một dòng căn giữa có chỗ trống,
+      băng bị loại, cả khối tiêu đề vỡ thành đoạn rời ("NAM" xuống dòng, "Số:" và "/QĐ-UBND" tách) ⇒ `StacksUnder`: dòng có từng phần căn dưới
+      cột của băng ngay trên (khe khớp sau `Reduced`) vẫn là băng; (2) lề trang là lề NHỎ NHẤT mọi trang (trang 3 có danh sách nhận nhô ra
+      70,3) nhưng thụt lề đo từ mép chữ của chính trang ⇒ trang 1-2 lệch trái 14,8 pt, dòng dài hơn PDF, ngắt khác ⇒ `ShiftRight` thụt cả trang
+      về đúng chỗ (<= 36 pt); (3) `SpaceBefore` không trừ phần khoảng dòng riêng của đoạn ngay dưới bảng/ảnh. Kết quả (Word, 5 PDF): cùng số
+      trang **5/5** (trước 4/5); F1 0,150 → 0,279, 0,468 → 0,465, 0,475 → 0,602, 0,466 → 0,766, 0,176 → 0,260 (CV_Y giảm 0,003 - trong mức
+      dao động giữa các lượt Word). Test `The_second_line_of_two_headings...`, `A_page_starting_right_of_the_shared_margin...` (đỏ khi bỏ sửa)
+- [ ] PDF → DOCX: tiêu đề "CV_Y" còn lệch dọc ~+12 pt ở trang 1 (dòng "V/v …" ngắt khác bản gốc trong ô); `Absorb` chưa có test tự động;
+      PDF → XLSX bảng nhiều trang chưa đo (cần PDF bảng thật có lớp chữ)
 - [x] (12/12) `docs/ENGINES.md` còn ghi "Microsoft Office ... never used" - lệch với `MicrosoftOfficeConverter` (#133): sửa cùng G6
 - [x] (13/12: thư viện mới xếp PDF, Văn phòng, Bảng tính, Bản trình bày lên đầu danh sách vòng tròn và trang Thanh công cụ; thư viện đã có giữ thứ tự; test chứng minh không phần mở rộng nào đổi vòng tròn) Hồ sơ trên trang chủ App: nhóm "Văn phòng" (PDF ↔ Word/Excel, gộp/tách/nén PDF, in bảng tính) lên đầu
 
