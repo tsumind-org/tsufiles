@@ -7,8 +7,8 @@ maintainer registers the project at <https://www.bestpractices.dev/en/projects/n
 
 **Granted: passing, 100% (15/11/2026), project id `16719`** - <https://www.bestpractices.dev/projects/16719>. Badge
 shown in `README.md`. Re-checked 03/12/2026 (ticket HH1): `homepage_url` moved from the old domain to `https://files.tsumind.com`,
-every evidence file still exists, still passing 100% (silver 13%). One suggested criterion is honestly Unmet: `dynamic_analysis_unsafe` (the C
-Explorer menu extension is not run under AddressSanitizer yet). Edit the entry whenever a fact below changes.
+every evidence file still exists, still passing 100% (silver 13%). One suggested criterion was Unmet until 17/12/2026: `dynamic_analysis_unsafe` (the C
+Explorer menu extension now runs under AddressSanitizer in CI). Edit the entry whenever a fact below changes.
 
 The exact answers submitted (status + justification per criterion) are in
 [`best-practices.json`](best-practices.json); resubmit with the shared tool `~/projects/logs/tools/bestpractices/bp.cjs`
@@ -107,7 +107,7 @@ The exact answers submitted (status + justification per criterion) are in
 | `static_analysis_fixed` | Met | Alerts triaged; false positives documented in `logs/STATE.md` |
 | `static_analysis_often` | Met | Every push and pull request, plus weekly |
 | `dynamic_analysis` | Met (suggested) | Weekly fuzzing of the in-house parsers (`.github/workflows/fuzz.yml`) |
-| `dynamic_analysis_unsafe` | Unmet (suggested) | The C Explorer menu extension is not run under AddressSanitizer yet |
+| `dynamic_analysis_unsafe` | Met (suggested) | The C Explorer menu extension runs under AddressSanitizer on every CI build (`build/test-explorer-menu-asan.ps1`, `tests/TsuFiles.ExplorerMenu.Asan`, job `build-core`) |
 | `dynamic_analysis_enable_assertions` | Met | Test builds run with assertions and `--blame-crash` |
 | `dynamic_analysis_fixed` | Met | Fuzz findings become regression tests |
 
@@ -118,8 +118,7 @@ Answers are in [`best-practices.json`](best-practices.json). Silver is **not rea
 | Criterion | State | What is missing |
 | --- | --- | --- |
 | `access_continuity` | Unmet | A second person with access to the GitHub organization, the domain and the signing keys (owner decision) |
-| `dynamic_analysis_unsafe` | Unmet | A test run of the C Explorer menu extension under AddressSanitizer |
-| `build_repeatable` | not answered | Two builds of the same commit compared byte for byte |
+| `build_repeatable` | not answered | Measured 17/12/2026 (commit 42aed936, `-p:ContinuousIntegrationBuild=true`, win-x64 R2R): two builds in the SAME folder are identical byte for byte (294/294 files); in two different folders only `TsuFiles.dll` (53 bytes: the PDB path the Avalonia XAML compiler writes back, `PathMap` does not reach it) and `TsuFiles.pdb` differ. Needs the build folder named, or the XAML step fixed, before answering Met |
 
 `test_statement_coverage80` is met: 83.1% on 16/12/2026 (Windows CI, all .NET code; the small C Explorer menu module is not measured).
 

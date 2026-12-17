@@ -190,6 +190,12 @@ jobs:
           path: build/.cache/zig-x86_64-windows-0.16.0
           key: zig-0.16.0-x86_64-windows
 
+      # Menu Explorer viết bằng C và chạy trong explorer.exe: thử mã nguồn của nó dưới AddressSanitizer (MSVC có sẵn trên runner).
+      - name: Test Explorer menu under AddressSanitizer
+        timeout-minutes: 10
+        shell: pwsh
+        run: ./build/test-explorer-menu-asan.ps1
+
       # rhwp, 7-Zip and ExifTool are small; with them the PDF renderer, archive and metadata engine tests run too
       # (LibreOffice is skipped to save time).
       - name: Fetch rhwp, 7-Zip and ExifTool for engine tests
