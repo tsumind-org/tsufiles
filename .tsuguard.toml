@@ -1,0 +1,6 @@
+# Ngoại lệ của tsuguard (SECURITY_BASELINE.md mục 4.5). Mỗi mục: một luật, một tệp, kèm lý do.
+
+[[allow]]
+rule = "tsuguard-generic-password"
+path = '''^tests/TsuFiles\.App\.Tests/RenderTests\.cs$'''
+reason = "Mật khẩu giả gõ vào PresetEditorViewModel trong unit test (#339), không xác thực với dịch vụ nào. Phiếu LO-0048."
