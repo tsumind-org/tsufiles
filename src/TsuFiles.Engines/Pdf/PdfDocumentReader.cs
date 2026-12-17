@@ -245,6 +245,9 @@ internal sealed partial class PdfDocumentReader
         /// <summary>Left and right edges of the column (or the text area) the item sits in, set by the reading order.</summary>
         public double ContainerLeft { get; set; }
         public double ContainerRight { get; set; }
+
+        /// <summary>Right edge the page's justified paragraphs share (<see cref="MarkJustifyEdge"/>), when it has one.</summary>
+        public double? JustifyRight { get; set; }
     }
 
     private sealed class PageContent(int index, double width, double height)
@@ -294,7 +297,7 @@ internal sealed partial class PdfDocumentReader
                 pages.RemoveAll(p => p.Blank);
             RemoveRepeatedHeadersAndFooters(pages);
             foreach (var page in pages.Where(p => !p.Scanned))
-                page.Items = ReadingOrder(page.Items);
+                page.Items = MarkJustifyEdge(ReadingOrder(page.Items));
             var title = NullIfBlank(pdf.Information.Title);
             return Build(pages, title);
         }
@@ -324,7 +327,7 @@ internal sealed partial class PdfDocumentReader
                     texts.Add("");
                     continue;
                 }
-                page.Items = ReadingOrder(page.Items);
+                page.Items = MarkJustifyEdge(ReadingOrder(page.Items));
                 texts.Add(PlainText(reader.Build([page], null)).TrimEnd());
             }
             return texts;
@@ -1047,7 +1050,8 @@ internal sealed partial class PdfDocumentReader
             align = HAlign.Center;
         else if (ends.All(r => r < 3) && starts.Min() > containerWidth * 0.15)
             align = HAlign.Right;
-        else if (item.Lines.Count >= 2 && ends.Take(ends.Count - 1).All(r => r < 2.5) && item.Width > containerWidth * 0.5)
+        else if (item.Lines.Count >= 2 && item.Width > containerWidth * 0.5 && (ends.Take(ends.Count - 1).All(r => r < 2.5)
+                 || (!rightToLeft && item.JustifyRight is { } edge && item.Lines.Take(item.Lines.Count - 1).All(l => Math.Abs(l.Right - edge) < 2.5))))
             align = HAlign.Justify;
         else
             align = HAlign.Left;

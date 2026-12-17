@@ -183,4 +183,27 @@ public class PdfFlowingFitTests(EngineFixture fx) : IClassFixture<EngineFixture>
         Assert.Contains(right, p => TextOf(p).StartsWith("SOCIALIST", StringComparison.Ordinal));
         Assert.All(right, p => Assert.Equal(HAlign.Center, p.Format.Align));
     }
+
+    [Fact]
+    public void Paragraphs_ending_together_are_justified_although_a_wider_line_sets_the_text_area()
+    {
+        var folder = fx.NewFolder();
+        var pdf = new PdfBuilder().NewPage();
+        var font = pdf.Font();
+        // Lines of equal width end together at the justified edge; the date line below goes 40 points past it.
+        const string Full = "The office asks every unit to register its officers";
+        for (var p = 0; p < 3; p++)
+        {
+            var y = 100 + p * 60;
+            pdf.Line(Full, 12, font, 60, y);
+            pdf.Line(p == 0 ? "for the course." : p == 1 ? "in time." : "this month.", 12, font, 60, y + 15);
+        }
+        pdf.Line("Done at the office of the committee on the twenty fourth of November", 12, font, 60, 300);
+        var path = pdf.Save(Path.Combine(folder, "justified.pdf"));
+
+        var paragraphs = Paragraphs(Read(path).Sections.SelectMany(s => s.Blocks)).Where(p => TextOf(p).Contains("office asks", StringComparison.Ordinal)).ToList();
+
+        Assert.Equal(3, paragraphs.Count);
+        Assert.All(paragraphs, p => Assert.Equal(HAlign.Justify, p.Format.Align));
+    }
 }
