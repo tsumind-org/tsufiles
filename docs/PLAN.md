@@ -914,11 +914,14 @@ Nghiệm thu: `check-ma-goi.py` ĐẠT với bộ quy ước đã đồng bộ; 
 - [x] (16/12, #338) C1 silver: soạn 43 câu trả lời vào `docs/best-practices.json`; độ phủ cả sản phẩm 83,1%, đo hằng tuần (`do-phu.yml`)
 - [ ] C1 silver, còn mở trước khi nộp (bảng ở `docs/best-practices.md`):
   - [x] (16/12) Mật khẩu mở PDF trong cấu hình sẵn: mã hoá bằng DPAPI theo người dùng, chuyển đổi tệp cài đặt cũ, có test (`crypto_credential_agility`); ghi ghi chú phát hành ở bản kế
-  - [ ] Chạy test menu Explorer (C) dưới AddressSanitizer (`dynamic_analysis_unsafe`)
+  - [x] (17/12, #366) Chạy test menu Explorer (C) dưới AddressSanitizer (`dynamic_analysis_unsafe`): `build/test-explorer-menu-asan.ps1` + `tests/TsuFiles.ExplorerMenu.Asan`, bước trong job `build-core` (MSVC `/fsanitize=address`; tự kiểm bằng một lần tràn có chủ ý; CI xanh)
   - [ ] So hai lần dựng cùng commit từng byte (`build_repeatable`). Đo 16/12 (commit 8e1226e9, publish win-x64 R2R từ Linux, hai thư mục
         khác tên): không cờ ⇒ 7 DLL + PDB của TsuFiles khác; `-p:ContinuousIntegrationBuild=true` ⇒ 292/294 tệp giống từng byte, chỉ
         `TsuFiles.dll` (app, qua trình biên dịch XAML Avalonia) + `TsuFiles.pdb` khác, DLL app chứa đường dẫn PDB tuyệt đối. Việc kế: dựng
         lại ở hai thư mục CÙNG độ dài để tách lỗi đường dẫn khỏi lỗi tất định của Avalonia; đặt `ContinuousIntegrationBuild` cho bản phát hành
+        17/12 đo lại (commit 42aed936, `ContinuousIntegrationBuild=true`): cùng thư mục thì 294/294 tệp giống từng byte (kể cả PDB); khác thư mục (cùng độ dài tên) chỉ
+        `TsuFiles.dll` lệch 53 byte = đường dẫn PDB mà bước biên dịch XAML của Avalonia ghi lại sau Roslyn (`PathMap` đặt đúng nhưng không tới được, đã thử và gỡ) + `TsuFiles.pdb`. Việc kế: tìm
+        cách bỏ/ánh xạ đường dẫn ở bước XAML (hoặc chốt đường dẫn dựng cố định ở CI rồi ghi rõ) trước khi trả lời Met
   - [x] (16/12) `build/build-explorer-menu.ps1` nhận `CFLAGS`/`LDFLAGS` (`build_standard_variables`)
   - [x] (16/12) Thêm mục lập luận nguyên tắc thiết kế an toàn vào THREAT_MODEL (`assurance_case`, mục 7)
   - [ ] 👤 Người thứ hai giữ quyền tổ chức GitHub, tên miền, khoá ký (`access_continuity`)
