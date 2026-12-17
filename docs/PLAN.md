@@ -475,7 +475,14 @@ vẫn cần Microsoft Office đã cài (`Office/MicrosoftOfficeConverter.cs`, CO
       không gọi mạng ở hai gói này) Nghiên cứu bộ đọc DOC/RTF dựng sẵn (.NET, giấy phép MIT/BSD, an toàn bộ nhớ, fuzz) để DOC/RTF → DOCX/PDF không cần
       LibreOffice - ADR trước khi chọn thư viện
 - [ ] 👤 ADR-0012 mục 5: cho phép chạy nguyên mẫu trên bộ mẫu thật (bộ kiểm tra quyền tự động của phiên agent chặn 13/12) + duyệt thêm phụ thuộc
-- [ ] PDF → DOCX/XLSX: đo trên văn bản hành chính (Nghị định 30/2020 thể thức), bảng biểu nhiều trang
+- [x] (17/12) PDF → DOCX: đo 5 PDF văn bản hành chính có lớp chữ (công văn, thông báo, tờ trình; bộ thật trên máy, không commit) bằng CLI mới
+      publish từ `main` (4d3241fb+): PDF → DOCX → PDF qua Word (đường Office của CLI), chấm bằng pymupdf. **Chữ: thu hồi 0,991-1,000** (bảng
+      nhận ra 1-4 bảng/tệp, bố cục tiêu đề hai cột giữ). **Bố cục: F1 nét mực 0,17-0,46, số trang +1 ở 3/5 tệp** (2→3, 7→8, 2→3). Nguyên nhân
+      đo được trên "23-11 Thong bao" (F1 0,170): khoảng dòng ĐÚNG (18,5 pt cả hai), lề ĐÚNG, nhưng (1) dòng đầu lệch +2,5 pt và tích luỹ +6-8 pt
+      sau khối tiêu đề (khoảng `before` quanh đoạn); (2) Word ngắt dòng sớm/muộn khác bản gốc ("…nhân dân" / "xã Núi Cấm…") vì bản gốc căn đều
+      còn ta ra chữ tự nhiên; (3) số "13174" là chữ đóng dấu riêng (trường biểu mẫu) trong PDF ký, sang DOCX thành chỉ số nâng cao cạnh "Số:" và
+      "Số:          /TB-VP" dùng dấu cách để căn. Việc kế: xem `PdfDocumentReader.Layout.cs` (tính `before`) và căn đều đoạn
+- [ ] PDF → DOCX: hạ lệch dọc (khoảng `before`) + căn đều đoạn để về cùng số trang >= 4/5; PDF → XLSX bảng nhiều trang chưa đo (cần PDF bảng thật có lớp chữ)
 - [x] (12/12) `docs/ENGINES.md` còn ghi "Microsoft Office ... never used" - lệch với `MicrosoftOfficeConverter` (#133): sửa cùng G6
 - [x] (13/12: thư viện mới xếp PDF, Văn phòng, Bảng tính, Bản trình bày lên đầu danh sách vòng tròn và trang Thanh công cụ; thư viện đã có giữ thứ tự; test chứng minh không phần mở rộng nào đổi vòng tròn) Hồ sơ trên trang chủ App: nhóm "Văn phòng" (PDF ↔ Word/Excel, gộp/tách/nén PDF, in bảng tính) lên đầu
 
