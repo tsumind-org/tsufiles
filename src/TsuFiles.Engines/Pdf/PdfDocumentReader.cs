@@ -285,7 +285,14 @@ internal sealed partial class PdfDocumentReader
             var pages = new List<PageContent>();
             try
             {
-                foreach (var page in pdf.GetPages())
+                // Recognized words (an OCR layer) get their marks put right from the whole document first.
+                IEnumerable<Page> all = pdf.GetPages();
+                if (_ocrLayer || _textOnly)
+                {
+                    all = all.ToList();
+                    ReadRecognizedWords((List<Page>)all);
+                }
+                foreach (var page in all)
                     pages.Add(ReadPage(page));
             }
             catch (PdfDocumentEncryptedException)
@@ -345,7 +352,7 @@ internal sealed partial class PdfDocumentReader
         // are that part's size, width and height swapped on a page turned by 90°, as PDFium renders it.
         var content = new PageContent(page.Number - 1, page.Width, page.Height);
 
-        var words = PageWords(page);
+        var words = _readWords is not null && _readWords.Remove(page.Number, out var read) ? read : PageWords(page);
 
         if (words.Count == 0)
         {
