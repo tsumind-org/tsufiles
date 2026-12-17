@@ -206,4 +206,19 @@ public class PdfFlowingFitTests(EngineFixture fx) : IClassFixture<EngineFixture>
         Assert.Equal(3, paragraphs.Count);
         Assert.All(paragraphs, p => Assert.Equal(HAlign.Justify, p.Format.Align));
     }
+
+    [Fact]
+    public void Lines_set_tighter_than_the_font_keep_their_distance_exactly()
+    {
+        // 14.5 pt text 16 pt apart (Word's single spacing would be 16.7): "at least" would stretch every line.
+        var pdf = new PdfBuilder().NewPage();
+        var font = pdf.Font();
+        for (var n = 0; n < 4; n++)
+            pdf.Line("The office asks every unit to register its officers " + n, 14.5, font, 60, 100 + n * 16);
+        var path = pdf.Save(Path.Combine(fx.NewFolder(), "tight.pdf"));
+
+        var paragraph = Paragraphs(Read(path).Sections.SelectMany(s => s.Blocks)).Single(p => TextOf(p).Contains("office asks", StringComparison.Ordinal));
+
+        Assert.Equal(HLineSpacingKind.Fixed, paragraph.Format.LineSpacing!.Value.Kind);
+    }
 }

@@ -1084,14 +1084,29 @@ internal sealed partial class PdfDocumentReader
             Tabs: tabs.Count > 0 ? tabs : null,
             Before: SpaceBefore(item, previous, lineRatio),
             After: 0,
-            // "At least" the PDF's line distance: close to the original and never cuts off a larger font.
-            LineSpacing: new HLineSpacing(HLineSpacingKind.AtLeast, Hwp(Math.Clamp(pitch, size, size * 3))),
+            LineSpacing: FixedPitch(item, pitch, size) is { } fixedPitch
+                ? new HLineSpacing(HLineSpacingKind.Fixed, Hwp(fixedPitch))
+                // "At least" the PDF's line distance: close to the original and never cuts off a larger font.
+                : new HLineSpacing(HLineSpacingKind.AtLeast, Hwp(Math.Clamp(pitch, size, size * 3))),
             RightToLeft: rightToLeft ? true : null);
         paragraph.MarkFormat = new HCharFormat(Size: (int)(Math.Round(size * 2) * 50));
         Runs(item, paragraph.Inlines, rightToLeft);
         if (fonts is not null && Condensed(item, fonts) is { } tracking)
             Condense(paragraph.Inlines, tracking);
         return paragraph;
+    }
+
+    /// <summary>
+    /// The line distance of a paragraph set tighter than the font's own line height (Word's natural single spacing is
+    /// about 1.15 times the size: typed documents often use "exactly 16 pt" for 14.5 pt text), or null. "At least" cannot
+    /// go below the font's height, so every line would grow and a page's worth of lines would drift by 25 points or
+    /// more; the distance is kept exactly. Not when a larger word needs the room.
+    /// </summary>
+    private static double? FixedPitch(Item item, double pitch, double size)
+    {
+        if (item.Lines.Count < 2 || pitch >= size * 1.15 - 0.3 || pitch < size * 1.0)
+            return null;
+        return item.Lines.SelectMany(l => l.Words).Any(w => w.Size > size + 0.6) ? null : pitch;
     }
 
     /// <summary>
