@@ -186,7 +186,7 @@
   ],
   "dynamic_analysis_unsafe": [
    "Met",
-   "Most code is memory-safe C#. The small Windows Explorer context-menu extension (src/TsuFiles.ExplorerMenu/TsuFilesExplorerMenu.c) is C and is run under AddressSanitizer (MSVC /fsanitize=address) on every CI build: https://github.com/tsumind-org/tsufiles/blob/main/build/test-explorer-menu-asan.ps1 runs https://github.com/tsumind-org/tsufiles/blob/main/tests/TsuFiles.ExplorerMenu.Asan/ExplorerMenuAsan.c (all entry points, titles from arbitrary bytes, selections up to 20000 files and paths past the 32000-character command limit, every allocation failing in turn), after proving the sanitizer is on with a deliberate overflow."
+   "Most code is memory-safe C#. The small Windows Explorer context-menu extension (src/TsuFiles.ExplorerMenu/TsuFilesExplorerMenu.c) is C and is run under AddressSanitizer (MSVC /fsanitize=address) on every CI build: https://github.com/tsumind-org/tsufiles/blob/main/build/test-explorer-menu-asan.ps1 runs https://github.com/tsumind-org/tsufiles/blob/main/tests/TsuFiles.ExplorerMenu.Asan/ExplorerMenuAsan.c (the COM entry points, titles from arbitrary bytes, selections up to 20000 files and paths past the 32000-character command limit, each allocation of Invoke failing in turn), after proving the sanitizer is on with a deliberate overflow."
   ],
   "dynamic_analysis_enable_assertions": [
    "Met",
