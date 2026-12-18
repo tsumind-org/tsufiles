@@ -566,6 +566,11 @@ Chủ dự án báo (ảnh Word 14/12, `2324_UBND-VP`): sau khi chuyển sang Wo
       `w:br` như bản gốc (công cụ xem cũ bỏ qua ngắt dòng). Test `ChapterNumbersTests`, `PdfScanExactTests.Bold_is_measured_against_...`.
       Máy đo Linux (không cần cầu WSL-Windows): Tesseract 5.5 giải nén ở `~/.cache/tsufiles-tg6` + `vie.traineddata` của app, phông Times
       chép từ Windows nạp qua bản vá tạm `TG6_FONTDIR` (SkiaSharp Linux chỉ quét `/usr/share/fonts`) - KHÔNG commit.
+      Kiểm lại trên Windows sau khi gộp #384 (CLI dựng từ `main`, OCR Windows, Word xuất PDF): 29/29 trang, "Điều N." đậm 31/31 (trước 4/31),
+      Chương I-VI đủ số và đậm.
+- [ ] **Lề trang scan quá hẹp** (có từ trước, thấy khi so ảnh 18/12): 59-cp ra lề trái 33 pt, bản gốc ~103 pt, nên đoạn văn rộng hơn bản gốc.
+      `PdfDocumentReader.Margins` lấy khoảng cách nhỏ nhất trong mọi trang; dấu "CÔNG VĂN ĐẾN" ở trang 1 (chữ từ x = 33) kéo lề cả tài liệu.
+      Hướng: ở trang scan lấy lề theo thân bài (đa số trang), chữ/ảnh ngoài lề vẫn giữ chỗ bằng thụt âm hoặc khung nổi. Đo lại 5 văn bản scan.
 - [ ] Còn ở 59-cp: chữ OCR sai khi chính thân văn bản cũng sai đa số ("chỉ tiết"); cỡ "Chương II" 13,5 thay vì 14 (số thêm vào ước bề rộng).
 
 Nghiệm thu: PDF scan sang Word mở bằng Word (cả giao diện tối) không có text box, chữ đọc được và sửa được, bảng là bảng Word; test tự động.

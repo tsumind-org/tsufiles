@@ -26,10 +26,13 @@
 
 ## Hàng đợi task (làm từ trên xuống)
 
-- [x] 18/12 (sáng): **TG6 59-cp chữ đậm + số chương** (nhánh `fix/tg6-dam-chuong`): ngưỡng đậm theo nét thân bài của trang (`ScanText.BoldFrom`),
+- [x] 18/12 (sáng): **TG6 59-cp chữ đậm + số chương** XONG #384: ngưỡng đậm theo nét thân bài của trang (`ScanText.BoldFrom`),
       số chương theo thứ tự (`Ocr/ChapterNumbers`); "Chương I" dính dòng dưới hoá ra không phải lỗi (ngắt dòng `w:br`). Số đo ở PLAN TG6.
       Token CI website: kho `tsu-kv` CHƯA có token gốc Cloudflare (`cloudflare-tsumind-tao-token`) ⇒ agent không tự xoay được; 👤 tạo lại
-      `tsufiles-ci-20261202` (hạn 01/01/2027) hoặc đặt token gốc vào kho. Cầu WSL-Windows lỗi `accept4` cả phiên ⇒ đo trên Linux (PLAN TG6).
+      `tsufiles-ci-20261202` (hạn 01/01/2027) hoặc đặt token gốc vào kho. Cầu WSL-Windows hết lỗi từ ~10:00.
+      Kiểm bằng Word: 29/29 trang, "Điều N." đậm 31/31. TIẾP: **lề trang scan quá hẹp** (PLAN TG6). Máy đo: `tsft\cli1218` + `tsft\t59\w3.ps1`;
+      Linux `~/.cache/tsufiles-tg6` (PDF đã OCR ở `ocr/`, script cũ ở `script-cu/`). Dọn 18/12 (chủ dự án duyệt): scratchpad cũ trong `/tmp`,
+      `tsft\cli*` cũ, `phat-hanh-1101`; giữ `tsft\{src,gia,ra*,nuget,truoc}` (R4) và `tg5`/`tg6`. Ổ C: còn trống 14 GB (97 %) - báo chủ dự án.
 - [x] 18/12: **HD-0017 XONG** #381 (v13.107.0, job quy ước đọc mô tả PR, 0 vi phạm; rà độc lập ĐẠT). **OCR sửa dấu tiếng Việt** #382
       (chủ dự án: 59-cp.signed.pdf → DOCX không lỗi chữ): `RecognizedAccents` sửa dấu theo cặp từ của chính tài liệu, trang 2 từ sai 8,5% → 1,9%,
       Word 29/29 trang, phông Times New Roman. CÒN (PLAN TG6): dòng tiêu đề IN HOA mất đậm, "Chương II" mất "II", "Chương I" dính dòng dưới.
