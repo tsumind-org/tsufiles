@@ -14,16 +14,11 @@ internal sealed partial class PdfDocumentReader
     private static class RecognizedWords
     {
         /// <summary>
-        /// Stroke width, in ems, from which a line is bold. Measured on scanned decrees (less the pixel of blur): body
-        /// text 0.085-0.12 em, bold headings 0.143-0.16 em.
-        /// </summary>
-        private const double BoldStroke = 0.132;
-
-        /// <summary>
         /// The size and weight of each line of recognized words (Tesseract only places them). The size comes from the
         /// words' widths measured in the font they will be written in (their height includes accents and descenders,
         /// so it overstates capitals and understates lower case), the median of the line's words, to half a point. A
-        /// line is bold when its strokes are as thick as bold print for that size; it is then sized in the bold face.
+        /// line is bold when its strokes are as thick as bold print for that size, or clearly thicker than the page's
+        /// usual print; it is then sized in the bold face.
         /// </summary>
         public static void Size(List<TextWord> words, Dictionary<int, (double Stroke, double Slant)> strokes, Func<bool, FontMeasure?> font)
         {
@@ -64,24 +59,33 @@ internal sealed partial class PdfDocumentReader
             var pageSlants = lines.SelectMany(l => Leaning(l, words, strokes)).Select(i => strokes[i].Slant).Order().ToList();
             var upright = pageSlants.Count == 0 ? 1 : pageSlants[pageSlants.Count / 2];
 
-            foreach (var line in lines)
+            // Each line's size (regular face) and stroke in ems, then the page's usual stroke from its longer lines.
+            double? Measured(List<int> line, FontMeasure measure)
             {
-                double? Measured(FontMeasure measure)
-                {
-                    var sizes = line.Where(i => words[i].Text.Length >= 2)
-                        .Select(i => (words[i].Right - words[i].Left) / Math.Max(0.01, measure.Width(words[i].Text, 1)))
-                        .Where(v => v > 0).Order().ToList();
-                    return sizes.Count == 0 ? null : sizes[sizes.Count / 2];
-                }
+                var sizes = line.Where(i => words[i].Text.Length >= 2)
+                    .Select(i => (words[i].Right - words[i].Left) / Math.Max(0.01, measure.Width(words[i].Text, 1)))
+                    .Where(v => v > 0).Order().ToList();
+                return sizes.Count == 0 ? null : sizes[sizes.Count / 2];
+            }
+            var measured = lines.Select(line =>
+            {
                 var tesseract = line.Select(i => words[i].Size).Order().ElementAt(line.Count / 2);
-                var size = Measured(regular) ?? tesseract;
+                var size = Measured(line, regular) ?? tesseract;
                 var stroke = line.Where(strokes.ContainsKey).Select(i => strokes[i].Stroke).Order().ToList();
+                return (Tesseract: tesseract, Size: size, Stroke: stroke.Count > 0 && size > 0 ? stroke[stroke.Count / 2] / size : (double?)null);
+            }).ToList();
+            var boldFrom = ScanText.BoldFrom(Enumerable.Range(0, lines.Count).Select(n => (lines[n].Count, measured[n].Stroke)));
+
+            for (var n = 0; n < lines.Count; n++)
+            {
+                var line = lines[n];
+                var (tesseract, size, stroke) = measured[n];
                 // Slashes and dashes lean by themselves ("2324/UBND-VP"): those words don't count, and one word is too few.
                 var slants = Leaning(line, words, strokes).Select(i => strokes[i].Slant).Order().ToList();
                 var italic = slants.Count >= 2 && slants[slants.Count / 2] - upright >= ItalicLean;
-                var bold = stroke.Count > 0 && size > 0 && stroke[stroke.Count / 2] / size >= BoldStroke;
+                var bold = stroke >= boldFrom;
                 if (bold && heavy is not null)
-                    size = Measured(heavy) ?? size;
+                    size = Measured(line, heavy) ?? size;
                 size = Math.Round(Math.Clamp(size, 0.6 * tesseract, 1.4 * tesseract) * 2) / 2;
                 foreach (var i in line)
                 {
@@ -242,6 +246,33 @@ internal sealed partial class PdfDocumentReader
 /// <summary>Heuristics for the words recognized on a scan (PdfDocumentReader.RecognizedWords).</summary>
 internal static class ScanText
 {
+    /// <summary>
+    /// Stroke width, in ems, from which a line is bold whatever the page. Measured on scanned decrees (less the pixel
+    /// of blur): body text 0.085-0.12 em, bold headings 0.143-0.16 em.
+    /// </summary>
+    internal const double BoldStroke = 0.132;
+
+    /// <summary>
+    /// A line is also bold when its strokes are this much thicker than the page's usual print (the median of its
+    /// lines of four words or more). A thin scan (150 dpi, light toner: 59/2023/NĐ-CP) has body text at 0.083-0.105
+    /// em and its headings at 0.115-0.165, under <see cref="BoldStroke"/>; relative to the page's own body (0.09)
+    /// they are mostly 1.2 times or more, and 95 % of the other lines of three scanned decrees at most 1.1.
+    /// </summary>
+    private const double BoldOverBody = 1.2;
+
+    /// <summary>The fewest lines of four words or more that give a page's usual stroke.</summary>
+    private const int BodyLines = 5;
+
+    /// <summary>
+    /// The stroke (in ems) from which a line of a page is bold, given each line's word count and median stroke (null
+    /// where it has no measured ink): <see cref="BoldStroke"/>, or less on a page whose usual print is thin.
+    /// </summary>
+    public static double BoldFrom(IEnumerable<(int Words, double? Stroke)> lines)
+    {
+        var body = lines.Where(l => l.Words >= 4 && l.Stroke is not null).Select(l => l.Stroke!.Value).Order().ToList();
+        return body.Count >= BodyLines ? Math.Min(BoldStroke, BoldOverBody * body[body.Count / 2]) : BoldStroke;
+    }
+
     /// <summary>
     /// Italic print leans about 12° (a shear of 0.21): undone, its vertical strokes stack into sharp columns. The ratio
     /// of the column profile's energy with that shear undone to without it, for ink at <paramref name="spots"/> (x from

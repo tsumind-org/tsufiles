@@ -104,4 +104,21 @@ public class PdfScanExactTests(EngineFixture fx) : IClassFixture<EngineFixture>
         Assert.True(ScanText.Slant(Strokes(0), 64, 12) < 1.12);
         Assert.Equal(1, ScanText.Slant([(1, 1)], 4, 4));
     }
+
+    [Fact]
+    public void Bold_is_measured_against_the_pages_own_print_when_it_is_thin()
+    {
+        // 59/2023/NĐ-CP at 150 dpi: body lines 0.083-0.105 em, a heading at 0.116 em - bold, though under the usual 0.132.
+        (int, double?)[] thin = [(12, 0.090), (11, 0.088), (13, 0.092), (12, 0.095), (10, 0.087), (9, 0.105), (6, 0.116), (2, 0.150), (8, null)];
+        var from = ScanText.BoldFrom(thin);
+        Assert.InRange(from, 0.105, 0.116);
+
+        // Print of the usual weight keeps the usual threshold: 1.2 times its body would be higher.
+        (int, double?)[] usual = [(12, 0.115), (11, 0.118), (13, 0.112), (12, 0.120), (10, 0.116), (3, 0.150)];
+        Assert.Equal(ScanText.BoldStroke, ScanText.BoldFrom(usual));
+
+        // Too few body lines (a title page, a stamp) tell nothing about the page's print.
+        (int, double?)[] few = [(2, 0.150), (1, 0.160), (5, 0.080), (6, 0.082), (3, 0.150)];
+        Assert.Equal(ScanText.BoldStroke, ScanText.BoldFrom(few));
+    }
 }
