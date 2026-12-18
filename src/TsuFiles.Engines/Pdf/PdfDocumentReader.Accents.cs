@@ -1,6 +1,7 @@
 // The marks of a scan's recognized words, put right across the whole document (Ocr/RecognizedAccents) before its
 // pages are laid out: the words of every page are read first, the recognized ones grouped into lines, corrected, and
-// the pages then built from those words.
+// the pages then built from those words. The numbers of its chapter headings are put right the same way
+// (Ocr/ChapterNumbers).
 
 using TsuFiles.Engines.Ocr;
 using UglyToad.PdfPig.Content;
@@ -30,6 +31,23 @@ internal sealed partial class PdfDocumentReader
             for (var k = 0; k < line.Count; k++)
                 if (corrected[n][k] != words[line[k]].Text)
                     words[line[k]] = words[line[k]] with { Text = corrected[n][k] };
+        }
+
+        // Chapter numbers Tesseract lost or garbled ("Chương" alone, "Chương HI"), from the chapters' order. An added
+        // number goes where it is printed, right of "Chương" (a scan with no ink there drops "I" or "II": ReadScan).
+        foreach (var fix in ChapterNumbers.Find(corrected))
+        {
+            var (words, line) = lines[fix.Line];
+            var chapter = words[line[fix.Word]];
+            if (fix.Replace)
+            {
+                words[line[fix.Word + 1]] = words[line[fix.Word + 1]] with { Text = fix.Number };
+                continue;
+            }
+            // Bold Times: "I" 0.39 em, "V" 0.72 em, "X" 0.72 em; a space 0.25 em.
+            var left = chapter.Right + 0.25 * chapter.Size;
+            var width = fix.Number.Sum(c => c == 'I' ? 0.39 : 0.72) * chapter.Size;
+            words.Add(chapter with { Text = fix.Number, Left = left, Right = left + width });
         }
     }
 

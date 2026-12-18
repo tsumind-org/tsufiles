@@ -557,8 +557,16 @@ Chủ dự án báo (ảnh Word 14/12, `2324_UBND-VP`): sau khi chuyển sang Wo
       dùng là ứng viên, chọn theo cặp từ trước/sau (gấp >= 4 lần, >= 2 cặp). Tesseract không cứu được: ảnh gốc 150 dpi tốt nhất, phóng
       Lanczos/450 dpi, Otsu, `--psm 4/6`, mô hình `script/Vietnamese` đều không hơn. 59-cp trang 2: từ sai 8,5% → 1,9%, ký tự 2,2% → 0,7%;
       cả 29 trang 131 từ được sửa, phông Times New Roman, Word dựng lại 29/29 trang.
-- [ ] Còn ở 59-cp (cùng nguồn scan 150 dpi): vài dòng tiêu đề IN HOA mất chữ đậm (đậm/thường xen kẽ, `BoldStroke`), "Chương II" mất "II",
-      "Chương I" dính dòng dưới ("Chương INHỮNG"), chữ OCR sai khi chính thân văn bản cũng sai đa số ("chỉ tiết").
+- [x] (18/12) 59-cp: **chữ đậm theo nét của chính trang** (`ScanText.BoldFrom`): ngưỡng cố định 0,132 em bỏ sót tiêu đề của scan nét mảnh
+      (59-cp: thân bài 0,083-0,105 em, tiêu đề 0,115-0,165). Nay đậm khi nét >= 0,132 HOẶC >= 1,2 lần trung vị nét các dòng >= 4 từ của trang
+      (>= 5 dòng). Đo 5 văn bản scan (59-cp, 13nd, 154-cp, 2324, BC): tiêu đề thường >= 1,2 lần, dòng khác 95 % <= 1,1 lần ở 3 nghị định (2324, BC tới 1,4 vì lẫn dòng đậm thật); thêm đậm 59-cp+13nd
+      109 dòng, 154-cp 7, 2324 23, BC 13 - phần lớn là đậm thật (rà danh sách, đối chiếu ảnh 2324 trang 3 và BC trang 1; dòng thứ hai của tiêu đề, đầu bảng, "Nơi nhận:", tên người ký); sai vài dòng ngắn
+      ("cấp xã.", số trang, "- LĐVP; đ/c Tươi;"). **Số chương theo thứ tự** (`Ocr/ChapterNumbers`): "Chương" mất số → "Chương II", "Chương HI" →
+      "III", chỉ khi >= 2 số đọc đúng khớp vị trí. "Chương I" + "NHỮNG QUY ĐỊNH CHUNG" KHÔNG phải lỗi: hai dòng một đoạn nối bằng ngắt dòng
+      `w:br` như bản gốc (công cụ xem cũ bỏ qua ngắt dòng). Test `ChapterNumbersTests`, `PdfScanExactTests.Bold_is_measured_against_...`.
+      Máy đo Linux (không cần cầu WSL-Windows): Tesseract 5.5 giải nén ở `~/.cache/tsufiles-tg6` + `vie.traineddata` của app, phông Times
+      chép từ Windows nạp qua bản vá tạm `TG6_FONTDIR` (SkiaSharp Linux chỉ quét `/usr/share/fonts`) - KHÔNG commit.
+- [ ] Còn ở 59-cp: chữ OCR sai khi chính thân văn bản cũng sai đa số ("chỉ tiết"); cỡ "Chương II" 13,5 thay vì 14 (số thêm vào ước bề rộng).
 
 Nghiệm thu: PDF scan sang Word mở bằng Word (cả giao diện tối) không có text box, chữ đọc được và sửa được, bảng là bảng Word; test tự động.
 **ĐẠT 15/12** (5 văn bản scan thật đo trên Word Windows; test `PdfScanLayoutTests`, `ScanTableOcrTests`, `PdfFlowingFitTests`). Còn lỗi OCR nhỏ
