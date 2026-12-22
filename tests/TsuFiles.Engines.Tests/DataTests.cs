@@ -188,6 +188,22 @@ public class DataTests(EngineFixture fx) : IClassFixture<EngineFixture>
         Assert.Contains("too many values", error);
     }
 
+    // GHSA-r5w3-c3gf-w53h: before YamlDotNet 18.1.2 a few bytes like these overflowed the stack and ended the whole app.
+    [Theory]
+    [InlineData("? &a [*a]\n: 1\n")]
+    [InlineData("? &a {b: *a}\n: 1\n")]
+    [InlineData("&a [*a]\n")]
+    public async Task A_yaml_node_that_contains_itself_is_refused(string yaml)
+    {
+        Assert.NotEmpty(await FailAsync("self.yaml", yaml, "json"));
+    }
+
+    [Fact]
+    public async Task Very_deep_yaml_is_refused()
+    {
+        Assert.NotEmpty(await FailAsync("deep.yaml", new string('[', 100_000) + new string(']', 100_000) + "\n", "json"));
+    }
+
     [Fact]
     public async Task Toml_dates_tables_and_arrays_of_tables_become_json_and_yaml()
     {
