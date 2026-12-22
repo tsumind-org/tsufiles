@@ -1,8 +1,15 @@
-# GIAO THỨC LÀM VIỆC CỦA AGENT (v2.41.0)
+# GIAO THỨC LÀM VIỆC CỦA AGENT (v2.45.0)
 
 > Tài liệu này mô tả **cách vận hành một phiên làm việc** cho cả lập trình viên
 > và agent AI: mở phiên, khóa file, bàn giao, đóng phiên. Quy ước nội dung nằm ở
 > các tài liệu khác; đây là quy trình.
+>
+> **v2.45.0** (18/12/2026, bộ quy ước v13.112.0, ADR-0040, HD-0238): mục 7.4 - đầu phiên kiểm sao lưu sang laptop LM và nhắc chủ dự án khi LM vắng.
+> **v2.44.0** (18/12/2026, bộ quy ước v13.111.0, HD-0237): mục 4.2 điểm 2b - dọn bản build là điều kiện ĐÓNG Phase.
+> **v2.43.0** (18/12/2026, bộ quy ước v13.110.0, ADR-0034 mục 3.8): mục 7.3 TẠM DỪNG - không cài Claude GitHub App, không mở phiên cloud.
+>
+> **v2.42.0** (17/12/2026, bộ quy ước v13.108.0, Phase CL5, HD-0172 mục 6): mục 7.3 thêm điểm 8 (cloud scheduled tasks) và 9 (Auto-fix PR)
+> theo ADR-0034 mục 3.6-3.7.
 >
 > **v2.40.0** (11/12/2026, bộ quy ước v13.86.0, LO-0028): mục 4.4 đúng tên lệnh `ccx` (`cc` là trình biên dịch C); status line hiện hạn mức
 > còn lại 5 giờ/tuần + giờ reset; tmux hiện hạn mức mọi tài khoản; `scripts/terminal/cai-may.sh` cài/kiểm máy mới.
@@ -223,6 +230,11 @@ Nguồn sự thật của tiến độ là **tệp**, không phải lịch sử 
    cập nhật `logs/STATE.md` kèm bước tiếp -> commit -> AKB nếu có -> **dừng** và báo đúng một dòng:
    `✅ Phase <id> xong. Gõ /clear rồi "tiếp" để sang Phase <id kế>.`
    `MUST NOT` tự bắt đầu Phase kế trong cùng ngữ cảnh.
+   2b. **Dọn bản build là điều kiện ĐÓNG Phase** (từ v2.44.0, chủ dự án 18/12/2026, HD-0237): trước khi đánh `[x]` Phase và báo `✅ Phase ... xong`,
+   chạy `./scripts/don-ban-build.sh --kiem` ở repo mình, xoá thư mục build tạo lại được không còn dùng (`--ap-dung --yes`, hoặc từng lệnh
+   `--kiem` in ra), rồi ghi MỘT dòng STATE: `Dọn build: ~<X> GB` (không có gì để dọn thì `Dọn build: 0`). Chưa có dòng này = chưa xong Phase.
+   Ổ C trống dưới 15% (`don-ban-build.sh --do-o` báo `CẢNH BÁO`) ⇒ không bắt đầu build lớn mới, báo chủ dự án kèm số đo.
+   Repo của phiên khác ⇒ phiếu, không tự dọn ([`DISK_AND_WSL_SAFETY.md`](DISK_AND_WSL_SAFETY.md) mục 6.2).
    2a. Phase/PR đụng **logo, favicon, icon ứng dụng/khay** (từ v2.37.0, HD-0137): tiêu chí xong `MUST` gồm `check-logo-nen.py` (kèm
    `--css`) đạt và **ảnh chụp thật** - đầu trang website 390/1280 px Sáng/Tối, favicon trên tab, icon trên hệ điều hành đang hỗ trợ - cho
    thấy hình trọn vẹn, sắc nét ([`BRAND_ASSETS.md`](BRAND_ASSETS.md) mục 15.2). Bản xem thử trong công cụ sinh không thay được ảnh chụp.
@@ -752,7 +764,20 @@ Mục đích: các phiên của mọi dự án TsuMIND **học hỏi lẫn nhau*
    `tsu-phieu don --xoa` + commit: phiếu đóng hẳn, commit cuối > 30 ngày, không được phiếu chưa đóng/STATE/PLAN đang mở nhắc tới ⇒ xoá
    khỏi cây, ghi `logs/handover/DA-DON.tsv` (mã, đường dẫn, SHA ⇒ `git show <sha>:<đường dẫn>`). Không xoá lịch sử git.
 
-### 7.3. Phiên agent trên cloud (MUST - ADR-0034, 10/12/2026)
+### 7.4. Nhắc sao lưu sang laptop LM (MUST - ADR-0040, HD-0238)
+
+1. **Đầu mỗi phiên** (sau khi đọc STATE), chạy `scripts/trang-thai-sao-luu.sh --ngan` (chỉ đọc; bản gốc ở bộ quy ước, repo con có bản sao `.standards/scripts/`).
+   Mã thoát `0` ⇒ không nói gì. Mã `1` (CẦN XEM, quá 26 giờ) hoặc `2` (KHẨN, quá 72 giờ hoặc chưa từng đạt) ⇒ báo chủ dự án MỘT lần trong phiên,
+   bằng khối hướng dẫn của `trang-thai-sao-luu.sh` (không cờ): bật laptop LM, cắm sạc, nối cáp LAN hoặc cùng mạng, chờ tối đa 10 phút, kiểm lại.
+2. Mã `2` ⇒ nói thêm: mã chưa đẩy và bí mật cục bộ đang KHÔNG có bản dự phòng; việc đầu tiên là `git push` các nhánh đang làm (không đẩy `main`, không ép).
+3. Agent `MUST NOT` tự bật/tắt LM, đổi lịch hay tắt cảnh báo; `MUST NOT` đưa giá trị bí mật vào lời nhắc, phiếu hay nhật ký. Lượt sao lưu tự chạy lại khi LM thấy được;
+   agent không chạy tay `restic` trên kho trừ trong khung bảo trì hoặc khi chủ dự án giao.
+4. Hook đầu phiên in cùng dòng này là việc 👤 (agent không sửa thư mục hook của máy): thêm một lệnh `scripts/trang-thai-sao-luu.sh --ngan`.
+
+### 7.3. Phiên agent trên cloud (TẠM DỪNG từ 18/12/2026 - ADR-0034 mục 3.8)
+
+**Đang dừng**: `MUST NOT` cài Claude GitHub App, mở phiên cloud, scheduled task hay Auto-fix cho tới khi chủ dự án mở lại. Các điểm dưới
+chỉ áp dụng khi mở lại.
 
 Phiên Claude Code cloud không có hook, `~/.claude/CLAUDE.md`, AKB, phiếu liên repo hay bí mật của máy agent.
 
@@ -768,3 +793,9 @@ Phiên Claude Code cloud không có hook, `~/.claude/CLAUDE.md`, AKB, phiếu li
    duyệt + gộp qua `duyet-pr.py`.
 7. `gh pr`/`gh issue` (GraphQL) bị proxy chặn: dùng `gh api` REST chỉ để đọc, mở/sửa PR, bình luận. `MUST NOT` gọi REST để gộp,
    duyệt/bỏ duyệt, tạo ref/thẻ/Release, `workflow_dispatch` hay chạy lại workflow, sửa biến/secret/Environment.
+8. **Cloud scheduled tasks** (ADR-0034 mục 3.6): chỉ kích hoạt bằng lịch (`MUST NOT` API, sự kiện GitHub), gỡ mọi connector, mỗi task tối
+   đa một lần/ngày, tối đa 3 task bật trên toàn hệ, prompt ghi rõ nhánh `claude/*` + PR nháp; không giao phát hành, workflow, cổng kiểm, bảo mật.
+   Mỗi task một dòng sổ trong `logs/STATE.md` của repo; không có dòng sổ ⇒ tắt.
+9. **Auto-fix PR** (ADR-0034 mục 3.7): chỉ cho PR của tài khoản vai trò `agent` từ nhánh `claude/*`/nhánh máy, để sửa CI đỏ; `MUST NOT` bật cho
+   PR ngoài máy, Dependabot, nhánh phát hành, và không dùng để trả lời review. PR có bình luận của tài khoản ngoài máy ⇒ tắt trước rồi phiên
+   laptop đọc. Gộp vẫn qua `duyet-pr.py` sau lần đẩy cuối.
