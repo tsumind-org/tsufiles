@@ -67,6 +67,35 @@ internal sealed partial class PdfDocumentReader
     }
 
     /// <summary>
+    /// Finds where the running text of a recognized scan starts and measures the page from there. What a scan has beside
+    /// its text - the "CÔNG VĂN ĐẾN" stamp near the paper's edge, the two-column head that reaches out on both sides, a
+    /// speck read as a letter - moved the left margin of the whole document (59-cp: 33 pt for the original's 103), so
+    /// every line was longer than on the paper. Such an item now hangs out of the text area (<see cref="Item.HangsOut"/>).
+    /// </summary>
+    private static void MarkScanBody(PageContent page)
+    {
+        // The wrapped lines of wide paragraphs: a first line may be indented, a stamp or a cell is narrow.
+        var starts = page.Items.Where(i => !i.IsPicture && !i.IsTable && !i.RightToLeft && i.Lines.Count >= 2 && i.Width >= 0.4 * page.Width
+                                           && i.Lines[0].Words.Any(w => w.Recognized))
+            .SelectMany(i => i.Lines.Skip(1).Select(l => l.Left)).Order().ToList();
+        if (starts.Count < 3)
+            return;
+        // The leftmost edge that a quarter of them share: the lines of a tilted scan start a few points apart.
+        const double Together = 6;
+        var body = starts.First(s => starts.Count(o => o >= s && o <= s + Together) * 4 >= starts.Count
+                                     || s >= starts[starts.Count / 2]);
+        var area = page.Items.Min(i => i.Left);
+        page.BodyLeft = body;
+        if (body - area <= 2)
+            return;
+        foreach (var item in page.Items.Where(i => i.ContainerLeft < body && i.ContainerRight > body))
+        {
+            item.ContainerLeft = body;
+            item.HangsOut = item.Left < body - 2;
+        }
+    }
+
+    /// <summary>
     /// Tesseract reads a table's vertical rule as "|", alone or stuck to the word beside it ("|điệntửxã"): such a word
     /// reaches over the rule, and the grid finder takes a rule through a word for no table. The bars are taken out of
     /// recognized words (the box shrinks by their share of its letters) and words of bars only are dropped. Printed

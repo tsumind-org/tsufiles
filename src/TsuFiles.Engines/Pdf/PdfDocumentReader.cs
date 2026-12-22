@@ -248,6 +248,9 @@ internal sealed partial class PdfDocumentReader
 
         /// <summary>Right edge the page's justified paragraphs share (<see cref="MarkJustifyEdge"/>), when it has one.</summary>
         public double? JustifyRight { get; set; }
+
+        /// <summary>Starts left of the text area of a scanned page (<see cref="MarkScanBody"/>): it keeps its place by a negative indent.</summary>
+        public bool HangsOut { get; set; }
     }
 
     private sealed class PageContent(int index, double width, double height)
@@ -261,6 +264,12 @@ internal sealed partial class PdfDocumentReader
 
         /// <summary>A scanned page without print (<see cref="IsBlankScan"/>), left out of a recognized document.</summary>
         public bool Blank { get; set; }
+
+        /// <summary>Left edge of the running text of a recognized scan (<see cref="MarkScanBody"/>), when the page has some.</summary>
+        public double? BodyLeft { get; set; }
+
+        /// <summary>Where the page's text area starts: what the indents of its blocks are measured from.</summary>
+        public double TextLeft => BodyLeft ?? Items.Min(i => i.Left);
 
         /// <summary>Pictures of the annotation layer, floating in front of the text (PdfDocumentReader.Annotations).</summary>
         public List<Overlay> Overlays { get; set; } = [];
@@ -304,7 +313,11 @@ internal sealed partial class PdfDocumentReader
                 pages.RemoveAll(p => p.Blank);
             RemoveRepeatedHeadersAndFooters(pages);
             foreach (var page in pages.Where(p => !p.Scanned))
+            {
                 page.Items = MarkJustifyEdge(ReadingOrder(page.Items));
+                if (_layout && _ocrLayer)
+                    MarkScanBody(page);
+            }
             var title = NullIfBlank(pdf.Information.Title);
             return Build(pages, title);
         }
@@ -905,7 +918,7 @@ internal sealed partial class PdfDocumentReader
                     previous = item;
                 }
                 if (page.Items.Count > 0)
-                    ShiftRight(blocks, first, page.Items.Min(i => i.Left) - left);
+                    ShiftRight(blocks, first, page.TextLeft - left, outward: _layout && _ocrLayer);
                 if (blocks.Count == first)
                     blocks.Add(new HParagraph());
             }
@@ -949,11 +962,13 @@ internal sealed partial class PdfDocumentReader
     /// <summary>
     /// Indents are measured from the left edge of the page's own text, the margin is the smallest of all pages: where a
     /// page starts further right (a list on another page hangs out to the left), its blocks are indented by the difference,
-    /// or every line would sit too far left, be longer than in the PDF and break elsewhere.
+    /// or every line would sit too far left, be longer than in the PDF and break elsewhere. A recognized scan's margin is
+    /// that of its running text (<see cref="Margins"/>): a page that starts further left moves out into it
+    /// (<paramref name="outward"/>).
     /// </summary>
-    private static void ShiftRight(List<HBlock> blocks, int first, double points)
+    private static void ShiftRight(List<HBlock> blocks, int first, double points, bool outward)
     {
-        if (points is <= 2 or > MaxShift)
+        if (points > MaxShift || (outward ? Math.Abs(points) <= 2 : points <= 2))
             return;
         var shift = Hwp(points);
         foreach (var block in blocks.Skip(first))
@@ -1008,7 +1023,10 @@ internal sealed partial class PdfDocumentReader
         !item.IsPicture && item.Lines.Count <= 3 && item.Text.Length <= 200 && item.Size >= bodySize * 1.15 && item.Size >= bodySize + 1
         && !item.Lines.Any(l => l.LeaderIndex >= 0); // a table-of-contents entry is no heading
 
-    /// <summary>Margins shared by the text pages: the smallest distances from the paper edges to any text or picture.</summary>
+    /// <summary>
+    /// Margins shared by the text pages: the smallest distances from the paper edges to any text or picture. On the left
+    /// of a recognized scan only its running text counts (<see cref="MarkScanBody"/>), without a page set far from the others.
+    /// </summary>
     private static (double Left, double Right, double Top, double Bottom) Margins(List<PageContent> pages)
     {
         const double Min = 18, Max = 108, Default = 72;
@@ -1019,6 +1037,12 @@ internal sealed partial class PdfDocumentReader
             right = Math.Min(right ?? double.MaxValue, page.Width - page.Items.Max(i => i.Right));
             top = Math.Min(top ?? double.MaxValue, page.Height - page.Items.Max(i => i.Top));
             bottom = Math.Min(bottom ?? double.MaxValue, page.Items.Min(i => i.Bottom));
+        }
+        var bodies = pages.Where(p => !p.Scanned && p.Items.Count > 0).Select(p => p.BodyLeft).OfType<double>().ToList();
+        if (bodies.Count > 0)
+        {
+            var usual = Median(bodies);
+            left = bodies.Where(b => b >= usual - MaxShift).Min();
         }
         static double Clamp(double? value) => Math.Clamp(value ?? Default, Min, Max);
         // Word and 한글 set lines and table rows a little taller than the PDF did: a full page keeps a line of room at
@@ -1060,6 +1084,9 @@ internal sealed partial class PdfDocumentReader
         paragraph.Format = new HParaFormat(Align: centered ? HAlign.Center : HAlign.Left, Before: SpaceBefore(pictures.MaxBy(p => p.Top)!, previous), After: 0,
             // Word's single line spacing (130 % in the model): a smaller multiple would cut off the top of the picture.
             LineSpacing: new HLineSpacing(HLineSpacingKind.Percent, 130));
+        // A stamp in the margin of a scan stays there.
+        if (!centered && first.HangsOut)
+            paragraph.Format = paragraph.Format with { Left = Hwp(left - first.ContainerLeft) };
         var widths = pictures.Sum(p => p.Width);
         var scale = Math.Min(1, Math.Max(6, maxWidth - Gap * (pictures.Count - 1)) / widths);
         foreach (var picture in pictures)
@@ -1115,9 +1142,11 @@ internal sealed partial class PdfDocumentReader
         if (align is HAlign.Left or HAlign.Justify)
         {
             var body = item.Lines.Count > 1 ? starts.Skip(1).Min() : starts[0];
-            if (body > 2)
+            if (!item.HangsOut)
+                body = Math.Max(0, body);
+            if (Math.Abs(body) > 2)
                 start = Hwp(body);
-            var first = starts[0] - Math.Max(0, body);
+            var first = starts[0] - body;
             if (Math.Abs(first) > 2)
                 firstLine = Hwp(first);
         }

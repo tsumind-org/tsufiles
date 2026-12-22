@@ -535,7 +535,7 @@ internal sealed partial class PdfDocumentReader
         var center = (grid.Bounds.Left + grid.Bounds.Right) / 2;
         if (Math.Abs(center - (item.ContainerLeft + item.ContainerRight) / 2) < Math.Max(6, containerWidth * 0.05) && grid.Bounds.Width < containerWidth * 0.9)
             table.Align = HAlign.Center;
-        else if (grid.Bounds.Left - item.ContainerLeft > 2)
+        else if (grid.Bounds.Left - item.ContainerLeft > 2 || item.HangsOut)
             table.Indent = Hwp(grid.Bounds.Left - item.ContainerLeft);
 
         for (var r = 0; r < grid.Rows.Length - 1; r++)
