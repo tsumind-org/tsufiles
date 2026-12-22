@@ -172,19 +172,19 @@
       "tsufiles.platform.linux": {
         "type": "Project",
         "dependencies": {
-          "TsuFiles.Core": "[26.12.901, )"
+          "TsuFiles.Core": "[26.12.1602, )"
         }
       },
       "tsufiles.platform.macos": {
         "type": "Project",
         "dependencies": {
-          "TsuFiles.Core": "[26.12.901, )"
+          "TsuFiles.Core": "[26.12.1602, )"
         }
       },
       "tsufiles.platform.windows": {
         "type": "Project",
         "dependencies": {
-          "TsuFiles.Core": "[26.12.901, )"
+          "TsuFiles.Core": "[26.12.1602, )"
         }
       },
       "BouncyCastle.Cryptography": {
