@@ -15,8 +15,8 @@
 - [x] 17/12: **`WINGET_TOKEN`** chuyển từ cấp repo sang Environment `packages` (chỉ tag `v*`), bản cấp repo đã xoá (LO-0054). Khi viết bước `komac update` phải khai
       `environment: packages`.
 - [x] 16/12: **ký tuyên bố liên tục khoá** (DP-0005): 👤 ký khoá chính + dự phòng, agent kiểm 2/2 hợp lệ, `kiem-lien-tuc-khoa.py` thoát 0; phiếu WEB-0042.
-- [ ] **C - phát hành bản vá**: bản 26.12.1602 còn YamlDotNet 18.1.0 (sập app khi mở tệp YAML dựng cố ý, không lộ dữ liệu). Đề xuất phát hành bản kế
-      gồm #382, #384, #390 và lề trang scan; agent chuẩn bị thẻ + CHANGELOG, 👤 ký 2 `.sig` + Publish.
+- [ ] **C - phát hành `v26.12.2301`** (BuildNumber 8, `required`: vá YamlDotNet; kèm TG5/TG6, #358, #360): 👤 ký 2 `.sig` trên bản nháp + Publish
+      (`docs/vi/PHAT-HANH.md` mục 3 bước 4-5). Chưa ký thì người dùng vẫn ở 26.12.1602 còn lỗi sập app khi mở tệp YAML dựng cố ý.
 - [ ] **C - mẫu đo**: đưa lại bộ mẫu (5 văn bản scan, DOCX/XLSX/PDF văn phòng) vào `Downloads\test-tsufiles` - mất cùng ổ SSD; thiếu thì không đo lại TG5/TG6 được.
 - [ ] **DỪNG - ruleset**: ruleset duyệt (phiếu `20261116-01` mục 2) + RQ1 ruleset ADR-0011 (phiên điều phối áp).
 - [ ] **C - pháp lý**: rà câu chữ `/privacy/` (kèm câu về thư mục dữ liệu, #225), `/terms/` (LEGAL_COMPLIANCE mục 7 O7, luật sư rà lần cuối).
