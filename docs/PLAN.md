@@ -568,9 +568,14 @@ Chủ dự án báo (ảnh Word 14/12, `2324_UBND-VP`): sau khi chuyển sang Wo
       chép từ Windows nạp qua bản vá tạm `TG6_FONTDIR` (SkiaSharp Linux chỉ quét `/usr/share/fonts`) - KHÔNG commit.
       Kiểm lại trên Windows sau khi gộp #384 (CLI dựng từ `main`, OCR Windows, Word xuất PDF): 29/29 trang, "Điều N." đậm 31/31 (trước 4/31),
       Chương I-VI đủ số và đậm.
-- [ ] **Lề trang scan quá hẹp** (có từ trước, thấy khi so ảnh 18/12): 59-cp ra lề trái 33 pt, bản gốc ~103 pt, nên đoạn văn rộng hơn bản gốc.
+- [x] (22/12) **Lề trang scan quá hẹp** (có từ trước, thấy khi so ảnh 18/12): 59-cp ra lề trái 33 pt, bản gốc ~103 pt, nên đoạn văn rộng hơn bản gốc.
       `PdfDocumentReader.Margins` lấy khoảng cách nhỏ nhất trong mọi trang; dấu "CÔNG VĂN ĐẾN" ở trang 1 (chữ từ x = 33) kéo lề cả tài liệu.
       Hướng: ở trang scan lấy lề theo thân bài (đa số trang), chữ/ảnh ngoài lề vẫn giữ chỗ bằng thụt âm hoặc khung nổi. Đo lại 5 văn bản scan.
+      ĐÃ LÀM: `MarkScanBody` lấy lề trái theo dòng nối của các đoạn rộng (>= 40 % bề ngang trang, >= 3 dòng nối; mép trái nhất mà một phần tư số dòng
+      cùng chia sẻ); dấu, tiêu đề hai cột, vết đọc nhầm nằm ngoài lề giữ chỗ bằng thụt âm; trang lệch quá 36 pt so với trung vị không kéo lề
+      cả tài liệu. PDF có lớp chữ thường không đổi. Test `A_stamp_beside_the_text_does_not_widen_the_margin_of_a_scan`; nhóm Pdf + OCR + DOCX +
+      Word 621 đạt, 0 trượt.
+- [ ] Đo lại lề trên 5 văn bản scan thật và mở bằng Word: bộ mẫu mất cùng ổ SSD (22/12), cần 👤 đưa lại 59-cp, 13nd, 154-cp, 2324, BC vào máy.
 - [ ] Còn ở 59-cp: chữ OCR sai khi chính thân văn bản cũng sai đa số ("chỉ tiết"); cỡ "Chương II" 13,5 thay vì 14 (số thêm vào ước bề rộng).
 
 Nghiệm thu: PDF scan sang Word mở bằng Word (cả giao diện tối) không có text box, chữ đọc được và sửa được, bảng là bảng Word; test tự động.

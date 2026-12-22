@@ -15,6 +15,9 @@
 - [x] 17/12: **`WINGET_TOKEN`** chuyển từ cấp repo sang Environment `packages` (chỉ tag `v*`), bản cấp repo đã xoá (LO-0054). Khi viết bước `komac update` phải khai
       `environment: packages`.
 - [x] 16/12: **ký tuyên bố liên tục khoá** (DP-0005): 👤 ký khoá chính + dự phòng, agent kiểm 2/2 hợp lệ, `kiem-lien-tuc-khoa.py` thoát 0; phiếu WEB-0042.
+- [ ] **C - phát hành bản vá**: bản 26.12.1602 còn YamlDotNet 18.1.0 (sập app khi mở tệp YAML dựng cố ý, không lộ dữ liệu). Đề xuất phát hành bản kế
+      gồm #382, #384, #390 và lề trang scan; agent chuẩn bị thẻ + CHANGELOG, 👤 ký 2 `.sig` + Publish.
+- [ ] **C - mẫu đo**: đưa lại bộ mẫu (5 văn bản scan, DOCX/XLSX/PDF văn phòng) vào `Downloads\test-tsufiles` - mất cùng ổ SSD; thiếu thì không đo lại TG5/TG6 được.
 - [ ] **DỪNG - ruleset**: ruleset duyệt (phiếu `20261116-01` mục 2) + RQ1 ruleset ADR-0011 (phiên điều phối áp).
 - [ ] **C - pháp lý**: rà câu chữ `/privacy/` (kèm câu về thư mục dữ liệu, #225), `/terms/` (LEGAL_COMPLIANCE mục 7 O7, luật sư rà lần cuối).
 - [ ] **C - quyết định**: ADR-0009 (tải tệp từ liên kết kéo thả, ngoại lệ E5, đang TẮT mặc định) - duyệt để đóng phiếu NB1R. ADR-0012 - cho phép thử bộ đọc DOC/RTF.
@@ -26,6 +29,12 @@
 
 ## Hàng đợi task (làm từ trên xuống)
 
+- [x] 22/12: **YamlDotNet 18.1.2** GỘP #390 (GHSA-r5w3-c3gf-w53h, mức cao: tệp YAML vài byte làm sập app; cổng NuGet đỏ ở mọi PR từ khi có advisory).
+      Bản đang phát hành 26.12.1602 CÒN lỗi này ⇒ xem dòng phát hành ở "Chờ chủ dự án". **HD-0241** (#391): bộ quy ước v13.114.1, Node 26.15.0 ở CI.
+      **Lề trang scan** (TG6): lề theo thân bài, chi tiết ở PLAN TG6. Rà định kỳ 22/12: cảnh báo mở còn lại là Scorecard #28 (YamlDotNet, tự đóng ở
+      lượt quét kế; GHSA-rr9w-vmjp-9cg9 của Pillow chưa có bản vá) và #13 (ruleset, chờ chủ dự án).
+      **Máy sau sự cố SSD**: `~/.dotnet` đã cài lại (SDK 10.0.405); MẤT `~/.cache/tsufiles-tg6`, `tsft\`, bộ mẫu scan và văn phòng, Chromium của Playwright.
+      Các dòng "Máy đo"/"Còn giữ" cũ bên dưới không còn đúng. Dựng nhanh khi thử: `-p:RunAnalyzers=false` (~50 giây thay vì ~4 phút; CI vẫn chạy đủ).
 - [x] 18/12 (sáng): **TG6 59-cp chữ đậm + số chương** XONG #384: ngưỡng đậm theo nét thân bài của trang (`ScanText.BoldFrom`),
       số chương theo thứ tự (`Ocr/ChapterNumbers`); "Chương I" dính dòng dưới hoá ra không phải lỗi (ngắt dòng `w:br`). Số đo ở PLAN TG6.
       Token CI website: kho `tsu-kv` CHƯA có token gốc Cloudflare (`cloudflare-tsumind-tao-token`) ⇒ agent không tự xoay được; 👤 tạo lại
