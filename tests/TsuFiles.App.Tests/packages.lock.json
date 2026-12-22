@@ -446,11 +446,11 @@
           "Markdig": "[1.6.0, )",
           "Microsoft.Extensions.Logging": "[10.0.15, )",
           "SharpHook": "[8.0.3, )",
-          "TsuFiles.Core": "[26.12.901, )",
-          "TsuFiles.Engines": "[26.12.901, )",
-          "TsuFiles.Platform.Linux": "[26.12.901, )",
-          "TsuFiles.Platform.MacOS": "[26.12.901, )",
-          "TsuFiles.Platform.Windows": "[26.12.901, )"
+          "TsuFiles.Core": "[26.12.1602, )",
+          "TsuFiles.Engines": "[26.12.1602, )",
+          "TsuFiles.Platform.Linux": "[26.12.1602, )",
+          "TsuFiles.Platform.MacOS": "[26.12.1602, )",
+          "TsuFiles.Platform.Windows": "[26.12.1602, )"
         }
       },
       "tsufiles.core": {
@@ -481,26 +481,26 @@
           "Svg.Skia": "[5.1.1, )",
           "System.Security.Cryptography.Pkcs": "[10.0.15, )",
           "Tomlyn": "[2.11.1, )",
-          "TsuFiles.Core": "[26.12.901, )",
-          "YamlDotNet": "[18.1.0, )"
+          "TsuFiles.Core": "[26.12.1602, )",
+          "YamlDotNet": "[18.1.2, )"
         }
       },
       "tsufiles.platform.linux": {
         "type": "Project",
         "dependencies": {
-          "TsuFiles.Core": "[26.12.901, )"
+          "TsuFiles.Core": "[26.12.1602, )"
         }
       },
       "tsufiles.platform.macos": {
         "type": "Project",
         "dependencies": {
-          "TsuFiles.Core": "[26.12.901, )"
+          "TsuFiles.Core": "[26.12.1602, )"
         }
       },
       "tsufiles.platform.windows": {
         "type": "Project",
         "dependencies": {
-          "TsuFiles.Core": "[26.12.901, )"
+          "TsuFiles.Core": "[26.12.1602, )"
         }
       },
       "ACadSharp": {
@@ -768,9 +768,9 @@
       },
       "YamlDotNet": {
         "type": "CentralTransitive",
-        "requested": "[18.1.0, )",
-        "resolved": "18.1.0",
-        "contentHash": "5K+9KFg2TdTl7VXv88Qzi/0lqK6JFoNP3lRuImPYGRV7K/QYklDyTrj4+A+KAki1JsQi6qKY+hDyY7d6WRqjrw=="
+        "requested": "[18.1.2, )",
+        "resolved": "18.1.2",
+        "contentHash": "tICOyA2dfHxfaz1zYUQuos988sMUk/EMjmZ+BR97Y0I6vdjwSdAsIiZM5ev8abxYc+8Sbej1mYCYT2J3sjJ98w=="
       }
     }
   }
