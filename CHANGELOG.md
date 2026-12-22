@@ -14,6 +14,27 @@ repeat; a language without lines shows the English ones):
 - `recommended`: bug fixes. The card shows once per version.
 - `optional`: new features only. No card, the sidebar button only.
 
+## 26.12.2301
+
+<!-- update
+level: required
+vi: Sửa lỗi bảo mật: tệp YAML được dựng cố ý có thể làm TsuFiles tắt đột ngột
+vi: PDF scan sang Word: ít sai dấu tiếng Việt hơn, giữ chữ đậm ở tiêu đề, số chương và lề trang sát bản gốc hơn
+vi: PDF sang Word: đoạn căn đều, quốc hiệu, khối Nơi nhận và chữ ký sát bản gốc hơn, số trang gần đúng hơn
+-->
+
+### Chi tiết (tiếng Việt)
+
+- **Bảo mật**: tệp YAML được dựng cố ý không còn làm TsuFiles tắt đột ngột; tệp như vậy nay bị từ chối. Lỗi này không làm lộ dữ liệu. Nên cập nhật ngay.
+- PDF scan sang Word (cần Tesseract OCR):
+  - Sửa dấu tiếng Việt nhận dạng sai dựa theo chính nội dung của tài liệu, nhất là tiêu đề in hoa. Vẫn nên soát lại với bản scan mờ.
+  - Tiêu đề in đậm ở bản scan nét mảnh giữ được chữ đậm; số chương bị mất hoặc đọc sai được điền lại theo thứ tự.
+  - Lề trái theo thân văn bản; con dấu sát mép giấy không còn kéo rộng cả trang.
+- PDF sang Word: giữ căn đều đoạn văn, khối quốc hiệu hai cột, khối Nơi nhận và chữ ký; khoảng cách dòng sát bản gốc nên ít bị dôi trang.
+- Word sang PDF trên máy không có Microsoft Office: dòng chấm "……", ngoặc kép và gạch ngang rộng đúng như trong Word, dòng ngắt đúng chỗ hơn.
+- Gỡ cài đặt: báo đúng thư mục còn tệp chưa xoá được.
+- Nút "Ủng hộ" đổi tên thành "Đồng hành".
+
 ## 26.12.1602
 
 <!-- update

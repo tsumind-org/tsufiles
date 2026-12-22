@@ -841,6 +841,13 @@ bị ống lệnh từ chối ⇒ buộc dừng app; thẻ "Đã có bản mới
 - [ ] 👤 ký 2 tệp SHA256SUMS + Publish (`docs/vi/PHAT-HANH.md` mục 3 bước 4-5)
 - [ ] Sau Publish: `phien-ban.json` (`moiNhat` 6), Scoop, `/tai-ve/`, phiếu `WEB`, thử modal "Cần cập nhật ứng dụng" từ 26.12.1401 (HD-0211), đóng LO-0040 + HD-0211
 
+**R9 - Bản 26.12.2301** (vá YamlDotNet GHSA-r5w3-c3gf-w53h, TG5, TG6; 23/12/2026):
+- [x] PR chuẩn bị (BuildNumber 8, CHANGELOG mức `required`)
+- [ ] Thẻ `v26.12.2301` ⇒ bản nháp đủ tệp, băm khớp, `gh attestation verify` đạt, VirusTotal
+- [ ] Đo proxy/mất mạng trên Windows bằng bản di động của bản nháp (NB1R)
+- [ ] 👤 ký 2 tệp SHA256SUMS + Publish
+- [ ] Sau Publish: `phien-ban.json` (`moiNhat` 8), Scoop, `/tai-ve/`, phiếu `WEB`, thử cập nhật từ 26.12.1602
+
 **Phụ thuộc 👤**: ký + Publish (R5); ký tuyên bố liên tục khoá (R3); quyết định WEB2 khối Linux (ảnh hưởng `/tai-ve/` ở R0 -
 mặc định nếu chưa chốt: giữ nguyên khối Linux 2.4.1 như hiện nay). Không chặn bởi: `WINGET_TOKEN` (winget đi sau), SignPath (C6).
 
