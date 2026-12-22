@@ -177,7 +177,7 @@ internal sealed partial class PdfDocumentReader
     {
         Format = new HParaFormat(
             Align: HAlign.Left,
-            Left: Hwp(Math.Max(0, rule.Start - item.ContainerLeft)),
+            Left: Hwp(item.HangsOut ? rule.Start - item.ContainerLeft : Math.Max(0, rule.Start - item.ContainerLeft)),
             Right: Hwp(Math.Max(0, item.ContainerRight - rule.End)),
             Before: 0,
             After: 0,

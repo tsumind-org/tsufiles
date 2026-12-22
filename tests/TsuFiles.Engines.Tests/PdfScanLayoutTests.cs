@@ -143,6 +143,57 @@ public class PdfScanLayoutTests(EngineFixture fx) : IClassFixture<EngineFixture>
     }
 
     /// <summary>
+    /// Two scanned pages of running text from 100 pt (the second 3 pt further right, as sheets lie in a scanner); the
+    /// first with a registry stamp beside the paper's edge: its words from 33 pt, its red ring from 40 pt.
+    /// </summary>
+    private static string Stamped(string folder)
+    {
+        using var bitmap = new SKBitmap(595 * Scale, 842 * Scale);
+        using (var canvas = new SKCanvas(bitmap))
+        {
+            canvas.Clear(new SKColor(250, 249, 245));
+            using var seal = new SKPaint { Color = new SKColor(215, 35, 35), Style = SKPaintStyle.Stroke, StrokeWidth = 3, IsAntialias = true };
+            canvas.DrawCircle(65 * Scale, 170 * Scale, 25 * Scale, seal);
+            canvas.DrawCircle(65 * Scale, 170 * Scale, 18 * Scale, seal);
+        }
+        var stamped = SavePng(bitmap, folder, "stamped.png");
+        bitmap.Erase(new SKColor(250, 249, 245));
+        var plain = SavePng(bitmap, folder, "plain.png");
+
+        var pdf = new PdfBuilder();
+        foreach (var (png, x) in new[] { (stamped, 100), (plain, 103) })
+        {
+            pdf.NewPage().Picture(png, 0, 0, 595, 842);
+            var font = pdf.Font();
+            if (png == stamped)
+                pdf.Invisible("CONG VAN DEN", 9, font, 33, 100);
+            for (var paragraph = 0; paragraph < 3; paragraph++)
+            {
+                for (var line = 0; line < 4; line++)
+                    pdf.Invisible("Nghi dinh nay quy dinh chi tiet viec thi hanh cac dieu", 13, font, line == 0 ? x + 28 : x, 260 + paragraph * 110 + line * 18);
+            }
+        }
+        return pdf.Save(Path.Combine(folder, "stamped.pdf"));
+    }
+
+    [Fact]
+    public void A_stamp_beside_the_text_does_not_widen_the_margin_of_a_scan()
+    {
+        var document = PdfDocumentReader.ReadWithOcrLayer(Stamped(fx.NewFolder()), Path.Combine(fx.NewFolder(), "media"), layout: true);
+
+        var section = Assert.Single(document.Sections);
+        Assert.InRange(section.Page!.Left, 9_800, 10_200); // the running text's, not the stamp's 33 pt
+        var paragraphs = section.Blocks.OfType<HParagraph>().ToList();
+        var body = paragraphs.Where(p => Text([p]).StartsWith("Nghi dinh", StringComparison.Ordinal)).ToList();
+        Assert.Equal(6, body.Count);
+        Assert.All(body, p => Assert.InRange(p.Format.Left ?? 0, -100, 400));
+        Assert.All(body, p => Assert.InRange(p.Format.FirstLine ?? 0, 2_600, 3_000));
+        // The stamp keeps its place on the paper: words and ring hang out into the margin.
+        Assert.InRange(paragraphs.Single(p => Text([p]).Contains("CONG VAN DEN", StringComparison.Ordinal)).Format.Left ?? 0, -6_900, -6_500);
+        Assert.InRange(paragraphs.Single(p => p.Inlines.OfType<HImage>().Any()).Format.Left ?? 0, -6_700, -5_500);
+    }
+
+    /// <summary>
     /// A PDF whose invisible line of text is drawn at <paramref name="degrees"/>, as Tesseract writes the lines of a
     /// slightly turned scan (written by hand: the test builder draws level text only).
     /// </summary>
