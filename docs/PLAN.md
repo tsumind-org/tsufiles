@@ -579,9 +579,13 @@ Chủ dự án báo (ảnh Word 14/12, `2324_UBND-VP`): sau khi chuyển sang Wo
       ~90 pt, 91 so với ~94), nhưng lề phải ra 18 pt trong khi trên giấy 47-64 pt: `MarkScanBody` chỉ tính mép trái, còn `KeepJustifiedWidth` bỏ qua mức
       lệch > 36 pt nên dòng chạy rộng hơn bản gốc ~45 pt; tâm trang lệch làm tiêu đề căn giữa thành thụt trái. Nay có `BodyRight` (mép phải các dòng đầy, một phần tư số
       dòng cùng chia sẻ), `KeepScanWidth` thụt theo từng trang và cho chữ vượt lề thụt âm. Số ký tự không đổi. Test `A_speck_near_the_right_edge_...`
-- [ ] **Lề trên của trang scan**: từ trang 2 chữ trên giấy bắt đầu ~66-72 pt, DOCX đặt ở 18 pt (chữ ký số sát mép trang 1 kéo lề trên của cả tài liệu). Sửa thì
-      có thể tràn trang, phải đếm trang bằng Word ⇒ chờ mục dưới.
-- [ ] 👤 Cài lại Microsoft Word trên máy (mất cùng ổ SSD) để mở DOCX và đếm trang: 113-ubnd-hp 4, 49/2026 7, 30 76, 64-l 1 trang.
+- [x] (23/12) **Lề trên của trang scan + chữ dưới con dấu + tràn trang** (#399; Word cài lại 23/12, 16.0.20625). Số trang Word so với giấy: 113-ubnd-hp 5 → **4**/4, 49/2026
+      8 → **7**/7, 64-l 2 → **1**/1, 30 80 → **77**/76. 113 trang 3 từng MẤT 5 dòng chữ dưới dấu đỏ, nay đủ. Lề trên các trang thường ~56-72 pt như trên giấy (trước 18 pt).
+      `ScanRules.RemoveSeals` bỏ mực dấu đỏ đè lên chữ đen trước khi OCR (Tesseract coi dấu là hình; ảnh hiển thị giữ nguyên; chữ đỏ thật giữ nguyên);
+      `FloatMarks`: dấu/chữ ký đè lên chữ là ảnh nổi, không chiếm đoạn riêng; `IsPartOfPrint` bỏ vết đọc từ dấu thanh; `ScanTop`: lề trên theo số đông trang, trang có chữ ký số ở mép
+      giấy có lề riêng, trang bắt đầu thấp hơn giữ chỗ bằng khoảng cách trước; trang có bảng gần đầy bắt đầu cao hơn (`TableGrowth`). Test trong `PdfScanLayoutTests`.
+- [ ] Còn ở scan (đo 23/12): văn bản 30 dư 1 trang (chưa xác định trang nào); chữ ký số đầu trang bị đọc lặp thành chữ rác; "Số: 49/2026/NQ-CP" xuống dòng trong ô;
+      chữ nghiêng của các dòng "Căn cứ" không được nhận.
 - [ ] Còn ở 59-cp: chữ OCR sai khi chính thân văn bản cũng sai đa số ("chỉ tiết"); cỡ "Chương II" 13,5 thay vì 14 (số thêm vào ước bề rộng).
 
 Nghiệm thu: PDF scan sang Word mở bằng Word (cả giao diện tối) không có text box, chữ đọc được và sửa được, bảng là bảng Word; test tự động.

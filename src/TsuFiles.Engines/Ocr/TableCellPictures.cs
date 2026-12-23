@@ -13,13 +13,13 @@ using TsuFiles.Engines.Pdf;
 
 namespace TsuFiles.Engines.Ocr;
 
-/// <summary>The pictures Tesseract reads for a page with tables: the page without them, and one per cell.</summary>
-/// <param name="Page">The page with its tables painted out (a name in the scratch folder).</param>
-/// <param name="List">A text file naming the cells' pictures in order; Tesseract reads each as a page.</param>
+/// <summary>The pictures Tesseract reads for a page with tables or seals: the page without them, and one per table cell.</summary>
+/// <param name="Page">The page with its tables and the seals over its print painted out (a name in the scratch folder).</param>
+/// <param name="List">A text file naming the cells' pictures in order; Tesseract reads each as a page. Null without tables.</param>
 /// <param name="Places">Where each cell's picture lies on the page (pixels of the page's picture).</param>
 /// <param name="Width">The page picture's width in pixels.</param>
 /// <param name="Height">The page picture's height in pixels.</param>
-internal sealed record TableCellPictures(string Page, string List, IReadOnlyList<SKRectI> Places, int Width, int Height)
+internal sealed record TableCellPictures(string Page, string? List, IReadOnlyList<SKRectI> Places, int Width, int Height)
 {
     /// <summary>Paper around a cell's picture (points): Tesseract misses letters that touch the edge.</summary>
     private const double Margin = 5;
@@ -39,7 +39,7 @@ internal sealed record TableCellPictures(string Page, string List, IReadOnlyList
     /// <summary>
     /// Finds the tables on <paramref name="picture"/> (a page scanned at <paramref name="dpi"/>) and writes the pictures
     /// to read into <paramref name="folder"/>, their names starting with <paramref name="name"/>. Null when the page has
-    /// no ruled table, or the picture cannot be read here (Tesseract then reads it as it is).
+    /// no ruled table and no seal over its print, or the picture cannot be read here (Tesseract then reads it as it is).
     /// </summary>
     public static TableCellPictures? Write(string folder, string picture, string name, double dpi)
     {
@@ -53,9 +53,11 @@ internal sealed record TableCellPictures(string Page, string List, IReadOnlyList
             canvas.Clear(SKColors.White);
             canvas.DrawBitmap(decoded, 0, 0);
         }
+        // Tesseract takes a seal for a picture and leaves out the lines of print that run through it.
+        var sealsRemoved = PdfDocumentReader.RemoveSeals(bitmap, dpi);
         var tables = PdfDocumentReader.ScanCells(bitmap, dpi);
         if (tables.Count == 0 || tables.Sum(t => t.Count) > MaxCells)
-            return null;
+            return sealsRemoved ? WholePage() : null;
 
         var margin = (int)Math.Ceiling(Margin * dpi / 72);
         var band = (int)Math.Ceiling(EdgeBand * dpi / 72);
@@ -73,7 +75,7 @@ internal sealed record TableCellPictures(string Page, string List, IReadOnlyList
             places.Add(SKRectI.Inflate(cell, band + margin, band + margin));
         }
         if (places.Count == 0)
-            return null;
+            return sealsRemoved ? WholePage() : null;
 
         using (var canvas = new SKCanvas(bitmap))
         {
@@ -88,6 +90,12 @@ internal sealed record TableCellPictures(string Page, string List, IReadOnlyList
         Save(bitmap, Path.Combine(folder, name + "-page.png"));
         File.WriteAllLines(Path.Combine(folder, name + "-cells.txt"), names);
         return new TableCellPictures(name + "-page.png", name + "-cells.txt", places, bitmap.Width, bitmap.Height);
+
+        TableCellPictures WholePage()
+        {
+            Save(bitmap, Path.Combine(folder, name + "-page.png"));
+            return new TableCellPictures(name + "-page.png", null, [], bitmap.Width, bitmap.Height);
+        }
     }
 
     /// <summary>
@@ -258,7 +266,7 @@ internal sealed record TableCellPictures(string Page, string List, IReadOnlyList
     /// with the invisible text of <paramref name="pageText"/> (the page without its tables) and, over each cell, the text
     /// of its page in <paramref name="cellTexts"/>.
     /// </summary>
-    public void Compose(string picture, string pageText, string cellTexts, double width, double height, string output)
+    public void Compose(string picture, string pageText, string? cellTexts, double width, double height, string output)
     {
         using var document = new PdfDocument();
         var page = document.AddPage();
@@ -267,14 +275,14 @@ internal sealed record TableCellPictures(string Page, string List, IReadOnlyList
         using (var gfx = XGraphics.FromPdfPage(page))
         using (var image = XImage.FromFile(picture))
         using (var text = XPdfForm.FromFile(pageText))
-        using (var cells = XPdfForm.FromFile(cellTexts))
+        using (var cells = cellTexts is null ? null : XPdfForm.FromFile(cellTexts))
         {
-            if (cells.PageCount != Places.Count)
+            if (cells is not null && cells.PageCount != Places.Count)
                 throw new InvalidDataException($"Tesseract read {cells.PageCount} of {Places.Count} table cells.");
             gfx.DrawImage(image, 0, 0, width, height);
             gfx.DrawImage(text, 0, 0, width, height);
             var (scaleX, scaleY) = (width / Width, height / Height);
-            for (var i = 0; i < Places.Count; i++)
+            for (var i = 0; cells is not null && i < Places.Count; i++)
             {
                 cells.PageNumber = i + 1;
                 var place = Places[i];

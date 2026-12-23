@@ -224,6 +224,173 @@ public class PdfScanLayoutTests(EngineFixture fx) : IClassFixture<EngineFixture>
         Assert.True(paragraphs.Single(p => Text([p]).Contains("vet ban", StringComparison.Ordinal)).Format.Right < 0);
     }
 
+    private const string BodyLine = "Nghi dinh nay quy dinh chi tiet viec thi hanh cac dieu khoan cua Luat Dat dai nam";
+
+    /// <summary>A sheet at 200 dpi with a red ring of 100 pt, or a red bar as wide as a heading, and black lines across it.</summary>
+    private static SKBitmap Sealed(bool ring, bool print)
+    {
+        const float scale = 200f / 72;
+        var bitmap = new SKBitmap((int)(595 * scale), (int)(842 * scale), SKColorType.Rgba8888, SKAlphaType.Opaque);
+        using var canvas = new SKCanvas(bitmap);
+        canvas.Clear(SKColors.White);
+        canvas.Scale(scale);
+        using var black = new SKPaint { Color = SKColors.Black };
+        using var red = new SKPaint { Color = new SKColor(215, 35, 35), Style = SKPaintStyle.Stroke, StrokeWidth = 3 };
+        if (print)
+        {
+            for (var y = 160; y < 240; y += 18)
+                canvas.DrawRect(100, y, 400, 5, black);
+        }
+        if (ring)
+        {
+            canvas.DrawCircle(300, 200, 50, red);
+            canvas.DrawCircle(300, 200, 35, red);
+        }
+        else
+        {
+            canvas.DrawRect(100, 180, 400, 40, red);
+        }
+        return bitmap;
+    }
+
+    [Theory]
+    [InlineData(true, true, true)]
+    [InlineData(true, false, false)] // nothing to read under it
+    [InlineData(false, true, false)] // a red frame or heading as wide as the text is no seal
+    public void A_seal_over_print_is_taken_off_what_tesseract_reads(bool ring, bool print, bool removed)
+    {
+        using var bitmap = Sealed(ring, print);
+        static int Count(SKBitmap b, Func<SKColor, bool> what) => b.Pixels.Count(what);
+        static bool Red(SKColor c) => c.Red - Math.Max(c.Green, c.Blue) > 50;
+        static bool Black(SKColor c) => c.Red < 60 && c.Green < 60;
+        var (red, black) = (Count(bitmap, Red), Count(bitmap, Black));
+        Assert.True(red > 0);
+
+        Assert.Equal(removed, PdfDocumentReader.RemoveSeals(bitmap, 200));
+
+        Assert.Equal(removed ? 0 : red, Count(bitmap, Red));
+        Assert.True(Count(bitmap, Black) >= black); // no print is lost
+    }
+
+    [Fact]
+    public void A_seal_across_text_floats_over_it_and_takes_no_room()
+    {
+        var folder = fx.NewFolder();
+        using var bitmap = new SKBitmap(595 * Scale, 842 * Scale);
+        using (var canvas = new SKCanvas(bitmap))
+        {
+            canvas.Clear(new SKColor(250, 249, 245));
+            using var red = new SKPaint { Color = new SKColor(215, 35, 35), Style = SKPaintStyle.Stroke, StrokeWidth = 3, IsAntialias = true };
+            canvas.DrawCircle(520 * Scale, 300 * Scale, 40 * Scale, red);
+            canvas.DrawCircle(520 * Scale, 300 * Scale, 30 * Scale, red);
+        }
+        var pdf = new PdfBuilder();
+        pdf.NewPage().Picture(SavePng(bitmap, folder, "seal.png"), 0, 0, 595, 842);
+        var font = pdf.Font();
+        for (var l = 0; l < 12; l++)
+            pdf.Invisible(BodyLine, 13, font, 100, 200 + l * 18);
+
+        var document = PdfDocumentReader.ReadWithOcrLayer(pdf.Save(Path.Combine(folder, "seal.pdf")), Path.Combine(folder, "media"), layout: true);
+
+        var blocks = Assert.Single(document.Sections).Blocks;
+        var holder = Assert.Single(blocks.OfType<HParagraph>(), p => p.Inlines.OfType<HImage>().Any());
+        Assert.NotNull(Assert.Single(holder.Inlines.OfType<HImage>()).Anchor);
+        Assert.Contains("Nghi dinh", Text([holder])); // held by text, not by a paragraph of its own
+    }
+
+    [Fact]
+    public void A_signature_line_at_the_papers_edge_does_not_move_the_other_pages_up()
+    {
+        var folder = fx.NewFolder();
+        using var bitmap = new SKBitmap(595 * Scale, 842 * Scale);
+        bitmap.Erase(new SKColor(250, 249, 245));
+        var paper = SavePng(bitmap, folder, "paper.png");
+        var pdf = new PdfBuilder();
+        foreach (var start in new[] { 100, 80, 84, 200 })
+        {
+            pdf.NewPage().Picture(paper, 0, 0, 595, 842);
+            var font = pdf.Font();
+            if (start == 100)
+                pdf.Invisible("Ky boi Cong Thong tin", 7, font, 400, 12);
+            for (var l = 0; l < 20; l++)
+                pdf.Invisible(BodyLine, 13, font, 100, start + l * 18);
+        }
+
+        var document = PdfDocumentReader.ReadWithOcrLayer(pdf.Save(Path.Combine(folder, "tops.pdf")), Path.Combine(folder, "media"), layout: true);
+
+        Assert.Equal(2, document.Sections.Count);
+        Assert.Equal(1_800, document.Sections[0].Page!.Top);
+        Assert.InRange(document.Sections[1].Page!.Top, 6_300, 7_400);
+        var starts = document.Sections[1].Blocks.OfType<HParagraph>().Where(p => p.Inlines.Count > 0).ToList();
+        Assert.Equal(0, starts[0].Format.Before ?? 0);
+        Assert.InRange(document.Sections[1].Blocks.OfType<HParagraph>().Last(p => p.PageBreakBefore).Format.Before ?? 0, 11_000, 13_000); // the page that starts lower
+    }
+
+    [Fact]
+    public void A_full_scanned_page_with_a_table_starts_higher_so_its_last_lines_stay_on_it()
+    {
+        var folder = fx.NewFolder();
+        using var bitmap = new SKBitmap(595 * Scale, 842 * Scale);
+        bitmap.Erase(new SKColor(250, 249, 245));
+        var plain = SavePng(bitmap, folder, "plain.png");
+        using (var canvas = new SKCanvas(bitmap))
+        {
+            using var black = new SKPaint { Color = SKColors.Black };
+            foreach (var y in new[] { 70, 100, 130 })
+                canvas.DrawRect(100 * Scale, y * Scale, 400 * Scale, Scale, black);
+            foreach (var x in new[] { 100, 300, 500 })
+                canvas.DrawRect(x * Scale, 70 * Scale, Scale, 61 * Scale, black);
+        }
+        var ruled = SavePng(bitmap, folder, "ruled.png");
+        var pdf = new PdfBuilder();
+        foreach (var table in new[] { false, false, true })
+        {
+            pdf.NewPage().Picture(table ? ruled : plain, 0, 0, 595, 842);
+            var font = pdf.Font();
+            if (table)
+            {
+                pdf.Invisible("Tieu chi", 13, font, 110, 90);
+                pdf.Invisible("Can cu", 13, font, 310, 90);
+                pdf.Invisible("Ket noi", 13, font, 110, 120);
+                pdf.Invisible("Khoan", 13, font, 310, 120);
+            }
+            for (var y = table ? 160 : 82; y < 780; y += 18)
+                pdf.Invisible(BodyLine, 13, font, 100, y);
+        }
+
+        var document = PdfDocumentReader.ReadWithOcrLayer(pdf.Save(Path.Combine(folder, "full.pdf")), Path.Combine(folder, "media"), layout: true);
+
+        Assert.Equal(2, document.Sections.Count);
+        Assert.Contains(document.Sections[1].Blocks, b => b is HTable);
+        Assert.InRange(document.Sections[0].Page!.Top, 6_000, 7_500);
+        Assert.InRange(document.Sections[1].Page!.Top, 1_800, 4_000);
+    }
+
+    [Fact]
+    public void Accents_read_as_a_line_of_their_own_are_dropped()
+    {
+        var folder = fx.NewFolder();
+        using var bitmap = new SKBitmap(595 * Scale, 842 * Scale);
+        bitmap.Erase(new SKColor(250, 249, 245));
+        using (var canvas = new SKCanvas(bitmap))
+        {
+            using var black = new SKPaint { Color = SKColors.Black };
+            canvas.DrawRect(150 * Scale, 188 * Scale, 30 * Scale, 4 * Scale, black); // ink under the misread word
+        }
+        var pdf = new PdfBuilder();
+        pdf.NewPage().Picture(SavePng(bitmap, folder, "accents.png"), 0, 0, 595, 842);
+        var font = pdf.Font();
+        for (var l = 0; l < 8; l++)
+            pdf.Invisible(BodyLine, 14, font, 60, 200 + l * 20);
+        pdf.Invisible("AMZQ", 5, font, 150, 192);
+
+        var document = PdfDocumentReader.ReadWithOcrLayer(pdf.Save(Path.Combine(folder, "accents.pdf")), Path.Combine(folder, "media"), layout: true);
+
+        var text = Text(Assert.Single(document.Sections).Blocks);
+        Assert.DoesNotContain("AMZQ", text);
+        Assert.Contains("Nghi dinh nay", text);
+    }
+
     /// <summary>
     /// A PDF whose invisible line of text is drawn at <paramref name="degrees"/>, as Tesseract writes the lines of a
     /// slightly turned scan (written by hand: the test builder draws level text only).

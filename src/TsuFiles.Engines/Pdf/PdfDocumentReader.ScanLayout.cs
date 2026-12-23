@@ -42,6 +42,9 @@ internal sealed partial class PdfDocumentReader
             // A letter or two over no ink is a speck Tesseract read ("ĩ" beside "Chương I"): it would split its line.
             if (!strokes.ContainsKey(i) && words[i].Text.Length <= 2)
                 drop.Add(i);
+            // So would the accents of a line read as a line of their own ("Ẩ M4" of 5 pt over 14 pt print).
+            if (IsPartOfPrint(words, i))
+                drop.Add(i);
             words[i] = words[i] with { Format = words[i].Format with { Font = FallbackFont, Color = words[i].Format.Color is "#000000" ? null : words[i].Format.Color } };
         }
 
@@ -66,6 +69,48 @@ internal sealed partial class PdfDocumentReader
         return (rules, marks);
     }
 
+    /// <summary>A tiny recognized word inside the box of a much larger one: accents or feet of its letters, read once more.</summary>
+    private static bool IsPartOfPrint(List<TextWord> words, int index)
+    {
+        var word = words[index];
+        var box = new PdfRectangle(word.Left, word.Bottom, word.Right, word.Top);
+        return words.Any(o => o.Recognized && word.Size <= 0.55 * o.Size && o.Text.Length > 1
+                              && Intersection(box, new PdfRectangle(o.Left, o.Baseline - 0.3 * o.Size, o.Right, o.Baseline + 1.05 * o.Size)) >= 0.4 * Area(box));
+    }
+
+    /// <summary>
+    /// Lets the seals and signatures that lie across text float in front of it, at their place on the paper. In a paragraph
+    /// of its own such a mark pushed the text under it down by its height, and full pages ran over onto a page more. A mark
+    /// with no text beside it keeps its room.
+    /// </summary>
+    private static void FloatMarks(PageContent page, List<RuledTable> tables, List<Item> marks)
+    {
+        const double Beside = 3; // points a mark and a line must share to be on one height
+        foreach (var mark in marks)
+        {
+            var box = mark.PictureBounds!.Value;
+            bool Shares(double bottom, double top) => Math.Min(top, box.Top) - Math.Max(bottom, box.Bottom) > Beside;
+            if (tables.SelectMany(t => t.Cells).FirstOrDefault(c => c.Pictures.Contains(mark)) is { } cell)
+            {
+                if (!cell.Words.Any(w => Shares(w.Bottom, w.Top)))
+                    continue;
+                cell.Pictures.Remove(mark);
+            }
+            else if (page.Items.Any(i => i.IsTable ? Shares(i.Bottom, i.Top) : i.Lines.Any(l => Shares(l.Bottom, l.Top))))
+            {
+                page.Items.Remove(mark);
+            }
+            else
+            {
+                continue;
+            }
+            page.Overlays.Add(new Overlay(mark.PicturePath!, box));
+        }
+    }
+
+    /// <summary>Takes the seals' ink off a page's picture before Tesseract reads it (<see cref="ScanRules.RemoveSeals"/>).</summary>
+    internal static bool RemoveSeals(SKBitmap bitmap, double dpi) => ScanRules.RemoveSeals(bitmap, dpi);
+
     /// <summary>
     /// Finds where the running text of a recognized scan starts and ends and measures the page from there. What a scan has beside
     /// its text - the "CÔNG VĂN ĐẾN" stamp near the paper's edge, the two-column head that reaches out on both sides, a
@@ -76,6 +121,8 @@ internal sealed partial class PdfDocumentReader
     /// </summary>
     private static void MarkScanBody(PageContent page)
     {
+        if (page.Items.Count > 0)
+            page.ScanTop = page.Height - page.Items.Max(i => i.Top);
         // The wrapped lines of wide paragraphs: a first line may be indented, a stamp or a cell is narrow.
         var wide = page.Items.Where(i => !i.IsPicture && !i.IsTable && !i.RightToLeft && i.Lines.Count >= 2 && i.Width >= 0.4 * page.Width
                                          && i.Lines[0].Words.Any(w => w.Recognized)).ToList();
@@ -351,28 +398,46 @@ internal sealed partial class PdfDocumentReader
         /// </summary>
         public static List<PdfRectangle> Marks(SKBitmap bitmap, double width, double height)
         {
-            var w = bitmap.Width;
-            var h = bitmap.Height;
-            // Cells of 8 × 8 pixels with coloured ink, joined with their neighbours two cells around (a seal's ring and
-            // the text inside it, the strokes of a signature).
-            const int cell = 8;
-            var cw = (w + cell - 1) / cell;
-            var ch = (h + cell - 1) / cell;
+            const int pad = Cell;
+            var (scaleX, scaleY) = (bitmap.Width / width, bitmap.Height / height);
+            var result = new List<PdfRectangle>();
+            foreach (var (box, ink) in Clusters(bitmap.Pixels, bitmap.Width, bitmap.Height, IsColour))
+            {
+                var (boxWidth, boxHeight) = (box.Width / scaleX, box.Height / scaleY);
+                // Big enough, and enough ink for its size (not a coloured hairline or a few specks).
+                if (Math.Max(boxWidth, boxHeight) < MinMark || Math.Min(boxWidth, boxHeight) < MinMark / 4
+                    || ink < 0.01 * box.Width * box.Height)
+                    continue;
+                result.Add(new PdfRectangle(
+                    Math.Max(0, (box.Left - pad) / scaleX), Math.Max(0, height - (box.Bottom + pad) / scaleY),
+                    Math.Min(width, (box.Right + pad) / scaleX), Math.Min(height, height - (box.Top - pad) / scaleY)));
+            }
+            return result;
+        }
+
+        /// <summary>Side (pixels) of the squares ink is counted in to find its clusters.</summary>
+        private const int Cell = 8;
+
+        /// <summary>
+        /// The clusters of the ink <paramref name="counts"/> takes: squares with some of it, joined with their neighbours
+        /// two squares around (a seal's ring and the text inside it, the strokes of a signature).
+        /// </summary>
+        private static List<(SKRectI Box, int Ink)> Clusters(SKColor[] pixels, int w, int h, Func<SKColor, bool> counts)
+        {
+            var cw = (w + Cell - 1) / Cell;
+            var ch = (h + Cell - 1) / Cell;
             var ink = new int[cw * ch];
-            var pixels = bitmap.Pixels;
             for (var y = 0; y < h; y++)
             {
                 for (var x = 0; x < w; x++)
                 {
-                    if (IsColour(pixels[y * w + x]))
-                        ink[y / cell * cw + x / cell]++;
+                    if (counts(pixels[y * w + x]))
+                        ink[y / Cell * cw + x / Cell]++;
                 }
             }
             var marked = ink.Select(n => n >= 3).ToArray();
             var seen = new bool[marked.Length];
-            var result = new List<PdfRectangle>();
-            var scaleX = w / width;
-            var scaleY = h / height;
+            var result = new List<(SKRectI, int)>();
             var stack = new Stack<int>();
             for (var i = 0; i < marked.Length; i++)
             {
@@ -403,18 +468,56 @@ internal sealed partial class PdfDocumentReader
                         }
                     }
                 }
-                var boxWidth = (x1 - x0 + 1) * cell / scaleX;
-                var boxHeight = (y1 - y0 + 1) * cell / scaleY;
-                // Big enough, and enough ink for its size (not a coloured hairline or a few specks).
-                if (Math.Max(boxWidth, boxHeight) < MinMark || Math.Min(boxWidth, boxHeight) < MinMark / 4
-                    || total < 0.01 * (x1 - x0 + 1) * (y1 - y0 + 1) * cell * cell)
-                    continue;
-                var pad = cell;
-                result.Add(new PdfRectangle(
-                    Math.Max(0, (x0 * cell - pad) / scaleX), Math.Max(0, height - ((y1 + 1) * cell + pad) / scaleY),
-                    Math.Min(width, ((x1 + 1) * cell + pad) / scaleX), Math.Min(height, height - (y0 * cell - pad) / scaleY)));
+                result.Add((new SKRectI(x0 * Cell, y0 * Cell, (x1 + 1) * Cell, (y1 + 1) * Cell), total));
             }
             return result;
+        }
+
+        /// <summary>A seal across black print is at least and at most this large (points): a round seal is 36 mm, its half on a sheet's edge narrower.</summary>
+        private const double MinSeal = 30, MaxSeal = 170;
+
+        /// <summary>
+        /// Takes the red ink of the seals off <paramref name="bitmap"/> (a page at <paramref name="dpi"/>) where black print
+        /// runs through them, and says whether there was any. Print in red alone stays: a red heading has no black in it,
+        /// and is wider than a seal.
+        /// </summary>
+        public static bool RemoveSeals(SKBitmap bitmap, double dpi)
+        {
+            static bool Red(SKColor c, int by) => c.Red - Math.Max(c.Green, c.Blue) >= by;
+            var (w, h) = (bitmap.Width, bitmap.Height);
+            var pixels = bitmap.Pixels;
+            var removed = false;
+            foreach (var (box, ink) in Clusters(pixels, w, h, c => IsColour(c) && Red(c, 50)))
+            {
+                var (boxWidth, boxHeight) = (box.Width * 72 / dpi, box.Height * 72 / dpi);
+                if (Math.Min(boxWidth, boxHeight) < MinSeal || Math.Max(boxWidth, boxHeight) > MaxSeal)
+                    continue;
+                var area = SKRectI.Intersect(SKRectI.Inflate(box, Cell, Cell), new SKRectI(0, 0, w, h));
+                var black = 0;
+                for (var y = area.Top; y < area.Bottom; y++)
+                {
+                    for (var x = area.Left; x < area.Right; x++)
+                    {
+                        if (pixels[y * w + x] is var c && Luma(c) < 110 && Chroma(c) < 40)
+                            black++;
+                    }
+                }
+                if (black < 0.05 * ink)
+                    continue;
+                for (var y = area.Top; y < area.Bottom; y++)
+                {
+                    for (var x = area.Left; x < area.Right; x++)
+                    {
+                        // Its red says how much black lies under the seal's ink: little is paper, much is print.
+                        if (pixels[y * w + x] is var c && Red(c, 25))
+                            pixels[y * w + x] = c.Red > 150 ? SKColors.White : new SKColor(c.Red, c.Red, c.Red);
+                    }
+                }
+                removed = true;
+            }
+            if (removed)
+                bitmap.Pixels = pixels;
+            return removed;
         }
 
         /// <summary>Less than this share of the page in print is a blank page: a page number alone is more.</summary>

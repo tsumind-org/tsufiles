@@ -559,7 +559,8 @@ public sealed class TesseractConverter : IConverter, IScanDetector
     {
         /// <summary>
         /// Reads a page's picture and writes <c>{outputBase}.pdf</c>. A page with ruled tables is read in two runs: the
-        /// page without them, then every cell on its own (<see cref="TableCellPictures"/>).
+        /// page without them, then every cell on its own (<see cref="TableCellPictures"/>); one with a seal over its print
+        /// is read without the seal's ink.
         /// </summary>
         /// <param name="dpi">The resolution Tesseract is told, null for the one the picture declares.</param>
         /// <param name="pictureDpi">The picture's resolution; null reads the page in one run, tables and all.</param>
@@ -576,9 +577,10 @@ public sealed class TesseractConverter : IConverter, IScanDetector
             try
             {
                 await ToPdfAsync(tables.Page, outputBase + "-text", told, cancellationToken, textOnly: true);
-                await ToPdfAsync(tables.List, outputBase + "-cells", told, cancellationToken, textOnly: true, oneBlock: true);
+                if (tables.List is { } list)
+                    await ToPdfAsync(list, outputBase + "-cells", told, cancellationToken, textOnly: true, oneBlock: true);
                 tables.Compose(PdfPictures.Readable(Path.Combine(Folder, picture), Folder), Path.Combine(Folder, outputBase + "-text.pdf"),
-                    Path.Combine(Folder, outputBase + "-cells.pdf"), tables.Width * 72 / pictureDpi.Value, tables.Height * 72 / pictureDpi.Value,
+                    tables.List is null ? null : Path.Combine(Folder, outputBase + "-cells.pdf"), tables.Width * 72 / pictureDpi.Value, tables.Height * 72 / pictureDpi.Value,
                     Path.Combine(Folder, outputBase + ".pdf"));
                 read = true;
             }

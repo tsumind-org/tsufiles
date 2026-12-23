@@ -65,7 +65,7 @@ public class ScanTableOcrTests(EngineFixture fx) : IClassFixture<EngineFixture>
         var cells = TableCellPictures.Write(folder, "table.png", "p0", Dpi);
 
         Assert.NotNull(cells);
-        var names = File.ReadAllLines(Path.Combine(folder, cells.List));
+        var names = File.ReadAllLines(Path.Combine(folder, cells.List!));
         Assert.Equal(5, names.Length); // the empty cell is not read
         Assert.Equal(5, cells.Places.Count);
         Assert.InRange(cells.Places[1].MidX, Px(195) - 6, Px(195) + 6); // row by row, left to right
