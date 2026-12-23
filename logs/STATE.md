@@ -28,7 +28,7 @@
 ## Hàng đợi task (làm từ trên xuống)
 
 - [x] 23/12: **ĐÃ PHÁT HÀNH `v26.12.2301`** (BuildNumber 8, `required`: YamlDotNet GHSA-r5w3-c3gf-w53h, TG5, TG6): 👤 khôi phục hai khoá ký (mất cùng ổ SSD,
-      quyền đã siết 600/700) và ký bằng khoá chính; bản kê github đã tự nâng. Việc sau Publish theo dõi ở PLAN REL1 R9. Phiếu WEB-0046. winget chưa nộp (#507801 chờ).
+      quyền đã siết 600/700) và ký bằng khoá chính; bản kê github + scoop, Scoop bucket #71, `/tai-ve/` đều = 26.12.2301; thử thật cập nhật bắt buộc từ 26.12.1602 ĐẠT. Phiếu WEB-0046. winget chưa nộp (#507801 chờ).
 - [x] 22/12: **YamlDotNet 18.1.2** GỘP #390 (GHSA-r5w3-c3gf-w53h, mức cao: tệp YAML vài byte làm sập app; cổng NuGet đỏ ở mọi PR từ khi có advisory).
       Bản đang phát hành 26.12.1602 CÒN lỗi này ⇒ xem dòng phát hành ở "Chờ chủ dự án". **HD-0241** (#391): bộ quy ước v13.114.1, Node 26.15.0 ở CI.
       **Lề trang scan** (TG6): lề theo thân bài, chi tiết ở PLAN TG6. Rà định kỳ 22/12: cảnh báo mở còn lại là Scorecard #28 (YamlDotNet, tự đóng ở
