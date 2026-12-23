@@ -37,7 +37,7 @@
     <!-- TsuFiles: siêu dữ liệu nhà phát hành theo ECOSYSTEM_IDENTITY 2.3 (Company, Copyright). Thông báo bản
          quyền đầy đủ (giấy phép MIT) nằm trong LICENSE + THIRD-PARTY-NOTICES.md (bản quyền gốc KnifeLemon/Filee) đi kèm mọi bản phát hành (build-installer.ps1). -->
     <Company>TsuMIND</Company>
-    <Authors>TsuMIND; TsuFiles contributors</Authors>
+    <Authors>TsuMIND</Authors>
     <Copyright>Copyright (c) 2026 TsuMIND</Copyright>
 
     <!-- Single source of truth for the GitHub repository (used by the updater and the About page). -->
