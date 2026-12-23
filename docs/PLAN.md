@@ -885,8 +885,8 @@ bị ống lệnh từ chối ⇒ buộc dừng app; thẻ "Đã có bản mới
 - [x] (24/12, `6ec8e9be`) Thẻ `v26.12.2401` ⇒ bản nháp đủ 9 tệp, băm khớp, `gh attestation verify` (provenance, SBOM) ĐẠT, VirusTotal 0/74 cả 5 tệp. Số trang Word bằng số trang
       giấy cả 4 bản scan (113 4/4, 49/2026 7/7, 64-l 1/1, 30 76/76); trước thẻ văn bản 30 chạy trọn 5/5 lần. Dòng lệnh qua proxy chặn hết: 5 tệp (md, csv, html có ảnh web, yaml), 0 yêu cầu
       mạng, YAML tự tham chiếu bị từ chối. KHÔNG mở app để đo proxy (bản di động dùng chung `%APPDATA%` thật): mã mạng không đổi so với 26.12.2301 (đã xem diff)
-- [ ] 👤 ký 2 tệp SHA256SUMS; agent kiểm chữ ký rồi Publish
-- [ ] Sau Publish: `phien-ban.json` (`moiNhat` 9), Scoop, bản kê github + scoop, `/download/`, phiếu `WEB`, thử cập nhật từ 26.12.2301
+- [x] (24/12) 👤 ký 2 tệp SHA256SUMS; agent kiểm chữ ký bằng khoá công khai chính, Publish
+- [x] (24/12) Sau Publish: `phien-ban.json` (#413), Scoop (scoop-bucket#76), bản kê github + scoop, `/download/`, phiếu WEB-0047, thử cập nhật thật từ 26.12.2301 ĐẠT (run 51435970381)
 
 **Phụ thuộc 👤**: ký + Publish (R5); ký tuyên bố liên tục khoá (R3); quyết định WEB2 khối Linux (ảnh hưởng `/tai-ve/` ở R0 -
 mặc định nếu chưa chốt: giữ nguyên khối Linux 2.4.1 như hiện nay). Không chặn bởi: `WINGET_TOKEN` (winget đi sau), SignPath (C6).
