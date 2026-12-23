@@ -980,6 +980,9 @@ internal sealed partial class PdfDocumentReader
     /// <summary>The first lines of a scan's pages lie this far apart (points) by the way the sheets went in.</summary>
     private const double TopSpread = 12;
 
+    /// <summary>Largest top margin (points) of a recognized scan: a page that starts lower is a short or a chapter's page.</summary>
+    private const double MaxTop = 90;
+
     /// <summary>Most a page's text is moved to its place right of the shared margin, points (more is a page of its own kind).</summary>
     private const double MaxShift = 36;
 
@@ -1082,7 +1085,7 @@ internal sealed partial class PdfDocumentReader
         var text = pages.Where(p => !p.Scanned && p.Items.Count > 0).ToList();
         left = Usual(text.Select(p => p.BodyLeft)) ?? left;
         right = Usual(text.Select(p => p.Width - p.BodyRight)) ?? right;
-        top = Usual(text.Select(p => p.ScanTop), TopSpread) ?? top;
+        top = Usual(text.Select(p => p.ScanTop is { } start ? Math.Min(start, MaxTop) : (double?)null), TopSpread) ?? top;
         static double? Usual(IEnumerable<double?> edges, double spread = MaxShift)
         {
             var bodies = edges.OfType<double>().ToList();
@@ -1094,7 +1097,9 @@ internal sealed partial class PdfDocumentReader
         static double Clamp(double? value) => Math.Clamp(value ?? Default, Min, Max);
         // Word and 한글 set lines and table rows a little taller than the PDF did: a full page keeps a line of room at
         // the bottom (each page starts with a page break, so the room never pulls the next page's text up).
-        var slack = bottom is { } b ? Math.Min(12, Math.Max(0, b - Min)) : 0;
+        // A recognized scan's lines are measured from print, not known: its full pages need a line or two.
+        var room = text.Any(p => p.ScanTop is not null) ? 30 : 12;
+        var slack = bottom is { } b ? Math.Min(room, Math.Max(0, b - Min)) : 0;
         return (Clamp(left), Clamp(right), Clamp(top), Clamp(bottom - slack));
     }
 
