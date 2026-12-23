@@ -14,11 +14,12 @@ repeat; a language without lines shows the English ones):
 - `recommended`: bug fixes. The card shows once per version.
 - `optional`: new features only. No card, the sidebar button only.
 
-## 26.12.2302
+## 26.12.2401
 
 <!-- update
 level: required
 vi: Sửa lỗi mất chữ khi chuyển PDF scan sang Word, ở chỗ chữ nằm dưới con dấu đỏ và tiêu đề cạnh dấu treo đen
+vi: Sửa lỗi nhận dạng chữ PDF scan nhiều trang đôi khi dừng giữa chừng và báo lỗi
 vi: PDF scan sang Word: giữ quốc huy, con dấu, chữ ký và sơ đồ thành ảnh; lề và số trang sát bản giấy hơn
 -->
 
@@ -33,6 +34,7 @@ vi: PDF scan sang Word: giữ quốc huy, con dấu, chữ ký và sơ đồ th�
   - Bảng: ô có khung chữ bên trong không còn làm hỏng cả bảng; hàng số cột "(1) (2) (3)" đọc đúng hơn; khung đơn quanh chữ thành bảng một ô.
   - Trang có nhiều chữ nghiêng (như các dòng "Căn cứ ..."): chữ nghiêng nay được giữ nghiêng.
   - Chữ viết tay và chữ dưới con dấu, nhất là dấu đen, vẫn có thể sai hoặc thiếu; hãy soát lại với bản gốc.
+- Nhận dạng chữ PDF scan nhiều trang không còn thỉnh thoảng báo lỗi "The process cannot access the file" và bỏ cả tệp.
 - Câu chữ trong ứng dụng thống nhất hơn ("Huỷ", "Xoá", "Tải về"); hộp hỏi dùng nút "Xác nhận", hộp chỉ báo tin dùng nút "Đóng".
 - Liên kết tải về và góp ý trỏ tới địa chỉ mới của files.tsumind.com; địa chỉ cũ vẫn mở được.
 

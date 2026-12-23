@@ -28,7 +28,7 @@
          phiên bản từ thẻ (release.yml truyền -p:Version), giá trị ở đây chỉ cho bản tự dựng. Updater 2.4.x đã cài coi
          26.M.DDNN là mới hơn (tests/TsuFiles.App.Tests/LegacyUpdaterCompatTests.cs). FileVersion/AssemblyVersion 4 phần
          YY.M.DDNN.0, bỏ hậu tố -beta.N/-rc.N. -->
-    <Version>26.12.2302</Version>
+    <Version>26.12.2401</Version>
     <TsuFilesVersionCore>$([System.Text.RegularExpressions.Regex]::Match('$(Version)', '^\d+\.\d+\.\d+').Value)</TsuFilesVersionCore>
     <FileVersion>$(TsuFilesVersionCore).0</FileVersion>
     <AssemblyVersion>$(TsuFilesVersionCore).0</AssemblyVersion>

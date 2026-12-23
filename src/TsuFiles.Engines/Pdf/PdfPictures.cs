@@ -64,6 +64,13 @@ internal static class PdfPictures
     /// <summary>True for a JPEG whose frame has four components (CMYK or YCCK), which PDFsharp refuses.</summary>
     internal static bool IsCmykJpeg(string path)
     {
+        // Only a JPEG goes to ImageMagick: it opens a path with a handle that child processes may inherit on Windows, and
+        // the page pictures of a scan (PNG) are deleted while the Tesseract of another page runs.
+        using (var file = File.OpenRead(path))
+        {
+            if (file.ReadByte() != 0xFF || file.ReadByte() != 0xD8)
+                return false;
+        }
         try
         {
             var info = new MagickImageInfo(path);

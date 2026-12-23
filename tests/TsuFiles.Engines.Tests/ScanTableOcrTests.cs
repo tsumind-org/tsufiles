@@ -1,5 +1,6 @@
 // The tables of a scan read cell by cell (TableCellPictures), and print that is no rule (TG6).
 
+using System.Diagnostics;
 using SkiaSharp;
 using TsuFiles.Core.Conversion;
 using TsuFiles.Core.Presets;
@@ -118,6 +119,54 @@ public class ScanTableOcrTests(EngineFixture fx) : IClassFixture<EngineFixture>
         Assert.InRange(place.MidX, Px(95) - 6, Px(95) + 6);
         using var page = SKBitmap.Decode(Path.Combine(folder, cells.Page));
         Assert.InRange(page.Pixels.Count(c => c.Red < 128), 0, 60);
+    }
+
+    /// <summary>
+    /// Pages are read side by side: a program started for one page while the picture of another is open must not keep
+    /// that picture from being deleted (it failed the whole scan).
+    /// </summary>
+    [Fact]
+    public async Task A_page_can_be_deleted_while_programs_started_during_its_reading_run()
+    {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "Inherited file handles lock a file on Windows only.");
+        var folder = fx.NewFolder();
+        var picture = Path.Combine(folder, "page.png");
+        // Paper with grain: slow to decode, without print.
+        using (var bitmap = new SKBitmap(1600, 2200))
+        {
+            var random = new Random(1);
+            bitmap.Pixels = Enumerable.Range(0, bitmap.Width * bitmap.Height).Select(_ => new SKColor(255, 255, (byte)random.Next(245, 256))).ToArray();
+            using var file = File.Create(picture);
+            bitmap.Encode(file, SKEncodedImageFormat.Png, 100);
+        }
+
+        var children = new List<Process>();
+        try
+        {
+            var reading = Task.Run(() => TableCellPictures.Write(folder, "page.png", "p0", Dpi), TestContext.Current.CancellationToken);
+            while (!reading.IsCompleted && children.Count < 20)
+            {
+                children.Add(Process.Start(new ProcessStartInfo("ping", "-n 30 127.0.0.1")
+                {
+                    UseShellExecute = false,
+                    RedirectStandardOutput = true,
+                    CreateNoWindow = true,
+                })!);
+            }
+            await reading;
+            Assert.NotEmpty(children);
+
+            File.Delete(picture);
+            Assert.False(File.Exists(picture));
+        }
+        finally
+        {
+            foreach (var child in children)
+            {
+                child.Kill();
+                child.Dispose();
+            }
+        }
     }
 
     /// <summary>Looking for frames takes a time that grows with the cube of the rules: a page full of dashes has none.</summary>

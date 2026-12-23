@@ -279,6 +279,34 @@ public class OcrPagesWithTextTests(EngineFixture fx) : IClassFixture<EngineFixtu
         Assert.True(drawn.GetPixel(70, 842 - 805).Red < 100);
     }
 
+    /// <summary>A virus scanner may still read a page's picture when the page is done; Windows then does not delete it.</summary>
+    [Fact]
+    public async Task A_page_picture_held_by_another_program_does_not_fail_the_scan()
+    {
+        var folder = fx.NewFolder();
+        var output = Path.Combine(folder, "out.pdf");
+        var step = new ConversionStep(Pdf(scan: true, lines: 0), "pdf", "pdf", new Preset { TargetFormat = "pdf" }, new HwpxAssert.FixedPath(output), folder);
+        FileStream? held = null;
+        try
+        {
+            await TesseractConverter.RecognizePdfAsync(step, folder, output, 1, (picture, page, _) =>
+            {
+                held = new FileStream(Path.Combine(folder, picture), FileMode.Open, FileAccess.Read, FileShare.Read);
+                var recognized = new PdfBuilder().NewPage();
+                recognized.Invisible("Nghi quyet", 12, recognized.Font(), 100, 200).Save(Path.Combine(folder, page + ".pdf"));
+                return Task.CompletedTask;
+            }, null, TestContext.Current.CancellationToken);
+        }
+        finally
+        {
+            held?.Dispose();
+        }
+
+        Assert.NotNull(held);
+        using var result = UglyToad.PdfPig.PdfDocument.Open(output);
+        Assert.Contains("Nghi", Assert.Single(result.GetPages()).Text);
+    }
+
     [Fact]
     public void A_scan_with_only_a_stamp_is_recognized()
     {

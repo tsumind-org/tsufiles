@@ -875,11 +875,14 @@ bị ống lệnh từ chối ⇒ buộc dừng app; thẻ "Đã có bản mới
 - [x] (23/12) Sau Publish: `phien-ban.json` (`moiNhat` 8, #395), Scoop (bucket #71), bản kê github + scoop = 26.12.2301, `/tai-ve/` hiện 26.12.2301,
       phiếu WEB-0046, thử thật cập nhật bắt buộc 26.12.1602 lên 26.12.2301 ĐẠT (run 51224920907)
 
-**R10 - Bản 26.12.2302** (TG6: mất chữ dưới con dấu, hình đen trắng; URL1, nhãn DT3; 23/12/2026):
+**R10 - Bản 26.12.2401** (thay 26.12.2302, chỉ dừng ở bản nháp) (TG6: mất chữ dưới con dấu, hình đen trắng; URL1, nhãn DT3; 23/12/2026):
 - [x] PR chuẩn bị (BuildNumber 9, CHANGELOG mức `required`: bản trước mất chữ dưới con dấu)
 - [x] Rà độc lập trước thẻ: chặn `FreeFrames` ở 2.000 đường kẻ (trang A4 toàn vạch ngắn từng tốn 26 giây CPU); sửa câu chữ nghiêng sai trong CHANGELOG
 - [ ] (bản sau, mức thấp) `CropMark` chép cả trang cho mỗi hình cắt và số hình đen không có trần: trang dựng cố ý nhiều mảng đen sẽ chậm
-- [ ] Thẻ `v26.12.2302` ⇒ bản nháp: đủ tệp, băm khớp, chứng thực nguồn gốc, VirusTotal, chuyển thử bản scan thật
+- [x] (24/12) Bản nháp 26.12.2302: băm, chứng thực, VirusTotal 0/74 đạt; số trang Word 113 4/4, 49/2026 7/7, 64-l 1/1. KHÔNG phát hành: văn bản 30 (76 trang) hỏng 2/3 lần
+      chạy, không xoá được `p2.png`. `SKBitmap.Decode(đường dẫn)` mở tệp bằng handle mà `tesseract.exe` của trang khác thừa kế (thử riêng trên Windows: 8/8 lần không xoá được,
+      đọc qua bộ nhớ .NET 0/8); lỗi có từ #330, tức mọi bản từ 26.12.1601
+- [ ] Thẻ `v26.12.2401` ⇒ bản nháp: đủ tệp, băm khớp, chứng thực nguồn gốc, VirusTotal, chuyển thử bản scan thật (văn bản 30 chạy trọn), đo proxy
 - [ ] 👤 ký 2 tệp SHA256SUMS; agent kiểm chữ ký rồi Publish
 - [ ] Sau Publish: `phien-ban.json` (`moiNhat` 9), Scoop, bản kê github + scoop, `/download/`, phiếu `WEB`, thử cập nhật từ 26.12.2301
 
