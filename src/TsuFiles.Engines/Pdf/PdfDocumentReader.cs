@@ -271,6 +271,9 @@ internal sealed partial class PdfDocumentReader
         /// <summary>Right edge of that running text.</summary>
         public double? BodyRight { get; set; }
 
+        /// <summary>From the paper's top edge to the first text or picture of a recognized scan.</summary>
+        public double? ScanTop { get; set; }
+
         /// <summary>Where the page's text area starts: what the indents of its blocks are measured from.</summary>
         public double TextLeft => BodyLeft ?? Items.Min(i => i.Left);
 
@@ -419,6 +422,7 @@ internal sealed partial class PdfDocumentReader
         // A picture in a table cell goes into that cell, the others stay pictures of the page.
         if (!_textOnly)
             content.Items.AddRange(PlacePictures(tables, pictures));
+        FloatMarks(content, tables, marks);
         return content;
     }
 
@@ -875,7 +879,10 @@ internal sealed partial class PdfDocumentReader
         HSection? section = null;
         foreach (var page in pages)
         {
-            var hpage = new HPage(Hwp(page.Width), Hwp(page.Height), Hwp(left), Hwp(right), Hwp(top), Hwp(bottom), 0, 0, 0);
+            // A scan's page that starts above the others (a digital signature's lines over the first page's head) has a
+            // margin of its own: it would move the text of every page up to the paper's edge.
+            var pageTop = page.ScanTop is { } scanTop && scanTop < top - 2 ? Math.Max(MinMargin, scanTop) : top;
+            var hpage = new HPage(Hwp(page.Width), Hwp(page.Height), Hwp(left), Hwp(right), Hwp(pageTop), Hwp(bottom), 0, 0, 0);
             var newSection = section is null || section.Page != hpage;
             if (newSection)
             {
@@ -949,10 +956,14 @@ internal sealed partial class PdfDocumentReader
             }
 
             // A table cannot start a page in every format: a tiny empty paragraph before it carries the page break.
-            if (!newSection && blocks[first] is HTable)
+            var lower = page.ScanTop - top is { } points and > TopSpread ? Hwp(points) : 0;
+            if ((!newSection || lower > 0) && blocks[first] is HTable)
                 blocks.Insert(first, new HParagraph { MarkFormat = new HCharFormat(Size: 100) });
             if (!newSection && blocks[first] is HParagraph startOfPage)
                 startOfPage.PageBreakBefore = true;
+            // A scan's page that starts lower (a chapter, the last lines) keeps its place.
+            if (lower > 0 && blocks[first] is HParagraph lowered)
+                lowered.Format = lowered.Format with { Before = (lowered.Format.Before ?? 0) + lower };
         }
         if (document.Sections.Count == 0)
         {
@@ -962,6 +973,12 @@ internal sealed partial class PdfDocumentReader
         }
         return document;
     }
+
+    /// <summary>Smallest margin (points): what printers reach.</summary>
+    private const double MinMargin = 18;
+
+    /// <summary>The first lines of a scan's pages lie this far apart (points) by the way the sheets went in.</summary>
+    private const double TopSpread = 12;
 
     /// <summary>Most a page's text is moved to its place right of the shared margin, points (more is a page of its own kind).</summary>
     private const double MaxShift = 36;
@@ -1048,11 +1065,12 @@ internal sealed partial class PdfDocumentReader
 
     /// <summary>
     /// Margins shared by the text pages: the smallest distances from the paper edges to any text or picture. At the sides
-    /// of a recognized scan only its running text counts (<see cref="MarkScanBody"/>), without a page set far from the others.
+    /// of a recognized scan only its running text counts (<see cref="MarkScanBody"/>), without a page set far from the others;
+    /// at its top a page that starts well above the others doesn't count (it gets a margin of its own).
     /// </summary>
     private static (double Left, double Right, double Top, double Bottom) Margins(List<PageContent> pages)
     {
-        const double Min = 18, Max = 108, Default = 72;
+        const double Min = MinMargin, Max = 108, Default = 72;
         double? left = null, right = null, top = null, bottom = null;
         foreach (var page in pages.Where(p => !p.Scanned && p.Items.Count > 0))
         {
@@ -1064,13 +1082,14 @@ internal sealed partial class PdfDocumentReader
         var text = pages.Where(p => !p.Scanned && p.Items.Count > 0).ToList();
         left = Usual(text.Select(p => p.BodyLeft)) ?? left;
         right = Usual(text.Select(p => p.Width - p.BodyRight)) ?? right;
-        static double? Usual(IEnumerable<double?> edges)
+        top = Usual(text.Select(p => p.ScanTop), TopSpread) ?? top;
+        static double? Usual(IEnumerable<double?> edges, double spread = MaxShift)
         {
             var bodies = edges.OfType<double>().ToList();
             if (bodies.Count == 0)
                 return null;
             var usual = Median(bodies);
-            return bodies.Where(b => b >= usual - MaxShift).Min();
+            return bodies.Where(b => b >= usual - spread).Min();
         }
         static double Clamp(double? value) => Math.Clamp(value ?? Default, Min, Max);
         // Word and 한글 set lines and table rows a little taller than the PDF did: a full page keeps a line of room at
