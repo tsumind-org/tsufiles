@@ -886,7 +886,8 @@ internal sealed partial class PdfDocumentReader
             if (page.ScanTop is not null && page.Items.Any(i => i.IsTable))
             {
                 var height = page.Items.Max(i => i.Top) - page.Items.Min(i => i.Bottom);
-                pageTop = Math.Clamp(page.Height - bottom - height * TableGrowth, MinMargin, pageTop);
+                var tables = page.Items.Where(i => i.IsTable).Sum(i => i.Top - i.Bottom);
+                pageTop = Math.Clamp(page.Height - bottom - height - Math.Min(height * PageGrowth, tables * TableGrowth), MinMargin, pageTop);
             }
             var hpage = new HPage(Hwp(page.Width), Hwp(page.Height), Hwp(left), Hwp(right), Hwp(pageTop), Hwp(bottom), 0, 0, 0);
             var newSection = section is null || section.Page != hpage;
@@ -986,8 +987,14 @@ internal sealed partial class PdfDocumentReader
     /// <summary>The first lines of a scan's pages lie this far apart (points) by the way the sheets went in.</summary>
     private const double TopSpread = 12;
 
-    /// <summary>How much taller Word sets a scanned page with tables: rows of recognized cells take a line more here and there.</summary>
-    private const double TableGrowth = 1.2;
+    /// <summary>How much taller Word sets a scanned page of tables: rows of recognized cells take a line more here and there.</summary>
+    private const double PageGrowth = 0.2;
+
+    /// <summary>
+    /// The most a page grows for the height of its tables. The heading's small one alone moved a full first page up to the
+    /// paper's edge, into its digital signature; forms that are a third tables needed all of <see cref="PageGrowth"/>.
+    /// </summary>
+    private const double TableGrowth = 0.5;
 
     /// <summary>Largest top margin (points) of a recognized scan: a page that starts lower is a short or a chapter's page.</summary>
     private const double MaxTop = 90;

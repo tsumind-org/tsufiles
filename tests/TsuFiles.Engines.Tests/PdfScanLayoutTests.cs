@@ -326,8 +326,11 @@ public class PdfScanLayoutTests(EngineFixture fx) : IClassFixture<EngineFixture>
         Assert.InRange(document.Sections[1].Blocks.OfType<HParagraph>().Last(p => p.PageBreakBefore).Format.Before ?? 0, 11_000, 13_000); // the page that starts lower
     }
 
-    [Fact]
-    public void A_full_scanned_page_with_a_table_starts_higher_so_its_last_lines_stay_on_it()
+    /// <summary>Only the table grows in Word: the small one of a page's heading leaves the page where it is.</summary>
+    [Theory]
+    [InlineData(20, true)]
+    [InlineData(2, false)]
+    public void A_full_scanned_page_starts_higher_by_what_its_table_grows(int rows, bool higher)
     {
         var folder = fx.NewFolder();
         using var bitmap = new SKBitmap(595 * Scale, 842 * Scale);
@@ -336,10 +339,10 @@ public class PdfScanLayoutTests(EngineFixture fx) : IClassFixture<EngineFixture>
         using (var canvas = new SKCanvas(bitmap))
         {
             using var black = new SKPaint { Color = SKColors.Black };
-            foreach (var y in new[] { 70, 100, 130 })
-                canvas.DrawRect(100 * Scale, y * Scale, 400 * Scale, Scale, black);
+            for (var row = 0; row <= rows; row++)
+                canvas.DrawRect(100 * Scale, (70 + 30 * row) * Scale, 400 * Scale, Scale, black);
             foreach (var x in new[] { 100, 300, 500 })
-                canvas.DrawRect(x * Scale, 70 * Scale, Scale, 61 * Scale, black);
+                canvas.DrawRect(x * Scale, 70 * Scale, Scale, (30 * rows + 1) * Scale, black);
         }
         var ruled = SavePng(bitmap, folder, "ruled.png");
         var pdf = new PdfBuilder();
@@ -347,23 +350,55 @@ public class PdfScanLayoutTests(EngineFixture fx) : IClassFixture<EngineFixture>
         {
             pdf.NewPage().Picture(table ? ruled : plain, 0, 0, 595, 842);
             var font = pdf.Font();
-            if (table)
+            for (var row = 0; table && row < rows; row++)
             {
-                pdf.Invisible("Tieu chi", 13, font, 110, 90);
-                pdf.Invisible("Can cu", 13, font, 310, 90);
-                pdf.Invisible("Ket noi", 13, font, 110, 120);
-                pdf.Invisible("Khoan", 13, font, 310, 120);
+                pdf.Invisible("Tieu chi", 13, font, 110, 90 + 30 * row);
+                pdf.Invisible("Can cu", 13, font, 310, 90 + 30 * row);
             }
-            for (var y = table ? 160 : 82; y < 780; y += 18)
+            for (var y = table ? 100 + 30 * rows : 82; y < 780; y += 18)
                 pdf.Invisible(BodyLine, 13, font, 100, y);
         }
 
         var document = PdfDocumentReader.ReadWithOcrLayer(pdf.Save(Path.Combine(folder, "full.pdf")), Path.Combine(folder, "media"), layout: true);
 
-        Assert.Equal(2, document.Sections.Count);
-        Assert.Contains(document.Sections[1].Blocks, b => b is HTable);
+        Assert.Contains(document.Sections[^1].Blocks, b => b is HTable t && t.Rows.Count == rows);
         Assert.InRange(document.Sections[0].Page!.Top, 6_000, 7_500);
-        Assert.InRange(document.Sections[1].Page!.Top, 1_800, 4_000);
+        if (higher)
+            Assert.InRange(document.Sections[^1].Page!.Top, 1_800, 4_000);
+        else
+            Assert.InRange(document.Sections[^1].Page!.Top, 6_000, 7_500);
+    }
+
+    [Fact]
+    public void Frames_around_words_in_a_cell_do_not_hide_the_table()
+    {
+        var folder = fx.NewFolder();
+        using var bitmap = new SKBitmap(595 * Scale, 842 * Scale);
+        bitmap.Erase(new SKColor(250, 249, 245));
+        using (var canvas = new SKCanvas(bitmap))
+        {
+            using var black = new SKPaint { Color = SKColors.Black, Style = SKPaintStyle.Stroke, StrokeWidth = Scale };
+            foreach (var y in new[] { 100, 140, 180 })
+                canvas.DrawLine(60 * Scale, y * Scale, 500 * Scale, y * Scale, black);
+            foreach (var x in new[] { 60, 200, 500 })
+                canvas.DrawLine(x * Scale, 100 * Scale, x * Scale, 180 * Scale, black);
+            // "HỎA TỐC" and "KHẨN" in boxes of their own, clear of the cell's rules.
+            canvas.DrawRect(220 * Scale, 148 * Scale, 90 * Scale, 22 * Scale, black);
+            canvas.DrawRect(340 * Scale, 148 * Scale, 90 * Scale, 22 * Scale, black);
+        }
+        var pdf = new PdfBuilder();
+        pdf.NewPage().Picture(SavePng(bitmap, folder, "frames.png"), 0, 0, 595, 842);
+        var font = pdf.Font();
+        pdf.Invisible("Kieu", 12, font, 70, 125).Invisible("Vi du", 12, font, 210, 125).Invisible("Dau", 12, font, 70, 165)
+            .Invisible("HOA TOC", 12, font, 230, 163).Invisible("KHAN", 12, font, 350, 163);
+
+        var document = PdfDocumentReader.ReadWithOcrLayer(pdf.Save(Path.Combine(folder, "frames.pdf")), Path.Combine(folder, "media"), layout: true);
+
+        var table = Assert.Single(AllBlocks(Assert.Single(document.Sections).Blocks).OfType<HTable>());
+        Assert.Equal((2, 2), (table.Rows.Count, table.ColumnCount));
+        var text = Text(table.Rows[1].Cells[1].Blocks);
+        Assert.Contains("HOA TOC", text);
+        Assert.Contains("KHAN", text);
     }
 
     [Fact]

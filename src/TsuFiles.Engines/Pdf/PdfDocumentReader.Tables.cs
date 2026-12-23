@@ -362,6 +362,36 @@ internal sealed partial class PdfDocumentReader
     private static CellGrid? CellsOf(List<Rule> group, bool scan)
     {
         var extent = Extent(group);
+        if (GridCells(group, scan, extent) is { } grid)
+            return grid;
+        // Words in frames of their own inside the cells ("HỎA TỐC", "THƯỢNG KHẨN") cut L-shaped regions out of them.
+        return scan && WithoutFrames(group, extent) is { } rest ? GridCells(rest, scan, extent) : null;
+    }
+
+    /// <summary>
+    /// The rules of a grid without the frames drawn inside its cells, null when it has none. A frame has a side that ends
+    /// at two rules which end there too, a U: no cell has such a side, as the rules around it go on or meet others. It goes
+    /// with those two rules; the side across goes the same way, unless it lies on a rule of the table.
+    /// </summary>
+    private static List<Rule>? WithoutFrames(List<Rule> group, PdfRectangle extent)
+    {
+        static bool Near(double a, double b) => Math.Abs(a - b) <= EdgeTolerance;
+        var frames = new HashSet<Rule>();
+        foreach (var side in group.Where(r => r.Horizontal))
+        {
+            var ends = group.Where(r => !r.Horizontal && r.Position > extent.Left + EdgeTolerance && r.Position < extent.Right - EdgeTolerance
+                                        && (Near(r.Start, side.Position) || Near(r.End, side.Position))).ToList();
+            foreach (var left in ends.Where(r => Near(r.Position, side.Start)))
+            {
+                if (ends.FirstOrDefault(r => r != left && Near(r.Position, side.End) && Near(r.Start, left.Start) && Near(r.End, left.End)) is { } right)
+                    frames.UnionWith([side, left, right]);
+            }
+        }
+        return frames.Count == 0 ? null : group.Where(r => !frames.Contains(r)).ToList();
+    }
+
+    private static CellGrid? GridCells(List<Rule> group, bool scan, PdfRectangle extent)
+    {
         var horizontal = group.Where(r => r.Horizontal).ToList();
         var vertical = group.Where(r => !r.Horizontal).ToList();
         var xs = Edges(vertical.Select(r => r.Position).Where(x => x > extent.Left && x < extent.Right).Append(extent.Left).Append(extent.Right));

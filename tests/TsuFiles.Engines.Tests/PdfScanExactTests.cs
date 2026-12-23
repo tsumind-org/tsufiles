@@ -106,6 +106,20 @@ public class PdfScanExactTests(EngineFixture fx) : IClassFixture<EngineFixture>
     }
 
     [Fact]
+    public void Upright_print_is_known_on_a_page_that_is_mostly_italic()
+    {
+        IReadOnlyList<double> upright = [0.86, 0.9, 0.88], italic = [1.1, 1.15, 1.2];
+
+        // A page of upright print: its median, a few italic lines or not.
+        Assert.InRange(ScanText.Upright([upright, upright, upright, italic]), 0.86, 0.9);
+        // The first page of a decree: a heading, then a dozen "Căn cứ …" lines in italics.
+        Assert.Equal(0.88, ScanText.Upright([upright, upright, .. Enumerable.Repeat(italic, 12)]));
+        // Italic through and through: what upright print measures at most, so its lines still stand out.
+        Assert.InRange(ScanText.Upright(Enumerable.Repeat(italic, 12)), 0.9, 1.0);
+        Assert.Equal(1, ScanText.Upright([]));
+    }
+
+    [Fact]
     public void Bold_is_measured_against_the_pages_own_print_when_it_is_thin()
     {
         // 59/2023/NĐ-CP at 150 dpi: body lines 0.083-0.105 em, a heading at 0.116 em - bold, though under the usual 0.132.

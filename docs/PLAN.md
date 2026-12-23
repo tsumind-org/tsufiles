@@ -584,8 +584,13 @@ Chủ dự án báo (ảnh Word 14/12, `2324_UBND-VP`): sau khi chuyển sang Wo
       `ScanRules.RemoveSeals` bỏ mực dấu đỏ đè lên chữ đen trước khi OCR (Tesseract coi dấu là hình; ảnh hiển thị giữ nguyên; chữ đỏ thật giữ nguyên);
       `FloatMarks`: dấu/chữ ký đè lên chữ là ảnh nổi, không chiếm đoạn riêng; `IsPartOfPrint` bỏ vết đọc từ dấu thanh; `ScanTop`: lề trên theo số đông trang, trang có chữ ký số ở mép
       giấy có lề riêng, trang bắt đầu thấp hơn giữ chỗ bằng khoảng cách trước; trang có bảng gần đầy bắt đầu cao hơn (`TableGrowth`). Test trong `PdfScanLayoutTests`.
-- [ ] Còn ở scan (đo 23/12): văn bản 30 dư 1 trang (chưa xác định trang nào); chữ ký số đầu trang bị đọc lặp thành chữ rác; "Số: 49/2026/NQ-CP" xuống dòng trong ô;
-      chữ nghiêng của các dòng "Căn cứ" không được nhận.
+- [x] (23/12) **Chữ ký số, chữ nghiêng, bảng có khung chữ trong ô** (4 mục còn lại đo 23/12). Số trang Word khớp giấy cả 4 văn bản: 113-ubnd-hp 4/4, 49/2026 7/7, 64-l 1/1, 30 **76/76** (trước 77).
+      Chữ ký số ở mép giấy không còn đưa vào ảnh OCR (`SignatureLooks`), chép sang PDF kết quả thành annotation ⇒ Word hiện đúng hình; hàng chữ rác của nó trước đó nhập
+      vào bảng quốc hiệu làm lệch cột, nên "Số: 49/2026/NQ-CP" xuống dòng. Trang có thêm ô đánh dấu, trường biểu mẫu hay dấu khác, trang xoay/cắt vẫn đọc như cũ. Chữ trong hình chữ ký số (kể cả số, ngày đóng bằng trường ký) là hình, không tìm kiếm được. Trang đa số chữ nghiêng lấy chuẩn chữ đứng từ các dòng
+      đứng nhất (`ScanText.Upright`). Khung chữ vẽ trong ô ("HỎA TỐC") làm hỏng lưới bảng trang 34 của văn bản 30, là trang dư: bỏ khung rồi dựng lại lưới (`WithoutFrames`).
+      Phần bù chiều cao trang có bảng tính theo bảng (`TableGrowth`), bảng quốc hiệu nhỏ không còn đẩy trang 1 lên mép giấy.
+- [ ] Còn ở scan (đo 23/12): dấu "ĐẾN" đen trắng nằm cạnh tiêu đề làm "NGHỊ ĐỊNH" thành chữ rác (văn bản 30 trang 1); quốc huy đen trắng đầu trang không được giữ (64-l, chỉ mực màu cắt thành ảnh);
+      chữ viết tay trong số và ngày đọc sai; sơ đồ khung (văn bản 30 trang 31, 36) chỉ còn chữ.
 - [ ] Còn ở 59-cp: chữ OCR sai khi chính thân văn bản cũng sai đa số ("chỉ tiết"); cỡ "Chương II" 13,5 thay vì 14 (số thêm vào ước bề rộng).
 
 Nghiệm thu: PDF scan sang Word mở bằng Word (cả giao diện tối) không có text box, chữ đọc được và sửa được, bảng là bảng Word; test tự động.

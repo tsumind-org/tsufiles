@@ -28,6 +28,8 @@
 
 ## Hàng đợi task (làm từ trên xuống)
 
+- [x] 23/12 (tối): **TG6 chữ ký số + chữ nghiêng + bảng có khung trong ô** (nhánh `fix/tg6-bang-nghieng-chu-ky`): số trang Word khớp giấy cả 4 mẫu (4/4, 7/7, 1/1, 76/76). Phần còn ở PLAN TG6.
+      Đo nhanh: OCR một lần ra `%TEMP%\tsft\ocr2` rồi chỉ chạy bước đọc + một phiên Word cho cả thư mục (`~/.cache/tsufiles-do/do2.sh`, ~40-60 giây); `Quit([ref]0)` để Word ẩn không sót lại.
 - [x] 23/12 (chiều): **TG6 lề trên + chữ dưới con dấu** (#399): số trang Word 4/4, 7/7, 1/1, 77/76 (trước 5, 8, 2, 80); chữ dưới dấu đỏ không còn mất. Số đo và phần còn ở PLAN TG6.
       Chủ dự án sắp chuyển máy: script đo cất ở AKB (LES "bộ đo PDF scan sang Word"), văn bản mẫu ở `Downloads\test-tsufiles` phải chép tay, không lên GitHub.
       Rà sâu 13:10: còn 1 vi phạm = Scorecard #28, nay chỉ còn Pillow GHSA-rr9w-vmjp-9cg9 chưa có bản vá (lý do ở THREAT_MODEL 6.1).
