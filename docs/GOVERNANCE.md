@@ -17,7 +17,7 @@ TsuFiles do TsuMIND xây dựng, sở hữu và quản lý, theo mô hình **m�
 
 | Vai trò | Ai | Trách nhiệm |
 | --- | --- | --- |
-| Chủ dự án | TsuMIND (`@tsumind-tsudev`) | Hướng sản phẩm; giữ khoá ký cập nhật; ký và xuất bản bản phát hành; xử lý báo cáo lỗ hổng |
+| Chủ dự án | TsuMIND (`@tsumind-dev`) | Hướng sản phẩm; giữ khoá ký cập nhật; ký và xuất bản bản phát hành; xử lý báo cáo lỗ hổng |
 | Người bảo trì | Nhóm `@tsumind-org/maintainers` | Duyệt PR chạm vùng nhạy cảm ([`.github/CODEOWNERS`](../.github/CODEOWNERS)); phân loại issue; gộp Dependabot |
 | Người đóng góp | Bất kỳ ai gửi PR hoặc issue | Theo CONTRIBUTING.md và [Quy tắc ứng xử](../CODE_OF_CONDUCT.md) |
 
