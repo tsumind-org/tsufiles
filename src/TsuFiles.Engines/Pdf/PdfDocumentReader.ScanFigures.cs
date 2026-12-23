@@ -1,7 +1,7 @@
 // Black drawings on a scanned page: what is print by its colour but not text (PDF scan → Word, TG6).
 //
 //  * Stamps: a small frame of its own beside the title ("CÔNG VĂN ĐẾN / Số / Ngày" with a handwritten number). Tesseract
-//    read its lines into the title next to it, so it is read alone (ScanFrames, TableCellPictures) and goes into the
+//    read its lines into the title next to it, so it is read alone (ScanCells, TableCellPictures) and goes into the
 //    document as the picture it is.
 //  * Diagrams: a frame with frames of their own inside it, each standing free of the others (the layout sketches in a
 //    decree's appendix). Its few words scattered over the page said nothing, and its outer frame became a table.
