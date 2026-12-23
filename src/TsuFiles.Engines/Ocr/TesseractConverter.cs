@@ -267,6 +267,8 @@ public sealed class TesseractConverter : IConverter, IScanDetector
         // Page by page: PDFium draws a page only when one of the Tesseract runs is free, and a page's picture is deleted
         // as soon as its PDF exists, so a 300-page scan never has more than Runs pictures in the work folder.
         var options = new RenderOptions(Dpi: Dpi, WithAnnotations: true, WithFormFill: true, BackgroundColor: SKColors.White);
+        using var source = PdfSharpConverter.Open(step.InputPath, PdfDocumentOpenMode.Import);
+        var signed = scans.Where(p => SignatureLooks.Only(source.Pages[p])).ToHashSet();
         using var free = new SemaphoreSlim(parallel);
         var runs = new List<Task>();
         var done = 0;
@@ -283,7 +285,8 @@ public sealed class TesseractConverter : IConverter, IScanDetector
                 var picture = Path.Combine(scratch, $"p{page}.png");
                 try
                 {
-                    using var bitmap = Conversion.ToImage(bytes, page, null, options);
+                    var shown = signed.Contains(page) ? options with { WithAnnotations = false, WithFormFill = false } : options;
+                    using var bitmap = Conversion.ToImage(bytes, page, null, shown);
                     await using var file = File.Create(picture);
                     bitmap.Encode(file, SKEncodedImageFormat.Png, 100);
                 }
@@ -316,7 +319,6 @@ public sealed class TesseractConverter : IConverter, IScanDetector
 
         // A new document: the pages and the document information come along (not when the preset removes metadata),
         // bookmarks and form fields don't.
-        using var source = PdfSharpConverter.Open(step.InputPath, PdfDocumentOpenMode.Import);
         using var result = new PdfDocument();
         if (!step.Preset.Pdf.RemoveMetadata)
         {
@@ -335,6 +337,11 @@ public sealed class TesseractConverter : IConverter, IScanDetector
                     result.AddPage(source.Pages[page]);
                     continue;
                 }
+                if (signed.Contains(page))
+                {
+                    AddSigned(result, source.Pages[page], Path.Combine(scratch, $"p{page}.pdf"));
+                    continue;
+                }
                 var scan = PdfReader.Open(Path.Combine(scratch, $"p{page}.pdf"), PdfDocumentOpenMode.Import);
                 recognized.Add(scan);
                 result.AddPage(scan.Pages[0]);
@@ -345,6 +352,23 @@ public sealed class TesseractConverter : IConverter, IScanDetector
         {
             recognized.ForEach(d => d.Dispose());
         }
+    }
+
+    /// <summary>
+    /// Adds the recognized page in <paramref name="recognized"/> to <paramref name="result"/>, under the looks of the
+    /// digital signatures of <paramref name="page"/> (<see cref="SignatureLooks"/>).
+    /// </summary>
+    private static void AddSigned(PdfDocument result, PdfPage page, string recognized)
+    {
+        // The page comes along only to bring its annotations over; its content may share resources with other pages.
+        var carrier = result.AddPage(page);
+        var added = result.AddPage();
+        (added.Width, added.Height) = (XUnit.FromPoint(page.MediaBox.Width), XUnit.FromPoint(page.MediaBox.Height));
+        SignatureLooks.Copy(carrier, added);
+        result.Pages.Remove(carrier);
+        using var gfx = XGraphics.FromPdfPage(added);
+        using var scan = XPdfForm.FromFile(recognized);
+        gfx.DrawImage(scan, 0, 0, added.Width.Point, added.Height.Point);
     }
 
     /// <summary>

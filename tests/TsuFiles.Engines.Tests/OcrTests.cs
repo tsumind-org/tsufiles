@@ -203,6 +203,73 @@ public class OcrPagesWithTextTests(EngineFixture fx) : IClassFixture<EngineFixtu
         return path;
     }
 
+    /// <summary>A scan (white paper) with one form field of <paramref name="type"/> whose appearance is a black box at the top left.</summary>
+    private string WithField(string type)
+    {
+        string[] objects =
+        [
+            "<< /Type /Catalog /Pages 2 0 R /AcroForm << /Fields [5 0 R] >> >>",
+            "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+            "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << >> /Annots [5 0 R] >>",
+            "<< /Length 0 >>\nstream\n\nendstream",
+            $"<< /Type /Annot /Subtype /Widget /FT /{type} /T (Signature1) /F 132 /Rect [20 780 120 830] /P 3 0 R /AP << /N 6 0 R >> >>",
+            "<< /Type /XObject /Subtype /Form /BBox [0 0 100 50] /Resources << >> /Length 20 >>\nstream\n0 g 0 0 100 50 re f \nendstream",
+        ];
+        var pdf = new StringBuilder("%PDF-1.4\n");
+        var offsets = new List<int>();
+        for (var i = 0; i < objects.Length; i++)
+        {
+            offsets.Add(pdf.Length);
+            pdf.Append($"{i + 1} 0 obj\n{objects[i]}\nendobj\n");
+        }
+        var xref = pdf.Length;
+        pdf.Append($"xref\n0 {objects.Length + 1}\n0000000000 65535 f \n");
+        foreach (var offset in offsets)
+            pdf.Append($"{offset:D10} 00000 n \n");
+        pdf.Append($"trailer\n<< /Size {objects.Length + 1} /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF\n");
+        var path = Path.Combine(fx.NewFolder(), "field.pdf");
+        File.WriteAllBytes(path, Encoding.Latin1.GetBytes(pdf.ToString()));
+        return path;
+    }
+
+    [Theory]
+    [InlineData("Sig", false)] // a digital signature is not read, and stays on the page
+    [InlineData("Tx", true)] // a filled field is part of the form's text
+    public async Task Only_signatures_are_left_out_of_what_is_read(string type, bool read)
+    {
+        var folder = fx.NewFolder();
+        var output = Path.Combine(folder, "out.pdf");
+        var preset = new Preset { TargetFormat = "pdf" };
+        var step = new ConversionStep(WithField(type), "pdf", "pdf", preset, new HwpxAssert.FixedPath(output), folder);
+        var shown = false;
+
+        await TesseractConverter.RecognizePdfAsync(step, folder, output, 1, (picture, page, _) =>
+        {
+            using var bitmap = SkiaSharp.SKBitmap.Decode(Path.Combine(folder, picture));
+            shown = bitmap.GetPixel(70 * 300 / 72, (842 - 805) * 300 / 72).Red < 100;
+            var recognized = new PdfBuilder().NewPage();
+            recognized.Invisible("Nghi quyet", 12, recognized.Font(), 100, 200).Save(Path.Combine(folder, page + ".pdf"));
+            return Task.CompletedTask;
+        }, null, TestContext.Current.CancellationToken);
+
+        Assert.Equal(read, shown);
+        using var result = UglyToad.PdfPig.PdfDocument.Open(output);
+        var added = Assert.Single(result.GetPages());
+        Assert.Contains("Nghi", added.Text);
+        var looks = added.GetAnnotations().ToList();
+        if (read)
+        {
+            Assert.Empty(looks);
+            return;
+        }
+        var look = Assert.Single(looks);
+        Assert.True(look.HasNormalAppearance);
+        Assert.Equal(UglyToad.PdfPig.Annotations.AnnotationType.Stamp, look.Type);
+        Assert.Equal(780, look.Rectangle.Bottom, 1);
+        using var drawn = PDFtoImage.Conversion.ToImage(File.ReadAllBytes(output), 0, null, new PDFtoImage.RenderOptions(Dpi: 72, WithAnnotations: true));
+        Assert.True(drawn.GetPixel(70, 842 - 805).Red < 100);
+    }
+
     [Fact]
     public void A_scan_with_only_a_stamp_is_recognized()
     {

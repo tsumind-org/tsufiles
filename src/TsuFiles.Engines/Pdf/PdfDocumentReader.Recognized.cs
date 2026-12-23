@@ -56,8 +56,7 @@ internal sealed partial class PdfDocumentReader
             // Italic leans relative to the page's own print: a scan turned a little leans every line alike.
             static IEnumerable<int> Leaning(List<int> line, List<TextWord> words, Dictionary<int, (double Stroke, double Slant)> strokes) =>
                 line.Where(i => strokes.ContainsKey(i) && !words[i].Text.Any(c => c is '/' or '\\' or '-' or '\u2013' or '\u2014'));
-            var pageSlants = lines.SelectMany(l => Leaning(l, words, strokes)).Select(i => strokes[i].Slant).Order().ToList();
-            var upright = pageSlants.Count == 0 ? 1 : pageSlants[pageSlants.Count / 2];
+            var upright = ScanText.Upright(lines.Select(l => Leaning(l, words, strokes).Select(i => strokes[i].Slant).ToList()));
 
             // Each line's size (regular face) and stroke in ems, then the page's usual stroke from its longer lines.
             double? Measured(List<int> line, FontMeasure measure)
@@ -272,6 +271,30 @@ internal static class ScanText
         var body = lines.Where(l => l.Words >= 4 && l.Stroke is not null).Select(l => l.Stroke!.Value).Order().ToList();
         return body.Count >= BodyLines ? Math.Min(BoldStroke, BoldOverBody * body[body.Count / 2]) : BoldStroke;
     }
+
+    /// <summary>
+    /// The usual <see cref="Slant"/> of a page's upright print, given that of each line's words: their median. Where
+    /// that is an italic one - the first page of a decree with a dozen "Căn cứ …" lines - no line stood out as italic any
+    /// more; there it is that of the most upright tenth of the lines, and never more than upright print measures.
+    /// </summary>
+    public static double Upright(IEnumerable<IReadOnlyList<double>> lines)
+    {
+        var slants = lines.Where(l => l.Count > 0).ToList();
+        if (slants.Count == 0)
+            return 1;
+        var all = slants.SelectMany(l => l).Order().ToList();
+        var usual = all[all.Count / 2];
+        if (usual <= ItalicFrom)
+            return usual;
+        var medians = slants.Where(l => l.Count >= 2).Select(l => l.Order().ElementAt(l.Count / 2)).Order().ToList();
+        return medians.Count == 0 ? usual : Math.Min(medians[medians.Count / 10], MostUpright);
+    }
+
+    /// <summary>A page whose usual slant is above this is mostly italic: between upright print (0.82-0.92) and italic (1.07-1.21).</summary>
+    private const double ItalicFrom = 1;
+
+    /// <summary>The largest slant of upright print, with room for a scan turned a little.</summary>
+    private const double MostUpright = 0.95;
 
     /// <summary>
     /// Italic print leans about 12° (a shear of 0.21): undone, its vertical strokes stack into sharp columns. The ratio
