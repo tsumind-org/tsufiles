@@ -882,6 +882,12 @@ internal sealed partial class PdfDocumentReader
             // A scan's page that starts above the others (a digital signature's lines over the first page's head) has a
             // margin of its own: it would move the text of every page up to the paper's edge.
             var pageTop = page.ScanTop is { } scanTop && scanTop < top - 2 ? Math.Max(MinMargin, scanTop) : top;
+            // A full page with tables starts higher by what it is likely to grow, or its last lines go to a page of their own.
+            if (page.ScanTop is not null && page.Items.Any(i => i.IsTable))
+            {
+                var height = page.Items.Max(i => i.Top) - page.Items.Min(i => i.Bottom);
+                pageTop = Math.Clamp(page.Height - bottom - height * TableGrowth, MinMargin, pageTop);
+            }
             var hpage = new HPage(Hwp(page.Width), Hwp(page.Height), Hwp(left), Hwp(right), Hwp(pageTop), Hwp(bottom), 0, 0, 0);
             var newSection = section is null || section.Page != hpage;
             if (newSection)
@@ -956,7 +962,7 @@ internal sealed partial class PdfDocumentReader
             }
 
             // A table cannot start a page in every format: a tiny empty paragraph before it carries the page break.
-            var lower = page.ScanTop - top is { } points and > TopSpread ? Hwp(points) : 0;
+            var lower = page.ScanTop - pageTop is { } points and > TopSpread && pageTop == top ? Hwp(points) : 0;
             if ((!newSection || lower > 0) && blocks[first] is HTable)
                 blocks.Insert(first, new HParagraph { MarkFormat = new HCharFormat(Size: 100) });
             if (!newSection && blocks[first] is HParagraph startOfPage)
@@ -979,6 +985,9 @@ internal sealed partial class PdfDocumentReader
 
     /// <summary>The first lines of a scan's pages lie this far apart (points) by the way the sheets went in.</summary>
     private const double TopSpread = 12;
+
+    /// <summary>How much taller Word sets a scanned page with tables: rows of recognized cells take a line more here and there.</summary>
+    private const double TableGrowth = 1.2;
 
     /// <summary>Largest top margin (points) of a recognized scan: a page that starts lower is a short or a chapter's page.</summary>
     private const double MaxTop = 90;

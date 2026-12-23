@@ -327,6 +327,46 @@ public class PdfScanLayoutTests(EngineFixture fx) : IClassFixture<EngineFixture>
     }
 
     [Fact]
+    public void A_full_scanned_page_with_a_table_starts_higher_so_its_last_lines_stay_on_it()
+    {
+        var folder = fx.NewFolder();
+        using var bitmap = new SKBitmap(595 * Scale, 842 * Scale);
+        bitmap.Erase(new SKColor(250, 249, 245));
+        var plain = SavePng(bitmap, folder, "plain.png");
+        using (var canvas = new SKCanvas(bitmap))
+        {
+            using var black = new SKPaint { Color = SKColors.Black };
+            foreach (var y in new[] { 70, 100, 130 })
+                canvas.DrawRect(100 * Scale, y * Scale, 400 * Scale, Scale, black);
+            foreach (var x in new[] { 100, 300, 500 })
+                canvas.DrawRect(x * Scale, 70 * Scale, Scale, 61 * Scale, black);
+        }
+        var ruled = SavePng(bitmap, folder, "ruled.png");
+        var pdf = new PdfBuilder();
+        foreach (var table in new[] { false, false, true })
+        {
+            pdf.NewPage().Picture(table ? ruled : plain, 0, 0, 595, 842);
+            var font = pdf.Font();
+            if (table)
+            {
+                pdf.Invisible("Tieu chi", 13, font, 110, 90);
+                pdf.Invisible("Can cu", 13, font, 310, 90);
+                pdf.Invisible("Ket noi", 13, font, 110, 120);
+                pdf.Invisible("Khoan", 13, font, 310, 120);
+            }
+            for (var y = table ? 160 : 82; y < 780; y += 18)
+                pdf.Invisible(BodyLine, 13, font, 100, y);
+        }
+
+        var document = PdfDocumentReader.ReadWithOcrLayer(pdf.Save(Path.Combine(folder, "full.pdf")), Path.Combine(folder, "media"), layout: true);
+
+        Assert.Equal(2, document.Sections.Count);
+        Assert.Contains(document.Sections[1].Blocks, b => b is HTable);
+        Assert.InRange(document.Sections[0].Page!.Top, 6_000, 7_500);
+        Assert.InRange(document.Sections[1].Page!.Top, 1_800, 4_000);
+    }
+
+    [Fact]
     public void Accents_read_as_a_line_of_their_own_are_dropped()
     {
         var folder = fx.NewFolder();

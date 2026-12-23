@@ -28,7 +28,7 @@
 
 ## Hàng đợi task (làm từ trên xuống)
 
-- [ ] 23/12 (13:30): **TG6 lề trên + chữ dưới con dấu** ĐANG LÀM, nhánh `fix/tg6-le-tren-dau-scan` (PR nháp, CHƯA chạy test, chưa gộp). Tiến độ và việc còn lại ở PLAN TG6.
+- [x] 23/12 (chiều): **TG6 lề trên + chữ dưới con dấu** (#399): số trang Word 4/4, 7/7, 1/1, 77/76 (trước 5, 8, 2, 80); chữ dưới dấu đỏ không còn mất. Số đo và phần còn ở PLAN TG6.
       Chủ dự án sắp chuyển máy: script đo cất ở AKB (LES "bộ đo PDF scan sang Word"), văn bản mẫu ở `Downloads\test-tsufiles` phải chép tay, không lên GitHub.
       Rà sâu 13:10: còn 1 vi phạm = Scorecard #28, nay chỉ còn Pillow GHSA-rr9w-vmjp-9cg9 chưa có bản vá (lý do ở THREAT_MODEL 6.1).
 - [x] 23/12 (chiều): **TG6 lề phải trang scan** (`BodyRight`, `KeepScanWidth`), số đo ở PLAN TG6. Máy đo dựng lại: `%TEMP%\tsft` (`app` = portable 26.12.2301 + `TsuFiles.Engines.dll`
