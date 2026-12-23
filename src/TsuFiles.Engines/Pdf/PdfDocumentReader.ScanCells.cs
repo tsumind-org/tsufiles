@@ -13,7 +13,8 @@ internal sealed partial class PdfDocumentReader
 {
     /// <summary>
     /// The boxes (pixels, up to the middle of the rules around them) of the table cells on <paramref name="picture"/>, a
-    /// page scanned at <paramref name="dpi"/>: one list per table, row by row. Empty without ruled tables.
+    /// page scanned at <paramref name="dpi"/>: one list per table, row by row. Empty without ruled tables. A stamp's frame
+    /// standing alone (<see cref="StampFrames"/>) is a table of one cell: read with the page, its lines run into the title beside it.
     /// </summary>
     internal static List<List<SKRectI>> ScanCells(SKBitmap picture, double dpi)
     {
@@ -35,6 +36,11 @@ internal sealed partial class PdfDocumentReader
                 continue;
             tables.Add(extent);
             result.Add([.. grid.Cells.OrderBy(c => c.Row).ThenBy(c => c.Column).Select(c => Pixels(c.Bounds))]);
+        }
+        foreach (var stamp in StampFrames(FreeFrames(rules)).Where(s => !tables.Any(t => Overlaps(t, s))))
+        {
+            tables.Add(stamp);
+            result.Add([Pixels(stamp)]);
         }
         return result;
 

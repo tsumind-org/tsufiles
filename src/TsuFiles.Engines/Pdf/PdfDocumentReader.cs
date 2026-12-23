@@ -388,13 +388,13 @@ internal sealed partial class PdfDocumentReader
 
         // A recognized scan in a document: its tables' rules, its seals and signatures and its words' look come from its pixels.
         List<Rule>? scanRules = null;
-        List<Item> marks = [];
+        List<Item> marks = [], diagrams = [];
         if (_layout && _ocrLayer && words.Any(w => w.Recognized))
-            (scanRules, marks) = ReadScan(content, words);
+            (scanRules, marks, diagrams) = ReadScan(content, words);
 
         // Plain text (TXT, page texts for slides) keeps table cells as paragraphs in reading order.
         var tables = _textOnly ? [] : RuledTables(page.Paths, words, scanRules);
-        var pictures = _textOnly ? [] : Pictures(page, content).Concat(marks).ToList();
+        var pictures = _textOnly ? [] : Pictures(page, content).Concat(marks).Concat(diagrams).ToList();
         // Documents (DOCX, HWPX, ODT): blocks of text side by side become tables without borders (found before tabbed
         // rows are joined: "Nơi nhận:" and the signer's title are two blocks, not a row with a tab), and the annotation
         // layer (signatures, seals, the stamped number of a signed document) floats in front of the text.

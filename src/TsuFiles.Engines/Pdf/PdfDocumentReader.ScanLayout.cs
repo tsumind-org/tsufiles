@@ -24,13 +24,16 @@ internal sealed partial class PdfDocumentReader
 {
     /// <summary>
     /// Reads the scan behind the recognized words of a page: sizes and weighs the words in <paramref name="words"/>
-    /// and returns the rules of its tables and the pictures of its seals and signatures.
+    /// and returns the rules of its tables, the pictures of its seals, signatures and stamps (which may lie across text) and
+    /// those of its diagrams.
     /// </summary>
-    private (List<Rule> Rules, List<Item> Marks) ReadScan(PageContent content, List<TextWord> words)
+    private (List<Rule> Rules, List<Item> Marks, List<Item> Diagrams) ReadScan(PageContent content, List<TextWord> words)
     {
         using var bitmap = Render(content.Index, annotations: false);
         var rules = ScanRules.Find(bitmap, content.Width, content.Height);
         RemoveRuleBars(words);
+        var paperRules = rules.ToList();
+        var (diagrams, stamps) = TakeFigures(rules, words, content);
         using var original = bitmap.Copy();
         var strokes = RecognizedWords.Clean(bitmap, words, content.Width, content.Height);
         RecognizedWords.Size(words, strokes, bold => _fonts.Get(FallbackFont, bold, false));
@@ -51,8 +54,20 @@ internal sealed partial class PdfDocumentReader
         // Seals and signatures: what is left in colour. A word printed in the mark's colour inside it is part of it (the
         // "CÔNG VĂN ĐẾN" stamp with its handwritten number) and goes with the picture; black words across it stay text.
         var marks = new List<Item>();
-        foreach (var bounds in ScanRules.Marks(bitmap, content.Width, content.Height))
+        var figures = diagrams.Concat(stamps).ToList();
+        var black = ScanRules.BlackMarks(bitmap, content.Width, content.Height, paperRules)
+            .Where(b => figures.All(f => Intersection(f, b) <= 0)).ToList();
+        foreach (var colour in ScanRules.Marks(bitmap, content.Width, content.Height))
         {
+            if (figures.Any(f => Intersection(f, colour) >= 0.5 * Area(colour)))
+                continue;
+            // A black signature that runs through the seal goes with it, whole.
+            var bounds = colour;
+            foreach (var part in black.Where(b => Intersection(b, colour) > 0).ToList())
+            {
+                bounds = Union(bounds, part);
+                black.Remove(part);
+            }
             if (CropMark(original, bitmap, bounds, content) is not { } path)
                 continue;
             marks.Add(new Item { PicturePath = path, PictureBounds = bounds });
@@ -66,7 +81,18 @@ internal sealed partial class PdfDocumentReader
         }
         foreach (var i in drop.OrderDescending())
             words.RemoveAt(i);
-        return (rules, marks);
+        // Black ink on see-through paper would be lost on a dark page: these keep white paper where no text lies in them.
+        foreach (var bounds in black)
+        {
+            var free = words.All(w => Intersection(bounds, new PdfRectangle(w.Left, w.Bottom, w.Right, w.Top)) <= 0);
+            if (CropMark(original, bitmap, bounds, content, paper: free) is { } path)
+                marks.Add(new Item { PicturePath = path, PictureBounds = bounds });
+        }
+        List<Item> Whole(List<PdfRectangle> boxes) => boxes.Select(b => Grown(b, 2))
+            .Select(b => new Item { PicturePath = CropMark(original, original, b, content, paper: true), PictureBounds = b })
+            .Where(i => i.PicturePath is not null).ToList();
+        marks.AddRange(Whole(stamps));
+        return (rules, marks, Whole(diagrams));
     }
 
     /// <summary>A tiny recognized word inside the box of a much larger one: accents or feet of its letters, read once more.</summary>
@@ -85,18 +111,23 @@ internal sealed partial class PdfDocumentReader
     /// </summary>
     private static void FloatMarks(PageContent page, List<RuledTable> tables, List<Item> marks)
     {
-        const double Beside = 3; // points a mark and a line must share to be on one height
         foreach (var mark in marks)
         {
             var box = mark.PictureBounds!.Value;
-            bool Shares(double bottom, double top) => Math.Min(top, box.Top) - Math.Max(bottom, box.Bottom) > Beside;
+            bool Meets(double bottom, double top) => Math.Min(top, box.Top) - Math.Max(bottom, box.Bottom) > 3;
+            // The foot of an emblem over a body's name reaches the line in the next column: that line is not beside it.
+            bool Beside(TextWord w) => Meets(w.Bottom, w.Top)
+                && (w.Right > box.Left && w.Left < box.Right || w.Bottom >= box.Bottom && w.Top <= box.Top
+                    || Math.Min(w.Top, box.Top) - Math.Max(w.Bottom, box.Bottom) > 0.2 * box.Height);
             if (tables.SelectMany(t => t.Cells).FirstOrDefault(c => c.Pictures.Contains(mark)) is { } cell)
             {
-                if (!cell.Words.Any(w => Shares(w.Bottom, w.Top)))
+                if (!cell.Words.Any(Beside))
                     continue;
                 cell.Pictures.Remove(mark);
             }
-            else if (page.Items.Any(i => i.IsTable ? Shares(i.Bottom, i.Top) : i.Lines.Any(l => Shares(l.Bottom, l.Top))))
+            else if (page.Items.Any(i => i.Table is { } table
+                ? table.Layout ? table.Cells.Any(c => c.Words.Any(Beside)) : Meets(i.Bottom, i.Top)
+                : i.Lines.Any(l => l.Words.Any(Beside))))
             {
                 page.Items.Remove(mark);
             }
@@ -196,7 +227,8 @@ internal sealed partial class PdfDocumentReader
     /// signature), on transparent paper. <paramref name="cleaned"/> is the scan with the recognized words painted out:
     /// where it differs from <paramref name="page"/> in neutral ink, a black word was, which stays text.
     /// </summary>
-    private string? CropMark(SKBitmap page, SKBitmap cleaned, PdfRectangle bounds, PageContent content)
+    /// <param name="paper">White paper instead of transparent.</param>
+    private string? CropMark(SKBitmap page, SKBitmap cleaned, PdfRectangle bounds, PageContent content, bool paper = false)
     {
         var scaleX = page.Width / content.Width;
         var scaleY = page.Height / content.Height;
@@ -217,7 +249,7 @@ internal sealed partial class PdfDocumentReader
                 var at = (rect.Top + y) * page.Width + rect.Left + x;
                 var c = source[at];
                 var blackWord = after[at] != c && !ScanRules.IsColourInk(c);
-                pixels[y * rect.Width + x] = ScanRules.IsInk(c) && !blackWord ? c : SKColors.Transparent;
+                pixels[y * rect.Width + x] = ScanRules.IsInk(c) && !blackWord ? c : paper ? SKColors.White : SKColors.Transparent;
             }
         }
         part.Pixels = pixels;
@@ -411,6 +443,46 @@ internal sealed partial class PdfDocumentReader
                 result.Add(new PdfRectangle(
                     Math.Max(0, (box.Left - pad) / scaleX), Math.Max(0, height - (box.Bottom + pad) / scaleY),
                     Math.Min(width, (box.Right + pad) / scaleX), Math.Min(height, height - (box.Top - pad) / scaleY)));
+            }
+            return result;
+        }
+
+        /// <summary>Largest black mark (points across): a signature with a long last stroke.</summary>
+        private const double MaxBlackMark = 330;
+
+        /// <summary>Ink this close (points) to the paper's edge is the scanner's: a shadow, a punched hole.</summary>
+        private const double PaperEdge = 12;
+
+        /// <summary>
+        /// The black drawings left on <paramref name="bitmap"/> once the words are painted out and <paramref name="rules"/>
+        /// passed over: the national emblem, a seal or signature of a black-and-white scan. Boxes in points.
+        /// </summary>
+        public static List<PdfRectangle> BlackMarks(SKBitmap bitmap, double width, double height, List<Rule> rules)
+        {
+            var (w, h) = (bitmap.Width, bitmap.Height);
+            var (scaleX, scaleY) = (w / width, h / height);
+            var pixels = bitmap.Pixels;
+            foreach (var rule in rules)
+            {
+                // A rule leans by up to a hundredth of its length.
+                var (reachX, reachY) = rule.Horizontal ? (1.0, rule.Thickness + 0.01 * rule.Length + 1) : (rule.Thickness + 0.01 * rule.Length + 1, 1.0);
+                var (left, right) = rule.Horizontal ? (rule.Start, rule.End) : (rule.Position, rule.Position);
+                var (bottom, top) = rule.Horizontal ? (rule.Position, rule.Position) : (rule.Start, rule.End);
+                for (var y = Math.Max(0, (int)((height - top - reachY) * scaleY)); y <= Math.Min(h - 1, (int)((height - bottom + reachY) * scaleY)); y++)
+                {
+                    for (var x = Math.Max(0, (int)((left - reachX) * scaleX)); x <= Math.Min(w - 1, (int)((right + reachX) * scaleX)); x++)
+                        pixels[y * w + x] = SKColors.White;
+                }
+            }
+            var result = new List<PdfRectangle>();
+            foreach (var (box, ink) in Clusters(pixels, w, h, IsRuleInk))
+            {
+                var bounds = new PdfRectangle(box.Left / scaleX, height - box.Bottom / scaleY, box.Right / scaleX, height - box.Top / scaleY);
+                if (Math.Min(bounds.Width, bounds.Height) < MinMark || Math.Max(bounds.Width, bounds.Height) > MaxBlackMark
+                    || ink < 0.03 * box.Width * box.Height
+                    || bounds.Left < PaperEdge || bounds.Bottom < PaperEdge || bounds.Right > width - PaperEdge || bounds.Top > height - PaperEdge)
+                    continue;
+                result.Add(bounds);
             }
             return result;
         }
