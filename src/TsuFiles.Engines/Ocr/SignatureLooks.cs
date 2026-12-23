@@ -28,8 +28,15 @@ internal static class SignatureLooks
         if (page.Elements.GetInteger("/Rotate") % 360 != 0 || sheet.X1 != 0 || sheet.Y1 != 0
             || !crop.IsZero && (crop.X1 != 0 || crop.Y1 != 0 || crop.X2 != sheet.X2 || crop.Y2 != sheet.Y2))
             return false;
-        var shown = Annotations(page).Where(IsShown).ToList();
-        return shown.Count > 0 && shown.All(IsSignature);
+        try
+        {
+            var shown = Annotations(page).Where(IsShown).ToList();
+            return shown.Count > 0 && shown.All(IsSignature);
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or ArgumentException or NullReferenceException or InvalidCastException)
+        {
+            return false; // a broken annotation dictionary: the page is read as it looks
+        }
     }
 
     /// <summary>

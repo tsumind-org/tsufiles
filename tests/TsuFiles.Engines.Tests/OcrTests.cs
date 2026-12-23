@@ -206,7 +206,7 @@ public class OcrPagesWithTextTests(EngineFixture fx) : IClassFixture<EngineFixtu
     }
 
     /// <summary>A scan (white paper) with one form field of <paramref name="type"/> whose appearance is a black box at the top left.</summary>
-    private string WithField(string type)
+    private string WithField(string type, string flags)
     {
         string[] objects =
         [
@@ -214,7 +214,7 @@ public class OcrPagesWithTextTests(EngineFixture fx) : IClassFixture<EngineFixtu
             "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
             "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << >> /Annots [5 0 R] >>",
             "<< /Length 0 >>\nstream\n\nendstream",
-            $"<< /Type /Annot /Subtype /Widget /FT /{type} /T (Signature1) /F 132 /Rect [20 780 120 830] /P 3 0 R /AP << /N 6 0 R >> >>",
+            $"<< /Type /Annot /Subtype /Widget /FT /{type} /T (Signature1) /F {flags} /Rect [20 780 120 830] /P 3 0 R /AP << /N 6 0 R >> >>",
             "<< /Type /XObject /Subtype /Form /BBox [0 0 100 50] /Resources << >> /Length 20 >>\nstream\n0 g 0 0 100 50 re f \nendstream",
         ];
         var pdf = new StringBuilder("%PDF-1.4\n");
@@ -235,14 +235,15 @@ public class OcrPagesWithTextTests(EngineFixture fx) : IClassFixture<EngineFixtu
     }
 
     [Theory]
-    [InlineData("Sig", false)] // a digital signature is not read, and stays on the page
-    [InlineData("Tx", true)] // a filled field is part of the form's text
-    public async Task Only_signatures_are_left_out_of_what_is_read(string type, bool read)
+    [InlineData("Sig", "132", false)] // a digital signature is not read, and stays on the page
+    [InlineData("Tx", "132", true)] // a filled field is part of the form's text
+    [InlineData("Sig", "(broken)", true)] // a broken annotation: the page is read as it looks
+    public async Task Only_signatures_are_left_out_of_what_is_read(string type, string flags, bool read)
     {
         var folder = fx.NewFolder();
         var output = Path.Combine(folder, "out.pdf");
         var preset = new Preset { TargetFormat = "pdf" };
-        var step = new ConversionStep(WithField(type), "pdf", "pdf", preset, new HwpxAssert.FixedPath(output), folder);
+        var step = new ConversionStep(WithField(type, flags), "pdf", "pdf", preset, new HwpxAssert.FixedPath(output), folder);
         var shown = false;
 
         await TesseractConverter.RecognizePdfAsync(step, folder, output, 1, (picture, page, _) =>
