@@ -8,8 +8,8 @@
 
 > ADR-0014 bộ quy ước mục 2.5-2.6 (phiếu KN9R, phân nhóm 03/12/2026). Nhóm A agent tự làm, không ghi ở đây. Mỗi dòng: việc - rủi ro - lệnh.
 
-- [ ] **A - tài khoản GitHub (23/12, 19:43)**: tài khoản agent (ID 291851597) đổi login `tsumind-tsudev` thành `tsumind-dev` lúc ~19:41; 2 phút sau có tài khoản MỚI (ID 372738657) mang tên cũ.
-      `kiem-tai-khoan-may.sh` không đạt nên agent dừng ghi GitHub. 👤 xác nhận tài khoản mới là của mình, rồi cập nhật `tai-khoan-may.tsv`. Nhánh `docs/dong-phase-url1` chưa đẩy.
+- [ ] **A - tài khoản GitHub (23/12)**: chủ dự án xác nhận đổi `tsumind-tsudev` thành `tsumind-dev` (ID 291851597 giữ nguyên); tên cũ do một tổ chức của chủ dự án giữ. Kế hoạch toàn hệ: phiếu `HD-0251` ở
+      tsumind-standards. Chờ bước 1 của phiếu (sổ `tai-khoan-may.tsv`) rồi mới đẩy nhánh `docs/dong-phase-url1`, sửa phần tsufiles (bước 4) và `akb sync`.
 - [ ] **C - token**: `WINGET_TOKEN` hết hạn 16/01/2027 (đã ghi sổ hạn, nhắc từ 02/01); winget nộp microsoft/winget-pkgs#507801 chờ moderator (DP-0006). 18/12/2026 tạo token CI thay `tsufiles-ci-20261202` (hết 01/01/2027,
       ADR-0003). Rủi ro: không có thì không lên winget / CI deploy dừng sau 01/01.
 - [ ] **C - tầng 1 Cloudflare**: `~/.config/tsumind/cloudflare-tsumind-workers.env` (dự phòng khi CI hỏng; tầng 0 Environment `production`
