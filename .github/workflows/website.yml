@@ -153,4 +153,11 @@ jobs:
             [ "$lan" = 4 ] && exit 1
             sleep 20
           done
-          python3 -I ../.standards/scripts/quet-lien-ket-web.py files.tsumind.com
+          # Mã 2 = không đọc được trang (429, 5xx, mạng): thử lại. Mã 1 = có vi phạm: đỏ ngay.
+          for lan in 1 2 3; do
+            ma=0
+            python3 -I ../.standards/scripts/quet-lien-ket-web.py files.tsumind.com || ma=$?
+            [ "$ma" = 2 ] || break
+            sleep 20
+          done
+          exit "$ma"
