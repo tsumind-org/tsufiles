@@ -29,6 +29,7 @@
 
 ## Hàng đợi task (làm từ trên xuống)
 
+- [ ] 23/12 (đêm): **Phát hành `26.12.2302`** (BuildNumber 9, `required`), checklist ở PLAN R10. Cần 👤 ký 2 tệp SHA256SUMS trên bản nháp.
 - [x] 23/12 (tối): **Phase URL1** (HD-0245): trang website dùng đường dẫn tiếng Anh, 20 dạng đường dẫn cũ 301 thẳng (nguồn `website/src/lib/duong-dan-cu.mjs`), `/bao-mat/` gộp vào `/security/`. App trỏ địa chỉ mới từ bản phát hành kế.
       GỘP #406, production ĐẠT. Trên Linux 13 test `SetupStartTests` đỏ sẵn vì dựng đường dẫn kiểu Windows (`app\...`): lấy `build-core` ở CI làm chuẩn.
       Nhãn app theo `ui-terms.vi.json` xong ở #409 (có cổng CI).

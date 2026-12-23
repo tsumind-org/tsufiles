@@ -29,11 +29,19 @@ internal sealed partial class PdfDocumentReader
     private const int MaxDiagramWords = 60, MaxStampWords = 20;
 
     /// <summary>
+    /// More rules than this are a pattern or a picture made to keep the reader busy, not frames: every pair is compared
+    /// against every upright rule, which took 26 s for the 8,600 dashes of one A4 page.
+    /// </summary>
+    private const int MaxFrameRules = 2000;
+
+    /// <summary>
     /// The frames that stand alone: four rules that all end at the corners. A table's cells have none, as the rules around
     /// them go on; a table's own outline is one.
     /// </summary>
     private static List<PdfRectangle> FreeFrames(List<Rule> rules)
     {
+        if (rules.Count > MaxFrameRules)
+            return [];
         static bool Near(double a, double b) => Math.Abs(a - b) <= CornerTolerance;
         var vertical = rules.Where(r => !r.Horizontal).ToList();
         var horizontal = rules.Where(r => r.Horizontal).ToList();

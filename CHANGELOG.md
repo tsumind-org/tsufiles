@@ -14,6 +14,28 @@ repeat; a language without lines shows the English ones):
 - `recommended`: bug fixes. The card shows once per version.
 - `optional`: new features only. No card, the sidebar button only.
 
+## 26.12.2302
+
+<!-- update
+level: required
+vi: Sửa lỗi mất chữ khi chuyển PDF scan sang Word, ở chỗ chữ nằm dưới con dấu đỏ và tiêu đề cạnh dấu treo đen
+vi: PDF scan sang Word: giữ quốc huy, con dấu, chữ ký và sơ đồ thành ảnh; lề và số trang sát bản giấy hơn
+-->
+
+### Chi tiết (tiếng Việt)
+
+- PDF scan sang Word (cần Tesseract OCR):
+  - **Giữ được chữ nằm dưới con dấu đỏ** (trước đây có thể mất cả dòng); tiêu đề nằm cạnh dấu treo đen ở đầu trang nay là chữ sửa được. Bản sửa này có
+    tác dụng cả khi tạo PDF tìm kiếm được. Nếu đã chuyển bản scan có con dấu bằng bản trước, hãy chuyển lại từ bản scan gốc.
+  - Quốc huy, con dấu, chữ ký, mã QR đen trắng, dấu "CÔNG VĂN ĐẾN" và sơ đồ khung được giữ thành ảnh. Chữ nằm trong các hình này không sửa được trong Word.
+  - Hình chữ ký số được giữ nguyên, không còn làm lệch khối quốc hiệu và số văn bản. Chữ trong hình đó (người ký, thời gian ký) không sửa hay tìm kiếm được.
+  - Lề trên, lề phải và tiêu đề căn giữa sát trang giấy hơn, nên ít bị dôi trang.
+  - Bảng: ô có khung chữ bên trong không còn làm hỏng cả bảng; hàng số cột "(1) (2) (3)" đọc đúng hơn; khung đơn quanh chữ thành bảng một ô.
+  - Trang có nhiều chữ nghiêng (như các dòng "Căn cứ ..."): chữ nghiêng nay được giữ nghiêng.
+  - Chữ viết tay và chữ dưới con dấu, nhất là dấu đen, vẫn có thể sai hoặc thiếu; hãy soát lại với bản gốc.
+- Câu chữ trong ứng dụng thống nhất hơn ("Huỷ", "Xoá", "Tải về"); hộp hỏi dùng nút "Xác nhận", hộp chỉ báo tin dùng nút "Đóng".
+- Liên kết tải về và góp ý trỏ tới địa chỉ mới của files.tsumind.com; địa chỉ cũ vẫn mở được.
+
 ## 26.12.2301
 
 <!-- update

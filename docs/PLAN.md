@@ -875,6 +875,14 @@ bị ống lệnh từ chối ⇒ buộc dừng app; thẻ "Đã có bản mới
 - [x] (23/12) Sau Publish: `phien-ban.json` (`moiNhat` 8, #395), Scoop (bucket #71), bản kê github + scoop = 26.12.2301, `/tai-ve/` hiện 26.12.2301,
       phiếu WEB-0046, thử thật cập nhật bắt buộc 26.12.1602 lên 26.12.2301 ĐẠT (run 51224920907)
 
+**R10 - Bản 26.12.2302** (TG6: mất chữ dưới con dấu, hình đen trắng; URL1, nhãn DT3; 23/12/2026):
+- [x] PR chuẩn bị (BuildNumber 9, CHANGELOG mức `required`: bản trước mất chữ dưới con dấu)
+- [x] Rà độc lập trước thẻ: chặn `FreeFrames` ở 2.000 đường kẻ (trang A4 toàn vạch ngắn từng tốn 26 giây CPU); sửa câu chữ nghiêng sai trong CHANGELOG
+- [ ] (bản sau, mức thấp) `CropMark` chép cả trang cho mỗi hình cắt và số hình đen không có trần: trang dựng cố ý nhiều mảng đen sẽ chậm
+- [ ] Thẻ `v26.12.2302` ⇒ bản nháp: đủ tệp, băm khớp, chứng thực nguồn gốc, VirusTotal, chuyển thử bản scan thật
+- [ ] 👤 ký 2 tệp SHA256SUMS; agent kiểm chữ ký rồi Publish
+- [ ] Sau Publish: `phien-ban.json` (`moiNhat` 9), Scoop, bản kê github + scoop, `/download/`, phiếu `WEB`, thử cập nhật từ 26.12.2301
+
 **Phụ thuộc 👤**: ký + Publish (R5); ký tuyên bố liên tục khoá (R3); quyết định WEB2 khối Linux (ảnh hưởng `/tai-ve/` ở R0 -
 mặc định nếu chưa chốt: giữ nguyên khối Linux 2.4.1 như hiện nay). Không chặn bởi: `WINGET_TOKEN` (winget đi sau), SignPath (C6).
 
