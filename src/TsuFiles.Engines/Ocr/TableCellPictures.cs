@@ -43,7 +43,10 @@ internal sealed record TableCellPictures(string Page, string? List, IReadOnlyLis
     /// </summary>
     public static TableCellPictures? Write(string folder, string picture, string name, double dpi)
     {
-        using var decoded = SKBitmap.Decode(Path.Combine(folder, picture));
+        // Through a .NET stream: Skia opens a path with a handle that child processes inherit on Windows. The Tesseract
+        // of another page, started at that moment, then held this picture open and it could not be deleted.
+        using var source = File.OpenRead(Path.Combine(folder, picture));
+        using var decoded = SKBitmap.Decode(source);
         if (decoded is null)
             return null;
         // See-through parts are white paper, as Tesseract reads them.
