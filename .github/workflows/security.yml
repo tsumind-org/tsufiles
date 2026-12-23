@@ -108,6 +108,8 @@ jobs:
         with:
           python-version: '3.12'
       - run: python3 -I tools/check_i18n_vi.py
+      # URL1: nhãn giao diện theo .standards/templates/ui-terms.vi.json
+      - run: python3 -I .standards/scripts/check-url-terms.py --chuoi src/TsuFiles.App/Assets/i18n/vi.json
       # CN2d: manifest winget sinh từ packaging/package.json (Scope user, im lặng, không ép phạm vi)
       - run: python3 -I tools/winget-manifest.py --kiem
 

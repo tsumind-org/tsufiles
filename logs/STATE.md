@@ -8,6 +8,7 @@
 
 > ADR-0014 bộ quy ước mục 2.5-2.6 (phiếu KN9R, phân nhóm 03/12/2026). Nhóm A agent tự làm, không ghi ở đây. Mỗi dòng: việc - rủi ro - lệnh.
 
+- [x] 23/12: **tài khoản GitHub** `tsumind-tsudev` thành `tsumind-dev` (HD-0251): sổ máy đã cập nhật, `kiem-tai-khoan-may.sh` OK; phần tsufiles (bước 4) xong ở #407, #409. Nhãn `gh` cũ còn dùng tới bước 3.
 - [ ] **C - token**: `WINGET_TOKEN` hết hạn 16/01/2027 (đã ghi sổ hạn, nhắc từ 02/01); winget nộp microsoft/winget-pkgs#507801 chờ moderator (DP-0006). 18/12/2026 tạo token CI thay `tsufiles-ci-20261202` (hết 01/01/2027,
       ADR-0003). Rủi ro: không có thì không lên winget / CI deploy dừng sau 01/01.
 - [ ] **C - tầng 1 Cloudflare**: `~/.config/tsumind/cloudflare-tsumind-workers.env` (dự phòng khi CI hỏng; tầng 0 Environment `production`
@@ -29,8 +30,10 @@
 ## Hàng đợi task (làm từ trên xuống)
 
 - [x] 23/12 (tối): **Phase URL1** (HD-0245): trang website dùng đường dẫn tiếng Anh, 20 dạng đường dẫn cũ 301 thẳng (nguồn `website/src/lib/duong-dan-cu.mjs`), `/bao-mat/` gộp vào `/security/`. App trỏ địa chỉ mới từ bản phát hành kế.
+      GỘP #406, production ĐẠT. Trên Linux 13 test `SetupStartTests` đỏ sẵn vì dựng đường dẫn kiểu Windows (`app\...`): lấy `build-core` ở CI làm chuẩn.
+      Nhãn app theo `ui-terms.vi.json` xong ở #409 (có cổng CI).
       TIẾP: phát hành bản kế (gom TG6 + URL1, chưa phát hành từ 26.12.2301) hoặc mục còn của TG5.
-- [x] 23/12 (tối): **Phase DT3** (HD-0243, HD-0248): bộ quy ước `v13.126.0`, bản quyền chỉ ghi `TsuMIND`, vẫn MIT. CÒN ⏸ lệnh Scoop chờ phiên `tsumind`.
+- [x] 23/12 (tối): **Phase DT3** (HD-0243, HD-0248): bộ quy ước `v13.126.0`, bản quyền chỉ ghi `TsuMIND`, vẫn MIT. Lệnh Scoop đổi ở #408, HD-0248 đóng.
 - [x] 23/12 (tối): **TG6 dấu treo đen, khung đơn, hàng số cột, quốc huy** (nhánh `fix/tg6-dau-tron-khung-don`): số trang Word vẫn khớp giấy cả 4 mẫu, chi tiết ở PLAN TG6. TG6 chỉ còn mục ⏸ (giới hạn Tesseract).
       Đo nhanh: `~/.cache/tsufiles-do/do5.sh <ra> <thư mục ảnh>` (~40 giây). TIẾP: gom TG6 vào bản phát hành kế (chưa phát hành từ 26.12.2301).
 - [x] 23/12 (tối): **TG6 hình đen trắng ở trang scan** (nhánh `fix/tg6-dau-den-so-do`): quốc huy, dấu, chữ ký đen, sơ đồ khung, dấu "ĐẾN" giữ thành ảnh; số trang Word vẫn khớp giấy cả 4 mẫu.

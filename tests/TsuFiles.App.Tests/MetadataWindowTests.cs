@@ -252,7 +252,7 @@ public sealed class MetadataWindowTests : IDisposable
         try
         {
             Assert.Equal(loc.Format("metadata.location_kept", "City"), vm.LocationNotice);
-            Assert.Contains("Xóa vị trí", vm.LocationNotice, StringComparison.Ordinal);
+            Assert.Contains("Xoá vị trí", vm.LocationNotice, StringComparison.Ordinal);
             RenderTests.Pump();
             Assert.Contains(window.GetVisualDescendants().OfType<TextBlock>(), text => text.IsEffectivelyVisible && text.Text == vm.LocationNotice);
         }

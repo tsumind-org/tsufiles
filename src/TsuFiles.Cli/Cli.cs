@@ -196,7 +196,7 @@ internal static class Cli
                 + (file.HasNotice ? $" ({Notice(file, texts)})" : "")
                 + (file.MissingFonts.Count == 0 ? "" : CliLanguage.T($" (thiếu phông chữ: {string.Join(", ", file.MissingFonts)})", $" (missing fonts: {string.Join(", ", file.MissingFonts)})")),
             FileState.Skipped => CliLanguage.T($"skip  {source} (tệp kết quả đã tồn tại)", $"skip  {source} (the output file already exists)"),
-            FileState.Cancelled => CliLanguage.T($"stop  {source} (đã hủy)", $"stop  {source} (cancelled)"),
+            FileState.Cancelled => CliLanguage.T($"stop  {source} (đã huỷ)", $"stop  {source} (cancelled)"),
             _ => $"fail  {source}: {Error(file, texts)}",
         };
     }

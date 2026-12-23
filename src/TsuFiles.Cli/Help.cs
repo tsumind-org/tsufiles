@@ -96,7 +96,7 @@ internal static class Help
           tsufiles engines install ffmpeg
 
         Preset và engine dùng chung với ứng dụng TsuFiles. Mã thoát: 0 không có lỗi (kể cả tệp bị bỏ qua),
-        1 có tệp lỗi hoặc bị hủy, 2 sai tham số hoặc thiếu đầu vào, 3 không có gì để chuyển đổi.
+        1 có tệp lỗi hoặc bị huỷ, 2 sai tham số hoặc thiếu đầu vào, 3 không có gì để chuyển đổi.
 
         """;
 
