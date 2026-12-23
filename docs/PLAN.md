@@ -847,7 +847,7 @@ bị ống lệnh từ chối ⇒ buộc dừng app; thẻ "Đã có bản mới
 - [x] (23/12, bản di động của bản nháp) Đo proxy: mở app + 5 lượt chuyển (md, csv, html có ảnh nhúng từ web, yaml) ⇒ chỉ `api.github.com`, `tsumind.com`,
       0 kết nối thẳng; proxy từ chối mọi kết nối: chuyển đủ 5/5, app vẫn chạy. YAML tự tham chiếu bị từ chối, không sập. CHƯA đo: kéo liên kết (E5, tắt
       mặc định), tải engine, chế độ máy bay thật; lề trang trên văn bản scan thật (thiếu mẫu)
-- [ ] 👤 ký 2 tệp SHA256SUMS + Publish
+- [x] (23/12) 👤 khôi phục khoá, ký 2 tệp SHA256SUMS (kiểm độc lập: hợp lệ bằng khoá chính); agent Publish 09:04
 - [ ] Sau Publish: `phien-ban.json` (`moiNhat` 8), Scoop, `/tai-ve/`, phiếu `WEB`, thử cập nhật từ 26.12.1602
 
 **Phụ thuộc 👤**: ký + Publish (R5); ký tuyên bố liên tục khoá (R3); quyết định WEB2 khối Linux (ảnh hưởng `/tai-ve/` ở R0 -

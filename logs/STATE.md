@@ -15,10 +15,6 @@
 - [x] 17/12: **`WINGET_TOKEN`** chuyển từ cấp repo sang Environment `packages` (chỉ tag `v*`), bản cấp repo đã xoá (LO-0054). Khi viết bước `komac update` phải khai
       `environment: packages`.
 - [x] 16/12: **ký tuyên bố liên tục khoá** (DP-0005): 👤 ký khoá chính + dự phòng, agent kiểm 2/2 hợp lệ, `kiem-lien-tuc-khoa.py` thoát 0; phiếu WEB-0042.
-- [ ] **C - phát hành `v26.12.2301`** (BuildNumber 8, `required`: vá YamlDotNet): bản nháp đã kiểm ĐẠT (PLAN R9), CHỈ CÒN 👤 ký 2 `.sig`; agent Publish và làm bước sau.
-      BỊ CHẶN: máy KHÔNG còn khoá ký cập nhật (`~/.config/tsudev-files/keys`, `~/.config/tsufiles/keys` đều không có, mất cùng ổ SSD 22/12). 👤 khôi phục từ bản
-      sao lưu: khoá chính (nơi chủ dự án cất), khoá dự phòng `.enc.pem` (OneDrive) + passphrase (trình quản lý mật khẩu). Chỉ có khoá dự phòng thì bản 26.x vẫn nhận
-      cập nhật, bản 2.4.x thì không (chỉ tin khoá chính). Khoá chính mất hẳn ⇒ làm `docs/vi/PHAT-HANH.md` mục 1 "Khóa chính bị lộ hoặc mất". Agent không tạo/xoay khoá.
 - [ ] **C - mẫu đo**: đưa lại bộ mẫu (5 văn bản scan, DOCX/XLSX/PDF văn phòng) vào `Downloads\test-tsufiles` - mất cùng ổ SSD; thiếu thì không đo lại TG5/TG6 được.
 - [ ] **DỪNG - ruleset**: ruleset duyệt (phiếu `20261116-01` mục 2) + RQ1 ruleset ADR-0011 (phiên điều phối áp).
 - [ ] **C - pháp lý**: rà câu chữ `/privacy/` (kèm câu về thư mục dữ liệu, #225), `/terms/` (LEGAL_COMPLIANCE mục 7 O7, luật sư rà lần cuối).
@@ -31,6 +27,8 @@
 
 ## Hàng đợi task (làm từ trên xuống)
 
+- [x] 23/12: **ĐÃ PHÁT HÀNH `v26.12.2301`** (BuildNumber 8, `required`: YamlDotNet GHSA-r5w3-c3gf-w53h, TG5, TG6): 👤 khôi phục hai khoá ký (mất cùng ổ SSD,
+      quyền đã siết 600/700) và ký bằng khoá chính; bản kê github đã tự nâng. Việc sau Publish theo dõi ở PLAN REL1 R9. Phiếu WEB-0046. winget chưa nộp (#507801 chờ).
 - [x] 22/12: **YamlDotNet 18.1.2** GỘP #390 (GHSA-r5w3-c3gf-w53h, mức cao: tệp YAML vài byte làm sập app; cổng NuGet đỏ ở mọi PR từ khi có advisory).
       Bản đang phát hành 26.12.1602 CÒN lỗi này ⇒ xem dòng phát hành ở "Chờ chủ dự án". **HD-0241** (#391): bộ quy ước v13.114.1, Node 26.15.0 ở CI.
       **Lề trang scan** (TG6): lề theo thân bài, chi tiết ở PLAN TG6. Rà định kỳ 22/12: cảnh báo mở còn lại là Scorecard #28 (YamlDotNet, tự đóng ở
