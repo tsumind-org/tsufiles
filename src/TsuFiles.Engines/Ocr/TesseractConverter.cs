@@ -268,7 +268,7 @@ public sealed class TesseractConverter : IConverter, IScanDetector
         // as soon as its PDF exists, so a 300-page scan never has more than Runs pictures in the work folder.
         var options = new RenderOptions(Dpi: Dpi, WithAnnotations: true, WithFormFill: true, BackgroundColor: SKColors.White);
         using var source = PdfSharpConverter.Open(step.InputPath, PdfDocumentOpenMode.Import);
-        var signed = scans.Where(p => SignatureLooks.Only(source.Pages[p])).ToHashSet();
+        var signed = scans.Where(p => SignatureLooks.Only(source, p)).ToHashSet();
         using var free = new SemaphoreSlim(parallel);
         var runs = new List<Task>();
         var done = 0;

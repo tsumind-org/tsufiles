@@ -14,28 +14,31 @@ namespace TsuFiles.Engines.Ocr;
 /// <summary>The appearances of the signature fields of a scanned page.</summary>
 internal static class SignatureLooks
 {
-    private const int Invisible = 1, Hidden = 2, NoView = 32;
+    private const int Hidden = 2, NoView = 32;
 
     /// <summary>
-    /// True when all that <paramref name="page"/> shows besides its content is digital signatures: read without its
-    /// annotations it loses nothing else. A turned or cropped page is read as it looks, since its annotations are placed
-    /// on the sheet before that.
+    /// True when all that page <paramref name="index"/> of <paramref name="document"/> may show besides its content is
+    /// digital signatures whose looks can be copied: read without its annotations it loses nothing else. A ticked box, a
+    /// filled field (with or without an appearance: PDFium makes one) or a stamp beside them makes it false. A turned or
+    /// cropped page is read as it looks, since its annotations are placed on the sheet before that.
     /// </summary>
-    public static bool Only(PdfPage page)
+    public static bool Only(PdfDocument document, int index)
     {
-        var sheet = page.MediaBox;
-        var crop = page.CropBox;
-        if (page.Elements.GetInteger("/Rotate") % 360 != 0 || sheet.X1 != 0 || sheet.Y1 != 0
-            || !crop.IsZero && (crop.X1 != 0 || crop.Y1 != 0 || crop.X2 != sheet.X2 || crop.Y2 != sheet.Y2))
-            return false;
         try
         {
+            var page = document.Pages[index];
+            var sheet = page.MediaBox;
+            var crop = page.CropBox;
+            if (page.Elements.GetInteger("/Rotate") % 360 != 0 || sheet.X1 != 0 || sheet.Y1 != 0
+                || !crop.IsZero && (crop.X1 != 0 || crop.Y1 != 0 || crop.X2 != sheet.X2 || crop.Y2 != sheet.Y2))
+                return false;
             var shown = Annotations(page).Where(IsShown).ToList();
-            return shown.Count > 0 && shown.All(IsSignature);
+            // A signature without an appearance shows nothing.
+            return shown.Any(HasLook) && shown.All(a => IsSignature(a) && (HasLook(a) || a.Elements["/AP"] is null));
         }
         catch (Exception ex) when (ex is InvalidOperationException or ArgumentException or NullReferenceException or InvalidCastException)
         {
-            return false; // a broken annotation dictionary: the page is read as it looks
+            return false; // a broken page or annotation dictionary: the page is read as it looks
         }
     }
 
@@ -46,7 +49,7 @@ internal static class SignatureLooks
     public static void Copy(PdfPage from, PdfPage page)
     {
         var kept = new PdfArray(page.Owner);
-        foreach (var annotation in Annotations(from).Where(a => IsShown(a) && IsSignature(a)))
+        foreach (var annotation in Annotations(from).Where(a => IsShown(a) && HasLook(a) && IsSignature(a)))
         {
             var look = new PdfDictionary(page.Owner);
             look.Elements["/N"] = annotation.Elements.GetDictionary("/AP")!.Elements["/N"];
@@ -67,11 +70,14 @@ internal static class SignatureLooks
             ? list.Elements.Select(item => item is PdfReference reference ? reference.Value : item).OfType<PdfDictionary>()
             : [];
 
-    /// <summary>The annotation draws something on the page (links and pop-ups do not).</summary>
+    /// <summary>The annotation may draw something on the page (links and pop-ups do not).</summary>
     private static bool IsShown(PdfDictionary annotation) =>
         annotation.Elements.GetName("/Subtype") is not ("/Link" or "/Popup")
-        && (annotation.Elements.GetInteger("/F") & (Invisible | Hidden | NoView)) == 0
-        && annotation.Elements["/Rect"] is not null
+        && (annotation.Elements.GetInteger("/F") & (Hidden | NoView)) == 0;
+
+    /// <summary>The annotation has one normal appearance, which can be put on another page.</summary>
+    private static bool HasLook(PdfDictionary annotation) =>
+        annotation.Elements["/Rect"] is not null
         && annotation.Elements.GetDictionary("/AP")?.Elements["/N"] is PdfReference;
 
     /// <summary>A signature field, its type given by itself or by the field it belongs to.</summary>
