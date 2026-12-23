@@ -120,6 +120,28 @@ public class ScanTableOcrTests(EngineFixture fx) : IClassFixture<EngineFixture>
         Assert.InRange(page.Pixels.Count(c => c.Red < 128), 0, 60);
     }
 
+    /// <summary>Looking for frames takes a time that grows with the cube of the rules: a page full of dashes has none.</summary>
+    [Theory]
+    [InlineData(10, true)]
+    [InlineData(300, false)]
+    public void A_page_full_of_dashes_is_not_searched_for_frames(int rows, bool found)
+    {
+        using var page = new SKBitmap(1190, 1684);
+        using (var canvas = new SKCanvas(page))
+        using (var ink = new SKPaint { Color = SKColors.Black, Style = SKPaintStyle.Stroke, StrokeWidth = 2 })
+        {
+            canvas.Clear(SKColors.White);
+            canvas.DrawRect(100, 60, 280, 120, ink);
+            for (var row = 0; row < rows; row++)
+            {
+                for (var x = 40 + row % 2 * 30; x < 1100; x += 60)
+                    canvas.DrawLine(x, 260 + row * 4, x + 44, 260 + row * 4, ink);
+            }
+        }
+
+        Assert.Equal(found ? 1 : 0, PdfDocumentReader.ScanCells(page, 144).Count);
+    }
+
     [Fact]
     public void The_text_of_every_cell_lies_over_its_cell()
     {
