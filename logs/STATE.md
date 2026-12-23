@@ -15,7 +15,8 @@
 - [x] 17/12: **`WINGET_TOKEN`** chuyển từ cấp repo sang Environment `packages` (chỉ tag `v*`), bản cấp repo đã xoá (LO-0054). Khi viết bước `komac update` phải khai
       `environment: packages`.
 - [x] 16/12: **ký tuyên bố liên tục khoá** (DP-0005): 👤 ký khoá chính + dự phòng, agent kiểm 2/2 hợp lệ, `kiem-lien-tuc-khoa.py` thoát 0; phiếu WEB-0042.
-- [ ] **C - mẫu đo**: đưa lại bộ mẫu (5 văn bản scan, DOCX/XLSX/PDF văn phòng) vào `Downloads\test-tsufiles` - mất cùng ổ SSD; thiếu thì không đo lại TG5/TG6 được.
+- [x] 23/12: **mẫu đo** - chủ dự án đã chép bộ mới vào `Downloads\test-tsufiles` (4 bản scan: 113-ubnd-hp, 49/2026, 30 (76 trang), 64-l; 1 PDF có lớp chữ: 172/2026).
+- [ ] **C - máy**: cài lại Microsoft Word (mất cùng ổ SSD); thiếu thì không đếm được trang DOCX, chặn việc "Lề trên của trang scan" (PLAN TG6).
 - [ ] **DỪNG - ruleset**: ruleset duyệt (phiếu `20261116-01` mục 2) + RQ1 ruleset ADR-0011 (phiên điều phối áp).
 - [ ] **C - pháp lý**: rà câu chữ `/privacy/` (kèm câu về thư mục dữ liệu, #225), `/terms/` (LEGAL_COMPLIANCE mục 7 O7, luật sư rà lần cuối).
 - [ ] **C - quyết định**: ADR-0009 (tải tệp từ liên kết kéo thả, ngoại lệ E5, đang TẮT mặc định) - duyệt để đóng phiếu NB1R. ADR-0012 - cho phép thử bộ đọc DOC/RTF.
@@ -27,6 +28,11 @@
 
 ## Hàng đợi task (làm từ trên xuống)
 
+- [x] 23/12 (chiều): **TG6 lề phải trang scan** (`BodyRight`, `KeepScanWidth`), số đo ở PLAN TG6. Máy đo dựng lại: `%TEMP%\tsft` (`app` = portable 26.12.2301 + `TsuFiles.Engines.dll`
+      đang thử, `in`, `ra-cu`, `ra-moi`), script chấm ở `~/.cache/tsufiles-do`. Không dựng trong `/tmp` (tmpfs 4,4 GB, ăn vào RAM). TIẾP: lề trên (cần Word).
+- [x] 23/12 (trưa): **rà định kỳ + SEC-UP mục cuối**: #396 ép `domutils` 4.1.2 (6 advisory ở công cụ dựng website, `npm audit` 4 → 0); #397 chuyển thư mục chính sách
+      ImageMagick ngoài Windows vào `WorkFolders.Root` (Windows không đổi, không cần phát hành riêng). Còn GHSA-rr9w-vmjp-9cg9 của Pillow chưa có bản vá (THREAT_MODEL 6.1).
+      Bẫy: npm 10 trên máy làm mất trường `libc` trong lockfile ⇒ sửa phụ thuộc website bằng `npx npm@11 install --package-lock-only`; `check:perf` cục bộ dao động khi máy tải nặng, lấy CI làm chuẩn.
 - [x] 23/12: **ĐÃ PHÁT HÀNH `v26.12.2301`** (BuildNumber 8, `required`: YamlDotNet GHSA-r5w3-c3gf-w53h, TG5, TG6): 👤 khôi phục hai khoá ký (mất cùng ổ SSD,
       quyền đã siết 600/700) và ký bằng khoá chính; bản kê github + scoop, Scoop bucket #71, `/tai-ve/` đều = 26.12.2301; thử thật cập nhật bắt buộc từ 26.12.1602 ĐẠT. Phiếu WEB-0046. winget chưa nộp (#507801 chờ).
 - [x] 22/12: **YamlDotNet 18.1.2** GỘP #390 (GHSA-r5w3-c3gf-w53h, mức cao: tệp YAML vài byte làm sập app; cổng NuGet đỏ ở mọi PR từ khi có advisory).

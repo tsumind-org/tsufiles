@@ -193,6 +193,37 @@ public class PdfScanLayoutTests(EngineFixture fx) : IClassFixture<EngineFixture>
         Assert.InRange(paragraphs.Single(p => p.Inlines.OfType<HImage>().Any()).Format.Left ?? 0, -6_700, -5_500);
     }
 
+    [Fact]
+    public void A_speck_near_the_right_edge_moves_neither_the_margin_nor_the_middle_of_a_scan()
+    {
+        var folder = fx.NewFolder();
+        using var bitmap = new SKBitmap(595 * Scale, 842 * Scale);
+        bitmap.Erase(new SKColor(250, 249, 245));
+        var paper = SavePng(bitmap, folder, "paper.png");
+        const string line = "Nghi dinh nay quy dinh chi tiet viec thi hanh cac dieu khoan cua Luat Dat dai nam";
+        var pdf = new PdfBuilder();
+        pdf.NewPage().Picture(paper, 0, 0, 595, 842);
+        var font = pdf.Font();
+        var width = pdf.Width(line, 13, font);
+        pdf.Invisible("QUYET DINH", 13, font, 100 + (width - pdf.Width("QUYET DINH", 13, font)) / 2, 150);
+        for (var paragraph = 0; paragraph < 3; paragraph++)
+        {
+            for (var l = 0; l < 4; l++)
+                pdf.Invisible(line, 13, font, 100, 260 + paragraph * 110 + l * 18);
+        }
+        pdf.Invisible("vet ban", 9, font, 550, 700);
+
+        var document = PdfDocumentReader.ReadWithOcrLayer(pdf.Save(Path.Combine(folder, "speck.pdf")), Path.Combine(folder, "media"), layout: true);
+
+        var section = Assert.Single(document.Sections);
+        var right = (595 - 100 - width) * 100;
+        Assert.InRange(section.Page!.Right, right - 200, right + 200); // the running text's, not the speck's
+        var paragraphs = section.Blocks.OfType<HParagraph>().ToList();
+        Assert.Equal(HAlign.Center, paragraphs.Single(p => Text([p]).Contains("QUYET DINH", StringComparison.Ordinal)).Format.Align);
+        // The speck keeps its line: it hangs out into the margin.
+        Assert.True(paragraphs.Single(p => Text([p]).Contains("vet ban", StringComparison.Ordinal)).Format.Right < 0);
+    }
+
     /// <summary>
     /// A PDF whose invisible line of text is drawn at <paramref name="degrees"/>, as Tesseract writes the lines of a
     /// slightly turned scan (written by hand: the test builder draws level text only).
