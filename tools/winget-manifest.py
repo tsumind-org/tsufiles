@@ -80,8 +80,8 @@ def sinh(pk: dict, tag: str, sums: dict[str, str]) -> tuple[str, dict[str, str]]
         raise Loi(f"SHA256SUMS không có {file_name}")
     url = f"https://github.com/{rel['repo']}/releases/download/{tag}/{file_name}"
     # Trường hiển thị trên winget trỏ website (PRODUCT_POLICY 3.10 điểm 2, ADR-0036, HD-0220); InstallerUrl ở trên là lớp máy.
-    license_url = f"{pk['homepage'].rstrip('/')}/ban-quyen/#giay-phep-mit"
-    notes_url = f"{pk['homepage'].rstrip('/')}/nhat-ky/"
+    license_url = f"{pk['homepage'].rstrip('/')}/license/#giay-phep-mit"
+    notes_url = f"{pk['homepage'].rstrip('/')}/changelog/"
     publisher, name = ident.split(".", 1)
     loc = pk["description"]["vi"]
     hdr = "# Sinh tự động từ packaging/package.json bởi tools/winget-manifest.py - không sửa tay.\n"

@@ -60,7 +60,7 @@ public sealed class FormatRequestTests : IDisposable
     {
         var url = FormatRequest.Url([".ncm", ".kgm"]).AbsoluteUri;
 
-        Assert.Equal("https://files.tsumind.com/gop-y/#dinh-dang", url);
+        Assert.Equal("https://files.tsumind.com/feedback/#dinh-dang", url);
         Assert.DoesNotContain("ncm", url);
     }
 

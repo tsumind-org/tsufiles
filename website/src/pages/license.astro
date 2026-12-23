@@ -1,6 +1,6 @@
 ---
 import TaiLieu from '../components/TaiLieu.astro';
-import { chuaGithubCuaHe, docTep, renderMd, TRANG_GOP_Y } from '../lib/noi-dung';
+import { chuaGithubCuaHe, docTep, renderMd, TRANG_DONG_HANH, TRANG_GOP_Y } from '../lib/noi-dung';
 const giayPhep = docTep('LICENSE');
 const benThuBa = renderMd('THIRD-PARTY-NOTICES.md', { boTieuDeDau: true, haCap: 1 });
 // Dữ liệu tác giả, người đóng góp, phiên bản: tệp đã commit do scripts/tac-gia.mjs sinh (Phase BQ1). Trang không gọi
@@ -21,11 +21,11 @@ const MUC_LUC = [
   { id: 'thanh-phan-ben-thu-ba', ten: 'Thành phần bên thứ ba' },
 ];
 ---
-<TaiLieu tieuDe="Bản quyền" moTa="Bản quyền và giấy phép của TsuFiles: toàn văn giấy phép MIT, tóm tắt quyền và nghĩa vụ khi dùng lại mã nguồn, cùng danh sách thành phần bên thứ ba." duongDan="/ban-quyen/" mucLuc={MUC_LUC}>
-  <h1>Bản quyền</h1>
+<TaiLieu tieuDe="Giấy phép và bản quyền" moTa="Bản quyền và giấy phép của TsuFiles: toàn văn giấy phép MIT, tóm tắt quyền và nghĩa vụ khi dùng lại mã nguồn, cùng danh sách thành phần bên thứ ba." duongDan="/license/" mucLuc={MUC_LUC}>
+  <h1>Giấy phép và bản quyền</h1>
   <p>Toàn bộ mã nguồn TsuFiles phát hành theo giấy phép MIT dưới đây (nguyên văn). TsuFiles tách từ dự án gốc <a href="https://github.com/KnifeLemon/Filee">KnifeLemon/Filee</a>; thông báo bản quyền và giấy phép của dự án gốc được giữ nguyên văn ở mục <a href="#thanh-phan-ben-thu-ba">Thành phần bên thứ ba</a>, đúng như giấy phép MIT yêu cầu.</p>
   <p class="tac-gia__tom-tat"><strong>Tác giả: TsuMIND + {so(tg.soNguoiDongGop)} người đóng góp</strong></p>
-  <p>Muốn đồng hành cùng TsuFiles, xem trang <a href="/ung-ho/">Đồng hành</a>.</p>
+  <p>Muốn đồng hành cùng TsuFiles, xem trang <a href={TRANG_DONG_HANH} target="_blank" rel="noopener noreferrer">Đồng hành</a>.</p>
 
   <h2 id="tac-gia">Tác giả</h2>
   <p><strong>TsuMIND</strong> xây dựng, sở hữu và phát hành bản tách TsuFiles, với
@@ -73,7 +73,7 @@ const MUC_LUC = [
     </tbody>
   </table></div>
   <p>Các phiên bản của dự án gốc: <a href={tg.releasesGoc} {...ngoai}>Filee Releases ↗</a>. Thay đổi chi tiết từng bản ở
-    <a href="/nhat-ky/">Nhật ký thay đổi</a>.</p>
+    <a href="/changelog/">Nhật ký thay đổi</a>.</p>
 
   <h2 id="giay-phep-mit">Giấy phép MIT (nguyên văn)</h2>
   <pre class="giay-phep" tabindex="0" lang="en">{giayPhep}</pre>

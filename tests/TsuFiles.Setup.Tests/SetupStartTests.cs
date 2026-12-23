@@ -115,11 +115,11 @@ public class SetupStartTests
     public void Every_language_says_the_download_is_incomplete()
     {
         var english = new SetupTexts("en")["installer.error.incomplete"];
-        Assert.Contains("files.tsumind.com/tai-ve", english);
+        Assert.Contains("files.tsumind.com/download", english);
         Assert.All(SetupTexts.Languages, l =>
         {
             Assert.True(SetupTexts.Load(l.Code).TryGetValue("installer.error.incomplete", out var text), l.Code);
-            Assert.Contains("files.tsumind.com/tai-ve", text);
+            Assert.Contains("files.tsumind.com/download", text);
             Assert.DoesNotContain("github.com", text); // HD-0220
         });
         Assert.Equal(TsuFiles.Core.ForkDefaults.DownloadPageUrl, SetupInfo.DownloadPageUrl);

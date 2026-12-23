@@ -1,6 +1,6 @@
 ---
 import Trang from '../layouts/Trang.astro';
-import { banMoiNhat, laBoCaiWindows, SITE } from '../lib/noi-dung';
+import { banMoiNhat, laBoCaiWindows, SITE, TRANG_DONG_HANH } from '../lib/noi-dung';
 // Sinh lúc build bởi scripts/cai-bang-lenh.mjs (phiếu 20261114-02) - không sửa tay.
 import caiBangLenh from '../data/cai-bang-lenh.generated.json';
 
@@ -45,7 +45,7 @@ const baoMat = [
 ];
 // Chỉ nền tảng đang phát triển (PRODUCT_POLICY 5.1 điểm 4a, HD-0182); KHÔNG thu email chờ.
 const nenTang = [
-  { ten: 'Windows 10, 11', trangThai: 'Có ngay', d: 'Bộ cài .exe, bản di động, cài bằng Scoop. Menu chuột phải trong Explorer.', neo: '/tai-ve/#windows' },
+  { ten: 'Windows 10, 11', trangThai: 'Có ngay', d: 'Bộ cài .exe, bản di động, cài bằng Scoop. Menu chuột phải trong Explorer.', neo: '/download/#windows' },
 ];
 // Câu hỏi thường gặp: <details> thuần HTML (không JS, đọc được bằng bàn phím và trình đọc màn hình).
 const hoiDap = [
@@ -70,7 +70,7 @@ const jsonLd = {
   license: 'https://opensource.org/licenses/MIT',
   isAccessibleForFree: true,
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'VND' },
-  ...(ban ? { softwareVersion: ban.phienBan, downloadUrl: `${SITE}/tai-ve/` } : {}),
+  ...(ban ? { softwareVersion: ban.phienBan, downloadUrl: `${SITE}/download/` } : {}),
   image: `${SITE}/og-image.png`,
   publisher: { '@type': 'Organization', name: 'TsuMIND', url: 'https://tsumind.com' },
 };
@@ -101,12 +101,12 @@ const jsonLd = {
         <h2 id="thao-tac-tieu-de" class="an-di">Tải và cài TsuFiles</h2>
         <ul class="thao-tac__vi-du" aria-label="Ví dụ chuyển đổi">
           {viDu.map(([tu, sang]) => <li>{tu}<span aria-hidden="true"> → </span><span class="an-di"> sang </span><b>{sang}</b></li>)}
-          <li class="thao-tac__them"><a href="/dinh-dang/">+ hơn 250 định dạng</a></li>
+          <li class="thao-tac__them"><a href="/formats/">+ hơn 250 định dạng</a></li>
         </ul>
         {setupWin ? (
           <a class="nut nut--chinh nut--lon" href={setupWin.url}>Tải cho Windows <span class="nut__phu">bộ cài .exe · {mb(setupWin.kichThuoc)}</span></a>
         ) : (
-          <a class="nut nut--chinh nut--lon" href="/tai-ve/">Tải TsuFiles</a>
+          <a class="nut nut--chinh nut--lon" href="/download/">Tải TsuFiles</a>
         )}
         {lenhScoop && (
           <div class="thao-tac__lenh">
@@ -117,7 +117,7 @@ const jsonLd = {
             <pre tabindex="0"><code id="lenh-nhanh">{lenhScoop}</code></pre>
           </div>
         )}
-        <p class="thao-tac__ghi-chu">Windows 10/11 · giấy phép MIT · <a class="khong-ngat" href="/tai-ve/#kiem-tra">kiểm tra SHA-256</a></p>
+        <p class="thao-tac__ghi-chu">Windows 10/11 · giấy phép MIT · <a class="khong-ngat" href="/download/#kiem-tra">kiểm tra SHA-256</a></p>
       </div>
     </div>
   </section>
@@ -154,7 +154,7 @@ const jsonLd = {
   <section class="muc" aria-labelledby="dinh-dang">
     <div class="khung">
       <h2 id="dinh-dang">Định dạng nào cũng có đường</h2>
-      <p class="muc__dan">Danh sách đầy đủ, kèm định dạng cần engine tùy chọn, ở trang <a href="/dinh-dang/">Định dạng hỗ trợ</a>.</p>
+      <p class="muc__dan">Danh sách đầy đủ, kèm định dạng cần engine tùy chọn, ở trang <a href="/formats/">Định dạng hỗ trợ</a>.</p>
       <ul class="nhom-dinh-dang">
         {nhom.map((x) => <li>{x}</li>)}
       </ul>
@@ -189,7 +189,7 @@ const jsonLd = {
   <section class="muc" aria-labelledby="bao-mat">
     <div class="khung">
       <h2 id="bao-mat">Riêng tư và an toàn</h2>
-      <p class="muc__dan">Hạng sản phẩm C theo quy ước TsuMIND: chạy ngoại tuyến, không tài khoản. Chi tiết ở trang <a href="/bao-mat/">Bảo mật</a>.</p>
+      <p class="muc__dan">Hạng sản phẩm C theo quy ước TsuMIND: chạy ngoại tuyến, không tài khoản. Chi tiết ở trang <a href="/security/">Bảo mật</a>.</p>
       <ul class="the-luoi">
         {baoMat.map((x) => <li class="the"><h3>{x.t}</h3><p>{x.d}</p></li>)}
       </ul>
@@ -222,16 +222,16 @@ const jsonLd = {
           </details>
         ))}
       </div>
-      <p class="muc__dan">Xem thêm: <a href="/huong-dan/">Hướng dẫn</a> · <a href="/privacy/">Quyền riêng tư</a> · <a href="/nhat-ky/">Nhật ký thay đổi</a></p>
+      <p class="muc__dan">Xem thêm: <a href="/docs/">Hướng dẫn</a> · <a href="/privacy/">Quyền riêng tư</a> · <a href="/changelog/">Nhật ký thay đổi</a></p>
     </div>
   </section>
 
   <section class="muc" aria-labelledby="nguon-goc">
     <div class="khung">
       <h2 id="nguon-goc">Mã nguồn và ghi công</h2>
-      <p class="muc__dan">TsuFiles do TsuMIND xây dựng và phát triển độc lập tại Việt Nam, mã nguồn mở theo giấy phép MIT (thông báo bản quyền đầy đủ ở trang <a href="/ban-quyen/">Bản quyền</a>). Muốn đồng hành cùng TsuFiles, xem trang <a href="/ung-ho/">Đồng hành</a>.</p>
+      <p class="muc__dan">TsuFiles do TsuMIND xây dựng và phát triển độc lập tại Việt Nam, mã nguồn mở theo giấy phép MIT (thông báo bản quyền đầy đủ ở trang <a href="/license/">Bản quyền</a>). Muốn đồng hành cùng TsuFiles, xem trang <a href={TRANG_DONG_HANH} target="_blank" rel="noopener noreferrer">Đồng hành</a>.</p>
       <div class="mo-dau__nut">
-        <a class="nut nut--phu" href="/ban-quyen/">Bản quyền</a>
+        <a class="nut nut--phu" href="/license/">Bản quyền</a>
       </div>
     </div>
   </section>

@@ -12,10 +12,10 @@ public static class SetupInfo
     public const string WebsiteUrl = "https://files.tsumind.com";
 
     /// <summary>The download page (URLUpdateInfo; the "download it again" messages name it).</summary>
-    public const string DownloadPageUrl = WebsiteUrl + "/tai-ve/";
+    public const string DownloadPageUrl = WebsiteUrl + "/download/";
 
     /// <summary>The bug report and feedback page (HelpLink).</summary>
-    public const string FeedbackPageUrl = WebsiteUrl + "/gop-y/";
+    public const string FeedbackPageUrl = WebsiteUrl + "/feedback/";
 
     /// <summary>The version this Setup program was built as (the payload says which TsuFiles it installs).</summary>
     public static string Version =>

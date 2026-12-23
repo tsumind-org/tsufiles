@@ -8,12 +8,12 @@ import '../styles/fonts-display.css';
 import '../../../.standards/tokens/tokens.css';
 import '../../../.standards/tokens/products.css';
 import '../styles/site.css';
-import { SAN_PHAM, SITE, TRANG_CHU, TRANG_GOP_Y } from '../lib/noi-dung';
+import { SAN_PHAM, SITE, TRANG_CHU, TRANG_DONG_HANH, TRANG_GOP_Y } from '../lib/noi-dung';
 
 interface Props {
   tieuDe?: string;     // Tên trang; bỏ trống ở trang chủ
   moTa: string;        // 120-160 ký tự
-  duongDan: string;    // ví dụ "/tai-ve/"
+  duongDan: string;    // ví dụ "/download/"
 }
 const { tieuDe, moTa, duongDan } = Astro.props;
 const title = tieuDe ? `${tieuDe} - ${SAN_PHAM} | TsuMIND` : `${SAN_PHAM} | TsuMIND`;
@@ -21,10 +21,10 @@ const ogTitle = tieuDe ? `${tieuDe} - ${SAN_PHAM}` : SAN_PHAM;
 const url = `${SITE}${duongDan}`;
 const nam = new Date().getFullYear();
 const menu = [
-  { href: '/huong-dan/', ten: 'Hướng dẫn' },
-  { href: '/dinh-dang/', ten: 'Định dạng' },
-  { href: '/dong-lenh/', ten: 'Dòng lệnh' },
-  { href: '/bao-mat/', ten: 'Bảo mật' },
+  { href: '/docs/', ten: 'Hướng dẫn' },
+  { href: '/formats/', ten: 'Định dạng' },
+  { href: '/cli/', ten: 'Dòng lệnh' },
+  { href: '/security/', ten: 'Bảo mật' },
 ];
 // Ba lựa chọn như trang chủ TsuMIND (phiếu 20261110-05 mục 3); public/theme.js đọc data-chon-giao-dien.
 // Icon 16px nét 1.5, cùng hình với ThemeToggle của trang chủ TsuMIND; màu theo currentColor.
@@ -88,7 +88,7 @@ const dangO = (href: string) => duongDan.startsWith(href);
           </ul>
         </nav>
         <div class="dau-trang__nut">
-          <a class="nut nut--chinh nut--nho" href="/tai-ve/" aria-current={dangO('/tai-ve/') ? 'page' : undefined}>Tải về</a>
+          <a class="nut nut--chinh nut--nho" href="/download/" aria-current={dangO('/download/') ? 'page' : undefined}>Tải về</a>
         </div>
       </div>
     </header>
@@ -105,7 +105,7 @@ const dangO = (href: string) => duongDan.startsWith(href);
               <span>TsuMIND</span>
             </a>
             <p>TsuFiles là trình chuyển đổi tệp ngoại tuyến miễn phí của hệ sinh thái TsuMIND,
-              phát hành theo <a href="/ban-quyen/">giấy phép MIT</a>.</p>
+              phát hành theo <a href="/license/">giấy phép MIT</a>.</p>
           </div>
           <nav aria-label="Hệ sinh thái TsuMIND">
             <ul class="chan-trang__lien-ket">
@@ -116,11 +116,11 @@ const dangO = (href: string) => duongDan.startsWith(href);
           </nav>
           <nav aria-label="Dự án">
             <ul class="chan-trang__lien-ket">
-              <li><a href="/nhat-ky/">Nhật ký thay đổi</a></li>
-              <li><a href="/ban-quyen/">Bản quyền</a></li>
-              <li><a href="/security/">Bảo mật và tin cậy</a></li>
+              <li><a href="/changelog/">Nhật ký thay đổi</a></li>
+              <li><a href="/license/">Giấy phép</a></li>
+              <li><a href="/security/">Bảo mật</a></li>
               <li><a href="/code-signing-policy/" lang="en">Code signing policy</a></li>
-              <li><a href="/ung-ho/">Đồng hành</a></li>
+              <li><a href={TRANG_DONG_HANH} target="_blank" rel="noopener noreferrer">Đồng hành</a></li>
               <li><a href={TRANG_GOP_Y} aria-current={dangO(TRANG_GOP_Y) ? 'page' : undefined}>Báo lỗi, góp ý</a></li>
             </ul>
           </nav>

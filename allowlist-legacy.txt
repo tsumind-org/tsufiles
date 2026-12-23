@@ -65,7 +65,7 @@
 ^[^:]*:[0-9]*:.*2\.4\.0-vn[^:]*Filee
 # Tệp ánh xạ tên cũ -> mới (Brand() thay chữ "Filee" trong chuỗi upstream) và trang/tập lệnh Bản quyền ghi công dự án gốc
 ^src/TsuFiles\.Core/ForkDefaults\.cs:
-^website/src/pages/ban-quyen\.astro:
+^website/src/pages/license\.astro:
 ^website/scripts/tac-gia\.mjs:
 # Trình khởi chạy "Filee" trong gói Linux mà updater 2.4.0-vn.1 gọi (ADR-0003 mục 5; Linux đóng băng ở 2.4.1, ADR-0008)
 ^build/\(build\|smoke\)-portable\.ps1:

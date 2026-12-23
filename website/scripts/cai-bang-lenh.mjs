@@ -1,4 +1,4 @@
-// Sinh dữ liệu khối "Cài bằng lệnh" của /tai-ve/ lúc build (phiếu 20261114-02, kế hoạch 20261114-01 việc C5).
+// Sinh dữ liệu khối "Cài bằng lệnh" của /download/ lúc build (phiếu 20261114-02, kế hoạch 20261114-01 việc C5).
 //
 // Nguồn sự thật là catalog Scoop bucket (cùng hợp đồng schema 1 mà tsumind.com/apps đọc qua
 // tsumind/scripts/pkg-catalog-sync.js). Chỉ kênh Windows: APT/RPM và Homebrew phục vụ Linux/macOS đã dừng ở 2.4.1,

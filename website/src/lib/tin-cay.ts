@@ -39,12 +39,12 @@ for (const c of duLieu.chua_co) {
 /**
  * Lối kiểm chứng hiển thị cho một `lien_ket` (PRODUCT_POLICY 3.10, ADR-0036, phiếu HD-0220): URL chứa địa chỉ GitHub của hệ
  * (Scorecard ?uri=github.com/..., trang Release, tab Security) không thành liên kết. Trang Release -> mục tự kiểm ở
- * /tai-ve/ (`trong`); còn lại chỉ ghi tên máy chủ để người xem tự tra.
+ * /download/ (`trong`); còn lại chỉ ghi tên máy chủ để người xem tự tra.
  */
 export function kiemChung(url: string): { href?: string; trong?: boolean; chu: string } {
   const chu = new URL(url).hostname.replace(/^www\./, '');
   if (!chuaGithubCuaHe(url)) return { href: url, chu };
-  if (laGithubCuaHe(url) && doiLienKetGithub(url) === '/tai-ve/') return { href: '/tai-ve/#kiem-tra', trong: true, chu };
+  if (laGithubCuaHe(url) && doiLienKetGithub(url) === '/download/') return { href: '/download/#kiem-tra', trong: true, chu };
   return { chu };
 }
 

@@ -6,6 +6,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { CAP_CHUYEN_HUONG } from '../src/lib/duong-dan-cu.mjs';
 import { SITE } from '../src/lib/ten-mien.mjs';
 
 const dist = join(dirname(fileURLToPath(import.meta.url)), '../dist');
@@ -50,7 +51,7 @@ function kiemTra(tep, html) {
   }
   // Em-dash/en-dash trong phần chữ do trang này viết. Nhật ký thay đổi và giấy phép bên thứ ba sao nguyên văn
   // từ upstream (ngoại lệ đã ghi trong logs/STATE.md) nên được bỏ qua.
-  if (!/^\/(nhat-ky|ban-quyen)\//.test(ten)) {
+  if (!/^\/(changelog|license)\//.test(ten)) {
     const chu = html.replace(/<pre[\s\S]*?<\/pre>/g, '').replace(/<[^>]+>/g, ' ');
     if (/[\u2013\u2014]/.test(chu)) loi.push(`${ten}: có em-dash/en-dash trong chữ hiển thị`);
   }
@@ -134,6 +135,12 @@ for (const [ten, duong] of lienKet) {
   const dongTai = '/tai/:the/:tep https://github.com/tsumind-org/tsufiles/releases/download/:the/:tep 302';
   for (const dong of ['/en / 301', '/en/* / 301', dongTai]) {
     if (!redirects.split('\n').some((d) => d.trim().replace(/\s+/g, ' ') === dong)) loi.push(`_redirects: thiếu "${dong}"`);
+  }
+  // Đường dẫn cũ (HD-0245): đủ dòng 301, đích có thật, không còn trang nào ở đường dẫn cũ.
+  for (const [cu, moi] of CAP_CHUYEN_HUONG) {
+    if (!redirects.split('\n').includes(`${cu} ${moi} 301`)) loi.push(`_redirects: thiếu "${cu} ${moi} 301"`);
+    if (moi.startsWith('/') && !existsSync(join(dist, moi, 'index.html'))) loi.push(`_redirects: đích ${moi} không có trang`);
+    if (existsSync(join(dist, cu))) loi.push(`${cu}: đường dẫn cũ còn trang`);
   }
   const headers = readFileSync(join(dist, '_headers'), 'utf8');
   if (!/\/phien-ban\.json\n(?:  .+\n)*  Cache-Control: public, max-age=300/.test(headers)) loi.push('_headers: phien-ban.json cần Cache-Control max-age=300');

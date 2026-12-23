@@ -44,6 +44,12 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}   # đọc releases/latest không bị giới hạn 60 lượt/giờ của IP dùng chung
         run: npm run build
+      # HD-0245 (URL_AND_UI_TERMS.md): đường dẫn trang tiếng Anh; mọi đường dẫn cũ 301 thẳng tới đích (bộ xử lý _redirects của wrangler).
+      - name: Kiểm tên đường dẫn trang (check-url-terms)
+        working-directory: .
+        run: python3 -I .standards/scripts/check-url-terms.py --trang website/src/pages
+      - name: Kiểm chuyển hướng đường dẫn cũ
+        run: npm run check:redirects
       - name: Cài Chromium cho kiểm tra khả năng truy cập
         run: npx playwright install --with-deps chromium
       - name: Kiểm tra khả năng truy cập (axe-core, WCAG 2.2 AA, Sáng + Tối, CSP production)
@@ -138,3 +144,13 @@ jobs:
             [ "$kq" = "$mong" ] || loi=1
           done
           exit "$loi"
+      # HD-0245, HD-0248: trên trang ĐANG CHẠY, đường dẫn cũ 301 đúng đích và không còn địa chỉ GitHub của hệ.
+      - name: Kiểm đường dẫn cũ và liên kết GitHub trên production
+        if: steps.co.outputs.co == '1'
+        run: |
+          for lan in 1 2 3 4; do
+            node scripts/check-redirects.mjs https://files.tsumind.com && break
+            [ "$lan" = 4 ] && exit 1
+            sleep 20
+          done
+          python3 -I ../.standards/scripts/quet-lien-ket-web.py files.tsumind.com

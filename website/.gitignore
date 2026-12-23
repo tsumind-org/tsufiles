@@ -3,3 +3,4 @@ dist/
 .astro/
 src/data/*.generated.json
 !src/data/tac-gia.generated.json
+.wrangler/

@@ -1,5 +1,5 @@
 // Every format TsuFiles knows can be converted (phiếu TG4 G4f): a format whose engine left must leave FormatRegistry too,
-// or it shows in pickers, donuts and /dinh-dang/ with nothing behind it.
+// or it shows in pickers, donuts and /formats/ with nothing behind it.
 
 using TsuFiles.Core.Formats;
 

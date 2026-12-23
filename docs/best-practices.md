@@ -25,8 +25,8 @@ The exact answers submitted (status + justification per criterion) are in
 | `floss_license` | Met | MIT, [LICENSE](../LICENSE) (keeps the original copyright notice, as MIT requires) |
 | `floss_license_osi` | Met | MIT is OSI-approved |
 | `license_location` | Met | `LICENSE` at the repository root |
-| `documentation_basics` | Met | README.md, <https://files.tsumind.com/huong-dan/>, `docs/` |
-| `documentation_interface` | Met | Command line reference <https://files.tsumind.com/dong-lenh/>, `tsufiles help` |
+| `documentation_basics` | Met | README.md, <https://files.tsumind.com/docs/>, `docs/` |
+| `documentation_interface` | Met | Command line reference <https://files.tsumind.com/cli/>, `tsufiles help` |
 | `sites_https` | Met | github.com and files.tsumind.com are HTTPS only |
 | `discussion` | Met | GitHub Issues + Discussions (searchable, URL-addressable, no proprietary client) |
 | `english` | Met | Code comments in English; issues and security reports accepted in English (product text is Vietnamese only, ADR-0021) |
