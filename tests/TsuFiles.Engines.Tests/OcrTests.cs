@@ -248,7 +248,8 @@ public class OcrPagesWithTextTests(EngineFixture fx) : IClassFixture<EngineFixtu
 
         await TesseractConverter.RecognizePdfAsync(step, folder, output, 1, (picture, page, _) =>
         {
-            using var bitmap = SkiaSharp.SKBitmap.Decode(Path.Combine(folder, picture));
+            // Not by its path: Skia may keep the file open, and Windows then cannot delete it.
+            using var bitmap = SkiaSharp.SKBitmap.Decode(File.ReadAllBytes(Path.Combine(folder, picture)));
             shown = bitmap.GetPixel(70 * 300 / 72, (842 - 805) * 300 / 72).Red < 100;
             var recognized = new PdfBuilder().NewPage();
             recognized.Invisible("Nghi quyet", 12, recognized.Font(), 100, 200).Save(Path.Combine(folder, page + ".pdf"));
