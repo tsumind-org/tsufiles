@@ -882,7 +882,9 @@ bị ống lệnh từ chối ⇒ buộc dừng app; thẻ "Đã có bản mới
 - [x] (24/12) Bản nháp 26.12.2302: băm, chứng thực, VirusTotal 0/74 đạt; số trang Word 113 4/4, 49/2026 7/7, 64-l 1/1. KHÔNG phát hành: văn bản 30 (76 trang) hỏng 2/3 lần
       chạy, không xoá được `p2.png`. `SKBitmap.Decode(đường dẫn)` mở tệp bằng handle mà `tesseract.exe` của trang khác thừa kế (thử riêng trên Windows: 8/8 lần không xoá được,
       đọc qua bộ nhớ .NET 0/8); lỗi có từ #330, tức mọi bản từ 26.12.1601
-- [ ] Thẻ `v26.12.2401` ⇒ bản nháp: đủ tệp, băm khớp, chứng thực nguồn gốc, VirusTotal, chuyển thử bản scan thật (văn bản 30 chạy trọn), đo proxy
+- [x] (24/12, `6ec8e9be`) Thẻ `v26.12.2401` ⇒ bản nháp đủ 9 tệp, băm khớp, `gh attestation verify` (provenance, SBOM) ĐẠT, VirusTotal 0/74 cả 5 tệp. Số trang Word bằng số trang
+      giấy cả 4 bản scan (113 4/4, 49/2026 7/7, 64-l 1/1, 30 76/76); trước thẻ văn bản 30 chạy trọn 5/5 lần. Dòng lệnh qua proxy chặn hết: 5 tệp (md, csv, html có ảnh web, yaml), 0 yêu cầu
+      mạng, YAML tự tham chiếu bị từ chối. KHÔNG mở app để đo proxy (bản di động dùng chung `%APPDATA%` thật): mã mạng không đổi so với 26.12.2301 (đã xem diff)
 - [ ] 👤 ký 2 tệp SHA256SUMS; agent kiểm chữ ký rồi Publish
 - [ ] Sau Publish: `phien-ban.json` (`moiNhat` 9), Scoop, bản kê github + scoop, `/download/`, phiếu `WEB`, thử cập nhật từ 26.12.2301
 
