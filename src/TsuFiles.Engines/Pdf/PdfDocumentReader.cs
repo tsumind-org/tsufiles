@@ -242,6 +242,9 @@ internal sealed partial class PdfDocumentReader
         /// <summary>A paragraph of mostly right-to-left lines.</summary>
         public bool RightToLeft => !IsPicture && !IsTable && Lines.Count(l => l.RightToLeft) * 2 > Lines.Count;
 
+        /// <summary>A picture cut out of a scan (<see cref="ReadScan"/>): it keeps its place across the page.</summary>
+        public bool IsMark { get; init; }
+
         /// <summary>Left and right edges of the column (or the text area) the item sits in, set by the reading order.</summary>
         public double ContainerLeft { get; set; }
         public double ContainerRight { get; set; }
@@ -276,6 +279,9 @@ internal sealed partial class PdfDocumentReader
 
         /// <summary>Where the page's text area starts: what the indents of its blocks are measured from.</summary>
         public double TextLeft => BodyLeft ?? Items.Min(i => i.Left);
+
+        /// <summary>The round black seals of a recognized scan (<see cref="ScanRules.BlackSeals"/>).</summary>
+        public List<PdfRectangle> Seals { get; } = [];
 
         /// <summary>Pictures of the annotation layer, floating in front of the text (PdfDocumentReader.Annotations).</summary>
         public List<Overlay> Overlays { get; set; } = [];
@@ -411,7 +417,7 @@ internal sealed partial class PdfDocumentReader
             }
             content.Overlays = AnnotationOverlays(page, content);
         }
-        content.Items = words.Count > 0 ? TextItems(words) : [];
+        content.Items = words.Count > 0 ? PartAtSeals(TextItems(words), content.Seals) : [];
         if (lone.Count > 0)
         {
             AttachRules(content.Items, lone);
@@ -950,13 +956,18 @@ internal sealed partial class PdfDocumentReader
                 if (blocks[first] is not HParagraph)
                     blocks.Insert(first, new HParagraph { MarkFormat = new HCharFormat(Size: 100) });
                 var holder = (HParagraph)blocks[first];
+                var raised = Math.Max(0, (page.ScanTop ?? 0) - pageTop);
                 foreach (var overlay in page.Overlays)
                 {
+                    var fromTop = page.Height - overlay.Bounds.Top;
+                    // The page grows back what it was raised by towards its foot.
+                    if (overlay.WithText && pageTop < top)
+                        fromTop = Math.Max(0, fromTop - raised * (1 - Math.Clamp(fromTop / page.Height, 0, 1)));
                     holder.Inlines.Add(new HImage(overlay.Path)
                     {
                         Width = Hwp(overlay.Bounds.Width),
                         Height = Hwp(overlay.Bounds.Height),
-                        Anchor = new HAnchor("PAPER", "LEFT", Hwp(overlay.Bounds.Left), "PAPER", "TOP", Hwp(page.Height - overlay.Bounds.Top),
+                        Anchor = new HAnchor("PAPER", "LEFT", Hwp(overlay.Bounds.Left), "PAPER", "TOP", Hwp(fromTop),
                             "IN_FRONT_OF_TEXT", AllowOverlap: true),
                     });
                 }
@@ -1152,8 +1163,8 @@ internal sealed partial class PdfDocumentReader
         paragraph.Format = new HParaFormat(Align: centered ? HAlign.Center : HAlign.Left, Before: SpaceBefore(pictures.MaxBy(p => p.Top)!, previous), After: 0,
             // Word's single line spacing (130 % in the model): a smaller multiple would cut off the top of the picture.
             LineSpacing: new HLineSpacing(HLineSpacingKind.Percent, 130));
-        // A stamp in the margin of a scan stays there.
-        if (!centered && first.HangsOut)
+        // A stamp in the margin of a scan stays there, and an emblem over the name of the body it stands for.
+        if (!centered && (first.HangsOut || first.IsMark))
             paragraph.Format = paragraph.Format with { Left = Hwp(left - first.ContainerLeft) };
         var widths = pictures.Sum(p => p.Width);
         var scale = Math.Min(1, Math.Max(6, maxWidth - Gap * (pictures.Count - 1)) / widths);

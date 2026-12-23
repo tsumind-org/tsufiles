@@ -32,6 +32,14 @@ internal sealed partial class PdfDocumentReader
         using var bitmap = Render(content.Index, annotations: false);
         var rules = ScanRules.Find(bitmap, content.Width, content.Height);
         RemoveRuleBars(words);
+        // What was read inside a black seal is its own lettering in a circle: it stays in the seal's picture.
+        foreach (var (x, y, radius) in ScanRules.BlackSeals(bitmap, bitmap.Width * 72 / content.Width))
+        {
+            var (centerX, centerY) = (x * content.Width / bitmap.Width, content.Height - y * content.Height / bitmap.Height);
+            var reach = radius * content.Width / bitmap.Width;
+            content.Seals.Add(new PdfRectangle(centerX - reach, centerY - reach, centerX + reach, centerY + reach));
+            words.RemoveAll(w => w.Recognized && Math.Pow((w.Left + w.Right) / 2 - centerX, 2) + Math.Pow((w.Bottom + w.Top) / 2 - centerY, 2) < reach * reach);
+        }
         var paperRules = rules.ToList();
         var (diagrams, stamps) = TakeFigures(rules, words, content);
         using var original = bitmap.Copy();
@@ -70,7 +78,7 @@ internal sealed partial class PdfDocumentReader
             }
             if (CropMark(original, bitmap, bounds, content) is not { } path)
                 continue;
-            marks.Add(new Item { PicturePath = path, PictureBounds = bounds });
+            marks.Add(new Item { PicturePath = path, PictureBounds = bounds, IsMark = true });
             for (var i = 0; i < words.Count; i++)
             {
                 var word = words[i];
@@ -86,7 +94,7 @@ internal sealed partial class PdfDocumentReader
         {
             var free = words.All(w => Intersection(bounds, new PdfRectangle(w.Left, w.Bottom, w.Right, w.Top)) <= 0);
             if (CropMark(original, bitmap, bounds, content, paper: free) is { } path)
-                marks.Add(new Item { PicturePath = path, PictureBounds = bounds });
+                marks.Add(new Item { PicturePath = path, PictureBounds = bounds, IsMark = true });
         }
         List<Item> Whole(List<PdfRectangle> boxes) => boxes.Select(b => Grown(b, 2))
             .Select(b => new Item { PicturePath = CropMark(original, original, b, content, paper: true), PictureBounds = b })
@@ -135,12 +143,45 @@ internal sealed partial class PdfDocumentReader
             {
                 continue;
             }
-            page.Overlays.Add(new Overlay(mark.PicturePath!, box));
+            page.Overlays.Add(new Overlay(mark.PicturePath!, box, WithText: true));
         }
     }
 
-    /// <summary>Takes the seals' ink off a page's picture before Tesseract reads it (<see cref="ScanRules.RemoveSeals"/>).</summary>
-    internal static bool RemoveSeals(SKBitmap bitmap, double dpi) => ScanRules.RemoveSeals(bitmap, dpi);
+    /// <summary>
+    /// Sets the lines of the title beside a black seal each as a paragraph of its own. The first words of some are in the seal's
+    /// picture, so the lines no longer share a middle: they ran together into one paragraph, under the seal and away from the
+    /// words they go on from.
+    /// </summary>
+    private static List<Item> PartAtSeals(List<Item> items, List<PdfRectangle> seals)
+    {
+        if (seals.Count == 0)
+            return items;
+        bool Cut(TextLine line) => seals.Any(s => line.Left > (s.Left + s.Right) / 2
+                                                  && Math.Min(line.Top, s.Top) - Math.Max(line.Bottom, s.Bottom) > 0.3 * line.Size);
+        var result = new List<Item>();
+        foreach (var item in items)
+        {
+            if (item.Lines.Count < 2 || !item.Lines.Any(Cut))
+            {
+                result.Add(item);
+                continue;
+            }
+            Item? open = null;
+            foreach (var line in item.Lines)
+            {
+                var cut = Cut(line);
+                if (open is null || cut)
+                    result.Add(open = new Item());
+                open.Lines.Add(line);
+                if (cut)
+                    open = null;
+            }
+        }
+        return result;
+    }
+
+    /// <summary>Takes the seals' ink off a page's picture before Tesseract reads it (<see cref="ScanRules.RemoveSeals"/>, <see cref="ScanRules.RemoveBlackSeals"/>).</summary>
+    internal static bool RemoveSeals(SKBitmap bitmap, double dpi) => ScanRules.RemoveSeals(bitmap, dpi) | ScanRules.RemoveBlackSeals(bitmap, dpi);
 
     /// <summary>
     /// Finds where the running text of a recognized scan starts and ends and measures the page from there. What a scan has beside
@@ -590,6 +631,139 @@ internal sealed partial class PdfDocumentReader
             if (removed)
                 bitmap.Pixels = pixels;
             return removed;
+        }
+
+        /// <summary>Radius (points) of the outer ring of an office's round seal: 36 to 42 mm across, more on an enlarged copy.</summary>
+        private const int MinSealRadius = 40, MaxSealRadius = 63;
+
+        /// <summary>
+        /// Points (of 192) a ring needs: two for each of its 96 places with ink, one less for each without any near and
+        /// for each with some just outside it. Six seals across titles and a signature had 156 to 181, a grey logo 79.
+        /// </summary>
+        private const int MinSealScore = 110;
+
+        /// <summary>
+        /// The seals stamped over an appendix's title have their centre in this top part of the page. A seal over a signature
+        /// lies lower and is left alone: Tesseract reads the signer's title through it, and lost a word of it with the seal.
+        /// </summary>
+        private const double SealsWithin = 0.2;
+
+        /// <summary>
+        /// The round seals over the title of a black-and-white scan (centre and radius in pixels): a ring dark nearly all the
+        /// way round with mostly paper just outside it. Print around it may run into the ring on one side.
+        /// </summary>
+        public static List<(double X, double Y, double Radius)> BlackSeals(SKBitmap bitmap, double dpi)
+        {
+            const int Samples = 96, Outside = 5;
+            // The page in squares of a point: those with some ink, and those next to one (a ring is not quite round).
+            var side = dpi / 72;
+            var (w, h) = ((int)(bitmap.Width / side), (int)(bitmap.Height / side));
+            var margin = MaxSealRadius + Outside + 1;
+            if (w <= 2 * margin || h <= 2 * margin)
+                return [];
+            var pixels = bitmap.Pixels;
+            var counts = new int[w * h];
+            for (var y = 0; y < bitmap.Height; y++)
+            {
+                var row = Math.Min(h - 1, (int)(y / side)) * w;
+                var line = y * bitmap.Width;
+                for (var x = 0; x < bitmap.Width; x++)
+                {
+                    if (IsRuleInk(pixels[line + x]))
+                        counts[row + Math.Min(w - 1, (int)(x / side))]++;
+                }
+            }
+            var enough = (int)Math.Ceiling(0.25 * side * side);
+            var ink = counts.Select(c => c >= enough).ToArray();
+            var near = new bool[ink.Length];
+            for (var y = 1; y < h - 1; y++)
+            {
+                for (var x = 1; x < w - 1; x++)
+                {
+                    if (!ink[y * w + x])
+                        continue;
+                    for (var dy = -1; dy <= 1; dy++)
+                        near.AsSpan((y + dy) * w + x - 1, 3).Fill(true);
+                }
+            }
+
+            // Every second place and radius first (what lies near a ring covers the ones between), then around those found.
+            var found = new List<(int X, int Y, int Radius, int Score)>();
+            var (on, off) = (new int[Samples], new int[Samples]);
+            for (var radius = MinSealRadius; radius <= MaxSealRadius; radius += 2)
+            {
+                Steps(radius);
+                for (var y = margin; y < Math.Min(h - margin, SealsWithin * h); y += 2)
+                {
+                    for (var x = margin; x < w - margin; x += 2)
+                    {
+                        if (Score(x, y) is { } score)
+                            found.Add((x, y, radius, score));
+                    }
+                }
+            }
+            foreach (var (x, y, radius, _) in found.OrderByDescending(f => f.Score).Take(20).ToList())
+            {
+                foreach (var r in new[] { radius - 1, radius + 1 })
+                {
+                    Steps(r);
+                    for (var at = 0; at < 9; at++)
+                    {
+                        if (Score(x + at % 3 - 1, y + at / 3 - 1) is { } score)
+                            found.Add((x + at % 3 - 1, y + at / 3 - 1, r, score));
+                    }
+                }
+            }
+
+            void Steps(int radius)
+            {
+                for (var i = 0; i < Samples; i++)
+                {
+                    // Spread around the ring (37 has no factor in common with 96), so that most places fail early.
+                    var (sin, cos) = Math.SinCos(2 * Math.PI * (i * 37 % Samples) / Samples);
+                    on[i] = (int)Math.Round(radius * sin) * w + (int)Math.Round(radius * cos);
+                    off[i] = (int)Math.Round((radius + Outside) * sin) * w + (int)Math.Round((radius + Outside) * cos);
+                }
+            }
+
+            // Measured alike on the ring and outside it, as dense print is dark along any circle.
+            int? Score(int x, int y)
+            {
+                var at = y * w + x;
+                var missed = 0;
+                foreach (var step in on)
+                {
+                    if (!near[at + step] && ++missed > Samples * 15 / 100)
+                        return null;
+                }
+                var outside = off.Count(step => near[at + step]);
+                return outside <= Samples * 55 / 100 ? on.Count(step => ink[at + step]) * 2 - missed - outside : null;
+            }
+
+            var seals = new List<(double X, double Y, double Radius)>();
+            foreach (var (x, y, radius, _) in found.Where(f => f.Score >= MinSealScore).OrderByDescending(f => f.Score))
+            {
+                var center = (X: (x + 0.5) * side, Y: (y + 0.5) * side);
+                if (seals.All(s => Math.Pow(s.X - center.X, 2) + Math.Pow(s.Y - center.Y, 2) > s.Radius * s.Radius))
+                    seals.Add((center.X, center.Y, (radius + 4) * side));
+            }
+            return seals;
+        }
+
+        /// <summary>
+        /// Paints the black seals out of <paramref name="bitmap"/>. Tesseract took a seal and the title that starts under it
+        /// for one picture and left out the title's lines; now it reads them from where they come out of the seal.
+        /// </summary>
+        public static bool RemoveBlackSeals(SKBitmap bitmap, double dpi)
+        {
+            var seals = BlackSeals(bitmap, dpi);
+            if (seals.Count == 0)
+                return false;
+            using var canvas = new SKCanvas(bitmap);
+            using var paper = new SKPaint { Color = SKColors.White };
+            foreach (var (x, y, radius) in seals)
+                canvas.DrawCircle((float)x, (float)y, (float)radius, paper);
+            return true;
         }
 
         /// <summary>Less than this share of the page in print is a blank page: a page number alone is more.</summary>

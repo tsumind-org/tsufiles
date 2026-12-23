@@ -61,7 +61,8 @@ internal sealed partial class PdfDocumentReader
             // Each line's size (regular face) and stroke in ems, then the page's usual stroke from its longer lines.
             double? Measured(List<int> line, FontMeasure measure)
             {
-                var sizes = line.Where(i => words[i].Text.Length >= 2)
+                // A chapter's number may have been put in (ReadRecognizedWords), its width an estimate.
+                var sizes = line.Where(i => words[i].Text.Length >= 2 && !words[i].Text.All(c => c is 'I' or 'V' or 'X'))
                     .Select(i => (words[i].Right - words[i].Left) / Math.Max(0.01, measure.Width(words[i].Text, 1)))
                     .Where(v => v > 0).Order().ToList();
                 return sizes.Count == 0 ? null : sizes[sizes.Count / 2];

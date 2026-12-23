@@ -593,9 +593,14 @@ Chủ dự án báo (ảnh Word 14/12, `2324_UBND-VP`): sau khi chuyển sang Wo
       mã QR đen (văn bản 30: 9 trang; 64-l: quốc huy); sơ đồ khung (>= 4 khung rời trong một khung, <= 60 từ: văn bản 30 trang 31, 36) là một ảnh nền trắng thay cho chữ vụn và bảng sai;
       dấu "ĐẾN" đen (khung rời ở nửa trên trang 1) được OCR riêng nên "NGHỊ ĐỊNH / Về công tác văn thư" bên cạnh đọc đúng, còn dấu là ảnh; chữ ký chạy ra ngoài dấu đỏ được giữ trọn.
       Chữ trong sơ đồ và dấu "ĐẾN" vì thế không sửa được trong Word (PDF tìm kiếm được vẫn có chữ). Số trang Word: 4/4, 7/7, 1/1, 76/76. Test trong `PdfScanLayoutTests`, `ScanTableOcrTests`.
-- [ ] Còn ở scan (đo 23/12): chữ viết tay trong số và ngày đọc sai (Tesseract không đọc chữ viết tay); tiêu đề bị dấu đen đè đọc thiếu dòng, có chỗ chữ và ảnh dấu chồng nhau (văn bản 30
-      trang 64); khung đơn quanh chữ (trang 58, 59 "Bìa và trang đầu") mất viền; quốc huy lệch trái ~20 pt so với giữa cột.
-- [ ] Còn ở 59-cp: chữ OCR sai khi chính thân văn bản cũng sai đa số ("chỉ tiết"); cỡ "Chương II" 13,5 thay vì 14 (số thêm vào ước bề rộng).
+- [x] (23/12) **Tiêu đề dưới dấu treo đen, khung đơn, hàng số cột, quốc huy** (văn bản 30: 5 trang phụ lục; 64-l). Dấu treo đen (tâm ở 1/5 trên của trang) được dò theo vòng tròn
+      (`ScanRules.BlackSeals`: 6 dấu thật 156-181 điểm, nhận nhầm cao nhất 79, ngưỡng 110) và xoá khỏi ảnh đưa vào OCR; trước đó Tesseract bỏ cả khối tiêu đề, trang 58 và 64 chỉ còn là ảnh.
+      Dấu ở chữ ký để nguyên (xoá đi thì "THỦ TƯỚNG" thành "XƯỚNG"). Mỗi dòng cạnh dấu là một đoạn, dấu nâng lên theo chữ khi trang có bảng bắt đầu cao hơn. Khung đơn quanh chữ (trang 58, 59)
+      thành bảng một ô có viền (`FrameOf`). Hàng "(1) (2) (3)..." đọc thành "đ) O) G)" được trả lại số khi ít nhất một ô đọc đúng số cột (`NumberColumns`, 4 trang). Quốc huy giữ chỗ ngang
+      như trên giấy. Số trang Word: 4/4, 7/7, 1/1, 76/76; so chữ với bản trước: chỉ 8 trang của văn bản 30 đổi, ba văn bản kia không đổi chữ nào. Test trong `PdfScanLayoutTests`.
+- [x] (23/12) Cỡ dòng "Chương II" không còn tính theo số chương thêm vào (bề rộng ước lượng). Chưa đo lại được trên 59-cp vì mẫu mất cùng ổ SSD.
+- [ ] ⏸ Còn ở scan, giới hạn của Tesseract: chữ viết tay trong số và ngày đọc sai; chữ nằm hẳn dưới dấu đen chỉ còn trong ảnh dấu; từ sai mà cả thân văn bản cũng sai ("chỉ tiết").
+      Làm tiếp khi có bộ nhận dạng khác hoặc chủ dự án gặp mẫu cần.
 
 Nghiệm thu: PDF scan sang Word mở bằng Word (cả giao diện tối) không có text box, chữ đọc được và sửa được, bảng là bảng Word; test tự động.
 **ĐẠT 15/12** (5 văn bản scan thật đo trên Word Windows; test `PdfScanLayoutTests`, `ScanTableOcrTests`, `PdfFlowingFitTests`). Còn lỗi OCR nhỏ

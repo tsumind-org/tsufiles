@@ -24,7 +24,8 @@ internal sealed partial class PdfDocumentReader
     private const int MaxOverlays = 40;
 
     /// <summary>A picture floating in front of the page's text at a place on the paper (points, y up from the bottom).</summary>
-    private sealed record Overlay(string Path, PdfRectangle Bounds);
+    /// <param name="WithText">A seal over a scan's text: where the page's text starts higher than on the paper, so does it.</param>
+    private sealed record Overlay(string Path, PdfRectangle Bounds, bool WithText = false);
 
     /// <summary>
     /// The visible annotations of <paramref name="page"/> that draw something (signatures, stamps, seals, filled form
