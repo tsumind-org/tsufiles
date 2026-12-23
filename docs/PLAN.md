@@ -575,7 +575,13 @@ Chủ dự án báo (ảnh Word 14/12, `2324_UBND-VP`): sau khi chuyển sang Wo
       cùng chia sẻ); dấu, tiêu đề hai cột, vết đọc nhầm nằm ngoài lề giữ chỗ bằng thụt âm; trang lệch quá 36 pt so với trung vị không kéo lề
       cả tài liệu. PDF có lớp chữ thường không đổi. Test `A_stamp_beside_the_text_does_not_widen_the_margin_of_a_scan`; nhóm Pdf + OCR + DOCX +
       Word 621 đạt, 0 trượt.
-- [ ] Đo lại lề trên 5 văn bản scan thật và mở bằng Word: bộ mẫu mất cùng ổ SSD (22/12), cần 👤 đưa lại 59-cp, 13nd, 154-cp, 2324, BC vào máy.
+- [x] (23/12) **Lề phải + tâm trang của trang scan** (đo trên bộ mẫu mới của chủ dự án: 113-ubnd-hp, 49/2026, 30, 64-l). Lề trái của lần sửa 22/12 đúng (85 so với
+      ~90 pt, 91 so với ~94), nhưng lề phải ra 18 pt trong khi trên giấy 47-64 pt: `MarkScanBody` chỉ tính mép trái, còn `KeepJustifiedWidth` bỏ qua mức
+      lệch > 36 pt nên dòng chạy rộng hơn bản gốc ~45 pt; tâm trang lệch làm tiêu đề căn giữa thành thụt trái. Nay có `BodyRight` (mép phải các dòng đầy, một phần tư số
+      dòng cùng chia sẻ), `KeepScanWidth` thụt theo từng trang và cho chữ vượt lề thụt âm. Số ký tự không đổi. Test `A_speck_near_the_right_edge_...`
+- [ ] **Lề trên của trang scan**: từ trang 2 chữ trên giấy bắt đầu ~66-72 pt, DOCX đặt ở 18 pt (chữ ký số sát mép trang 1 kéo lề trên của cả tài liệu). Sửa thì
+      có thể tràn trang, phải đếm trang bằng Word ⇒ chờ mục dưới.
+- [ ] 👤 Cài lại Microsoft Word trên máy (mất cùng ổ SSD) để mở DOCX và đếm trang: 113-ubnd-hp 4, 49/2026 7, 30 76, 64-l 1 trang.
 - [ ] Còn ở 59-cp: chữ OCR sai khi chính thân văn bản cũng sai đa số ("chỉ tiết"); cỡ "Chương II" 13,5 thay vì 14 (số thêm vào ước bề rộng).
 
 Nghiệm thu: PDF scan sang Word mở bằng Word (cả giao diện tối) không có text box, chữ đọc được và sửa được, bảng là bảng Word; test tự động.

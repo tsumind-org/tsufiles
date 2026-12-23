@@ -67,23 +67,32 @@ internal sealed partial class PdfDocumentReader
     }
 
     /// <summary>
-    /// Finds where the running text of a recognized scan starts and measures the page from there. What a scan has beside
+    /// Finds where the running text of a recognized scan starts and ends and measures the page from there. What a scan has beside
     /// its text - the "CÔNG VĂN ĐẾN" stamp near the paper's edge, the two-column head that reaches out on both sides, a
     /// speck read as a letter - moved the left margin of the whole document (59-cp: 33 pt for the original's 103), so
     /// every line was longer than on the paper. Such an item now hangs out of the text area (<see cref="Item.HangsOut"/>).
+    /// The same holds on the right, where the edge also decides what is centred: a speck near the paper's edge moved the
+    /// middle of the page, and a centred title became an indented one.
     /// </summary>
     private static void MarkScanBody(PageContent page)
     {
         // The wrapped lines of wide paragraphs: a first line may be indented, a stamp or a cell is narrow.
-        var starts = page.Items.Where(i => !i.IsPicture && !i.IsTable && !i.RightToLeft && i.Lines.Count >= 2 && i.Width >= 0.4 * page.Width
-                                           && i.Lines[0].Words.Any(w => w.Recognized))
-            .SelectMany(i => i.Lines.Skip(1).Select(l => l.Left)).Order().ToList();
+        var wide = page.Items.Where(i => !i.IsPicture && !i.IsTable && !i.RightToLeft && i.Lines.Count >= 2 && i.Width >= 0.4 * page.Width
+                                         && i.Lines[0].Words.Any(w => w.Recognized)).ToList();
+        var starts = wide.SelectMany(i => i.Lines.Skip(1).Select(l => l.Left)).Order().ToList();
         if (starts.Count < 3)
             return;
         // The leftmost edge that a quarter of them share: the lines of a tilted scan start a few points apart.
         const double Together = 6;
         var body = starts.First(s => starts.Count(o => o >= s && o <= s + Together) * 4 >= starts.Count
                                      || s >= starts[starts.Count / 2]);
+        // On the right the full lines: all but a paragraph's last.
+        var ends = wide.SelectMany(i => i.Lines.SkipLast(1).Select(l => l.Right)).OrderDescending().ToList();
+        var bodyRight = ends.First(e => ends.Count(o => o <= e && o >= e - Together) * 4 >= ends.Count
+                                        || e <= ends[ends.Count / 2]);
+        page.BodyRight = bodyRight;
+        foreach (var item in page.Items.Where(i => i.ContainerRight > bodyRight && i.ContainerLeft < bodyRight))
+            item.ContainerRight = bodyRight;
         var area = page.Items.Min(i => i.Left);
         page.BodyLeft = body;
         if (body - area <= 2)

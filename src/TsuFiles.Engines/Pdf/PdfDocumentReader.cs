@@ -268,6 +268,9 @@ internal sealed partial class PdfDocumentReader
         /// <summary>Left edge of the running text of a recognized scan (<see cref="MarkScanBody"/>), when the page has some.</summary>
         public double? BodyLeft { get; set; }
 
+        /// <summary>Right edge of that running text.</summary>
+        public double? BodyRight { get; set; }
+
         /// <summary>Where the page's text area starts: what the indents of its blocks are measured from.</summary>
         public double TextLeft => BodyLeft ?? Items.Min(i => i.Left);
 
@@ -911,7 +914,11 @@ internal sealed partial class PdfDocumentReader
                         : item.IsTable ? TableBlock(item, lineRatio, _fonts)
                         : (HBlock)TextParagraph(item, previous, headingLevels, lineRatio, _fonts);
                     if (block is HParagraph justified)
+                    {
                         KeepJustifiedWidth(justified, item, page.Width - right);
+                        if (_layout && _ocrLayer)
+                            KeepScanWidth(justified, item, page.Width - right, page.BodyRight);
+                    }
                     AddAfterRule(blocks, block, previous);
                     if (item.RuleBelow is { } rule)
                         blocks.Add(RuleParagraph(item, rule));
@@ -1002,6 +1009,22 @@ internal sealed partial class PdfDocumentReader
             paragraph.Format = paragraph.Format with { Right = Hwp(points) };
     }
 
+    /// <summary>
+    /// The right margin of a recognized scan is that of its running text (<see cref="Margins"/>). Text that reaches over
+    /// it keeps its line by a negative indent, and the paragraphs of a page whose text ends further left are indented by
+    /// the difference: the lines of a tilted sheet don't share an edge for <see cref="KeepJustifiedWidth"/>.
+    /// </summary>
+    private static void KeepScanWidth(HParagraph paragraph, Item item, double marginRight, double? bodyRight)
+    {
+        if (item.IsPicture || paragraph.Format is { Align: HAlign.Center } or { RightToLeft: true } or { Right: not null })
+            return;
+        var over = item.Right - marginRight;
+        if (over > 2)
+            paragraph.Format = paragraph.Format with { Right = Hwp(-over) };
+        else if (item.Lines.Count >= 2 && marginRight - bodyRight is { } narrower and > 2 and <= MaxShift && item.Right <= bodyRight + 2)
+            paragraph.Format = paragraph.Format with { Right = Hwp(narrower) };
+    }
+
     private static int Hwp(double points) => (int)Math.Round(points * Unit);
 
     /// <summary>The size of most body text (by characters, rounded to half points).</summary>
@@ -1024,7 +1047,7 @@ internal sealed partial class PdfDocumentReader
         && !item.Lines.Any(l => l.LeaderIndex >= 0); // a table-of-contents entry is no heading
 
     /// <summary>
-    /// Margins shared by the text pages: the smallest distances from the paper edges to any text or picture. On the left
+    /// Margins shared by the text pages: the smallest distances from the paper edges to any text or picture. At the sides
     /// of a recognized scan only its running text counts (<see cref="MarkScanBody"/>), without a page set far from the others.
     /// </summary>
     private static (double Left, double Right, double Top, double Bottom) Margins(List<PageContent> pages)
@@ -1038,11 +1061,16 @@ internal sealed partial class PdfDocumentReader
             top = Math.Min(top ?? double.MaxValue, page.Height - page.Items.Max(i => i.Top));
             bottom = Math.Min(bottom ?? double.MaxValue, page.Items.Min(i => i.Bottom));
         }
-        var bodies = pages.Where(p => !p.Scanned && p.Items.Count > 0).Select(p => p.BodyLeft).OfType<double>().ToList();
-        if (bodies.Count > 0)
+        var text = pages.Where(p => !p.Scanned && p.Items.Count > 0).ToList();
+        left = Usual(text.Select(p => p.BodyLeft)) ?? left;
+        right = Usual(text.Select(p => p.Width - p.BodyRight)) ?? right;
+        static double? Usual(IEnumerable<double?> edges)
         {
+            var bodies = edges.OfType<double>().ToList();
+            if (bodies.Count == 0)
+                return null;
             var usual = Median(bodies);
-            left = bodies.Where(b => b >= usual - MaxShift).Min();
+            return bodies.Where(b => b >= usual - MaxShift).Min();
         }
         static double Clamp(double? value) => Math.Clamp(value ?? Default, Min, Max);
         // Word and 한글 set lines and table rows a little taller than the PDF did: a full page keeps a line of room at
