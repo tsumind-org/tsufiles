@@ -1,4 +1,4 @@
-// Sinh dữ liệu trang /ban-quyen/: tác giả, đồng tác giả, người đóng góp, các phiên bản (phiếu 20261125-BQ1, Phase BQ1).
+// Sinh dữ liệu trang /license/: tác giả, đồng tác giả, người đóng góp, các phiên bản (phiếu 20261125-BQ1, Phase BQ1).
 //
 // KHÔNG chạy lúc build: script gọi GitHub REST (contributors, users, releases) và tải ảnh đại diện về
 // public/anh/tac-gia/ rồi ghi src/data/tac-gia.generated.json - cả hai ĐƯỢC COMMIT. Trang chỉ đọc tệp đã commit,
@@ -24,7 +24,7 @@ const DONG_TAC_GIA = 'KnifeLemon';
 // Tài khoản tự động: bot GitHub, Dependabot, Actions và tài khoản công cụ trợ lý lập trình (đồng ký tên commit,
 // không phải người) - không phải người đóng góp.
 const LA_BOT = (u) => u.type !== 'User' || /\[bot\]$/i.test(u.login) || /^(dependabot|github-actions|claude|copilot)$/i.test(u.login);
-// Người đóng góp yêu cầu gỡ khỏi trang (hướng dẫn ở mục "Nguồn dữ liệu" của /ban-quyen/): thêm login vào đây.
+// Người đóng góp yêu cầu gỡ khỏi trang (hướng dẫn ở mục "Nguồn dữ liệu" của /license/): thêm login vào đây.
 const AN = new Set([]);
 const ANH_CO = 64; // px, hiển thị 32px (màn hình mật độ 2x)
 const ANH_TOI_DA = 64 * 1024;

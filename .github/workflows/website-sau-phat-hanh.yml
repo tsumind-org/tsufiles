@@ -1,6 +1,6 @@
 name: Website sau phát hành
 
-# Trang /tai-ve/, trang chủ và /nhat-ky/ lấy "bản mới nhất" từ GitHub Releases LÚC BUILD. Phát hành (chủ dự án
+# Trang /download/, trang chủ và /changelog/ lấy "bản mới nhất" từ GitHub Releases LÚC BUILD. Phát hành (chủ dự án
 # bấm Publish bản nháp sau khi ký SHA256SUMS) không đổi tệp nào trong website/ nên website.yml không tự chạy: website
 # đứng ở bản cũ tới lần sửa website kế (sự cố 09/12/2026: 2.4.1 trên web suốt từ 14/11).
 #

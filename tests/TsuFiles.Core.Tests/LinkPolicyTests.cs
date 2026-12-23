@@ -14,7 +14,7 @@ public class LinkPolicyTests
     [InlineData("https://files.tsumind.com/", "https://files.tsumind.com/")]
     [InlineData("https://tsumind.com:443/", "https://tsumind.com/")]
     [InlineData("https://tsumind.com/a%20b", "https://tsumind.com/a%20b")]
-    [InlineData("https://files.tsumind.com/gop-y/#dinh-dang", "https://files.tsumind.com/gop-y/#dinh-dang")]
+    [InlineData("https://files.tsumind.com/feedback/#dinh-dang", "https://files.tsumind.com/feedback/#dinh-dang")]
     [InlineData("https://tsumind.com/privacy#dang-nhap", "https://tsumind.com/privacy#dang-nhap")]
     [InlineData("https://learn.microsoft.com/en-us/typography/font-list/arial", "https://learn.microsoft.com/en-us/typography/font-list/arial")]
     [InlineData("https://fonts.google.com/", "https://fonts.google.com/")]

@@ -8,7 +8,7 @@ host trên Cloudflare Workers Static Assets (Worker `TsuFiles`, không có mã c
 
 * Tài liệu lấy trực tiếp từ tệp của repo (`SECURITY.md`, `docs/vi/KIEN-TRUC-BAO-MAT.md`, `CHANGELOG.md`, `LICENSE`,
   `THIRD-PARTY-NOTICES.md`) - sửa ở đó, không sửa trong `website/`. Trang Hướng dẫn, Định dạng, Dòng lệnh viết tay
-  trong `src/pages/`; đổi tùy chọn dòng lệnh (`src/TsuFiles.Cli`) thì cập nhật `src/pages/dong-lenh.astro`.
+  trong `src/pages/`; đổi tùy chọn dòng lệnh (`src/TsuFiles.Cli`) thì cập nhật `src/pages/cli.astro`.
 * Bản phát hành (phiên bản, liên kết, SHA-256) lấy từ GitHub Releases lúc build; repo chưa có bản phát hành thì trang
   Tải về hiện thông báo "đang chuẩn bị" thay vì danh sách gói.
 * Ảnh chụp `public/anh/page-*-vi.png` sinh từ test giao diện (giao diện tiếng Việt thật, không cắt tay):
@@ -23,7 +23,7 @@ host trên Cloudflare Workers Static Assets (Worker `TsuFiles`, không có mã c
 * Tài sản thương hiệu (`public/favicon*`, `android-chrome-*`, `apple-touch-icon.png`, `og-image.png`,
   `brand/tsufiles-mark.*`) sinh bằng `tools/thuong-hieu/tao-tai-san.py` ở gốc repo - xem `assets/brand/README.md`;
   không sửa tay. Riêng `brand/tsumind-symbol-*` (biểu tượng TsuMIND, chân trang) chép từ `assets/brand/tsumind/dist/symbol/` của bộ quy ước.
-* Trang `/ung-ho/` chỉ dẫn tới trang đồng hành duy nhất của hệ `https://tsumind.com/ung-ho?app=tsufiles` (bộ quy ước
+* Không có trang đồng hành riêng: `/ung-ho/` chuyển 301 tới trang đồng hành duy nhất của hệ `https://tsumind.com/ung-ho?app=tsufiles` (bộ quy ước
   `PRODUCT_POLICY.md` 3.7.5, ADR-0030): website sản phẩm không tự nhận tiền - không QR, số tài khoản, cổng thanh toán.
 * Font Be Vietnam Pro tự host (SIL OFL 1.1), token màu sao nguyên văn từ `.standards/tokens/tokens.css`.
 * Header bảo mật (HSTS, CSP chặt, `X-Frame-Options: DENY`...) ở `public/_headers`; `security.txt` ở `public/.well-known/`.

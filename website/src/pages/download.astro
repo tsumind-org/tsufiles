@@ -18,7 +18,7 @@ const vdDiDong = ban?.goi.find((g) => g.nenTang === 'win-x64' && g.loai !== 'B�
 // Bản 2.4.1 (trước khuôn 26.M.DDNN) có tệp kiểm theo từng nền tảng; từ bản sau có một tệp gộp SHA256SUMS.txt.
 const sums = ban?.tepSums.some((s) => s.ten === TEP_SUMS) ? TEP_SUMS : 'tsudev-files-*-SHA256SUMS.txt';
 ---
-<Trang tieuDe="Tải về" moTa="Tải TsuFiles cho Windows 10/11: bộ cài theo người dùng, bản di động, cài bằng Scoop; mã SHA-256 của từng gói và cách kiểm tra tệp trước khi chạy." duongDan="/tai-ve/">
+<Trang tieuDe="Tải về" moTa="Tải TsuFiles cho Windows 10/11: bộ cài theo người dùng, bản di động, cài bằng Scoop; mã SHA-256 của từng gói và cách kiểm tra tệp trước khi chạy." duongDan="/download/">
   <div class="khung tai-lieu">
     <nav class="tai-lieu__menu" aria-label="Tải về">
       <p>Tải về</p>
@@ -34,7 +34,7 @@ const sums = ban?.tepSums.some((s) => s.ten === TEP_SUMS) ? TEP_SUMS : 'tsudev-f
       {ban ? (
         <>
           <h1>Tải TsuFiles {ban.phienBan}</h1>
-          <p>Phát hành ngày {ban.ngay}. Mọi gói được GitHub Actions build từ mã nguồn công khai; nút Tải về lấy tệp gốc của bản phát hành, trang này không lưu bản sao. Thay đổi của bản này ở <a href="/nhat-ky/">Nhật ký thay đổi</a>.</p>
+          <p>Phát hành ngày {ban.ngay}. Mọi gói được GitHub Actions build từ mã nguồn công khai; nút Tải về lấy tệp gốc của bản phát hành, trang này không lưu bản sao. Thay đổi của bản này ở <a href="/changelog/">Nhật ký thay đổi</a>.</p>
         </>
       ) : (
         <>
@@ -122,10 +122,10 @@ const sums = ban?.tepSums.some((s) => s.ten === TEP_SUMS) ? TEP_SUMS : 'tsudev-f
       </ol>
       {caiTheoNguoiDung && <p>Bộ cài mặc định <strong>cài cho riêng tài khoản đang dùng</strong> vào <code>%LOCALAPPDATA%\Programs\TsuMIND\TsuFiles</code>: không cần quyền quản trị, không hiện hộp UAC, và các lần cập nhật sau chạy ngầm. Cần cài cho mọi tài khoản trên máy (có menu chuột phải ở tầng trên của Windows 11) thì chạy bộ cài với tham số <code>/ALLUSERS</code> bằng quyền quản trị. Máy đã cài cho mọi tài khoản thì bản cập nhật giữ nguyên chế độ đó.</p>}
       <p>Cài im lặng cho nhiều máy: bộ cài nhận tham số của Inno Setup, ví dụ <code>/VERYSILENT /SUPPRESSMSGBOXES</code>.</p>
-      <p>Ứng dụng không mở (không cửa sổ, không báo lỗi) trên Windows 10 lâu ngày chưa cập nhật? Xem <a href="/huong-dan/#khong-mo-duoc-tren-windows">cách xử lý</a>.</p>
+      <p>Ứng dụng không mở (không cửa sổ, không báo lỗi) trên Windows 10 lâu ngày chưa cập nhật? Xem <a href="/docs/#khong-mo-duoc-tren-windows">cách xử lý</a>.</p>
 
       <h2 id="cap-nhat">Cập nhật</h2>
-      <p>TsuFiles tự báo khi có bản mới trong menu và tự cập nhật, giữ nguyên cài đặt và engine. Trước khi cài, ứng dụng kiểm chữ ký ECDSA của danh sách SHA-256, kiểm số phiên bản phải mới hơn, rồi kiểm SHA-256 của bộ cài; sai bất kỳ bước nào thì dừng và chỉ tới trang Tải về này. Chi tiết ở trang <a href="/bao-mat/kien-truc/">Kiến trúc bảo mật</a>.</p>
+      <p>TsuFiles tự báo khi có bản mới trong menu và tự cập nhật, giữ nguyên cài đặt và engine. Trước khi cài, ứng dụng kiểm chữ ký ECDSA của danh sách SHA-256, kiểm số phiên bản phải mới hơn, rồi kiểm SHA-256 của bộ cài; sai bất kỳ bước nào thì dừng và chỉ tới trang Tải về này. Chi tiết ở trang <a href="/security/architecture/">Kiến trúc bảo mật</a>.</p>
     </article>
   </div>
 </Trang>

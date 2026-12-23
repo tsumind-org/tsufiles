@@ -442,7 +442,7 @@ public class UpdateServiceTests
     [Fact]
     public void Download_page_is_the_website()
     {
-        Assert.Equal("https://files.tsumind.com/tai-ve/", UpdateService.ManualDownloadUrl); // HD-0220: không mở trang Release GitHub
+        Assert.Equal("https://files.tsumind.com/download/", UpdateService.ManualDownloadUrl); // HD-0220: không mở trang Release GitHub
     }
 
     [Theory]

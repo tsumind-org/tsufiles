@@ -20,9 +20,9 @@ const bang: { nhom: string; tu: string; sang: string }[] = [
   { nhom: 'Bản đồ (vector)', tu: 'Shapefile, GeoJSON, KML, KMZ, GPX, CSV có tọa độ', sang: 'Chuyển qua lại và sang CSV, XLSX, JSON; dữ liệu đã chiếu (UTM, Web Mercator, Lambert, Albers) ra kinh độ, vĩ độ WGS 84' },
 ];
 ---
-<TaiLieu tieuDe="Định dạng hỗ trợ" moTa="Danh sách định dạng TsuFiles chuyển đổi được: ảnh, PDF, văn bản, bảng tính, video, âm thanh, sách điện tử, tệp nén, CAD, bản đồ." duongDan="/dinh-dang/">
+<TaiLieu tieuDe="Định dạng hỗ trợ" moTa="Danh sách định dạng TsuFiles chuyển đổi được: ảnh, PDF, văn bản, bảng tính, video, âm thanh, sách điện tử, tệp nén, CAD, bản đồ." duongDan="/formats/">
   <h1>Định dạng hỗ trợ</h1>
-  <p>Hơn 250 định dạng, chia theo nhóm. Định dạng không đánh dấu chạy ngay sau khi cài, không cần Microsoft Office hay LibreOffice. Định dạng có số nhỏ cần một engine tùy chọn, chỉ tải khi bạn cần (xem <a href="/huong-dan/#engine">Engine tùy chọn</a>):</p>
+  <p>Hơn 250 định dạng, chia theo nhóm. Định dạng không đánh dấu chạy ngay sau khi cài, không cần Microsoft Office hay LibreOffice. Định dạng có số nhỏ cần một engine tùy chọn, chỉ tải khi bạn cần (xem <a href="/docs/#engine">Engine tùy chọn</a>):</p>
   <p class="chu-thich-so">² LibreOffice · ³ FFmpeg</p>
   <div class="bang" tabindex="0" role="region" aria-label="Bảng định dạng, cuộn ngang được">
     <table>
@@ -35,5 +35,5 @@ const bang: { nhom: string; tu: string; sang: string }[] = [
   <p>Danh sách đầy đủ, luôn khớp với bản bạn đang dùng, xem bằng lệnh:</p>
   <pre tabindex="0"><code>tsufiles formats         # mọi định dạng
 tsufiles formats heic    # HEIC chuyển được sang những gì</code></pre>
-  <p>Cần một định dạng chưa có? <a href="/gop-y/#dinh-dang">Đề xuất định dạng</a>.</p>
+  <p>Cần một định dạng chưa có? <a href="/feedback/#dinh-dang">Đề xuất định dạng</a>.</p>
 </TaiLieu>

@@ -47,7 +47,7 @@ public sealed class UpdateCommandTests
 
         Assert.Equal("setup", json.GetProperty("channel").GetString());
         Assert.Equal(JsonValueKind.Null, json.GetProperty("command").ValueKind);
-        Assert.Equal("https://files.tsumind.com/tai-ve/", json.GetProperty("downloadUrl").GetString()); // HD-0220
+        Assert.Equal("https://files.tsumind.com/download/", json.GetProperty("downloadUrl").GetString()); // HD-0220
     }
 
     [Fact]
@@ -69,6 +69,6 @@ public sealed class UpdateCommandTests
 
         Assert.Equal(Cli.Success, code);
         Assert.Equal("", errors.ToString());
-        Assert.Contains("https://files.tsumind.com/tai-ve/", output.ToString());
+        Assert.Contains("https://files.tsumind.com/download/", output.ToString());
     }
 }

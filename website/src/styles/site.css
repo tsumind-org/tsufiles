@@ -174,7 +174,7 @@ kbd { border: 1px solid var(--border-strong); border-bottom-width: 2px; border-r
 
 /* Tải về */
 .bang-tai { width: 100%; border-collapse: collapse; }
-/* Khối "Cài bằng lệnh" (/tai-ve/): nhóm theo hệ điều hành, mỗi kênh một lệnh có nút Chép */
+/* Khối "Cài bằng lệnh" (/download/): nhóm theo hệ điều hành, mỗi kênh một lệnh có nút Chép */
 .lenh-cai { display: grid; gap: 1.25rem; margin: 1rem 0; }
 .lenh-cai__nhom { display: grid; gap: 0.6rem; }
 .lenh-cai__nhom h3 { margin: 0; font-size: 1.1rem; }
@@ -205,7 +205,7 @@ kbd { border: 1px solid var(--border-strong); border-bottom-width: 2px; border-r
 .tai-lieu__menu p { font-family: var(--font-mono); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); margin: 0 0 0.5rem 0.7rem; }
 .van-ban th[scope="row"] { white-space: nowrap; }
 .van-ban { min-width: 0; max-width: 48rem; }
-/* URL dài trong đoạn văn (vd. /ban-quyen/ libuiohook) làm trang cuộn ngang 9px ở khổ 360 (UI2 phần A) */
+/* URL dài trong đoạn văn (vd. /license/ libuiohook) làm trang cuộn ngang 9px ở khổ 360 (UI2 phần A) */
 .van-ban :is(p, li) > a { overflow-wrap: anywhere; }
 .van-ban h1 { font-size: 2.1rem; line-height: 1.2; margin: 0 0 1.25rem; letter-spacing: -0.02em; }
 .van-ban h2 { font-size: 1.45rem; margin: 2.6rem 0 0.75rem; }

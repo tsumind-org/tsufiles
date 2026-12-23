@@ -3,7 +3,7 @@
 // (nút "Báo cáo vấn đề", "Đề xuất định dạng" mở #dinh-dang), trình cài đặt (HelpLink) và website. Trang tĩnh: không biểu
 // mẫu, không gửi dữ liệu (ADR-0008); người dùng tự gửi thư bằng ứng dụng thư của mình.
 import TaiLieu from '../components/TaiLieu.astro';
-import { THU_BAO_MAT, THU_LIEN_HE } from '../lib/noi-dung';
+import { THU_BAO_MAT, THU_LIEN_HE, TRANG_DONG_HANH } from '../lib/noi-dung';
 
 const thu = (tieuDe: string) => `mailto:${THU_LIEN_HE}?subject=${encodeURIComponent(tieuDe)}`;
 const MUC_LUC = [
@@ -13,7 +13,7 @@ const MUC_LUC = [
   { id: 'lo-hong', ten: 'Lỗ hổng bảo mật' },
 ];
 ---
-<TaiLieu tieuDe="Báo lỗi, góp ý" moTa="Báo lỗi, đề xuất định dạng mới hoặc góp ý cho TsuFiles qua thư: cần gửi những gì, cách lấy tệp nhật ký và cách báo riêng một lỗ hổng bảo mật." duongDan="/gop-y/" mucLuc={MUC_LUC}>
+<TaiLieu tieuDe="Báo lỗi, góp ý" moTa="Báo lỗi, đề xuất định dạng mới hoặc góp ý cho TsuFiles qua thư: cần gửi những gì, cách lấy tệp nhật ký và cách báo riêng một lỗ hổng bảo mật." duongDan="/feedback/" mucLuc={MUC_LUC}>
   <h1>Báo lỗi, góp ý</h1>
   <p>Mọi báo lỗi và góp ý cho TsuFiles gửi bằng thư tới <a href={`mailto:${THU_LIEN_HE}`}>{THU_LIEN_HE}</a>. Trang này không có
     biểu mẫu và không tự gửi gì: bạn gửi thư bằng ứng dụng thư của mình, chỉ những gì bạn tự đính kèm mới rời khỏi máy.</p>
@@ -33,11 +33,11 @@ const MUC_LUC = [
   <p><a class="nut nut--phu" href={thu('TsuFiles - Đề xuất định dạng')}>Gửi thư đề xuất định dạng</a></p>
   <p>TsuFiles không đọc được một loại tệp? Ghi đuôi tệp (ví dụ <code>.ncm</code>), ứng dụng tạo ra nó và định dạng bạn muốn
     chuyển sang. Ứng dụng chỉ hiện đuôi tệp trong thông báo của nó, không gửi đi đâu. Danh sách định dạng đang hỗ trợ ở trang
-    <a href="/dinh-dang/">Định dạng hỗ trợ</a>.</p>
+    <a href="/formats/">Định dạng hỗ trợ</a>.</p>
 
   <h2 id="gop-y-khac">Góp ý khác</h2>
   <p>Ý tưởng tính năng, câu chữ giao diện chưa rõ, tài liệu sai: gửi <a href={thu('TsuFiles - Góp ý')}>thư góp ý</a>. Muốn
-    đồng hành cùng TsuFiles, xem trang <a href="/ung-ho/">Đồng hành</a>.</p>
+    đồng hành cùng TsuFiles, xem trang <a href={TRANG_DONG_HANH} target="_blank" rel="noopener noreferrer">Đồng hành</a>.</p>
 
   <h2 id="lo-hong">Lỗ hổng bảo mật</h2>
   <p>Đừng gửi lỗ hổng bảo mật vào hộp thư góp ý. Báo riêng tới <a href={`mailto:${THU_BAO_MAT}`}>{THU_BAO_MAT}</a> theo trang

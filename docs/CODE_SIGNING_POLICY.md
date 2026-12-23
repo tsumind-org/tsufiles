@@ -58,7 +58,7 @@ account. The program connects to other networked systems only in these cases:
 
 With the update check turned off, the program does not transfer any information to other networked systems unless
 specifically requested by the user. Privacy policy: [tsumind.com/privacy](https://tsumind.com/privacy). Security
-architecture: [files.tsumind.com/bao-mat/kien-truc/](https://files.tsumind.com/bao-mat/kien-truc/).
+architecture: [files.tsumind.com/security/architecture/](https://files.tsumind.com/security/architecture/).
 
 ## System changes and uninstall
 

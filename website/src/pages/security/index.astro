@@ -1,10 +1,11 @@
 ---
 // Trang /security/: bằng chứng tin cậy tự kiểm chứng được (phiếu 20261125-SEC2, mẫu thống nhất mục 2 phiếu gốc).
 // Mỗi mục có liên kết tới trang kết quả của bên thứ ba + ngày đo; dữ liệu: docs/security/trust.json (src/lib/tin-cay.ts).
-// Chính sách đầy đủ (phiên bản được hỗ trợ, phạm vi, kiến trúc) vẫn ở /bao-mat/ (SECURITY.md).
-import Trang from '../layouts/Trang.astro';
-import { THU_BAO_MAT } from '../lib/noi-dung';
-import { BANG_CHUNG, CAP_NHAT, CHUA_CO, kiemChung, ngayVn } from '../lib/tin-cay';
+// Chính sách đầy đủ (SECURITY.md) nằm ngay trong trang này từ HD-0245; trước đó là một trang riêng.
+import Trang from '../../layouts/Trang.astro';
+import { renderMd, THU_BAO_MAT } from '../../lib/noi-dung';
+import { BANG_CHUNG, CAP_NHAT, CHUA_CO, kiemChung, ngayVn } from '../../lib/tin-cay';
+const chinhSach = renderMd('SECURITY.md', { boTieuDeDau: true, haCap: 1 }).html;
 const ngoai = { target: '_blank', rel: 'noopener noreferrer' };
 ---
 <Trang tieuDe="Bảo mật và tin cậy" moTa="Bằng chứng tin cậy của TsuFiles mà bạn tự kiểm được: điểm SSL Labs, Observatory, Scorecard, Best Practices, VirusTotal, chứng thực build và cách báo lỗ hổng." duongDan="/security/">
@@ -15,6 +16,7 @@ const ngoai = { target: '_blank', rel: 'noopener noreferrer' };
         <li><a href="#bao-lo-hong">Báo lỗ hổng</a></li>
         <li><a href="#bang-chung">Bằng chứng</a></li>
         <li><a href="#tu-kiem">Tự kiểm bản tải về</a></li>
+        <li><a href="#chinh-sach">Chính sách bảo mật</a></li>
         <li><a href="#chua-co">Chưa có, không áp dụng</a></li>
       </ul>
     </nav>
@@ -22,12 +24,12 @@ const ngoai = { target: '_blank', rel: 'noopener noreferrer' };
       <h1>Bảo mật và tin cậy</h1>
       <p>Trang này chỉ liệt kê những gì bạn tự kiểm được: mỗi mục có liên kết tới trang kết quả do bên thứ ba lưu trữ
         và ngày đo. Điểm chưa cao vẫn ghi đúng số. Số liệu cập nhật ngày {ngayVn(CAP_NHAT)}; chính sách đầy đủ ở
-        <a href="/bao-mat/">Chính sách bảo mật</a>, các lớp phòng thủ ở <a href="/bao-mat/kien-truc/">Kiến trúc bảo mật</a>.</p>
+        <a href="#chinh-sach">Chính sách bảo mật</a>, các lớp phòng thủ ở <a href="/security/architecture/">Kiến trúc bảo mật</a>.</p>
 
       <h2 id="bao-lo-hong">Báo lỗ hổng</h2>
       <ul>
         <li>Thư: <a href={`mailto:${THU_BAO_MAT}`}>{THU_BAO_MAT}</a></li>
-        <li>Phản hồi trong vòng 7 ngày. Xin đừng công khai lỗ hổng trước khi có bản sửa.</li>
+        <li>Xác nhận đã nhận trong 3 ngày làm việc, đánh giá ban đầu trong 7 ngày. Xin đừng công khai lỗ hổng trước khi có bản sửa.</li>
         <li>Thông tin máy đọc: <a href="/.well-known/security.txt">security.txt</a> (RFC 9116).</li>
       </ul>
 
@@ -54,9 +56,9 @@ const ngoai = { target: '_blank', rel: 'noopener noreferrer' };
       </div>
 
       <h2 id="tu-kiem">Tự kiểm bản tải về</h2>
-      <p>Mỗi bản phát hành ở trang <a href="/tai-ve/">Tải về</a> kèm tệp
+      <p>Mỗi bản phát hành ở trang <a href="/download/">Tải về</a> kèm tệp
         <code>SHA256SUMS.txt</code> (bản 2.4.1 trở về trước: <code>*-SHA256SUMS.txt</code>) và chữ ký <code>.sig</code>. So mã băm của tệp đã tải với dòng tương ứng; lệch thì
-        đừng chạy. Lệnh chi tiết theo hệ điều hành ở <a href="/tai-ve/#kiem-tra">Tải về</a>.</p>
+        đừng chạy. Lệnh chi tiết theo hệ điều hành ở <a href="/download/#kiem-tra">Tải về</a>.</p>
       <pre tabindex="0"><code>{`# Windows (PowerShell)
 Get-FileHash .\\tsufiles_<phiên bản>_windows-x64-setup.exe -Algorithm SHA256
 # Git Bash hoặc WSL (đặt tệp SHA256SUMS cùng thư mục)
@@ -65,6 +67,10 @@ sha256sum -c --ignore-missing SHA256SUMS.txt`}</code></pre>
         của mã nguồn.</p>
       <p>Trình cập nhật trong ứng dụng chỉ nhận bản phát hành có tệp SHA256SUMS ký bằng khóa ECDSA của TsuFiles (khóa
         công khai nằm trong mã nguồn); tệp tải từ nơi khác bị từ chối.</p>
+      <p>Mỗi thay đổi mã đều qua quét tự động: CodeQL, gitleaks và lỗ hổng thư viện.</p>
+
+      <h2 id="chinh-sach">Chính sách bảo mật</h2>
+      <Fragment set:html={chinhSach} />
 
       <h2 id="chua-co">Chưa có, không áp dụng</h2>
       <ul>

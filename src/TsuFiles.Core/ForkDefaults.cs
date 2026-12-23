@@ -48,10 +48,10 @@ public static class ForkDefaults
     public const string ProductPageUrl = "https://files.tsumind.com";
 
     /// <summary>Trang tải về (tệp cài, lệnh winget/Scoop, SHA-256): lối "Tải thủ công", "Ghi chú phát hành", dòng lệnh `update`.</summary>
-    public const string DownloadPageUrl = ProductPageUrl + "/tai-ve/";
+    public const string DownloadPageUrl = ProductPageUrl + "/download/";
 
     /// <summary>Trang báo lỗi và góp ý (thư tới contact@tsumind.com; HD-0220 thay GitHub Issues). Mục "#dinh-dang": đề xuất định dạng.</summary>
-    public const string FeedbackPageUrl = ProductPageUrl + "/gop-y/";
+    public const string FeedbackPageUrl = ProductPageUrl + "/feedback/";
 
     /// <summary>
     /// Mã sản phẩm ở tham số <c>app=</c> của trang đồng hành chung (bộ quy ước ADR-0030, mẫu UNG_HO_VA_MO_NGOAI_APP mục 2).

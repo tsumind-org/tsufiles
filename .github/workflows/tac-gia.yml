@@ -1,4 +1,4 @@
-# Kiểm lại dữ liệu trang /ban-quyen/ hằng tuần (phiếu 20261125-BQ1, Phase BQ1; khuôn KN-0054, GIT_WORKFLOW.md mục 4.8): chạy
+# Kiểm lại dữ liệu trang /license/ hằng tuần (phiếu 20261125-BQ1, Phase BQ1; khuôn KN-0054, GIT_WORKFLOW.md mục 4.8): chạy
 # script chụp trong runner, nếu tệp dữ liệu lệch so với `main` thì MỞ (hoặc cập nhật) issue - job KHÔNG ghi repo, KHÔNG commit,
 # KHÔNG mở PR. Agent chạy `node website/scripts/tac-gia.mjs` trên máy rồi mở PR bằng danh tính máy (`duyet-pr.py`, ADR-0004/0005).
 name: Bản quyền - kiểm tác giả và phiên bản
@@ -50,7 +50,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           NHAN: ban-quyen-lech
-          TIEU_DE: "Dữ liệu trang /ban-quyen/ đã lệch so với GitHub"
+          TIEU_DE: "Dữ liệu trang /license/ đã lệch so với GitHub"
         run: |
           gh label create "$NHAN" --repo "$GITHUB_REPOSITORY" --color BFD4F2 --description "Workflow tac-gia.yml thấy dữ liệu bản quyền lệch" 2>/dev/null || true
           {

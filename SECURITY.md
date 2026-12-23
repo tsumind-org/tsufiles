@@ -2,7 +2,7 @@
 
 ## Phiên bản được hỗ trợ
 
-Chỉ bản phát hành mới nhất (trang tải về: <https://files.tsumind.com/tai-ve/>) nhận bản vá bảo mật.
+Chỉ bản phát hành mới nhất (trang tải về: <https://files.tsumind.com/download/>) nhận bản vá bảo mật.
 
 ## Báo cáo lỗ hổng
 

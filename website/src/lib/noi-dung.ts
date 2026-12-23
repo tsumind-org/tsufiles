@@ -7,8 +7,10 @@ export const SAN_PHAM = 'TsuFiles';
 // GHLINK-MAY: tên repo cho lệnh gọi API Release lúc build (danh sách gói, SHA-256), không hiển thị
 export const REPO = 'tsumind-org/tsufiles';
 /** Trang tải về, trang báo lỗi/góp ý, thư bảo mật: thay mọi lối tới GitHub (PRODUCT_POLICY 3.10, ADR-0036, phiếu HD-0220). */
-export const TRANG_TAI_VE = '/tai-ve/';
-export const TRANG_GOP_Y = '/gop-y/';
+export const TRANG_TAI_VE = '/download/';
+export const TRANG_GOP_Y = '/feedback/';
+// Trang đồng hành duy nhất của hệ (ADR-0030, ADR-0038): website sản phẩm không tự nhận tiền, không có trang riêng.
+export const TRANG_DONG_HANH = 'https://tsumind.com/ung-ho?app=tsufiles';
 export const THU_LIEN_HE = 'contact@tsumind.com';
 export const THU_BAO_MAT = 'security@tsumind.com';
 import { SITE } from './ten-mien.mjs';
@@ -20,11 +22,11 @@ const GOC = normalize(join(process.cwd(), '..'));
 /** Tệp .md của repo -> đường dẫn trên website. Tệp khác của repo không thành liên kết (HD-0220: không dẫn tới GitHub). */
 export const TRANG_MD: Record<string, string> = {
   'README.md': '/',
-  'SECURITY.md': '/bao-mat/',
-  'docs/vi/KIEN-TRUC-BAO-MAT.md': '/bao-mat/kien-truc/',
-  'CHANGELOG.md': '/nhat-ky/',
-  'THIRD-PARTY-NOTICES.md': '/ban-quyen/#thanh-phan-ben-thu-ba',
-  'LICENSE': '/ban-quyen/#giay-phep-mit',
+  'SECURITY.md': '/security/',
+  'docs/vi/KIEN-TRUC-BAO-MAT.md': '/security/architecture/',
+  'CHANGELOG.md': '/changelog/',
+  'THIRD-PARTY-NOTICES.md': '/license/#thanh-phan-ben-thu-ba',
+  'LICENSE': '/license/#giay-phep-mit',
   'docs/CODE_SIGNING_POLICY.md': '/code-signing-policy/',
 };
 
@@ -249,7 +251,7 @@ export function banMoiNhat(): Promise<BanPhatHanh | null> {
       tag: r.tag_name,
       phienBan: r.tag_name.replace(/^v/, ''),
       ngay: r.published_at.slice(0, 10).split('-').reverse().join('/'),
-      url: '/nhat-ky/',
+      url: '/changelog/',
       goi,
       // Tệp SHA-256 + chữ ký .sig tải qua /tai/ như gói (HD-0220): người dùng tự kiểm được mà không vào trang Release.
       tepSums: (sumsMoi.length > 0 ? sumsMoi : tepSums).map((s) => ({

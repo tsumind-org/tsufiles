@@ -3,7 +3,7 @@
 // Điều khoản sử dụng chung của TsuMIND (mẫu .standards/templates/legal/TERMS_OF_USE.md mục 1: điều khoản riêng ưu tiên
 // cho sản phẩm đó). Không chép thông tin chủ sở hữu/luật áp dụng sang đây - ở trang chung.
 import Trang from '../layouts/Trang.astro';
-import { THU_LIEN_HE, TRANG_CHU, TRANG_GOP_Y } from '../lib/noi-dung';
+import { THU_LIEN_HE, TRANG_CHU, TRANG_DONG_HANH, TRANG_GOP_Y } from '../lib/noi-dung';
 const ngoai = { target: '_blank', rel: 'noopener noreferrer' };
 const HIEU_LUC = '02/12/2026';
 ---
@@ -34,14 +34,14 @@ const HIEU_LUC = '02/12/2026';
         TsuFiles xử lý dữ liệu: <a href="/privacy/">Quyền riêng tư</a>.</p>
 
       <h2 id="giay-phep">Giấy phép</h2>
-      <p>Mã nguồn TsuFiles phát hành theo <a href="/ban-quyen/">giấy phép MIT</a>: bạn được dùng, sao chép, sửa, phân phối
+      <p>Mã nguồn TsuFiles phát hành theo <a href="/license/">giấy phép MIT</a>: bạn được dùng, sao chép, sửa, phân phối
         lại, kể cả cho mục đích thương mại, miễn là giữ nguyên thông báo bản quyền và giấy phép. Khi điều khoản này khác
         giấy phép MIT về quyền với mã nguồn, giấy phép MIT được ưu tiên. Tên và biểu trưng TsuFiles, TsuMIND không nằm trong
         giấy phép mã nguồn: bản bạn tự sửa và phân phối lại cần đổi tên để người dùng không nhầm với bản chính thức.</p>
 
       <h2 id="mien-phi">Miễn phí, không quảng cáo</h2>
       <p>TsuFiles miễn phí, không giới hạn tính năng, không quảng cáo, không bản trả phí. Website này không bán hàng và không
-        nhận thanh toán. Bạn có thể đồng hành cùng dự án (ủng hộ tự nguyện) qua trang <a href="/ung-ho/">Đồng hành</a>; đồng hành không
+        nhận thanh toán. Bạn có thể đồng hành cùng dự án (ủng hộ tự nguyện) qua trang <a href={TRANG_DONG_HANH} target="_blank" rel="noopener noreferrer">Đồng hành</a>; đồng hành không
         đổi lấy tính năng hay quyền lợi nào trong ứng dụng.</p>
 
       <h2 id="engine">Engine bên thứ ba</h2>
@@ -62,7 +62,7 @@ const HIEU_LUC = '02/12/2026';
       <h2 id="cap-nhat">Cập nhật và cập nhật bắt buộc</h2>
       <p>Ứng dụng kiểm tra bản mới (tắt được ở Cài đặt) và chỉ cài bản có chữ ký đúng của TsuFiles. Khi một bản cũ có lỗ
         hổng nghiêm trọng, TsuFiles có thể yêu cầu cập nhật lên bản an toàn trước khi chuyển đổi tiếp. Bản cũ không còn
-        được hỗ trợ bảo mật; bản mới nhất luôn ở trang <a href="/tai-ve/">Tải về</a>.</p>
+        được hỗ trợ bảo mật; bản mới nhất luôn ở trang <a href="/download/">Tải về</a>.</p>
 
       <h2 id="trach-nhiem">Giới hạn trách nhiệm</h2>
       <p>TsuFiles được cung cấp "như hiện có", không bảo đảm dưới bất kỳ hình thức nào, như ghi trong giấy phép MIT. Chuyển
@@ -75,7 +75,7 @@ const HIEU_LUC = '02/12/2026';
       <p>Báo lỗi, góp ý: thư tới <a href={`mailto:${THU_LIEN_HE}`}>{THU_LIEN_HE}</a> (xem <a href={TRANG_GOP_Y}>Báo lỗi, góp ý</a>). Lỗ hổng bảo mật:
         <a href="/security/">Bảo mật và tin cậy</a>. Khiếu nại và liên hệ khác: đầu mối ở
         <a href={`${TRANG_CHU}/terms`} {...ngoai}>điều khoản chung ↗</a>. Thay đổi trang này ghi ở
-        <a href="/nhat-ky/">Nhật ký thay đổi</a>; thay đổi bất lợi cho người dùng được báo trước ít nhất 30 ngày.</p>
+        <a href="/changelog/">Nhật ký thay đổi</a>; thay đổi bất lợi cho người dùng được báo trước ít nhất 30 ngày.</p>
     </article>
   </div>
 </Trang>

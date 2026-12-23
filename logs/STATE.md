@@ -28,7 +28,8 @@
 
 ## Hàng đợi task (làm từ trên xuống)
 
-- [ ] **TIẾP: Phase URL1** (phiếu HD-0245, đường dẫn website tiếng Anh, một PR riêng). Giữ nguyên `/phien-ban.json`, `/tai/...`.
+- [x] 23/12 (tối): **Phase URL1** (HD-0245): trang website dùng đường dẫn tiếng Anh, 20 dạng đường dẫn cũ 301 thẳng (nguồn `website/src/lib/duong-dan-cu.mjs`), `/bao-mat/` gộp vào `/security/`. App trỏ địa chỉ mới từ bản phát hành kế.
+      TIẾP: phát hành bản kế (gom TG6 + URL1, chưa phát hành từ 26.12.2301) hoặc mục còn của TG5.
 - [x] 23/12 (tối): **Phase DT3** (HD-0243, HD-0248): bộ quy ước `v13.126.0`, bản quyền chỉ ghi `TsuMIND`, vẫn MIT. CÒN ⏸ lệnh Scoop chờ phiên `tsumind`.
 - [x] 23/12 (tối): **TG6 dấu treo đen, khung đơn, hàng số cột, quốc huy** (nhánh `fix/tg6-dau-tron-khung-don`): số trang Word vẫn khớp giấy cả 4 mẫu, chi tiết ở PLAN TG6. TG6 chỉ còn mục ⏸ (giới hạn Tesseract).
       Đo nhanh: `~/.cache/tsufiles-do/do5.sh <ra> <thư mục ảnh>` (~40 giây). TIẾP: gom TG6 vào bản phát hành kế (chưa phát hành từ 26.12.2301).

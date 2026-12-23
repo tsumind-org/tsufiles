@@ -86,7 +86,7 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ganNut);
   else ganNut();
 
-  // Nút "Chép" của khối "Cài bằng lệnh" (/tai-ve/, phiếu 20261114-02). Ở đây vì CSP chỉ cho script cùng nguồn và mỗi
+  // Nút "Chép" của khối "Cài bằng lệnh" (/download/, phiếu 20261114-02). Ở đây vì CSP chỉ cho script cùng nguồn và mỗi
   // trang chỉ nạp một script; ủy quyền sự kiện nên không cần chờ DOM. Nút ẩn sẵn, chỉ hiện khi có Clipboard API.
   function hienNutChep() {
     if (!(navigator.clipboard && window.isSecureContext)) return;

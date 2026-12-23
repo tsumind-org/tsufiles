@@ -5,15 +5,14 @@ import Trang from '../layouts/Trang.astro';
 interface Props { tieuDe: string; moTa: string; duongDan: string; html?: string; nguon?: string; mucLuc?: { id: string; ten: string }[]; lang?: string }
 const { tieuDe, moTa, duongDan, html, nguon, mucLuc, lang } = Astro.props;
 const MENU = [
-  { href: '/huong-dan/', ten: 'Hướng dẫn sử dụng' },
-  { href: '/dinh-dang/', ten: 'Định dạng hỗ trợ' },
-  { href: '/dong-lenh/', ten: 'Dòng lệnh tsufiles' },
-  { href: '/bao-mat/', ten: 'Chính sách bảo mật' },
-  { href: '/bao-mat/kien-truc/', ten: 'Kiến trúc bảo mật' },
-  { href: '/nhat-ky/', ten: 'Nhật ký thay đổi' },
-  { href: '/ban-quyen/', ten: 'Bản quyền' },
-  { href: '/ung-ho/', ten: 'Đồng hành' },
-  { href: '/gop-y/', ten: 'Báo lỗi, góp ý' },
+  { href: '/docs/', ten: 'Hướng dẫn sử dụng' },
+  { href: '/formats/', ten: 'Định dạng hỗ trợ' },
+  { href: '/cli/', ten: 'Dòng lệnh tsufiles' },
+  { href: '/security/', ten: 'Bảo mật' },
+  { href: '/security/architecture/', ten: 'Kiến trúc bảo mật' },
+  { href: '/changelog/', ten: 'Nhật ký thay đổi' },
+  { href: '/license/', ten: 'Giấy phép' },
+  { href: '/feedback/', ten: 'Báo lỗi, góp ý' },
 ];
 ---
 <Trang tieuDe={tieuDe} moTa={moTa} duongDan={duongDan}>

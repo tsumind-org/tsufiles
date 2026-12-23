@@ -747,12 +747,12 @@ Worker `tsufiles`; deploy và token: `website/README.md`).
   tiết chữ ký `quy-dao` (vòng quỹ đạo tĩnh nghiêng quanh vùng thao tác, màu `--accent`/`--glow`). Không ảnh thiết bị,
   không video: trang chủ là công cụ để tải, không phải trang giới thiệu.
 - **Thứ tự khối**: hero bảng thao tác → ảnh ứng dụng lớn (Trang chủ, một hình) → "Ba bước, không cần mở ứng dụng"
-  (kéo thả trong trình quản lý tệp) → Tính năng → "Định dạng nào cũng có đường" (bảng định dạng, liên kết `/dinh-dang/`)
+  (kéo thả trong trình quản lý tệp) → Tính năng → "Định dạng nào cũng có đường" (bảng định dạng, liên kết `/formats/`)
   → Ảnh chụp (lưới) → Riêng tư và an toàn → "Có trên Windows" (thẻ nền tảng: Linux, macOS "Tạm dừng", không thu
   email) → Câu hỏi thường gặp (`<details>`, không JS) → Mã nguồn và ghi công → ủng hộ, khối hệ sinh thái
   TsuMIND (chân trang, kèm `/privacy/`, `/terms/` riêng của TsuFiles).
-- **Điểm nhấn riêng**: đếm "hơn 260 định dạng" + trang tra định dạng; trang dòng lệnh (`/dong-lenh/`); trang tin cậy
-  (`/bao-mat/`, chính sách ký mã `/code-signing-policy/`, SHA-256 + chữ ký từng tệp tải).
+- **Điểm nhấn riêng**: đếm "hơn 260 định dạng" + trang tra định dạng; trang dòng lệnh (`/cli/`); trang tin cậy
+  (`/security/`, chính sách ký mã `/code-signing-policy/`, SHA-256 + chữ ký từng tệp tải).
 - **Kỹ thuật**: tĩnh, 0 JS bên thứ ba (chỉ `theme.js`, 2,5 KB gzip); `_headers` có CSP không `unsafe-inline`, HSTS
   preload, `nosniff`, `frame-ancestors 'none'`, `Permissions-Policy` tối thiểu; `canonical`, Open Graph, `sitemap.xml`
   (`check-dist.mjs` đòi đủ mọi trang), JSON-LD `SoftwareApplication` ở trang chủ (`<script type="application/ld+json">`
