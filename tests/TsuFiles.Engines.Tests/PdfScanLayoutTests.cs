@@ -472,4 +472,111 @@ public class PdfScanLayoutTests(EngineFixture fx) : IClassFixture<EngineFixture>
 
         Assert.Equal(read, text.Contains("Can cu Cong van so 8508", StringComparison.Ordinal));
     }
+
+    /// <summary>A page "scanned" at 144 dpi with what <paramref name="draw"/> draws (points, y down) and the invisible words given (x, baseline from the top).</summary>
+    private static string Drawn(string folder, Action<SKCanvas, SKPaint> draw, params (string Text, double X, double Y)[] words)
+    {
+        using var bitmap = new SKBitmap(595 * Scale, 842 * Scale);
+        using (var canvas = new SKCanvas(bitmap))
+        {
+            canvas.Clear(new SKColor(250, 249, 245));
+            canvas.Scale(Scale);
+            using var ink = new SKPaint { Color = new SKColor(35, 35, 35), Style = SKPaintStyle.Stroke, StrokeWidth = 1, IsAntialias = false };
+            draw(canvas, ink);
+            using var print = new SKPaint { Color = new SKColor(35, 35, 35) };
+            foreach (var (text, x, y) in words)
+            {
+                for (var i = 0; i < 5 * text.Length; i += 3)
+                    canvas.DrawRect((float)x + i, (float)y - 8, 1, 8, print);
+            }
+        }
+        var pdf = new PdfBuilder().NewPage();
+        pdf.Picture(SavePng(bitmap, folder, "drawn.png"), 0, 0, 595, 842);
+        var font = pdf.Font();
+        foreach (var (text, x, y) in words)
+            pdf.Invisible(text, 12, font, x, y);
+        return pdf.Save(Path.Combine(folder, "drawn.pdf"));
+    }
+
+    private (string Text, List<SKBitmap> Pictures, int Tables) ReadDrawn(string path)
+    {
+        var document = PdfDocumentReader.ReadWithOcrLayer(path, Path.Combine(fx.NewFolder(), "media"), layout: true);
+        var blocks = document.Sections.SelectMany(s => s.Blocks).ToList();
+        var pictures = AllBlocks(blocks).OfType<HParagraph>().SelectMany(p => p.Inlines).OfType<HImage>().Select(i => SKBitmap.Decode(File.ReadAllBytes(i.Path))).ToList();
+        return (Text(blocks), pictures, AllBlocks(blocks).OfType<HTable>().Count(t => t.Rows.Count > 1));
+    }
+
+    [Theory]
+    [InlineData("Ngay 09", true)]
+    [InlineData("Ghi chu", false)] // a framed note keeps its text
+    public void An_arrival_stamp_beside_the_title_is_a_picture(string word, bool stamp)
+    {
+        var path = Drawn(fx.NewFolder(), (canvas, ink) => canvas.DrawRect(60, 150, 110, 50, ink),
+            (word, 75, 180), ("NGHI DINH", 280, 175), ("Can cu Luat To chuc Chinh phu", 120, 260));
+
+        var (text, pictures, _) = ReadDrawn(path);
+
+        Assert.Contains("NGHI DINH", text);
+        Assert.Equal(!stamp, text.Contains(word, StringComparison.Ordinal));
+        if (stamp)
+            Assert.InRange(Assert.Single(pictures).Width, 110 * 1.5, 120 * 3);
+        else
+            Assert.Empty(pictures);
+    }
+
+    [Fact]
+    public void A_diagram_of_free_frames_is_one_picture()
+    {
+        var path = Drawn(fx.NewFolder(), (canvas, ink) =>
+            {
+                canvas.DrawRect(90, 200, 400, 400, ink);
+                for (var i = 0; i < 3; i++)
+                {
+                    canvas.DrawRect(120, 230 + i * 80, 130, 30, ink);
+                    canvas.DrawRect(300, 230 + i * 80, 130, 30, ink);
+                }
+            }, ("So do bo tri", 100, 120), ("5b", 180, 250), ("5a", 360, 250));
+
+        var (text, pictures, tables) = ReadDrawn(path);
+
+        Assert.Equal("So do bo tri", text.Trim());
+        Assert.Equal(0, tables);
+        var picture = Assert.Single(pictures);
+        Assert.InRange(picture.Height, 400 * 1.5, 420 * 3);
+        // Black ink on white paper, not on nothing: it must show on a dark page too.
+        Assert.Equal(255, picture.GetPixel(picture.Width / 2, picture.Height - 20).Alpha);
+    }
+
+    [Fact]
+    public void The_cells_of_a_table_are_no_diagram()
+    {
+        var path = Drawn(fx.NewFolder(), (canvas, ink) =>
+            {
+                for (var i = 0; i < 6; i++)
+                    canvas.DrawRect(90 + i % 3 * 130, 200 + i / 3 * 60, 130, 60, ink);
+            }, ("Mot", 110, 235), ("Hai", 240, 235), ("Ba", 370, 235), ("Bon", 110, 295));
+
+        var (text, pictures, tables) = ReadDrawn(path);
+
+        Assert.Equal(1, tables);
+        Assert.Empty(pictures);
+        Assert.Contains("Bon", text);
+    }
+
+    [Fact]
+    public void A_black_emblem_over_a_bodys_name_is_kept_and_takes_its_room()
+    {
+        var path = Drawn(fx.NewFolder(), (canvas, ink) =>
+            {
+                for (var r = 6; r <= 34; r += 4)
+                    canvas.DrawCircle(125, 80, r, ink);
+            }, ("CHU TICH NUOC", 90, 135), ("CONG HOA XA HOI", 330, 120), ("Doc lap - Tu do", 335, 136));
+
+        var document = PdfDocumentReader.ReadWithOcrLayer(path, Path.Combine(fx.NewFolder(), "media"), layout: true);
+
+        var blocks = document.Sections.SelectMany(s => s.Blocks).ToList();
+        var emblem = Assert.Single(AllBlocks(blocks).OfType<HParagraph>().SelectMany(p => p.Inlines).OfType<HImage>());
+        Assert.Null(emblem.Anchor);
+        Assert.Contains("CHU TICH NUOC", Text(blocks));
+    }
 }

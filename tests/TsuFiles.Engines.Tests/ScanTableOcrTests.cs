@@ -98,6 +98,29 @@ public class ScanTableOcrTests(EngineFixture fx) : IClassFixture<EngineFixture>
     }
 
     [Fact]
+    public void A_stamp_standing_alone_is_read_apart_from_the_title_beside_it()
+    {
+        var folder = fx.NewFolder();
+        using var bitmap = new SKBitmap(Px(400), Px(560));
+        using (var canvas = new SKCanvas(bitmap))
+        {
+            canvas.Clear(SKColors.White);
+            using var ink = new SKPaint { Color = new SKColor(35, 35, 35), Style = SKPaintStyle.Stroke, StrokeWidth = 4, IsAntialias = false };
+            canvas.DrawRect(Px(40), Px(100), Px(110), Px(50), ink);
+            Bars(canvas, 0, 0, new SKRect(Px(40), Px(100), Px(150), Px(150)));
+        }
+        using (var file = File.Create(Path.Combine(folder, "page.png")))
+            bitmap.Encode(file, SKEncodedImageFormat.Png, 100);
+
+        var cells = TableCellPictures.Write(folder, "page.png", "p0", Dpi);
+
+        var place = Assert.Single(cells!.Places);
+        Assert.InRange(place.MidX, Px(95) - 6, Px(95) + 6);
+        using var page = SKBitmap.Decode(Path.Combine(folder, cells.Page));
+        Assert.InRange(page.Pixels.Count(c => c.Red < 128), 0, 60);
+    }
+
+    [Fact]
     public void The_text_of_every_cell_lies_over_its_cell()
     {
         var folder = fx.NewFolder();
