@@ -12,7 +12,7 @@ import { SITE } from '../src/lib/ten-mien.mjs';
 const dist = join(dirname(fileURLToPath(import.meta.url)), '../dist');
 // Địa chỉ GitHub của hệ ở bất kỳ đâu (href, src, chữ, tham số ?uri= của trang bên thứ ba). Cùng danh sách chủ với
 // .standards/scripts/check-lien-ket-github.py; cổng đó quét mã nguồn, bước này quét HTML đã dựng (nội dung động, mục 7a).
-const HE = '(?:tsumind-org|tsudev-org|tsudev-tsudev|tsumind-tsudev|nguyentrangtinhsu|tsugamelabs|tsutmylink)';
+const HE = '(?:tsumind-org|tsudev-org|tsudev-tsudev|tsumind-tsudev|tsumind-dev|nguyentrangtinhsu|tsugamelabs|tsutmylink)';
 const GITHUB_HE = new RegExp(`(?:github\\.com|githubusercontent\\.com)(?:\\/|%2f)+(?:(?:repos|orgs|users|sponsors)(?:\\/|%2f)+)?${HE}(?![a-z0-9-])|${HE}\\.github\\.io|['"\\s>(]${HE}\\/[a-z0-9._-]+`, 'i');
 const loi = [];
 const lienKet = [];
