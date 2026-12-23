@@ -360,6 +360,19 @@ public class ConversionBudgetTests(EngineFixture fx) : IClassFixture<EngineFixtu
     }
 
     [Fact]
+    public void Only_the_user_can_write_in_the_folder_with_the_imagemagick_policy()
+    {
+        var folder = MagickSecurity.Folder(ImageMagick.Configuration.ConfigurationFiles.Default);
+
+        Assert.True(File.Exists(Path.Combine(folder, "policy.xml")));
+        if (OperatingSystem.IsWindows())
+            return; // %TEMP% is the user's own
+        var root = Path.GetDirectoryName(folder)!;
+        Assert.Equal(TsuFiles.Core.Platform.WorkFolders.Root, root);
+        Assert.Equal(UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute, File.GetUnixFileMode(root));
+    }
+
+    [Fact]
     public void Imagemagick_refuses_what_tsufiles_does_not_convert()
     {
         var postScript = "%!PS-Adobe-3.0\n%%BoundingBox: 0 0 10 10\nshowpage\n"u8.ToArray();

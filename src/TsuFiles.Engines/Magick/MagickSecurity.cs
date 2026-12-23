@@ -12,6 +12,7 @@ using System.Security.Cryptography;
 using System.Text;
 using ImageMagick;
 using ImageMagick.Configuration;
+using TsuFiles.Core.Platform;
 
 namespace TsuFiles.Engines.Magick;
 
@@ -92,14 +93,18 @@ internal static class MagickSecurity
     }
 
     /// <summary>
-    /// A folder in the temp folder with the configuration files, named after their content, so every TsuFiles process
-    /// with the same files shares it instead of leaving one behind each. A folder whose files were changed is not used.
+    /// A folder with the configuration files, named after their content, so every TsuFiles process with the same files
+    /// shares it instead of leaving one behind each. A folder whose files were changed is not used. The name can be
+    /// guessed, so the folder is where only the user can write: %TEMP% on Windows, <see cref="WorkFolders.Root"/>
+    /// elsewhere. In the /tmp that all users of Linux share, someone else could make it first, with the right files,
+    /// and swap the policy between the check below and ImageMagick reading it.
     /// </summary>
-    private static string Folder(IConfigurationFiles files)
+    internal static string Folder(IConfigurationFiles files)
     {
         var all = files.All.ToList();
         var hash = SHA256.HashData(Encoding.UTF8.GetBytes(string.Concat(all.Select(f => f.FileName + "\0" + f.Data + "\0"))));
-        var folder = Path.Combine(Path.GetTempPath(), "tsufiles-magick-" + Convert.ToHexStringLower(hash)[..16]);
+        var folder = Path.Combine(OperatingSystem.IsWindows() ? Path.GetTempPath() : WorkFolders.Root,
+            "tsufiles-magick-" + Convert.ToHexStringLower(hash)[..16]);
         if (!Directory.Exists(folder))
         {
             var staging = folder + "-" + Guid.NewGuid().ToString("N")[..8];

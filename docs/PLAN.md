@@ -901,8 +901,8 @@ GHSA-x2fp-2ch7-5fvx (cao), GHSA-vq2m-qq38-mxx3 (= LO-0040, đã vá ở 26.12.16
       `Uninstaller`), xoá trượt thì `DeleteAtRestart` theo đường dẫn bằng quyền SYSTEM - khi thư mục cài không xác nhận được chỉ quản trị ghi thì dùng
       `userFolder: true`; rà cùng lớp `Uninstaller.DeleteFolderAtRestart`, `GiveUpOnLockedFiles`; thêm test `DeleteUserFile` với thư mục cha là junction.
       Làm ở một chỗ chung: `SetupSystem.DeleteAtRestart` chỉ lên lịch khi `MachineInstallFolder.SafeToDeleteByPath`
-- [ ] Sau #351 (rà độc lập, không chặn): thư mục cấu hình ImageMagick (`MagickSecurity.Folder`) ở temp dùng chung, tên đoán được, không kiểm chủ sở hữu -
-      phải sửa trước khi làm lại Linux (ADR-0008)
+- [x] (23/12) Sau #351 (rà độc lập, không chặn): thư mục cấu hình ImageMagick (`MagickSecurity.Folder`) ở temp dùng chung, tên đoán được, không kiểm chủ sở hữu -
+      ngoài Windows chuyển vào `WorkFolders.Root` (`~/.cache/tsufiles`, quyền 700); Windows giữ `%TEMP%` (vốn riêng từng người dùng). Có test
 - [x] (16/12, HD-0228) (ghi chú rà #354, mức thấp) báo đúng tệp không lên lịch xoá được (`Uninstaller` RemoveFile/DeleteFolderAtRestart); `SafeToDeleteByPath`
       thêm `WriteAttributes`, bắt `ArgumentException`. Siết thêm, không mở đường khai thác mới ⇒ đi cùng bản phát hành kế, không phát hành riêng
 - [x] (16/12, `v26.12.1602`) Bản phát hành mức `required` (👤 ký)
