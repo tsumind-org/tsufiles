@@ -29,7 +29,8 @@
 
 ## Hàng đợi task (làm từ trên xuống)
 
-- [ ] 24/12: **Phát hành `26.12.2401`** (BuildNumber 9, `required`), checklist ở PLAN R10. Bản nháp đã kiểm ĐẠT, CHỜ 👤 ký 2 tệp trong `~/.cache/tsufiles-do/nhap-26.12.2401` (lệnh: `tools/sign-checksums-vn.sh <2 tệp SHA256SUMS>`); có `.sig` thì agent kiểm, tải lên, Publish, làm tiếp R10. Dọn build: ~5,16 GB. Thẻ `v26.12.2302` bỏ, chỉ có bản nháp (OCR nhiều trang hỏng vì handle bị thừa kế): KHÔNG ký, không Publish. Cần 👤 ký 2 tệp SHA256SUMS trên bản nháp.
+- [x] 24/12: **ĐÃ PHÁT HÀNH `26.12.2401`** (BuildNumber 9, `required`), PLAN R10. Chữ ký 2/2 hợp lệ theo khoá chính; bản kê `github` + `scoop` = 26.12.2401; `/download/` hiện đúng bản; thử thật từ 26.12.2301 qua modal bắt buộc ĐẠT (run 51435970381); phiếu WEB-0047. Dọn build: ~5,16 GB. Thẻ + bản nháp `v26.12.2302` bỏ: KHÔNG ký, không Publish.
+- [ ] 24/12: **Dời thư mục repo** (HD-0254): chờ 👤 đóng phiên tsufiles, phiên điều phối dời.
 - [x] 23/12 (tối): **Phase URL1** (HD-0245): trang website dùng đường dẫn tiếng Anh, 20 dạng đường dẫn cũ 301 thẳng (nguồn `website/src/lib/duong-dan-cu.mjs`), `/bao-mat/` gộp vào `/security/`. App trỏ địa chỉ mới từ bản phát hành kế.
       GỘP #406, production ĐẠT. Trên Linux 13 test `SetupStartTests` đỏ sẵn vì dựng đường dẫn kiểu Windows (`app\...`): lấy `build-core` ở CI làm chuẩn.
       Nhãn app theo `ui-terms.vi.json` xong ở #409 (có cổng CI).
