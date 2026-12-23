@@ -13,6 +13,8 @@ using TsuFiles.Core.Presets;
 using TsuFiles.Engines.Infrastructure;
 using TsuFiles.Engines.Ocr;
 
+#pragma warning disable CA1416 // PDFtoImage: every desktop platform the tests run on
+
 namespace TsuFiles.Engines.Tests;
 
 public class OcrLanguageListTests
