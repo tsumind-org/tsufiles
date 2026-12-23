@@ -980,23 +980,23 @@ Chuẩn: bộ quy ước `NAMING_CONVENTION.md` 21.4 + `PACKAGING.md` 2.2 (v13.9
 
 Nghiệm thu: `check-ma-goi.py` ĐẠT với bộ quy ước đã đồng bộ; `doi-ten-tsufiles.py --kiem` sạch; CI xanh.
 
-## Phase DT3 - Danh tính chủ sở hữu + hạn chế tiếp cận mã nguồn (phiếu HD-0243, HD-0248; 23/12/2026)
+## Phase DT3 - Danh tính chủ sở hữu + hạn chế tiếp cận mã nguồn (phiếu HD-0243, HD-0248; 23/12/2026) - XONG #405 (còn ⏸ lệnh Scoop)
 
 - [x] Đồng bộ bộ quy ước `v13.126.0`
 - [x] `LICENSE`, `Authors`, trang Bản quyền chỉ ghi `TsuMIND`; giấy phép MIT và dòng bản quyền gốc Filee giữ nguyên
-- [ ] Sau deploy: `quet-lien-ket-web.py files.tsumind.com` ĐẠT
+- [x] (23/12) Sau deploy: `quet-lien-ket-web.py files.tsumind.com` ĐẠT
 - [ ] ⏸ Lệnh Scoop đổi sang `https://tsumind.com/git/scoop-bucket` (README, website, `check-dist.mjs`) khi phiên `tsumind` báo đã thử bằng Scoop thật trên Windows
 
 Nghiệm thu: CI xanh, trang production quét ĐẠT.
 
-## Phase URL1 - Đường dẫn website tiếng Anh (phiếu HD-0245, `URL_AND_UI_TERMS.md`; một PR riêng)
+## Phase URL1 - Đường dẫn website tiếng Anh (phiếu HD-0245, `URL_AND_UI_TERMS.md`) - XONG #406 (còn nhãn app, làm cùng bản phát hành kế)
 
 - [x] Đổi tên trang: `/download/`, `/docs/`, `/changelog/`, `/security/` (gộp `/bao-mat/` với `/security/` đang có), `/security/architecture/`, `/license/`, `/cli/`, `/feedback/`, `/formats/`; `/ung-ho/` 301 về `https://tsumind.com/ung-ho`
 - [x] 301 vĩnh viễn thẳng tới đích cho mọi đường dẫn cũ, giữ chuỗi truy vấn, có test từng đường dẫn. `/phien-ban.json` và `/tai/<thẻ>/<tệp>` KHÔNG đổi: bản đã cài đọc trực tiếp, không theo chuyển hướng
 - [x] Liên kết nội bộ, sitemap, canonical, JSON-LD, README, workflow đọc `/tai-ve/`, `tools/winget-manifest.py`
 - [x] Liên kết trong app/Setup (`ForkDefaults.cs`, `SetupInfo.cs`, `vi.json`) đổi trên `main`, đi cùng bản phát hành kế
 - [x] CI: `check-url-terms.py`, `npm run check:redirects` (bộ xử lý `_redirects` thật của wrangler); `tsumind.com` không có liên kết tới trang đã đổi nên không cần phiếu `WEB`
-- [ ] Sau deploy: job deploy tự chạy `check-redirects.mjs` và `quet-lien-ket-web.py` trên production, phải xanh
+- [x] (23/12, #406: 20 đường dẫn cũ, 0 lỗi; 14 trang ĐẠT) Sau deploy: job deploy tự chạy `check-redirects.mjs` và `quet-lien-ket-web.py` trên production, phải xanh
 - [ ] Bản phát hành kế: 11 nhãn trong `vi.json` theo `ui-terms.vi.json` ("Xóa"/"Hủy" thành "Xoá"/"Huỷ", `update.download`, `common.ok`), sửa cả câu có cùng từ cho nhất quán
 
 Nghiệm thu: mọi đường dẫn cũ trả 301 đúng trang mới trên production, cổng `check-url-terms.py` đạt trong CI.
