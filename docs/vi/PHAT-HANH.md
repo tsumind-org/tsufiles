@@ -70,7 +70,7 @@
    cầu chỉ tới máy chủ trong `network-egress.json` (`update_hosts`) hoặc đúng địa chỉ đã kéo (E5). Ghi kết quả vào
    ghi chú PR phát hành.
 2. Mở PR vào `main`, chờ CI + workflow "Bảo mật" xanh, merge.
-3. Gắn nhãn và đẩy: `git tag v26.12.1001 && git push origin v26.12.1001` (khuôn `vYY.M.DDNN` của `packaging/package.json`,
+3. Gắn nhãn và đẩy: `git tag -m "TsuFiles 26.12.1001" v26.12.1001 && git push origin v26.12.1001` (khuôn `vYY.M.DDNN` của `packaging/package.json`,
    `NN` đếm trong ngày từ `01`; mục CHANGELOG phải là `## 26.12.1001` - release.yml lấy ghi chú theo đúng tên thẻ và từ chối
    thẻ lệch khuôn).
    Workflow `release.yml` build, test, đóng gói Windows (Linux tạm dừng, [ADR-0008](../adr/0008-tam-dung-linux.md);
