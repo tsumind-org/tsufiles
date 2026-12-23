@@ -15,8 +15,10 @@
 - [x] 17/12: **`WINGET_TOKEN`** chuyển từ cấp repo sang Environment `packages` (chỉ tag `v*`), bản cấp repo đã xoá (LO-0054). Khi viết bước `komac update` phải khai
       `environment: packages`.
 - [x] 16/12: **ký tuyên bố liên tục khoá** (DP-0005): 👤 ký khoá chính + dự phòng, agent kiểm 2/2 hợp lệ, `kiem-lien-tuc-khoa.py` thoát 0; phiếu WEB-0042.
-- [ ] **C - phát hành `v26.12.2301`** (BuildNumber 8, `required`: vá YamlDotNet; kèm TG5/TG6, #358, #360): 👤 ký 2 `.sig` trên bản nháp + Publish
-      (`docs/vi/PHAT-HANH.md` mục 3 bước 4-5). Chưa ký thì người dùng vẫn ở 26.12.1602 còn lỗi sập app khi mở tệp YAML dựng cố ý.
+- [ ] **C - phát hành `v26.12.2301`** (BuildNumber 8, `required`: vá YamlDotNet): bản nháp đã kiểm ĐẠT (PLAN R9), CHỈ CÒN 👤 ký 2 `.sig`; agent Publish và làm bước sau.
+      BỊ CHẶN: máy KHÔNG còn khoá ký cập nhật (`~/.config/tsudev-files/keys`, `~/.config/tsufiles/keys` đều không có, mất cùng ổ SSD 22/12). 👤 khôi phục từ bản
+      sao lưu: khoá chính (nơi chủ dự án cất), khoá dự phòng `.enc.pem` (OneDrive) + passphrase (trình quản lý mật khẩu). Chỉ có khoá dự phòng thì bản 26.x vẫn nhận
+      cập nhật, bản 2.4.x thì không (chỉ tin khoá chính). Khoá chính mất hẳn ⇒ làm `docs/vi/PHAT-HANH.md` mục 1 "Khóa chính bị lộ hoặc mất". Agent không tạo/xoay khoá.
 - [ ] **C - mẫu đo**: đưa lại bộ mẫu (5 văn bản scan, DOCX/XLSX/PDF văn phòng) vào `Downloads\test-tsufiles` - mất cùng ổ SSD; thiếu thì không đo lại TG5/TG6 được.
 - [ ] **DỪNG - ruleset**: ruleset duyệt (phiếu `20261116-01` mục 2) + RQ1 ruleset ADR-0011 (phiên điều phối áp).
 - [ ] **C - pháp lý**: rà câu chữ `/privacy/` (kèm câu về thư mục dữ liệu, #225), `/terms/` (LEGAL_COMPLIANCE mục 7 O7, luật sư rà lần cuối).
