@@ -18,7 +18,7 @@ const REPO_GOC = 'KnifeLemon/Filee';
 // GHLINK-MAY: repo để gọi API contributors/releases lúc sinh dữ liệu, không hiển thị (HD-0220)
 const REPO = 'tsumind-org/tsufiles';
 // Tài khoản của chủ dự án (tác giả) - gộp vào khối Tác giả, không đếm là người đóng góp.
-const CHU_DU_AN = new Set(['tsumind-tsudev', 'tsudev-tsudev', 'nguyentrangtinhsu']);
+const CHU_DU_AN = new Set(['tsumind-dev', 'tsumind-tsudev', 'tsudev-tsudev', 'nguyentrangtinhsu']);
 // Tác giả gốc của Filee (THIRD-PARTY-NOTICES.md: "Myeonggu Kim (KnifeLemon)") - khối Đồng tác giả.
 const DONG_TAC_GIA = 'KnifeLemon';
 // Tài khoản tự động: bot GitHub, Dependabot, Actions và tài khoản công cụ trợ lý lập trình (đồng ký tên commit,

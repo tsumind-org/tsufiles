@@ -64,7 +64,7 @@ function viTriLienKet(href: string, tepMd: string): string | null {
  * Org/tài khoản GitHub của hệ (PRODUCT_POLICY 3.10 điểm 1). Mục 7a: nội dung động (Markdown của repo, dữ liệu API lúc build)
  * cổng tĩnh không thấy, nên lớp hiển thị lọc qua đây; scripts/check-dist.mjs kiểm lại toàn bộ HTML đã dựng.
  */
-const HE = '(?:tsumind-org|tsudev-org|tsudev-tsudev|tsumind-tsudev|nguyentrangtinhsu|tsugamelabs|tsutmylink)';
+const HE = '(?:tsumind-org|tsudev-org|tsudev-tsudev|tsumind-tsudev|tsumind-dev|nguyentrangtinhsu|tsugamelabs|tsutmylink)';
 const GITHUB_HE = new RegExp(
   `^https?:\\/\\/(?:www\\.)?(?:github\\.com\\/+(?:orgs\\/+|users\\/+|sponsors\\/+)?|gist\\.github\\.com\\/+|raw\\.githubusercontent\\.com\\/+|codeload\\.github\\.com\\/+|api\\.github\\.com\\/+(?:repos|orgs|users)\\/+)${HE}(?:[/?#]|$)`
   + `|^https?:\\/\\/${HE}\\.github\\.io(?:[/?#]|$)`,

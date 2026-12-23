@@ -25,7 +25,7 @@ máy của bạn**, không tải tệp lên bất kỳ máy chủ nào, không c
 
 | Hệ điều hành | Lệnh |
 | --- | --- |
-| Windows 10/11 (Scoop) | `scoop bucket add tsumind https://github.com/tsumind-org/scoop-bucket; scoop install tsumind/tsufiles` |
+| Windows 10/11 (Scoop) | `scoop bucket add tsumind https://tsumind.com/git/scoop-bucket; scoop install tsumind/tsufiles` |
 
 Tải tay bộ cài hoặc bản di động ở [trang Tải về](https://files.tsumind.com/download/) hoặc
 [GitHub Releases](https://github.com/tsumind-org/tsufiles/releases/latest), kèm `SHA256SUMS` đã ký và chứng thực nguồn

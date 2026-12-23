@@ -54,7 +54,7 @@ xuất tại repo `tsumind-standards` theo `.standards/docs/SYNC.md` mục 1.
   giữ dữ liệu cá nhân). CẤM `cloudflare.env` (hạ tầng). `account_id` ghim ở `website/wrangler.jsonc`. Khoá ký
   `tsufiles-khoa-*.env` ngoài phạm vi ADR-0003
 - **Mức phân loại dữ liệu cao nhất**: D3 (tệp người dùng xử lý cục bộ; khóa ký cập nhật)
-- **Người liên hệ khi có sự cố**: `tsumind-tsudev` (tài khoản chủ dự án; `tsudev-tsudev` nay là tài khoản giữ tên - phiếu ACC1R)
+- **Người liên hệ khi có sự cố**: `tsumind-dev` (tài khoản chủ dự án; `tsudev-tsudev` nay là tài khoản giữ tên - phiếu ACC1R)
 
 ### B.2. Chạy trong 5 phút
 
