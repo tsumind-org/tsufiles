@@ -174,7 +174,7 @@ internal static class EnginesCommand
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
-            return new Result(package.Id, "cancelled", CliLanguage.T($"Đã hủy cài đặt {package.Id}.", $"Installing {package.Id} was cancelled."));
+            return new Result(package.Id, "cancelled", CliLanguage.T($"Đã huỷ cài đặt {package.Id}.", $"Installing {package.Id} was cancelled."));
         }
         catch (Exception ex)
         {

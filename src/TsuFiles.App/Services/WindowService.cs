@@ -952,7 +952,8 @@ public sealed class WindowService(ILocalizer loc, IServiceProvider services, Mem
         };
         PrepareWindow(dialog);
         Motion.Track(dialog);
-        var yes = new Button { Content = destructive ? loc["common.delete"] : loc["common.ok"], IsDefault = true };
+        // Hộp chỉ báo tin (một nút) không có gì để xác nhận: nút là "Đóng".
+        var yes = new Button { Content = loc[destructive ? "common.delete" : withCancel ? "common.ok" : "common.close"], IsDefault = true };
         yes.Classes.Add("accent");
         var no = new Button { Content = loc["common.cancel"], IsCancel = true };
         var answer = false;
