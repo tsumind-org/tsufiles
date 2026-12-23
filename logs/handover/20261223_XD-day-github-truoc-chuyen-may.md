@@ -4,7 +4,7 @@
 - **Ngày**: 23/12/2026
 - **Gửi từ**: phiên ubnd "Phase dở dang trong STATE.md" (repo `xanuicam/ubnd`)
 - **Gửi tới**: phiên đang mở ở repo `tsufiles`
-- **Trạng thái**: MỞ (đã đẩy, chờ đóng SES)
+- **Trạng thái**: ĐÓNG
 
 ## 1. Bối cảnh
 
@@ -22,8 +22,8 @@ KHÔNG đụng vào, tránh trùng lặp và xung đột.
 - [x] Commit các thay đổi còn dở thành từng commit có nghĩa (`git add <tệp cụ thể>`, không `git add -A`), đẩy nhánh, mở hoặc
       cập nhật PR. Không đẩy thẳng `main`, không force-push.
 - [x] Đẩy mọi nhánh cục bộ còn commit chưa có trên remote (`git log --branches --not --remotes`), hoặc ghi rõ nhánh nào cố ý bỏ.
-- [ ] Đóng SES khi xong rồi `akb sync --project tsufiles` để tệp SES lên GitHub.
-- [ ] Ghi kết quả vào mục 4, đổi Trạng thái -> ĐÓNG.
+- [x] Đóng SES khi xong rồi `akb sync --project tsufiles` để tệp SES lên GitHub.
+- [x] Ghi kết quả vào mục 4, đổi Trạng thái -> ĐÓNG.
 
 ## 4. Kết quả
 
@@ -31,6 +31,7 @@ KHÔNG đụng vào, tránh trùng lặp và xung đột.
 - Không có stash; trước khi commit không có nhánh cục bộ nào còn commit chưa đẩy.
 - AKB: chạy `akb sync --project tsufiles`. SES 1305-0ebc CHƯA đóng vì phiên vẫn làm tiếp TG6; phiếu đóng khi SES đóng.
 - Không nằm trên GitHub, chủ dự án phải chép tay: văn bản mẫu `Downloads\test-tsufiles`, khoá ký và các tệp `~/.config/tsumind`.
+- 23/12/2026 (chiều): PR #399 đã gộp vào `main`; SES 1305-0ebc đã đóng, AKB đã đồng bộ.
 
 ## 5. Bài học rút ra
 
