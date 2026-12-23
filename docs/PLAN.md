@@ -579,9 +579,14 @@ Chủ dự án báo (ảnh Word 14/12, `2324_UBND-VP`): sau khi chuyển sang Wo
       ~90 pt, 91 so với ~94), nhưng lề phải ra 18 pt trong khi trên giấy 47-64 pt: `MarkScanBody` chỉ tính mép trái, còn `KeepJustifiedWidth` bỏ qua mức
       lệch > 36 pt nên dòng chạy rộng hơn bản gốc ~45 pt; tâm trang lệch làm tiêu đề căn giữa thành thụt trái. Nay có `BodyRight` (mép phải các dòng đầy, một phần tư số
       dòng cùng chia sẻ), `KeepScanWidth` thụt theo từng trang và cho chữ vượt lề thụt âm. Số ký tự không đổi. Test `A_speck_near_the_right_edge_...`
-- [ ] **Lề trên của trang scan**: từ trang 2 chữ trên giấy bắt đầu ~66-72 pt, DOCX đặt ở 18 pt (chữ ký số sát mép trang 1 kéo lề trên của cả tài liệu). Sửa thì
-      có thể tràn trang, phải đếm trang bằng Word ⇒ chờ mục dưới.
-- [ ] 👤 Cài lại Microsoft Word trên máy (mất cùng ổ SSD) để mở DOCX và đếm trang: 113-ubnd-hp 4, 49/2026 7, 30 76, 64-l 1 trang.
+- [ ] **Lề trên của trang scan + chữ dưới con dấu + tràn trang** (nhánh `fix/tg6-le-tren-dau-scan`, ĐANG LÀM). Word đã cài lại 23/12 (16.0.20625). Đo bằng Word bản
+      `main`: cả 4 văn bản tràn trang (113-ubnd-hp 5/4, 49/2026 8/7, 64-l 2/1, 30 80/76); 113 trang 3 MẤT 5 dòng chữ dưới dấu đỏ (Tesseract coi dấu là hình).
+  - [x] Mã: `ScanRules.RemoveSeals` bỏ mực dấu đỏ đè lên chữ đen trước khi OCR (ảnh hiển thị giữ nguyên); `FloatMarks` cho dấu/chữ ký đè lên chữ nổi trước
+        chữ thay vì chiếm đoạn riêng; `IsPartOfPrint` bỏ vết đọc từ dấu thanh; lề trên theo `ScanTop`, trang bắt đầu cao hơn (chữ ký số) có lề riêng, trang bắt đầu
+        thấp hơn > 12 pt giữ chỗ bằng khoảng cách trước.
+  - [ ] Đo giữa chừng: 113 = 4/4, 64-l = 1/1, lề trên trang 2 trở đi ~61-68 pt; CÒN tràn 1 trang ở 49/2026 trang 1 (giãn 63 pt) và 30 trang 1 (giãn 72 pt). Nghi
+        dòng chữ ký số ở đầu trang chiếm chỗ trong dòng chảy (chưa kiểm). 113 trang 1, 4 và 49/2026 trang 7 cũng còn giãn 36-46 pt.
+  - [ ] Đối chiếu chữ 113 trang 3 đủ 5 dòng trong DOCX; chạy đủ 76 trang của 30; test tự động cho 4 điểm trên; chạy lại nhóm test Pdf/OCR/DOCX và `dotnet format`.
 - [ ] Còn ở 59-cp: chữ OCR sai khi chính thân văn bản cũng sai đa số ("chỉ tiết"); cỡ "Chương II" 13,5 thay vì 14 (số thêm vào ước bề rộng).
 
 Nghiệm thu: PDF scan sang Word mở bằng Word (cả giao diện tối) không có text box, chữ đọc được và sửa được, bảng là bảng Word; test tự động.
