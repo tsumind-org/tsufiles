@@ -239,8 +239,11 @@ internal sealed partial class PdfDocumentReader
             tables.Add(table);
             var taken = table.Cells.SelectMany(c => c.Words).ToHashSet();
             words.RemoveAll(taken.Contains);
-            foreach (var cell in table.Cells)
+            // A frame holds a page of its own, with a title in another size.
+            foreach (var cell in table.Cells.Where(_ => table.Cells.Count > 1))
                 EvenSizes(cell.Words);
+            if (scanRules is not null)
+                NumberColumns(table.Cells, table.Columns.Length - 1);
         }
         return tables;
     }
@@ -451,11 +454,67 @@ internal sealed partial class PdfDocumentReader
         return new CellGrid(xs, ys, owner, cells);
     }
 
+    /// <summary>A frame around text is at least this large (points); a smaller one is a box to tick.</summary>
+    private const double MinFrameWidth = 60, MinFrameHeight = 20;
+
+    /// <summary>
+    /// A frame around text on a scan (the cover of a register in a decree's appendix) as a table of one cell, null when the
+    /// rules draw anything else. A rule inside it may start at one side, but not divide it.
+    /// </summary>
+    private static CellGrid? FrameOf(List<Rule> group)
+    {
+        var (across, down) = (group.Where(r => r.Horizontal).ToList(), group.Where(r => !r.Horizontal).ToList());
+        var box = new PdfRectangle(down.Min(r => r.Position), across.Min(r => r.Position), down.Max(r => r.Position), across.Max(r => r.Position));
+        if (box.Width < MinFrameWidth || box.Height < MinFrameHeight)
+            return null;
+        // A turned sheet's corners lie a few points off.
+        static bool Full(Rule rule, double from, double to) => rule.Start <= from + CornerTolerance && rule.End >= to - CornerTolerance;
+        bool Side(List<Rule> rules, double at, double from, double to) => rules.Any(r => Math.Abs(r.Position - at) <= EdgeTolerance && Full(r, from, to));
+        if (!Side(across, box.Top, box.Left, box.Right) || !Side(across, box.Bottom, box.Left, box.Right)
+            || !Side(down, box.Left, box.Bottom, box.Top) || !Side(down, box.Right, box.Bottom, box.Top))
+            return null;
+        if (across.Any(r => r.Position > box.Bottom + EdgeTolerance && r.Position < box.Top - EdgeTolerance && Full(r, box.Left, box.Right))
+            || down.Any(r => r.Position > box.Left + EdgeTolerance && r.Position < box.Right - EdgeTolerance && Full(r, box.Bottom, box.Top)))
+            return null;
+        return new CellGrid([box.Left, box.Right], [box.Top, box.Bottom], new int[1, 1], [new RuledCell(0, 0, 1, 1, box)]);
+    }
+
+    /// <summary>
+    /// The row of column numbers under a form's heading, "(1) (2) (3) …": alone in their cells, Tesseract reads most of them
+    /// as "đ)", "G)" or ".@". A row of nothing but such scraps, at least half with a parenthesis, one of them the right number
+    /// of its column and none the number of another, gets its numbers back.
+    /// </summary>
+    private static void NumberColumns(List<RuledCell> cells, int columns)
+    {
+        if (columns < 4)
+            return;
+        foreach (var row in cells.GroupBy(c => c.Row))
+        {
+            var texts = row.Select(c => (Cell: c, Text: string.Concat(c.Words.Select(w => w.Text)))).ToList();
+            if (texts.Count != columns || texts.Any(t => t.Cell.RowSpan > 1 || t.Text.Length is 0 or > 5 || !t.Cell.Words.All(w => w.Recognized))
+                || texts.Count(t => t.Text.Contains('(', StringComparison.Ordinal) || t.Text.Contains(')', StringComparison.Ordinal)) * 2 < columns)
+                continue;
+            static string Number(RuledCell cell) => $"({cell.Column + 1})";
+            var right = texts.Where(t => t.Cell.Column >= 2 && t.Text == Number(t.Cell)).ToList();
+            if (right.Count == 0 || texts.Any(t => t.Text != Number(t.Cell) && t.Text is ['(', .. var inner, ')'] && inner.Length > 0 && inner.All(char.IsAsciiDigit)))
+                continue;
+            var model = right[0].Cell.Words[0];
+            foreach (var (cell, text) in texts.Where(t => t.Text != Number(t.Cell)))
+            {
+                var center = (cell.Words.Min(w => w.Left) + cell.Words.Max(w => w.Right)) / 2;
+                var width = (model.Right - model.Left) * Number(cell).Length / model.Text.Length;
+                var word = cell.Words[0] with { Text = Number(cell), Left = center - width / 2, Right = center + width / 2, Size = model.Size, Format = model.Format };
+                cell.Words.Clear();
+                cell.Words.Add(word);
+            }
+        }
+    }
+
     /// <summary>The table a grid of rules draws, with the words in its cells; null when it does not look like one.</summary>
     /// <param name="scan">The rules come from a scan's pixels (<see cref="CellsOf"/>).</param>
     private static RuledTable? Table(List<Rule> group, List<TextWord> words, List<(PdfRectangle Bounds, string Color)> shades, bool scan = false)
     {
-        if (CellsOf(group, scan) is not { } grid)
+        if ((CellsOf(group, scan) ?? (scan ? FrameOf(group) : null)) is not { } grid)
             return null;
         var (xs, ys, owner, cells) = grid;
         var (rows, columns) = (ys.Count - 1, xs.Count - 1);
@@ -490,7 +549,7 @@ internal sealed partial class PdfDocumentReader
             var row = Math.Clamp(ys.FindLastIndex(e => e >= y), 0, rows - 1);
             cells[owner[row, column]].Words.Add(word);
         }
-        if (cells.Count(c => c.Words.Count > 0) < 2)
+        if (cells.Count(c => c.Words.Count > 0) < Math.Min(2, cells.Count))
             return null;
 
         foreach (var cell in cells)
@@ -591,13 +650,15 @@ internal sealed partial class PdfDocumentReader
                 Fill = cell.Fill,
             };
             // Text and pictures from top to bottom as in the PDF; pictures side by side share a paragraph.
+            var (innerLeft, innerRight) = (cell.Bounds.Left + padding, cell.Bounds.Right - padding);
             var texts = cell.Words.Count > 0 ? TextItems(cell.Words, grid.Layout) : [];
+            if (grid.Cells.Count == 1)
+                texts = PartShortLines(texts, innerRight - innerLeft);
             if (grid.Separators.Count > 0)
                 AttachRules(texts, grid.Separators);
             if (grid.Layout)
                 MarkCentredStacks(texts);
             var items = texts.Concat(cell.Pictures).OrderByDescending(i => i.Top).ThenBy(i => i.Left).ToList();
-            var (innerLeft, innerRight) = (cell.Bounds.Left + padding, cell.Bounds.Right - padding);
             Item? previous = null;
             for (var i = 0; i < items.Count; i++)
             {
@@ -618,7 +679,11 @@ internal sealed partial class PdfDocumentReader
                     (next.ContainerLeft, next.ContainerRight) = (innerLeft, innerRight);
                     row.Add(next);
                 }
-                AddAfterRule(hcell.Blocks, PictureParagraph(row, previous, innerRight - innerLeft), previous);
+                var pictures = PictureParagraph(row, previous, innerRight - innerLeft);
+                // The edges of a table without rules are estimates: the emblem over a body's name is centred like the name.
+                if (grid.Layout && Beside(items, i) is { } text && Math.Abs(text.Left + text.Right - row.Min(p => p.Left) - row.Max(p => p.Right)) / 2 <= text.Size)
+                    pictures.Format = pictures.Format with { Align = HAlign.Center, Left = 0 };
+                AddAfterRule(hcell.Blocks, pictures, previous);
                 previous = row.MinBy(p => p.Bottom);
             }
             if (items.Count > 0)
@@ -629,6 +694,31 @@ internal sealed partial class PdfDocumentReader
         }
         return table;
     }
+
+    /// <summary>
+    /// Ends a paragraph where the next line's first word had room on the line in a frame <paramref name="width"/> points wide:
+    /// the short centred lines of a cover are lines of their own.
+    /// </summary>
+    private static List<Item> PartShortLines(List<Item> items, double width)
+    {
+        var result = new List<Item>();
+        foreach (var item in items)
+        {
+            TextLine? before = null;
+            foreach (var line in item.Lines)
+            {
+                if (before is null || before.Right - before.Left + 0.5 * line.Size + (line.Words[0].Right - line.Words[0].Left) < 0.95 * width)
+                    result.Add(new Item());
+                result[^1].Lines.Add(line);
+                before = line;
+            }
+        }
+        return result;
+    }
+
+    /// <summary>The text right under the picture at <paramref name="index"/> of a cell's items, or right over it.</summary>
+    private static Item? Beside(List<Item> items, int index) =>
+        items.Skip(index + 1).FirstOrDefault(i => !i.IsPicture) ?? items.Take(index).LastOrDefault(i => !i.IsPicture);
 
     /// <summary>The thickest rule (points) over row <paramref name="row"/> of <paramref name="grid"/>.</summary>
     private static double RowRule(RuledTable grid, int row) =>

@@ -28,6 +28,8 @@
 
 ## Hàng đợi task (làm từ trên xuống)
 
+- [x] 23/12 (tối): **TG6 dấu treo đen, khung đơn, hàng số cột, quốc huy** (nhánh `fix/tg6-dau-tron-khung-don`): số trang Word vẫn khớp giấy cả 4 mẫu, chi tiết ở PLAN TG6. TG6 chỉ còn mục ⏸ (giới hạn Tesseract).
+      Đo nhanh: `~/.cache/tsufiles-do/do5.sh <ra> <thư mục ảnh>` (~40 giây). TIẾP: gom TG6 vào bản phát hành kế (chưa phát hành từ 26.12.2301).
 - [x] 23/12 (tối): **TG6 hình đen trắng ở trang scan** (nhánh `fix/tg6-dau-den-so-do`): quốc huy, dấu, chữ ký đen, sơ đồ khung, dấu "ĐẾN" giữ thành ảnh; số trang Word vẫn khớp giấy cả 4 mẫu.
       Đo nhanh: `~/.cache/tsufiles-do/cat.py` cắt vài trang để OCR (~35 giây), `do3.sh <ra>` đọc lại + Word. OCR trọn văn bản 30 (76 trang) mất hơn 5 phút: chạy nền. Phần còn ở PLAN TG6.
 - [x] 23/12 (tối): **TG6 chữ ký số + chữ nghiêng + bảng có khung trong ô** (nhánh `fix/tg6-bang-nghieng-chu-ky`): số trang Word khớp giấy cả 4 mẫu (4/4, 7/7, 1/1, 76/76). Phần còn ở PLAN TG6.

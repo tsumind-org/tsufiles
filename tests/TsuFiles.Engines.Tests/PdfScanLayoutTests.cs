@@ -570,7 +570,7 @@ public class PdfScanLayoutTests(EngineFixture fx) : IClassFixture<EngineFixture>
             {
                 for (var r = 6; r <= 34; r += 4)
                     canvas.DrawCircle(125, 80, r, ink);
-            }, ("CHU TICH NUOC", 90, 135), ("CONG HOA XA HOI", 330, 120), ("Doc lap - Tu do", 335, 136));
+            }, ("BAN CHU TICH NUOC", 72, 135), ("CONG HOA XA HOI", 330, 120), ("Doc lap - Tu do", 335, 136));
 
         var document = PdfDocumentReader.ReadWithOcrLayer(path, Path.Combine(fx.NewFolder(), "media"), layout: true);
 
@@ -578,5 +578,124 @@ public class PdfScanLayoutTests(EngineFixture fx) : IClassFixture<EngineFixture>
         var emblem = Assert.Single(AllBlocks(blocks).OfType<HParagraph>().SelectMany(p => p.Inlines).OfType<HImage>());
         Assert.Null(emblem.Anchor);
         Assert.Contains("CHU TICH NUOC", Text(blocks));
+        // Over the name as on the paper, not at the edge of the text.
+        var holder = AllBlocks(blocks).OfType<HParagraph>().Single(p => p.Inlines.Contains(emblem));
+        Assert.True(holder.Format.Align == HAlign.Center || holder.Format.Left > 0);
+    }
+
+    /// <summary>A round black seal of 110 pt around the given centre: two rings, and strokes between and inside them.</summary>
+    private static void Seal(SKCanvas canvas, float x, float y)
+    {
+        using var ring = new SKPaint { Color = new SKColor(35, 35, 35), Style = SKPaintStyle.Stroke, StrokeWidth = 2, IsAntialias = true };
+        canvas.DrawCircle(x, y, 54, ring);
+        canvas.DrawCircle(x, y, 36, ring);
+        for (var r = 6; r < 30; r += 6)
+            canvas.DrawCircle(x, y, r, ring);
+        for (var a = 0; a < 360; a += 15)
+        {
+            var (sin, cos) = Math.SinCos(a * Math.PI / 180);
+            canvas.DrawLine(x + (float)(41 * cos), y + (float)(41 * sin), x + (float)(49 * cos), y + (float)(49 * sin), ring);
+        }
+    }
+
+    [Theory]
+    [InlineData(100, true)]
+    [InlineData(420, false)] // over a signature: the signer's title is read through it
+    public void A_black_seal_over_the_title_is_taken_off_what_tesseract_reads(int y, bool removed)
+    {
+        const float scale = 200f / 72;
+        using var bitmap = new SKBitmap((int)(595 * scale), (int)(842 * scale), SKColorType.Rgba8888, SKAlphaType.Opaque);
+        using (var canvas = new SKCanvas(bitmap))
+        {
+            canvas.Clear(SKColors.White);
+            canvas.Scale(scale);
+            using var print = new SKPaint { Color = SKColors.Black };
+            // Dense print, which is dark along any circle too, and a title line that starts under the seal.
+            for (var line = 0; line < 40; line++)
+            {
+                for (var x = 250; x < 520; x += 3)
+                    canvas.DrawRect(x, 20 + line * 17, 1.5f, 9, print);
+            }
+            canvas.DrawRect(150, y, 90, 8, print);
+            Seal(canvas, 170, y);
+        }
+        int Ink(int x0, int x1, int y0, int y1)
+        {
+            var ink = 0;
+            for (var row = (int)(y0 * scale); row < y1 * scale; row++)
+            {
+                for (var x = (int)(x0 * scale); x < x1 * scale; x++)
+                    ink += bitmap.GetPixel(x, row).Red < 100 ? 1 : 0;
+            }
+            return ink;
+        }
+        var (print1, seal) = (Ink(234, 530, 10, 720), Ink(120, 220, y - 50, y + 50));
+
+        Assert.Equal(removed, PdfDocumentReader.RemoveSeals(bitmap, 200));
+
+        Assert.Equal(print1, Ink(234, 530, 10, 720)); // no print outside the seal is lost
+        Assert.Equal(removed ? 0 : seal, Ink(120, 220, y - 50, y + 50));
+    }
+
+    [Fact]
+    public void The_title_beside_a_black_seal_keeps_its_lines()
+    {
+        var words = Enumerable.Range(0, 8).Select(l => (BodyLine, 90.0, 260.0 + l * 18))
+            .Append(("NNA", 130, 100)).Append(("LY VAN BAN VA GIAO NOP", 212, 92))
+            .Append(("VAO LUU TRU CO QUAN", 235, 107)).Append(("Kem theo so 30 Nghi dinh", 225, 122)).ToArray();
+        var path = Drawn(fx.NewFolder(), (canvas, _) => Seal(canvas, 150, 100), words);
+
+        var document = PdfDocumentReader.ReadWithOcrLayer(path, Path.Combine(fx.NewFolder(), "media"), layout: true);
+
+        var blocks = document.Sections.SelectMany(s => s.Blocks).ToList();
+        var lines = Text(blocks).Split('\n');
+        Assert.Contains("LY VAN BAN VA GIAO NOP", lines);
+        Assert.Contains("VAO LUU TRU CO QUAN", lines);
+        Assert.Contains("Kem theo so 30 Nghi dinh", lines);
+        Assert.DoesNotContain("NNA", Text(blocks)); // read inside the seal: part of its picture
+        var seal = Assert.Single(AllBlocks(blocks).OfType<HParagraph>().SelectMany(p => p.Inlines).OfType<HImage>());
+        Assert.NotNull(seal.Anchor);
+    }
+
+    [Fact]
+    public void A_frame_around_text_is_a_table_of_one_cell()
+    {
+        // The frame leans like a turned sheet's.
+        var path = Drawn(fx.NewFolder(), (canvas, ink) =>
+            {
+                canvas.DrawLine(200, 203, 460, 200, ink);
+                canvas.DrawLine(200, 203, 203, 460, ink);
+                canvas.DrawLine(460, 200, 463, 457, ink);
+                canvas.DrawLine(203, 460, 463, 457, ink);
+            }, ("1. Bia va trang dau", 100, 180), ("TEN CO QUAN", 300, 240), ("Tu ngay den ngay", 290, 330), ("Tu so den so", 300, 346), ("2. Noi dung", 100, 500));
+
+        var document = PdfDocumentReader.ReadWithOcrLayer(path, Path.Combine(fx.NewFolder(), "media"), layout: true);
+
+        var table = Assert.Single(document.Sections.SelectMany(s => s.Blocks).OfType<HTable>());
+        var cell = Assert.Single(Assert.Single(table.Rows).Cells);
+        Assert.Equal("TEN CO QUAN\nTu ngay den ngay\nTu so den so", Text(cell.Blocks));
+        Assert.True(cell.Borders is { Left.Style: HBorderStyle.Solid, Right.Style: HBorderStyle.Solid, Top.Style: HBorderStyle.Solid, Bottom.Style: HBorderStyle.Solid });
+    }
+
+    [Theory]
+    [InlineData("d) O) G) .@ (5)", "(1) (2) (3) (4) (5)")]
+    [InlineData("d) O) (7) .@ (5)", "d) O) (7) .@ (5)")] // the number of another column
+    [InlineData("d) O) G) .@ x)", "d) O) G) .@ x)")] // none read right
+    public void The_row_of_column_numbers_gets_its_numbers_back(string read, string expected)
+    {
+        var words = "So Ngay Loai Nguoi Ghi".Split(' ').Select((t, i) => (t, 70.0 + i * 90, 225.0))
+            .Concat(read.Split(' ').Select((t, i) => (t, 85.0 + i * 90, 265.0))).ToArray();
+        var path = Drawn(fx.NewFolder(), (canvas, ink) =>
+            {
+                for (var i = 0; i < 10; i++)
+                    canvas.DrawRect(60 + i % 5 * 90, 200 + i / 5 * 40, 90, 40, ink);
+            }, words);
+
+        var document = PdfDocumentReader.ReadWithOcrLayer(path, Path.Combine(fx.NewFolder(), "media"), layout: true);
+
+        var blocks = document.Sections.SelectMany(s => s.Blocks).ToList();
+        var table = Assert.Single(blocks.OfType<HTable>());
+        Assert.Equal(expected, string.Join(' ', table.Rows[1].Cells.Select(c => Text(c.Blocks))));
+        Assert.Equal("", Text(blocks.Where(b => b is not HTable))); // what was read there is not left beside the table
     }
 }
