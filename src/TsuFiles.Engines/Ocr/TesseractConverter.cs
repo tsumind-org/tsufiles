@@ -300,7 +300,7 @@ public sealed class TesseractConverter : IConverter, IScanDetector
                     try
                     {
                         await recognize($"p{page}.png", $"p{page}", cancellationToken);
-                        File.Delete(picture);
+                        Discard(picture);
                         progress?.Report(0.05 + 0.9 * Interlocked.Increment(ref done) / scans.Count);
                     }
                     finally
@@ -351,6 +351,21 @@ public sealed class TesseractConverter : IConverter, IScanDetector
         finally
         {
             recognized.ForEach(d => d.Dispose());
+        }
+    }
+
+    /// <summary>
+    /// Deletes a file of the work folder that is no longer needed. One that another program still holds (a virus scanner)
+    /// stays until the whole folder goes at the end of the job: it is no reason to fail the scan.
+    /// </summary>
+    private static void Discard(string path)
+    {
+        try
+        {
+            File.Delete(path);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
         }
     }
 
@@ -613,7 +628,7 @@ public sealed class TesseractConverter : IConverter, IScanDetector
                 // A Tesseract that does not take a list of pictures, or skips one of them: the page is read whole, below.
             }
             foreach (var file in Directory.GetFiles(Folder, outputBase + "-*"))
-                File.Delete(file);
+                Discard(file);
             if (!read)
                 await ToPdfAsync(picture, outputBase, dpi, cancellationToken);
         }

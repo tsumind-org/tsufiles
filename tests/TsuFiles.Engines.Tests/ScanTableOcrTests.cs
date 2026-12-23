@@ -154,6 +154,7 @@ public class ScanTableOcrTests(EngineFixture fx) : IClassFixture<EngineFixture>
                 })!);
             }
             await reading;
+            Assert.NotEmpty(children);
 
             File.Delete(picture);
             Assert.False(File.Exists(picture));
