@@ -154,6 +154,45 @@ public partial class ExternalLinksTests
         Assert.Equal([Reserialised], links.Opened);
     }
 
+    [AvaloniaTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Asked_from_a_button_the_dialog_sits_on_its_window_and_gives_the_focus_back(bool open)
+    {
+        TestServices.EnsureInitialized("vi");
+        using var links = new LinkProbe();
+        var button = new Button { Content = "x" };
+        var window = new Window { Content = button };
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+
+        var task = ExternalLinks.OpenAsync(Raw, ExternalLinks.Home, button);
+        Dispatcher.UIThread.RunJobs();
+        var dialog = Assert.Single(links.Shown);
+        Assert.Same(window, dialog.Owner);
+        Assert.Empty(links.Opened);
+
+        (open ? dialog.OpenAction : dialog.CancelAction).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(task.IsCompletedSuccessfully);
+        Assert.Equal(open, task.Result);
+        Assert.Equal(open ? [Reserialised] : [], links.Opened);
+        Assert.Same(button, window.FocusManager?.GetFocusedElement());
+        window.Close();
+    }
+
+    /// <summary>Hệ không nhận tiền (ADR-0047 bộ quy ước): gộp upstream không được đưa kênh nhận tiền của dự án gốc trở lại.</summary>
+    [Fact]
+    public void No_way_to_give_money_comes_back_from_upstream()
+    {
+        var root = TestPaths.RepoRoot;
+        Assert.False(File.Exists(Path.Combine(root, ".github/FUNDING.yml")));
+        var readme = File.ReadAllText(Path.Combine(root, "README.md"));
+        foreach (var old in new[] { "sponsors/KnifeLemon", "patreon.com/KnifeLemon", "ko-fi.com/knifelemon", "paypal.me/knifelemon",
+                     "fairy.hada.io" })
+            Assert.DoesNotContain(old, readme, StringComparison.OrdinalIgnoreCase);
+    }
+
     [AvaloniaFact]
     public void A_second_click_while_asking_does_not_stack_another_dialog()
     {

@@ -1,4 +1,4 @@
-// Bảng ca danh sách trắng của mẫu UNG_HO_VA_MO_NGOAI_APP.md mục 3 điểm 9 (d), cùng các ca riêng của TsuFiles (ADR-0011:
+// Bảng ca danh sách trắng của mẫu MO_NGOAI_APP.md mục 3 điểm 9 (d), cùng các ca riêng của TsuFiles (ADR-0011:
 // trang phông chữ cố định; không có trên cửa hàng có scheme riêng nên scheme cửa hàng trượt).
 
 using TsuFiles.Core;
