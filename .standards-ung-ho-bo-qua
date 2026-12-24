@@ -1,0 +1,3 @@
+# Miễn trừ của check-ung-ho.py (ADR-0047). _redirects không nhận chú thích cuối dòng nên khai ở đây.
+website/public/_redirects :: /ung-ho/ / 301  # 301 vĩnh viễn của địa chỉ cũ đã công bố
+website/public/_redirects :: /ung-ho / 301  # 301 vĩnh viễn của địa chỉ cũ đã công bố

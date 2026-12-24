@@ -1,5 +1,5 @@
 // TsuFiles (REL1 R2d, phiếu HD-0103): danh sách trắng cho MỌI lối ra ngoài ứng dụng (bộ quy ước PRODUCT_POLICY 3.9, ADR-0030,
-// mẫu templates/UNG_HO_VA_MO_NGOAI_APP.md mục 3 điểm 4-7). Danh sách ghim trong mã, không đọc từ tệp, thiết lập hay bản kê:
+// mẫu templates/MO_NGOAI_APP.md mục 3 điểm 4-7). Danh sách ghim trong mã, không đọc từ tệp, thiết lập hay bản kê:
 // một URL tới từ dữ liệu ngoài (bản kê có chữ ký, ghi chú phát hành, tệp nhập) vẫn phải qua đây.
 //
 // Chỉ https, cổng 443, không thông tin đăng nhập, máy chủ khớp đúng:

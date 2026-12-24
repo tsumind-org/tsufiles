@@ -21,8 +21,8 @@
 /gop-y /feedback/ 301
 /dinh-dang/ /formats/ 301
 /dinh-dang /formats/ 301
-/ung-ho/ https://tsumind.com/ung-ho?app=tsufiles 301
-/ung-ho https://tsumind.com/ung-ho?app=tsufiles 301
+/ung-ho/ / 301
+/ung-ho / 301
 # Nút "Tải về" (/download/) dẫn /tai/<thẻ>/<tệp> trên chính trang này, không phải địa chỉ GitHub (PRODUCT_POLICY 3.10, ADR-0036,
 # phiếu HD-0220). Đây là lớp máy: chuyển tiếp 302 tới tệp đính kèm Release, nơi duy nhất giữ tệp cài (trang không lưu bản sao).
 /tai/:the/:tep https://github.com/tsumind-org/tsufiles/releases/download/:the/:tep 302

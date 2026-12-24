@@ -109,16 +109,9 @@
       <StackPanel Spacing="10">
         <TextBlock Classes="h2" Text="{DynamicResource about.support_title}" />
         <TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource about.support_text}" />
-        <!-- TsuFiles (REL1 R2d, PRODUCT_POLICY 3.7): góp ý / báo lỗi và nút "Đồng hành" (trái tim, không chấm đỏ, không đếm) mở
-             modal "Mời tác giả ly cà phê". Mọi nút ở đây ra ngoài ứng dụng qua modal xác nhận. -->
+        <!-- TsuFiles: góp ý / báo lỗi, ra ngoài ứng dụng qua modal xác nhận. Không có lối nhận tiền nào (ADR-0047 của bộ quy ước). -->
         <WrapPanel>
           <Button Click="OnIssue" Content="{DynamicResource feedback.issue}" Margin="0,0,8,0" />
-          <Button x:Name="SupportButton" Click="OnSupport" Margin="0,0,8,0" AutomationProperties.Name="{DynamicResource about.sponsor}">
-            <StackPanel Orientation="Horizontal" Spacing="6">
-              <PathIcon Width="13" Height="13" Data="{StaticResource Icon.Heart}" Foreground="{DynamicResource AccentBrush}" />
-              <TextBlock Text="{DynamicResource about.sponsor}" />
-            </StackPanel>
-          </Button>
         </WrapPanel>
       </StackPanel>
     </Border>

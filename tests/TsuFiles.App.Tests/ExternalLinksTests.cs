@@ -1,4 +1,4 @@
-// TsuFiles (REL1 R2d, phiếu HD-0103): modal xác nhận trước mọi lối ra ngoài ứng dụng (mẫu UNG_HO_VA_MO_NGOAI_APP.md mục 3
+// TsuFiles (REL1 R2d, phiếu HD-0103): modal xác nhận trước mọi lối ra ngoài ứng dụng (mẫu MO_NGOAI_APP.md mục 3
 // điểm 9): (a) bấm lối ra ⇒ modal hiện, chưa mở; (b) Huỷ/Esc/đóng cửa sổ ⇒ không mở; (c) "Mở" ⇒ mở đúng một lần chuỗi đã
 // tuần tự hoá lại; URL ngoài danh sách trắng ⇒ không modal, không mở. Bảng ca (d) ở TsuFiles.Core.Tests/LinkPolicyTests.
 // Kiểm tĩnh: không còn chỗ nào khác của mã nguồn mở URL (Launcher, NavigateUri, Process.Start một URL).
@@ -54,13 +54,13 @@ internal sealed class LinkProbe : IDisposable
 [Collection(ExternalLinksCollection.Name)]
 public partial class ExternalLinksTests
 {
-    private const string Raw = "HTTPS://TSUMIND.COM/ung-ho?app=tsufiles";
-    private const string Reserialised = "https://tsumind.com/ung-ho?app=tsufiles";
+    private const string Raw = "HTTPS://TSUMIND.COM/projects?app=tsufiles";
+    private const string Reserialised = "https://tsumind.com/projects?app=tsufiles";
 
     private static (Task<bool> Task, OpenExternalWindow Dialog) Ask(LinkProbe links, string url = Raw)
     {
         TestServices.EnsureInitialized("vi");
-        var task = ExternalLinks.OpenAsync(url, ExternalLinks.Support);
+        var task = ExternalLinks.OpenAsync(url, ExternalLinks.Home);
         Dispatcher.UIThread.RunJobs();
         return (task, Assert.Single(links.Shown));
     }
@@ -74,8 +74,8 @@ public partial class ExternalLinksTests
         Assert.False(task.IsCompleted);
         Assert.Empty(links.Opened);
         Assert.True(dialog.IsVisible);
-        Assert.Equal("Mở trang đồng hành trên tsumind.com?", dialog.FindControl<TextBlock>("TitleText")!.Text);
-        Assert.Equal("Mở trang đồng hành", dialog.OpenAction.Content);
+        Assert.Equal("Mở trang chủ trên tsumind.com?", dialog.FindControl<TextBlock>("TitleText")!.Text);
+        Assert.Equal("Mở trang chủ", dialog.OpenAction.Content);
         Assert.Equal("Huỷ", dialog.CancelAction.Content);
         Assert.Contains(Reserialised, dialog.FindControl<SelectableTextBlock>("AddressText")!.Inlines!.Text);
         // Focus mặc định ở Huỷ; không có "Đừng hỏi lại".
@@ -154,13 +154,52 @@ public partial class ExternalLinksTests
         Assert.Equal([Reserialised], links.Opened);
     }
 
+    [AvaloniaTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Asked_from_a_button_the_dialog_sits_on_its_window_and_gives_the_focus_back(bool open)
+    {
+        TestServices.EnsureInitialized("vi");
+        using var links = new LinkProbe();
+        var button = new Button { Content = "x" };
+        var window = new Window { Content = button };
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+
+        var task = ExternalLinks.OpenAsync(Raw, ExternalLinks.Home, button);
+        Dispatcher.UIThread.RunJobs();
+        var dialog = Assert.Single(links.Shown);
+        Assert.Same(window, dialog.Owner);
+        Assert.Empty(links.Opened);
+
+        (open ? dialog.OpenAction : dialog.CancelAction).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(task.IsCompletedSuccessfully);
+        Assert.Equal(open, task.Result);
+        Assert.Equal(open ? [Reserialised] : [], links.Opened);
+        Assert.Same(button, window.FocusManager?.GetFocusedElement());
+        window.Close();
+    }
+
+    /// <summary>Hệ không nhận tiền (ADR-0047 bộ quy ước): gộp upstream không được đưa kênh nhận tiền của dự án gốc trở lại.</summary>
+    [Fact]
+    public void No_way_to_give_money_comes_back_from_upstream()
+    {
+        var root = TestPaths.RepoRoot;
+        Assert.False(File.Exists(Path.Combine(root, ".github/FUNDING.yml")));
+        var readme = File.ReadAllText(Path.Combine(root, "README.md"));
+        foreach (var old in new[] { "sponsors/KnifeLemon", "patreon.com/KnifeLemon", "ko-fi.com/knifelemon", "paypal.me/knifelemon",
+                     "fairy.hada.io" })
+            Assert.DoesNotContain(old, readme, StringComparison.OrdinalIgnoreCase);
+    }
+
     [AvaloniaFact]
     public void A_second_click_while_asking_does_not_stack_another_dialog()
     {
         using var links = new LinkProbe();
         var (first, dialog) = Ask(links);
 
-        var second = ExternalLinks.OpenAsync(Raw, ExternalLinks.Support);
+        var second = ExternalLinks.OpenAsync(Raw, ExternalLinks.Home);
         Dispatcher.UIThread.RunJobs();
         Assert.True(second.IsCompletedSuccessfully);
         Assert.False(second.Result);

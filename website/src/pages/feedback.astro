@@ -3,7 +3,7 @@
 // (nút "Báo cáo vấn đề", "Đề xuất định dạng" mở #dinh-dang), trình cài đặt (HelpLink) và website. Trang tĩnh: không biểu
 // mẫu, không gửi dữ liệu (ADR-0008); người dùng tự gửi thư bằng ứng dụng thư của mình.
 import TaiLieu from '../components/TaiLieu.astro';
-import { THU_BAO_MAT, THU_LIEN_HE, TRANG_DONG_HANH } from '../lib/noi-dung';
+import { THU_BAO_MAT, THU_LIEN_HE } from '../lib/noi-dung';
 
 const thu = (tieuDe: string) => `mailto:${THU_LIEN_HE}?subject=${encodeURIComponent(tieuDe)}`;
 const MUC_LUC = [
@@ -36,8 +36,7 @@ const MUC_LUC = [
     <a href="/formats/">Định dạng hỗ trợ</a>.</p>
 
   <h2 id="gop-y-khac">Góp ý khác</h2>
-  <p>Ý tưởng tính năng, câu chữ giao diện chưa rõ, tài liệu sai: gửi <a href={thu('TsuFiles - Góp ý')}>thư góp ý</a>. Muốn
-    đồng hành cùng TsuFiles, xem trang <a href={TRANG_DONG_HANH} target="_blank" rel="noopener noreferrer">Đồng hành</a>.</p>
+  <p>Ý tưởng tính năng, câu chữ giao diện chưa rõ, tài liệu sai: gửi <a href={thu('TsuFiles - Góp ý')}>thư góp ý</a>.</p>
 
   <h2 id="lo-hong">Lỗ hổng bảo mật</h2>
   <p>Đừng gửi lỗ hổng bảo mật vào hộp thư góp ý. Báo riêng tới <a href={`mailto:${THU_BAO_MAT}`}>{THU_BAO_MAT}</a> theo trang

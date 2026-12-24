@@ -3,9 +3,9 @@
 // Điều khoản sử dụng chung của TsuMIND (mẫu .standards/templates/legal/TERMS_OF_USE.md mục 1: điều khoản riêng ưu tiên
 // cho sản phẩm đó). Không chép thông tin chủ sở hữu/luật áp dụng sang đây - ở trang chung.
 import Trang from '../layouts/Trang.astro';
-import { THU_LIEN_HE, TRANG_CHU, TRANG_DONG_HANH, TRANG_GOP_Y } from '../lib/noi-dung';
+import { THU_LIEN_HE, TRANG_CHU, TRANG_GOP_Y } from '../lib/noi-dung';
 const ngoai = { target: '_blank', rel: 'noopener noreferrer' };
-const HIEU_LUC = '02/12/2026';
+const HIEU_LUC = '24/12/2026';
 ---
 <Trang tieuDe="Điều khoản sử dụng" moTa="Điều khoản sử dụng TsuFiles: phần mềm miễn phí, mã nguồn mở theo giấy phép MIT, engine bên thứ ba, cập nhật bắt buộc vì an toàn và giới hạn trách nhiệm." duongDan="/terms/">
   <div class="khung tai-lieu">
@@ -41,8 +41,7 @@ const HIEU_LUC = '02/12/2026';
 
       <h2 id="mien-phi">Miễn phí, không quảng cáo</h2>
       <p>TsuFiles miễn phí, không giới hạn tính năng, không quảng cáo, không bản trả phí. Website này không bán hàng và không
-        nhận thanh toán. Bạn có thể đồng hành cùng dự án (ủng hộ tự nguyện) qua trang <a href={TRANG_DONG_HANH} target="_blank" rel="noopener noreferrer">Đồng hành</a>; đồng hành không
-        đổi lấy tính năng hay quyền lợi nào trong ứng dụng.</p>
+        nhận thanh toán.</p>
 
       <h2 id="engine">Engine bên thứ ba</h2>
       <p>Một số chuyển đổi dùng engine tùy chọn (LibreOffice, FFmpeg, Tesseract, ExifTool...). TsuFiles chỉ

@@ -20,7 +20,7 @@
    `UpdateSignature.cs`, `Authenticode.cs`, `phien-ban.json`, `Directory.Build.*`), chuỗi cung ứng
    (`Directory.Packages.props`, `global.json`, `build/`, `installer/`, `packaging/`, `engines/`, script ký/tải engine,
    `tools/signpath/`), bản quyền và chính sách (`LICENSE`, `THIRD-PARTY-NOTICES.md`, `SECURITY.md`,
-   `CODE_SIGNING_POLICY.md`, `docs/adr/`), kênh ủng hộ, `website/wrangler.jsonc`.
+   `CODE_SIGNING_POLICY.md`, `docs/adr/`), kênh ủng hộ (đã gỡ 24/12/2026, ADR-0047 bộ quy ước), `website/wrangler.jsonc`.
 2. Ruleset giữ nguyên: check bắt buộc (`build`, gitleaks), cấm force-push/xoá `main`, `require_code_owner_review`.
 3. PR không chạm vùng trên: agent gộp khi mọi check bắt buộc xanh, KHÔNG `--admin`, KHÔNG dùng tài khoản thứ hai để
    tự duyệt (không duyệt bằng `tsudev-tsudev` giữ tên hay `nguyentrangtinhsu`).

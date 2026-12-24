@@ -26,7 +26,7 @@ import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
-CHU = r"(?:tsumind-org|tsudev-org|tsudev-tsudev|tsumind-tsudev|nguyentrangtinhsu|TsuGameLabs|TsuTmyLINK)"
+CHU = r"(?:tsumind-org|tsudev-org|tsudev-tsudev|tsumind-tsudev|tsumind-dev|nguyentrangtinhsu|TsuGameLabs|TsuTmyLINK)"
 GH = re.compile(rf"(?<![\w.-])(?:[\w-]{{1,63}}\.){{0,4}}github(?:usercontent)?\.com/(?:orgs/|sponsors/|users/|repos/)?{CHU}(?![\w-])[\w./%-]*|(?<![\w-]){CHU}\.github\.io", re.I)
 # `<chủ>/<repo>` trần; `@chủ/gói` là tên gói npm, `<chủ>/tap` là tên tap Homebrew bắt buộc (ADR-0046 mục 2.1 điểm 2).
 # `TsuTmyLINK` cũng là tên sản phẩm nên chỉ tính khi theo sau là đúng tên repo.

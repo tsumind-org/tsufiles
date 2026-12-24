@@ -411,7 +411,7 @@ Bump `AppSettings.CurrentSchemaVersion` and add a step to `SettingsMigrations` w
   Windows that can't be resized grow with the zoom (their designed width × the zoom) up to their screen, cap their
   height to it and scroll; the engine setup keeps itself on screen and scrolls its own list (`fitsItself`).
   Tracked: the main window, the preset, group, rename and merge-order editors, the engine setup, LibreOffice options,
-  close, sponsor, what's new and update-progress windows and `WindowService`'s message dialog. Not tracked, so at
+  close, what's new and update-progress windows and `WindowService`'s message dialog. Not tracked, so at
   100 %: the donut (it has its own size), the toast and the corner notices (update, engine update, format
   request, elevation), which are placed in a screen corner like system notifications, and the crop overlay, whose
   wheel zooms the crop. Drop-down lists, context menus and tooltips open in their own popup windows outside the
@@ -749,7 +749,7 @@ Worker `tsufiles`; deploy và token: `website/README.md`).
 - **Thứ tự khối**: hero bảng thao tác → ảnh ứng dụng lớn (Trang chủ, một hình) → "Ba bước, không cần mở ứng dụng"
   (kéo thả trong trình quản lý tệp) → Tính năng → "Định dạng nào cũng có đường" (bảng định dạng, liên kết `/formats/`)
   → Ảnh chụp (lưới) → Riêng tư và an toàn → "Có trên Windows" (thẻ nền tảng: Linux, macOS "Tạm dừng", không thu
-  email) → Câu hỏi thường gặp (`<details>`, không JS) → Mã nguồn và ghi công → ủng hộ, khối hệ sinh thái
+  email) → Câu hỏi thường gặp (`<details>`, không JS) → Mã nguồn và ghi công → khối hệ sinh thái
   TsuMIND (chân trang, kèm `/privacy/`, `/terms/` riêng của TsuFiles).
 - **Điểm nhấn riêng**: đếm "hơn 260 định dạng" + trang tra định dạng; trang dòng lệnh (`/cli/`); trang tin cậy
   (`/security/`, chính sách ký mã `/code-signing-policy/`, SHA-256 + chữ ký từng tệp tải).

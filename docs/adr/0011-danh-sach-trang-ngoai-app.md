@@ -35,7 +35,7 @@
    (`Controls/MarkdownView.cs`), không mở từ TsuFiles.
 4. **Mở tệp/ứng dụng của chính người dùng không phải "lối ra"**: mở tệp kết quả, hiện trong Explorer, "Mở bằng", gửi sang Lotus Share là
    hành động trên tệp do người dùng chọn, không dẫn tới URL - giữ nguyên, không qua modal.
-5. **Không có nút Ủng hộ theo kênh**: TsuFiles chỉ phát hành bản tải trực tiếp, winget và Scoop - đều thuộc dòng "Có" của
+5. *(Hết hiệu lực 24/12/2026: nút và modal Đồng hành đã gỡ hẳn theo ADR-0047 của bộ quy ước.)* **Không có nút Ủng hộ theo kênh**: TsuFiles chỉ phát hành bản tải trực tiếp, winget và Scoop - đều thuộc dòng "Có" của
    `PRODUCT_POLICY.md` mục 3 điểm 4 ⇒ không cờ dựng `TSU_KENH`; ca test (e) của mẫu ghi `na`. Lên Microsoft Store sau này vẫn "Có";
    chỉ thêm cờ khi có bản Google Play/App Store.
 

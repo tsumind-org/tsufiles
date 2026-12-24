@@ -945,17 +945,11 @@ public class RenderTests
     }
 
     [AvaloniaFact]
-    public void Support_and_open_external_windows_render()
+    public void Open_external_window_renders()
     {
         TestServices.EnsureInitialized("vi");
         var loc = AppHost.Get<TsuFiles.Core.Localization.ILocalizer>();
-        var support = TsuFiles.App.Views.SupportWindow.Create(loc);
-        support.Show();
-        Pump();
-        Save(support, "window-support-vi.png");
-        support.Close();
-
-        var confirm = new TsuFiles.App.Views.OpenExternalWindow(loc, new Uri(TsuFiles.Core.ForkDefaults.SupportPageUrl), ExternalLinks.Support);
+        var confirm = new TsuFiles.App.Views.OpenExternalWindow(loc, new Uri(TsuFiles.Core.ForkDefaults.HomepageUrl), ExternalLinks.Home);
         confirm.Show();
         Pump();
         Save(confirm, "window-open-external-vi.png");

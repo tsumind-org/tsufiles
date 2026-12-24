@@ -1,6 +1,6 @@
 ---
 import TaiLieu from '../components/TaiLieu.astro';
-import { chuaGithubCuaHe, docTep, renderMd, TRANG_DONG_HANH, TRANG_GOP_Y } from '../lib/noi-dung';
+import { chuaGithubCuaHe, docTep, renderMd, TRANG_GOP_Y } from '../lib/noi-dung';
 const giayPhep = docTep('LICENSE');
 const benThuBa = renderMd('THIRD-PARTY-NOTICES.md', { boTieuDeDau: true, haCap: 1 });
 // Dữ liệu tác giả, người đóng góp, phiên bản: tệp đã commit do scripts/tac-gia.mjs sinh (Phase BQ1). Trang không gọi
@@ -25,7 +25,6 @@ const MUC_LUC = [
   <h1>Giấy phép và bản quyền</h1>
   <p>Toàn bộ mã nguồn TsuFiles phát hành theo giấy phép MIT dưới đây (nguyên văn). TsuFiles tách từ dự án gốc <a href="https://github.com/KnifeLemon/Filee">KnifeLemon/Filee</a>; thông báo bản quyền và giấy phép của dự án gốc được giữ nguyên văn ở mục <a href="#thanh-phan-ben-thu-ba">Thành phần bên thứ ba</a>, đúng như giấy phép MIT yêu cầu.</p>
   <p class="tac-gia__tom-tat"><strong>Tác giả: TsuMIND + {so(tg.soNguoiDongGop)} người đóng góp</strong></p>
-  <p>Muốn đồng hành cùng TsuFiles, xem trang <a href={TRANG_DONG_HANH} target="_blank" rel="noopener noreferrer">Đồng hành</a>.</p>
 
   <h2 id="tac-gia">Tác giả</h2>
   <p><strong>TsuMIND</strong> xây dựng, sở hữu và phát hành bản tách TsuFiles, với

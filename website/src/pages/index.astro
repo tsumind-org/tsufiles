@@ -1,6 +1,6 @@
 ---
 import Trang from '../layouts/Trang.astro';
-import { banMoiNhat, laBoCaiWindows, SITE, TRANG_DONG_HANH } from '../lib/noi-dung';
+import { banMoiNhat, laBoCaiWindows, SITE } from '../lib/noi-dung';
 // Sinh lúc build bởi scripts/cai-bang-lenh.mjs (phiếu 20261114-02) - không sửa tay.
 import caiBangLenh from '../data/cai-bang-lenh.generated.json';
 
@@ -229,7 +229,7 @@ const jsonLd = {
   <section class="muc" aria-labelledby="nguon-goc">
     <div class="khung">
       <h2 id="nguon-goc">Mã nguồn và ghi công</h2>
-      <p class="muc__dan">TsuFiles do TsuMIND xây dựng và phát triển độc lập tại Việt Nam, mã nguồn mở theo giấy phép MIT (thông báo bản quyền đầy đủ ở trang <a href="/license/">Bản quyền</a>). Muốn đồng hành cùng TsuFiles, xem trang <a href={TRANG_DONG_HANH} target="_blank" rel="noopener noreferrer">Đồng hành</a>.</p>
+      <p class="muc__dan">TsuFiles do TsuMIND xây dựng và phát triển độc lập tại Việt Nam, mã nguồn mở theo giấy phép MIT (thông báo bản quyền đầy đủ ở trang <a href="/license/">Bản quyền</a>).</p>
       <div class="mo-dau__nut">
         <a class="nut nut--phu" href="/license/">Bản quyền</a>
       </div>

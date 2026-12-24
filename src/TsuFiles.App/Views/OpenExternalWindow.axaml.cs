@@ -10,7 +10,7 @@ using TsuFiles.Core.Localization;
 namespace TsuFiles.App.Views;
 
 /// <summary>
-/// Modal xác nhận trước khi rời ứng dụng (mẫu UNG_HO_VA_MO_NGOAI_APP.md mục 3). Đóng với <see cref="Confirmed"/> = true chỉ khi
+/// Modal xác nhận trước khi rời ứng dụng (mẫu MO_NGOAI_APP.md mục 3). Đóng với <see cref="Confirmed"/> = true chỉ khi
 /// người dùng bấm "Mở {đích}"; Huỷ, Esc và nút đóng cửa sổ đều là Huỷ. Không tự mở gì: <see cref="ExternalLinks"/> mở sau đó.
 /// </summary>
 public partial class OpenExternalWindow : Window
@@ -25,7 +25,7 @@ public partial class OpenExternalWindow : Window
     }
 
     /// <param name="uri">Đã qua <see cref="Core.Links.LinkPolicy"/>; địa chỉ hiển thị là chuỗi sẽ được mở.</param>
-    /// <param name="destinationKey">Khoá chuỗi của đích, vd. <c>link.dest.support</c> ("trang đồng hành").</param>
+    /// <param name="destinationKey">Khoá chuỗi của đích, vd. <c>link.dest.home</c> ("trang chủ").</param>
     public OpenExternalWindow(ILocalizer loc, Uri uri, string destinationKey) : this()
     {
         Uri = uri;
