@@ -8,7 +8,7 @@ import '../styles/fonts-display.css';
 import '../../../.standards/tokens/tokens.css';
 import '../../../.standards/tokens/products.css';
 import '../styles/site.css';
-import { SAN_PHAM, SITE, TRANG_CHU, TRANG_DONG_HANH, TRANG_GOP_Y } from '../lib/noi-dung';
+import { SAN_PHAM, SITE, TRANG_CHU, TRANG_GOP_Y } from '../lib/noi-dung';
 
 interface Props {
   tieuDe?: string;     // Tên trang; bỏ trống ở trang chủ
@@ -120,7 +120,6 @@ const dangO = (href: string) => duongDan.startsWith(href);
               <li><a href="/license/">Giấy phép</a></li>
               <li><a href="/security/">Bảo mật</a></li>
               <li><a href="/code-signing-policy/" lang="en">Code signing policy</a></li>
-              <li><a href={TRANG_DONG_HANH} target="_blank" rel="noopener noreferrer">Đồng hành</a></li>
               <li><a href={TRANG_GOP_Y} aria-current={dangO(TRANG_GOP_Y) ? 'page' : undefined}>Báo lỗi, góp ý</a></li>
             </ul>
           </nav>

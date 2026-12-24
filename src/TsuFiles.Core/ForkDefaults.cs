@@ -53,17 +53,6 @@ public static class ForkDefaults
     /// <summary>Trang báo lỗi và góp ý (thư tới contact@tsumind.com; HD-0220 thay GitHub Issues). Mục "#dinh-dang": đề xuất định dạng.</summary>
     public const string FeedbackPageUrl = ProductPageUrl + "/feedback/";
 
-    /// <summary>
-    /// Mã sản phẩm ở tham số <c>app=</c> của trang đồng hành chung (bộ quy ước ADR-0030, mẫu UNG_HO_VA_MO_NGOAI_APP mục 2).
-    /// </summary>
-    public const string SupportSlug = "tsufiles";
-
-    /// <summary>
-    /// Trang đồng hành DUY NHẤT của hệ (PRODUCT_POLICY 3.7.5: chỉ tsumind.com nhận ủng hộ). Nút "Đồng hành" ở Cài đặt và Giới thiệu
-    /// mở modal "Mời tác giả ly cà phê" rồi modal xác nhận tới đây; không kèm tham số nào khác (không mã cài đặt, phiên bản).
-    /// </summary>
-    public const string SupportPageUrl = HomepageUrl + "/ung-ho?app=" + SupportSlug;
-
     /// <summary>Tên hiển thị của ứng dụng (ADR-0003, 12/11/2026: "Filee" -> "tsudev-files" -> "TsuFiles").</summary>
     public const string DisplayName = "TsuFiles";
 

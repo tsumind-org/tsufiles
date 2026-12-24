@@ -76,17 +76,16 @@ public class LinkPolicyTests
     }
 
     [Fact]
-    public void The_support_page_and_every_fixed_link_of_the_app_pass()
+    public void Every_fixed_link_of_the_app_passes()
     {
         foreach (var url in new[]
         {
-            ForkDefaults.SupportPageUrl, ForkDefaults.HomepageUrl, ForkDefaults.ProductPageUrl, ForkDefaults.DownloadPageUrl,
+            ForkDefaults.HomepageUrl, ForkDefaults.ProductPageUrl, ForkDefaults.DownloadPageUrl,
             ForkDefaults.FeedbackPageUrl,
         })
             Assert.True(LinkPolicy.TryAllow(url, out _), url);
         // Lớp máy (trình cập nhật) thôi, không mở được cho người dùng (HD-0220).
         Assert.False(LinkPolicy.TryAllow(ForkDefaults.RepositoryUrl, out _));
-        Assert.Equal("https://tsumind.com/ung-ho?app=tsufiles", ForkDefaults.SupportPageUrl);
     }
 
     [Theory]

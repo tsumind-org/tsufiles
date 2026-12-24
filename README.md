@@ -38,7 +38,6 @@ gốc build: `gh attestation verify <tệp> -R tsumind-org/tsufiles` (bản tớ
 - Báo lỗi / đề xuất: <https://github.com/tsumind-org/tsufiles/issues>
 - Báo lỗ hổng bảo mật: xem [SECURITY.md](SECURITY.md) (KHÔNG mở issue công khai)
 - Vai trò, cách quyết định và lộ trình: [docs/GOVERNANCE.md](docs/GOVERNANCE.md)
-- Đồng hành (mời tác giả ly cà phê): <https://tsumind.com/ung-ho?app=tsufiles>
 
 ## Điểm nổi bật
 
@@ -95,13 +94,6 @@ git apply /tmp/va/*.patch                                      # ghi nguồn (co
 ```
 
 Remote `upstream` đã bị khóa chiều đẩy (`DISABLED`) để không thể vô tình đẩy lên repo gốc.
-
-## Đồng hành
-
-TsuFiles miễn phí, không quảng cáo, không thu thập dữ liệu; mọi tính năng miễn phí cho tất cả mọi người. Đồng hành là tự nguyện
-và không mở khoá gì thêm. Kênh đồng hành chỉ được công bố tại **<https://tsumind.com/ung-ho?app=tsufiles>**: nút "Đồng hành"
-trong ứng dụng (Cài đặt → Chung và Giới thiệu, qua modal xác nhận), nút "Sponsor" của GitHub và trang
-<https://files.tsumind.com/ung-ho/> của website sản phẩm đều trỏ về đó.
 
 ## Giấy phép và ghi công
 

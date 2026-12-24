@@ -44,11 +44,4 @@ public partial class AboutPage : UserControl
     // TsuFiles (HD-0220): báo lỗi, góp ý mở trang trên website sản phẩm, không mở GitHub.
     private async void OnIssue(object? sender, RoutedEventArgs e) =>
         await ExternalLinks.OpenAsync(UpdateService.FeedbackUrl, ExternalLinks.Issue, sender as Control);
-
-    // TsuFiles (REL1 R2d): modal "Mời tác giả ly cà phê" (PRODUCT_POLICY 3.7); chỉ ở đây và Cài đặt → Chung.
-    private async void OnSupport(object? sender, RoutedEventArgs e)
-    {
-        if (sender is Control origin)
-            await SupportWindow.ShowFromAsync(origin);
-    }
 }

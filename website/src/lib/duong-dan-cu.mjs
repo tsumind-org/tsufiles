@@ -12,8 +12,8 @@ export const DUONG_DAN_CU = {
   '/dong-lenh/': '/cli/',
   '/gop-y/': '/feedback/',
   '/dinh-dang/': '/formats/',
-  // Trang đồng hành duy nhất của hệ (ADR-0030, ADR-0038); ?app= để trang đó biết sản phẩm.
-  '/ung-ho/': 'https://tsumind.com/ung-ho?app=tsufiles',
+  // Trang cũ đã bỏ (ADR-0047): về trang chủ.
+  '/ung-ho/': '/', // UNGHO-MAY: 301 vĩnh viễn của địa chỉ cũ đã công bố
 };
 
 // Từng cặp [nguồn, đích], gồm cả dạng không có "/" cuối để 301 đi thẳng, không qua hai chặng.

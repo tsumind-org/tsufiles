@@ -9,8 +9,6 @@ export const REPO = 'tsumind-org/tsufiles';
 /** Trang tải về, trang báo lỗi/góp ý, thư bảo mật: thay mọi lối tới GitHub (PRODUCT_POLICY 3.10, ADR-0036, phiếu HD-0220). */
 export const TRANG_TAI_VE = '/download/';
 export const TRANG_GOP_Y = '/feedback/';
-// Trang đồng hành duy nhất của hệ (ADR-0030, ADR-0038): website sản phẩm không tự nhận tiền, không có trang riêng.
-export const TRANG_DONG_HANH = 'https://tsumind.com/ung-ho?app=tsufiles';
 export const THU_LIEN_HE = 'contact@tsumind.com';
 export const THU_BAO_MAT = 'security@tsumind.com';
 import { SITE } from './ten-mien.mjs';

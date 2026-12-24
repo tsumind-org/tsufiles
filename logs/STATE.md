@@ -288,6 +288,7 @@
 
 ## Đã hoàn thành (mới nhất trên cùng)
 
+- 24/12/2026 - **Gỡ hẳn lối Đồng hành** (ADR-0047 bộ quy ước, HD-0251, PR #415): bỏ `SupportWindow`, nút ở Cài đặt và Giới thiệu, chuỗi vi/en, FUNDING.yml, mục README, liên kết trên website; `/ung-ho/` nay 301 về trang chủ. Đồng bộ bộ quy ước v13.144.0. Người dùng thấy ở bản phát hành kế: ghi một dòng vào CHANGELOG khi chọn số bản.
 - 03/12/2026 - Phase TG3 G6: website khớp `tsufiles formats` (259) + engine hiện có (bỏ 3D, ICNS, Pandoc, calibre, HWPX, Hancom,
   "21 ngôn ngữ"; "hơn 250"), CHANGELOG thêm gói nhẹ G5, phiếu TG1 mục 5. `docs/ENGINES.md` còn Pandoc/calibre ⇒ mục mới ở TG4.
   Website: build + check-dist + a11y 0 lỗi. Phase TG3 xong.

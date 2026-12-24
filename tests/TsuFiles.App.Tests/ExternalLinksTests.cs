@@ -1,4 +1,4 @@
-// TsuFiles (REL1 R2d, phiếu HD-0103): modal xác nhận trước mọi lối ra ngoài ứng dụng (mẫu UNG_HO_VA_MO_NGOAI_APP.md mục 3
+// TsuFiles (REL1 R2d, phiếu HD-0103): modal xác nhận trước mọi lối ra ngoài ứng dụng (mẫu MO_NGOAI_APP.md mục 3
 // điểm 9): (a) bấm lối ra ⇒ modal hiện, chưa mở; (b) Huỷ/Esc/đóng cửa sổ ⇒ không mở; (c) "Mở" ⇒ mở đúng một lần chuỗi đã
 // tuần tự hoá lại; URL ngoài danh sách trắng ⇒ không modal, không mở. Bảng ca (d) ở TsuFiles.Core.Tests/LinkPolicyTests.
 // Kiểm tĩnh: không còn chỗ nào khác của mã nguồn mở URL (Launcher, NavigateUri, Process.Start một URL).
@@ -54,13 +54,13 @@ internal sealed class LinkProbe : IDisposable
 [Collection(ExternalLinksCollection.Name)]
 public partial class ExternalLinksTests
 {
-    private const string Raw = "HTTPS://TSUMIND.COM/ung-ho?app=tsufiles";
-    private const string Reserialised = "https://tsumind.com/ung-ho?app=tsufiles";
+    private const string Raw = "HTTPS://TSUMIND.COM/projects?app=tsufiles";
+    private const string Reserialised = "https://tsumind.com/projects?app=tsufiles";
 
     private static (Task<bool> Task, OpenExternalWindow Dialog) Ask(LinkProbe links, string url = Raw)
     {
         TestServices.EnsureInitialized("vi");
-        var task = ExternalLinks.OpenAsync(url, ExternalLinks.Support);
+        var task = ExternalLinks.OpenAsync(url, ExternalLinks.Home);
         Dispatcher.UIThread.RunJobs();
         return (task, Assert.Single(links.Shown));
     }
@@ -74,8 +74,8 @@ public partial class ExternalLinksTests
         Assert.False(task.IsCompleted);
         Assert.Empty(links.Opened);
         Assert.True(dialog.IsVisible);
-        Assert.Equal("Mở trang đồng hành trên tsumind.com?", dialog.FindControl<TextBlock>("TitleText")!.Text);
-        Assert.Equal("Mở trang đồng hành", dialog.OpenAction.Content);
+        Assert.Equal("Mở trang chủ trên tsumind.com?", dialog.FindControl<TextBlock>("TitleText")!.Text);
+        Assert.Equal("Mở trang chủ", dialog.OpenAction.Content);
         Assert.Equal("Huỷ", dialog.CancelAction.Content);
         Assert.Contains(Reserialised, dialog.FindControl<SelectableTextBlock>("AddressText")!.Inlines!.Text);
         // Focus mặc định ở Huỷ; không có "Đừng hỏi lại".
@@ -160,7 +160,7 @@ public partial class ExternalLinksTests
         using var links = new LinkProbe();
         var (first, dialog) = Ask(links);
 
-        var second = ExternalLinks.OpenAsync(Raw, ExternalLinks.Support);
+        var second = ExternalLinks.OpenAsync(Raw, ExternalLinks.Home);
         Dispatcher.UIThread.RunJobs();
         Assert.True(second.IsCompletedSuccessfully);
         Assert.False(second.Result);
