@@ -59,7 +59,7 @@ import unicodedata
 from datetime import date
 from pathlib import Path, PurePosixPath
 
-DS_CHU = ("tsumind-org", "tsudev-org", "tsudev-tsudev", "tsumind-tsudev", "nguyentrangtinhsu", "TsuGameLabs", "TsuTmyLINK")
+DS_CHU = ("tsumind-org", "tsudev-org", "tsudev-tsudev", "tsumind-tsudev", "tsumind-dev", "nguyentrangtinhsu", "TsuGameLabs", "TsuTmyLINK")
 LENH_CAI = re.compile(
     r"\bwinget\s+(install|upgrade)\b|\bscoop\s+(install|bucket\s+add)\b|\bapt(-get)?\s+install\b|\b(dnf|yum|zypper)\s+install\b"
     r"|\bbrew\s+(install|tap)\b|\bchoco\s+install\b|\b(irm|iwr|Invoke-RestMethod|Invoke-WebRequest)\b[^|\n]{0,300}\|\s*iex\b|\b(curl|wget)\b[^|\n]{0,300}\|\s*(sudo\s+)?(ba)?sh\b",

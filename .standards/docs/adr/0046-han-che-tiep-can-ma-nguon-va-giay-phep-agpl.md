@@ -22,11 +22,12 @@ thông tin bản quyền thuộc TsuMIND.
 
 ### 2.1. Bề mặt người dùng thấy
 
-1. Website, app, cửa hàng, email `MUST NOT` có liên kết, nút, biểu tượng, huy hiệu hay địa chỉ dạng chữ tới GitHub của hệ. **Không còn ngoại lệ GitHub Sponsors.**
-2. **Lệnh cài không ghi địa chỉ GitHub.** Windows: winget trước, rồi `scoop bucket add tsumind https://tsumind.com/git/scoop-bucket`. macOS:
-   `brew tap tsumind-org/tap https://tsumind.com/git/homebrew-tap`. Linux: `pkg.tsumind.com`. Mọi hệ: `tsumind.com/install.ps1`, `tsumind.com/install.sh`.
-   - `git ls-remote` qua `tsumind.com/git/...` trên production đã đạt với cả hai kho (23/12/2026). Repo con `MUST NOT` đổi lệnh trước khi phiên `tsumind` báo đã thử bằng Scoop
-     thật trên Windows. Trước lúc đó giữ lệnh cũ dạng chữ.
+1. Website, app, cửa hàng, email `MUST NOT` có liên kết, nút, biểu tượng, huy hiệu hay địa chỉ dạng chữ tới GitHub của hệ, cũng không có chữ giới thiệu hay mô tả GitHub (ADR-0047 mục 2 điểm 6). **Không còn ngoại lệ GitHub Sponsors.**
+2. **Lệnh cài không ghi địa chỉ GitHub.** Windows: `irm https://tsumind.com/win/<gói> | iex`, winget, hoặc
+   `scoop bucket add tsumind https://tsumind.com/git/scoop-bucket`. Linux: `curl -fsSL https://tsumind.com/linux/<gói> | sh`. macOS: `brew install --cask tsumind-org/tap/<gói>`.
+   Bảng đầy đủ: `PACKAGING.md` mục 8.
+   - Đã đo đạt trên production 23/12/2026 bằng Scoop thật (PowerShell 5.1) và 4 bản Linux: repo con ĐƯỢC đổi lệnh. `/git/<kho>` là chuyển hướng 307, nên git vẫn in
+     địa chỉ GitHub khi chạy; chấp nhận vì bản chuyển tiếp hay lỗi 502 (LO-0068). Bảng và điều kiện: `PACKAGING.md` mục 8.
    - Điểm này thay quyết định 16/12/2026 ở Phase TM14 của `docs/PLAN.md` (giữ URL GitHub). Đổi lại là rủi ro gốc tin cậy, ghi ở mục 3.
    - `MUST NOT` đặt tên tap là `tsumind/tap`: tài khoản GitHub `Tsumind` thuộc người khác, máy chưa thêm nguồn sẽ lấy tap của họ. Chữ `tsumind-org/tap` là ngoại lệ vì an toàn.
    - Lệnh `gh attestation verify`, `cosign` có URL GitHub chỉ để trong README. Website công bố SHA-256 và chữ ký.
@@ -63,7 +64,8 @@ thông tin bản quyền thuộc TsuMIND.
 
 ### 2.4. Repo Private
 
-1. Repo đang Private **giữ Private** cho tới khi chủ dự án quyết từng repo.
+1. Repo đang Private **giữ Private**. Chủ dự án chốt 23/12/2026 cho 8 repo: `tsu2015` và 7 repo `TsuGameLabs/*`. Mở Public là lần công khai đầu tiên, chỉ chủ dự án
+   quyết. Lớp bù `MUST` có ở mỗi repo: `gitleaks` toàn lịch sử (CI và trước commit), Semgrep CE trong CI, Dependabot, công cụ kiểm phụ thuộc của từng ngôn ngữ.
 2. **Đính chính ADR-0006**: `MUST NOT` chạy CodeQL trên repo Private. Giấy phép CodeQL CLI chỉ cho dùng trong CI với mã có giấy phép OSI đặt trên GitHub.com, trừ khi mua
    GitHub Code Security. Thay bằng Semgrep CE, `gitleaks` toàn lịch sử, OSV-Scanner và công cụ của từng ngôn ngữ.
 3. Cùng lý do, repo Public không có giấy phép OSI (`tsutmylink`, `app-la-ban`, `tsutramon`) `MUST NOT` tự chạy CodeQL CLI ngoài code scanning của GitHub; ưu tiên Semgrep CE.

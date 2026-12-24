@@ -55,7 +55,7 @@ và GitHub không cho tự duyệt PR mình mở ⇒ mất người duyệt đ�
 
 | Tài khoản | Quyết định |
 | --- | --- |
-| `tsumind-tsudev` | GIỮ làm tài khoản máy (bot). Đổi tên hiển thị được, KHÔNG đổi login (gãy `gh` nhãn, `tai-khoan-may.tsv`, fork winget). |
+| `tsumind-tsudev` | GIỮ làm tài khoản máy (bot). Đổi tên hiển thị được, KHÔNG đổi login (gãy `gh` nhãn, `tai-khoan-may.tsv`, fork winget). **HD-0249 (23/12/2026)**: chỉ chủ dự án đổi, sau khi máy đã cài `duyet-pr.py` và `duyet-moi-truong.py` từ `v13.126.1`. |
 | `nguyentrangtinhsu` | Tài khoản cá nhân nhận đóng góp + người duyệt. Muốn huy hiệu PR thì chủ dự án tự mở PR bằng tài khoản này (không qua máy). |
 | `tsudev-tsudev` (tên cũ `b4djl1h`) | KHÔNG BAO GIỜ xoá, đổi tên (D-19). Chỉ xét lại ở `TSUMIND_MIGRATION.md` 0.6 bước 5. |
 | `dieuhanhcongviecxanuicam` | GIỮ (chủ dự án đổi quyết định 18/12/2026, XD-0079): chủ sở hữu dự phòng của org `xanuicam`, không dùng trên máy agent. |
