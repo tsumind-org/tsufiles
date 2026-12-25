@@ -29,9 +29,11 @@
 
 ## Hàng đợi task (làm từ trên xuống)
 
+- [ ] ⚡ TIẾP THEO (26/12): làm theo phiếu `logs/handover/20261226_BG-0034_tg7-pdf-sang-word-mau-moi.md`: **Phase TG7** (PDF sang Word, 10 mẫu mới có lớp chữ), rồi **R11** bản phát hành kế.
+      Chủ dự án yêu cầu làm liên tục đến khi hoàn thành.
 - [x] 26/12: **C1 `build_repeatable`** (#420): workflow "Dựng lặp lại" so hai lần dựng trên hai máy, 336/336 tệp giống từng byte. Silver chỉ còn 👤 người thứ hai giữ quyền (`access_continuity`).
       Trước bản phát hành kế: bật menu Explorer Windows 11 một lần từ bản dựng mới (gói MSIX nay mang giờ cố định, chưa thử cài thật). Mục còn của TG5 chờ mẫu: bộ DOCX/XLSX và CV_Y đã mất cùng ổ SSD 22/12, thư mục mẫu chỉ còn PDF.
-      TIẾP: khi có mẫu Word/Excel trong `Downloads\test-tsufiles` thì làm TG5; không thì bản phát hành kế (#419, #420, gỡ Đồng hành #415).
+      Mẫu chép 26/12 chỉ có PDF và ảnh nên hai mục Word/Excel vẫn chờ.
 - [x] 26/12: **TG6 trần chi phí cắt hình ở trang scan** (nhánh `fix/tg6-tran-hinh-cat`), chi tiết ở PLAN R10. Chưa phát hành, gom vào bản kế. Đóng phiếu HD-0259 và KN-0074.
       Rà định kỳ: vi phạm còn lại vẫn là Pillow GHSA-rr9w-vmjp-9cg9, 26/12 chưa có bản vá (13.0.0 là bản mới nhất). Đo đối chứng: chép `tsft\app2401` rồi chỉ thay `TsuFiles.Engines.dll`
       (`tsft\app` còn `TsuFiles.Core` 26.12.2301, không chạy được với DLL mới).

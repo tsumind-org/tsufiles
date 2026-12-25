@@ -1016,6 +1016,21 @@ Nghiệm thu: CI xanh, trang production quét ĐẠT.
 
 Nghiệm thu: mọi đường dẫn cũ trả 301 đúng trang mới trên production, cổng `check-url-terms.py` đạt trong CI.
 
+## Phase TG7 - PDF có lớp chữ sang Word trên mẫu 26/12/2026 (phiếu BG-0034)
+
+Mẫu: 10 văn bản hành chính mới + `172-2026` ở `Downloads\test-tsufiles` (không commit). Cách đo và bẫy ở phiếu.
+
+- [ ] Đo mốc trên `main`: số trang Word, chữ thu hồi, F1 nét mực từng tệp; ghi bảng số vào đây
+- [ ] Sửa các lỗi đo được (tiêu đề hai cột, bảng, khối ký, ngắt trang), mỗi lỗi có test đỏ khi bỏ phần sửa
+- [ ] PDF sang XLSX trên các tệp có bảng: so từng ô với bảng đọc từ bản gốc
+- [ ] Ảnh chụp `.jpg` sang Word: chữ sửa được, ghi lại giới hạn
+- [ ] Kiểm không thoái lui: 4 bản scan cũ cùng số trang Word như trước (4/4, 7/7, 1/1, 76/76)
+
+Nghiệm thu: 11/11 tệp cùng số trang với bản gốc khi mở bằng Word, chữ thu hồi >= 0,99, không bảng nào mất hoặc sai ô; F1 không tệp nào giảm so với mốc.
+Tệp nào không đạt thì ghi nguyên nhân đo được.
+
+Tiếp theo là **R11 - bản phát hành kế** (#415, #419, #420, TG7): lập checklist theo mẫu R10 khi TG7 xong; agent làm tới bản nháp đã kiểm, 👤 ký và Publish.
+
 ## Phase chờ bên ngoài (giữ ở TM7b)
 
 - TM7XR: đồng bộ bộ quy ước v10.10.0 khi `tsumind-standards` có tag.
