@@ -7,6 +7,9 @@
 //   ("2026-10-23", "2026. 10. 23.") become real numbers and dates, in a number format that shows them as the PDF
 //   did, so they can be calculated with. Anything else stays text: numbers with a leading zero (codes, phone numbers),
 //   more than 15 digits, a decimal comma, or day-first dates, which can't be told from month-first ones.
+// - "36.000" is thirty-six thousand in a Vietnamese table and thirty-six in an English one. The other numbers of the
+//   document tell ("1.800.000", "1.234,5" or "1,234.50"); where none does, it stays text: read as a decimal, a price of
+//   36.000 đồng came out as the number 36 (TG7).
 // - A PDF without such a table (or a scan, which has no text) fails with a message instead of an empty workbook.
 //   Tables aligned by white space only aren't found, as in PDF → DOCX.
 
@@ -98,6 +101,7 @@ public sealed partial class PdfTablesConverter : IConverter
             placed.LastOnPage = i == items.Count - 1 || items[i + 1].Page != placed.Page;
         }
         var tables = items.Where(i => i.Table is not null).Select(i => i.Table!).ToList();
+        var grouping = GroupingOf(tables.SelectMany(t => t.Table.Rows).SelectMany(r => r.Cells).Select(Text));
 
         var book = new Workbook();
         Worksheet? sheet = null;
@@ -119,7 +123,7 @@ public sealed partial class PdfTablesConverter : IConverter
                 header = RowTexts(placed.Table.Rows[0]);
                 SetColumnWidths(sheet, placed.Table);
             }
-            row = Place(sheet!, placed.Table, row, skip);
+            row = Place(sheet!, placed.Table, row, skip, grouping);
             previous = placed;
         }
         return book;
@@ -144,7 +148,7 @@ public sealed partial class PdfTablesConverter : IConverter
     }
 
     /// <summary>Writes the table's rows from <paramref name="top"/> on, leaving out its first <paramref name="skip"/>; returns the next free row.</summary>
-    private static int Place(Worksheet sheet, HTable table, int top, int skip)
+    private static int Place(Worksheet sheet, HTable table, int top, int skip, Grouping grouping)
     {
         var taken = new HashSet<(int, int)>();
         var row = top;
@@ -161,7 +165,7 @@ public sealed partial class PdfTablesConverter : IConverter
                     column++;
                 var style = StyleOf(cell);
                 var text = Text(cell);
-                sheet.Set(row, column, Shown(text, style));
+                sheet.Set(row, column, Shown(text, style, grouping));
                 var rows = Math.Max(1, cell.RowSpan);
                 var columns = Math.Max(1, cell.ColSpan);
                 for (var r = row; r < row + rows; r++)
@@ -219,10 +223,30 @@ public sealed partial class PdfTablesConverter : IConverter
 
     // ───────────────────────── Numbers and dates ─────────────────────────
 
-    /// <summary>A cell for text as the PDF shows it: a number or date with a matching format, or text.</summary>
-    internal static SheetCell Shown(string text, CellStyle style)
+    /// <summary>What separates the thousands in a document's numbers.</summary>
+    internal enum Grouping
     {
-        if (Number(text) is { } number)
+        Unknown,
+        Commas,
+        Dots,
+    }
+
+    /// <summary>The way the numbers among <paramref name="texts"/> are grouped, by those that can be read in one way only.</summary>
+    internal static Grouping GroupingOf(IEnumerable<string> texts)
+    {
+        var (dots, commas) = (false, false);
+        foreach (var text in texts)
+        {
+            dots |= DotGroups().IsMatch(text);
+            commas |= CommaGroups().IsMatch(text);
+        }
+        return dots == commas ? Grouping.Unknown : dots ? Grouping.Dots : Grouping.Commas;
+    }
+
+    /// <summary>A cell for text as the PDF shows it: a number or date with a matching format, or text.</summary>
+    internal static SheetCell Shown(string text, CellStyle style, Grouping grouping = Grouping.Unknown)
+    {
+        if (Number(text, grouping) is { } number)
             return new SheetCell(text, style, IsNumber: true) { Value = number.Value, NumberFormat = number.Format };
         if (Date(text) is { } date)
             return new SheetCell(text, style, IsNumber: true) { Value = date.Value, NumberFormat = date.Format };
@@ -230,8 +254,12 @@ public sealed partial class PdfTablesConverter : IConverter
     }
 
     /// <summary>"1,234.50", "-7", "(120)", "$9.99", "12.5%" as a value and an Excel number format; null otherwise.</summary>
-    internal static (double Value, string Format)? Number(string text)
+    internal static (double Value, string Format)? Number(string text, Grouping grouping = Grouping.Unknown)
     {
+        if (grouping == Grouping.Dots)
+            text = string.Concat(text.Select(c => c switch { '.' => ',', ',' => '.', _ => c }));
+        else if (grouping == Grouping.Unknown && EitherWay().IsMatch(text))
+            return null;
         if (NumberPattern().Match(text.Trim()) is not { Success: true } match)
             return null;
         var whole = match.Groups["whole"].Value;
@@ -272,6 +300,18 @@ public sealed partial class PdfTablesConverter : IConverter
 
     [GeneratedRegex(@"^(?<minus>-)?(?<open>\()?(?<currency>[$€£¥₩₹])?(?<whole>\d{1,3}(?:,\d{3})+|\d+)(?:\.(?<fraction>\d+))?(?<percent>%)?(?<close>\))?$")]
     private static partial Regex NumberPattern();
+
+    /// <summary>"1.800.000" or "1.234,5": dots between the thousands.</summary>
+    [GeneratedRegex(@"^\s*[-(]?\d{1,3}(?:(?:\.\d{3}){2,}(?:,\d+)?|\.\d{3},\d+)\)?\s*$")]
+    private static partial Regex DotGroups();
+
+    /// <summary>"1,800,000" or "1,234.5": commas between the thousands.</summary>
+    [GeneratedRegex(@"^\s*[-(]?\p{Sc}?\d{1,3}(?:(?:,\d{3}){2,}(?:\.\d+)?|,\d{3}\.\d+)\)?\s*$")]
+    private static partial Regex CommaGroups();
+
+    /// <summary>"36.000": thousands or a decimal with three places.</summary>
+    [GeneratedRegex(@"^\s*[-(]?\p{Sc}?[1-9]\d{0,2}\.\d{3}\)?\s*$")]
+    private static partial Regex EitherWay();
 
     [GeneratedRegex(@"^(?<y>\d{4})(?<sep>-|/|\. ?)(?<m>\d{1,2})\k<sep>(?<d>\d{1,2})(?<end>\.?)$")]
     private static partial Regex DatePattern();

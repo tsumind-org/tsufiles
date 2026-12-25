@@ -10,6 +10,12 @@ internal sealed class HDocument
 {
     public string? Title { get; set; }
     public List<HSection> Sections { get; } = [];
+
+    /// <summary>
+    /// Justified lines keep their spaces at full width when they are broken, as Word up to 2010 lays them out (DOCX:
+    /// compatibility mode 14); Word 2013 and later squeeze them a little to fit one more word.
+    /// </summary>
+    public bool KeepsSpaces { get; set; }
 }
 
 /// <summary>A run of pages sharing page setup, headers and footers (한글 "구역").</summary>

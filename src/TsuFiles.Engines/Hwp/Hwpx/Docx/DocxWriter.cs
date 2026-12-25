@@ -64,6 +64,7 @@ internal sealed partial class DocxWriter
     private int _nextDrawingId = 1;
     private int _nextBookmarkId;
     private bool _evenAndOddHeaders;
+    private bool _keepsSpaces;
 
     private DocxWriter() => _part = _document;
 
@@ -305,8 +306,8 @@ internal sealed partial class DocxWriter
             sb.Append("<w:footnotePr><w:footnote w:id=\"-1\"/><w:footnote w:id=\"0\"/></w:footnotePr>");
         if (_endnotes.Count > 0)
             sb.Append("<w:endnotePr><w:endnote w:id=\"-1\"/><w:endnote w:id=\"0\"/></w:endnotePr>");
-        // Word 2013+ layout; without it Word opens the file in compatibility mode.
-        sb.Append("<w:compat><w:compatSetting w:name=\"compatibilityMode\" w:uri=\"http://schemas.microsoft.com/office/word\" w:val=\"15\"/></w:compat>");
+        // Word 2013+ layout; without it Word opens the file in compatibility mode, which only documents made in it keep.
+        sb.Append($"<w:compat><w:compatSetting w:name=\"compatibilityMode\" w:uri=\"http://schemas.microsoft.com/office/word\" w:val=\"{(_keepsSpaces ? 14 : 15)}\"/></w:compat>");
         return sb.Append("</w:settings>").ToString();
     }
 

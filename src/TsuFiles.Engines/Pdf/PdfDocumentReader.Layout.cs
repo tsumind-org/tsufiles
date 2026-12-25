@@ -78,6 +78,33 @@ internal sealed partial class PdfDocumentReader
         }
         var space = gaps.Count > 0 ? Math.Max(0.5, Median(gaps.Where(g => g > 0))) : 3;
 
+        // Where each row is split: (row, index of the word after the gap).
+        var splits = new HashSet<(int Row, int Word)>();
+        double Gap(int r, int i) => rows[r][i].Left - rows[r][i - 1].Right;
+        double Em(int r, int i) => Math.Min(rows[r][i].Size, rows[r][i - 1].Size);
+        for (var r = 0; r < rows.Count; r++)
+        {
+            for (var i = 1; i < rows[r].Count; i++)
+            {
+                if (Gap(r, i) > Math.Max(5 * space, 1.5 * Em(r, i)) || (Gap(r, i) >= 0.5 * Em(r, i) && StartsMotto(rows[r], i)))
+                    splits.Add((r, i));
+            }
+        }
+        // A narrower gap over or under such a gap is the same one: two captions side by side, one a word longer.
+        foreach (var (r, i) in splits.ToList())
+        {
+            foreach (var other in new[] { r - 1, r + 1 }.Where(o => o >= 0 && o < rows.Count))
+            {
+                for (var j = 1; j < rows[other].Count; j++)
+                {
+                    var shared = Math.Min(rows[r][i].Left, rows[other][j].Left) - Math.Max(rows[r][i - 1].Right, rows[other][j - 1].Right);
+                    if (Gap(other, j) >= Math.Max(4 * space, 1.2 * Em(other, j)) && shared >= 0.8 * Gap(other, j)
+                        && Math.Abs(rows[r][0].Baseline - rows[other][0].Baseline) <= 2 * Em(other, j))
+                        splits.Add((other, j));
+                }
+            }
+        }
+
         var lines = new List<TextLine>();
         for (var r = 0; r < rows.Count; r++)
         {
@@ -85,9 +112,7 @@ internal sealed partial class PdfDocumentReader
             var current = new List<TextWord> { row[0] };
             for (var i = 1; i < row.Count; i++)
             {
-                var gap = row[i].Left - row[i - 1].Right;
-                var size = Math.Min(row[i].Size, row[i - 1].Size);
-                if (gap > Math.Max(5 * space, 1.5 * size))
+                if (splits.Contains((r, i)))
                 {
                     lines.Add(new TextLine(current, r));
                     current = [];
@@ -97,6 +122,18 @@ internal sealed partial class PdfDocumentReader
             lines.Add(new TextLine(current, r));
         }
         return lines;
+    }
+
+    /// <summary>
+    /// The national motto starts at word <paramref name="index"/> of a row: the heading of an administrative document has it
+    /// beside the issuing body's name, which may be long enough to leave little more than a space between them.
+    /// </summary>
+    private static bool StartsMotto(List<TextWord> row, int index)
+    {
+        if (index + 3 >= row.Count)
+            return false;
+        var text = string.Join(' ', row.Skip(index).Take(4).Select(w => w.Text)).Normalize(System.Text.NormalizationForm.FormC);
+        return text is "CỘNG HÒA XÃ HỘI" or "CỘNG HOÀ XÃ HỘI";
     }
 
     /// <summary>
@@ -199,6 +236,8 @@ internal sealed partial class PdfDocumentReader
         var items = new List<Item>();
         var pagePitch = DominantPitch(lines);
         var textLeft = lines.Count > 0 ? lines.Min(l => l.Left) : 0;
+        var (usualRight, usualCount) = lines.GroupBy(l => Math.Round(l.Right)).OrderByDescending(g => g.Count()).ThenByDescending(g => g.Key)
+            .Select(g => (g.Key, g.Count())).FirstOrDefault();
         foreach (var line in lines)
         {
             Item? best = null;
@@ -231,7 +270,19 @@ internal sealed partial class PdfDocumentReader
                 if (item.Lines.Count == 1 && pagePitch >= mainSize && pagePitch <= 1.5 * mainSize && distance > 1.3 * pagePitch)
                     continue;
                 var overlap = Math.Min(item.Right, line.Right) - Math.Max(item.Left, line.Left);
-                if (overlap < 0.3 * Math.Min(item.Width, line.Right - line.Left))
+                if (overlap < 0.3 * Math.Min(item.Width, line.Right - line.Left) && !WrapsShort(item, line, usualRight))
+                    continue;
+                if (item.Lines.Count == 1 && OtherHeadingLine(last, line))
+                    continue;
+                // A heading in capitals goes on in capitals; a line ending with a stop where the next word had room ends there.
+                if (IsCapitalLine(last) && line.Words.Any(w => w.Text.Any(char.IsLower)))
+                    continue;
+                // "Thời gian: … (thứ Hai)." and "Địa điểm: …" at the same edge, each with a bold label: two paragraphs.
+                if (last.Last.Text[^1] is '.' or ';' && last.Last.Format.Bold != true && line.First.Format.Bold == true && !AllBold(line)
+                    && last.Words[0].Format.Bold == true && Math.Abs(last.Left - line.Left) <= 1.5)
+                    continue;
+                if (!line.RightToLeft && last.Last.Text[^1] is '.' or ';' && !last.Last.Recognized
+                    && last.Right + 0.3 * line.Size + (line.First.Right - line.First.Left) < usualRight - 1 && usualCount >= 3)
                     continue;
                 if (distance < bestDistance)
                     (best, bestDistance) = (item, distance);
@@ -250,6 +301,31 @@ internal sealed partial class PdfDocumentReader
         }
         return items;
     }
+
+    /// <summary>
+    /// The last word or two of a paragraph of two lines, ending left of its indented first line ("1. Thời gian: … (thứ" /
+    /// "Sáu)."): the first line is full, and the second starts at most a few em before it.
+    /// </summary>
+    private static bool WrapsShort(Item item, TextLine line, double usualRight)
+    {
+        var first = item.Lines[0];
+        var em = line.Size;
+        return item.Lines.Count == 1 && first.Left - line.Left is var indent && indent > 0.8 * em && indent <= 6 * em
+               && line.Right <= first.Left + em && first.Right <= usualRight + 1
+               && first.Right + 0.3 * em + (line.First.Right - line.First.Left) > usualRight - 0.5 * em
+               && first.Right - first.Left > 10 * em;
+    }
+
+    private static bool AllBold(TextLine line) => line.Words.All(w => w.Format.Bold == true);
+
+    /// <summary>
+    /// Two lines on a common centre, one bold and the other not ("Độc lập - Tự do - Hạnh phúc" over the place and date):
+    /// lines of a heading, not of a paragraph.
+    /// </summary>
+    private static bool OtherHeadingLine(TextLine above, TextLine line) =>
+        (AllBold(above) && line.Words.All(w => w.Format.Bold != true) || AllBold(line) && above.Words.All(w => w.Format.Bold != true))
+        && Math.Abs(above.Left + above.Right - line.Left - line.Right) / 2 <= Math.Max(3, 0.5 * line.Size)
+        && Math.Abs(above.Right - above.Left - (line.Right - line.Left)) > line.Size;
 
     /// <summary>
     /// The line pitch (baseline to baseline, in points) most lines of the page have to the line right below them
@@ -353,6 +429,19 @@ internal sealed partial class PdfDocumentReader
             return items;
         foreach (var item in items)
             item.JustifyRight = best.Edge;
+        return items;
+    }
+
+    /// <summary>
+    /// Marks single lines that start where the first lines of at least two of the page's indented paragraphs do: a line that
+    /// happens to end as far from the right ("2. Thời gian: … (Thứ Hai).") is no centred one.
+    /// </summary>
+    private static List<Item> MarkIndents(List<Item> items)
+    {
+        var starts = items.Where(i => !i.IsPicture && !i.IsTable && !i.RightToLeft && i.Lines.Count >= 2 && i.Lines[0].Left > i.Lines[1].Left + i.Size)
+            .Select(i => i.Lines[0].Left).ToList();
+        foreach (var item in items.Where(i => i.Lines.Count == 1 && !i.RightToLeft))
+            item.SharesIndent = starts.Count(s => Math.Abs(s - item.Left) <= 1.5) >= 2;
         return items;
     }
 

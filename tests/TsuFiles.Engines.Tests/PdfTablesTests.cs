@@ -168,10 +168,69 @@ public class PdfTablesTests(EngineFixture fx) : IClassFixture<EngineFixture>
     [InlineData("(5")]
     [InlineData("1234567890123456")]
     [InlineData("10/23/2026")]
+    [InlineData("36.000")] // thousands or a decimal: the document must tell
     public void Other_text_stays_text(string text)
     {
         Assert.Null(PdfTablesConverter.Number(text));
         Assert.Null(PdfTablesConverter.Date(text));
+    }
+
+    [Fact]
+    public async Task Dots_between_the_thousands_are_no_decimal_points()
+    {
+        var pdf = new PdfBuilder().NewPage();
+        Table(pdf, 110, [50, 200, 350, 545],
+        [
+            ["Item", "Price", "Total"],
+            ["Folder", "36.000", "2.160.000"],
+            ["Water", "30.000", "1.800.000"],
+            ["Rate", "7,5%", "1.234,5"],
+        ]);
+        var sheet = Assert.Single((await ConvertAsync(pdf.Save(Path.Combine(fx.NewFolder(), "costs.pdf")))).Sheets);
+
+        Assert.Equal((36000d, "#,##0"), (sheet.Get(1, 1)!.Value!.Value, sheet.Get(1, 1)!.NumberFormat));
+        Assert.Equal(2160000, sheet.Get(1, 2)!.Value);
+        Assert.Equal(30000, sheet.Get(2, 1)!.Value);
+        Assert.Equal(0.075, sheet.Get(3, 1)!.Value!.Value, 9);
+        Assert.Equal(1234.5, sheet.Get(3, 2)!.Value);
+    }
+
+    [Theory]
+    [InlineData("xlsx")]
+    [InlineData("ods")]
+    public async Task A_workbook_written_before_is_replaced(string target)
+    {
+        var folder = fx.NewFolder();
+        var path = Path.Combine(folder, "list.pdf");
+        async Task<string> Write(string name)
+        {
+            var pdf = new PdfBuilder().NewPage();
+            Table(pdf, 60, [50, 250, 545], [["Name", "Size"], [name, "1,234"]]);
+            pdf.Save(path);
+            var preset = new Preset { TargetFormat = target };
+            preset.Output.Conflict = ConflictPolicy.Overwrite;
+            var job = await fx.ConvertAsync([path], preset);
+            Assert.True(job.State == JobState.Completed, string.Join("; ", job.Files.Select(f => $"{f.ErrorKey} {f.ErrorDetail}")));
+            return job.Outputs.Single();
+        }
+
+        var first = await Write("first");
+        var before = await File.ReadAllBytesAsync(first, TestContext.Current.CancellationToken);
+        var second = await Write("second");
+
+        Assert.Equal(first, second);
+        Assert.NotEqual(before, await File.ReadAllBytesAsync(second, TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    public void Three_places_are_a_decimal_where_commas_group_the_thousands()
+    {
+        var grouping = PdfTablesConverter.GroupingOf(["Item", "1,234.50", "36.125"]);
+
+        Assert.Equal(36.125, PdfTablesConverter.Number("36.125", grouping)!.Value.Value, 9);
+        // Both ways in one document: neither is taken for sure.
+        Assert.Null(PdfTablesConverter.Number("36.125", PdfTablesConverter.GroupingOf(["1,234.50", "1.800.000"])));
+        Assert.Equal(0.125, PdfTablesConverter.Number("0.125")!.Value.Value, 9);
     }
 
     [Theory]

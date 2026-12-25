@@ -133,12 +133,26 @@ internal sealed partial class PdfDocumentReader
                                        && w.Right > rule.Start - 4 * size && w.Left < rule.End + 4 * size)
                 .OrderBy(w => w.Left).ToList();
             const double Meet = 1.5;
-            if (row.Any(w => Math.Abs(w.Left - rule.Start) <= Meet) && row.Any(w => Math.Abs(w.Right - rule.End) <= Meet))
+            // Word underlines a tenth of the size under the baseline; a rule further down is a drawn one of its own.
+            var underlines = baseline - y <= 0.25 * size;
+            if (underlines && row.Any(w => Math.Abs(w.Left - rule.Start) <= Meet) && row.Any(w => Math.Abs(w.Right - rule.End) <= Meet))
             {
                 for (var i = 0; i < words.Count; i++)
                 {
                     var w = words[i];
                     if (row.Contains(w) && w.Left >= rule.Start - Meet && w.Right <= rule.End + Meet)
+                        words[i] = w with { Format = w.Format with { Underline = true } };
+                }
+                continue;
+            }
+            // From the start of a word into the last one ("(press here)" with the bracket left out): an underline as well.
+            if (underlines && !row[0].Recognized && row.Any(w => Math.Abs(w.Left - rule.Start) <= Meet) && row.Any(w => rule.End > (w.Left + w.Right) / 2 && rule.End <= w.Right + Meet)
+                && row[0].Left < rule.Start - Meet)
+            {
+                for (var i = 0; i < words.Count; i++)
+                {
+                    var w = words[i];
+                    if (row.Contains(w) && w.Left >= rule.Start - Meet && (w.Left + w.Right) / 2 < rule.End)
                         words[i] = w with { Format = w.Format with { Underline = true } };
                 }
                 continue;
@@ -206,7 +220,7 @@ internal sealed partial class PdfDocumentReader
     /// </summary>
     private static void MarkCentredStacks(List<Item> items)
     {
-        var text = items.Where(i => !i.IsPicture && !i.IsTable && (i.Lines.Count == 1 || CentredLines(i)))
+        var text = items.Where(i => !i.IsPicture && !i.IsTable && (i.Lines.Count == 1 || CentredLines(i)) && !ListStart.IsMatch(i.Lines[0].First.Text))
             .OrderByDescending(i => i.Top).ToList();
         for (var i = 0; i + 1 < text.Count; i++)
         {

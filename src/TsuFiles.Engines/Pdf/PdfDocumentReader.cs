@@ -159,9 +159,10 @@ internal sealed partial class PdfDocumentReader
     /// <summary>
     /// A word with its box (points, y upwards from the bottom of the visible page) and formatting.
     /// <paramref name="DrawnForward"/>: its page draws right-to-left text left to right in reading order (PageWord).
+    /// <paramref name="Glued"/>: no space stands before it (a footnote's mark).
     /// </summary>
     private sealed record TextWord(string Text, double Left, double Right, double Top, double Bottom, double Baseline, double Size, HCharFormat Format, string? Link,
-        bool DrawnForward = false, bool Recognized = false);
+        bool DrawnForward = false, bool Recognized = false, bool Glued = false);
 
     /// <summary>A text line (or the part of it in one column).</summary>
     private sealed class TextLine(List<TextWord> words, int row = 0)
@@ -254,6 +255,9 @@ internal sealed partial class PdfDocumentReader
 
         /// <summary>Starts left of the text area of a scanned page (<see cref="MarkScanBody"/>): it keeps its place by a negative indent.</summary>
         public bool HangsOut { get; set; }
+
+        /// <summary>A line starting where the page's paragraphs do with their first lines (<see cref="MarkIndents"/>): not a centred one.</summary>
+        public bool SharesIndent { get; set; }
     }
 
     private sealed class PageContent(int index, double width, double height)
@@ -285,6 +289,9 @@ internal sealed partial class PdfDocumentReader
 
         /// <summary>Pictures of the annotation layer, floating in front of the text (PdfDocumentReader.Annotations).</summary>
         public List<Overlay> Overlays { get; set; } = [];
+
+        /// <summary>The footnotes at the foot of the page (<see cref="TakeFootnotes"/>).</summary>
+        public List<Footnote> Notes { get; set; } = [];
     }
 
     // ───────────────────────── Document ─────────────────────────
@@ -323,15 +330,21 @@ internal sealed partial class PdfDocumentReader
 
             if (pages.Any(p => !p.Blank))
                 pages.RemoveAll(p => p.Blank);
+            var numbers = _layout && !_ocrLayer ? FindPageNumbers(pages) : null;
             RemoveRepeatedHeadersAndFooters(pages);
+            var notes = NumberedThrough(pages) ? pages.SelectMany(p => p.Notes).ToDictionary(n => n.Number) : null;
             foreach (var page in pages.Where(p => !p.Scanned))
             {
-                page.Items = MarkJustifyEdge(ReadingOrder(page.Items));
+                if (notes is null)
+                    page.Items.AddRange(page.Notes.SelectMany(n => Paragraphs(Lines(n.Words))));
+                page.Items = MarkIndents(MarkJustifyEdge(ReadingOrder(page.Items)));
                 if (_layout && _ocrLayer)
                     MarkScanBody(page);
             }
             var title = NullIfBlank(pdf.Information.Title);
-            return Build(pages, title);
+            var document = Build(pages, title, numbers);
+            PlaceNotes(document, notes);
+            return document;
         }
     }
 
@@ -359,7 +372,7 @@ internal sealed partial class PdfDocumentReader
                     texts.Add("");
                     continue;
                 }
-                page.Items = MarkJustifyEdge(ReadingOrder(page.Items));
+                page.Items = MarkIndents(MarkJustifyEdge(ReadingOrder(page.Items)));
                 texts.Add(PlainText(reader.Build([page], null)).TrimEnd());
             }
             return texts;
@@ -392,6 +405,15 @@ internal sealed partial class PdfDocumentReader
             return content;
         }
 
+        // The number and the day stamped into a signed document are part of its text.
+        var stamped = _ocrLayer ? [] : AddStamps(page, words);
+
+        if (_layout && !_ocrLayer)
+        {
+            JoinRaisedMarks(words);
+            content.Notes = TakeFootnotes(words);
+        }
+
         // A recognized scan in a document: its tables' rules, its seals and signatures and its words' look come from its pixels.
         List<Rule>? scanRules = null;
         List<Item> marks = [], diagrams = [];
@@ -415,7 +437,7 @@ internal sealed partial class PdfDocumentReader
                 words.RemoveAll(taken.Contains);
                 tables.AddRange(layoutTables);
             }
-            content.Overlays = AnnotationOverlays(page, content);
+            content.Overlays = AnnotationOverlays(page, content, stamped);
         }
         content.Items = words.Count > 0 ? PartAtSeals(TextItems(words), content.Seals) : [];
         if (lone.Count > 0)
@@ -873,14 +895,16 @@ internal sealed partial class PdfDocumentReader
 
     // ───────────────────────── Building the document ─────────────────────────
 
-    private HDocument Build(List<PageContent> pages, string? title)
+    private HDocument Build(List<PageContent> pages, string? title, PageNumbers? numbers = null)
     {
         var document = new HDocument { Title = title };
         var items = pages.SelectMany(p => p.Items.Where(i => !i.IsPicture && !i.IsTable)).ToList();
         var bodySize = BodySize(items);
         var headingLevels = HeadingLevels(items, bodySize);
-        var (left, right, top, bottom) = Margins(pages);
         var lineRatio = TypicalLineRatio(items);
+        var (left, right, top, bottom) = Margins(pages, lineRatio);
+        if (_layout && !_ocrLayer)
+            document.KeepsSpaces = _fonts.KeepsSpaces = KeepsSpaces(items, _fonts);
 
         HSection? section = null;
         foreach (var page in pages)
@@ -896,11 +920,17 @@ internal sealed partial class PdfDocumentReader
                 pageTop = Math.Clamp(page.Height - bottom - height - Math.Min(height * PageGrowth, tables * TableGrowth), MinMargin, pageTop);
             }
             var hpage = new HPage(Hwp(page.Width), Hwp(page.Height), Hwp(left), Hwp(right), Hwp(pageTop), Hwp(bottom), 0, 0, 0);
+            // A first page without the number may have text where the others have it: it is a section of its own then.
+            var numbered = numbers is not null && !(document.Sections.Count == 0 && ReachesNumberLine(page, numbers, lineRatio));
+            if (numbered)
+                hpage = WithNumberLine(hpage, numbers!);
             var newSection = section is null || section.Page != hpage;
             if (newSection)
             {
                 section = new HSection { Page = hpage };
                 document.Sections.Add(section);
+                if (numbered)
+                    AddPageNumbers(section, numbers!, document.Sections.Count == 1);
             }
             var blocks = section!.Blocks;
             var first = blocks.Count;
@@ -928,9 +958,19 @@ internal sealed partial class PdfDocumentReader
             else
             {
                 Item? previous = null;
-                foreach (var item in page.Items)
+                for (var i = 0; i < page.Items.Count; i++)
                 {
-                    var block = item.IsPicture ? PictureParagraph(item, previous)
+                    var item = page.Items[i];
+                    if (item.IsTable)
+                        SpaceAboveTable(blocks, first, item, previous, lineRatio);
+                    var row = new List<Item> { item };
+                    while (_layout && item is { IsPicture: true, IsMark: false } && i + 1 < page.Items.Count
+                           && page.Items[i + 1] is { IsPicture: true, IsMark: false } next && SideBySide(item, next))
+                    {
+                        row.Add(next);
+                        i++;
+                    }
+                    var block = item.IsPicture ? PictureParagraph(row, previous, page.Width - left - right)
                         : item.IsTable ? TableBlock(item, lineRatio, _fonts)
                         : (HBlock)TextParagraph(item, previous, headingLevels, lineRatio, _fonts);
                     if (block is HParagraph justified)
@@ -975,6 +1015,18 @@ internal sealed partial class PdfDocumentReader
 
             // A table cannot start a page in every format: a tiny empty paragraph before it carries the page break.
             var lower = page.ScanTop - pageTop is { } points and > TopSpread && pageTop == top ? Hwp(points) : 0;
+            if (_layout && !_ocrLayer && page.Items.Count > 0 && page.Height - BoxTop(page.Items[0], lineRatio) - pageTop is var down and > 1.5)
+                lower = Hwp(down);
+            // Word leaves out the space above a paragraph that starts a page by a page break: an empty line as high keeps it.
+            if (_layout && !_ocrLayer && !newSection && lower > 0)
+            {
+                blocks.Insert(first, new HParagraph
+                {
+                    Format = new HParaFormat(Before: 0, After: 0, LineSpacing: new HLineSpacing(HLineSpacingKind.Fixed, lower)),
+                    MarkFormat = new HCharFormat(Size: 100),
+                });
+                lower = 0;
+            }
             if ((!newSection || lower > 0) && blocks[first] is HTable)
                 blocks.Insert(first, new HParagraph { MarkFormat = new HCharFormat(Size: 100) });
             if (!newSection && blocks[first] is HParagraph startOfPage)
@@ -1098,7 +1150,7 @@ internal sealed partial class PdfDocumentReader
     /// of a recognized scan only its running text counts (<see cref="MarkScanBody"/>), without a page set far from the others;
     /// at its top a page that starts well above the others doesn't count (it gets a margin of its own).
     /// </summary>
-    private static (double Left, double Right, double Top, double Bottom) Margins(List<PageContent> pages)
+    private static (double Left, double Right, double Top, double Bottom) Margins(List<PageContent> pages, double lineRatio)
     {
         const double Min = MinMargin, Max = 108, Default = 72;
         double? left = null, right = null, top = null, bottom = null;
@@ -1106,7 +1158,7 @@ internal sealed partial class PdfDocumentReader
         {
             left = Math.Min(left ?? double.MaxValue, page.Items.Min(i => i.Left));
             right = Math.Min(right ?? double.MaxValue, page.Width - page.Items.Max(i => i.Right));
-            top = Math.Min(top ?? double.MaxValue, page.Height - page.Items.Max(i => i.Top));
+            top = Math.Min(top ?? double.MaxValue, page.Height - page.Items.Max(i => IsRecognized(i) ? i.Top : BoxTop(i, lineRatio)));
             bottom = Math.Min(bottom ?? double.MaxValue, page.Items.Min(i => i.Bottom));
         }
         var text = pages.Where(p => !p.Scanned && p.Items.Count > 0).ToList();
@@ -1123,10 +1175,10 @@ internal sealed partial class PdfDocumentReader
         }
         static double Clamp(double? value) => Math.Clamp(value ?? Default, Min, Max);
         // Word and 한글 set lines and table rows a little taller than the PDF did: a full page keeps a line of room at
-        // the bottom (each page starts with a page break, so the room never pulls the next page's text up).
-        // A recognized scan's lines are measured from print, not known: its full pages need a line or two.
-        var room = text.Any(p => p.ScanTop is not null) ? 30 : 12;
-        var slack = bottom is { } b ? Math.Min(room, Math.Max(0, b - Min)) : 0;
+        // the bottom, two for a paragraph that breaks elsewhere (each page starts with a page break, so the room never
+        // pulls the next page's text up).
+        const double Room = 30;
+        var slack = bottom is { } b ? Math.Min(Room, Math.Max(0, b - Min)) : 0;
         return (Clamp(left), Clamp(right), Clamp(top), Clamp(bottom - slack));
     }
 
@@ -1145,8 +1197,6 @@ internal sealed partial class PdfDocumentReader
         return gaps.Count == 0 ? item.Size * 1.2 : Median(gaps);
     }
 
-    private static HParagraph PictureParagraph(Item item, Item? previous) => PictureParagraph([item], previous, double.MaxValue);
-
     /// <summary>
     /// A paragraph with pictures side by side (one on the page, more in a table cell), shrunk together to fit in
     /// <paramref name="maxWidth"/> points (a cell's inner width).
@@ -1164,7 +1214,7 @@ internal sealed partial class PdfDocumentReader
             // Word's single line spacing (130 % in the model): a smaller multiple would cut off the top of the picture.
             LineSpacing: new HLineSpacing(HLineSpacingKind.Percent, 130));
         // A stamp in the margin of a scan stays there, and an emblem over the name of the body it stands for.
-        if (!centered && (first.HangsOut || first.IsMark))
+        if (!centered && (first.HangsOut || first.IsMark || maxWidth >= 100 && left - first.ContainerLeft > 2))
             paragraph.Format = paragraph.Format with { Left = Hwp(left - first.ContainerLeft) };
         var widths = pictures.Sum(p => p.Width);
         var scale = Math.Min(1, Math.Max(6, maxWidth - Gap * (pictures.Count - 1)) / widths);
@@ -1203,9 +1253,9 @@ internal sealed partial class PdfDocumentReader
         var (starts, ends) = rightToLeft ? (rights, lefts) : (lefts, rights);
         var tolerance = Math.Max(3, containerWidth * 0.03);
         HAlign align;
-        if (entry)
+        if (entry || item.SharesIndent)
             align = HAlign.Left;
-        else if (item.Lines.All(l => Math.Abs((l.Left - item.ContainerLeft) - (item.ContainerRight - l.Right)) < tolerance) && lefts.Min() > containerWidth * 0.04)
+        else if (item.Lines.All(l => Math.Abs((l.Left - item.ContainerLeft) - (item.ContainerRight - l.Right)) < tolerance) && (lefts.Min() > containerWidth * 0.04 || !item.Lines[0].First.Recognized && item.Lines.Count >= 2 && CentredLines(item)))
             align = HAlign.Center;
         else if (looseCell && (item.Centred || CentredLines(item)))
             align = HAlign.Center;
@@ -1217,6 +1267,7 @@ internal sealed partial class PdfDocumentReader
         else
             align = HAlign.Left;
 
+        var recognized = IsRecognized(item);
         int? start = null, firstLine = null;
         if (align is HAlign.Left or HAlign.Justify)
         {
@@ -1230,6 +1281,12 @@ internal sealed partial class PdfDocumentReader
                 firstLine = Hwp(first);
         }
 
+        // The edges of a cell without rules are estimates: a centred line keeps its own middle.
+        int? end = null;
+        if (looseCell && align == HAlign.Center && !recognized && (item.Left + item.Right - item.ContainerLeft - item.ContainerRight) is var aside
+            && Math.Abs(aside) > 2 && containerWidth - Math.Abs(aside) >= 1.03 * item.Width)
+            (start, end) = aside > 0 ? ((int?)Hwp(aside), (int?)null) : (null, Hwp(-aside));
+
         // A tabbed row: a left tab stop where each part starts in the PDF.
         var tabs = rightToLeft ? [] : item.Lines.SelectMany(l => l.Tabs.Select(t => Hwp(l.Words[t].Left - item.ContainerLeft))).Distinct().Order()
             .Select(position => new HTabStop(position, HTabKind.Left, "NONE")).ToList();
@@ -1240,21 +1297,23 @@ internal sealed partial class PdfDocumentReader
         }
 
         var pitch = item.Lines.Count >= 2 ? Pitch(item) : size * lineRatio;
+        var (height, exact) = LineHeightOf(item, previous, lineRatio);
         paragraph.Format = new HParaFormat(
             Align: align,
             Left: start,
+            Right: end,
             FirstLine: firstLine,
             Tabs: tabs.Count > 0 ? tabs : null,
             Before: SpaceBefore(item, previous, lineRatio),
             After: 0,
-            LineSpacing: FixedPitch(item, pitch, size) is { } fixedPitch
-                ? new HLineSpacing(HLineSpacingKind.Fixed, Hwp(fixedPitch))
+            LineSpacing: !recognized ? new HLineSpacing(exact ? HLineSpacingKind.Fixed : HLineSpacingKind.AtLeast, Hwp(height))
+                : FixedPitch(item, pitch, size) is { } fixedPitch ? new HLineSpacing(HLineSpacingKind.Fixed, Hwp(fixedPitch))
                 // "At least" the PDF's line distance: close to the original and never cuts off a larger font.
                 : new HLineSpacing(HLineSpacingKind.AtLeast, Hwp(Math.Clamp(pitch, size, size * 3))),
             RightToLeft: rightToLeft ? true : null);
         paragraph.MarkFormat = new HCharFormat(Size: (int)(Math.Round(size * 2) * 50));
         Runs(item, paragraph.Inlines, rightToLeft);
-        if (fonts is not null && Condensed(item, fonts) is { } tracking)
+        if (fonts is not null && !(align == HAlign.Justify && !fonts.KeepsSpaces && OnlySpacesSqueezed(item, fonts)) && Condensed(item, fonts) is { } tracking)
             Condense(paragraph.Inlines, tracking);
         return paragraph;
     }
@@ -1280,6 +1339,8 @@ internal sealed partial class PdfDocumentReader
     {
         if (previous is null || previous.Bottom <= item.Top - 1 || previous.Right <= item.Left || previous.Left >= item.Right)
             return 0;
+        if (!IsRecognized(item) && !IsRecognized(previous))
+            return Room(item, previous, lineRatio) is var room and > 0.5 ? Hwp(Math.Min(room, MaxSpace)) : 0;
         // Edges of the line boxes: a text line reaches about 0.25 em below its baseline and 0.95 em above it.
         var above = previous.Lines.Count == 0 ? previous.Bottom : previous.Lines[^1].Baseline - 0.25 * previous.Size;
         var top = item.Lines.Count == 0 ? item.Top : item.Lines[0].Baseline + 0.95 * item.Size;
@@ -1336,7 +1397,11 @@ internal sealed partial class PdfDocumentReader
                     {
                         // Not between two Chinese or Japanese words: an OCR layer (Tesseract's) puts a space after
                         // every word it found, also inside a sentence of Han characters (#691). Korean keeps them.
-                        if (previousText != "\t" && !(IsCjk(previousText[^1]) && IsCjk(text[0])))
+                        if (word.Glued)
+                            text = word.Text;
+                        else if (previousLink?.StartsWith(NoteTarget, StringComparison.Ordinal) == true)
+                            text = " " + text;
+                        else if (previousText != "\t" && !(IsCjk(previousText[^1]) && IsCjk(text[0])))
                             pieces[^1] = (previousText + " ", previousFormat, previousLink);
                     }
                     else if (previousText.EndsWith('-') && previousText.Length > 1 && char.IsLetter(previousText[^2]) && text.Length > 0 && char.IsLower(text[0]))
@@ -1404,6 +1469,8 @@ internal sealed partial class PdfDocumentReader
         var line = item.Lines[l];
         if (previous.Last.Text.EndsWith('-') || RunsOn(previous, line))
             return false;
+        if (CapitalTitle(item))
+            return true;
         var em = line.Size;
         var column = item.ContainerRight - item.ContainerLeft;
         var firstWord = line.First.Right - line.First.Left;
@@ -1425,11 +1492,23 @@ internal sealed partial class PdfDocumentReader
         return end < item.ContainerRight - 0.5 * em && item.ContainerRight - item.Right > 0.25 * column;
     }
 
+    /// <summary>
+    /// Bold lines in capitals sharing their middle: a signer's titles ("KT. GIÁM ĐỐC" / "PHÓ GIÁM ĐỐC", nearly as wide as each
+    /// other) or a heading, broken where its writer wanted it.
+    /// </summary>
+    private static bool CapitalTitle(Item item) =>
+        item.Lines.Count >= 2 && item.Lines.All(l => Math.Abs(l.Left + l.Right - item.Left - item.Right) / 2 <= 0.5 * item.Size && IsCapitalLine(l));
+
+    private static bool IsCapitalLine(TextLine line) =>
+        line.Words.All(w => w.Format.Bold == true && !w.Text.Any(char.IsLower)) && line.Words.Sum(w => w.Text.Count(char.IsUpper)) >= 6;
+
     /// <summary>Lines of different widths sharing their middle: a centred paragraph.</summary>
     private static bool CentredLines(Item item)
     {
         if (item.Lines.Count < 2)
             return false;
+        if (CapitalTitle(item))
+            return true;
         var center = (item.Left + item.Right) / 2;
         var tolerance = Math.Max(3, 0.03 * item.Width);
         return item.Lines.All(l => Math.Abs((l.Left + l.Right) / 2 - center) <= tolerance)

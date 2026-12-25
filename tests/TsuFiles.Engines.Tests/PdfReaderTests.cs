@@ -74,7 +74,7 @@ public class PdfReaderTests(EngineFixture fx) : IClassFixture<EngineFixture>
 
         ValidPackage(docx);
         var model = ReadBack(docx);
-        var paragraphs = Paragraphs(model.Sections.SelectMany(s => s.Blocks)).Where(p => TextOf(p).Length > 0).ToList();
+        var paragraphs = Paragraphs(model.Sections.SelectMany(s => s.Blocks)).Where(p => TextOf(p).Trim().Length > 0).ToList();
         Assert.Equal(["Annual Report 2026", "1. Introduction", First, "Warning this line is italic", "Visit https://example.com", "2. Details", Second],
             paragraphs.Select(p => TextOf(p).Trim()));
         // Heading levels by size: 24 pt → 1, 16 pt → 2; body text is no heading.
@@ -88,7 +88,9 @@ public class PdfReaderTests(EngineFixture fx) : IClassFixture<EngineFixture>
         Assert.Equal("https://example.com/", paragraphs[4].Inlines.OfType<HLink>().Single().Target);
 
         // The second page starts on a new page; the running header and footer are gone.
-        Assert.True(paragraphs[5].PageBreakBefore);
+        // It starts lower than the first: an empty line before it holds the page break and the space.
+        var second = Paragraphs(model.Sections.SelectMany(s => s.Blocks)).ToList();
+        Assert.True(second[second.FindIndex(p => TextOf(p).Trim() == "2. Details") - 1].PageBreakBefore);
         var allText = string.Concat(Paragraphs(model.Sections.SelectMany(s => s.Blocks)).Select(TextOf));
         Assert.DoesNotContain("Quarterly", allText);
         Assert.DoesNotContain("Page 1", allText);
