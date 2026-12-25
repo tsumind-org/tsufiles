@@ -33,6 +33,14 @@ public sealed partial class ForkFuzzTests : IDisposable
     // ───────────────────────── Mục tiêu ─────────────────────────
 
     [Fact]
+    public void Stamped_pdf_fields_survive_random_input()
+    {
+        var seed = PdfSignedLetterTests.Sample(_folder);
+        Assert.NotNull(TsuFiles.Engines.Pdf.PdfStampedText.Extract(seed));
+        Fuzz(nameof(TsuFiles.Engines.Pdf.PdfStampedText), seed, data => TsuFiles.Engines.Pdf.PdfStampedText.Extract(data));
+    }
+
+    [Fact]
     public void PalmDoc_decompression_survives_random_input()
     {
         var seed = EbookBuilders.PalmDocCompress(Encoding.UTF8.GetBytes(string.Concat(Enumerable.Repeat("tsufiles fuzz ", 400))));

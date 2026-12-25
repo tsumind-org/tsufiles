@@ -50,6 +50,7 @@ internal sealed partial class DocxWriter
     private string Body(HDocument document)
     {
         var sections = document.Sections.Count > 0 ? document.Sections : [new HSection()];
+        _keepsSpaces = document.KeepsSpaces;
         _evenAndOddHeaders = sections.Any(s => s.Headers.Concat(s.Footers).Any(h => h.Pages == HPageType.Even));
 
         var sb = new StringBuilder();
@@ -143,7 +144,8 @@ internal sealed partial class DocxWriter
         // With different odd and even pages, a header for both kinds of page must be given for even pages too.
         if (_evenAndOddHeaders && !byType.ContainsKey("even") && items.LastOrDefault(i => i.Pages == HPageType.Both) is { } both)
             byType["even"] = both.Blocks;
-        if (titlePage)
+        // Not for a kind the section does not have: an empty first header still takes a line and moves the first page's text.
+        if (titlePage && (byType.Count > 0 || used.Count > 0))
             byType["first"] = hideFirst ? [] : byType.GetValueOrDefault("default") ?? [];
         foreach (var type in used)
             byType.TryAdd(type, []);
@@ -549,8 +551,9 @@ internal sealed partial class DocxWriter
         sb.Append($"<w:tblW w:w=\"{Number(Twips(widths.Sum()))}\" w:type=\"dxa\"/>");
         if (table.Align is HAlign.Center or HAlign.Right)
             sb.Append($"<w:jc w:val=\"{(table.Align == HAlign.Center ? "center" : "right")}\"/>");
-        else if (table.Indent != 0)
-            sb.Append($"<w:tblInd w:w=\"{Number(Twips(table.Indent))}\" w:type=\"dxa\"/>");
+        // The layout of Word 2010 measures the indent to the text of the first column, later ones to the table's edge.
+        else if (table.Indent + (_keepsSpaces ? table.CellMargin?.Left ?? 0 : 0) is var indent && indent != 0)
+            sb.Append($"<w:tblInd w:w=\"{Number(Twips(indent))}\" w:type=\"dxa\"/>");
         sb.Append("<w:tblBorders>")
           .Append(Border("top", borders.Top)).Append(Border("left", borders.Left))
           .Append(Border("bottom", borders.Bottom)).Append(Border("right", borders.Right))

@@ -64,7 +64,9 @@ internal static class OdsWriter
                       $"<office:body><office:spreadsheet>{body}</office:spreadsheet></office:body></office:document-content>";
         var frozen = sheets.Select((s, i) => (Name: names[i], s.FrozenRows)).Where(f => f.FrozenRows > 0).ToList();
 
-        using var zip = ZipFile.Open(path, ZipArchiveMode.Create);
+        // ZipFile.Open makes only new files: "overwrite" failed on the workbook written before (TG7).
+        using var file = File.Create(path);
+        using var zip = new ZipArchive(file, ZipArchiveMode.Create);
         // OpenDocument rule: "mimetype" first and stored uncompressed, so the type can be read at a fixed offset.
         Add(zip, "mimetype", MimeType, CompressionLevel.NoCompression);
         Add(zip, "content.xml", content);

@@ -379,6 +379,9 @@ internal sealed partial class PdfDocumentReader
     {
         private readonly Dictionary<(string, bool, bool), FontMeasure?> _fonts = [];
 
+        /// <summary>The document is laid out without squeezing the spaces of justified lines (PdfDocumentReader.Spacing).</summary>
+        public bool KeepsSpaces { get; set; }
+
         public FontMeasure? Get(string family, bool bold, bool italic)
         {
             if (_fonts.TryGetValue((family, bold, italic), out var known))

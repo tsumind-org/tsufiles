@@ -1020,16 +1020,40 @@ Nghiệm thu: mọi đường dẫn cũ trả 301 đúng trang mới trên produ
 
 Mẫu: 10 văn bản hành chính mới + `172-2026` ở `Downloads\test-tsufiles` (không commit). Cách đo và bẫy ở phiếu.
 
-- [ ] Đo mốc trên `main`: số trang Word, chữ thu hồi, F1 nét mực từng tệp; ghi bảng số vào đây
-- [ ] Sửa các lỗi đo được (tiêu đề hai cột, bảng, khối ký, ngắt trang), mỗi lỗi có test đỏ khi bỏ phần sửa
-- [ ] PDF sang XLSX trên các tệp có bảng: so từng ô với bảng đọc từ bản gốc
-- [ ] Ảnh chụp `.jpg` sang Word: chữ sửa được, ghi lại giới hạn
-- [ ] Kiểm không thoái lui: 4 bản scan cũ cùng số trang Word như trước (4/4, 7/7, 1/1, 76/76)
+- [x] (26/12) Đo mốc trên `main`: số trang Word, chữ thu hồi, F1 nét mực từng tệp; bảng số ở dưới
+- [x] (26/12) Sửa các lỗi đo được, test ở `PdfSignedLetterTests` (9 ca đỏ trên mã `main`, các ca còn lại canh cho mã mới không đi quá tay)
+- [x] (26/12) PDF sang XLSX trên 5 tệp có bảng (`1084`, `702`, `233`, `1097`, `1541`): mọi ô khớp bản gốc. Sửa hai lỗi gặp khi đo: đơn giá `36.000` vào Excel thành số 36
+      (dấu chấm nghìn bị đọc thành dấu thập phân), và ghi đè XLSX/ODS đã có thì báo lỗi "already exists"
+- [x] (26/12) Ảnh chụp `.jpg` sang Word: chữ sửa được. Giới hạn: ảnh chụp màn hình lịch họp, chữ chỉ cao khoảng 4,5 pt nên Tesseract sai dấu lác đác; lưới kẻ nhạt
+      không nhận đủ, vài cột dồn vào một ô
+- [x] (26/12) Không thoái lui: 4 bản scan cũ vẫn 4/4, 7/7, 1/1, 76/76
 
 Nghiệm thu: 11/11 tệp cùng số trang với bản gốc khi mở bằng Word, chữ thu hồi >= 0,99, không bảng nào mất hoặc sai ô; F1 không tệp nào giảm so với mốc.
 Tệp nào không đạt thì ghi nguyên nhân đo được.
 
-Tiếp theo là **R11 - bản phát hành kế** (#415, #419, #420, TG7): lập checklist theo mẫu R10 khi TG7 xong; agent làm tới bản nháp đã kiểm, 👤 ký và Publish.
+Kết quả 26/12 (trang gốc/trang Word; F1 nét mực trung bình các trang; thu hồi = phần chữ của trang gốc có trong kết quả):
+
+| Mẫu | Trang trước | Trang sau | F1 trước | F1 sau | Thu hồi trước | Thu hồi sau |
+| --- | --- | --- | --- | --- | --- | --- |
+| 27574 | 1/1 | 1/1 | 0,698 | 0,784 | 0,993 | 1,000 |
+| Thư mời | 2/3 | 2/2 | 0,513 | 0,944 | 0,997 | 1,000 |
+| 1079 | 2/2 | 2/2 | 0,559 | 0,864 | 0,996 | 1,000 |
+| 1098 | 2/2 | 2/2 | 0,674 | 0,978 | 0,997 | 1,000 |
+| 1670 | 2/2 | 2/2 | 0,543 | 0,985 | 0,996 | 1,000 |
+| 1084 | 3/3 | 3/3 | 0,610 | 0,940 | 0,998 | 1,000 |
+| 702 | 3/4 | 3/3 | 0,152 | 0,891 | 0,994 | 0,999 |
+| 233 | 4/4 | 4/4 | 0,512 | 0,817 | 0,995 | 1,000 |
+| 1097 | 5/8 | 5/5 | 0,130 | 0,921 | 0,996 | 1,000 |
+| 1541 | 6/6 | 6/6 | 0,704 | 0,964 | 0,998 | 1,000 |
+| 172/2026 | 2/2 | 2/2 | 0,805 | 0,932 | 0,959 | 0,963 |
+
+Đạt 11/11 về số trang, F1 và bảng. `172/2026` không đạt mốc thu hồi 0,99: chữ thiếu nằm trong khung "Người ký: ..." của chữ ký số có kèm hình, được giữ thành ảnh đúng vị trí
+(khung có hình thì không đọc thành chữ; trường chỉ có chữ như số và ngày văn bản nay là chữ thật).
+
+Nguyên nhân chính đã sửa: tài liệu dựng bằng Word cũ không nén dấu cách khi căn đều (nay ghi chế độ tương thích 14 khi đo thấy); số và ngày đóng dấu là trường ký; chú thích chân trang và
+số trang là đoạn rời; khung bảng vẽ bằng nhiều mẩu ngắn; khoảng cách dọc tính từ khung chữ thay vì đường chân chữ; chân trang rỗng đẩy chữ trang đầu.
+
+Tiếp theo là **R11 - bản phát hành kế** (#415, #419, #420, TG7): lập checklist theo mẫu R10; agent làm tới bản nháp đã kiểm, 👤 ký và Publish.
 
 ## Phase chờ bên ngoài (giữ ở TM7b)
 

@@ -29,9 +29,10 @@ internal sealed partial class PdfDocumentReader
 
     /// <summary>
     /// The visible annotations of <paramref name="page"/> that draw something (signatures, stamps, seals, filled form
-    /// fields), as pictures with transparency. Links and pop-ups are left out (links are read with the words).
+    /// fields), as pictures with transparency. Links and pop-ups are left out (links are read with the words), and so are
+    /// the fields at <paramref name="stamped"/>, whose text is read with the words too.
     /// </summary>
-    private List<Overlay> AnnotationOverlays(Page page, PageContent content)
+    private List<Overlay> AnnotationOverlays(Page page, PageContent content, List<PdfRectangle>? stamped = null)
     {
         List<PdfRectangle> boxes;
         try
@@ -39,7 +40,7 @@ internal sealed partial class PdfDocumentReader
             boxes = [.. page.GetAnnotations()
                 .Where(a => a.HasNormalAppearance && a.Type is not (AnnotationType.Link or AnnotationType.Popup)
                             && (a.Flags & (AnnotationFlags.Hidden | AnnotationFlags.NoView | AnnotationFlags.Invisible)) == 0)
-                .Select(a => Clip(a.Rectangle, content))
+                .Select(a => a.Rectangle).Where(r => stamped?.Contains(r) != true).Select(r => Clip(r, content))
                 .Where(b => b.Width >= 3 && b.Height >= 3)
                 .Take(MaxOverlays)];
         }

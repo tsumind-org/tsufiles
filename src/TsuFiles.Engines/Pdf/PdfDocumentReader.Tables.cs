@@ -22,6 +22,9 @@ namespace TsuFiles.Engines.Pdf;
 
 internal sealed partial class PdfDocumentReader
 {
+    /// <summary>Shortest piece (points) of a rule: Word and FineReader draw a side of a cell in pieces, the corner by itself.</summary>
+    private const double MinPieceLength = 1;
+
     /// <summary>Space (points) above and below the text in a cell of a table read from a PDF.</summary>
     private const double CellMarginY = 1;
 
@@ -88,6 +91,9 @@ internal sealed partial class PdfDocumentReader
         /// <summary>Distance from a cell's left edge to its text in left-aligned cells (the PDF's cell padding).</summary>
         public double Padding { get; set; }
 
+        /// <summary>Distance from the text to a cell's right edge where it is less than <see cref="Padding"/> (full lines).</summary>
+        public double PaddingRight { get; set; }
+
         public string Text => string.Join(' ', Cells.SelectMany(c => c.Words).Select(w => w.Text));
     }
 
@@ -145,9 +151,9 @@ internal sealed partial class PdfDocumentReader
                     var thickness = Math.Max(0.25, path.LineWidth);
                     foreach (var (from, to) in lines)
                     {
-                        if (Math.Abs(from.Y - to.Y) <= 0.5 && Math.Abs(from.X - to.X) >= MinRuleLength)
+                        if (Math.Abs(from.Y - to.Y) <= 0.5 && Math.Abs(from.X - to.X) >= MinPieceLength)
                             rules.Add(new Rule(true, (from.Y + to.Y) / 2, Math.Min(from.X, to.X), Math.Max(from.X, to.X), thickness, stroke, dashed));
-                        else if (Math.Abs(from.X - to.X) <= 0.5 && Math.Abs(from.Y - to.Y) >= MinRuleLength)
+                        else if (Math.Abs(from.X - to.X) <= 0.5 && Math.Abs(from.Y - to.Y) >= MinPieceLength)
                             rules.Add(new Rule(false, (from.X + to.X) / 2, Math.Min(from.Y, to.Y), Math.Max(from.Y, to.Y), thickness, stroke, dashed));
                     }
                 }
@@ -161,15 +167,15 @@ internal sealed partial class PdfDocumentReader
                 var bottom = lines.Min(l => Math.Min(l.From.Y, l.To.Y));
                 var top = lines.Max(l => Math.Max(l.From.Y, l.To.Y));
                 var (width, height) = (right - left, top - bottom);
-                if (height <= MaxRuleThickness && width >= MinRuleLength && width > 2 * height)
+                if (height <= MaxRuleThickness && width >= MinPieceLength && width > 2 * height)
                     rules.Add(new Rule(true, (top + bottom) / 2, left, right, Math.Max(0.25, height), fill, false));
-                else if (width <= MaxRuleThickness && height >= MinRuleLength && height > 2 * width)
+                else if (width <= MaxRuleThickness && height >= MinPieceLength && height > 2 * width)
                     rules.Add(new Rule(false, (left + right) / 2, bottom, top, Math.Max(0.25, width), fill, false));
                 else if (width > MaxRuleThickness && height > MaxRuleThickness)
                     shades.Add((new PdfRectangle(left, bottom, right, top), fill));
             }
         }
-        return (JoinRules(rules), shades);
+        return (JoinRules(rules).Where(r => r.Length >= MinRuleLength).ToList(), shades);
     }
 
     private static bool IsWhite(string color) =>
@@ -569,6 +575,8 @@ internal sealed partial class PdfDocumentReader
         var table = new RuledTable(bounds, [.. xs], [.. ys], cells);
         var paddings = cells.Where(c => c.Words.Count > 0).Select(c => c.Words.Min(w => w.Left) - c.Bounds.Left).ToList();
         table.Padding = Math.Clamp(paddings.Min(), 1, 8);
+        table.PaddingRight = Math.Clamp(cells.Where(c => c.Words.Count > 0 && !c.Words[0].Recognized).Select(c => c.Bounds.Right - c.Words.Max(w => w.Right) - 0.3)
+            .DefaultIfEmpty(table.Padding).Min(), Math.Min(1, table.Padding), table.Padding);
         return table;
     }
 
@@ -612,17 +620,20 @@ internal sealed partial class PdfDocumentReader
         var grid = item.Table!;
         var padding = grid.Padding;
         var rules = Enumerable.Range(0, grid.Rows.Length - 1).Select(r => RowRule(grid, r)).ToArray();
-        var marginY = CellMarginsY(grid, rules);
+        // A table without rules keeps its rows where their text is.
+        var tops = grid.Layout && !HasRecognized(grid) ? RowTops(grid, lineRatio) : null;
+        var marginY = tops is null ? CellMarginsY(grid, rules) : 0;
         var table = new HTable
         {
             ColumnCount = grid.Columns.Length - 1,
             ColumnWidths = [.. grid.Columns.Zip(grid.Columns.Skip(1), (a, b) => Hwp(b - a))],
             Borders = HBorders.Empty,
-            CellMargin = new HInsets(Hwp(padding), Hwp(padding), Hwp(marginY), Hwp(marginY)),
+            CellMargin = new HInsets(Hwp(padding), Hwp(grid.PaddingRight), Hwp(marginY), Hwp(marginY)),
         };
         var containerWidth = item.ContainerRight - item.ContainerLeft;
         var center = (grid.Bounds.Left + grid.Bounds.Right) / 2;
-        if (Math.Abs(center - (item.ContainerLeft + item.ContainerRight) / 2) < Math.Max(6, containerWidth * 0.05) && grid.Bounds.Width < containerWidth * 0.9)
+        // Without rules the edges are the text's: the table starts where its text does.
+        if (tops is null && Math.Abs(center - (item.ContainerLeft + item.ContainerRight) / 2) < Math.Max(6, containerWidth * 0.05) && grid.Bounds.Width < containerWidth * 0.9)
             table.Align = HAlign.Center;
         else if (grid.Bounds.Left - item.ContainerLeft > 2 || item.HangsOut)
             table.Indent = Hwp(grid.Bounds.Left - item.ContainerLeft);
@@ -631,7 +642,7 @@ internal sealed partial class PdfDocumentReader
         {
             // Word sets a row at least this high plus the cells' top and bottom margins and the rule above it (measured
             // with Word 16: a 13.3 pt row of the PDF came out 16.1 pt, and a table of 23 rows ran onto a second page).
-            var height = grid.Rows[r] - grid.Rows[r + 1] - 2 * marginY - rules[r];
+            var height = tops is not null ? tops[r] - tops[r + 1] : grid.Rows[r] - grid.Rows[r + 1] - 2 * marginY - rules[r];
             table.Rows.Add(new HRow { Height = Hwp(Math.Max(1, height)) });
         }
         var noHeadings = new Dictionary<double, int>();
@@ -639,6 +650,13 @@ internal sealed partial class PdfDocumentReader
         // every row of a table of 7 pt figures taller than the PDF's, and the table ran over more pages (TG6).
         var sizes = grid.Cells.SelectMany(c => c.Words).Select(w => w.Size).ToList();
         var emptySize = sizes.Count > 0 ? sizes.Min() : 10;
+        // The lines of a column without rules stand on one centre over all its rows ("CỘNG HÒA …" in the first, the motto in the second).
+        var contents = grid.Cells.ToDictionary(c => c, c => c.Words.Count > 0 ? TextItems(c.Words, grid.Layout) : []);
+        if (tops is not null)
+        {
+            foreach (var column in grid.Cells.GroupBy(c => c.Column))
+                MarkCentredStacks(column.SelectMany(c => contents[c]).ToList());
+        }
         foreach (var cell in grid.Cells.OrderBy(c => c.Row).ThenBy(c => c.Column))
         {
             var hcell = new HCell
@@ -650,13 +668,13 @@ internal sealed partial class PdfDocumentReader
                 Fill = cell.Fill,
             };
             // Text and pictures from top to bottom as in the PDF; pictures side by side share a paragraph.
-            var (innerLeft, innerRight) = (cell.Bounds.Left + padding, cell.Bounds.Right - padding);
-            var texts = cell.Words.Count > 0 ? TextItems(cell.Words, grid.Layout) : [];
+            var (innerLeft, innerRight) = (cell.Bounds.Left + padding, cell.Bounds.Right - grid.PaddingRight);
+            var texts = contents[cell];
             if (grid.Cells.Count == 1)
                 texts = PartShortLines(texts, innerRight - innerLeft);
             if (grid.Separators.Count > 0)
                 AttachRules(texts, grid.Separators);
-            if (grid.Layout)
+            if (grid.Layout && tops is null)
                 MarkCentredStacks(texts);
             var items = texts.Concat(cell.Pictures).OrderByDescending(i => i.Top).ThenBy(i => i.Left).ToList();
             Item? previous = null;
@@ -686,7 +704,12 @@ internal sealed partial class PdfDocumentReader
                 AddAfterRule(hcell.Blocks, pictures, previous);
                 previous = row.MinBy(p => p.Bottom);
             }
-            if (items.Count > 0)
+            if (items.Count > 0 && tops is not null)
+            {
+                if (hcell.Blocks[0] is HParagraph start && tops[cell.Row] - BoxTop(items[0], lineRatio) is var lower and > 0.5)
+                    start.Format = start.Format with { Before = Hwp(lower) };
+            }
+            else if (items.Count > 0)
                 hcell.VerticalAlign = VerticalAlign(cell, items);
             else
                 hcell.Blocks.Add(EmptyCellParagraph(emptySize));

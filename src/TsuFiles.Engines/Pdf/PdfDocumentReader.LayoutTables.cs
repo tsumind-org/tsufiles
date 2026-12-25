@@ -62,6 +62,7 @@ internal sealed partial class PdfDocumentReader
         var (areaLeft, areaRight) = (text.Min(i => i.Left), text.Max(i => i.Right));
         var bands = new List<Band>();
         var used = new HashSet<Item>();
+        var skipped = new List<Band>();
         foreach (var seed in text.OrderByDescending(i => i.Top))
         {
             if (used.Contains(seed))
@@ -84,7 +85,11 @@ internal sealed partial class PdfDocumentReader
                 continue;
             var gaps = ColumnGaps(members);
             if (CentredLine(members, areaLeft, areaRight) && !(bands.Count > 0 && StacksUnder(new Band(members, gaps, top, bottom), bands[^1])))
+            {
+                if (gaps.Count > 0 && Columns(members, gaps).All(c => c.Count > 0))
+                    skipped.Add(new Band(members, gaps, top, bottom));
                 continue;
+            }
             if (gaps.Count == 0)
                 continue;
             // Every column holds text: a paragraph and a word far to its right on another line are no block.
@@ -97,6 +102,15 @@ internal sealed partial class PdfDocumentReader
             foreach (var member in members)
                 used.Add(member);
             bands.Add(new Band(members, gaps, top, bottom));
+        }
+        // The first line of two headings side by side is in the middle of the page as well: it goes with the lines under it.
+        foreach (var band in skipped.AsEnumerable().Reverse())
+        {
+            var next = bands.Where(b => b.Top < band.Bottom + 0.3 * band.Members[0].Size).MaxBy(b => b.Top);
+            if (next is null || band.Members.Any(used.Contains) || !StacksUnder(next, band))
+                continue;
+            used.UnionWith(band.Members);
+            bands.Add(band);
         }
         if (bands.Count == 0)
             return [];
@@ -115,7 +129,20 @@ internal sealed partial class PdfDocumentReader
             if (close && band.Gaps.Count > previous!.Gaps.Count && Reduced(previous.Gaps, band) is { } reduced)
                 band.Gaps = reduced;
             if (close && previous!.Gaps.Count == band.Gaps.Count && Compatible(previous.Gaps, band.Gaps))
-                last!.Add(band);
+            {
+                // Two lines of the same headings, right under each other: one row, as their writer has it.
+                if (previous.Bottom - band.Top < 0.7 * band.Members.Max(m => m.Size) && !IsRecognized(band.Members[0]) && StacksUnder(band, previous))
+                {
+                    previous.Gaps = previous.Gaps.Zip(band.Gaps, (a, b) => (Math.Max(a.Start, b.Start), Math.Min(a.End, b.End))).ToList();
+                    previous.Members.AddRange(band.Members);
+                    previous.Bottom = Math.Min(previous.Bottom, band.Bottom);
+                    bands.Remove(band);
+                }
+                else
+                {
+                    last!.Add(band);
+                }
+            }
             else if (previous is not null && Absorb(previous, band, others) is { } absorbed)
             {
                 // The list of recipients goes on between the "Nơi nhận:" band and the band of the signer's name: it is
@@ -164,6 +191,21 @@ internal sealed partial class PdfDocumentReader
             }
         }
 
+        // Pictures side by side right under a table, one in each of at least two columns (QR codes under their captions).
+        foreach (var last in groups.Select(g => g[^1]))
+        {
+            var size = last.Members.Max(m => m.Size);
+            var under = pictures.Where(p => p.Top <= last.Bottom + 0.5 * size && p.Top >= last.Bottom - 3 * size
+                                            && !last.Gaps.Any(g => p.Left < g.Start && p.Right > g.End)).ToList();
+            var columns = under.Select(p => last.Gaps.Count(g => (p.Left + p.Right) / 2 >= (g.Start + g.End) / 2)).ToList();
+            if (under.Count < 2 || columns.Distinct().Count() != under.Count || under.Skip(1).Any(p => !SideBySide(under[0], p)))
+                continue;
+            var foot = under.Min(p => p.Bottom);
+            if (text.Any(t => !last.Members.Contains(t) && Overlap(t, last.Bottom, foot) > 0))
+                continue;
+            last.Bottom = foot;
+        }
+
         var tables = new List<RuledTable>();
         foreach (var group in groups)
         {
@@ -204,7 +246,15 @@ internal sealed partial class PdfDocumentReader
         // Right under the band (2.5 em), or filling the room its column left free while the others went on (the
         // signer's name under the space for the signature, beside the list of recipients).
         var columnBottom = band.Members.Where(m => gaps.Count(g => m.Left >= (g.Start + g.End) / 2) == column).Select(m => m.Bottom).DefaultIfEmpty(band.Bottom).Min();
-        if (band.Bottom - next.Top > 2.5 * next.Size && columnBottom - band.Bottom < 2 * next.Size)
+        // The name under the signer's title, on its centre: the room between them is the signature's.
+        var above = band.Members.Where(m => gaps.Count(g => m.Left >= (g.Start + g.End) / 2) == column).ToList();
+        // A title in the middle of the text area under the heading ("GIẤY MỜI") is the page's, not the column's.
+        if (above.Count > 0 && next.Lines.Count == 1 && Math.Abs(next.Left + next.Right - areaLeft - areaRight) / 2 <= next.Size
+            && Math.Abs(above.Min(m => m.Left) + above.Max(m => m.Right) - next.Left - next.Right) / 2 > 2 * next.Size)
+            return null;
+        var signer = column > 0 && next.Lines.Count == 1 && above.Count > 0
+            && Math.Abs(above.Min(m => m.Left) + above.Max(m => m.Right) - next.Left - next.Right) / 2 <= 0.5 * next.Size;
+        if (!signer && band.Bottom - next.Top > 2.5 * next.Size && columnBottom - band.Bottom < 2 * next.Size)
             return null;
         var narrowed = gaps.ToList();
         if (column > 0 && next.Left < gaps[column - 1].End)
@@ -267,7 +317,11 @@ internal sealed partial class PdfDocumentReader
     private static List<(double Start, double End)> ColumnGaps(List<Item> members)
     {
         var spans = members.Select(m => (m.Left, m.Right)).OrderBy(s => s.Left).ToList();
-        var minimum = Math.Max(12, 1.5 * members.Max(m => m.Size));
+        var size = members.Max(m => m.Size);
+        // The national motto, or two blocks of several lines each, stand closer than the parts of a line do.
+        var minimum = members.Any(m => StartsMotto(m.Lines[0].Words, 0)) ? 4
+            : members.Count(m => m.Lines.Count >= 2) >= 2 ? Math.Max(12, 1.2 * size)
+            : Math.Max(12, 1.5 * size);
         var gaps = new List<(double, double)>();
         var reach = spans[0].Right;
         foreach (var (left, right) in spans.Skip(1))
