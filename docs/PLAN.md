@@ -898,7 +898,9 @@ bị ống lệnh từ chối ⇒ buộc dừng app; thẻ "Đã có bản mới
 - [ ] (bản sau, mức thấp) Trang `/Rotate 90`, `270`: số đóng dấu vẫn là ảnh; mảng rất lớn trong trường ký dùng lại ở nhiều trang chưa có trần chung cả tệp (1 MB, 60 trang: 12,7 giây);
       `Gutters` hết bộ nhớ khi ma trận trang cỡ 1e300 (có từ trước); trang 40.000 từ đọc quá 140 giây (chưa so bản cũ)
 - [ ] (có từ trước, bản sau) Chế độ giữ nguyên bố cục (`PdfHiddenText`), ghép và nén PDF vẫn mở tệp bằng PDFsharp nên cùng nguy cơ tràn ngăn xếp với tệp dựng cố ý: chặn độ sâu trước khi mở
-- [ ] Thẻ `v26.12.2601` ⇒ bản nháp: đủ 9 tệp, băm khớp, `gh attestation verify` (provenance, SBOM), VirusTotal, chuyển thử 11 mẫu TG7 + 4 bản scan bằng bản di động
+- [x] (26/12, `2ff2139d`) Thẻ `v26.12.2601` ⇒ bản nháp đủ 9 tệp, băm khớp, `gh attestation verify` (provenance, SBOM) ĐẠT cả 4 gói, VirusTotal 0/74 cả 5 tệp. Bản di động của bản nháp:
+      11 mẫu TG7 ra `document.xml` giống từng byte bản đã đo, 11/11 đúng số trang; 4 bản scan đúng số trang (113 4/4, 49/2026 7/7, 64-l 1/1, 30 76/76). Dòng lệnh qua proxy chặn hết: 5 tệp
+      (md, csv, html có ảnh web, yaml), 0 yêu cầu mạng, YAML tự tham chiếu bị từ chối. Chưa mở app để đo proxy: mã mạng không đổi so với 26.12.2401
 - [ ] 👤 cho phép bật menu Explorer Windows 11 một lần từ bản dựng mới (cài gói MSIX vào máy chủ dự án; gói nay mang giờ cố định, chưa thử cài thật)
 - [ ] 👤 ký 2 tệp SHA256SUMS; kiểm chữ ký rồi Publish
 - [ ] Sau Publish: `phien-ban.json` (`moiNhat` 10), Scoop, bản kê github + scoop, `/download/`, phiếu `WEB`, thử cập nhật từ 26.12.2401
