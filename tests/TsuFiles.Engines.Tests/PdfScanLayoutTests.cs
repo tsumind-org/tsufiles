@@ -698,4 +698,45 @@ public class PdfScanLayoutTests(EngineFixture fx) : IClassFixture<EngineFixture>
         Assert.Equal(expected, string.Join(' ', table.Rows[1].Cells.Select(c => Text(c.Blocks))));
         Assert.Equal("", Text(blocks.Where(b => b is not HTable))); // what was read there is not left beside the table
     }
+
+    /// <summary>
+    /// A page made of nothing but slanted strokes, whose boxes lie over each other: cutting each out on its own cost the
+    /// page again for every one of them.
+    /// </summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_page_full_of_strokes_is_kept_as_one_picture(bool coloured)
+    {
+        var folder = fx.NewFolder();
+        using var bitmap = new SKBitmap(595 * Scale, 842 * Scale);
+        using (var canvas = new SKCanvas(bitmap))
+        {
+            canvas.Clear(SKColors.White);
+            using var ink = new SKPaint { Color = coloured ? new SKColor(215, 35, 35) : new SKColor(35, 35, 35), StrokeWidth = 9, IsAntialias = false };
+            // Black marks are at most 330 pt across, coloured ones as large as the page.
+            var (size, step) = coloured ? (500, 32) : (250, 32);
+            for (var top = 20; top + size < 822; top += size + 20)
+            {
+                for (var left = 20; left + size < 575; left += size + 20)
+                {
+                    for (var i = -size + 60; i <= size - 60; i += step)
+                    {
+                        canvas.DrawLine((left + Math.Max(0, i)) * Scale, (top + Math.Max(0, -i)) * Scale,
+                            (left + Math.Min(size, size + i)) * Scale, (top + Math.Min(size, size - i)) * Scale, ink);
+                    }
+                }
+            }
+        }
+        var pdf = new PdfBuilder().NewPage();
+        pdf.Picture(SavePng(bitmap, folder, "strokes.png"), 0, 0, 595, 842);
+        pdf.Invisible("Noi nhan", 12, pdf.Font(), 70, 835);
+        var media = Path.Combine(fx.NewFolder(), "media");
+
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        PdfDocumentReader.ReadWithOcrLayer(pdf.Save(Path.Combine(folder, "strokes.pdf")), media, layout: true);
+
+        var pictures = Directory.GetFiles(media, "*.png");
+        Assert.True(pictures.Length == 1, $"{pictures.Length} pictures in {watch.ElapsedMilliseconds} ms");
+    }
 }

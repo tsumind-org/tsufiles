@@ -29,6 +29,9 @@
 
 ## Hàng đợi task (làm từ trên xuống)
 
+- [x] 26/12: **TG6 trần chi phí cắt hình ở trang scan** (nhánh `fix/tg6-tran-hinh-cat`), chi tiết ở PLAN R10. Chưa phát hành, gom vào bản kế. Đóng phiếu HD-0259 và KN-0074.
+      Rà định kỳ: vi phạm còn lại vẫn là Pillow GHSA-rr9w-vmjp-9cg9, 26/12 chưa có bản vá (13.0.0 là bản mới nhất). Đo đối chứng: chép `tsft\app2401` rồi chỉ thay `TsuFiles.Engines.dll`
+      (`tsft\app` còn `TsuFiles.Core` 26.12.2301, không chạy được với DLL mới). TIẾP: `build_repeatable` (C1 silver) hoặc mục còn của TG5.
 - [x] 24/12: **ĐÃ PHÁT HÀNH `26.12.2401`** (BuildNumber 9, `required`), PLAN R10. Chữ ký 2/2 hợp lệ theo khoá chính; bản kê `github` + `scoop` = 26.12.2401; `/download/` hiện đúng bản; thử thật từ 26.12.2301 qua modal bắt buộc ĐẠT (run 51435970381); phiếu WEB-0047. Dọn build: ~5,16 GB. Thẻ + bản nháp `v26.12.2302` bỏ: KHÔNG ký, không Publish.
 - [ ] 24/12: **Dời thư mục repo** (HD-0254): chờ 👤 đóng phiên tsufiles, phiên điều phối dời.
 - [x] 23/12 (tối): **Phase URL1** (HD-0245): trang website dùng đường dẫn tiếng Anh, 20 dạng đường dẫn cũ 301 thẳng (nguồn `website/src/lib/duong-dan-cu.mjs`), `/bao-mat/` gộp vào `/security/`. App trỏ địa chỉ mới từ bản phát hành kế.

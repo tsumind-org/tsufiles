@@ -63,9 +63,12 @@ internal sealed partial class PdfDocumentReader
         // "CÔNG VĂN ĐẾN" stamp with its handwritten number) and goes with the picture; black words across it stay text.
         var marks = new List<Item>();
         var figures = diagrams.Concat(stamps).ToList();
-        var black = ScanRules.BlackMarks(bitmap, content.Width, content.Height, paperRules)
-            .Where(b => figures.All(f => Intersection(f, b) <= 0)).ToList();
-        foreach (var colour in ScanRules.Marks(bitmap, content.Width, content.Height))
+        var black = Bounded(ScanRules.BlackMarks(bitmap, content.Width, content.Height, paperRules)
+            .Where(b => figures.All(f => Intersection(f, b) <= 0)).ToList(), content);
+        // Read once: Pixels copies the whole page each time.
+        var source = new Lazy<SKColor[]>(() => original.Pixels);
+        var cleaned = new Lazy<SKColor[]>(() => bitmap.Pixels);
+        foreach (var colour in Bounded(ScanRules.Marks(bitmap, content.Width, content.Height), content))
         {
             if (figures.Any(f => Intersection(f, colour) >= 0.5 * Area(colour)))
                 continue;
@@ -76,7 +79,7 @@ internal sealed partial class PdfDocumentReader
                 bounds = Union(bounds, part);
                 black.Remove(part);
             }
-            if (CropMark(original, bitmap, bounds, content) is not { } path)
+            if (CropMark(original, source.Value, cleaned.Value, bounds, content) is not { } path)
                 continue;
             marks.Add(new Item { PicturePath = path, PictureBounds = bounds, IsMark = true });
             for (var i = 0; i < words.Count; i++)
@@ -93,15 +96,26 @@ internal sealed partial class PdfDocumentReader
         foreach (var bounds in black)
         {
             var free = words.All(w => Intersection(bounds, new PdfRectangle(w.Left, w.Bottom, w.Right, w.Top)) <= 0);
-            if (CropMark(original, bitmap, bounds, content, paper: free) is { } path)
+            if (CropMark(original, source.Value, cleaned.Value, bounds, content, paper: free) is { } path)
                 marks.Add(new Item { PicturePath = path, PictureBounds = bounds, IsMark = true });
         }
         List<Item> Whole(List<PdfRectangle> boxes) => boxes.Select(b => Grown(b, 2))
-            .Select(b => new Item { PicturePath = CropMark(original, original, b, content, paper: true), PictureBounds = b })
+            .Select(b => new Item { PicturePath = CropMark(original, source.Value, source.Value, b, content, paper: true), PictureBounds = b })
             .Where(i => i.PicturePath is not null).ToList();
         marks.AddRange(Whole(stamps));
         return (rules, marks, Whole(diagrams));
     }
+
+    /// <summary>Most marks cut out of a page one by one, and most they may cover together (in pages).</summary>
+    private const int MaxMarks = 100;
+    private const double MaxMarkPages = 1.5;
+
+    /// <summary>
+    /// The marks as they are or, when there are too many or they lie over each other again and again (a page of slanted
+    /// strokes), one that takes them all: nothing is lost, and the page costs one picture rather than one per stroke.
+    /// </summary>
+    private static List<PdfRectangle> Bounded(List<PdfRectangle> marks, PageContent content) =>
+        marks.Count > MaxMarks || marks.Sum(Area) > MaxMarkPages * content.Width * content.Height ? [marks.Aggregate(Union)] : marks;
 
     /// <summary>A tiny recognized word inside the box of a much larger one: accents or feet of its letters, read once more.</summary>
     private static bool IsPartOfPrint(List<TextWord> words, int index)
@@ -265,11 +279,11 @@ internal sealed partial class PdfDocumentReader
 
     /// <summary>
     /// A seal or signature cut out of the scan (PNG): its coloured ink and the dark ink of no recognized word (a black
-    /// signature), on transparent paper. <paramref name="cleaned"/> is the scan with the recognized words painted out:
-    /// where it differs from <paramref name="page"/> in neutral ink, a black word was, which stays text.
+    /// signature), on transparent paper. <paramref name="after"/> are the scan's pixels with the recognized words painted out:
+    /// where they differ from <paramref name="source"/> in neutral ink, a black word was, which stays text.
     /// </summary>
     /// <param name="paper">White paper instead of transparent.</param>
-    private string? CropMark(SKBitmap page, SKBitmap cleaned, PdfRectangle bounds, PageContent content, bool paper = false)
+    private string? CropMark(SKBitmap page, SKColor[] source, SKColor[] after, PdfRectangle bounds, PageContent content, bool paper = false)
     {
         var scaleX = page.Width / content.Width;
         var scaleY = page.Height / content.Height;
@@ -280,8 +294,6 @@ internal sealed partial class PdfDocumentReader
         if (rect.Width < 4 || rect.Height < 4)
             return null;
         using var part = new SKBitmap(rect.Width, rect.Height, SKColorType.Rgba8888, SKAlphaType.Unpremul);
-        var source = page.Pixels;
-        var after = cleaned.Pixels;
         var pixels = new SKColor[rect.Width * rect.Height];
         for (var y = 0; y < rect.Height; y++)
         {

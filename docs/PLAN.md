@@ -878,7 +878,9 @@ bị ống lệnh từ chối ⇒ buộc dừng app; thẻ "Đã có bản mới
 **R10 - Bản 26.12.2401** (thay 26.12.2302, chỉ dừng ở bản nháp) (TG6: mất chữ dưới con dấu, hình đen trắng; URL1, nhãn DT3; 23/12/2026):
 - [x] PR chuẩn bị (BuildNumber 9, CHANGELOG mức `required`: bản trước mất chữ dưới con dấu)
 - [x] Rà độc lập trước thẻ: chặn `FreeFrames` ở 2.000 đường kẻ (trang A4 toàn vạch ngắn từng tốn 26 giây CPU); sửa câu chữ nghiêng sai trong CHANGELOG
-- [ ] (bản sau, mức thấp) `CropMark` chép cả trang cho mỗi hình cắt và số hình đen không có trần: trang dựng cố ý nhiều mảng đen sẽ chậm
+- [x] (26/12, bản sau, mức thấp) `CropMark` chép cả trang cho mỗi hình cắt và số hình không có trần: trang dựng toàn nét chéo tốn ~16 giây, ra 28-54 ảnh chồng nhau.
+      Nay điểm ảnh trang chỉ đọc một lần; quá 100 hình hoặc khung chồng quá 1,5 trang thì gộp thành một ảnh (`Bounded`), không mất nét. 4 bản scan mẫu (113, 30, 49/2026, 64-l):
+      `document.xml` và mọi ảnh giống từng byte bản 26.12.2401. Test `A_page_full_of_strokes_is_kept_as_one_picture`
 - [x] (24/12) Bản nháp 26.12.2302: băm, chứng thực, VirusTotal 0/74 đạt; số trang Word 113 4/4, 49/2026 7/7, 64-l 1/1. KHÔNG phát hành: văn bản 30 (76 trang) hỏng 2/3 lần
       chạy, không xoá được `p2.png`. `SKBitmap.Decode(đường dẫn)` mở tệp bằng handle mà `tesseract.exe` của trang khác thừa kế (thử riêng trên Windows: 8/8 lần không xoá được,
       đọc qua bộ nhớ .NET 0/8); lỗi có từ #330, tức mọi bản từ 26.12.1601
@@ -1030,7 +1032,7 @@ Nghiệm thu: mọi đường dẫn cũ trả 301 đúng trang mới trên produ
 | C1 | OpenSSF Best Practices | đạt passing 100% (16719), silver 13% ⇒ silver; `homepage_url` sửa sang `files.tsumind.com` 03/12 | `docs/best-practices.md` + `.json` | silver 31/03/2027 | agent (👤 đăng nhập) |
 | C2 | OpenSSF Scorecard | đạt 7.7 (03/12); Fuzzing/Maintained có lý do `THREAT_MODEL.md` 6.1; Branch-Protection chờ ruleset ADR-0011 | `.github/workflows/scorecard.yml` | giữ >= 7 | agent |
 | C3 | Chứng thực bản phát hành (provenance + SBOM) | đã có trong `release.yml` (`attest-build-provenance`, `attest-sbom`); kiểm `gh attestation verify` ở bản phát hành kế | `docs/vi/PHAT-HANH.md` | bản phát hành kế | agent (CI) |
-| C4 | Microsoft Store (Partner Center + IARC) | chưa (chỉ đường miễn phí) - một tài khoản Partner Center chung cả hệ (👤, `CERTIFICATION.md` v1.1.0); 👤 chốt 03/12: lên Store CHỈ khi đăng ký miễn phí (tài khoản cá nhân; đối chiếu phí lúc đăng ký), có phí ⇒ không áp dụng. Sau khi Windows đạt cổng ADR-0009 2.3 | `docs/certification/microsoft-store.md` (lập khi soạn) | sau winget | 👤 tài khoản + agent soạn/điền |
+| C4 | Microsoft Store (Partner Center + IARC) | chưa nộp - đã có tài khoản Partner Center chung cả hệ, 0 đồng (24/12, KN-0074), không mở thêm; MSIX dùng `Publisher` ghi ở phiếu KN-0074, `Identity Name` do Partner Center cấp, chỉ giữ tên khi sắp nộp (hết hiệu lực sau 3 tháng). Sau khi Windows đạt cổng ADR-0009 2.3 | `docs/certification/microsoft-store.md` (lập khi soạn) | sau winget | agent soạn/điền, 👤 nộp |
 | C5 | winget / Scoop | Scoop đạt (`tsumind-org/scoop-bucket`, gói `tsudev-files`); winget chưa có trong `winget-pkgs` - chờ 👤 `WINGET_TOKEN` | `docs/ARCHITECTURE.md` (thứ tự nền tảng), repo `tsumind-org/scoop-bucket` | bản phát hành kế | agent (CI) |
 | C6 | Ký mã Windows (chỉ SignPath Foundation, `CERTIFICATION.md` 2.1) | chưa đủ điều kiện (đo 01/12: 1/6) | phiếu `20261125-02` mục 5 | đo lại đầu 01/2027 | 👤 |
 | C7 | Microsoft WDSI báo nhầm | đạt 0/74 bản 2.4.1-vn.1 (25/11); quét mỗi bản qua job `virustotal` | `docs/store/antivirus.md` | mỗi bản | agent (👤 đăng nhập) |
