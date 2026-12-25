@@ -438,7 +438,7 @@ vẫn cần Microsoft Office đã cài (`Office/MicrosoftOfficeConverter.cs`, CO
       `style:print` có `grid`); lề theo `pageMargins` / LEFT..BOTTOMMARGIN + SETUP / page-layout ODS (lề trái + phải tối đa 2/3 khổ giấy, mỗi lề
       kẹp 0-3 in). CSV/TSV không có thiết lập in ⇒ giữ lưới xám nhạt + lề 8 mm cho dễ đọc. XLS + ODS nay cũng đọc khổ ngang, tỉ lệ, số trang
       đầu. Test `SheetPrintSetupTests` (19)
-- [ ] Bảng tính: chênh lệch còn lại với Excel - ghi chú cũ "Excel 15 trang, ta 96" bị ĐẢO: dòng log là `chuẩn/ta`, Excel in **96** trang,
+- [ ] ⏸ (chờ mẫu: bộ đo mất cùng ổ SSD 22/12/2026) Bảng tính: chênh lệch còn lại với Excel - ghi chú cũ "Excel 15 trang, ta 96" bị ĐẢO: dòng log là `chuẩn/ta`, Excel in **96** trang,
       ta 15. Phần thu hồi còn thiếu chủ yếu do bản chuẩn: Excel in 100% khổ dọc nên cắt cột qua nhiều trang và cắt đôi chữ ở biên ("Núi Cấ" |
       "m", "ĐẾN 0" | "1/10/2026"), lặp tiêu đề in trên mỗi trang; ta co vừa bề ngang nên chữ trọn (chủ ý của `SheetDocument`). Máy đo gọi
       `rhwp.exe` từ WSL đôi khi thoát 1 (chạy tay cùng HWPX thì được) ⇒ đo từng tệp, thử lại 3 lần. Chữ tràn sang ô trống bên cạnh: chưa gặp
@@ -451,7 +451,7 @@ vẫn cần Microsoft Office đã cài (`Office/MicrosoftOfficeConverter.cs`, CO
       `2.370` / `3,0`, `NumberFormatter` in `2,370` / `3.0` ("Báo cáo An Lợi" 0,891). Đã sửa: `SheetDocument.Shown` in số theo dấu tiếng Việt
       (cố định, không đọc vùng Windows) khi dựng tài liệu; chữ ô trong bộ đọc + CSV giữ dấu bất biến; chữ tệp mang theo (ODS, trường CSV) giữ
       nguyên. Test `SheetNumberTests` (#313)
-- [ ] **Độ rộng chữ tiếng Việt cho rhwp**: đưa bảng độ rộng phông thật (đọc từ tệp phông máy) vào HWPX hoặc bù khoảng chữ theo phông,
+- [ ] ⏸ (chờ mẫu: bộ đo mất cùng ổ SSD 22/12/2026) **Độ rộng chữ tiếng Việt cho rhwp**: đưa bảng độ rộng phông thật (đọc từ tệp phông máy) vào HWPX hoặc bù khoảng chữ theo phông,
       mục tiêu cùng số trang >= 18/20 và F1 > 0,6 trên bộ đo trên
 - [x] (15/12) **Văn bản hành chính DOCX qua rhwp - bố cục** (đo lại bộ 12 DOCX bằng `rhwp.exe` Windows, F1 nét mực chấm bằng pdfium):
       bù khoảng chữ có sẵn đã đủ cho chữ Việt dựng sẵn (lớp chữ >= 0,995), F1 thấp do LỆCH DỌC/NGẮT DÒNG. Đã sửa: (a) `secPr` vào đoạn neo
@@ -508,7 +508,7 @@ vẫn cần Microsoft Office đã cài (`Office/MicrosoftOfficeConverter.cs`, CO
       `Absorb`. Cả ba test đỏ khi bỏ phần mã tương ứng. F1 trước → sau: TTr1604 0,279 → 0,330; CV_Y 0,465 → **0,444**; công văn ANM 0,602 → 0,610;
       tờ trình 0,766 → 0,765; thông báo VHVN 0,260 → 0,272; số trang 5/5. CV_Y giảm điểm dù cấu trúc đúng hơn: "Kính gửi" lệch +10 → +5 pt,
       nhưng cuối trang 1 từ +0,5 thành -5 pt (trước đó hai sai lệch bù nhau)
-- [ ] PDF → DOCX: CV_Y còn lệch +5 pt ở "Kính gửi" và -5 pt cuối trang 1 (PDF in co ~0,986: chữ 14,3 pt thành 14,5; "nhân dân" lọt thêm một chữ)
+- [ ] ⏸ (chờ mẫu: bộ đo mất cùng ổ SSD 22/12/2026) PDF → DOCX: CV_Y còn lệch +5 pt ở "Kính gửi" và -5 pt cuối trang 1 (PDF in co ~0,986: chữ 14,3 pt thành 14,5; "nhân dân" lọt thêm một chữ)
 - [x] (17/12 đêm) **PDF → XLSX đo trên 3 PDF bảng thật có lớp chữ** (so từng ô với bảng PyMuPDF đọc từ bản gốc, số so theo giá trị): sao kê 2 trang ghép
       thành MỘT bảng 27 × 10 (19 + 8 hàng), 225/225 ô khớp; danh sách đơn vị 58/58; báo cáo ngày 25 × 25, 310 ô, không ô nào sai (10 ô gộp đúng).
       Không số dài > 15 chữ số hay số 0 ở đầu nào bị đổi thành số. Không phải sửa mã. Giới hạn: chỉ một mẫu nhiều trang, 2 trang, không lặp tiêu đề
