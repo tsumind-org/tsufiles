@@ -134,5 +134,8 @@
 - Dựng bằng `-p:ContinuousIntegrationBuild=true` (CI tự bật qua `GITHUB_ACTIONS`; dựng cục bộ phải truyền cờ này).
 - Hai lần dựng cùng commit, **cùng thư mục, cùng bộ công cụ** (`global.json`, `RestoreLockedMode`) cho 294/294 tệp giống từng byte (đo 17/12/2026,
   publish win-x64 R2R).
+- CI tự kiểm (`.github/workflows/dung-lap-lai.yml`, hằng tháng và khi đổi script dựng): hai runner riêng chạy `build-installer.ps1` trên cùng commit rồi so băm từng tệp của app,
+  chương trình Setup và `setup.exe` hoàn chỉnh. Đo 26/12/2026: 336/336 tệp giống. Trước đó `FileeExplorerMenu.msix` lệch 8 byte giờ đóng gói, kéo theo `setup.exe`;
+  `make-explorer-package.cs` nay ghi giờ cố định 01/01/1980. Tệp zip portable không so: zip ghi giờ sửa của từng tệp.
 - Khác thư mục thì `TsuFiles.dll` của app lệch 53 byte (đường dẫn PDB tuyệt đối do bước biên dịch XAML của Avalonia ghi lại sau Roslyn) và `TsuFiles.pdb`
   lệch. `PathMap` và `DebugType=embedded` đều không tới được bước đó. Người dựng lại để so sánh phải dùng cùng đường dẫn thư mục với bản đối chiếu (bản CI dựng ở `$GITHUB_WORKSPACE`).

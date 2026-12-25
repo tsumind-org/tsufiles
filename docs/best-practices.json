@@ -280,6 +280,10 @@
    "Met",
    "A single MSBuild solution with explicit project references (TsuFiles.slnx)."
   ],
+  "build_repeatable": [
+   "Met",
+   "The release build (build/build-installer.ps1) run twice on the same commit, on two separate CI machines, gives identical files: every file of the app, the Setup program and the finished installer are compared by SHA-256, and the check fails when one differs. It runs monthly and whenever the build scripts change: https://github.com/tsumind-org/tsufiles/blob/main/.github/workflows/dung-lap-lai.yml. The conditions (same tool versions, same folder path) are in https://github.com/tsumind-org/tsufiles/blob/main/docs/vi/PHAT-HANH.md"
+  ],
   "build_standard_variables": [
    "Met",
    "The .NET projects build with MSBuild, which has no C compiler step. The only native code, the Explorer menu DLL, is compiled by build/build-explorer-menu.ps1, which passes CFLAGS and LDFLAGS from the environment to the compiler after its own flags: https://github.com/tsumind-org/tsufiles/blob/main/build/build-explorer-menu.ps1"
