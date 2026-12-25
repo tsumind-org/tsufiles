@@ -894,6 +894,9 @@ bị ống lệnh từ chối ⇒ buộc dừng app; thẻ "Đã có bản mới
 - [x] PR chuẩn bị (BuildNumber 10, CHANGELOG mức `required`: bản trước ghi sai giá trị số trong Excel)
 - [x] (26/12) Rà độc lập trước thẻ: lượt 1 KHÔNG ĐẠT (2 lỗi chặn đều do #423: PDF có mảng lồng sâu làm tắt cả tiến trình, con dấu mất khi trường ngày nằm trong khung của nó; cùng 6 lỗi nhẹ
       hơn ở chú thích, giải nén, tốc độ, địa chỉ mạng bị hiểu là số). Đã sửa cả, mỗi lỗi có test; 11 mẫu TG7 ra `document.xml` giống từng byte bản đã đo
+- [x] (26/12) Rà độc lập lượt 2: ĐẠT. Sửa thêm số tiền tỷ tròn (`1.200.000.000`) bị coi là địa chỉ mạng
+- [ ] (bản sau, mức thấp) Trang `/Rotate 90`, `270`: số đóng dấu vẫn là ảnh; mảng rất lớn trong trường ký dùng lại ở nhiều trang chưa có trần chung cả tệp (1 MB, 60 trang: 12,7 giây);
+      `Gutters` hết bộ nhớ khi ma trận trang cỡ 1e300 (có từ trước); trang 40.000 từ đọc quá 140 giây (chưa so bản cũ)
 - [ ] (có từ trước, bản sau) Chế độ giữ nguyên bố cục (`PdfHiddenText`), ghép và nén PDF vẫn mở tệp bằng PDFsharp nên cùng nguy cơ tràn ngăn xếp với tệp dựng cố ý: chặn độ sâu trước khi mở
 - [ ] Thẻ `v26.12.2601` ⇒ bản nháp: đủ 9 tệp, băm khớp, `gh attestation verify` (provenance, SBOM), VirusTotal, chuyển thử 11 mẫu TG7 + 4 bản scan bằng bản di động
 - [ ] 👤 cho phép bật menu Explorer Windows 11 một lần từ bản dựng mới (cài gói MSIX vào máy chủ dự án; gói nay mang giờ cố định, chưa thử cài thật)

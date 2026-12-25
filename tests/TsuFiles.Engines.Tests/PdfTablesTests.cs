@@ -252,5 +252,6 @@ public class PdfTablesTests(EngineFixture fx) : IClassFixture<EngineFixture>
 
         Assert.Equal(PdfTablesConverter.Grouping.Unknown, grouping);
         Assert.Equal(PdfTablesConverter.Grouping.Dots, PdfTablesConverter.GroupingOf(["1.200.000"]));
+        Assert.Equal(PdfTablesConverter.Grouping.Dots, PdfTablesConverter.GroupingOf(["1.200.000.000"]));
     }
 }
