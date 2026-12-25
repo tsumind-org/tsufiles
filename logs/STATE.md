@@ -31,7 +31,9 @@
 
 - [x] 26/12: **Phase TG7** (#423): PDF có lớp chữ sang Word, 11/11 mẫu đúng số trang (trước 8/11), F1 tăng ở mọi tệp; bảng số ở PLAN TG7. Sửa thêm: giá `36.000` vào Excel
       thành 36, ghi đè XLSX/ODS báo lỗi. Đo nhanh: `~/.cache/tsufiles-do/vong7.sh <ra>` (~1,5 phút), bản scan `scan7.sh`, XLSX `oxlsx7.py`. Dọn build: CHƯA (0,95 GB, công cụ giữ thư mục ghi dưới 120 phút), chạy lại ở cuối R11.
-- [ ] ⚡ TIẾP THEO (26/12): **R11** bản `26.12.2601` (BuildNumber 10, `required`), checklist ở PLAN R11: thẻ, bản nháp, rồi chờ 👤 ký 2 tệp SHA256SUMS. Theo phiếu `logs/handover/20261226_BG-0034_tg7-pdf-sang-word-mau-moi.md` mục 2.2.
+- [ ] ⚡ TIẾP THEO (26/12): **R11** bản `26.12.2601`: bản nháp đã kiểm ĐẠT (PLAN R11). Chờ 👤 ký 2 tệp: `tools/sign-checksums-vn.sh ~/.cache/tsufiles-do/nhap-2601/*SHA256SUMS*.txt`; sau đó agent tải `.sig` lên, kiểm chữ ký,
+      Publish, `phien-ban.json`, Scoop, bản kê, phiếu `WEB`, thử cập nhật từ 26.12.2401. Chờ 👤 cho phép cài thử gói menu Explorer.
+- [ ] Phiếu HD-0286 (hạn 01/03/2027): `tools/deploy-website.sh` lấy token qua `tsu-kv` thay cho đọc tệp.
       Chủ dự án yêu cầu làm liên tục đến khi hoàn thành.
 - [x] 26/12: **C1 `build_repeatable`** (#420): workflow "Dựng lặp lại" so hai lần dựng trên hai máy, 336/336 tệp giống từng byte. Silver chỉ còn 👤 người thứ hai giữ quyền (`access_continuity`).
       Trước bản phát hành kế: bật menu Explorer Windows 11 một lần từ bản dựng mới (gói MSIX nay mang giờ cố định, chưa thử cài thật). Mục còn của TG5 chờ mẫu: bộ DOCX/XLSX và CV_Y đã mất cùng ổ SSD 22/12, thư mục mẫu chỉ còn PDF.
