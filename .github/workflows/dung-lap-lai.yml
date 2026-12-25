@@ -12,8 +12,12 @@ on:
       - tools/so-ban-dung.py
       - build/build-installer.ps1
       - build/build-explorer-menu.ps1
+      - build/fetch-engines.ps1
+      - build/fetch-fonts.ps1
       - build/tools/make-explorer-package.cs
       - build/tools/make-setup.cs
+      - Directory.Build.props
+      - global.json
 
 permissions:
   contents: read
@@ -60,11 +64,13 @@ jobs:
           $goc = (Resolve-Path publish/win-x64).Path
           $tep = @(Get-ChildItem $goc -Recurse -File -Force | ForEach-Object { [pscustomobject]@{ Ten = [IO.Path]::GetRelativePath($goc, $_.FullName).Replace('\', '/'); Tep = $_.FullName } })
           $tep += [pscustomobject]@{ Ten = '(Setup) TsuFiles.Setup.exe'; Tep = (Resolve-Path build/.cache/setup/TsuFiles.Setup.exe).Path }
-          $tep += Get-ChildItem Releases -Filter '*-setup.exe' | Where-Object Name -clike 'tsufiles_*' | ForEach-Object { [pscustomobject]@{ Ten = "(Releases) $($_.Name)"; Tep = $_.FullName } }
+          $boCai = @(Get-ChildItem Releases -File | Where-Object Name -clike 'tsufiles_*-setup.exe')
+          if ($boCai.Count -ne 1) { throw "Cần đúng một tsufiles_*-setup.exe trong Releases, thấy $($boCai.Count)" }
+          $tep += $boCai | ForEach-Object { [pscustomobject]@{ Ten = "(Releases) $($_.Name)"; Tep = $_.FullName } }
           New-Item -ItemType Directory -Force -Path so/tep | Out-Null
           $tep | Sort-Object Ten | ForEach-Object { "$((Get-FileHash -LiteralPath $_.Tep -Algorithm SHA256).Hash.ToLowerInvariant())  $($_.Ten)" } | Set-Content so/bam.txt -Encoding utf8NoBOM
           # Tệp của mình, để tìm chỗ lệch khi hai lần không giống nhau.
-          Get-ChildItem $goc -File | Where-Object Name -match '^(TsuFiles|tsufiles|Filee)' | Copy-Item -Destination so/tep
+          Get-ChildItem $goc -File | Where-Object Name -match '^TsuFiles|ExplorerMenu\.' | Copy-Item -Destination so/tep
           Copy-Item build/.cache/setup/TsuFiles.Setup.exe so/tep
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
