@@ -144,7 +144,7 @@ dự án, lọc theo tên lớp nên mục tiêu mới tự vào workflow).
 | Hộp MP4/MOV (`MovieBoxes`, Motion/Live Photo) | Có (02/12/2026) |
 | Shapefile (PolyLine, Polygon, MultiPoint, PointZ) + DBF | Có (02/12/2026) |
 | Bố cục XLS (`XlsLayout`: tệp compound + bản ghi BIFF) | Có (02/12/2026). `XlsLayout.Read` nuốt cả `IndexOutOfRange`, nên fuzz gọi thẳng `WorkbookStream`/`Parse` |
-| Chữ trong trường ký của PDF (`PdfStampedText`: PDFsharp + bộ tách toán tử tự viết) | Có (26/12/2026). Trần: 64 MB/tệp, 200 trường/trang, 6 tầng, 2.000 biểu mẫu/tệp (chống biểu mẫu gọi nhau bùng nổ), 64 KB/khung |
+| Chữ trong trường ký của PDF (`PdfStampedText`: đọc qua PdfPig, tự giải nén và viết lại một PDF nhỏ, bộ tách toán tử tự viết) | Có (26/12/2026). Không dùng PDFsharp: nó đọc mọi đối tượng bằng đệ quy, mảng lồng 100.000 cấp làm tràn ngăn xếp và tắt cả tiến trình; PdfPig dừng ở độ sâu có hạn. Trần: 200 trường/trang, 5.000 đối tượng/trang, 6 tầng, 2.000 biểu mẫu/tệp, 256 KB/khung sau giải nén, tổng 4 MB nội dung khung và 128 MB luồng sau giải nén mỗi tệp |
 | Kéo thả trình duyệt (`BrowserDragFormats`: FileGroupDescriptorW, moz-url, uri-list, DownloadURL, `.url`, HTML, data: URL) | Có (02/12/2026) |
 | Gói Setup (`SetupPayload`: trailer, PE, giải nén) + bản kê (`PayloadManifest`, kiểm thuộc tính: đường dẫn luôn trong thư mục cài) | Có (02/12/2026). Lượt đầu 20.000 vòng mọi mục tiêu đợt này: không lỗi |
 

@@ -124,6 +124,19 @@ internal sealed partial class PdfDocumentReader
         return lines;
     }
 
+    /// <summary>Text with its marks joined to their letters; as it is where a broken font gave half a character.</summary>
+    private static string Composed(string text)
+    {
+        try
+        {
+            return text.Normalize(System.Text.NormalizationForm.FormC);
+        }
+        catch (ArgumentException)
+        {
+            return text;
+        }
+    }
+
     /// <summary>
     /// The national motto starts at word <paramref name="index"/> of a row: the heading of an administrative document has it
     /// beside the issuing body's name, which may be long enough to leave little more than a space between them.
@@ -132,7 +145,7 @@ internal sealed partial class PdfDocumentReader
     {
         if (index + 3 >= row.Count)
             return false;
-        var text = string.Join(' ', row.Skip(index).Take(4).Select(w => w.Text)).Normalize(System.Text.NormalizationForm.FormC);
+        var text = Composed(string.Join(' ', row.Skip(index).Take(4).Select(w => w.Text)));
         return text is "CỘNG HÒA XÃ HỘI" or "CỘNG HOÀ XÃ HỘI";
     }
 

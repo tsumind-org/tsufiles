@@ -36,8 +36,8 @@ public sealed partial class ForkFuzzTests : IDisposable
     public void Stamped_pdf_fields_survive_random_input()
     {
         var seed = PdfSignedLetterTests.Sample(_folder);
-        Assert.NotNull(TsuFiles.Engines.Pdf.PdfStampedText.Extract(seed));
-        Fuzz(nameof(TsuFiles.Engines.Pdf.PdfStampedText), seed, data => TsuFiles.Engines.Pdf.PdfStampedText.Extract(data));
+        Assert.NotNull(PdfSignedLetterTests.Stamped(seed));
+        Fuzz(nameof(TsuFiles.Engines.Pdf.PdfStampedText), seed, data => PdfSignedLetterTests.Stamped(data));
     }
 
     [Fact]

@@ -14,45 +14,46 @@ namespace TsuFiles.Engines.Pdf;
 
 internal sealed partial class PdfDocumentReader
 {
-    /// <summary>The stamped words by page number; null until a page with fields is read.</summary>
-    private Dictionary<int, List<TextWord>>? _stamps;
+    /// <summary>Reads the fields of the open document; null where none are looked for.</summary>
+    private PdfStampedText? _stamps;
 
     /// <summary>
-    /// Adds the stamped words of <paramref name="page"/> to <paramref name="words"/>; returns the rectangles of the fields
-    /// they come from (they are no pictures any more).
+    /// Adds the stamped words of <paramref name="page"/> to <paramref name="words"/>; returns the places of the fields they
+    /// come from in the page's list of annotations (they are no pictures any more).
     /// </summary>
-    private List<PdfRectangle> AddStamps(Page page, List<TextWord> words)
+    private HashSet<int> AddStamps(Page page, List<TextWord> words)
     {
-        List<PdfRectangle> fields;
+        var taken = new HashSet<int>();
+        List<Annotation> annotations;
         try
         {
-            fields = page.GetAnnotations().Where(a => a.Type == AnnotationType.Widget && a.HasNormalAppearance).Select(a => a.Rectangle).ToList();
+            annotations = page.GetAnnotations().ToList();
         }
         catch (Exception ex) when (ex is InvalidOperationException or ArgumentException or NullReferenceException or InvalidCastException)
         {
-            return [];
+            return taken;
         }
-        if (fields.Count == 0)
-            return [];
-        _stamps ??= ReadStamps();
-        if (!_stamps.TryGetValue(page.Number, out var stamps))
-            return [];
+        if (!annotations.Any(a => a.Type == AnnotationType.Widget && PdfStampedText.IsDrawn(a)) || _stamps?.Read(page, annotations) is not { } read)
+            return taken;
 
-        var taken = new List<PdfRectangle>();
+        var stamps = StampWords(read.Pdf);
+        var pictures = read.Pictures.Select(i => annotations[i].Rectangle).ToList();
         var printed = words.ToList();
         var all = stamps.ToList();
-        foreach (var field in fields)
+        foreach (var i in read.Text.Order())
         {
-            var inside = all.Where(w => Inside(field, Center(w))).ToList();
-            // Over the page's own words it is a stamp, not a blank filled in.
-            if (inside.Count == 0 || inside.Any(s => printed.Any(w => Covers(s, w))))
+            var inside = all.Where(w => Inside(annotations[i].Rectangle, Center(w))).ToList();
+            // Over the page's own words it is a stamp, not a blank filled in; on a seal it is part of that picture.
+            if (inside.Count == 0 || inside.Any(s => printed.Any(w => Covers(s, w)) || pictures.Any(p => Touches(s, p))))
                 continue;
             // Fields reach over each other: a word is read once.
             words.AddRange(inside.Where(stamps.Contains).Select(s => OnItsLine(s, printed)));
             stamps.RemoveAll(inside.Contains);
-            taken.Add(field);
+            taken.Add(i);
         }
         return taken;
+
+        static bool Touches(TextWord w, PdfRectangle p) => w.Left < p.Right && w.Right > p.Left && w.Bottom < p.Top && w.Top > p.Bottom;
 
         static PdfPoint Center(TextWord w) => new((w.Left + w.Right) / 2, (w.Top + w.Bottom) / 2);
 
@@ -79,25 +80,18 @@ internal sealed partial class PdfDocumentReader
             : moved;
     }
 
-    private Dictionary<int, List<TextWord>> ReadStamps()
+    /// <summary>The words of the small PDF that draws a page's fields.</summary>
+    private List<TextWord> StampWords(byte[] stamped)
     {
-        var result = new Dictionary<int, List<TextWord>>();
-        _pdfBytes ??= File.ReadAllBytes(_path);
-        if (PdfStampedText.Extract(_pdfBytes) is not { } stamped)
-            return result;
         try
         {
             using var pdf = PdfDocument.Open(stamped, new ParsingOptions { UseLenientParsing = true, SkipMissingFonts = true });
-            foreach (var page in pdf.GetPages())
-            {
-                if (page.Letters.Count > 0)
-                    result[page.Number] = PageWords(page);
-            }
+            var page = pdf.GetPage(1);
+            return page.Letters.Count > 0 ? PageWords(page) : [];
         }
         catch (Exception ex) when (ex is not OperationCanceledException and not OutOfMemoryException)
         {
-            result.Clear(); // the stamps stay pictures
+            return []; // the stamps stay pictures
         }
-        return result;
     }
 }

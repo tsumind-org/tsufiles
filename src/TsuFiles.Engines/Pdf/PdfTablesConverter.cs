@@ -231,13 +231,17 @@ public sealed partial class PdfTablesConverter : IConverter
         Dots,
     }
 
+    /// <summary>"192.168.100.200": four groups up to 255 may be a network address and tell nothing about numbers.</summary>
+    private static bool IsAddress(string text) =>
+        text.Split('.') is { Length: 4 } groups && groups.All(g => int.TryParse(g, NumberStyles.AllowLeadingWhite | NumberStyles.AllowTrailingWhite, CultureInfo.InvariantCulture, out var n) && n <= 255);
+
     /// <summary>The way the numbers among <paramref name="texts"/> are grouped, by those that can be read in one way only.</summary>
     internal static Grouping GroupingOf(IEnumerable<string> texts)
     {
         var (dots, commas) = (false, false);
         foreach (var text in texts)
         {
-            dots |= DotGroups().IsMatch(text);
+            dots |= DotGroups().IsMatch(text) && !IsAddress(text);
             commas |= CommaGroups().IsMatch(text);
         }
         return dots == commas ? Grouping.Unknown : dots ? Grouping.Dots : Grouping.Commas;

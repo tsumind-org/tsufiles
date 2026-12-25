@@ -1,147 +1,294 @@
 // The text of signature and form fields as page content, for PdfDocumentReader.Stamps.
 //
 // Vietnamese signing tools write the number and the day of a signed document as fields of their own ("Số: 125 /TM-…"),
-// whose appearance is nothing but text. PdfPig reads the text of a page's content only. Here a copy of the PDF is made
-// in memory whose pages draw just those appearances, each at its field's place: read like any page, it gives the
+// whose appearance is nothing but text. PdfPig reads the text of a page's content only. Here a small PDF of one page is
+// written in memory that draws just those appearances, each at its field's place: read like any page, it gives the
 // stamped words with their fonts and places. The user's file is never changed.
+//
+// The file is not trusted. Only the objects those appearances use are looked at, through the document PdfPig has open
+// (which ends at objects nested too deep instead of overflowing the stack), and every stream is unpacked here, within
+// limits, and written unpacked: nothing in the small PDF can grow when it is read.
 
 using System.Globalization;
+using System.IO.Compression;
 using System.Text;
-using PdfSharp.Pdf;
-using PdfSharp.Pdf.IO;
+using UglyToad.PdfPig.Annotations;
+using UglyToad.PdfPig.Content;
+using UglyToad.PdfPig.Core;
+using UglyToad.PdfPig.Tokenization.Scanner;
+using UglyToad.PdfPig.Tokens;
+using UglyToad.PdfPig.Writer;
 
 namespace TsuFiles.Engines.Pdf;
 
-internal static class PdfStampedText
+/// <summary>Reads the fields of one document; the limits hold for all its pages together.</summary>
+internal sealed class PdfStampedText(IPdfTokenScanner scanner)
 {
-    /// <summary>Larger files are not copied for this: their stamps stay pictures.</summary>
-    private const int MaxBytes = 64 * 1024 * 1024;
-
     /// <summary>Forms nested deeper are no field's appearance (signing tools nest three).</summary>
     private const int MaxDepth = 6;
 
-    /// <summary>
-    /// Forms looked into per document, at most: forms that draw each other many times over grow to millions within
-    /// <see cref="MaxDepth"/> levels.
-    /// </summary>
-    private const int MaxForms = 2000;
+    /// <summary>Largest appearance (bytes, unpacked): a number and a date take a few hundred.</summary>
+    private const int MaxAppearance = 256 * 1024;
 
-    /// <summary>Largest appearance (bytes, compressed): a number and a date take a few hundred.</summary>
-    private const int MaxAppearance = 64 * 1024;
+    /// <summary>Largest stream an appearance uses (bytes, unpacked): a whole font.</summary>
+    private const int MaxStream = 32 * 1024 * 1024;
 
     /// <summary>Fields per page, at most.</summary>
     private const int MaxFields = 200;
 
-    /// <summary>Hidden or not shown on the screen (bits 1, 2 and 6 of /F).</summary>
-    private const int NotShown = 1 | 2 | 32;
+    /// <summary>Objects copied per page, at most.</summary>
+    private const int MaxObjects = 5000;
 
     /// <summary>
-    /// <paramref name="pdf"/> with every page drawing only the appearances of its fields that are text and nothing else,
-    /// or null when there are none (or the file cannot be rewritten: the stamps stay pictures).
+    /// Forms looked into per document, at most, one drawn again counting again: forms that draw each other many times over
+    /// grow to millions within <see cref="MaxDepth"/> levels.
     /// </summary>
-    public static byte[]? Extract(byte[] pdf)
+    private int _forms = 2000;
+
+    /// <summary>Bytes of appearances (unpacked) left to read in this document, one drawn again counting again.</summary>
+    private int _drawn = 4 * 1024 * 1024;
+
+    /// <summary>Bytes of streams (unpacked) left to copy in this document.</summary>
+    private int _copied = 128 * 1024 * 1024;
+
+    private readonly Dictionary<StreamToken, byte[]?> _contents = new(ReferenceEqualityComparer.Instance);
+
+    /// <summary>What the annotations of a page are.</summary>
+    /// <param name="Pdf">A PDF with one page like it that draws the fields of <paramref name="Text"/> and nothing else.</param>
+    /// <param name="Text">Places in the page's list of annotations of the fields that are text and nothing else.</param>
+    /// <param name="Pictures">Places of the annotations that draw anything more.</param>
+    internal sealed record Stamps(byte[] Pdf, HashSet<int> Text, HashSet<int> Pictures);
+
+    /// <summary>Whether an annotation is shown and draws something of its own (links are read with the words).</summary>
+    internal static bool IsDrawn(Annotation annotation) =>
+        annotation.HasNormalAppearance && annotation.Type is not (AnnotationType.Link or AnnotationType.Popup)
+        && (annotation.Flags & (AnnotationFlags.Hidden | AnnotationFlags.NoView | AnnotationFlags.Invisible)) == 0;
+
+    /// <summary>
+    /// The fields among <paramref name="annotations"/> of <paramref name="page"/> that are text, or null when there are none
+    /// (or they cannot be read: they stay pictures).
+    /// </summary>
+    public Stamps? Read(Page page, IReadOnlyList<Annotation> annotations)
     {
-        if (pdf.Length > MaxBytes)
-            return null;
         try
         {
-            using var input = new MemoryStream(pdf, writable: false);
-            using var document = PdfReader.Open(input, PdfDocumentOpenMode.Modify);
-            var found = false;
-            var forms = MaxForms;
-            foreach (var page in document.Pages)
-                found |= Keep(document, page, ref forms);
-            if (!found)
-                return null;
-            using var output = new MemoryStream();
-            document.Save(output, closeStream: false);
-            return output.ToArray();
+            var content = new StringBuilder();
+            var forms = new Dictionary<NameToken, IToken>();
+            var (texts, pictures) = (new HashSet<int>(), new HashSet<int>());
+            for (var i = 0; i < annotations.Count; i++)
+            {
+                if (!IsDrawn(annotations[i]))
+                    continue;
+                var dictionary = annotations[i].AnnotationDictionary;
+                if (Resolve(Get(dictionary, "AP")) is not DictionaryToken states || Get(states, "N") is not { } normal
+                    || Resolve(normal) is not StreamToken appearance || !TextOnly(appearance, 0, out var text))
+                {
+                    pictures.Add(i);
+                    continue;
+                }
+                if (!text)
+                    continue; // an empty signature field
+                if (annotations[i].Type != AnnotationType.Widget || texts.Count >= MaxFields
+                    || Placement(dictionary, appearance.StreamDictionary) is not { } matrix)
+                {
+                    pictures.Add(i);
+                    continue;
+                }
+                texts.Add(i);
+                var name = string.Create(CultureInfo.InvariantCulture, $"TsuStamp{forms.Count}");
+                forms[NameToken.Create(name)] = normal;
+                content.Append("q ").AppendJoin(' ', matrix.Select(v => v.ToString("0.#####", CultureInfo.InvariantCulture)))
+                    .Append(" cm /").Append(name).Append(" Do Q\n");
+            }
+            return texts.Count == 0 ? null : new Stamps(new Copy(this).Write(page, forms, content.ToString()), texts, pictures);
         }
         catch (Exception ex) when (ex is not OperationCanceledException and not OutOfMemoryException)
         {
-            return null; // encrypted, broken or unusual
+            return null; // broken or unusual
         }
     }
 
-    private static bool Keep(PdfDocument document, PdfPage page, ref int left)
+    private static IToken? Get(DictionaryToken dictionary, string name) =>
+        dictionary.TryGet(NameToken.Create(name), out var value) ? value : null;
+
+    /// <summary>The object behind a reference (or a reference to a reference).</summary>
+    private IToken? Resolve(IToken? token)
     {
-        var content = new StringBuilder();
-        var forms = new PdfDictionary(document);
-        if (PdfCompressor.Resolve(page.Elements["/Annots"]) is PdfArray annotations)
-        {
-            foreach (var item in annotations.Elements.Take(MaxFields))
-            {
-                if (PdfCompressor.Resolve(item) is not PdfDictionary field || field.Elements.GetName("/Subtype") != "/Widget"
-                    || (field.Elements.GetInteger("/F") & NotShown) != 0
-                    || PdfCompressor.Resolve(field.Elements["/AP"]) is not PdfDictionary states
-                    || PdfCompressor.Resolve(states.Elements["/N"]) is not PdfDictionary { Stream: not null, Reference: { } reference } appearance
-                    || !TextOnly(appearance, 0, ref left, out var text) || !text
-                    || Placement(field, appearance) is not { } matrix)
-                    continue;
-                var name = string.Create(CultureInfo.InvariantCulture, $"/TsuStamp{forms.Elements.Count}");
-                forms.Elements[name] = reference;
-                content.Append("q ").AppendJoin(' ', matrix.Select(v => v.ToString("0.#####", CultureInfo.InvariantCulture)))
-                    .Append(" cm ").Append(name).Append(" Do Q\n");
-            }
-        }
-        var resources = new PdfDictionary(document);
-        resources.Elements["/XObject"] = forms;
-        page.Elements["/Resources"] = resources;
-        page.Elements.Remove("/Annots");
-        var stream = new PdfDictionary(document);
-        document.Internals.AddObject(stream);
-        stream.CreateStream(Encoding.ASCII.GetBytes(content.ToString()));
-        page.Elements["/Contents"] = stream.Reference;
-        return forms.Elements.Count > 0;
+        for (var i = 0; token is IndirectReferenceToken reference; i++)
+            token = i < 10 ? scanner.Get(reference.Data)?.Data : null;
+        return token;
     }
 
     /// <summary>The matrix that puts the appearance's box (/BBox turned by /Matrix) into the field's rectangle (ISO 32000, 12.5.5).</summary>
-    private static double[]? Placement(PdfDictionary field, PdfDictionary appearance)
+    private double[]? Placement(DictionaryToken field, DictionaryToken appearance)
     {
-        if (Numbers(field.Elements["/Rect"], 4) is not { } rect || Numbers(appearance.Elements["/BBox"], 4) is not { } box)
+        if (Numbers(Get(field, "Rect"), 4) is not { } rect || Numbers(Get(appearance, "BBox"), 4) is not { } box)
             return null;
-        var m = Numbers(appearance.Elements["/Matrix"], 6) ?? [1, 0, 0, 1, 0, 0];
+        var m = Numbers(Get(appearance, "Matrix"), 6) ?? [1, 0, 0, 1, 0, 0];
         (double X, double Y)[] corners = [(box[0], box[1]), (box[2], box[1]), (box[0], box[3]), (box[2], box[3])];
         var turned = corners.Select(c => (X: m[0] * c.X + m[2] * c.Y + m[4], Y: m[1] * c.X + m[3] * c.Y + m[5])).ToList();
         var (left, bottom) = (turned.Min(c => c.X), turned.Min(c => c.Y));
         var (width, height) = (turned.Max(c => c.X) - left, turned.Max(c => c.Y) - bottom);
-        if (width <= 0 || height <= 0)
+        if (!(width > 0 && height > 0))
             return null;
         var (scaleX, scaleY) = (Math.Abs(rect[2] - rect[0]) / width, Math.Abs(rect[3] - rect[1]) / height);
-        return [scaleX, 0, 0, scaleY, Math.Min(rect[0], rect[2]) - left * scaleX, Math.Min(rect[1], rect[3]) - bottom * scaleY];
+        double[] matrix = [scaleX, 0, 0, scaleY, Math.Min(rect[0], rect[2]) - left * scaleX, Math.Min(rect[1], rect[3]) - bottom * scaleY];
+        return matrix.All(double.IsFinite) ? matrix : null;
     }
 
-    private static double[]? Numbers(PdfItem? item, int count)
+    private double[]? Numbers(IToken? item, int count)
     {
-        if (PdfCompressor.Resolve(item) is not PdfArray array || array.Elements.Count != count)
+        if (Resolve(item) is not ArrayToken array || array.Length != count)
             return null;
-        return [.. Enumerable.Range(0, count).Select(i => array.Elements.GetReal(i))];
+        var numbers = array.Data.Select(Resolve).OfType<NumericToken>().Select(n => n.Double).ToArray();
+        return numbers.Length == count ? numbers : null;
     }
 
     /// <summary>
     /// Whether a form draws text and nothing else: no picture, shading, line or area, in it or in the forms it draws.
     /// <paramref name="text"/>: it does show text (an empty signature field has an appearance too).
     /// </summary>
-    private static bool TextOnly(PdfDictionary form, int depth, ref int left, out bool text)
+    private bool TextOnly(StreamToken form, int depth, out bool text)
     {
         text = false;
-        if (depth > MaxDepth || --left < 0 || form.Stream!.Length > MaxAppearance)
+        if (depth > MaxDepth || --_forms < 0)
             return false;
-        var operators = Operators(form.Stream!.UnfilteredValue);
+        if (!_contents.TryGetValue(form, out var content))
+            _contents[form] = content = Unpack(form, MaxAppearance);
+        if (content is null || (_drawn -= content.Length) < 0)
+            return false;
+        var operators = Operators(content);
         if (operators.Overlaps(["f", "F", "f*", "B", "B*", "b", "b*", "S", "s", "sh", "BI"]))
             return false;
         text = operators.Overlaps(["Tj", "TJ", "'", "\""]);
-        if (PdfCompressor.Resolve(form.Elements["/Resources"]) is not PdfDictionary resources
-            || PdfCompressor.Resolve(resources.Elements["/XObject"]) is not PdfDictionary inner)
+        if (Resolve(Get(form.StreamDictionary, "Resources")) is not DictionaryToken resources
+            || Resolve(Get(resources, "XObject")) is not DictionaryToken inner)
             return true;
-        foreach (var key in inner.Elements.Keys)
+        foreach (var item in inner.Data.Values)
         {
-            if (PdfCompressor.Resolve(inner.Elements[key]) is not PdfDictionary { Stream: not null } part
-                || part.Elements.GetName("/Subtype") != "/Form" || !TextOnly(part, depth + 1, ref left, out var more))
+            if (Resolve(item) is not StreamToken part || Resolve(Get(part.StreamDictionary, "Subtype")) is not NameToken { Data: "Form" }
+                || !TextOnly(part, depth + 1, out var more))
                 return false;
             text |= more;
         }
         return true;
+    }
+
+    /// <summary>The bytes of a stream stored as it is or deflated once, or null when it is longer or packed another way.</summary>
+    private byte[]? Unpack(StreamToken stream, int limit)
+    {
+        var filter = Resolve(Get(stream.StreamDictionary, "Filter"));
+        if (filter is ArrayToken { Length: <= 1 } filters)
+            filter = filters.Length == 0 ? null : Resolve(filters[0]);
+        if (filter is null or NullToken)
+            return stream.Data.Length <= limit ? stream.Data.ToArray() : null;
+        if (filter is not NameToken { Data: "FlateDecode" } || Resolve(Get(stream.StreamDictionary, "DecodeParms")) is not (null or NullToken))
+            return null;
+        using var packed = new MemoryStream(stream.Data.ToArray(), writable: false);
+        using var zlib = new ZLibStream(packed, CompressionMode.Decompress);
+        using var output = new MemoryStream();
+        var buffer = new byte[16 * 1024];
+        while (zlib.Read(buffer) is var read and > 0)
+        {
+            if (output.Length + read > limit)
+                return null;
+            output.Write(buffer, 0, read);
+        }
+        return output.ToArray();
+    }
+
+    /// <summary>The small PDF: the objects the fields use, numbered anew.</summary>
+    private sealed class Copy(PdfStampedText source)
+    {
+        private readonly MemoryStream _output = new();
+        private readonly List<long> _places = [];
+        private readonly Dictionary<IndirectReference, int> _numbers = [];
+        private readonly Queue<(int Number, IndirectReference From)> _waiting = new();
+
+        public byte[] Write(Page page, Dictionary<NameToken, IToken> forms, string content)
+        {
+            Text("%PDF-1.7\n");
+            var (catalog, pages, sheet, contents) = (Next(), Next(), Next(), Next());
+            var unit = source.Resolve(Get(page.Dictionary, "UserUnit")) as NumericToken ?? new NumericToken(1);
+            Object(catalog, Entries(("Type", NameToken.Create("Catalog")), ("Pages", Reference(pages))));
+            Object(pages, Entries(("Type", NameToken.Create("Pages")), ("Count", new NumericToken(1)), ("Kids", new ArrayToken([Reference(sheet)]))));
+            Object(sheet, Entries(("Type", NameToken.Create("Page")), ("Parent", Reference(pages)), ("MediaBox", Box(page.MediaBox.Bounds)),
+                ("CropBox", Box(page.CropBox.Bounds)), ("Rotate", new NumericToken(page.Rotation.Value)), ("UserUnit", unit),
+                ("Contents", Reference(contents)), ("Resources", Entries(("XObject", Renumbered(new DictionaryToken(forms)))))));
+            Object(contents, new StreamToken(Entries(("Length", new NumericToken(content.Length))), Encoding.ASCII.GetBytes(content)));
+            while (_waiting.TryDequeue(out var next))
+                Object(next.Number, Copied(source.Resolve(new IndirectReferenceToken(next.From))));
+
+            var start = _output.Position;
+            Text(string.Create(CultureInfo.InvariantCulture, $"xref\n0 {_places.Count + 1}\n0000000000 65535 f \n"));
+            foreach (var place in _places)
+                Text(string.Create(CultureInfo.InvariantCulture, $"{place:0000000000} 00000 n \n"));
+            Text(string.Create(CultureInfo.InvariantCulture, $"trailer\n<</Size {_places.Count + 1}/Root {catalog} 0 R>>\nstartxref\n{start}\n%%EOF\n"));
+            return _output.ToArray();
+        }
+
+        private IToken Copied(IToken? token)
+        {
+            if (token is not StreamToken stream)
+                return token is null ? NullToken.Instance : Renumbered(token);
+            var data = source.Unpack(stream, Math.Min(MaxStream, source._copied))
+                ?? throw new InvalidDataException("A stream of a field is too long or packed in an unusual way.");
+            source._copied -= data.Length;
+            var kept = stream.StreamDictionary.Data.Where(e => e.Key is not ("Filter" or "DecodeParms" or "Length"))
+                .ToDictionary(e => NameToken.Create(e.Key), e => e.Value);
+            kept[NameToken.Create("Length")] = new NumericToken(data.Length);
+            return new StreamToken((DictionaryToken)Renumbered(new DictionaryToken(kept)), data);
+        }
+
+        /// <summary>A token whose references lead to the copies (nested no deeper than PdfPig reads).</summary>
+        private IToken Renumbered(IToken token)
+        {
+            switch (token)
+            {
+                case IndirectReferenceToken reference:
+                    if (!_numbers.TryGetValue(reference.Data, out var number))
+                    {
+                        _numbers[reference.Data] = number = Next();
+                        _waiting.Enqueue((number, reference.Data));
+                    }
+                    return Reference(number);
+                case ArrayToken array:
+                    return new ArrayToken([.. array.Data.Select(Renumbered)]);
+                case DictionaryToken dictionary:
+                    // A way back to the pages or the form's fields would copy the whole document.
+                    return new DictionaryToken(dictionary.Data
+                        .Where(e => e.Key is not ("Parent" or "P" or "StructParent" or "StructParents" or "PieceInfo" or "Metadata"))
+                        .ToDictionary(e => NameToken.Create(e.Key), e => Renumbered(e.Value)));
+                default:
+                    return token;
+            }
+        }
+
+        private int Next()
+        {
+            if (_places.Count >= MaxObjects)
+                throw new InvalidDataException("A field uses too many objects.");
+            _places.Add(0);
+            return _places.Count;
+        }
+
+        private void Object(int number, IToken token)
+        {
+            _places[number - 1] = _output.Position;
+            Text(string.Create(CultureInfo.InvariantCulture, $"{number} 0 obj\n"));
+            TokenWriter.Instance.WriteToken(token, _output);
+            Text("\nendobj\n");
+        }
+
+        private void Text(string text) => _output.Write(Encoding.ASCII.GetBytes(text));
+
+        private static IndirectReferenceToken Reference(int number) => new(new IndirectReference(number, 0));
+
+        private static DictionaryToken Entries(params (string Name, IToken Value)[] entries) =>
+            new(entries.ToDictionary(e => NameToken.Create(e.Name), e => e.Value));
+
+        private static ArrayToken Box(PdfRectangle box) =>
+            new([new NumericToken(box.Left), new NumericToken(box.Bottom), new NumericToken(box.Right), new NumericToken(box.Top)]);
     }
 
     private const string Delimiters = "()<>[]{}/%";

@@ -37,12 +37,25 @@ internal sealed partial class PdfDocumentReader
     /// </summary>
     private static void JoinRaisedMarks(List<TextWord> words)
     {
+        // Only words a little lower than the mark can be beside it. A page made of tens of thousands of marks is no text.
+        var order = Enumerable.Range(0, words.Count).OrderBy(i => words[i].Baseline).ToArray();
+        var baselines = order.Select(i => words[i].Baseline).ToArray();
+        var reach = words.Select(w => 0.6 * w.Size).DefaultIfEmpty().Max();
+        var left = 20_000_000;
         for (var i = 0; i < words.Count; i++)
         {
             var mark = words[i];
             if (mark.Text.Length > 4 || mark.Recognized)
                 continue;
-            var beside = words.Where(w => w != mark && RaisedBeside(mark, w)).ToList();
+            var beside = new List<TextWord>();
+            var from = Array.FindIndex(baselines, b => b >= mark.Baseline - reach);
+            for (var k = from; k < order.Length && baselines[k] <= mark.Baseline + 0.01; k++)
+            {
+                if (--left < 0)
+                    return;
+                if (order[k] != i && words[order[k]] is var w && RaisedBeside(mark, w))
+                    beside.Add(w);
+            }
             if (beside.Count == 0)
                 continue;
             var before = beside.Where(w => w.Right <= mark.Left + 0.3 * w.Size).MaxBy(w => w.Right);
@@ -73,11 +86,12 @@ internal sealed partial class PdfDocumentReader
             .OrderByDescending(m => m.Baseline).ToList();
         if (starts.Count == 0)
             return [];
-        var foot = words.Where(w => w.Baseline <= starts[0].Baseline + 0.3 * starts[0].Size).ToList();
+        var foot = NotesOnly(words.Where(w => w.Baseline <= starts[0].Baseline + 0.3 * starts[0].Size), starts[^1]);
         if (foot.Any(w => w.Size > body - 1) || foot.Count == words.Count)
             return [];
 
         var notes = new List<Footnote>();
+        var places = new List<TextWord>();
         for (var i = 0; i < starts.Count; i++)
         {
             var (top, end) = (starts[i].Baseline + 0.3 * starts[i].Size, i + 1 < starts.Count ? starts[i + 1].Baseline + 0.3 * starts[i + 1].Size : double.MinValue);
@@ -87,14 +101,36 @@ internal sealed partial class PdfDocumentReader
             if (references.Count != 1 || text.Count == 0)
                 return [];
             notes.Add(new Footnote(number, text));
+            places.Add(references[0]);
         }
-        foreach (var note in notes)
-        {
-            var at = words.FindIndex(w => w.Glued && !foot.Contains(w) && w.Format.Superscript == true && w.Text == note.Number.ToString(System.Globalization.CultureInfo.InvariantCulture));
-            words[at] = words[at] with { Link = NoteTarget + words[at].Text };
-        }
+        foreach (var place in places)
+            words[words.IndexOf(place)] = place with { Link = NoteTarget + place.Text };
         words.RemoveAll(foot.Contains);
         return notes;
+    }
+
+    /// <summary>
+    /// The words at the foot of a page without what stands under the last note: the page's number, or a line of its own
+    /// further down.
+    /// </summary>
+    private static List<TextWord> NotesOnly(IEnumerable<TextWord> foot, TextWord last)
+    {
+        var kept = new List<TextWord>();
+        var baseline = last.Baseline;
+        foreach (var line in foot.OrderByDescending(w => w.Baseline)
+                     .GroupBy(w => w.Baseline >= last.Baseline - 0.5 * last.Size ? double.MaxValue : Math.Round(w.Baseline)))
+        {
+            if (line.Key != double.MaxValue)
+            {
+                var (first, size) = (line.First(), line.Max(w => w.Size));
+                var number = line.Count() == 1 && first.Text.All(char.IsAsciiDigit) && first.Left > last.Left + 3 * size;
+                if (number || baseline - first.Baseline > 2 * size)
+                    break;
+                baseline = first.Baseline;
+            }
+            kept.AddRange(line);
+        }
+        return kept;
     }
 
     /// <summary>Word numbers the notes of a document one after the other: only then are they its footnotes.</summary>
@@ -103,12 +139,16 @@ internal sealed partial class PdfDocumentReader
 
     /// <summary>
     /// Puts the notes at their marks in <paramref name="document"/>; without <paramref name="notes"/> (they stay paragraphs)
-    /// the marks become plain superscript again.
+    /// the marks become plain superscript again. A note whose mark is gone (it stood in a header left out) stays as a
+    /// paragraph at the end.
     /// </summary>
     private static void PlaceNotes(HDocument document, Dictionary<int, Footnote>? notes)
     {
+        var placed = new HashSet<int>();
         foreach (var section in document.Sections)
             Visit(section.Blocks);
+        if (notes is not null && document.Sections.Count > 0)
+            document.Sections[^1].Blocks.AddRange(notes.Values.Where(n => !placed.Contains(n.Number)).SelectMany(n => Note(n).Blocks));
 
         void Visit(List<HBlock> blocks)
         {
@@ -128,6 +168,8 @@ internal sealed partial class PdfDocumentReader
                     // A link in the PDF may be written to look like one: it has no note, and stays the text it is.
                     var note = int.TryParse(target.AsSpan(NoteTarget.Length), System.Globalization.CultureInfo.InvariantCulture, out var number)
                         ? notes?.GetValueOrDefault(number) : null;
+                    if (note is not null)
+                        placed.Add(note.Number);
                     paragraph.Inlines[i] = note is null ? link.Content[0] : Note(note);
                 }
             }

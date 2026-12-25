@@ -76,7 +76,10 @@ public class PdfSignedLetterTests(EngineFixture fx) : IClassFixture<EngineFixtur
         widget.Elements["/Rect"] = new PdfArray(document, [.. rect.Select(v => new PdfReal(v))]);
         widget.Elements["/AP"] = states;
         document.Internals.AddObject(widget);
-        document.Pages[0].Elements["/Annots"] = new PdfArray(document, widget.Reference!);
+        if (document.Pages[0].Elements.GetArray("/Annots") is { } fields)
+            fields.Elements.Add(widget.Reference!);
+        else
+            document.Pages[0].Elements["/Annots"] = new PdfArray(document, widget.Reference!);
         document.Save(path);
     }
 
@@ -113,8 +116,28 @@ public class PdfSignedLetterTests(EngineFixture fx) : IClassFixture<EngineFixtur
         }
 
         var watch = System.Diagnostics.Stopwatch.StartNew();
-        Assert.Null(PdfStampedText.Extract(File.ReadAllBytes(path)));
+        Assert.Null(Stamped(File.ReadAllBytes(path)));
         Assert.True(watch.Elapsed < TimeSpan.FromSeconds(20), $"{watch.Elapsed}");
+    }
+
+    /// <summary>What <see cref="PdfStampedText"/> finds on the first page of a PDF; a file PdfPig cannot open has none.</summary>
+    internal static PdfStampedText.Stamps? Stamped(byte[] data)
+    {
+        UglyToad.PdfPig.PdfDocument pdf;
+        UglyToad.PdfPig.Content.Page page;
+        List<UglyToad.PdfPig.Annotations.Annotation> annotations;
+        try
+        {
+            pdf = UglyToad.PdfPig.PdfDocument.Open(data, new UglyToad.PdfPig.ParsingOptions { UseLenientParsing = true, SkipMissingFonts = true });
+            page = pdf.GetPage(1);
+            annotations = page.GetAnnotations().ToList();
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            return null;
+        }
+        using (pdf)
+            return new PdfStampedText(pdf.Structure.TokenScanner).Read(page, annotations);
     }
 
     /// <summary>A signed letter's bytes, for the fuzz of <see cref="PdfStampedText"/>.</summary>
@@ -389,5 +412,133 @@ public class PdfSignedLetterTests(EngineFixture fx) : IClassFixture<EngineFixtur
         using var settings = new StreamReader(zip.GetEntry("word/settings.xml")!.Open());
         Assert.Contains($"w:name=\"compatibilityMode\" w:uri=\"http://schemas.microsoft.com/office/word\" w:val=\"{mode}\"",
             await settings.ReadToEndAsync(TestContext.Current.CancellationToken), StringComparison.Ordinal);
+    }
+
+    // ───────────────────────── Files made to do harm, and rarer layouts ─────────────────────────
+
+    [Fact]
+    public async Task An_object_nested_a_hundred_thousand_deep_does_not_end_the_program()
+    {
+        var path = Numbered("BT /F1 13 Tf 3 4 Td (125) Tj ET");
+        var text = Encoding.Latin1.GetString(File.ReadAllBytes(path));
+        string Last(string pattern) => System.Text.RegularExpressions.Regex.Matches(text, pattern)[^1].Groups[1].Value;
+        var (xref, size, root) = (Last(@"startxref\s+(\d+)"), int.Parse(Last(@"/Size (\d+)"), System.Globalization.CultureInfo.InvariantCulture), Last(@"/Root (\d+ \d+ R)"));
+        var deep = $"\n{size} 0 obj\n{new string('[', 100_000)}{new string(']', 100_000)}\nendobj\n";
+        text += deep + $"xref\n{size} 1\n{text.Length + 1:0000000000} 00000 n \ntrailer\n<</Size {size + 1}/Root {root}/Prev {xref}>>\nstartxref\n{text.Length + deep.Length}\n%%EOF\n";
+        File.WriteAllBytes(path, Encoding.Latin1.GetBytes(text));
+
+        await ConvertAsync(path);
+
+        Assert.Contains("125", TextOf(Find(Read(path), "GM-OFF")), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void An_appearance_that_unpacks_to_megabytes_stays_a_picture()
+    {
+        var path = Numbered("BT /F1 13 Tf 3 4 Td (125) Tj ET" + new string(' ', 20 << 20));
+        using (var document = PdfReader.Open(path, PdfDocumentOpenMode.Modify))
+        {
+            document.Options.CompressContentStreams = true;
+            foreach (var stream in document.Internals.GetAllObjects().OfType<PdfDictionary>().Where(d => d.Stream is not null))
+                stream.Stream!.Zip();
+            document.Save(path);
+        }
+        Assert.True(new FileInfo(path).Length < 1 << 20);
+
+        Assert.Null(Stamped(File.ReadAllBytes(path)));
+    }
+
+    [Fact]
+    public void A_day_written_on_a_seal_stays_part_of_its_picture()
+    {
+        var path = Numbered("BT /F1 13 Tf 3 4 Td (125) Tj ET");
+        AddField(path, [300, 300, 500, 400], "0.9 0.1 0.1 rg 0 0 200 60 re f");
+        AddField(path, [310, 330, 490, 350], "BT /F1 12 Tf 2 4 Td (Signed 26/12/2026) Tj ET");
+
+        var document = Read(path);
+
+        Assert.Contains("125", TextOf(Find(document, "GM-OFF")), StringComparison.Ordinal);
+        Assert.Contains(All(document).SelectMany(p => p.Inlines), i => i is HImage);
+        Assert.DoesNotContain(All(document), p => TextOf(p).Contains("Signed", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void A_day_beside_a_seal_in_the_reach_of_its_field_leaves_the_seal()
+    {
+        var path = Numbered("BT /F1 13 Tf 3 4 Td (125) Tj ET");
+        AddField(path, [300, 300, 500, 400], "0.9 0.1 0.1 rg 0 0 200 60 re f");
+        AddField(path, [300, 300, 500, 400], "BT /F1 12 Tf 2 80 Td (Signed 26/12/2026) Tj ET");
+
+        Assert.Contains(All(Read(path)).SelectMany(p => p.Inlines), i => i is HImage);
+    }
+
+    /// <summary>A page with a note at its foot, its mark raised at the end of a line.</summary>
+    private static void WithNote(PdfBuilder pdf, string mark, string note)
+    {
+        var font = pdf.Font();
+        const string Line = "The meeting takes place in room 12";
+        pdf.Line(Line, 14, font, 60, 100);
+        var end = 60 + pdf.Width(Line, 14, font);
+        pdf.Line(mark, 9, font, end + 0.5, 95);
+        pdf.Line("on Monday.", 14, font, end + 14, 100);
+        pdf.Paragraph(Text, 14, font, 60, 130, 475, 18);
+        pdf.Line(mark, 6.5, font, 60, 756);
+        pdf.Line(note, 10, font, 66, 760);
+    }
+
+    private static List<string> Notes(HDocument document) =>
+        All(document).SelectMany(p => p.Inlines).OfType<HNote>().Select(n => string.Concat(Paragraphs(n.Blocks).Select(TextOf)).Trim()).ToList();
+
+    [Theory]
+    [InlineData("1")]
+    [InlineData("01")]
+    public void A_page_number_in_small_print_under_a_note_is_not_part_of_it(string mark)
+    {
+        var pdf = new PdfBuilder().NewPage();
+        WithNote(pdf, mark, "In the main building.");
+        pdf.Line("1", 10, pdf.Font(), 297, 800);
+        pdf.NewPage();
+        pdf.Paragraph(Text, 14, pdf.Font(), 60, 100, 475, 18);
+        pdf.Line("2", 10, pdf.Font(), 297, 800);
+
+        var document = Read(Save(pdf));
+
+        Assert.Equal(["In the main building."], Notes(document));
+        Assert.NotEmpty(document.Sections[0].Footers);
+    }
+
+    [Fact]
+    public void Notes_marked_in_a_header_left_out_are_not_lost()
+    {
+        var pdf = new PdfBuilder();
+        for (var i = 1; i <= 3; i++)
+        {
+            pdf.NewPage();
+            var font = pdf.Font();
+            pdf.Line("Annual report", 14, font, 60, 50);
+            pdf.Line($"{i}", 9, font, 60.5 + pdf.Width("Annual report", 14, font), 45);
+            pdf.Paragraph($"Page {i} " + Text, 14, font, 60, 130, 475, 18);
+            pdf.Line($"{i}", 6.5, font, 60, 756);
+            pdf.Line($"Real note {i}.", 10, font, 66, 760);
+        }
+
+        var document = Read(Save(pdf));
+
+        var all = string.Join('\n', All(document).Select(TextOf).Concat(Notes(document)));
+        Assert.All([1, 2, 3], i => Assert.Contains($"Real note {i}.", all, StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void A_page_of_thousands_of_short_words_is_read_in_time()
+    {
+        var pdf = new PdfBuilder().NewPage();
+        var font = pdf.Font();
+        for (var i = 0; i < 8000; i++)
+            pdf.Line("a", 2, font, 20 + i % 200 * 2.8, 30 + i / 200 * 3.5);
+        var path = Save(pdf);
+
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        Read(path);
+        Assert.True(watch.Elapsed < TimeSpan.FromSeconds(20), $"{watch.Elapsed}");
     }
 }

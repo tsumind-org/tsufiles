@@ -892,6 +892,9 @@ bị ống lệnh từ chối ⇒ buộc dừng app; thẻ "Đã có bản mới
 
 **R11 - Bản 26.12.2601** (TG7: PDF có lớp chữ sang Word, số chấm nghìn sang Excel, ghi đè XLSX/ODS; #415, #419, #420; 26/12/2026):
 - [x] PR chuẩn bị (BuildNumber 10, CHANGELOG mức `required`: bản trước ghi sai giá trị số trong Excel)
+- [x] (26/12) Rà độc lập trước thẻ: lượt 1 KHÔNG ĐẠT (2 lỗi chặn đều do #423: PDF có mảng lồng sâu làm tắt cả tiến trình, con dấu mất khi trường ngày nằm trong khung của nó; cùng 6 lỗi nhẹ
+      hơn ở chú thích, giải nén, tốc độ, địa chỉ mạng bị hiểu là số). Đã sửa cả, mỗi lỗi có test; 11 mẫu TG7 ra `document.xml` giống từng byte bản đã đo
+- [ ] (có từ trước, bản sau) Chế độ giữ nguyên bố cục (`PdfHiddenText`), ghép và nén PDF vẫn mở tệp bằng PDFsharp nên cùng nguy cơ tràn ngăn xếp với tệp dựng cố ý: chặn độ sâu trước khi mở
 - [ ] Thẻ `v26.12.2601` ⇒ bản nháp: đủ 9 tệp, băm khớp, `gh attestation verify` (provenance, SBOM), VirusTotal, chuyển thử 11 mẫu TG7 + 4 bản scan bằng bản di động
 - [ ] 👤 cho phép bật menu Explorer Windows 11 một lần từ bản dựng mới (cài gói MSIX vào máy chủ dự án; gói nay mang giờ cố định, chưa thử cài thật)
 - [ ] 👤 ký 2 tệp SHA256SUMS; kiểm chữ ký rồi Publish
