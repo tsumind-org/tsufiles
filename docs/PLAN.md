@@ -890,6 +890,13 @@ bị ống lệnh từ chối ⇒ buộc dừng app; thẻ "Đã có bản mới
 - [x] (24/12) 👤 ký 2 tệp SHA256SUMS; agent kiểm chữ ký bằng khoá công khai chính, Publish
 - [x] (24/12) Sau Publish: `phien-ban.json` (#413), Scoop (scoop-bucket#76), bản kê github + scoop, `/download/`, phiếu WEB-0047, thử cập nhật thật từ 26.12.2301 ĐẠT (run 51435970381)
 
+**R11 - Bản 26.12.2601** (TG7: PDF có lớp chữ sang Word, số chấm nghìn sang Excel, ghi đè XLSX/ODS; #415, #419, #420; 26/12/2026):
+- [x] PR chuẩn bị (BuildNumber 10, CHANGELOG mức `required`: bản trước ghi sai giá trị số trong Excel)
+- [ ] Thẻ `v26.12.2601` ⇒ bản nháp: đủ 9 tệp, băm khớp, `gh attestation verify` (provenance, SBOM), VirusTotal, chuyển thử 11 mẫu TG7 + 4 bản scan bằng bản di động
+- [ ] 👤 cho phép bật menu Explorer Windows 11 một lần từ bản dựng mới (cài gói MSIX vào máy chủ dự án; gói nay mang giờ cố định, chưa thử cài thật)
+- [ ] 👤 ký 2 tệp SHA256SUMS; kiểm chữ ký rồi Publish
+- [ ] Sau Publish: `phien-ban.json` (`moiNhat` 10), Scoop, bản kê github + scoop, `/download/`, phiếu `WEB`, thử cập nhật từ 26.12.2401
+
 **Phụ thuộc 👤**: ký + Publish (R5); ký tuyên bố liên tục khoá (R3); quyết định WEB2 khối Linux (ảnh hưởng `/tai-ve/` ở R0 -
 mặc định nếu chưa chốt: giữ nguyên khối Linux 2.4.1 như hiện nay). Không chặn bởi: `WINGET_TOKEN` (winget đi sau), SignPath (C6).
 
@@ -1016,7 +1023,7 @@ Nghiệm thu: CI xanh, trang production quét ĐẠT.
 
 Nghiệm thu: mọi đường dẫn cũ trả 301 đúng trang mới trên production, cổng `check-url-terms.py` đạt trong CI.
 
-## Phase TG7 - PDF có lớp chữ sang Word trên mẫu 26/12/2026 (phiếu BG-0034)
+## Phase TG7 - PDF có lớp chữ sang Word trên mẫu 26/12/2026 (phiếu BG-0034) - XONG #423
 
 Mẫu: 10 văn bản hành chính mới + `172-2026` ở `Downloads\test-tsufiles` (không commit). Cách đo và bẫy ở phiếu.
 

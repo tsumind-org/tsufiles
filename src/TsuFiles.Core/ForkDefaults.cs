@@ -68,9 +68,9 @@ public static class ForkDefaults
     /// YY.M.DDNN, ứng dụng đọc bản kê chung có chữ ký (Updates/VersionManifest.cs) và không còn đọc tệp đó.
     /// 1 = 2.4.0-vn.1 (bản đầu, chưa có cơ chế), 2 = 2.4.1-vn.1, 3 = 26.12.1101 (bản đầu khuôn YY.M.DDNN, Phase REL1),
     /// 4 = 26.12.1201, 5 = 26.12.1401, 6 = 26.12.1601, 7 = 26.12.1602,
-    /// 8 = 26.12.2301, 9 = 26.12.2401.
+    /// 8 = 26.12.2301, 9 = 26.12.2401, 10 = 26.12.2601.
     /// </summary>
-    public const int BuildNumber = 9;
+    public const int BuildNumber = 10;
 
     /// <summary>
     /// Bản Filee gốc làm nền (VERSIONING.md 2.3: ghi ở màn Giới thiệu và <c>--version</c>, KHÔNG nhét vào chuỗi phiên bản).
