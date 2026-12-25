@@ -3,10 +3,13 @@
 // Uses the Windows packaging API (AppxPackaging.dll, part of Windows 10/11): it validates the manifest and writes the
 // block map and content types exactly like MakeAppx, so no Windows SDK is needed. The manifest comes from
 // ExplorerMenuPackage.CreateManifest (unit tested).
+// TsuFiles: the API stamps the time of packing on every entry; a fixed time replaces it, so that two builds of a commit
+// are identical byte for byte (docs/vi/PHAT-HANH.md, .github/workflows/dung-lap-lai.yml).
 #:project ../../src/TsuFiles.Platform.Windows/TsuFiles.Platform.Windows.csproj
 #:property AllowUnsafeBlocks=true
 #:property PublishAot=false
 
+using System.Buffers.Binary;
 using System.Runtime.InteropServices;
 using System.Text;
 using TsuFiles.Platform.Windows;
@@ -32,6 +35,8 @@ try
     var packagePath = Path.Combine(output, ExplorerMenuPackage.PackageFileName);
     var logo = Path.Combine(repo, "src", "TsuFiles.App", "Assets", "Icons", "tsufiles.png");
     Appx.Pack(packagePath, manifestPath, [(ExplorerMenuPackage.LogoPath, logo, "image/png")]);
+    FixedTimes.Set(packagePath);
+    Appx.CheckReadable(packagePath);
     Console.WriteLine($"Wrote {packagePath} ({new FileInfo(packagePath).Length:N0} bytes, manifest {ExplorerMenuPackage.ManifestVersion}, {architecture})");
 }
 finally
@@ -39,6 +44,45 @@ finally
     work.Delete(recursive: true);
 }
 return 0;
+
+/// <summary>
+/// Sets the time of every entry of a zip to 01/01/1980 00:00, the first a zip can hold. The block map covers the content
+/// and the size of the entries' headers, not their times. Only before signing: a signature covers the whole file.
+/// </summary>
+internal static class FixedTimes
+{
+    private const uint LocalHeader = 0x04034b50, CentralHeader = 0x02014b50, EndOfDirectory = 0x06054b50;
+    private const uint FirstDay = 0x0021_0000; // DOS date (1 January 1980) above DOS time (00:00)
+
+    public static void Set(string zip)
+    {
+        var bytes = File.ReadAllBytes(zip);
+        uint Read(int at) => BinaryPrimitives.ReadUInt32LittleEndian(bytes.AsSpan(at));
+        int Short(int at) => BinaryPrimitives.ReadUInt16LittleEndian(bytes.AsSpan(at));
+        void Expect(int at, uint signature)
+        {
+            if (Read(at) != signature)
+                throw new InvalidDataException($"{zip}: 0x{signature:X8} expected at {at}, found 0x{Read(at):X8}");
+        }
+
+        // The package has no comment and is no ZIP64 (ForceZip32): its last 22 bytes are the end of the directory.
+        var end = bytes.Length - 22;
+        Expect(end, EndOfDirectory);
+        var at = checked((int)Read(end + 16));
+        for (var left = Short(end + 10); left > 0; left--)
+        {
+            Expect(at, CentralHeader);
+            var local = checked((int)Read(at + 42));
+            Expect(local, LocalHeader);
+            BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(at + 12), FirstDay);
+            BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(local + 10), FirstDay);
+            at += 46 + Short(at + 28) + Short(at + 30) + Short(at + 32);
+        }
+        if (at != end)
+            throw new InvalidDataException($"{zip}: the directory ends at {at}, not at {end}");
+        File.WriteAllBytes(zip, bytes);
+    }
+}
 
 /// <summary>Minimal raw-vtable client of IAppxFactory / IAppxPackageWriter (no COM interop marshalling needed).</summary>
 internal static unsafe class Appx
@@ -112,6 +156,33 @@ internal static unsafe class Appx
             Release(writer);
             Release(hash);
             Release(output);
+            Release(factory);
+        }
+    }
+
+    /// <summary>Opens the finished package the way Windows does (block map, content types, manifest); throws when it can't.</summary>
+    public static void CheckReadable(string packagePath)
+    {
+        var init = CoInitializeEx(0, CoinitMultithreaded);
+        if (init != RpcEChangedMode)
+            Check(init, "CoInitializeEx");
+        nint factory = 0, input = 0, reader = 0;
+        try
+        {
+            var clsid = ClsidAppxFactory;
+            var iid = IidAppxFactory;
+            Check(CoCreateInstance(&clsid, 0, ClsctxInprocServer, &iid, out factory), "CoCreateInstance(AppxFactory)");
+            Check(SHCreateStreamOnFileEx(packagePath, StgmRead | StgmShareDenyWrite, 0, 0, 0, out input), "open " + packagePath);
+            // IAppxFactory::CreatePackageReader(IStream*, IAppxPackageReader**) is slot 4.
+            var open = (delegate* unmanaged[Stdcall]<nint, nint, nint*, int>)Slot(factory, 4);
+            nint opened;
+            Check(open(factory, input, &opened), "CreatePackageReader");
+            reader = opened;
+        }
+        finally
+        {
+            Release(reader);
+            Release(input);
             Release(factory);
         }
     }

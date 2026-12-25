@@ -12,6 +12,7 @@ on:
       - tools/so-ban-dung.py
       - build/build-installer.ps1
       - build/build-explorer-menu.ps1
+      - build/tools/make-explorer-package.cs
       - build/tools/make-setup.cs
 
 permissions:
