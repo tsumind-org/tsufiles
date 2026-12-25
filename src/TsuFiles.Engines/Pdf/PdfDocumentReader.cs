@@ -310,6 +310,7 @@ internal sealed partial class PdfDocumentReader
 
         using (pdf)
         {
+            _stamps = new PdfStampedText(pdf.Structure.TokenScanner);
             var pages = new List<PageContent>();
             try
             {

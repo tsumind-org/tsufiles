@@ -189,7 +189,7 @@ internal sealed partial class PdfDocumentReader
         if (fonts.Get(word.Format.Font ?? FallbackFont, word.Format.Bold == true, word.Format.Italic == true) is not { } measure)
             return null;
         var size = (word.Format.Size ?? 1000) / 100.0;
-        var text = word.Text.Normalize(NormalizationForm.FormC);
+        var text = Composed(word.Text);
         return (measure.Width(text, size), measure.Width(" ", size), new System.Globalization.StringInfo(text).LengthInTextElements);
     }
 

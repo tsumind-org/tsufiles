@@ -244,4 +244,14 @@ public class PdfTablesTests(EngineFixture fx) : IClassFixture<EngineFixture>
         Assert.Equal(format, date.Value.Format);
         Assert.Null(PdfTablesConverter.Date("2026-02-30")); // not a day
     }
+
+    [Fact]
+    public void A_network_address_tells_nothing_about_the_numbers()
+    {
+        var grouping = PdfTablesConverter.GroupingOf(["Host", "192.168.100.200", "36.125"]);
+
+        Assert.Equal(PdfTablesConverter.Grouping.Unknown, grouping);
+        Assert.Equal(PdfTablesConverter.Grouping.Dots, PdfTablesConverter.GroupingOf(["1.200.000"]));
+        Assert.Equal(PdfTablesConverter.Grouping.Dots, PdfTablesConverter.GroupingOf(["1.200.000.000"]));
+    }
 }

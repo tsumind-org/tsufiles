@@ -890,6 +890,19 @@ bị ống lệnh từ chối ⇒ buộc dừng app; thẻ "Đã có bản mới
 - [x] (24/12) 👤 ký 2 tệp SHA256SUMS; agent kiểm chữ ký bằng khoá công khai chính, Publish
 - [x] (24/12) Sau Publish: `phien-ban.json` (#413), Scoop (scoop-bucket#76), bản kê github + scoop, `/download/`, phiếu WEB-0047, thử cập nhật thật từ 26.12.2301 ĐẠT (run 51435970381)
 
+**R11 - Bản 26.12.2601** (TG7: PDF có lớp chữ sang Word, số chấm nghìn sang Excel, ghi đè XLSX/ODS; #415, #419, #420; 26/12/2026):
+- [x] PR chuẩn bị (BuildNumber 10, CHANGELOG mức `required`: bản trước ghi sai giá trị số trong Excel)
+- [x] (26/12) Rà độc lập trước thẻ: lượt 1 KHÔNG ĐẠT (2 lỗi chặn đều do #423: PDF có mảng lồng sâu làm tắt cả tiến trình, con dấu mất khi trường ngày nằm trong khung của nó; cùng 6 lỗi nhẹ
+      hơn ở chú thích, giải nén, tốc độ, địa chỉ mạng bị hiểu là số). Đã sửa cả, mỗi lỗi có test; 11 mẫu TG7 ra `document.xml` giống từng byte bản đã đo
+- [x] (26/12) Rà độc lập lượt 2: ĐẠT. Sửa thêm số tiền tỷ tròn (`1.200.000.000`) bị coi là địa chỉ mạng
+- [ ] (bản sau, mức thấp) Trang `/Rotate 90`, `270`: số đóng dấu vẫn là ảnh; mảng rất lớn trong trường ký dùng lại ở nhiều trang chưa có trần chung cả tệp (1 MB, 60 trang: 12,7 giây);
+      `Gutters` hết bộ nhớ khi ma trận trang cỡ 1e300 (có từ trước); trang 40.000 từ đọc quá 140 giây (chưa so bản cũ)
+- [ ] (có từ trước, bản sau) Chế độ giữ nguyên bố cục (`PdfHiddenText`), ghép và nén PDF vẫn mở tệp bằng PDFsharp nên cùng nguy cơ tràn ngăn xếp với tệp dựng cố ý: chặn độ sâu trước khi mở
+- [ ] Thẻ `v26.12.2601` ⇒ bản nháp: đủ 9 tệp, băm khớp, `gh attestation verify` (provenance, SBOM), VirusTotal, chuyển thử 11 mẫu TG7 + 4 bản scan bằng bản di động
+- [ ] 👤 cho phép bật menu Explorer Windows 11 một lần từ bản dựng mới (cài gói MSIX vào máy chủ dự án; gói nay mang giờ cố định, chưa thử cài thật)
+- [ ] 👤 ký 2 tệp SHA256SUMS; kiểm chữ ký rồi Publish
+- [ ] Sau Publish: `phien-ban.json` (`moiNhat` 10), Scoop, bản kê github + scoop, `/download/`, phiếu `WEB`, thử cập nhật từ 26.12.2401
+
 **Phụ thuộc 👤**: ký + Publish (R5); ký tuyên bố liên tục khoá (R3); quyết định WEB2 khối Linux (ảnh hưởng `/tai-ve/` ở R0 -
 mặc định nếu chưa chốt: giữ nguyên khối Linux 2.4.1 như hiện nay). Không chặn bởi: `WINGET_TOKEN` (winget đi sau), SignPath (C6).
 
@@ -1016,7 +1029,7 @@ Nghiệm thu: CI xanh, trang production quét ĐẠT.
 
 Nghiệm thu: mọi đường dẫn cũ trả 301 đúng trang mới trên production, cổng `check-url-terms.py` đạt trong CI.
 
-## Phase TG7 - PDF có lớp chữ sang Word trên mẫu 26/12/2026 (phiếu BG-0034)
+## Phase TG7 - PDF có lớp chữ sang Word trên mẫu 26/12/2026 (phiếu BG-0034) - XONG #423
 
 Mẫu: 10 văn bản hành chính mới + `172-2026` ở `Downloads\test-tsufiles` (không commit). Cách đo và bẫy ở phiếu.
 

@@ -48,7 +48,7 @@ internal sealed partial class PdfDocumentReader
                 if (measure is null)
                     return null;
                 var size = (format.Size ?? 1000) / 100.0;
-                var text = word.Text.Normalize(NormalizationForm.FormC);
+                var text = Composed(word.Text);
                 if (i > 0)
                 {
                     natural += measure.Width(" ", size);

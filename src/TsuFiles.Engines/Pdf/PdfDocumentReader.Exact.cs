@@ -324,7 +324,7 @@ internal sealed partial class PdfDocumentReader
             var metrics = measure?.Metrics(sizePt) ?? (0.93 * sizePt, 0.216 * sizePt);
             ascent = Math.Max(ascent, metrics.Ascent);
             descent = Math.Max(descent, metrics.Descent);
-            var text = word.Text.Normalize(NormalizationForm.FormC);
+            var text = Composed(word.Text);
 
             if (i > 0)
             {

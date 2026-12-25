@@ -14,6 +14,30 @@ repeat; a language without lines shows the English ones):
 - `recommended`: bug fixes. The card shows once per version.
 - `optional`: new features only. No card, the sidebar button only.
 
+## 26.12.2601
+
+<!-- update
+level: required
+vi: Sửa lỗi sai số khi chuyển bảng PDF sang Excel: giá trị như 36.000 bị ghi thành 36
+vi: Sửa lỗi không ghi đè được tệp Excel và ODS đã có
+vi: PDF văn bản hành chính sang Word: đúng số trang hơn, số và ngày đóng dấu thành chữ sửa được
+-->
+
+### Chi tiết (tiếng Việt)
+
+- Bảng PDF sang Excel, ODS, CSV:
+  - **Số viết kiểu Việt Nam không còn bị đọc sai**: `36.000` trước đây vào Excel và ODS thành số 36, nay là 36000. Nếu đã chuyển bảng giá, dự toán bằng bản trước,
+    hãy chuyển lại hoặc soát các ô có đúng ba chữ số sau dấu chấm.
+  - Khi cả tài liệu không cho biết dấu chấm là hàng nghìn hay thập phân, ô được giữ ở dạng chữ để bạn tự quyết định.
+- Ghi đè tệp Excel hoặc ODS đã có không còn báo lỗi.
+- PDF có lớp chữ (không phải bản scan) sang Word:
+  - Dòng và trang ngắt sát bản gốc hơn, ít bị dôi trang.
+  - Số và ngày văn bản do phần mềm ký số đóng vào nay là chữ sửa và tìm được. Con dấu và khung chữ ký có hình vẫn là ảnh.
+  - Số trang và chú thích chân trang thành số trang, chú thích thật của Word.
+  - Nhận được bảng có khung vẽ bằng nhiều đoạn ngắn; tiêu đề hai cột, khối ký và danh sách nơi nhận xếp đúng chỗ hơn.
+- PDF scan có trang toàn nét vẽ chồng nhau không còn chuyển rất chậm hay ra hàng chục ảnh chồng lên nhau.
+- Gỡ mục "Đồng hành" khỏi ứng dụng.
+
 ## 26.12.2401
 
 <!-- update
