@@ -9,8 +9,8 @@
 > ADR-0014 bộ quy ước mục 2.5-2.6 (phiếu KN9R, phân nhóm 03/12/2026). Nhóm A agent tự làm, không ghi ở đây. Mỗi dòng: việc - rủi ro - lệnh.
 
 - [x] 23/12: **tài khoản GitHub** `tsumind-tsudev` thành `tsumind-dev` (HD-0251): sổ máy đã cập nhật, `kiem-tai-khoan-may.sh` OK; phần tsufiles (bước 4) xong ở #407, #409. Nhãn `gh` cũ còn dùng tới bước 3.
-- [ ] **C - token**: `WINGET_TOKEN` hết hạn 16/01/2027 (đã ghi sổ hạn, nhắc từ 02/01); winget nộp microsoft/winget-pkgs#507801 chờ moderator (DP-0006). 18/12/2026 tạo token CI thay `tsufiles-ci-20261202` (hết 01/01/2027,
-      ADR-0003). Rủi ro: không có thì không lên winget / CI deploy dừng sau 01/01.
+- [ ] **C - token**: `WINGET_TOKEN` hết hạn 16/01/2027 (đã ghi sổ hạn, nhắc từ 02/01); winget nộp microsoft/winget-pkgs#507801 chờ moderator (DP-0006).
+- [x] 25/12: **token CI Cloudflare** của Environment `production` đã xoay (phiên điều phối), hạn mới 23/01/2027; Website deploy chạy xanh ngay sau đó (run 51632338456).
 - [ ] **C - tầng 1 Cloudflare**: `~/.config/tsumind/cloudflare-tsumind-workers.env` (dự phòng khi CI hỏng; tầng 0 Environment `production`
       ĐÃ CÓ - deploy CI chạy xanh 08/12 16:22, bản Worker `0a7f9034`).
 - [x] 17/12: **`WINGET_TOKEN`** chuyển từ cấp repo sang Environment `packages` (chỉ tag `v*`), bản cấp repo đã xoá (LO-0054). Khi viết bước `komac update` phải khai
@@ -30,7 +30,8 @@
 ## Hàng đợi task (làm từ trên xuống)
 
 - [x] 26/12: **C1 `build_repeatable`** (#420): workflow "Dựng lặp lại" so hai lần dựng trên hai máy, 336/336 tệp giống từng byte. Silver chỉ còn 👤 người thứ hai giữ quyền (`access_continuity`).
-      Trước bản phát hành kế: bật menu Explorer Windows 11 một lần từ bản dựng mới (gói MSIX nay mang giờ cố định, chưa thử cài thật). TIẾP: mục còn của TG5 (độ rộng chữ tiếng Việt cho rhwp; CV_Y lệch 5 pt).
+      Trước bản phát hành kế: bật menu Explorer Windows 11 một lần từ bản dựng mới (gói MSIX nay mang giờ cố định, chưa thử cài thật). Mục còn của TG5 chờ mẫu: bộ DOCX/XLSX và CV_Y đã mất cùng ổ SSD 22/12, thư mục mẫu chỉ còn PDF.
+      TIẾP: khi có mẫu Word/Excel trong `Downloads\test-tsufiles` thì làm TG5; không thì bản phát hành kế (#419, #420, gỡ Đồng hành #415).
 - [x] 26/12: **TG6 trần chi phí cắt hình ở trang scan** (nhánh `fix/tg6-tran-hinh-cat`), chi tiết ở PLAN R10. Chưa phát hành, gom vào bản kế. Đóng phiếu HD-0259 và KN-0074.
       Rà định kỳ: vi phạm còn lại vẫn là Pillow GHSA-rr9w-vmjp-9cg9, 26/12 chưa có bản vá (13.0.0 là bản mới nhất). Đo đối chứng: chép `tsft\app2401` rồi chỉ thay `TsuFiles.Engines.dll`
       (`tsft\app` còn `TsuFiles.Core` 26.12.2301, không chạy được với DLL mới).
@@ -273,7 +274,7 @@
       (ADR-0005).
 - [ ] 📅 **Đầu 01/2027**: đo lại ngưỡng SignPath (phiếu `20261125-02` mục 5, repo `tsumind-org/tsufiles`). Đo 01/12/2026:
       1/6 - KHÔNG nộp. Đạt >= 4/6 ⇒ 👤 nộp, rồi điền `FileeExpectedPublisher`/`FileeExpectedIssuer` (Authenticode).
-- [ ] 📅 18/12/2026: sổ hạn nhắc token CI `tsufiles-ci-20261202` (hết 01/01/2027) - 👤 tạo token mới theo ADR-0003.
+- [x] 📅 18/12/2026: sổ hạn nhắc token CI `tsufiles-ci-20261202` (hết 01/01/2027) - đã xoay 25/12/2026, hạn mới 23/01/2027.
 
 ### Quy tắc thường trực
 
