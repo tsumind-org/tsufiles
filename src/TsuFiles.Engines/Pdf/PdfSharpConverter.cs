@@ -371,20 +371,20 @@ public sealed class PdfSharpConverter : IConverter, IPdfMerger, IPdfFinisher, II
         mended = null;
         try
         {
-            return PdfReader.Open(path, mode);
+            return PdfSharpGuard.Open(path, mode, cancellationToken);
         }
-        catch (Exception ex) when (ex is not OperationCanceledException
+        catch (Exception ex) when (ex is not (OperationCanceledException or PdfTooDeepException)
             && !ex.Message.Contains("password", StringComparison.OrdinalIgnoreCase))
         {
             if (PdfRepair.RepairFile(path, cancellationToken) is not { } repaired)
                 throw;
             try
             {
-                var document = PdfReader.Open(new MemoryStream(repaired), mode);
+                var document = PdfSharpGuard.Open(repaired, mode, cancellationToken);
                 mended = repaired;
                 return document;
             }
-            catch (Exception)
+            catch (Exception second) when (second is not (OperationCanceledException or PdfTooDeepException))
             {
                 ExceptionDispatchInfo.Capture(ex).Throw(); // the original message is the useful one
                 throw;

@@ -34,7 +34,9 @@
 - [x] 26/12: **ĐÃ PHÁT HÀNH `26.12.2601`** (BuildNumber 10, `required`), PLAN R11. Chữ ký 2/2 hợp lệ theo khoá chính; bản kê `github` + `scoop` = 26.12.2601; `/download/` hiện đúng bản;
       thử thật từ 26.12.2401 qua modal bắt buộc ĐẠT (run 51919785449); phiếu WEB-0055. Dọn build: ~0,94 GB. Phát hành khi menu Explorer Windows 11 CHƯA cài thử thật (chờ 👤 cho phép, PLAN R11).
 - [x] 26/12: **HD-0286**: `tools/deploy-website.sh` lấy token từ kho qua `tsu-kv`, `--kiem` đạt; khoá ký khai trong `.standards-tep-bi-mat-bo-qua`. Triển khai thật một lần đạt; sửa phần đo để host cũ được 301.
-- [ ] ⚡ TIẾP THEO: **Phase PS1** (PLAN): PDF lồng quá sâu làm PDFsharp tràn ngăn xếp, tắt ứng dụng. Đã khảo sát đường mở tệp, còn chọn cách chặn.
+- [x] 26/12: **Phase PS1** (#429): mọi PDF mở qua `PdfSharpGuard`, tệp lồng quá sâu hoặc cây trang vòng báo lỗi thay vì tắt ứng dụng. Chưa phát hành, gom vào bản kế.
+      Rà sâu 26/12: Pillow GHSA-rr9w-vmjp-9cg9 vẫn chưa có bản vá; máy này chưa cài `tsuguard`.
+- [ ] ⚡ TIẾP THEO: mục mức thấp còn ở PLAN R11 (trang `/Rotate 90`, `270`; trần chung trường ký; ma trận 1e300), rồi gom PS1 vào bản phát hành kế.
 - [x] 26/12: **C1 `build_repeatable`** (#420): workflow "Dựng lặp lại" so hai lần dựng trên hai máy, 336/336 tệp giống từng byte. Silver chỉ còn 👤 người thứ hai giữ quyền (`access_continuity`).
       Trước bản phát hành kế: bật menu Explorer Windows 11 một lần từ bản dựng mới (gói MSIX nay mang giờ cố định, chưa thử cài thật). Mục còn của TG5 chờ mẫu: bộ DOCX/XLSX và CV_Y đã mất cùng ổ SSD 22/12, thư mục mẫu chỉ còn PDF.
       Mẫu chép 26/12 chỉ có PDF và ảnh nên hai mục Word/Excel vẫn chờ.

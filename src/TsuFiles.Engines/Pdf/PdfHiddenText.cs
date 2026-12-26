@@ -24,8 +24,7 @@ internal static class PdfHiddenText
     {
         try
         {
-            using var input = new MemoryStream(pdf, writable: false);
-            using var document = PdfReader.Open(input, PdfDocumentOpenMode.Modify);
+            using var document = PdfSharpGuard.Open(pdf, PdfDocumentOpenMode.Modify);
             var done = new HashSet<PdfDictionary>(ReferenceEqualityComparer.Instance);
             foreach (var page in document.Pages)
             {
