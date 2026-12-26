@@ -38,24 +38,17 @@ public class FolderCopyTests
     }
 
     [Fact]
-    public async Task Browser_download_bytes_are_preserved_and_the_work_copy_is_cleaned_up()
+    public async Task Browser_bytes_are_preserved_and_the_work_copy_is_cleaned_up()
     {
         using var target = new TempDir(); using var work = new TempDir();
         byte[] bytes = [137, 80, 78, 71, 13, 10, 26, 10, 1, 2, 3, 4];
-        using var downloader = new WebDownloader(new Response(bytes));
-        using var drop = new WebDrop([WebDropItem.FromAddress("picture.png", new Uri("https://example.test/picture.png"))], work.Path);
-        var fetcher = drop.CreateFetcher(new WebDropOptions(target.Path, true, DownloadLinks: true), downloader);
+        using var drop = new WebDrop([WebDropItem.FromBytes("picture.png", bytes)], work.Path);
+        var fetcher = drop.CreateFetcher(new WebDropOptions(target.Path, true), new WebFileSaver());
         var job = await Run(drop.Placeholders, Copy(target.Path), fetcher);
         Assert.Equal(JobState.Completed, job.State);
         Assert.Equal(bytes, File.ReadAllBytes(Assert.Single(job.Outputs)));
         Assert.False(Directory.Exists(drop.WorkFolder));
         Assert.Single(Directory.GetFiles(target.Path));
-    }
-
-    private sealed class Response(byte[] bytes) : HttpMessageHandler
-    {
-        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
-            Task.FromResult(new HttpResponseMessage(System.Net.HttpStatusCode.OK) { Content = new ByteArrayContent(bytes) });
     }
 
     [Fact]
@@ -302,13 +295,12 @@ public class FolderCopyTests
     });
 
     [Fact]
-    public async Task Browser_download_on_a_moving_slice_is_saved_as_a_copy_would_be()
+    public async Task Browser_file_on_a_moving_slice_is_saved_as_a_copy_would_be()
     {
         using var target = new TempDir(); using var work = new TempDir();
         byte[] bytes = [137, 80, 78, 71, 13, 10, 26, 10, 1, 2, 3, 4];
-        using var downloader = new WebDownloader(new Response(bytes));
-        using var drop = new WebDrop([WebDropItem.FromAddress("picture.png", new Uri("https://example.test/picture.png"))], work.Path);
-        var fetcher = drop.CreateFetcher(new WebDropOptions(target.Path, true, DownloadLinks: true), downloader);
+        using var drop = new WebDrop([WebDropItem.FromBytes("picture.png", bytes)], work.Path);
+        var fetcher = drop.CreateFetcher(new WebDropOptions(target.Path, true), new WebFileSaver());
         var job = await Run(drop.Placeholders, Move(target.Path), fetcher);
         Assert.Equal(JobState.Completed, job.State);
         Assert.Equal(bytes, File.ReadAllBytes(Assert.Single(job.Outputs)));

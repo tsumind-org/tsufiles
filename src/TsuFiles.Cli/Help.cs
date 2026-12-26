@@ -25,7 +25,6 @@ internal static class Help
         "presets" => "Usage: tsufiles presets [--json]\n\nLists the presets saved in TsuFiles (built-in and your own).\n" +
                      "With --json, prints the same as JSON (for scripts and other programs).\n",
         "engines" => Engines,
-        "share" => Share,
         "update" => "Usage: tsufiles update [--json]\n\nSays how to update this copy: the command of the package manager that installed it\n" +
                     "(Scoop, winget), Update in the app for a copy installed by Setup, or the download page.\n" +
                     "Checks nothing online and changes nothing.\n",
@@ -41,36 +40,11 @@ internal static class Help
         "presets" => "Cách dùng: tsufiles presets [--json]\n\nLiệt kê các preset đã lưu trong TsuFiles (có sẵn và do bạn tạo).\n" +
                      "Với --json, in cùng nội dung dưới dạng JSON (cho script và chương trình khác).\n",
         "engines" => EnginesVi,
-        "share" => ShareVi,
         "update" => "Cách dùng: tsufiles update [--json]\n\nCho biết cách cập nhật bản đang dùng: lệnh của trình quản lý gói đã cài nó\n" +
                     "(Scoop, winget), nút Cập nhật trong ứng dụng với bản cài bằng Setup, hoặc trang tải.\n" +
                     "Không kiểm tra trên mạng, không thay đổi gì.\n",
         _ => GeneralVi,
     };
-
-    private const string ShareVi = """
-        Cách dùng: tsufiles share [<tệp...>] [-o <thư mục nhận>]
-
-        Gửi và nhận tệp với điện thoại (kể cả iPhone 8 / iOS 16) hay máy khác trong cùng mạng nội bộ, không cần cài
-        gì: mở địa chỉ in ra trên trình duyệt của điện thoại. Tệp liệt kê ở đây điện thoại tải về được; tệp điện
-        thoại gửi lên lưu vào thư mục -o (mặc định thư mục hiện tại), không bao giờ ghi đè. Mỗi thiết bị mới phải
-        được bạn đồng ý (gõ y). Phiên tự tắt sau 15 phút không dùng; Ctrl+C để tắt ngay.
-
-        Chỉ dùng trong mạng tin cậy: đường truyền trong mạng nội bộ chưa mã hóa.
-
-        """;
-
-    private const string Share = """
-        Usage: tsufiles share [<files...>] [-o <receive folder>]
-
-        Send and receive files with a phone (iPhone 8 / iOS 16 included) or another computer on the same local
-        network, nothing to install: open the printed address in the phone's browser. Files listed here can be
-        downloaded; files the phone sends go to the -o folder (default: the current folder) and never overwrite.
-        Every new device needs your consent (type y). The session stops after 15 idle minutes; Ctrl+C stops it now.
-
-        Use on a trusted network only: traffic on the local network is not encrypted.
-
-        """;
 
     private const string GeneralVi = """
         TsuFiles (hệ sinh thái TsuMIND): chuyển đổi tệp ngoại tuyến từ dòng lệnh.
@@ -83,7 +57,6 @@ internal static class Help
           tsufiles presets [--json]
           tsufiles engines [--json]
           tsufiles engines (install | remove) <engine> [--json]
-          tsufiles share [<tệp...>] [-o <thư mục nhận>]
           tsufiles update [--json]
           tsufiles help [<lệnh>]
           tsufiles version
@@ -187,7 +160,6 @@ internal static class Help
           tsufiles presets [--json]
           tsufiles engines [--json]
           tsufiles engines (install | remove) <engine> [--json]
-          tsufiles share [<files...>] [-o <receive folder>]
           tsufiles update [--json]
           tsufiles help [<command>]
           tsufiles version

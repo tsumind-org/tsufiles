@@ -374,11 +374,4 @@ public sealed class BrowserDropSettings
 
     /// <summary>Keep only the converted file: the original goes into a work folder and is deleted after the conversion.</summary>
     public bool SaveOnlyConverted { get; set; }
-
-    /// <summary>
-    /// A drag that brought only a web address (no file) is downloaded from it. Off by default and turned on by the user
-    /// only (ADR-0009 E5, bộ quy ước ADR-0008): off, TsuFiles makes no request for a dragged link. Links never lead to
-    /// this computer or the local network, whatever this says (the former "AllowLocalNetwork" is gone and ignored).
-    /// </summary>
-    public bool DownloadLinks { get; set; }
 }

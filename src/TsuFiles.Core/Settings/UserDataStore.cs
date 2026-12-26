@@ -478,7 +478,7 @@ internal static class SettingsMigrations
             settings.Donut = new DonutSettings();
             settings.ZipGeoResults = false;
             settings.CollectDroppedFiles = false;
-            settings.BrowserDrops.DownloadLinks = false;
+            settings.BrowserDrops = new BrowserDropSettings();
             // Never lower: the next conversion would delete the entries above the limit.
             settings.HistoryLimit = Math.Max(settings.HistoryLimit, new AppSettings().HistoryLimit);
             var known = BuiltInData.CreatePresets().Select(p => p.Id).ToHashSet();

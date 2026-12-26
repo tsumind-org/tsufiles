@@ -1,7 +1,7 @@
 # PHIẾU - NB1R: dữ liệu tuyệt đối ở thiết bị - kiểm kê đường mạng, gỡ tài khoản/báo lỗi mạng, khai `network-egress.json`
 
 - **Mã phiếu**: 20261202-NB1R - **Từ**: phiên điều phối `tsudev-standards` - **Đến**: phiên của repo `tsufiles`
-- **Trạng thái**: ĐANG XỬ LÝ (03/12/2026: mã + khai xong ở PR NB1R; còn ADR-0009 chờ chủ dự án duyệt, đo máy bay/proxy trước phát hành) - **Mức**: CAO - **Chuẩn**: bộ quy ước `v12.0.0`, `docs/adr/0008-du-lieu-tuyet-doi-o-thiet-bi.md`,
+- **Trạng thái**: ĐÃ XONG 27/12/2026 (ADR-0014 bỏ chia sẻ LAN và tải theo liên kết, không còn E4, E5; đo proxy làm ở mỗi lần phát hành theo `docs/vi/PHAT-HANH.md`). Trước đó (03/12/2026: mã + khai xong ở PR NB1R; còn ADR-0009 chờ chủ dự án duyệt, đo máy bay/proxy trước phát hành) - **Mức**: CAO - **Chuẩn**: bộ quy ước `v12.0.0`, `docs/adr/0008-du-lieu-tuyet-doi-o-thiet-bi.md`,
   `PRODUCT_POLICY.md` v5.0.0 mục 7, `APP_INTEGRITY.md` v2.0.0, `SECURITY_BASELINE.md` 12.8
 - **Hạn**: trước bản phát hành kế tiếp của repo (cổng `check-standards.sh` 5f đang LƯU Ý, sẽ TRƯỢT khi có `network-egress.json`)
 

@@ -25,7 +25,7 @@ public sealed class ConversionService
     private readonly UserDataStore _store;
     private readonly ILocalizer _loc;
     private readonly IPlatformServices _platform;
-    private readonly WebDownloader _downloader;
+    private readonly WebFileSaver _saver = new();
     private readonly ILogger<ConversionService>? _log;
     private readonly System.Collections.Concurrent.ConcurrentDictionary<string, JobViewModel> _byId = new();
     private readonly System.Collections.Concurrent.ConcurrentDictionary<string, TaskCompletionSource<ConversionJob>> _waiting = new();
@@ -36,7 +36,7 @@ public sealed class ConversionService
     /// <summary>Jobs whose results go on the clipboard when they finish (the clipboard shortcut).</summary>
     private readonly System.Collections.Concurrent.ConcurrentDictionary<string, byte> _clipboardJobs = new();
 
-    public ConversionService(JobQueue queue, UserDataStore store, ILocalizer loc, IPlatformServices platform, WebDownloader downloader,
+    public ConversionService(JobQueue queue, UserDataStore store, ILocalizer loc, IPlatformServices platform,
         ILogger<ConversionService>? log = null)
     {
         _log = log;
@@ -44,7 +44,6 @@ public sealed class ConversionService
         _store = store;
         _loc = loc;
         _platform = platform;
-        _downloader = downloader;
         _queue.JobUpdated += OnJobUpdated;
         _queue.JobFinished += OnJobFinished;
     }
@@ -83,7 +82,7 @@ public sealed class ConversionService
                 options = options with { SaveOnlyConverted = true };
             else if (web.SaveOnlyConverted is { } only)
                 options = options with { SaveOnlyConverted = only };
-            fetcher = web.CreateFetcher(options, _downloader);
+            fetcher = web.CreateFetcher(options, _saver);
             // "Next to the source" is the download folder, also when the original is only kept until converted.
             preset = fetcher.Apply(preset);
         }
@@ -163,7 +162,7 @@ public sealed class ConversionService
     {
         try
         {
-            var fetcher = web.CreateFetcher(BrowserDropOptions() with { SaveOnlyConverted = false }, _downloader);
+            var fetcher = web.CreateFetcher(BrowserDropOptions() with { SaveOnlyConverted = false }, _saver);
             var saved = new List<string>();
             foreach (var placeholder in web.Placeholders)
             {
@@ -189,7 +188,7 @@ public sealed class ConversionService
     {
         var settings = _store.Settings.BrowserDrops;
         var folder = string.IsNullOrWhiteSpace(settings.Folder) ? _platform.DownloadsFolder : settings.Folder.Trim();
-        return new WebDropOptions(folder, settings.SaveOnlyConverted, settings.DownloadLinks);
+        return new WebDropOptions(folder, settings.SaveOnlyConverted);
     }
 
     /// <summary>True when a source file (or folder) is still where it was.</summary>

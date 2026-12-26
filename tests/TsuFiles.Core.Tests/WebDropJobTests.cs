@@ -17,8 +17,7 @@ public class WebDropJobTests
 
     private static async Task<ConversionJob> Convert(WebDrop drop, WebDropOptions options, Preset preset)
     {
-        using var downloader = new WebDownloader();
-        var fetcher = drop.CreateFetcher(options, downloader);
+        var fetcher = drop.CreateFetcher(options, new WebFileSaver());
         await using var queue = Queue();
         var job = new ConversionJob(drop.Placeholders, fetcher.Apply(preset), "Test", fetcher);
         await queue.RunAsync(job);
@@ -105,8 +104,7 @@ public class WebDropJobTests
         using var work = new TempDir();
         var ended = false;
         var drop = new WebDrop([WebDropItem.FromStream("a.png", _ => Task.FromResult<Stream>(new MemoryStream(Png)), owner: new Disposer(() => ended = true))], work.Path);
-        using var downloader = new WebDownloader();
-        var fetcher = drop.CreateFetcher(new WebDropOptions(downloads.Path, true), downloader);
+        var fetcher = drop.CreateFetcher(new WebDropOptions(downloads.Path, true), new WebFileSaver());
         var gate = new TaskCompletionSource();
         await using var queue = new JobQueue(new ConverterCatalog([new FakeConverter("magick", new ConversionEdge("png", "jpg"))]));
         var finished = new TaskCompletionSource<ConversionJob>();
@@ -126,10 +124,9 @@ public class WebDropJobTests
     {
         using var downloads = new TempDir();
         var drop = new WebDrop([WebDropItem.FromBytes("a.png", Png)], downloads.Path);
-        using var downloader = new WebDownloader();
         var preset = new Preset { TargetFormat = "jpg", Output = { Location = OutputLocation.SameFolder } };
 
-        var applied = drop.CreateFetcher(new WebDropOptions(downloads.Path, true), downloader).Apply(preset);
+        var applied = drop.CreateFetcher(new WebDropOptions(downloads.Path, true), new WebFileSaver()).Apply(preset);
 
         Assert.Equal(downloads.Path, applied.Output.SourceFolder);
         Assert.Null(preset.Output.SourceFolder);

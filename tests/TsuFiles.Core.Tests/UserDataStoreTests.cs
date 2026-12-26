@@ -29,27 +29,6 @@ public partial class UserDataStoreTests
         Assert.Equal(UnixFileMode.UserRead | UnixFileMode.UserWrite, File.GetUnixFileMode(Path.Combine(folder, "history.json")));
     }
 
-    [Fact]
-    public void Dragged_links_stay_offline_until_the_user_turns_downloads_on_and_the_choice_is_kept()
-    {
-        using var dir = new TempDir();
-        var path = Path.Combine(dir.Path, "settings.json");
-        // Settings saved before the option, with the former "allowLocalNetwork" turned on: downloads stay off (ADR-0009 E5).
-        File.WriteAllText(path, """{"schemaVersion":68,"browserDrops":{"folder":"","saveOnlyConverted":true,"allowLocalNetwork":true}}""");
-        var store = new UserDataStore(dir.Path);
-        store.Load();
-        Assert.True(store.Settings.BrowserDrops.SaveOnlyConverted);
-        Assert.False(store.Settings.BrowserDrops.DownloadLinks);
-        Assert.False(new AppSettings().BrowserDrops.DownloadLinks);
-
-        store.Settings.BrowserDrops.DownloadLinks = true;
-        store.SaveSettings();
-        var again = new UserDataStore(dir.Path);
-        again.Load();
-        Assert.True(again.Settings.BrowserDrops.DownloadLinks);
-        Assert.True(again.Settings.BrowserDrops.SaveOnlyConverted);
-    }
-
     [Theory]
     [InlineData("{not json", true)]
     [InlineData("null", false)]

@@ -73,17 +73,6 @@ public static class WebFormats
         ["font/woff2"] = "woff2",
     };
 
-    /// <summary>Types a server sends for programs. Refused like the extensions in <see cref="WebFileNames.IsBlocked"/>.</summary>
-    private static readonly HashSet<string> ProgramMimes = new(StringComparer.OrdinalIgnoreCase)
-    {
-        "application/x-msdownload", "application/x-msdos-program", "application/x-msi", "application/x-ms-installer",
-        "application/vnd.microsoft.portable-executable", "application/x-dosexec", "application/x-executable",
-        "application/x-sh", "application/x-shellscript", "application/x-bat", "application/java-archive",
-        "application/x-java-archive", "application/vnd.android.package-archive", "application/x-apple-diskimage",
-        "application/x-debian-package", "application/x-rpm", "application/x-mach-binary", "text/javascript",
-        "application/javascript", "application/x-powershell",
-    };
-
     /// <summary>The media type without parameters, lower case ("Image/PNG; charset=x" → "image/png"), or "".</summary>
     public static string Normalize(string? mime)
     {
@@ -96,14 +85,8 @@ public static class WebFormats
     /// <summary>The extension (no dot) TsuFiles writes for a media type it knows, or null.</summary>
     public static string? ExtensionForMime(string? mime) => ByMime.GetValueOrDefault(Normalize(mime));
 
-    /// <summary>True for a web page (HTML) media type.</summary>
-    public static bool IsPage(string? mime) => Normalize(mime) is "text/html" or "application/xhtml+xml";
-
     /// <summary>True for an image media type.</summary>
     public static bool IsImage(string? mime) => Normalize(mime).StartsWith("image/", StringComparison.Ordinal);
-
-    /// <summary>True for a program's media type.</summary>
-    public static bool IsProgram(string? mime) => ProgramMimes.Contains(Normalize(mime));
 
     /// <summary>Bytes enough for <see cref="Sniff"/>.</summary>
     public const int SniffLength = 64;

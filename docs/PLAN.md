@@ -1123,7 +1123,8 @@ Nghiệm thu: build 0 cảnh báo; test Core, App, Cli xanh; `dotnet format`, i1
 ## Phase TG8b - Xoá chia sẻ, tải từ trình duyệt, mã công cụ còn lại
 
 - [ ] Xoá trường preset và lớp Core chỉ các cửa sổ công cụ đã bỏ dùng (`ClipTool`, `HideTool`, `AnnotateTool`, `BackgroundTool`, `ImageEditTool`, `MetadataTool`...)
-- [ ] Xoá máy chủ chia sẻ ở Core, nút Lotus Share, tải từ trình duyệt; cập nhật `network-egress.json`, đóng ADR-0009 và phiếu NB1R
+- [x] (27/12) Xoá máy chủ chia sẻ ở Core, lệnh `share`, nút Lotus Share, tải từ trình duyệt; `network-egress.json` không còn ngoại lệ E5 và mạng nội bộ, đóng ADR-0009 và phiếu NB1R.
+      Kéo ảnh từ trình duyệt vẫn chạy khi trình duyệt đưa sẵn tệp hoặc điểm ảnh
 - [ ] Dòng lệnh: bỏ `share` và tuỳ chọn của định dạng đã bỏ, báo lỗi rõ, giữ khoá JSON
 - [ ] Vòng chọn: bỏ mặt sau và nhóm
 - [ ] Cử chỉ kéo và ứng dụng loại trừ đặt từ bản cũ vẫn áp dụng mà không còn chỗ đổi: thêm một công tắc trong Cài đặt hoặc đưa về mặc định

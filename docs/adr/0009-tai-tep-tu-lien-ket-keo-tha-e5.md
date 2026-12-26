@@ -1,6 +1,7 @@
 # ADR-0009 - Tải tệp từ liên kết kéo thả từ trình duyệt: ngoại lệ E5
 
-- **Trạng thái**: Đề xuất - chờ chủ dự án duyệt (bộ quy ước ADR-0008 mục 2.3: ADR E5 phải được chủ dự án duyệt)
+- **Trạng thái**: Đã thay bởi [ADR-0014](0014-chi-chuyen-doi-word-excel-pdf-anh.md) (27/12/2026): bỏ hẳn đường tải, không còn ngoại lệ E5.
+  Trước đó: chủ dự án duyệt 03/12/2026 (#198)
 - **Ngày**: 03/12/2026
 - **Phiếu**: `logs/handover/20261202-NB1R_du-lieu-tuyet-doi-o-thiet-bi-kiem-ke-duong-mang.md`, Phase NB1R (`docs/PLAN.md`)
 - **Chuẩn**: bộ quy ước `v12.3.0` - `docs/adr/0008-du-lieu-tuyet-doi-o-thiet-bi.md` mục 2.1 (E5), 2.3 (khuôn E5)

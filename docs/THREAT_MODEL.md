@@ -11,8 +11,7 @@
   trình cài đặt, trình cập nhật. Không máy chủ, không tài khoản người dùng, không telemetry.
 - Dữ liệu cao nhất **D3**: tệp người dùng (có thể chứa CCCD, hợp đồng, tài chính) và khoá bí mật ký cập nhật (ngoài
   repo, `docs/vi/PHAT-HANH.md`). Phân loại đầy đủ: `docs/vi/KIEN-TRUC-BAO-MAT.md` mục 1.
-- Ranh giới tin cậy: (1) nội dung tệp đầu vào, (2) mạng (GitHub Releases, nguồn tải engine, URL trong thao tác kéo
-  thả, mạng nội bộ khi chia sẻ), (3) tiến trình khác trên cùng máy (Explorer, trình duyệt, Lotus Share, engine ngoài),
+- Ranh giới tin cậy: (1) nội dung tệp đầu vào, (2) mạng (GitHub Releases, nguồn tải engine), (3) tiến trình khác trên cùng máy (Explorer, trình duyệt, engine ngoài),
   (4) chuỗi cung ứng dựng/phát hành.
 - Ngoài phạm vi: kẻ tấn công đã có quyền quản trị/root trên máy người dùng; lỗi bên trong engine bên thứ ba (FFmpeg,
   LibreOffice, ImageMagick, Tesseract...) ngoài việc cô lập và ghim băm chúng.
@@ -52,16 +51,15 @@ ngoài chạy tiến trình riêng.
 | E | Xoá lúc khởi động lại đi theo đường dẫn bằng quyền SYSTEM: người dùng thường thay tệp/thư mục chờ xoá bằng junction trước khi khởi động lại | `SetupSystem.DeleteAtRestart` chỉ lên lịch khi `MachineInstallFolder.SafeToDeleteByPath`: mục và thư mục chứa chỉ quản trị sửa được, thư mục phía trên chỉ quản trị thay được; còn lại để nguyên và báo |
 | D | Máy chủ phát hành không phản hồi | Hết thời gian chờ, không chặn app; lỗi chỉ báo, không thử lại vô hạn |
 
-### 2.3. Kéo thả từ trình duyệt (tải theo URL)
+### 2.3. Kéo thả từ trình duyệt
 
-`Core/Web/BrowserDragFormats.cs` (phân tích định dạng kéo thả), `WebDrop.cs`, `WebDownloader.cs`.
+`Core/Web/BrowserDragFormats.cs` (phân tích định dạng kéo thả), `WebDrop.cs`, `WebFileSaver.cs`. Không tải gì theo địa chỉ (ADR-0014):
+thao tác kéo chỉ mang địa chỉ thì báo lưu tệp từ trình duyệt trước, nên không còn đường SSRF hay lộ phiên đăng nhập.
 
 | STRIDE | Mối đe dọa | Lớp phòng thủ |
 | --- | --- | --- |
-| I | SSRF: URL trỏ tới máy này hoặc mạng nội bộ | Chỉ http/https; tự xử lý chuyển hướng (tối đa 5), kiểm từng địa chỉ IP với `LocalNetwork.IsLocal` (luôn cấm, không còn tuỳ chọn mở - ADR-0009 E5); cả đường tải tắt mặc định |
-| T, E | Tải về tệp chạy được/trang web giả dạng tài liệu | Đặt tên theo loại thật, không ghi đè, từ chối chương trình và trang web |
-| D | Tệp khổng lồ, máy chủ chậm | Giới hạn 2 GiB, hết thời gian chờ, hủy được |
-| I | Lộ phiên đăng nhập | GET thuần, không cookie/đăng nhập của trình duyệt |
+| T, E | Trình duyệt đưa tệp chạy được giả dạng tài liệu | Đặt tên theo loại thật, không ghi đè, từ chối chương trình, gắn Mark-of-the-Web |
+| D | Tệp khổng lồ, ứng dụng nguồn ngừng gửi | Giới hạn 2 GiB, hết thời gian chờ, hủy được |
 | T | Dữ liệu kéo thả dị dạng (FileGroupDescriptorW, `text/x-moz-url`...) | Bộ phân tích thuần, có test + fuzz (mục 4) |
 
 ### 2.4. Tích hợp Explorer / Finder / Nautilus
@@ -76,15 +74,9 @@ ngoài chạy tiến trình riêng.
 | T | Danh sách tệp dài truyền qua tệp tạm (`--convert-list`) bị sửa | Tệp trong thư mục tạm của người dùng, app xoá sau khi đọc (`CommandLine.DeleteListFile`); mỗi đường dẫn xử lý như đầu vào thường |
 | E | Mục menu Nautilus/Nemo/Dolphin (Linux), Finder Services (macOS) bị lợi dụng chạy lệnh | Tệp tích hợp do app ghi vào thư mục của người dùng (`LinuxDesktopIntegration`), dòng `Exec` của tệp `.desktop` truyền đường dẫn làm đối số |
 
-### 2.5. Chia sẻ sang điện thoại (Lotus Share) + chia sẻ trong mạng nội bộ
+### 2.5. Chia sẻ trong mạng nội bộ (đã bỏ)
 
-| STRIDE | Mối đe dọa | Lớp phòng thủ |
-| --- | --- | --- |
-| S | Máy lạ trong cùng Wi-Fi giả thiết bị nhận/gửi | `Core/Share/`: tắt mặc định, chỉ địa chỉ nội bộ, mã phiên 128 bit so sánh thời gian hằng, mỗi thiết bị mới phải được duyệt, tự tắt sau 15 phút |
-| T | Tệp độc gửi vào máy | Làm sạch tên, không ghi đè, chặn đuôi chạy được, gắn Mark-of-the-Web |
-| T, D | HTTP smuggling, yêu cầu khổng lồ | HTTP tối giản: 8 KB đầu yêu cầu, bắt buộc Content-Length, chặn tiêu đề trùng, chặn `..`; CSP `script-src 'self'` |
-| I | Đọc trộm đường truyền | **Giới hạn chấp nhận**: HTTP trong LAN chưa mã hoá; trang ghi rõ chỉ dùng mạng tin cậy |
-| E | "Gửi bằng Lotus Share" chạy chương trình giả | TsuFiles không nói giao thức của Lotus Share: chỉ mở app đã cài (tìm theo AppId bộ cài/mã gói) kèm đường dẫn tệp làm đối số |
+ADR-0014 bỏ máy chủ chia sẻ, lệnh `tsufiles share` và nút Lotus Share. TsuFiles không mở cổng, không nhận kết nối từ máy khác.
 
 ### 2.6. Dòng lệnh, thư mục theo dõi, một phiên bản
 
@@ -171,7 +163,6 @@ thì từ chối tạo PDF thiếu mật khẩu. Giới hạn: bản chữ thư�
 
 | Rủi ro | Lý do chấp nhận | Khi nào xử lý |
 | --- | --- | --- |
-| HTTP chưa mã hoá khi chia sẻ trong LAN | Phiên ngắn, duyệt từng thiết bị, chỉ mạng nội bộ | Khi bỏ chia sẻ HTTP để chỉ dùng Lotus Share (ADR-0004) |
 | Chưa có chứng thư Authenticode | Đã có chữ ký ECDSA riêng cho cập nhật; SignPath chưa đạt ngưỡng | Đo lại 01/2027 (STATE) |
 | Bản cập nhật của bản cài theo máy nằm ngoài Program Files, trong thư mục lẫn tệp khác hoặc dưới thư mục cha ai cũng sửa được | Chặn cập nhật thì bản vá bảo mật không tới máy; không đổi quyền thư mục có tệp của người dùng. Nhật ký cài đặt ghi cảnh báo; bản cài mới thì từ chối chỗ đó | Không có kế hoạch (ca hiếm) |
 | Cài song song với bản gốc dùng chung khoá registry/thư mục | Hard fork, bản gốc hiếm khi cùng máy | `docs/vi/KIEN-TRUC-BAO-MAT.md` mục 6 |
@@ -210,9 +201,9 @@ lý do và thời điểm xử lý. Tính năng mới chạm dữ liệu, mạng
 
 | Nguyên tắc (Saltzer và Schroeder) | Áp dụng trong TsuFiles |
 | --- | --- |
-| Cơ chế tiết kiệm (economy of mechanism) | Không máy chủ, không tài khoản, không telemetry; DLL menu Explorer nhỏ, không C runtime, không mạng (2.4); máy chủ HTTP chia sẻ tối giản (2.5) |
-| Mặc định an toàn (fail-safe defaults) | Tải theo URL, chia sẻ mạng nội bộ tắt mặc định; giá trị lạ của biến môi trường về mặc định (2.6); chữ ký cập nhật sai thì không cài (2.2); dữ liệu không đọc được thì dùng mặc định và giữ tệp hỏng để xem |
-| Kiểm tra mọi truy cập (complete mediation) | Mọi URL mở ra ngoài qua một chỗ `ExternalLinks` + danh sách trắng (2.8); mọi đường dẫn giải nén qua `ArchiveSafety`; từng địa chỉ IP của mỗi lần chuyển hướng qua `LocalNetwork.IsLocal` (2.3) |
+| Cơ chế tiết kiệm (economy of mechanism) | Không máy chủ, không tài khoản, không telemetry; DLL menu Explorer nhỏ, không C runtime, không mạng (2.4); không nhận kết nối mạng nào (2.5) |
+| Mặc định an toàn (fail-safe defaults) | Không tải theo địa chỉ kéo thả (2.3); giá trị lạ của biến môi trường về mặc định (2.6); chữ ký cập nhật sai thì không cài (2.2); dữ liệu không đọc được thì dùng mặc định và giữ tệp hỏng để xem |
+| Kiểm tra mọi truy cập (complete mediation) | Mọi URL mở ra ngoài qua một chỗ `ExternalLinks` + danh sách trắng (2.8); mọi đường dẫn giải nén qua `ArchiveSafety` |
 | Thiết kế mở (open design) | Mã nguồn công khai; an toàn dựa vào khoá ký (ngoài repo) và thuật toán chuẩn (ECDSA P-256, SHA-256, AES-256), không dựa vào giấu cách làm |
 | Tách đặc quyền (separation of privilege) | Bản phát hành cần cả hai: CI dựng từ thẻ trên `main` (mã vào `main` qua PR, CODEOWNERS cho vùng nhạy cảm) và chữ ký `SHA256SUMS` bằng khoá chỉ chủ dự án giữ, ký ngoài CI; ứng dụng chỉ cài bản có chữ ký đúng (2.2, 2.7) |
 | Đặc quyền tối thiểu (least privilege) | Cài theo người dùng là mặc định, chỉ xin quyền quản trị khi người dùng chọn cài cho cả máy; tiến trình nâng quyền không ghi vào thư mục người dùng ghi được (2.2, 2.4); workflow `permissions` tối thiểu (2.7) |

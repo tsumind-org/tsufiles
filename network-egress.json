@@ -12,7 +12,7 @@
     "conda.anaconda.org"
   ],
   "store": [],
-  "local_network": true,
+  "local_network": false,
   "allow_open_in_browser": [
     "files.tsumind.com",
     "tsumind.com",
@@ -22,15 +22,7 @@
     "fonts.google.com",
     "aka.ms"
   ],
-  "exceptions": [
-    {
-      "adr": "docs/adr/0009-tai-tep-tu-lien-ket-keo-tha-e5.md",
-      "methods": [
-        "GET"
-      ],
-      "hosts": "user-provided"
-    }
-  ],
+  "exceptions": [],
   "neutral_hosts": [
     "www.idpf.org",
     "www.daisy.org",
