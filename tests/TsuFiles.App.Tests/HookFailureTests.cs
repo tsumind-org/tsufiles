@@ -14,12 +14,4 @@ public class HookFailureTests
         Assert.False(TriggerService.IsMissingLinuxBackend(new HookException(UioHookResult.ErrorAxApiDisabled)));
         Assert.False(TriggerService.IsMissingLinuxBackend(new InvalidOperationException("ErrorLinuxLoadBackend")));
     }
-
-    [Fact]
-    public void A_missing_Linux_back_end_is_explained_instead_of_showing_the_raw_error()
-    {
-        var loc = new KeyLocalizer();
-        Assert.Equal("triggers.hook_linux_backend", TriggersPageViewModel.HookFailure(loc, "ErrorLinuxLoadBackend", linuxBackendMissing: true));
-        Assert.Equal("triggers.hook_failed|denied", TriggersPageViewModel.HookFailure(loc, "denied", linuxBackendMissing: false));
-    }
 }

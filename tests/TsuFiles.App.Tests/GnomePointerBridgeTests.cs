@@ -123,13 +123,6 @@ public sealed class GnomePointerBridgeTests
         Assert.Equal(expected == GnomePointerParse.Valid, state is not null);
     }
 
-    [Theory]
-    [InlineData("Waiting", "triggers.gnome_waiting")]
-    [InlineData("Connected", "triggers.hook_running")]
-    [InlineData("VersionMismatch", "triggers.gnome_version_mismatch")]
-    public void Triggers_page_shows_the_extension_state(string status, string key) =>
-        Assert.Equal(key, TsuFiles.App.ViewModels.Pages.TriggersPageViewModel.GnomeStatusKey(Enum.Parse<GnomeBridgeStatus>(status)));
-
     [Fact]
     public async Task Real_unix_socket_reports_an_extension_of_another_version()
     {

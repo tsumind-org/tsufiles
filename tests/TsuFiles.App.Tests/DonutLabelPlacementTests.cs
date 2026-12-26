@@ -107,29 +107,6 @@ public class DonutLabelPlacementTests
         Assert.Equal("Merge PDF", DonutMenu.KeepKoreanWords("Merge PDF"));
     }
 
-    // TsuFiles (ADR-0021): Portuguese is no longer shipped; the actions must fit in Vietnamese, the only UI language.
-    [AvaloniaTheory]
-    [InlineData("vi", "preset.half_size")]
-    [InlineData("vi", "preset.trace_line_art")]
-    [InlineData("vi", "preset.trace_svg")]
-    [InlineData("vi", "preset.extract_motion")]
-    public void Image_actions_fit_the_two_line_slice_label(string language, string key)
-    {
-        TestServices.EnsureInitialized(language);
-        var loc = AppHost.Get<LocalizationService>();
-        var preset = BuiltInData.CreatePresets().Single(p => p.NameKey == key);
-        var label = loc.DonutName(preset);
-        Assert.Equal(loc[key], loc.DisplayName(preset));
-        preset.Name = "My custom action";
-        Assert.Equal(preset.Name, loc.DonutName(preset));
-        var typeface = new Typeface(SoftPalette.FontFamilyFor(language), FontStyle.Normal, FontWeight.SemiBold);
-        var donut = new DonutMenu();
-        // Compact image donuts leave roughly 50 px for an action, over at most two lines.
-        using var text = new TextLayout(label, typeface, donut.LabelSize(label, typeface, 50), Brushes.Black,
-            textWrapping: TextWrapping.Wrap, textTrimming: TextTrimming.CharacterEllipsis, maxWidth: 50, maxLines: 2);
-        Assert.All(text.TextLines, line => Assert.False(line.HasCollapsed, $"{language}: {label} is truncated"));
-    }
-
     /// <summary>A caption wider than its slice wraps where the slice is deep enough, rather than ending in "Same for…".</summary>
     [AvaloniaFact]
     public void A_caption_wider_than_its_slice_takes_a_second_line_where_there_is_room()

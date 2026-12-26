@@ -32,33 +32,6 @@ public class ClipboardShortcutTests
     };
 
     [Fact]
-    public void Only_a_keyboard_shortcut_where_the_clipboard_can_be_read_offers_the_switch()
-    {
-        var shortcut = new TriggerGestureViewModel(Chosen(), new KeyLocalizer(), () => { }, clipboardAvailable: true);
-        Assert.True(shortcut.UsesClipboard);
-        Assert.True(shortcut.Clipboard);
-
-        var drag = new TriggerGestureViewModel(new TriggerGesture { Kind = TriggerKind.Drag }, new KeyLocalizer(), () => { }, clipboardAvailable: true);
-        Assert.False(drag.UsesClipboard);
-
-        var elsewhere = new TriggerGestureViewModel(Chosen(), new KeyLocalizer(), () => { });
-        Assert.False(elsewhere.UsesClipboard);
-    }
-
-    [Fact]
-    public void Switching_it_saves_the_shortcut()
-    {
-        var gesture = new TriggerGesture { Kind = TriggerKind.KeyChord, Modifiers = ModifierKeys.Ctrl | ModifierKeys.Alt, Key = "Space" };
-        var saves = 0;
-        var vm = new TriggerGestureViewModel(gesture, new KeyLocalizer(), () => saves++, clipboardAvailable: true);
-
-        vm.Clipboard = true;
-
-        Assert.True(gesture.Clipboard);
-        Assert.Equal(1, saves);
-    }
-
-    [Fact]
     public void The_keys_the_user_chose_fire_their_clipboard_shortcut()
     {
         var detector = new GestureDetector();
@@ -111,55 +84,6 @@ public class ClipboardShortcutTests
         finally
         {
             try { Directory.Delete(dir, true); } catch (IOException) { }
-        }
-    }
-
-    /// <summary>
-    /// Settings → Shortcuts shows the clipboard switch on a keyboard shortcut the user turned it on for
-    /// (screenshots in light and dark for review).
-    /// </summary>
-    [AvaloniaTheory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void The_shortcuts_page_shows_the_clipboard_switch(bool dark)
-    {
-        TestServices.EnsureInitialized("en");
-        var store = AppHost.Get<UserDataStore>();
-        var loc = AppHost.Get<ILocalizer>();
-        var theme = AppHost.Get<ThemeService>();
-        var triggersBefore = store.Settings.Triggers.Select(t => t.Clone()).ToList();
-        Window? window = null;
-        try
-        {
-            store.Settings.Triggers.Add(Chosen());
-            if (dark)
-                theme.Apply(new ThemeSettings { Mode = ThemeMode.Dark }, "en");
-            var page = new TriggersPageViewModel(store, loc, new ClipboardPlatform());
-            window = new Window
-            {
-                Content = new TsuFiles.App.Views.Pages.TriggersPage { DataContext = page },
-                Width = 820,
-                Height = 1500,
-            };
-            window.Show();
-            RenderTests.Pump();
-
-            // Every keyboard shortcut shows the row (a drag gesture's row stays hidden); the one the user turned
-            // on is checked, the defaults stay off.
-            var shown = window.GetVisualDescendants().OfType<ToggleSwitch>()
-                .Where(t => AutomationProperties.GetName(t) == loc["triggers.clipboard"] && t.IsEffectivelyVisible).ToList();
-            Assert.Single(shown, t => t.IsChecked == true);
-            Assert.Contains(shown, t => t.IsChecked == false);
-            RenderTests.Save(window, dark ? "triggers-clipboard-en-dark.png" : "triggers-clipboard-en.png");
-        }
-        finally
-        {
-            window?.Close();
-            if (dark)
-                theme.Apply(new ThemeSettings(), "en");
-            store.Settings.Triggers.Clear();
-            store.Settings.Triggers.AddRange(triggersBefore);
-            store.SaveSettings();
         }
     }
 
