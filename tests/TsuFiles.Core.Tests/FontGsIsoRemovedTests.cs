@@ -27,43 +27,8 @@ public class FontGsIsoRemovedTests
         Assert.Equal(["magick", "ffmpeg", "libreoffice"], store.Settings.EnginePriority);
         Assert.Equal(["ffmpeg"], store.Settings.EngineOwnCopies.Keys);
         Assert.Equal(["ffmpeg"], store.Settings.NotifiedEngineVersions.Keys);
-        Assert.Equal(["cad", "legacy"], store.Settings.TurnedOffFields);
+        Assert.Empty(store.Settings.TurnedOffFields); // schema 91: no page turns fields off any more
         Assert.Equal(AppSettings.CurrentSchemaVersion, store.Settings.SchemaVersion);
-    }
-
-    [Fact]
-    public void Built_in_presets_leave_and_the_fonts_and_folders_donuts_go_unless_the_user_put_something_on_them()
-    {
-        var presets = BuiltInData.CreatePresets();
-        presets.Add(new Preset { Id = "to-woff2", Name = "WOFF2", TargetFormat = "woff2" });
-        presets.Add(new Preset { Id = "to-eps", Name = "EPS", TargetFormat = "eps" });
-        presets.Add(new Preset { Id = "to-iso", NameKey = "preset.iso_image", TargetFormat = "iso" });
-        presets.Add(new Preset { Id = "my-woff", Name = "My WOFF", TargetFormat = "woff" });
-        var profiles = BuiltInData.CreateProfiles();
-        profiles.Single(p => p.Id == "vector").PresetIds.Add("to-eps");
-        profiles.Add(new ToolbarProfile { Id = "fonts", NameKey = "profile.fonts", Extensions = ["ttf"], PresetIds = ["to-woff2"], BackPresetIds = ["zip-all"] });
-        profiles.Add(new ToolbarProfile { Id = "folders", NameKey = "profile.folders", Extensions = [], PresetIds = ["to-iso"], BackPresetIds = [] });
-
-        Assert.True(SettingsMigrations.ApplyToLibrary(80, presets, profiles));
-
-        Assert.DoesNotContain(presets, p => p.Id is "to-woff2" or "to-eps" or "to-iso");
-        Assert.Contains(presets, p => p.Id == "my-woff");
-        Assert.DoesNotContain(profiles, p => p.Id is "fonts" or "folders");
-        Assert.DoesNotContain("to-eps", profiles.Single(p => p.Id == "vector").PresetIds);
-        Assert.False(SettingsMigrations.ApplyToLibrary(81, presets, profiles));
-    }
-
-    [Fact]
-    public void A_folders_donut_with_the_users_own_preset_stays()
-    {
-        var presets = BuiltInData.CreatePresets();
-        presets.Add(new Preset { Id = "to-iso", NameKey = "preset.iso_image", TargetFormat = "iso" });
-        var profiles = BuiltInData.CreateProfiles();
-        profiles.Add(new ToolbarProfile { Id = "folders", NameKey = "profile.folders", Extensions = [], PresetIds = ["to-iso", "copy-to-backup"] });
-
-        Assert.True(SettingsMigrations.ApplyToLibrary(80, presets, profiles));
-
-        Assert.Equal(["copy-to-backup"], profiles.Single(p => p.Id == "folders").PresetIds);
     }
 
     [Fact]

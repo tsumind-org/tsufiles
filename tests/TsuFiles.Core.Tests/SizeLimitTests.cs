@@ -149,7 +149,7 @@ public class SizeLimitTests
     {
         using var dir = new TempDir();
         var tiny = dir.File("tiny.jpg", "x");
-        var preset = BuiltInData.CreatePresets().Single(p => p.Id == "compress-image").Clone();
+        var preset = new Preset { TargetFormat = BuiltInData.SameAsSource, Image = { MaxCompression = true }, Output = { FileNamePattern = "{name}_compressed", OnlyIfSmaller = true } };
         preset.Image.MinSizeMb = 0.0001; // 100 bytes
         await using var queue = new JobQueue(new ConverterCatalog([new FakeConverter("magick", new ConversionEdge("jpg", "jpg"))]));
         var job = new ConversionJob([tiny], preset, "JPG");
@@ -232,21 +232,6 @@ public class SizeLimitTests
         public string this[string key] => key;
         public string Format(string key, params object[] args) => $"{key}({string.Join("|", args)})";
         public event EventHandler? LanguageChanged { add { } remove { } }
-    }
-
-    [Fact]
-    public void The_presets_for_where_a_file_goes_are_offered_but_not_installed()
-    {
-        var places = BuiltInData.PlacePresets();
-        var library = BuiltInData.CreatePresets().Select(p => p.Id).ToHashSet();
-
-        Assert.Equal(["for-email", "for-discord", "for-whatsapp", "for-instagram"], places.Select(p => p.Id));
-        Assert.DoesNotContain(places, p => library.Contains(p.Id));
-        Assert.All(places.Where(p => p.TargetFormat == "mp4"), p => Assert.True(p.Media.MaxSizeMb > 0));
-        Assert.Equal(720, places.Single(p => p.Id == "for-whatsapp").Media.MaxHeight);
-        Assert.Equal((ResizeMode.Width, 1080), places.Single(p => p.Id == "for-instagram").Image is var i ? (i.Resize, i.Width) : default);
-        // A new list each time: adding one never changes the next.
-        Assert.NotSame(places[0], BuiltInData.PlacePresets()[0]);
     }
 
     [Fact]

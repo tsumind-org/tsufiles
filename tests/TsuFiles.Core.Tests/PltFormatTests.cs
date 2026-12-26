@@ -16,17 +16,4 @@ public class PltFormatTests
         var format = FormatRegistry.Detect(name)!;
         Assert.Equal(("plt", FormatCategory.Vector, false), (format.Id, format.Category, format.Writable));
     }
-
-    [Fact]
-    public void Version_34_vector_donuts_learn_them()
-    {
-        var presets = BuiltInData.CreatePresets();
-        var profiles = BuiltInData.CreateProfiles();
-        foreach (var profile in profiles)
-            profile.Extensions.RemoveAll(e => e is "plt" or "hpgl" or "hpg" or "hgl");
-
-        Assert.True(SettingsMigrations.ApplyToLibrary(34, presets, profiles));
-
-        Assert.Contains("plt", profiles.Single(p => p.Id == "vector").Extensions);
-    }
 }

@@ -244,8 +244,7 @@ public class RadialControllerTests
     }
 
     private static RadialController Create(IPlatformServices platform) =>
-        new(AppHost.Get<RadialViewModel>(), AppHost.Get<ConversionService>(), AppHost.Get<WindowService>(),
-            AppHost.Get<UserDataStore>(), platform, AppHost.Get<TriggerService>(), NullLogger<RadialController>.Instance);
+        new(AppHost.Get<RadialViewModel>(), AppHost.Get<ConversionService>(), AppHost.Get<WindowService>(), platform, AppHost.Get<TriggerService>(), NullLogger<RadialController>.Instance);
 
     private sealed class WindowPlatform : IPlatformServices
     {
@@ -324,7 +323,7 @@ public class RadialControllerTests
     }
 
     [AvaloniaFact]
-    public void Click_mode_focuses_the_donut_for_tab_flip()
+    public void Click_mode_focuses_the_donut()
     {
         TestServices.EnsureInitialized("en");
         var radial = AppHost.Get<RadialController>();
@@ -334,8 +333,6 @@ public class RadialControllerTests
             var window = radial.Window!;
 
             Assert.True(window.DonutControl.IsFocused);
-            window.KeyPress(Key.Tab, RawInputModifiers.None, PhysicalKey.Tab, null);
-            Assert.True(AppHost.Get<TsuFiles.App.ViewModels.RadialViewModel>().IsBackFace);
         }
         finally
         {

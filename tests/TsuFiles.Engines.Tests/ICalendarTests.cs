@@ -621,14 +621,4 @@ public class ICalendarTests(EngineFixture fx) : IClassFixture<EngineFixture>
         Assert.Contains("BYMONTH=3;BYMONTHDAY=21", fixedRule);
         Assert.Contains("BYMONTH=9;BYMONTHDAY=21", fixedRule);
     }
-
-    [Fact]
-    public void Format_registration_and_new_data_donut_include_ics_and_ical()
-    {
-        Assert.Equal("ics", FormatRegistry.Detect("x.ics")?.Id);
-        Assert.Equal("ics", FormatRegistry.Detect("x.ICAL")?.Id);
-        var profile = BuiltInData.CreateProfiles().Single(p => p.Id == "data");
-        Assert.Contains("ics", profile.Extensions);
-        Assert.Contains("ical", profile.Extensions);
-    }
 }

@@ -202,13 +202,17 @@ public sealed class Preset
 
 
     /// <summary>
-    /// True if converting a <paramref name="sourceFormat"/> file recognizes its text first (<see cref="PdfOptions.Ocr"/>):
-    /// the file is a PDF or a picture and the target one of <see cref="PdfOptions.OcrTargets"/>.
+    /// True if converting a <paramref name="sourceFormat"/> file recognizes its text first: asked for with
+    /// <see cref="PdfOptions.Ocr"/> (a PDF or a picture into one of <see cref="PdfOptions.OcrTargets"/>), or a picture going
+    /// into a target that is only useful as text (<see cref="PdfOptions.AutoOcrTargets"/>): a Word file that holds nothing
+    /// but the picture is no conversion (ADR-0014). A PDF is looked into first (<see cref="Conversion.IScanDetector"/>).
     /// </summary>
-    public bool RecognizesTextOf(string sourceFormat) =>
-        Pdf.Ocr
-        && PdfOptions.OcrTargets.Contains(TargetFormat)
-        && (sourceFormat == "pdf" || Formats.FormatRegistry.FindById(sourceFormat)?.Category == Formats.FormatCategory.Image);
+    public bool RecognizesTextOf(string sourceFormat)
+    {
+        var picture = Formats.FormatRegistry.FindById(sourceFormat)?.Category == Formats.FormatCategory.Image;
+        return Pdf.Ocr && PdfOptions.OcrTargets.Contains(TargetFormat) && (picture || sourceFormat == "pdf")
+            || Pdf.AutoOcr && picture && PdfOptions.AutoOcrTargets.Contains(TargetFormat);
+    }
 
     /// <summary>
     /// True for "Merge videos", "Merge audio" and "Video from images": every dropped file goes, in order, into one
@@ -1207,7 +1211,7 @@ public sealed class PdfOptions
     public string Password { get; set; } = "";
 
     /// <summary>
-    /// The <see cref="Password"/> as the preset file keeps it (<see cref="Platform.ISecretProtector"/>). In memory only when
+    /// The <see cref="Password"/> as the preset file keeps it of TsuFiles up to 26.12.2602. In memory only when
     /// it could not be decrypted (a file from another computer or user): kept as it is, with <see cref="PasswordLeftOut"/>.
     /// </summary>
     public string? ProtectedPassword { get; set; }
@@ -1223,14 +1227,14 @@ public sealed class PdfOptions
     public bool FinishesPdf => !string.IsNullOrWhiteSpace(Watermark) || PageNumbers || Password.Length > 0 || PasswordLeftOut;
 
     /// <summary>Formats text read from scans can go into (<see cref="Ocr"/>): those TsuFiles writes from a PDF's text itself.</summary>
-    public static readonly IReadOnlyList<string> OcrTargets = ["pdf", "docx", "doc", "rtf", "odt", "txt", "md"];
+    public static readonly IReadOnlyList<string> OcrTargets = ["pdf", "docx", "xlsx", "doc", "rtf", "odt", "txt", "md"];
 
     /// <summary>
     /// Targets whose result is only useful as text: a PDF made of scanned pages is recognized for them without the user
     /// switching <see cref="Ocr"/> on (<see cref="Conversion.JobQueue"/> asks <see cref="Conversion.IScanDetector"/> first), so a scan never
     /// becomes a Word file holding nothing but pictures. Not "pdf": a PDF stays as it is unless asked.
     /// </summary>
-    public static readonly IReadOnlyList<string> AutoOcrTargets = ["docx", "doc", "rtf", "odt", "txt", "md"];
+    public static readonly IReadOnlyList<string> AutoOcrTargets = ["docx", "xlsx", "doc", "rtf", "odt", "txt", "md"];
 
     /// <summary>
     /// Recognize the text of scanned pages and pictures with Tesseract (<see cref="Preset.RecognizesTextOf"/>): a PDF

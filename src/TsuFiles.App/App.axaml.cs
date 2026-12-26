@@ -123,7 +123,7 @@ public partial class App : Application
             catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 log.LogWarning(ex, "Could not read the file manager selection");
-                AppHost.Get<WindowService>().ShowMain("triggers");
+                AppHost.Get<WindowService>().ShowMain();
                 if (AppHost.Get<WindowService>().Main is { } window)
                     _ = AppHost.Get<WindowService>().MessageAsync(window, ex.Message);
             }
@@ -165,8 +165,6 @@ public partial class App : Application
         AppHost.Get<WindowService>().EnsureToast();
         // TsuFiles: không bật thẻ "Gắn sao trên GitHub" sau vài lần chuyển đổi (ứng dụng nội bộ, chủ dự án 16/11/2026).
         AppHost.Get<WatchFolderService>().Start();
-        // ADR-0004 S2: điện thoại xin kết nối khi cửa sổ đang ẩn ở khay thì mở trang chia sẻ để người dùng duyệt.
-        AppHost.Get<PhoneShareService>().ApprovalRequested += () => AppHost.Get<WindowService>().ShowMain("share");
         // Originals of files from a browser that a crash kept from being deleted ("Save only the converted file").
         _ = Task.Run(() => TsuFiles.Core.Web.WebDrop.DeleteStale(TsuFiles.Core.Web.WebDrop.DefaultWorkRoot, TimeSpan.FromDays(1)));
         // Likewise the work folders of conversions that never got to clean up after themselves.
@@ -190,7 +188,6 @@ public partial class App : Application
             AppHost.Get<TriggerService>().Dispose();
             AppHost.Get<TrayService>().Dispose();
             AppHost.Get<WatchFolderService>().DisposeAsync().AsTask().Wait(TimeSpan.FromSeconds(5));
-            AppHost.Get<PhoneShareService>().DisposeAsync().AsTask().Wait(TimeSpan.FromSeconds(5));
         };
 
         HandleCommandLine(Program.Options, firstLaunch: true);
@@ -303,7 +300,7 @@ public partial class App : Application
 
     /// <summary>
     /// TsuFiles: cổng phiên bản theo bản kê chung có chữ ký (ForcedUpdateService, APP_INTEGRITY 2.2). Có bản mới ⇒ dừng
-    /// trình kích hoạt, thư mục theo dõi, chia sẻ điện thoại rồi khoá bằng modal; đang chuyển đổi thì chờ hàng đợi xong.
+    /// trình kích hoạt, thư mục theo dõi rồi khoá bằng modal; đang chuyển đổi thì chờ hàng đợi xong.
     /// </summary>
     private static void CheckMinimumVersion()
     {
@@ -319,7 +316,6 @@ public partial class App : Application
         {
             AppHost.Get<TriggerService>().Dispose();
             _ = AppHost.Get<WatchFolderService>().DisposeAsync().AsTask();
-            _ = AppHost.Get<PhoneShareService>().DisposeAsync().AsTask();
         };
         gate.Start();
     }

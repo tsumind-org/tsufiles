@@ -1,7 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:TsuFiles.App.ViewModels.Pages"
-             xmlns:c="using:TsuFiles.App.Controls"
              xmlns:app="using:TsuFiles.App.ViewModels"
              x:Class="TsuFiles.App.Views.Pages.WatchFoldersPage"
              x:DataType="vm:WatchFoldersPageViewModel">
@@ -14,7 +13,7 @@
     </Style>
   </UserControl.Styles>
   <StackPanel Spacing="18">
-    <TextBlock Classes="h1" Text="{DynamicResource watch.title}" />
+    <TextBlock Classes="h2" Text="{DynamicResource watch.title}" />
     <TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource watch.description}" />
 
     <Button Classes="accent" Command="{Binding AddCommand}" HorizontalAlignment="Left">
@@ -75,43 +74,11 @@
 
               <CheckBox Content="{DynamicResource watch.subfolders}" IsChecked="{Binding IncludeSubfolders}" />
 
-              <!-- Optional: which files, and how converted files are named. Empty fields change nothing. -->
-              <Button Classes="ghost" Command="{Binding ToggleOptionsCommand}" Padding="6,4" HorizontalAlignment="Left">
-                <StackPanel Orientation="Horizontal" Spacing="6">
-                  <PathIcon Classes="chevron reading" Classes.open="{Binding ShowOptions}" Width="12" Height="12" Data="{StaticResource Icon.ChevronRight}" />
-                  <TextBlock Text="{DynamicResource watch.options}" />
-                </StackPanel>
-              </Button>
-              <StackPanel Spacing="12" IsVisible="{Binding ShowOptions}" Margin="8,0,0,0">
-                <StackPanel Spacing="4">
-                  <TextBlock Classes="label" Text="{DynamicResource watch.include}" />
-                  <!-- Only ";" separates: patterns and regular expressions may contain spaces and commas -->
-                  <c:TagEditor Tags="{Binding IncludeTags}" Suggestions="{Binding IncludeSuggestions}" Text="{Binding IncludeText}"
-                               AddCommand="{Binding AddIncludeCommand}" RemoveCommand="{Binding RemoveIncludeCommand}"
-                               Separators=";" PlaceholderText="{DynamicResource watch.include_placeholder}" />
-                  <TextBlock Classes="caption danger" Text="{Binding IncludeError}" TextWrapping="Wrap" IsVisible="{Binding IncludeError, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                  <TextBlock Classes="caption" Text="{Binding IncludeMatches}" TextWrapping="Wrap" IsVisible="{Binding IncludeMatches, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                  <TextBlock Classes="caption" Text="{DynamicResource watch.include_hint}" TextWrapping="Wrap" />
-                </StackPanel>
-                <!-- The base name and the rules in short; both are edited in their own window -->
-                <StackPanel Spacing="4">
-                  <TextBlock Classes="label" Text="{DynamicResource watch.rename}" />
-                  <TextBlock Classes="caption" Text="{Binding NameSummary}" TextWrapping="Wrap" />
-                  <ItemsControl ItemsSource="{Binding RenameSummary}" IsVisible="{Binding HasRenames}">
-                    <ItemsControl.ItemTemplate>
-                      <DataTemplate x:DataType="x:String">
-                        <TextBlock Classes="caption" Text="{Binding StringFormat='· {0}'}" TextTrimming="CharacterEllipsis" />
-                      </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                  </ItemsControl>
-                  <Button HorizontalAlignment="Left" Padding="10,5" Margin="0,2,0,0" Click="OnEditRenames">
-                    <StackPanel Orientation="Horizontal" Spacing="6">
-                      <PathIcon Width="12" Height="12" Data="{StaticResource Icon.Pencil}" />
-                      <TextBlock Text="{DynamicResource watch.rename_edit}" />
-                    </StackPanel>
-                  </Button>
-                </StackPanel>
-              </StackPanel>
+              <!-- Set by an earlier version: which files and how they are named still apply; the button takes them away. -->
+              <DockPanel IsVisible="{Binding HasOldOptions}">
+                <Button DockPanel.Dock="Right" Margin="8,0,0,0" Content="{DynamicResource watch.old_options_clear}" Command="{Binding ClearOldOptionsCommand}" />
+                <TextBlock Classes="caption" VerticalAlignment="Center" TextWrapping="Wrap" Text="{Binding OldOptions}" />
+              </DockPanel>
 
               <!-- A converted file as it would be saved -->
               <Border Background="{DynamicResource SurfaceAltBrush}" CornerRadius="8" Padding="12,10" IsVisible="{Binding HasPreview}">
@@ -166,6 +133,5 @@
       </ItemsControl.ItemTemplate>
     </ItemsControl>
 
-    <TextBlock Classes="caption" TextWrapping="Wrap" Text="{DynamicResource watch.cli_hint}" />
   </StackPanel>
 </UserControl>

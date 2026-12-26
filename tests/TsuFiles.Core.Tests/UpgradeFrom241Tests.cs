@@ -57,7 +57,7 @@ public class UpgradeFrom241Tests
     }
 
     [Fact]
-    public void Upgrading_from_2_4_1_keeps_settings_presets_and_history()
+    public void Upgrading_from_2_4_1_keeps_settings_and_history_and_leaves_the_old_library()
     {
         using var m = NewMachine();
         // Dữ liệu do chính UserDataStore ghi ở chỗ của bản 2.4.1 (cùng định dạng tệp).
@@ -65,11 +65,8 @@ public class UpgradeFrom241Tests
         before.Load();
         before.Settings.Language = "en";
         before.SaveSettings();
-        var removed = before.Presets[0].Id;
-        before.Presets.RemoveAt(0);
-        before.SaveLibrary();
         before.AddHistory(new HistoryEntry { JobId = "job-241", PresetName = "PDF" });
-        var presetCount = before.Presets.Count;
+        Write(Path.Combine(m.Old, "presets.json"), "[]");
         Write(Path.Combine(m.Old, "explorer-menu.txt"), "Chuyển đổi bằng TsuFiles");
         Write(Path.Combine(m.Old, "logs", "tsufiles-20261201.log"), "old log");
         Write(Path.Combine(m.OldEngines, "pandoc", ".filee-component"), "3.6");
@@ -99,13 +96,12 @@ public class UpgradeFrom241Tests
         Assert.Equal("vie", File.ReadAllText(Path.Combine(m.NewEngines, "ocr-languages", "vie.traineddata")));
         Assert.False(Directory.Exists(Path.Combine(m.Local, "TsuFiles")));
 
-        // Ứng dụng mới đọc chỗ mới và thấy đủ cài đặt, preset, lịch sử.
+        // Ứng dụng mới đọc chỗ mới và thấy đủ cài đặt, lịch sử; thư viện là bộ dựng sẵn (ADR-0014).
         Assert.Equal(m.New, DataLocations.ResolveUserDataFolder(m.AppData, publisherLayout: true));
         var after = new UserDataStore(m.New);
         after.Load();
         Assert.Equal("vi", after.Settings.Language); // ADR-0021: tiếng Anh của 2.4.1 thành tiếng Việt
-        Assert.Equal(presetCount, after.Presets.Count);
-        Assert.DoesNotContain(after.Presets, p => p.Id == removed);
+        Assert.Equal(5, after.Presets.Count);
         Assert.Contains(after.History, h => h.JobId == "job-241");
     }
 

@@ -82,31 +82,6 @@ public class BuiltInDataTests
     }
 
     [Fact]
-    public void Built_in_groups_fan_out_existing_conversions_on_no_default_donut()
-    {
-        var presets = BuiltInData.CreatePresets().ToDictionary(p => p.Id);
-        var groups = presets.Values.Where(p => p.IsGroup).ToList();
-        Assert.NotEmpty(groups);
-        foreach (var group in groups)
-        {
-            Assert.InRange(group.SubPresetIds.Count, 1, Preset.MaxSubPresets);
-            Assert.All(group.SubPresetIds, id => Assert.False(presets[id].IsGroup, id));
-        }
-        Assert.DoesNotContain(BuiltInData.CreateProfiles(), p => p.PresetIds.Any(id => presets[id].IsGroup));
-    }
-
-    [Fact]
-    public void Only_compress_into_one_archive_presets_take_folders()
-    {
-        var presets = BuiltInData.CreatePresets().ToDictionary(p => p.Id);
-        Assert.True(presets["zip-all"].PacksIntoOneArchive);
-        Assert.False(presets["to-zip"].PacksIntoOneArchive); // one archive for each file
-        Assert.False(presets["extract"].PacksIntoOneArchive); // a folder is no archive to pack into
-        Assert.False(presets["to-pdf"].PacksIntoOneArchive);
-        Assert.False(new Preset { TargetFormat = "pdf", Archive = { CombineIntoOne = true } }.PacksIntoOneArchive);
-    }
-
-    [Fact]
     public void Preset_ids_are_unique()
     {
         var presets = BuiltInData.CreatePresets();
@@ -140,31 +115,5 @@ public class BuiltInDataTests
     {
         Assert.Equal(expected, new Preset { TargetFormat = target, Media = { SaveEveryFrame = true } }.SavesFramesOf(source));
         Assert.False(new Preset { TargetFormat = target }.SavesFramesOf(source));
-    }
-
-    [Fact]
-    public void Extract_frames_preset_is_properly_configured()
-    {
-        var presets = BuiltInData.CreatePresets();
-        var pngPreset = Assert.Single(presets, p => p.Id == "extract-frames-png" || p.NameKey == "preset.extract_frames_png");
-
-        Assert.Equal("png", pngPreset.TargetFormat);
-        Assert.True(pngPreset.Media.SaveEveryFrame);
-        Assert.Equal(1, pngPreset.Media.FrameInterval);
-
-        var jpgPreset = Assert.Single(presets, p => p.Id == "extract-frames-jpg" || p.NameKey == "preset.extract_frames_jpg");
-
-        Assert.Equal("jpg", jpgPreset.TargetFormat);
-        Assert.True(jpgPreset.Media.SaveEveryFrame);
-        Assert.Equal(1, jpgPreset.Media.FrameInterval);
-        Assert.Equal(90, jpgPreset.Image.Quality);
-
-        // Ensure they are NOT added to any default donut profile to prevent accidental frame splitting
-        var profiles = BuiltInData.CreateProfiles();
-        foreach (var profile in profiles)
-        {
-            Assert.DoesNotContain(pngPreset.Id, profile.PresetIds);
-            Assert.DoesNotContain(jpgPreset.Id, profile.PresetIds);
-        }
     }
 }

@@ -96,47 +96,11 @@ public sealed partial class WatchFoldersPageViewModel : ObservableObject, IDispo
         return ($"{Path.GetFileName(source)} → {shown}", details);
     }
 
-    /// <summary>The pattern a rule without its own file name rule uses: the preset's.</summary>
-    internal string PresetNamePattern(WatchRule rule) =>
-        _store.FindConversion(rule.PresetId) is { } preset && !string.IsNullOrWhiteSpace(preset.Output.FileNamePattern)
-            ? preset.Output.FileNamePattern
-            : "{name}";
-
     internal string Format(string key, params object[] args) => _loc.Format(key, args);
 
     internal string Text(string key) => _loc[key];
 
     internal ILocalizer Localizer => _loc;
-
-    /// <summary>The file name a source gets in this folder with a base name pattern and rules in place of the rule's.</summary>
-    internal string OutputNameOf(WatchRule rule, string source, string pattern, IReadOnlyList<RenameStep> steps)
-    {
-        if (_store.FindConversion(rule.PresetId) is not { } preset)
-            return source;
-        var trial = rule.Clone();
-        trial.FileNamePattern = pattern;
-        trial.Renames = [.. steps];
-        var applied = trial.Apply(preset);
-        var output = OutputPathResolver.Resolve(applied.Output,
-            new OutputPathResolver.Tokens(source, _loc.DisplayName(preset), 1, DateTime.Now), TargetExtension(preset, source), _ => false);
-        return output is null ? source : Path.GetFileName(output);
-    }
-
-    /// <summary>Names of a few files in the folder the rule would convert, for the rename preview.</summary>
-    internal static IReadOnlyList<string> SampleNames(WatchRule rule)
-    {
-        if (string.IsNullOrWhiteSpace(rule.Folder) || !Directory.Exists(rule.Folder))
-            return [];
-        try
-        {
-            return Directory.EnumerateFiles(rule.Folder).Take(500).Where(path => !FolderWatcher.ShouldIgnore(path, rule))
-                .Select(Path.GetFileName).OfType<string>().Take(8).ToList();
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            return [];
-        }
-    }
 
     private static string TargetExtension(Preset preset, string source) => preset.TargetFormat switch
     {
@@ -144,38 +108,6 @@ public sealed partial class WatchFoldersPageViewModel : ObservableObject, IDispo
         FormatRegistry.Folder => "",
         var id => FormatRegistry.FindById(id)?.PrimaryExtension ?? id,
     };
-
-    /// <summary>Extensions starting with what is typed ("he" → *.heic, *.heif), minus the patterns already there.</summary>
-    internal static IReadOnlyList<TagSuggestion> ExtensionSuggestions(string typed, IReadOnlyCollection<string> existing)
-    {
-        var start = typed.Trim().TrimStart('*').TrimStart('.');
-        if (start.Length == 0 || start.IndexOfAny(['*', '?', '/']) >= 0)
-            return [];
-        return FormatRegistry.Known
-            .SelectMany(format => format.Extensions.Select(extension => (Extension: extension, Format: format)))
-            .Where(e => e.Extension.StartsWith(start, StringComparison.OrdinalIgnoreCase) && !e.Extension.Contains('.'))
-            .Select(e => new TagSuggestion($"*.{e.Extension}", $"*.{e.Extension}", e.Format.DisplayName))
-            .Where(s => !existing.Contains(s.Value, StringComparer.OrdinalIgnoreCase))
-            .DistinctBy(s => s.Value, StringComparer.OrdinalIgnoreCase)
-            .Take(8)
-            .ToList();
-    }
-
-    /// <summary>How many files in the folder the rule's patterns let through now; null without patterns or folder.</summary>
-    internal static int? MatchCount(WatchRule rule)
-    {
-        if (rule.Include.Count == 0 || string.IsNullOrWhiteSpace(rule.Folder) || !Directory.Exists(rule.Folder))
-            return null;
-        try
-        {
-            var option = rule.IncludeSubfolders ? SearchOption.AllDirectories : SearchOption.TopDirectoryOnly;
-            return Directory.EnumerateFiles(rule.Folder, "*", option).Take(5000).Count(path => !FolderWatcher.ShouldIgnore(path, rule));
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            return null;
-        }
-    }
 
     /// <summary>A file in the folder this rule would convert, for the preview; null when there is none (yet).</summary>
     private static string? SampleFile(WatchRule rule)
@@ -240,9 +172,6 @@ public sealed partial class WatchRuleViewModel : ObservableObject
         _outputFolder = rule.OutputFolder;
         _originals = page.OriginalsChoices.First(c => c.Value == rule.Originals);
         _status = page.StatusOf(rule);
-        // Options in use stay in view; a new rule starts with them folded away.
-        _showOptions = rule.Include.Count > 0 || rule.FileNamePattern.Length > 0 || rule.Renames.Count > 0;
-        RefreshIncludeTags();
         RefreshPreview();
         RefreshResults();
     }
@@ -261,27 +190,6 @@ public sealed partial class WatchRuleViewModel : ObservableObject
 
     // Optional settings ("More options"): empty means every file, named as the preset says.
 
-    [ObservableProperty] private bool _showOptions;
-
-    /// <summary>The "Files to convert" patterns as chips.</summary>
-    [ObservableProperty] private IReadOnlyList<TagChip> _includeTags = [];
-    [ObservableProperty] private IReadOnlyList<TagSuggestion> _includeSuggestions = [];
-    [ObservableProperty] private string _includeText = "";
-
-    /// <summary>Why the typed pattern wasn't added, or null.</summary>
-    [ObservableProperty] private string? _includeError;
-
-    /// <summary>"3 files in the folder match now", or null.</summary>
-    [ObservableProperty] private string? _includeMatches;
-
-    /// <summary>"Name: [Original name]_scan", or the preset's name when the folder has none.</summary>
-    [ObservableProperty] private string _nameSummary = "";
-
-    /// <summary>The rules, one line each, for the card.</summary>
-    [ObservableProperty] private IReadOnlyList<string> _renameSummary = [];
-
-    public bool HasRenames => RenameSummary.Count > 0;
-
     /// <summary>"scan.jpg → converted\scan.pdf": a converted file as it would be saved.</summary>
     [ObservableProperty] private string? _previewExample;
 
@@ -294,6 +202,20 @@ public sealed partial class WatchRuleViewModel : ObservableObject
     private WatchResults _results = new(0, []);
 
     /// <summary>"12 converted · 2 failed", or null before the folder converted anything.</summary>
+    /// <summary>File filter and names an earlier version set (ADR-0014 took their editor away); null when there are none.</summary>
+    [ObservableProperty] private string? _oldOptions;
+
+    public bool HasOldOptions => OldOptions is not null;
+
+    /// <summary>Every file again, named as usual.</summary>
+    [RelayCommand]
+    private void ClearOldOptions() => Change(r =>
+    {
+        r.Include = [];
+        r.FileNamePattern = "";
+        r.Renames = [];
+    });
+
     [ObservableProperty] private string? _resultsSummary;
 
     /// <summary>The files whose last conversion failed, and why.</summary>
@@ -347,52 +269,6 @@ public sealed partial class WatchRuleViewModel : ObservableObject
             Change(r => r.Originals = newValue.Value);
     }
 
-    partial void OnIncludeTextChanged(string value)
-    {
-        IncludeError = null;
-        IncludeSuggestions = WatchFoldersPageViewModel.ExtensionSuggestions(value, Rule.Include);
-    }
-
-    [RelayCommand]
-    private void ToggleOptions() => ShowOptions = !ShowOptions;
-
-    /// <summary>Adds a typed pattern: "heic" becomes *.heic, plain text matches names containing it.</summary>
-    [RelayCommand]
-    private void AddInclude(string? typed)
-    {
-        var pattern = FileNameFilter.Normalize(typed);
-        if (pattern is null)
-            return;
-        if (FileNameFilter.Validate(pattern) is { } error)
-        {
-            IncludeText = typed!.Trim(); // kept, so the mistake can be fixed
-            IncludeError = _page.Format("watch.invalid_regex", error);
-            return;
-        }
-        IncludeText = "";
-        if (!Rule.Include.Contains(pattern, StringComparer.OrdinalIgnoreCase))
-            Change(r => r.Include.Add(pattern));
-    }
-
-    [RelayCommand]
-    private void RemoveInclude(TagChip? chip)
-    {
-        if (chip is not null)
-            Change(r => r.Include.RemoveAll(p => p == chip.Value));
-    }
-
-    /// <summary>The dialog that edits the rename steps, on copies of them.</summary>
-    public RenameToolViewModel CreateRenameTool() =>
-        new(Rule.FileNamePattern, _page.PresetNamePattern(Rule), Rule.Renames, WatchFoldersPageViewModel.SampleNames(Rule),
-            (pattern, steps, source) => _page.OutputNameOf(Rule, source, pattern, steps), _page.Localizer);
-
-    /// <summary>Takes the base name and the rules the dialog saved.</summary>
-    public void SetNaming(string pattern, List<RenameStep> steps) => Change(r =>
-    {
-        r.FileNamePattern = pattern.Trim();
-        r.Renames = steps;
-    });
-
     [RelayCommand]
     private void Remove() => _page.Remove(this);
 
@@ -403,24 +279,17 @@ public sealed partial class WatchRuleViewModel : ObservableObject
         change(Rule);
         _page.Save();
         RefreshStatus();
-        RefreshIncludeTags();
         RefreshPreview();
-    }
-
-    private void RefreshIncludeTags()
-    {
-        IncludeTags = Rule.Include.Select(p => new TagChip(p, p)).ToList();
-        IncludeMatches = WatchFoldersPageViewModel.MatchCount(Rule) is { } count ? _page.Format("watch.include_matches", count) : null;
     }
 
     private void RefreshPreview()
     {
-        var loc = _page.Localizer;
-        NameSummary = Rule.FileNamePattern.Length > 0
-            ? loc.Format("watch.name_summary", RenameRecipes.Friendly(loc, Rule.FileNamePattern))
-            : loc.Format("watch.name_summary_preset", RenameRecipes.Friendly(loc, _page.PresetNamePattern(Rule)));
-        RenameSummary = Rule.Renames.Select(r => RenameRecipes.Describe(loc, r)).ToList();
-        OnPropertyChanged(nameof(HasRenames));
+        List<string> old = [.. Rule.Include];
+        if (Rule.FileNamePattern.Length > 0)
+            old.Add(Rule.FileNamePattern);
+        old.AddRange(Rule.Renames.Where(r => !r.IsBlank).Select(r => $"{r.Find} → {r.Replace}"));
+        OldOptions = old.Count == 0 ? null : _page.Format("watch.old_options", string.Join("; ", old));
+        OnPropertyChanged(nameof(HasOldOptions));
         var preview = _page.PreviewOf(Rule);
         PreviewExample = preview?.Example;
         PreviewDetails = preview?.Details;

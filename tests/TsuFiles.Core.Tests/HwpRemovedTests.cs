@@ -46,41 +46,8 @@ public class HwpRemovedTests
         Assert.Equal(["magick", "markdown", "rhwp", "libreoffice"], store.Settings.EnginePriority);
         Assert.Equal(["rhwp"], store.Settings.EngineOwnCopies.Keys);
         Assert.Equal(["libreoffice"], store.Settings.NotifiedEngineVersions.Keys);
-        Assert.Equal(["cad", "legacy"], store.Settings.TurnedOffFields);
+        Assert.Empty(store.Settings.TurnedOffFields); // schema 91: no page turns fields off any more
         Assert.Equal(AppSettings.CurrentSchemaVersion, store.Settings.SchemaVersion);
-    }
-
-    [Fact]
-    public void Built_in_hwp_presets_leave_every_donut_and_the_hwp_donut_goes()
-    {
-        var presets = BuiltInData.CreatePresets();
-        presets.Add(new Preset { Id = "to-hwp", Name = "HWP", TargetFormat = "hwp" });
-        presets.Add(new Preset { Id = "to-hwpx", NameKey = "preset.hwpx", TargetFormat = "hwpx" });
-        presets.Add(new Preset { Id = "my-hwp", Name = "My HWP", TargetFormat = "hwp" });
-        var profiles = BuiltInData.ProfilesSchema58();
-
-        Assert.True(SettingsMigrations.ApplyToLibrary(81, presets, profiles));
-
-        Assert.DoesNotContain(presets, p => p.Id is "to-hwpx" or "to-hwp");
-        Assert.Contains(presets, p => p.Id == "my-hwp"); // the user's own preset stays, as with schema 79 and 81
-        Assert.DoesNotContain(profiles, p => p.Id == "hwp");
-        Assert.All(profiles, p => Assert.DoesNotContain(p.PresetIds.Concat(p.BackPresetIds ?? []), id => id is "to-hwpx" or "to-hwp"));
-        Assert.Equal(UnconvertibleFormatsRemovedTests.AsSchema89(BuiltInData.ProfilesSchema58()).Select(p => p.Id), profiles.Select(p => p.Id));
-        Assert.False(SettingsMigrations.ApplyToLibrary(82, presets, profiles));
-    }
-
-    [Fact]
-    public void An_hwp_donut_with_the_users_own_extension_stays()
-    {
-        var presets = BuiltInData.CreatePresets();
-        var profiles = BuiltInData.CreateProfiles();
-        profiles.Add(new ToolbarProfile { Id = "hwp", NameKey = "profile.hwp", Extensions = ["hwp", "hwpx", "cell"], PresetIds = ["to-pdf", "to-hwp"] });
-
-        Assert.True(SettingsMigrations.ApplyToLibrary(81, presets, profiles));
-
-        var hwp = profiles.Single(p => p.Id == "hwp");
-        Assert.Equal(["cell"], hwp.Extensions);
-        Assert.Equal(["to-pdf"], hwp.PresetIds);
     }
 
     [Fact]
@@ -93,27 +60,5 @@ public class HwpRemovedTests
         Assert.DoesNotContain(BuiltInData.CreateProfiles(), p => p.Id == "hwp"
             || p.PresetIds.Concat(p.BackPresetIds ?? []).Any(id => id is "to-hwpx" or "to-hwp"));
         Assert.DoesNotContain(new AppSettings().EnginePriority, id => id is "hwpx-writer" or "h2orestart" or "jre");
-    }
-
-    [Fact]
-    public void A_bundle_from_an_older_tsufiles_brings_no_hwp()
-    {
-        using var dir = new TempDir();
-        var store = new UserDataStore(dir.Path);
-        store.Load();
-        var bundle = new PresetBundle
-        {
-            Presets = [new Preset { Id = "to-hwp", Name = "HWP", TargetFormat = "hwp" }, new Preset { Id = "my-pdf", Name = "Mine", TargetFormat = "pdf" }],
-            Profiles = BuiltInData.ProfilesSchema58(),
-        };
-        var path = Path.Combine(dir.Path, "bundle.json");
-        File.WriteAllText(path, System.Text.Json.JsonSerializer.Serialize(bundle, TsuFilesJsonContext.Default.PresetBundle));
-
-        store.Import(path);
-
-        Assert.DoesNotContain(store.Presets, p => p.Id is "to-hwp" or "to-hwpx");
-        Assert.Contains(store.Presets, p => p.Id == "my-pdf");
-        Assert.DoesNotContain(store.Profiles, p => p.Id == "hwp");
-        Assert.All(store.Profiles, p => Assert.DoesNotContain(p.Extensions, e => e is "hwp" or "hwpx"));
     }
 }
