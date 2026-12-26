@@ -1,4 +1,5 @@
-// General settings: start-up, Explorer integration, preset library import/export. Updates are on the About page.
+// Settings: looks, start-up, Explorer integration, where files are saved, watch folders, history. Updates are on the
+// About page.
 
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -20,20 +21,24 @@ public sealed partial class GeneralPageViewModel : ObservableObject, IDisposable
     private readonly SystemIntegrationService? _integration;
 
     public GeneralPageViewModel(UserDataStore store, ILocalizer loc, IPlatformServices platform,
-        ILogger<GeneralPageViewModel> log, SystemIntegrationService? integration = null)
+        ILogger<GeneralPageViewModel> log, SystemIntegrationService? integration = null,
+        WatchFolderService? watching = null, ConversionService? conversions = null)
     {
         _store = store;
         _loc = loc;
         _platform = platform;
         _log = log;
         _integration = integration;
+        Watch = watching is null ? null : new WatchFoldersPageViewModel(store, watching, loc, conversions);
+
+        ThemeModes = Enum.GetValues<ThemeMode>().Select(m => new Choice<ThemeMode>(m, loc[$"theme.mode.{m}"])).ToList();
+        _themeMode = ThemeModes.First(m => m.Value == store.Settings.Theme.Mode);
 
         _startWithSystem = store.Settings.StartWithSystem;
         _showInDock = store.Settings.ShowInDock;
         _showMenuBarIcon = store.Settings.ShowMenuBarIcon;
         _contextMenu = store.Settings.ContextMenuEnabled;
         _noHistory = !store.Settings.KeepHistory;
-        _historyLimit = store.Settings.EffectiveHistoryLimit;
         OutputLocations = new[] { OutputLocation.SameFolder, OutputLocation.Subfolder, OutputLocation.CustomFolder }
             .Select(v => new Choice<OutputLocation>(v, loc[$"presets.location.{v}"])).ToList();
         var output = store.Settings.DefaultOutput;
@@ -41,11 +46,6 @@ public sealed partial class GeneralPageViewModel : ObservableObject, IDisposable
         _defaultSubfolder = output.SubfolderName;
         _defaultFolder = output.CustomFolder;
         _keepFileDates = store.Settings.KeepFileDates;
-        _collectDroppedFiles = store.Settings.CollectDroppedFiles;
-        _browserFolder = store.Settings.BrowserDrops.Folder;
-        _saveOnlyConverted = store.Settings.BrowserDrops.SaveOnlyConverted;
-        _downloadLinks = store.Settings.BrowserDrops.DownloadLinks;
-        _zipGeoResults = store.Settings.ZipGeoResults;
         CloseChoices = Enum.GetValues<CloseAction>().Select(v => new Choice<CloseAction>(v, loc[$"general.close.{v}"])).ToList();
         _closeChoice = CloseChoices.First(c => c.Value == store.Settings.CloseAction);
         store.SettingsChanged += OnSettingsChanged;
@@ -88,29 +88,6 @@ public sealed partial class GeneralPageViewModel : ObservableObject, IDisposable
 
     [ObservableProperty] private bool _keepFileDates;
 
-    [ObservableProperty] private bool _collectDroppedFiles;
-    [ObservableProperty] private bool _zipGeoResults;
-
-    /// <summary>Where files dragged from a browser are saved; empty for the Downloads folder.</summary>
-    [ObservableProperty] private string _browserFolder;
-
-    [ObservableProperty] private bool _saveOnlyConverted;
-
-    /// <summary>A link dragged from a browser (no file) is downloaded; off by default (ADR-0009 E5).</summary>
-    [ObservableProperty] private bool _downloadLinks;
-
-    /// <summary>The user's Downloads folder, shown while no other folder is set.</summary>
-    public string DownloadsFolder => _platform.DownloadsFolder;
-
-    /// <summary>The folder files from a browser go to now.</summary>
-    public string BrowserFolderInUse => string.IsNullOrWhiteSpace(BrowserFolder) ? DownloadsFolder : BrowserFolder.Trim();
-
-    partial void OnBrowserFolderChanged(string value) => Save(s => s.BrowserDrops.Folder = value.Trim());
-
-    partial void OnSaveOnlyConvertedChanged(bool value) => Save(s => s.BrowserDrops.SaveOnlyConverted = value);
-
-    partial void OnDownloadLinksChanged(bool value) => Save(s => s.BrowserDrops.DownloadLinks = value);
-
     /// <summary>What closing the main window does; its "Don't ask again" also sets it.</summary>
     public IReadOnlyList<Choice<CloseAction>> CloseChoices { get; }
 
@@ -129,20 +106,33 @@ public sealed partial class GeneralPageViewModel : ObservableObject, IDisposable
             CloseChoice = CloseChoices.First(c => c.Value == _store.Settings.CloseAction);
     }
 
-    public void Dispose() => _store.SettingsChanged -= OnSettingsChanged;
+    /// <summary>The folders converted automatically; null in tests that don't show them.</summary>
+    public WatchFoldersPageViewModel? Watch { get; }
+
+    public IReadOnlyList<Choice<ThemeMode>> ThemeModes { get; }
+
+    /// <summary>Light, dark or as the system: the one choice of looks left (ADR-0014).</summary>
+    [ObservableProperty] private Choice<ThemeMode> _themeMode;
+
+    partial void OnThemeModeChanged(Choice<ThemeMode>? oldValue, Choice<ThemeMode> newValue)
+    {
+        if (!Choices.Restore(oldValue, newValue, v => ThemeMode = v) && _store.Settings.Theme.Mode != newValue.Value)
+            Save(s => s.Theme.Mode = newValue.Value);
+    }
+
+    public void Dispose()
+    {
+        _store.SettingsChanged -= OnSettingsChanged;
+        Watch?.Dispose();
+    }
 
     partial void OnKeepFileDatesChanged(bool value) => Save(s => s.KeepFileDates = value);
-
-    partial void OnCollectDroppedFilesChanged(bool value) => Save(s => s.CollectDroppedFiles = value);
-
-    partial void OnZipGeoResultsChanged(bool value) => Save(s => s.ZipGeoResults = value);
 
     [ObservableProperty] private bool _startWithSystem;
     [ObservableProperty] private bool _showInDock;
     [ObservableProperty] private bool _showMenuBarIcon;
     [ObservableProperty] private string? _dockStatus;
     [ObservableProperty] private bool _contextMenu;
-    [ObservableProperty] private string? _libraryMessage;
 
     // Windows 11 top-level Explorer menu entry (see ExplorerMenuRegistration). Only shown when this build ships it.
     [ObservableProperty]
@@ -255,12 +245,6 @@ public sealed partial class GeneralPageViewModel : ObservableObject, IDisposable
 
     partial void OnNoHistoryChanged(bool value) => Save(s => s.KeepHistory = !value);
 
-    /// <summary>How many conversions the history keeps (<see cref="AppSettings.HistoryLimit"/>).</summary>
-    [ObservableProperty] private int _historyLimit;
-
-    partial void OnHistoryLimitChanged(int value) =>
-        Save(s => s.HistoryLimit = Math.Clamp(value, AppSettings.MinHistoryLimit, AppSettings.MaxHistoryLimit));
-
     partial void OnHistoryClearedChanged(bool value) => OnPropertyChanged(nameof(HistoryText));
 
     private bool CanClearHistory() => HistoryCount > 0;
@@ -283,24 +267,4 @@ public sealed partial class GeneralPageViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private void OpenDataFolder() => _platform.RevealInFileManager(_store.Directory);
 
-    public void Export(string path)
-    {
-        _store.Export(path);
-        LibraryMessage = Path.GetFileName(path);
-    }
-
-    public void Import(string path)
-    {
-        try
-        {
-            var count = _store.Import(path);
-            LibraryMessage = _loc.Format("general.imported", count);
-        }
-        catch (Exception ex) when (ex is IOException or System.Text.Json.JsonException or InvalidDataException)
-        {
-            LibraryMessage = ex.Message;
-        }
-    }
-
-    public void ResetLibrary() => _store.ResetLibrary();
 }

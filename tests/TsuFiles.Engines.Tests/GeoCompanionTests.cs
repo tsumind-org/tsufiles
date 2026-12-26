@@ -10,7 +10,6 @@ namespace TsuFiles.Engines.Tests;
 
 public class GeoCompanionTests(EngineFixture fx) : IClassFixture<EngineFixture>
 {
-    private static Preset ZipAll => BuiltInData.CreatePresets().Single(p => p.Id == "zip-all");
 
     /// <summary>The GDAL reference Shapefile with ESRI's index and metadata files beside it, as ArcGIS leaves them.</summary>
     private string ShapefileSet()

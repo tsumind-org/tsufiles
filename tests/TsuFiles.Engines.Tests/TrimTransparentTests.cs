@@ -8,7 +8,7 @@ namespace TsuFiles.Engines.Tests;
 
 public class TrimTransparentTests(EngineFixture fx) : IClassFixture<EngineFixture>
 {
-    private static Preset Trim => BuiltInData.CreatePresets().Single(p => p.Id == "trim-transparent");
+    private static Preset Trim => new() { TargetFormat = BuiltInData.SameAsSource, Image = { TrimTransparent = true }, Output = { FileNamePattern = "{name}_trimmed" } };
 
     private async Task<string> RunAsync(string input)
     {

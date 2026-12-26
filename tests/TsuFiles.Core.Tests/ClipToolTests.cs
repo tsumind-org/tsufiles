@@ -103,8 +103,6 @@ public class ClipToolTests
 
     // ───────────────────────── The conversion ─────────────────────────
 
-    private static Preset Tool() => BuiltInData.CreatePresets().Single(p => p.Id == "tool-clip");
-
     [Fact]
     public void A_clip_keeps_the_videos_format_where_one_engine_writes_it_else_mp4()
     {

@@ -12,13 +12,6 @@ namespace TsuFiles.Engines.Tests;
 
 public class HideAreasTests(EngineFixture fx) : IClassFixture<EngineFixture>
 {
-    private static Preset Hide(HideStyle style, int strength, params HiddenArea[] areas)
-    {
-        var tool = BuiltInData.CreatePresets().Single(p => p.Id == "tool-hide");
-        HideTool.Remember(tool, style, strength);
-        return HideTool.ConversionOf(tool, BuiltInData.SameAsSource, areas);
-    }
-
     private static HiddenArea Area(double x, double y, double w, double h) => new() { X = x, Y = y, Width = w, Height = h };
 
     /// <summary>A picture of random grey noise: every pixel differs from its neighbours, the hardest thing to cover.</summary>

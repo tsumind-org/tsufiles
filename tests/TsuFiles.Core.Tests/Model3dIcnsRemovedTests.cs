@@ -53,7 +53,7 @@ public class Model3dIcnsRemovedTests
         Assert.Equal(["magick", "vector", "cad", "geo", "libreoffice"], store.Settings.EnginePriority);
         Assert.Equal(["libreoffice"], store.Settings.EngineOwnCopies.Keys);
         Assert.Equal(["libreoffice"], store.Settings.NotifiedEngineVersions.Keys);
-        Assert.Equal(["cad", "legacy"], store.Settings.TurnedOffFields);
+        Assert.Empty(store.Settings.TurnedOffFields); // schema 91: no page turns fields off any more
         Assert.Equal(AppSettings.CurrentSchemaVersion, store.Settings.SchemaVersion);
     }
 

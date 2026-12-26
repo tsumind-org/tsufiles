@@ -24,9 +24,9 @@ public sealed class UpdateResumeTests : IDisposable
     [Fact]
     public void Saved_state_is_taken_once()
     {
-        UpdateResume.Save(_dir, new UpdateResume("watch", WindowShown: true), Now);
+        UpdateResume.Save(_dir, new UpdateResume("engines", WindowShown: true), Now);
 
-        Assert.Equal(new UpdateResume("watch", true), UpdateResume.Take(_dir, Now.AddMinutes(2)));
+        Assert.Equal(new UpdateResume("engines", true), UpdateResume.Take(_dir, Now.AddMinutes(2)));
         Assert.False(File.Exists(FilePath));
         Assert.Null(UpdateResume.Take(_dir, Now.AddMinutes(2)));
     }
@@ -43,7 +43,7 @@ public sealed class UpdateResumeTests : IDisposable
     [InlineData(-5)]   // thời điểm ở tương lai
     public void Stale_or_future_state_is_ignored_and_deleted(int minutesLater)
     {
-        UpdateResume.Save(_dir, new UpdateResume("watch", true), Now);
+        UpdateResume.Save(_dir, new UpdateResume("engines", true), Now);
         Assert.Null(UpdateResume.Take(_dir, Now.AddMinutes(minutesLater)));
         Assert.False(File.Exists(FilePath));
     }
@@ -81,8 +81,8 @@ public sealed class UpdateResumeTests : IDisposable
     {
         TestServices.EnsureInitialized("vi");
         var windows = AppHost.Get<WindowService>();
-        windows.ShowMain("watch");
-        Assert.Equal(new UpdateResume("watch", true), windows.CurrentView());
+        windows.ShowMain("engines");
+        Assert.Equal(new UpdateResume("engines", true), windows.CurrentView());
         UpdateResume.Save(_dir, windows.CurrentView(), DateTimeOffset.UtcNow);
         // Cửa sổ mới tự nhớ trang cuối: đổi sang trang khác trước để test chứng minh trang lấy từ tệp lưu.
         windows.ShowMain("home");
@@ -92,7 +92,7 @@ public sealed class UpdateResumeTests : IDisposable
         Assert.True(windows.ResumeAfterUpdate(_dir));
 
         var vm = Assert.IsType<MainWindowViewModel>(windows.Main!.DataContext);
-        Assert.Equal("watch", vm.SelectedItem!.Key);
+        Assert.Equal("engines", vm.SelectedItem!.Key);
         Assert.True(windows.Main.IsVisible);
         Assert.False(windows.ResumeAfterUpdate(_dir)); // chỉ một lần
         windows.Main.HideToTray();

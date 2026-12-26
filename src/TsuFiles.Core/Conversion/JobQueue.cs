@@ -830,6 +830,12 @@ public sealed partial class JobQueue : IAsyncDisposable
             }
         }
         var ocr = (finalOutput || target == "pdf") && runWith.RecognizesTextOf(from.Id);
+        if (ocr && !runWith.Pdf.Ocr)
+        {
+            // A picture going to Word: the engine after Tesseract reads the recognized layer only when told to.
+            runWith = runWith.Clone();
+            runWith.Pdf.Ocr = true;
+        }
         // "Metadata": only an engine that writes the metadata and nothing else, never a route that re-encodes the file.
         // An envelope has no such edge: opening it for the file inside would drop the changes without a word.
         var metadata = finalOutput && runWith.EditsMetadata;

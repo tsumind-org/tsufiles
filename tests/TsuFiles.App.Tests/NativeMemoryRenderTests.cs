@@ -1,5 +1,5 @@
-// The UI's Skia rendering and the idle memory trim at the same time. The crop canvas swaps its preview and disposes
-// the old one (as the crop overlay does), the donut redraws, and each frame is captured and encoded as PNG, while
+// The UI's Skia rendering and the idle memory trim at the same time. A picture view swaps its preview and disposes
+// the old one (as the history cards do), the donut redraws, and each frame is captured and encoded as PNG, while
 // another thread runs MemoryTrimmer.Trim (engine caches released, every generation collected, finalizers run, working
 // set trimmed) with compacting collections in between. Native code left with a pointer into moved or freed memory
 // crashes the test host. TSUFILES_STRESS_SECONDS runs it longer.
@@ -37,7 +37,7 @@ public class NativeMemoryRenderTests
                 return path;
             }).ToArray();
 
-            var canvas = new CropCanvas { Width = 640, Height = 400 };
+            var canvas = new Image { Width = 640, Height = 400 };
             var donut = new DonutMenu
             {
                 Items = new[] { "PNG", "JPG", "WEBP", "PDF", "TIFF", "BMP" }.Select(l => new DonutItem { Id = l, Label = l }).ToList(),
@@ -63,9 +63,8 @@ public class NativeMemoryRenderTests
             var frames = 0;
             while (!stop.IsCancellationRequested)
             {
-                var (preview, _, _) = await CropService.LoadPreviewAsync(pictures[frames % pictures.Length]);
-                var old = canvas.SourceImage;
-                canvas.SourceImage = preview;
+                var old = canvas.Source as Bitmap;
+                canvas.Source = await Task.Run(() => new Bitmap(pictures[frames % pictures.Length]));
                 old?.Dispose();
                 donut.InvalidateVisual();
                 Dispatcher.UIThread.RunJobs();
@@ -81,7 +80,7 @@ public class NativeMemoryRenderTests
             }
             await trimmer;
             window.Close();
-            canvas.SourceImage?.Dispose();
+            (canvas.Source as Bitmap)?.Dispose();
 
             Assert.True(frames > 0);
             Assert.True(trims > 0);

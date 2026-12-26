@@ -1108,6 +1108,41 @@ PDFsharp đọc mảng và từ điển bằng đệ quy không trần: tệp d�
 
 Nghiệm thu: các tệp trên báo lỗi đọc được, tiến trình không tắt; rà độc lập ĐẠT.
 
+## Phase TG8a - Tối giản: thư viện cố định, 4 trang (chủ dự án chốt 27/12/2026, [ADR-0014](adr/0014-chi-chuyen-doi-word-excel-pdf-anh.md))
+
+- [x] (27/12) Core: thư viện chỉ còn 5 preset dựng sẵn và 5 vòng chọn, không đọc hay ghi `presets.json`, `profiles.json`; bỏ mã di trú thư viện. Mật khẩu PDF dạng chữ
+      thường của bản tới 26.12.1601 được gỡ khỏi `presets.json` khi nâng cấp
+- [x] (27/12) Lược đồ 91: thư mục theo dõi dùng preset đã bỏ thì tắt, chờ chọn lại; giao diện, vòng tròn, lĩnh vực về mặc định vì không còn trang để đổi
+- [x] (27/12) Ảnh sang Word luôn nhận dạng chữ; đường nhận dạng sang Excel đã nối, chất lượng đo ở TG8d
+- [x] (27/12) Cửa sổ chính còn Trang chủ, Cài đặt, Công cụ chuyển đổi, Giới thiệu; Cài đặt có chọn Sáng, Tối, Theo hệ thống và phần Theo dõi thư mục
+- [x] (27/12) Bỏ trang Phím tắt, Thanh công cụ, Preset, Lĩnh vực, Chia sẻ, Giao diện; làm luôn phần cửa sổ công cụ của TG8b vì chúng ghi vào thư viện cũ: cắt video, cắt, che, chú
+      thích, nền, sửa ảnh, metadata, sửa trang PDF, in bảng tính, sửa preset và nhóm, chọn trang, đổi tên hàng loạt
+
+Nghiệm thu: build 0 cảnh báo; test Core, App, Cli xanh; `dotnet format`, i18n, `doi-ten --kiem`, CI xanh.
+
+## Phase TG8b - Xoá chia sẻ, tải từ trình duyệt, mã công cụ còn lại
+
+- [ ] Xoá trường preset và lớp Core chỉ các cửa sổ công cụ đã bỏ dùng (`ClipTool`, `HideTool`, `AnnotateTool`, `BackgroundTool`, `ImageEditTool`, `MetadataTool`...)
+- [ ] Xoá máy chủ chia sẻ ở Core, nút Lotus Share, tải từ trình duyệt; cập nhật `network-egress.json`, đóng ADR-0009 và phiếu NB1R
+- [ ] Dòng lệnh: bỏ `share` và tuỳ chọn của định dạng đã bỏ, báo lỗi rõ, giữ khoá JSON
+- [ ] Vòng chọn: bỏ mặt sau và nhóm
+
+## Phase TG8c - Xoá engine và định dạng ngoài phạm vi
+
+- [ ] `FormatRegistry` chỉ còn định dạng ở ADR-0014 mục 2.1 và 2.2; định dạng trung gian dùng nội bộ không hiện cho người dùng
+- [ ] Xoá engine CAD, bản đồ, sách, phụ đề, media, nén, email, chữ ký P7M, dữ liệu, metadata, vector cùng test, gói NuGet, FFmpeg và ExifTool
+- [ ] Trang Công cụ chuyển đổi chỉ còn LibreOffice và Tesseract, bỏ danh sách xếp thứ tự bộ xử lý
+- [ ] Đo trước và sau: dòng mã, kích thước gói, thời gian CI; bộ mẫu PDF, scan, Word, Excel cho kết quả không đổi
+
+## Phase TG8d - Scan và ảnh sang Excel
+
+- [ ] Đo và chỉnh bảng dựng từ PDF scan và ảnh trên bộ mẫu scan (đường nhận dạng đã nối ở TG8a, chưa đo trên tệp thật)
+
+## Phase TG8e - Tài liệu, website, phát hành
+
+- [ ] README, website, ảnh chụp, hồ sơ cửa hàng, ghi chú phát hành nêu rõ phần đã bỏ; phiếu `WEB`
+- [ ] Bản nháp phát hành; 👤 ký và Publish
+
 ## Phase chờ bên ngoài (giữ ở TM7b)
 
 - TM7XR: đồng bộ bộ quy ước v10.10.0 khi `tsumind-standards` có tag.

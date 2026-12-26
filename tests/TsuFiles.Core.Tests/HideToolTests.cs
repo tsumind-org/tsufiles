@@ -13,7 +13,6 @@ namespace TsuFiles.Core.Tests;
 
 public class HideToolTests
 {
-    private static Preset Tool() => BuiltInData.CreatePresets().Single(p => p.Id == "tool-hide");
 
     private static HiddenArea Area(double x, double y, double w, double h) => new() { X = x, Y = y, Width = w, Height = h };
 
@@ -100,16 +99,6 @@ public class HideToolTests
     // ───────────────────────── The job queue ─────────────────────────
 
     // ───────────────────────── Settings schema 52 ─────────────────────────
-
-    private static (List<Preset> Presets, List<ToolbarProfile> Profiles, ToolbarProfile Images) Version51()
-    {
-        var presets = BuiltInData.CreatePresets();
-        presets.RemoveAll(p => p.Id == "tool-hide");
-        var profiles = BuiltInData.ProfilesSchema58();
-        var images = profiles.Single(p => p.Id == "images");
-        images.PresetIds.Remove("tool-hide");
-        return (presets, profiles, images);
-    }
 
     /// <summary>An engine that records how many hidden parts each step was given; it may say it applies image options.</summary>
     private sealed class AreaRecorder(string id, bool transforms, params ConversionEdge[] edges) : IConverter, IImageTransformer

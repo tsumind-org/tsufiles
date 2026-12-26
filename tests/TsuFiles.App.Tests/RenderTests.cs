@@ -27,39 +27,8 @@ public class RenderTests
 {
     public static TheoryData<string, string> Pages => new()
     {
-        { "home", "vi" }, { "general", "vi" }, { "triggers", "vi" }, { "toolbar", "vi" },
-        { "presets", "vi" }, { "theme", "vi" }, { "engines", "vi" }, { "about", "vi" }, { "watch", "vi" }, { "share", "vi" }, { "share", "ar" },
-        { "home", "id" }, { "general", "id" }, { "triggers", "id" }, { "toolbar", "id" },
-        { "presets", "id" }, { "theme", "id" }, { "engines", "id" }, { "about", "id" }, { "watch", "id" },
-        { "home", "it" }, { "general", "it" }, { "triggers", "it" }, { "toolbar", "it" },
-        { "presets", "it" }, { "theme", "it" }, { "engines", "it" }, { "about", "it" }, { "watch", "it" },
-        { "home", "de" }, { "general", "de" }, { "triggers", "de" }, { "toolbar", "de" },
-        { "presets", "de" }, { "theme", "de" }, { "engines", "de" }, { "about", "de" }, { "watch", "de" },
-        { "home", "tr" }, { "general", "tr" }, { "triggers", "tr" }, { "toolbar", "tr" },
-        { "presets", "tr" }, { "theme", "tr" }, { "engines", "tr" }, { "about", "tr" }, { "watch", "tr" },
-        { "home", "ar" }, { "general", "ar" }, { "triggers", "ar" }, { "toolbar", "ar" },
-        { "presets", "ar" }, { "theme", "ar" }, { "engines", "ar" }, { "about", "ar" }, { "watch", "ar" },
-        { "home", "th" }, { "general", "th" }, { "triggers", "th" }, { "toolbar", "th" },
-        { "presets", "th" }, { "theme", "th" }, { "engines", "th" }, { "about", "th" }, { "watch", "th" },
-        { "home", "en" }, { "general", "en" }, { "triggers", "en" }, { "toolbar", "en" },
-        { "presets", "en" }, { "theme", "en" }, { "engines", "en" }, { "about", "en" },
-        { "general", "ko" }, { "toolbar", "ko" }, { "home", "ko" },
-        { "general", "zh-CN" }, { "presets", "zh-CN" }, { "toolbar", "zh-CN" }, { "home", "zh-CN" },
-        { "general", "zh-TW" }, { "presets", "zh-TW" }, { "toolbar", "zh-TW" }, { "home", "zh-TW" },
-        { "triggers", "zh-TW" }, { "engines", "zh-TW" }, { "watch", "zh-TW" },
-        { "general", "pl" }, { "toolbar", "pl" }, { "presets", "pl" }, { "home", "pl" },
-        { "home", "es" }, { "general", "es" }, { "toolbar", "es" }, { "presets", "es" }, { "engines", "es" },
-        { "home", "fr" }, { "general", "fr" }, { "toolbar", "fr" }, { "presets", "fr" }, { "engines", "fr" },
-        { "home", "hi" }, { "general", "hi" }, { "toolbar", "hi" }, { "presets", "hi" }, { "engines", "hi" },
-        { "home", "ja" }, { "general", "ja" }, { "triggers", "ja" }, { "toolbar", "ja" },
-        { "presets", "ja" }, { "theme", "ja" }, { "engines", "ja" }, { "about", "ja" }, { "watch", "ja" },
-        { "home", "ru" }, { "general", "ru" }, { "triggers", "ru" }, { "toolbar", "ru" }, { "presets", "ru" },
-        { "theme", "ru" }, { "engines", "ru" }, { "about", "ru" }, { "watch", "ru" },
-        { "home", "pt-PT" }, { "general", "pt-PT" }, { "triggers", "pt-PT" }, { "toolbar", "pt-PT" },
-        { "presets", "pt-PT" }, { "theme", "pt-PT" }, { "engines", "pt-PT" }, { "about", "pt-PT" }, { "watch", "pt-PT" },
-        { "home", "pt-BR" }, { "general", "pt-BR" }, { "triggers", "pt-BR" }, { "toolbar", "pt-BR" },
-        { "presets", "pt-BR" }, { "theme", "pt-BR" }, { "engines", "pt-BR" }, { "about", "pt-BR" }, { "watch", "pt-BR" },
-        { "home", "ne" }, { "general", "ne" }, { "toolbar", "ne" }, { "presets", "ne" }, { "engines", "ne" },
+        { "home", "vi" }, { "general", "vi" }, { "engines", "vi" }, { "about", "vi" },
+        { "home", "en" }, { "general", "en" }, { "engines", "en" }, { "about", "en" },
     };
 
     [AvaloniaTheory]
@@ -155,12 +124,12 @@ public class RenderTests
         try
         {
             using var vm = new MainWindowViewModel(AppHost.Services, AppHost.Get<TsuFiles.Core.Localization.ILocalizer>(), AppHost.Get<UpdateService>(), AppHost.Get<UserDataStore>());
-            vm.Navigate("watch");
-            var window = new MainWindow { DataContext = vm, Width = 1080, Height = 1000 };
+            vm.Navigate("general");
+            var window = new MainWindow { DataContext = vm, Width = 1080, Height = 1600 };
             window.Show();
             Pump();
 
-            var item = Assert.Single(((TsuFiles.App.ViewModels.Pages.WatchFoldersPageViewModel)vm.CurrentPage).Rules);
+            var item = Assert.Single(((TsuFiles.App.ViewModels.Pages.GeneralPageViewModel)vm.CurrentPage).Watch!.Rules);
             Assert.True(item.HasResults);
             Assert.Equal("scan-0412.heic", Assert.Single(item.ResultFailures).Name);
             Assert.True(item.CanRetryResults);
@@ -354,7 +323,7 @@ public class RenderTests
         window.DonutControl.SetExternalHighlight(1);
         Pump();
 
-        Assert.Equal(6, vm.Items.Count); // conversions only; GIF follows WEBP
+        Assert.Equal(["to-pdf", "to-docx", "to-xlsx", "searchable-pdf", "merge-pdf"], vm.Items.Select(i => i.Id));
         Assert.Equal(title, vm.CenterTitle);
         Save(window, $"donut-images-{language}.png");
         window.Close();
@@ -627,37 +596,6 @@ public class RenderTests
             updates.LatestVersion = null;
             updates.Notes = [];
             window.Close();
-        }
-    }
-
-    /// <summary>Shows the toolbar page (tall, so the profile card is visible) with temporarily changed profiles.</summary>
-    private static void WithProfiles(string language, bool dark, double height, Action<List<ToolbarProfile>> change, Action<Window, ToolbarPageViewModel> act)
-    {
-        TestServices.EnsureInitialized(language);
-        var store = AppHost.Get<UserDataStore>();
-        var theme = AppHost.Get<ThemeService>();
-        var snapshot = store.Profiles.Select(p => p.Clone()).ToList();
-        Window? window = null;
-        try
-        {
-            change(store.Profiles);
-            if (dark)
-                theme.Apply(new ThemeSettings { Mode = ThemeMode.Dark }, language);
-            using var vm = new MainWindowViewModel(AppHost.Services, AppHost.Get<ILocalizer>(), AppHost.Get<UpdateService>(), AppHost.Get<UserDataStore>());
-            vm.Navigate("toolbar");
-            window = new MainWindow { DataContext = vm, Width = 1080, Height = height };
-            window.Show();
-            Pump();
-            act(window, (ToolbarPageViewModel)vm.CurrentPage);
-        }
-        finally
-        {
-            window?.Close();
-            if (dark)
-                theme.Apply(new ThemeSettings(), language);
-            store.Profiles.Clear();
-            store.Profiles.AddRange(snapshot);
-            store.SaveLibrary();
         }
     }
 

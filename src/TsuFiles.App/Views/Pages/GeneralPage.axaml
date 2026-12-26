@@ -8,6 +8,10 @@
 
     <Border Classes="card">
       <StackPanel Spacing="14">
+        <StackPanel>
+          <TextBlock Classes="label" Text="{DynamicResource theme.mode}" />
+          <ComboBox ItemsSource="{Binding ThemeModes}" SelectedItem="{Binding ThemeMode}" MinWidth="240" AutomationProperties.Name="{DynamicResource theme.mode}" />
+        </StackPanel>
         <ToggleSwitch Content="{DynamicResource general.start_with_system}" IsChecked="{Binding StartWithSystem}" />
         <ToggleSwitch x:Name="ShowInDockSwitch" Content="{DynamicResource general.show_in_dock}"
                       IsChecked="{Binding ShowInDock}" IsVisible="{Binding SupportsDockVisibility}" />
@@ -33,7 +37,7 @@
       </StackPanel>
     </Border>
 
-    <!-- Where presets set to "Default" save (AppSettings.DefaultOutput). -->
+    <!-- Where converted files are saved (AppSettings.DefaultOutput). -->
     <Border Classes="card">
       <StackPanel Spacing="10">
         <TextBlock Classes="h2" Text="{DynamicResource general.default_output}" />
@@ -53,104 +57,21 @@
         </StackPanel>
         <ToggleSwitch Content="{DynamicResource general.keep_dates}" IsChecked="{Binding KeepFileDates}" />
         <TextBlock Classes="caption" TextWrapping="Wrap" Text="{DynamicResource general.keep_dates_hint}" Margin="0,-6,0,0" />
-        <ToggleSwitch Content="{DynamicResource general.collect_dropped}" IsChecked="{Binding CollectDroppedFiles}" />
-        <TextBlock Classes="caption" TextWrapping="Wrap" Text="{DynamicResource general.collect_dropped_hint}" Margin="0,-6,0,0" />
-        <ToggleSwitch Content="{DynamicResource general.zip_geo}" IsChecked="{Binding ZipGeoResults}" />
-        <TextBlock Classes="caption" TextWrapping="Wrap" Text="{DynamicResource general.zip_geo_hint}" Margin="0,-6,0,0" />
       </StackPanel>
     </Border>
 
-    <!-- Pictures, links and downloads dragged out of a web browser (AppSettings.BrowserDrops). -->
-    <Border Classes="card">
-      <StackPanel Spacing="10">
-        <TextBlock Classes="h2" Text="{DynamicResource general.browser_drops}" />
-        <TextBlock Classes="caption" TextWrapping="Wrap" Text="{DynamicResource general.browser_drops_hint}" />
-        <StackPanel>
-          <TextBlock Classes="label" Text="{DynamicResource general.browser_drops_folder}" />
-          <DockPanel HorizontalAlignment="Left">
-            <Button DockPanel.Dock="Right" Margin="8,0,0,0" Content="{DynamicResource presets.browse}" Click="OnBrowseBrowserFolder" />
-            <TextBox Text="{Binding BrowserFolder}" PlaceholderText="{Binding DownloadsFolder}" Width="440" />
-          </DockPanel>
-        </StackPanel>
-        <CheckBox Content="{DynamicResource general.browser_drops_only_converted}" IsChecked="{Binding SaveOnlyConverted}" />
-        <TextBlock Classes="caption" TextWrapping="Wrap" Text="{DynamicResource general.browser_drops_only_converted_hint}" Margin="0,-6,0,0" />
-        <CheckBox Content="{DynamicResource general.browser_drops_download_links}" IsChecked="{Binding DownloadLinks}" />
-        <TextBlock Classes="caption" TextWrapping="Wrap" Text="{DynamicResource general.browser_drops_download_links_hint}" Margin="0,-6,0,0" />
-      </StackPanel>
-    </Border>
+    <!-- Folders whose new files are converted on their own (WatchFoldersPage). -->
+    <ContentControl x:Name="WatchFolders" Content="{Binding Watch}" />
 
     <Border Classes="card">
       <StackPanel Spacing="12">
         <TextBlock Classes="h2" Text="{DynamicResource general.history}" />
         <ToggleSwitch Content="{DynamicResource general.no_history}" IsChecked="{Binding NoHistory}" />
-        <StackPanel IsVisible="{Binding !NoHistory}">
-          <TextBlock Classes="label" Text="{DynamicResource general.history_limit}" />
-          <NumericUpDown Value="{Binding HistoryLimit}" Minimum="50" Maximum="2000" Increment="50" FormatString="0"
-                         HorizontalAlignment="Left" MinWidth="160" AutomationProperties.Name="{DynamicResource general.history_limit}" />
-        </StackPanel>
         <StackPanel Orientation="Horizontal" Spacing="10">
           <Button Content="{DynamicResource general.clear_history}" Command="{Binding ClearHistoryCommand}" />
           <TextBlock Classes="muted" VerticalAlignment="Center" Text="{Binding HistoryText}" />
         </StackPanel>
       </StackPanel>
-    </Border>
-
-    <Border Classes="card">
-      <StackPanel Spacing="14">
-        <TextBlock Classes="h2" Text="{DynamicResource general.library}" />
-        <!-- Three equal columns, one per action: the button, then what it does. Thin lines between them. The button's
-             label wraps (the icon stays beside it) so a long translation still fits a narrow column. -->
-        <Grid ColumnDefinitions="*,*,*">
-          <StackPanel Grid.Column="0" Spacing="10" Margin="0,0,12,0">
-            <Button HorizontalAlignment="Left" Click="OnExport" AutomationProperties.Name="{DynamicResource general.export}">
-              <DockPanel>
-                <PathIcon DockPanel.Dock="Left" Width="13" Height="13" Margin="0,0,8,0" VerticalAlignment="Center" Data="{StaticResource Icon.Upload}" />
-                <TextBlock Text="{DynamicResource general.export}" TextWrapping="Wrap" VerticalAlignment="Center" />
-              </DockPanel>
-            </Button>
-            <TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource general.export_hint}" />
-          </StackPanel>
-          <Border Grid.Column="1" BorderThickness="1,0,0,0" BorderBrush="{DynamicResource SubtleBorderBrush}" Padding="12,0">
-            <StackPanel Spacing="10">
-              <Button HorizontalAlignment="Left" Click="OnImport" AutomationProperties.Name="{DynamicResource general.import}">
-                <DockPanel>
-                  <PathIcon DockPanel.Dock="Left" Width="13" Height="13" Margin="0,0,8,0" VerticalAlignment="Center" Data="{StaticResource Icon.Download}" />
-                  <TextBlock Text="{DynamicResource general.import}" TextWrapping="Wrap" VerticalAlignment="Center" />
-                </DockPanel>
-              </Button>
-              <TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource general.import_hint}" />
-            </StackPanel>
-          </Border>
-          <Border Grid.Column="2" BorderThickness="1,0,0,0" BorderBrush="{DynamicResource SubtleBorderBrush}" Padding="12,0,0,0">
-            <StackPanel Spacing="10">
-              <!-- "danger" is the app's style for destructive buttons (red on hover and press). -->
-              <Button Classes="danger" HorizontalAlignment="Left" Click="OnReset" AutomationProperties.Name="{DynamicResource general.reset_library}">
-                <DockPanel>
-                  <PathIcon DockPanel.Dock="Left" Width="13" Height="13" Margin="0,0,8,0" VerticalAlignment="Center" Data="{StaticResource Icon.Undo}" />
-                  <TextBlock Text="{DynamicResource general.reset_library}" TextWrapping="Wrap" VerticalAlignment="Center" />
-                </DockPanel>
-              </Button>
-              <TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource general.reset_hint}" />
-            </StackPanel>
-          </Border>
-        </Grid>
-        <TextBlock Classes="caption" TextWrapping="Wrap" Text="{DynamicResource general.library_note}" />
-        <TextBlock Classes="muted" TextWrapping="Wrap" Text="{Binding LibraryMessage}"
-                   IsVisible="{Binding LibraryMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-      </StackPanel>
-    </Border>
-
-    <!-- Passive entry only (tsumind AUTH_AND_ACCOUNT 14.4): a neutral status, nothing that asks to sign in. TsuFiles has
-         no sign-in flow yet, so there is no button that would pretend to have one. -->
-    <Border x:Name="AccountCard" Classes="card">
-      <DockPanel>
-        <Button DockPanel.Dock="Right" VerticalAlignment="Center" Content="{DynamicResource account.why}" Click="OnWhySignIn" />
-        <StackPanel Spacing="4" Margin="0,0,12,0">
-          <TextBlock Classes="h2" Text="{DynamicResource account.title}" />
-          <TextBlock Text="{DynamicResource account.signed_out}" TextWrapping="Wrap" />
-          <TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource account.note}" />
-        </StackPanel>
-      </DockPanel>
     </Border>
 
     <Border Classes="card">

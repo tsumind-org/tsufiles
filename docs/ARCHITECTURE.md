@@ -385,8 +385,10 @@ hidden rows and manual breaks, then see the PDF that those settings will produce
 
 ## Settings and data
 
-`UserDataStore` owns `settings.json`, `presets.json`, `profiles.json` and `history.json`
-(System.Text.Json source generation, atomic writes, broken files are kept as `*.broken`).
+`UserDataStore` owns `settings.json` and `history.json`
+(System.Text.Json source generation, atomic writes, broken files are kept as `*.broken`). The conversions and the donut of
+each kind of file are built in (`BuiltInData`, [ADR-0014](adr/0014-chi-chuyen-doi-word-excel-pdf-anh.md)); the `presets.json` and
+`profiles.json` of versions up to 26.12.2602 are left on disk unread.
 Bump `AppSettings.CurrentSchemaVersion` and add a step to `SettingsMigrations` when the format changes.
 
 ## Localization and theming
@@ -463,7 +465,7 @@ installed yet; the slides introduce the installed one. The demo animations are r
   state file prevents those results from becoming new inputs, including after an inbox watcher restarts; a changed
   file with an old output name is accepted again. A failure to save this state is logged because results may be
   retried after restart. Removing a rule's state file also forgets its results.
-  The tray app runs one per rule (`WatchFolderService`, Settings → Watch folders, conversions in the toast and
+  The tray app runs one per rule (`WatchFolderService`, on the Settings page, conversions in the toast and
   history); `tsufiles watch` runs one on its own, with a stable `cli` rule identity across command restarts.
 
 ## Platform code
