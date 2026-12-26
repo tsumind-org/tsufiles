@@ -12,6 +12,7 @@
 using System.Collections;
 using System.Reflection;
 using System.Runtime.CompilerServices;
+using System.Runtime.ExceptionServices;
 using PdfSharp.Pdf;
 using PdfSharp.Pdf.Advanced;
 using PdfSharp.Pdf.IO;
@@ -19,9 +20,9 @@ using TsuFiles.Engines.Hwp.Hwpx;
 
 namespace TsuFiles.Engines.Pdf;
 
-/// <summary>The PDF nests objects or pages deeper than PDFsharp can read without overflowing the stack.</summary>
+/// <summary>The PDF nests objects or pages deeper than PDFsharp can read without overflowing the stack, or refers to itself.</summary>
 internal sealed class PdfTooDeepException()
-    : InvalidOperationException("The PDF is damaged or was made to crash programs: its objects or pages are nested too deeply.");
+    : InvalidOperationException("The PDF is damaged or was made to crash programs: its objects or pages are nested too deeply or refer to themselves.");
 
 /// <summary>The only way to PDFsharp's <see cref="PdfReader"/> for a PDF that TsuFiles did not make itself.</summary>
 internal static class PdfSharpGuard
@@ -29,61 +30,73 @@ internal static class PdfSharpGuard
     /// <summary>Arrays and dictionaries directly inside each other at most, and levels of the page tree; real files use a few.</summary>
     public const int MaxDepth = 256;
 
-    /// <summary>Stack the parser may use: <see cref="MaxDepth"/> levels several times over, well below a pool thread's 1.5 MB.</summary>
-    private const long MaxStackUse = 384 * 1024;
+    /// <summary>Stack the parser may use: more than <see cref="MaxDepth"/> levels need.</summary>
+    private const long MaxStackUse = 256 * 1024;
 
     /// <summary>Entries of the page tree always allowed; a tree that lists the same nodes over and over grows without end.</summary>
     private const int MinPageEntries = 100_000;
 
+    /// <summary>
+    /// Stack of the thread that reads the file. Far more than <see cref="MaxStackUse"/>: PDFsharp catches and throws again
+    /// at each level of a chain of /Length objects, which takes tens of kilobytes a level that the meter can't see.
+    /// </summary>
+    private const int ReaderStack = 64 * 1024 * 1024;
+
     /// <summary>As <see cref="PdfReader.Open(string, PdfDocumentOpenMode, PdfReaderOptions?)"/>.</summary>
-    /// <exception cref="PdfTooDeepException">Reading the file would overflow the stack.</exception>
+    /// <exception cref="PdfTooDeepException">Reading the file would overflow the stack or never end.</exception>
     public static PdfDocument Open(string path, PdfDocumentOpenMode mode, CancellationToken cancellationToken = default)
     {
         // Held open until PDFsharp has read it, so that it is the checked file that gets opened.
         using var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
-        Check(file, cancellationToken);
-        return PdfReader.Open(path, mode);
+        return Open(file, () => PdfReader.Open(path, mode), cancellationToken);
     }
 
     /// <summary>As <see cref="PdfReader.Open(Stream, PdfDocumentOpenMode, PdfReaderOptions?)"/>, for a PDF in memory.</summary>
-    /// <exception cref="PdfTooDeepException">Reading the file would overflow the stack.</exception>
-    public static PdfDocument Open(byte[] pdf, PdfDocumentOpenMode mode, CancellationToken cancellationToken = default)
-    {
-        var stream = new MemoryStream(pdf, writable: false);
-        Check(stream, cancellationToken);
-        stream.Position = 0;
-        return PdfReader.Open(stream, mode);
-    }
+    /// <exception cref="PdfTooDeepException">Reading the file would overflow the stack or never end.</exception>
+    public static PdfDocument Open(byte[] pdf, PdfDocumentOpenMode mode, CancellationToken cancellationToken = default) =>
+        Open(new MemoryStream(pdf, writable: false), () => PdfReader.Open(new MemoryStream(pdf, writable: false), mode), cancellationToken);
 
-    private static void Check(Stream pdf, CancellationToken cancellationToken) => Nesting.OnLargeStack(() =>
+    private static PdfDocument Open(Stream pdf, Func<PdfDocument> open, CancellationToken cancellationToken) => Nesting.OnLargeStack(() =>
+    {
+        var failed = Check(pdf, cancellationToken);
+        var document = open();
+        if (failed is null)
+            return document;
+        // What stopped the look normally stops PDFsharp, too, with the better message; a file not fully looked at is not used.
+        document.Dispose();
+        ExceptionDispatchInfo.Throw(failed);
+        return document;
+    }, ReaderStack);
+
+    /// <returns>Why the file could not be read to its end, or null when it was and is fine.</returns>
+    private static Exception? Check(Stream pdf, CancellationToken cancellationToken)
     {
         var meter = new StackMeter(cancellationToken);
-        PdfReference[]? objects = null;
-        PdfDictionary? trailer = null;
+        Exception? failed = null;
+        PdfReference[] objects = [];
+        List<PdfDictionary> trailers = [];
         try
         {
-            (objects, trailer) = Internals.ReadObjects(pdf, meter);
+            (objects, trailers) = Internals.ReadObjects(pdf, meter);
         }
-        catch (Exception) when (!meter.Exceeded && !cancellationToken.IsCancellationRequested)
+        catch (Exception ex)
         {
-            // Damaged, or not a PDF: PDFsharp stops at the same place when it opens the file, and says why.
-        }
-        catch (Exception) when (meter.Exceeded)
-        {
+            failed = ex;
         }
         cancellationToken.ThrowIfCancellationRequested();
         if (meter.Exceeded) // also when PDFsharp swallowed the exception
             throw new PdfTooDeepException();
-        if (objects is null || trailer is null)
-            return;
-        CheckNesting(objects, trailer, cancellationToken);
-        CheckPageTree(objects, trailer, cancellationToken);
-    });
+        if (failed is not null)
+            return failed;
+        CheckNesting(objects, trailers, cancellationToken);
+        CheckPageTree(objects, trailers, cancellationToken);
+        return null;
+    }
 
-    private static void CheckNesting(PdfReference[] objects, PdfDictionary trailer, CancellationToken cancellationToken)
+    private static void CheckNesting(PdfReference[] objects, List<PdfDictionary> trailers, CancellationToken cancellationToken)
     {
         var pending = new Stack<(PdfItem Item, int Depth)>();
-        foreach (var root in objects.Select(o => (PdfItem?)o.Value).Append(trailer))
+        foreach (var root in objects.Select(o => (PdfItem?)o.Value).Concat(trailers))
         {
             cancellationToken.ThrowIfCancellationRequested();
             if (root is not null)
@@ -108,7 +121,7 @@ internal static class PdfSharpGuard
     }
 
     /// <summary>PDFsharp follows /Kids recursively, also when a node is its own descendant.</summary>
-    private static void CheckPageTree(PdfReference[] objects, PdfDictionary trailer, CancellationToken cancellationToken)
+    private static void CheckPageTree(PdfReference[] objects, List<PdfDictionary> trailers, CancellationToken cancellationToken)
     {
         // Objects of object streams were referenced before they were known: such a reference has no value of its own.
         var values = new Dictionary<PdfObjectID, PdfObject?>();
@@ -117,12 +130,12 @@ internal static class PdfSharpGuard
         PdfItem? Resolve(PdfItem? item) =>
             item is PdfReference reference ? reference.Value ?? values.GetValueOrDefault(reference.ObjectID) : item;
 
-        if (Resolve(trailer.Elements["/Root"]) is not PdfDictionary catalog)
-            return;
         var limit = Math.Max(MinPageEntries, 4L * objects.Length);
         var entries = 0L;
         var pending = new Stack<(PdfItem? Item, int Depth)>();
-        pending.Push((catalog.Elements["/Pages"], 1));
+        // An older trailer's /Root can take the place of the newest one's (PdfTrailer.Finish), so all of them count.
+        foreach (var catalog in trailers.Select(t => Resolve(t.Elements["/Root"])).OfType<PdfDictionary>().Distinct())
+            pending.Push((catalog.Elements["/Pages"], 1));
         while (pending.TryPop(out var at))
         {
             if (at.Depth > MaxDepth)
@@ -143,12 +156,18 @@ internal static class PdfSharpGuard
     {
         private readonly long _start = Address();
 
-        /// <summary>True once the limit was passed; from then on every read fails.</summary>
+        private long _read;
+
+        /// <summary>Bytes that may still be read in all; PDFsharp follows the /Prev of trailers for ever when they form a loop.</summary>
+        public long MaxRead { get; set; } = long.MaxValue;
+
+        /// <summary>True once a limit was passed; from then on every read fails.</summary>
         public bool Exceeded { get; private set; }
 
-        public void Check()
+        public void Check(int bytes)
         {
-            Exceeded = Exceeded || _start - Address() > MaxStackUse; // the stack grows downwards
+            _read += bytes;
+            Exceeded = Exceeded || _start - Address() > MaxStackUse || _read > MaxRead; // the stack grows downwards
             if (Exceeded)
                 throw new PdfTooDeepException();
             cancellationToken.ThrowIfCancellationRequested();
@@ -178,13 +197,13 @@ internal static class PdfSharpGuard
 
         public override int ReadByte()
         {
-            meter.Check();
+            meter.Check(1);
             return inner.ReadByte();
         }
 
         public override int Read(byte[] buffer, int offset, int count)
         {
-            meter.Check();
+            meter.Check(count);
             return inner.Read(buffer, offset, count);
         }
 
@@ -213,6 +232,7 @@ internal static class PdfSharpGuard
         private static readonly FieldInfo CompressedObjects = Field(Parser, "_objectStreamObjectSources");
 
         private static readonly PropertyInfo Trailer = Property(typeof(PdfDocument), "Trailer");
+        private static readonly PropertyInfo PreviousTrailer = Property(Trailer.PropertyType, "PreviousTrailer");
         private static readonly PropertyInfo Table = Property(typeof(PdfDocument), "IrefTable");
         private static readonly PropertyInfo UnderConstruction = Property(Table.PropertyType, "IsUnderConstruction");
         private static readonly PropertyInfo AllReferences = Property(Table.PropertyType, "AllReferences");
@@ -227,16 +247,21 @@ internal static class PdfSharpGuard
         private static readonly MethodInfo PrepareForReading = Method(Security.PropertyType, "PrepareForReading", 0);
         private static readonly MethodInfo ValidatePassword = Method(EffectiveSecurity.PropertyType, "ValidatePassword", 1);
 
-        /// <returns>All objects and the trailer; nothing when the file needs a password (PDFsharp stops there, too).</returns>
-        public static (PdfReference[]? Objects, PdfDictionary? Trailer) ReadObjects(Stream pdf, StackMeter meter)
+        /// <returns>All objects and the trailers, newest first; nothing when the file needs a password (PDFsharp stops there, too).</returns>
+        public static (PdfReference[] Objects, List<PdfDictionary> Trailers) ReadObjects(Stream pdf, StackMeter meter)
         {
             var lexer = New(NewLexer, new MeteredStream(pdf, meter), null);
             var document = (PdfDocument)New(NewDocument, lexer);
             var table = Table.GetValue(document)!;
             UnderConstruction.SetValue(table, true);
             var parser = New(NewParser, document, new PdfReaderOptions(), null);
+            // Objects of object streams are read from PDFsharp's own streams, some of them while others are still being loaded.
+            CompressedObjects.SetValue(parser, Activator.CreateInstance(CompressedObjects.FieldType, new MeterOnLookup(parser, meter)));
 
+            // Each table once, plus a look at every object it lists, is a few times the file's size.
+            meter.MaxRead = 64 * pdf.Length + 1024 * 1024;
             var trailer = (PdfDictionary?)Call(ReadTrailer, parser);
+            meter.MaxRead = long.MaxValue;
             Trailer.SetValue(document, trailer);
             if (trailer?.Elements["/Encrypt"] is PdfReference encryption)
             {
@@ -246,18 +271,42 @@ internal static class PdfSharpGuard
             }
             if (EffectiveSecurity.GetValue(document, Invoke, null, null, null) is { } security
                 && (PasswordValidity)Call(ValidatePassword, security, [null])! == PasswordValidity.Invalid)
-                return default;
+                return ([], []);
 
             Call(ReadObjectStreams, parser);
-            var wrapped = new HashSet<object>(ReferenceEqualityComparer.Instance);
-            foreach (var source in ((IDictionary)CompressedObjects.GetValue(parser)!).Values)
-            {
-                var compressed = ParserLexer.GetValue(((ITuple)source!)[0])!;
-                if (wrapped.Add(compressed))
-                    LexerStream.SetValue(compressed, new MeteredStream((Stream)LexerStream.GetValue(compressed)!, meter));
-            }
             Call(ReadAllObjects, parser);
-            return ((PdfReference[])AllReferences.GetValue(table)!, trailer);
+
+            var trailers = new List<PdfDictionary>();
+            for (var next = trailer; next is not null; next = (PdfDictionary?)PreviousTrailer.GetValue(next))
+                trailers.Add(next);
+            return ((PdfReference[])AllReferences.GetValue(table)!, trailers);
+        }
+
+        /// <summary>
+        /// The comparer of the parser's table of compressed objects. PDFsharp looks an object up there right before it
+        /// reads it, which is when the stream it is read from gets its meter.
+        /// </summary>
+        private sealed class MeterOnLookup(object parser, StackMeter meter) : IEqualityComparer<PdfObjectID>
+        {
+            private bool _looking;
+
+            public bool Equals(PdfObjectID x, PdfObjectID y) => x.Equals(y);
+
+            public int GetHashCode(PdfObjectID id)
+            {
+                if (!_looking)
+                {
+                    _looking = true;
+                    if (((IDictionary)CompressedObjects.GetValue(parser)!)[id] is ITuple source)
+                    {
+                        var lexer = ParserLexer.GetValue(source[0])!;
+                        if (LexerStream.GetValue(lexer) is Stream stream and not MeteredStream)
+                            LexerStream.SetValue(lexer, new MeteredStream(stream, meter));
+                    }
+                    _looking = false;
+                }
+                return id.GetHashCode();
+            }
         }
 
         private static object New(ConstructorInfo constructor, params object?[] arguments) =>

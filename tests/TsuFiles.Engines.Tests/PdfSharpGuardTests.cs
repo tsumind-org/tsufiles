@@ -81,10 +81,117 @@ public class PdfSharpGuardTests
         return pdf.ToArray();
     }
 
+    /// <summary>Object stream 5 holds object 10, which is the /Length of object stream 6.</summary>
+    private static byte[] LengthInObjectStream(string length)
+    {
+        using var pdf = new MemoryStream();
+        void Write(string text) => pdf.Write(Encoding.Latin1.GetBytes(text));
+        var at = new Dictionary<int, int>();
+        void Add(int number, string body)
+        {
+            at[number] = (int)pdf.Position;
+            Write($"{number} 0 obj\n{body}\nendobj\n");
+        }
+        Write("%PDF-1.5\n");
+        Add(1, Catalog);
+        Add(2, Pages);
+        Add(3, Page);
+        Add(5, $"<< /Type /ObjStm /N 1 /First 5 /Length {length.Length + 5} >>\nstream\n10 0 {length}\nendstream");
+        Add(6, "<< /Type /ObjStm /N 1 /First 5 /Length 10 0 R >>\nstream\n11 0 7\nendstream");
+        var table = (int)pdf.Position;
+        at[7] = table;
+        Write("7 0 obj\n<< /Type /XRef /Size 12 /Root 1 0 R /W [1 4 1] /Length 72 >>\nstream\n");
+        for (var number = 0; number < 12; number++)
+        {
+            var (type, field) = number is 10 or 11 ? (2, number - 5) : at.TryGetValue(number, out var offset) ? (1, offset) : (0, 0);
+            pdf.Write([(byte)type, (byte)(field >> 24), (byte)(field >> 16), (byte)(field >> 8), (byte)field, 0]);
+        }
+        Write($"\nendstream\nendobj\nstartxref\n{table}\n%%EOF\n");
+        return pdf.ToArray();
+    }
+
+    /// <summary>Three sections; PDFsharp ends up with the catalog of the middle trailer (object 4), not the newest one's.</summary>
+    private static byte[] OlderRoot(string pages)
+    {
+        var text = new StringBuilder("%PDF-1.4\n");
+        var at = new List<int> { 0 };
+        foreach (var body in new[] { Catalog, Pages, Page, "<< /Type /Catalog /Pages 5 0 R >>", pages })
+        {
+            at.Add(text.Length);
+            text.Append($"{at.Count - 1} 0 obj\n{body}\nendobj\n");
+        }
+        int Section(int first, int count, string trailer)
+        {
+            var start = text.Length;
+            text.Append($"xref\n{first} {count}\n");
+            for (var i = first; i < first + count; i++)
+                text.Append($"{at[i]:D10} 00000 n\r\n");
+            text.Append($"trailer\n<< /Size 6 {trailer} >>\n");
+            return start;
+        }
+        var oldest = Section(4, 2, "/Root 4 0 R");
+        var middle = Section(3, 1, $"/Root 4 0 R /Prev {oldest}");
+        var newest = Section(1, 2, $"/Root 1 0 R /Prev {middle}");
+        return Encoding.Latin1.GetBytes(text.Append($"startxref\n{newest}\n%%EOF\n").ToString());
+    }
+
+    private static byte[] SelfPrevious()
+    {
+        var at = Encoding.Latin1.GetString(Classic("", Catalog, Pages, Page)).IndexOf("xref\n0 ", StringComparison.Ordinal);
+        return Classic($"/Prev {at}", Catalog, Pages, Page);
+    }
+
+    /// <summary>Runs on a stack as small as that of a Windows thread-pool thread (Linux gives 8 MB, which hides an overflow).</summary>
+    private static void OnSmallStack(Action work)
+    {
+        Exception? error = null;
+        var thread = new Thread(() => error = Record.Exception(work), 1536 * 1024);
+        thread.Start();
+        thread.Join();
+        if (error is not null)
+            System.Runtime.ExceptionServices.ExceptionDispatchInfo.Throw(error);
+    }
+
+    /// <summary>
+    /// Chains of streams whose /Length is the next one: too short for the meter, but PDFsharp throws again at every
+    /// level when the chain ends in an error, and that alone overflows a small stack.
+    /// </summary>
+    [Theory]
+    [InlineData(2)]
+    [InlineData(50)]
+    [InlineData(100)]
+    [InlineData(200)]
+    [InlineData(300)]
+    [InlineData(400)]
+    [InlineData(1_000)]
+    public void A_chain_of_stream_lengths_fails_with_an_exception(int links)
+    {
+        var pdf = Classic("", [Catalog, Pages, Page,
+            .. Enumerable.Range(5, links).Select(next => $"<< /Length {next} 0 R >>\nstream\nx\nendstream"), "/NotANumber"]);
+        OnSmallStack(() =>
+        {
+            foreach (var mode in new[] { PdfDocumentOpenMode.Import, PdfDocumentOpenMode.Modify })
+                Assert.NotNull(Record.Exception(() => PdfSharpGuard.Open(pdf, mode, TestContext.Current.CancellationToken)));
+        });
+    }
+
+    [Fact]
+    public void Unusual_but_sound_files_are_opened()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        using var length = PdfSharpGuard.Open(LengthInObjectStream("6"), PdfDocumentOpenMode.Import, ct);
+        Assert.Equal(1, length.PageCount);
+        using var older = PdfSharpGuard.Open(OlderRoot("<< /Type /Pages /Kids [3 0 R 3 0 R] /Count 2 >>"), PdfDocumentOpenMode.Import, ct);
+        Assert.Equal(2, older.PageCount);
+        using var indirect = PdfSharpGuard.Open(Classic("", Catalog, Pages, Page, "<< /Length 5 0 R >>\nstream\nx\nendstream", "1"), PdfDocumentOpenMode.Modify, ct);
+        Assert.Equal(1, indirect.PageCount);
+    }
+
     public static TheoryData<string> Traps =>
     [
         "arrays", "dictionaries", "bracket hidden in a string", "trailer", "compressed arrays", "compressed dictionaries",
         "object stream without a filter", "stream lengths", "page tree loop", "deep page tree", "page tree that doubles",
+        "stream length in another object stream", "page tree of an older trailer", "trailer that is its own predecessor",
     ];
 
     private static byte[] Trap(string name) => name switch
@@ -103,6 +210,9 @@ public class PdfSharpGuardTests
             .. Enumerable.Range(3, Deep / 5).Select(next => $"<< /Type /Pages /Kids [{next} 0 R] /Count 1 >>"), Page]),
         "page tree that doubles" => Classic("", [Catalog,
             .. Enumerable.Range(3, 60).Select(next => $"<< /Type /Pages /Kids [{next} 0 R {next} 0 R] /Count 2 >>"), Page]),
+        "stream length in another object stream" => LengthInObjectStream(Arrays(Deep)),
+        "page tree of an older trailer" => OlderRoot("<< /Type /Pages /Kids [5 0 R] /Count 1 >>"),
+        "trailer that is its own predecessor" => SelfPrevious(),
         _ => throw new ArgumentOutOfRangeException(nameof(name)),
     };
 
@@ -140,7 +250,7 @@ public class PdfSharpGuardTests
     [InlineData(1_000, false)]
     [InlineData(2_000, false)]
     [InlineData(5_000, false)]
-    public void Objects_may_nest_as_deep_as_the_limit(int depth, bool allowed)
+    public void Objects_may_nest_as_deep_as_the_limit(int depth, bool allowed) => OnSmallStack(() =>
     {
         foreach (var value in new[] { Arrays(depth), Dictionaries(depth) })
         {
@@ -163,7 +273,7 @@ public class PdfSharpGuardTests
                 Assert.True(saved.Length > depth);
             }
         }
-    }
+    });
 
     [Theory]
     [InlineData(10, false)]

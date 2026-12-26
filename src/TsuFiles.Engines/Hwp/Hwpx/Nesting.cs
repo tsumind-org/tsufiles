@@ -25,7 +25,7 @@ internal static class Nesting
     private const int StackSize = 16 * 1024 * 1024;
 
     /// <summary>Runs <paramref name="work"/> on a thread with a large stack and passes its result or exception on.</summary>
-    public static T OnLargeStack<T>(Func<T> work)
+    public static T OnLargeStack<T>(Func<T> work, int stackSize = StackSize)
     {
         T result = default!;
         Exception? error = null;
@@ -39,7 +39,7 @@ internal static class Nesting
             {
                 error = ex;
             }
-        }, StackSize);
+        }, stackSize);
         thread.Start();
         thread.Join();
         if (error is not null)

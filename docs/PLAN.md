@@ -1077,14 +1077,17 @@ PDFsharp đọc mảng và từ điển bằng đệ quy không trần: tệp d�
 Đã khảo sát (26/12): mọi đường mở tệp của người dùng qua `PdfSharpConverter.OpenTolerant` (gồm bản đã vá của `PdfRepair`), trừ `XPdfForm` ở `PdfSheets.Write` (mở lại đúng tệp vừa qua `Open`).
 `TesseractConverter` dòng 345 chỉ mở PDF do Tesseract vừa tạo. `PdfContentNesting` đã có bộ đếm độ sâu nhưng cho nội dung trang, không cho cấu trúc tệp.
 
-- [x] (26/12) Cách chặn: `PdfSharpGuard` cho chính bộ phân tích của PDFsharp đọc thử trên luồng ngăn xếp 16 MB, đo ngăn xếp ở mỗi byte đọc (kể cả trong luồng đối tượng nén), quá 384 KB thì
+- [x] (26/12) Cách chặn: `PdfSharpGuard` cho chính bộ phân tích của PDFsharp đọc thử trên luồng ngăn xếp 64 MB, đo ngăn xếp ở mỗi byte đọc (kể cả trong luồng đối tượng nén), quá 256 KB thì
       từ chối; sau đó duyệt không đệ quy: đối tượng lồng tối đa 256 cấp, cây trang tối đa 256 tầng. Không tự viết bộ tách cú pháp nên không lệch cách hiểu với PDFsharp, chạy cả với tệp mã
       hoá mật khẩu rỗng. Đổi lại dùng thành phần nội bộ của PDFsharp 6.2.4 qua reflection: nâng phiên bản mà đổi tên thì `PdfSharpGuardTests` đỏ
 - [x] (26/12) Tìm thêm ba lối ngoài mảng và từ điển: cây trang tự trỏ vào mình, chuỗi `/Length` gián tiếp (cả hai tắt tiến trình), cây trang nhân đôi mỗi tầng (chạy chưa xong sau 15 giây)
-- [x] (26/12) Chi phí tuyến tính vì chỉ đọc thêm một lượt. 23 PDF thật, 46 lượt mở: thêm trung bình 7 ms, tệp 2,5-3 MB thêm 15-20 ms; không từ chối nhầm lượt nào
-- [x] (26/12) Test: 11 tệp bẫy × mở đọc, mở sửa, ghép, nhiều trang một tờ, bỏ trang trắng, giữ nguyên bố cục; ngưỡng 256/257/600...5.000 cấp; tệp có mật khẩu chủ. Test quét mã nguồn giữ mọi chỗ mở PDF
+- [x] (26/12) Chi phí tuyến tính vì chỉ đọc thêm một lượt. 23 PDF thật, 46 lượt mở: thêm trung bình khoảng 9 ms, nhiều nhất 33 ms; không từ chối nhầm lượt nào
+- [x] (26/12) Test: 14 tệp bẫy × mở đọc, mở sửa, ghép, nhiều trang một tờ, bỏ trang trắng, giữ nguyên bố cục; ngưỡng 256/257/600...5.000 cấp; tệp có mật khẩu chủ. Test quét mã nguồn giữ mọi chỗ mở PDF
       (nén, OCR, trích trang cho Draw) đi qua lớp chặn
-- [ ] Rà độc lập toàn diff, CI xanh, gộp
+- [x] (26/12) Rà độc lập lượt 1: KHÔNG ĐẠT, ba đường lách chạy thật làm sập tiến trình, đã sửa và có test trên ngăn xếp 1,5 MB: `/Length` của luồng nén nằm trong luồng nén khác (nay gắn bộ đo
+      ngay lúc tra đối tượng); chuỗi `/Length` 50-300 mắt xích kết thúc bằng lỗi (nay mở thật cũng trên ngăn xếp lớn); `/Root` của trailer cũ thay `/Root` mới (nay kiểm mọi trailer). Sửa kèm
+      `/Prev` tự trỏ làm đọc mãi không dừng
+- [ ] Rà độc lập lượt 2, CI xanh, gộp
 
 Nghiệm thu: các tệp trên báo lỗi đọc được, tiến trình không tắt; rà độc lập ĐẠT.
 
