@@ -80,16 +80,12 @@ public sealed class UserDataStore
     public void Load()
     {
         CreateOwnerOnlyDirectory(Directory);
-        // A new install is told by the file missing, not by Read returning null: a settings file that can't be read is an
-        // existing user's.
-        var fresh = !File.Exists(SettingsPath);
         var saved = Read(SettingsPath, TsuFilesJsonContext.Default.AppSettings);
         Settings = saved ?? new AppSettings();
         Settings.TurnedOffFields ??= [];
-        if (fresh)
+        if (saved is null)
         {
-            // TsuFiles (ADR-0003): bản cài mới mở bằng kiểu Cú đêm, sáng/tối theo hệ điều hành. Máy đã cài có settings.json
-            // ghi rõ giao diện đang dùng nên không đổi.
+            // TsuFiles (ADR-0003): bản cài mới, hoặc settings.json hỏng, mở bằng kiểu Cú đêm, sáng/tối theo hệ điều hành.
             Settings.Theme.Style = ThemeStyle.NightOwl;
             Settings.Theme.Mode = ThemeMode.System;
         }
@@ -98,9 +94,18 @@ public sealed class UserDataStore
         var schema = Settings.SchemaVersion;
         SettingsMigrations.Apply(Settings);
 
-        // Also when the settings are gone or broken: new ones carry today's schema, which says nothing about the old presets.
-        if (saved is null || schema < 91)
-            ForgetPlainPasswords(Path.Combine(Directory, "presets.json"));
+        // On every start, not only on the upgrade: the file may be in use the first time, or the settings lost.
+        var locked = ForgetPlainPasswords(Path.Combine(Directory, "presets.json"));
+        // The built-in presets go on under the same ids, without a password someone set in them: a watch folder that locked
+        // its PDFs must not go on writing open ones. Unknown (the file can't be read) counts as locked.
+        if (schema < 91)
+        {
+            foreach (var rule in Settings.WatchFolders.Where(r => r.PresetId.Length > 0 && (locked is null || locked.Contains(r.PresetId))))
+            {
+                rule.PresetId = "";
+                rule.Enabled = false;
+            }
+        }
 
         // Persist upgrades right away so they run once, even if the user never changes a setting.
         if (schema < AppSettings.CurrentSchemaVersion && File.Exists(SettingsPath))
@@ -112,35 +117,49 @@ public sealed class UserDataStore
     /// time they read the file. Nothing reads the file any more (ADR-0014), so the plain text goes now. The preset is
     /// marked as having lost it, as those versions do: one of them started again refuses to write a PDF without it.
     /// </summary>
-    private void ForgetPlainPasswords(string path)
+    /// <returns>The presets that had a password, in any form; null when the file can't be read.</returns>
+    private HashSet<string>? ForgetPlainPasswords(string path)
     {
+        HashSet<string> locked = [];
         if (!File.Exists(path))
-            return;
+            return locked;
         try
         {
-            if (JsonNode.Parse(File.ReadAllBytes(path)) is not JsonArray presets)
-                return;
+            // Read as those versions read it: comments and trailing commas are fine.
+            var options = new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true };
+            if (JsonNode.Parse(File.ReadAllBytes(path), documentOptions: options) is not JsonArray presets)
+                return locked;
             var found = false;
-            foreach (var pdf in presets.OfType<JsonObject>().Select(p => p["pdf"]).OfType<JsonObject>())
+            foreach (var preset in presets.OfType<JsonObject>())
             {
-                if (pdf["password"] is not JsonValue value || !value.TryGetValue<string>(out var password) || password.Length == 0)
+                if (preset["pdf"] is not JsonObject pdf)
+                    continue;
+                static bool Holds(JsonNode? node) => node is JsonValue value && value.TryGetValue<string>(out var text) && text.Length > 0;
+                var plain = Holds(pdf["password"]);
+                var marked = pdf["passwordLeftOut"] is JsonValue left && left.TryGetValue<bool>(out var gone) && gone;
+                if ((plain || marked || Holds(pdf["protectedPassword"])) && preset["id"] is JsonValue id && id.TryGetValue<string>(out var name))
+                    locked.Add(name);
+                if (!plain)
                     continue;
                 pdf.Remove("password");
                 pdf["passwordLeftOut"] = true;
                 found = true;
             }
             if (!found)
-                return;
+                return locked;
             var temporary = path + ".tmp";
             File.WriteAllText(temporary, presets.ToJsonString());
             if (!OperatingSystem.IsWindows())
                 File.SetUnixFileMode(temporary, OwnerOnlyFile);
             File.Move(temporary, path, overwrite: true);
             _log.LogInformation("Took the plain-text PDF password out of the presets of an earlier version");
+            return locked;
         }
-        catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException)
+        catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException or ArgumentException)
         {
+            // ArgumentException: a key twice in one object.
             _log.LogWarning(ex, "Could not look for a plain-text PDF password in {Path}", path);
+            return null;
         }
     }
 
@@ -457,7 +476,9 @@ internal static class SettingsMigrations
             settings.Donut = new DonutSettings();
             settings.ZipGeoResults = false;
             settings.CollectDroppedFiles = false;
-            settings.HistoryLimit = new AppSettings().HistoryLimit;
+            settings.BrowserDrops.DownloadLinks = false;
+            // Never lower: the next conversion would delete the entries above the limit.
+            settings.HistoryLimit = Math.Max(settings.HistoryLimit, new AppSettings().HistoryLimit);
             var known = BuiltInData.CreatePresets().Select(p => p.Id).ToHashSet();
             foreach (var rule in settings.WatchFolders.Where(r => !known.Contains(r.PresetId)))
             {

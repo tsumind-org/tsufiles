@@ -108,6 +108,7 @@ public class FixedLibraryTests
               "zipGeoResults": true,
               "collectDroppedFiles": true,
               "historyLimit": 1500,
+              "browserDrops": { "downloadLinks": true },
               "keepFileDates": true,
               "excludedProcesses": ["acad"],
               "defaultOutput": { "location": "Subfolder", "subfolderName": "ket-qua" } }
@@ -124,7 +125,8 @@ public class FixedLibraryTests
         Assert.Empty(settings.TurnedOffFields);
         Assert.False(settings.ZipGeoResults);
         Assert.False(settings.CollectDroppedFiles);
-        Assert.Equal(200, settings.HistoryLimit);
+        Assert.Equal(1500, settings.HistoryLimit); // lower would delete history
+        Assert.False(settings.BrowserDrops.DownloadLinks);
         // What the Settings page or nothing at all replaces stays as the user had it.
         Assert.False(settings.StartWithSystem);
         Assert.True(settings.KeepFileDates);
@@ -154,6 +156,52 @@ public class FixedLibraryTests
         Assert.Equal("", stopped.PresetId);
         Assert.Equal("/phim", stopped.Folder);
         Assert.Equal(["*.mov"], stopped.Include);
+    }
+
+    [Fact]
+    public void Upgrading_keeps_every_history_entry()
+    {
+        using var dir = new TempDir();
+        dir.File("settings.json", """{ "schemaVersion": 90, "historyLimit": 300 }""");
+        dir.File("history.json", "[" + string.Join(",", Enumerable.Range(0, 300).Select(i => $$"""{ "jobId": "cu-{{i}}" }""")) + "]");
+        var store = new UserDataStore(dir.Path);
+        store.Load();
+
+        store.AddHistory(new HistoryEntry { JobId = "moi" });
+
+        Assert.Equal(300, store.History.Count);
+        Assert.Equal("cu-298", store.History[^1].JobId);
+    }
+
+    [Theory]
+    [InlineData("\"password\": \"mat-khau-gia\"")]
+    [InlineData("\"protectedPassword\": \"dpapi:v1:gia\"")]
+    [InlineData("\"passwordLeftOut\": true")]
+    public void A_watch_folder_that_locked_its_pdfs_does_not_go_on_writing_open_ones(string pdf)
+    {
+        using var dir = new TempDir();
+        dir.File("presets.json", $$"""[ { "id": "to-pdf", "pdf": { {{pdf}} } }, { "id": "to-docx", "pdf": {} }, /* sửa tay */ ]""");
+        dir.File("settings.json",
+            """
+            { "schemaVersion": 90,
+              "watchFolders": [ { "id": "a", "folder": "/mat", "presetId": "to-pdf" }, { "id": "b", "folder": "/thuong", "presetId": "to-docx" } ] }
+            """);
+
+        var store = new UserDataStore(dir.Path);
+        store.Load();
+
+        Assert.False(store.Settings.WatchFolders[0].Enabled);
+        Assert.Equal("", store.Settings.WatchFolders[0].PresetId);
+        Assert.True(store.Settings.WatchFolders[1].Enabled);
+        Assert.DoesNotContain("mat-khau-gia", File.ReadAllText(Path.Combine(dir.Path, "presets.json")));
+
+        // Chosen again, it stays on at the next start.
+        store.Settings.WatchFolders[0].PresetId = "to-pdf";
+        store.Settings.WatchFolders[0].Enabled = true;
+        store.SaveSettings();
+        var again = new UserDataStore(dir.Path);
+        again.Load();
+        Assert.True(again.Settings.WatchFolders[0].Enabled);
     }
 
     [Fact]

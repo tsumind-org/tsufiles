@@ -94,7 +94,8 @@ public sealed partial class PdfTablesConverter : IConverter
                 }
                 else if (block is HTable table && table.Rows.Count > 0)
                 {
-                    items.Add((new Placed(table, page), page));
+                    // The letterhead and the signature block of a recognized scan are text, not tables.
+                    items.Add((table.Layout ? null : new Placed(table, page), page));
                 }
             }
         }

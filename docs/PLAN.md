@@ -1126,6 +1126,8 @@ Nghiệm thu: build 0 cảnh báo; test Core, App, Cli xanh; `dotnet format`, i1
 - [ ] Xoá máy chủ chia sẻ ở Core, nút Lotus Share, tải từ trình duyệt; cập nhật `network-egress.json`, đóng ADR-0009 và phiếu NB1R
 - [ ] Dòng lệnh: bỏ `share` và tuỳ chọn của định dạng đã bỏ, báo lỗi rõ, giữ khoá JSON
 - [ ] Vòng chọn: bỏ mặt sau và nhóm
+- [ ] Cử chỉ kéo và ứng dụng loại trừ đặt từ bản cũ vẫn áp dụng mà không còn chỗ đổi: thêm một công tắc trong Cài đặt hoặc đưa về mặc định
+- [ ] Thử lại từ lịch sử: từ chối đích ngoài Word, Excel, PDF; gỡ ngoại lệ `RenderTests.cs` thừa trong `.tsuguard.toml`
 
 ## Phase TG8c - Xoá engine và định dạng ngoài phạm vi
 

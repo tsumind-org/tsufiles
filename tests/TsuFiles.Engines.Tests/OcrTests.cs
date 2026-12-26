@@ -320,6 +320,7 @@ public class OcrPagesWithTextTests(EngineFixture fx) : IClassFixture<EngineFixtu
         Assert.Equal([true], TesseractConverter.PagesWithText(Pdf(scan: true, lines: 1, invisible: true)));
         Assert.Equal([true], TesseractConverter.PagesWithText(Pdf(scan: true, lines: 40, text: "The quick brown fox jumps over the lazy dog again and again")));
         Assert.Equal([true], TesseractConverter.PagesWithText(Pdf(scan: false, lines: 1)));
+        Assert.Equal([true], TesseractConverter.PagesWithText(Pdf(scan: false, lines: 0))); // empty: nothing to recognize
     }
 }
 

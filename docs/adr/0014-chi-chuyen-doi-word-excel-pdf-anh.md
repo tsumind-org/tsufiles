@@ -36,7 +36,8 @@ dựng và kiểm thử, tăng số bộ đọc phải xử lý tệp không tin
 - Thư viện preset luôn là bộ dựng sẵn. `presets.json` và `profiles.json` của bản cũ để nguyên trên đĩa, ứng dụng không đọc và không xoá.
   Ngoại lệ duy nhất: mật khẩu PDF dạng chữ thường do bản tới 26.12.1601 ghi sẽ được gỡ khỏi `presets.json` khi nâng cấp.
 - Thư mục đang theo dõi bằng preset đã bỏ sẽ bị tắt và chờ người dùng chọn đích mới, không tự đổi sang định dạng khác.
-- Lịch sử chuyển đổi giữ nguyên.
+- Thư mục đang theo dõi bằng preset có đặt mật khẩu PDF cũng bị tắt, vì bản này không đặt mật khẩu cho PDF nữa.
+- Lịch sử chuyển đổi giữ nguyên, kể cả giới hạn số mục lớn hơn mặc định.
 
 ## 4. Phương án đã cân nhắc
 

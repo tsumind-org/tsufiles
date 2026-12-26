@@ -69,6 +69,7 @@ public sealed partial class WatchFoldersPageViewModel : ObservableObject, IDispo
     internal string StatusOf(WatchRule rule) =>
         !rule.Enabled ? _loc["watch.status_off"]
         : string.IsNullOrWhiteSpace(rule.Folder) ? _loc["watch.status_no_folder"]
+        : _store.FindConversion(rule.PresetId) is null ? _loc["watch.status_no_preset"]
         : _service.ErrorOf(rule.Id) is { } error ? _loc.Format("watch.status_error", error)
         : _service.IsWatching(rule.Id) ? _loc["watch.status_watching"]
         : _loc["watch.status_starting"];
@@ -201,7 +202,6 @@ public sealed partial class WatchRuleViewModel : ObservableObject
     // Recent results of the folder, from the history.
     private WatchResults _results = new(0, []);
 
-    /// <summary>"12 converted · 2 failed", or null before the folder converted anything.</summary>
     /// <summary>File filter and names an earlier version set (ADR-0014 took their editor away); null when there are none.</summary>
     [ObservableProperty] private string? _oldOptions;
 
@@ -216,6 +216,7 @@ public sealed partial class WatchRuleViewModel : ObservableObject
         r.Renames = [];
     });
 
+    /// <summary>"12 converted · 2 failed", or null before the folder converted anything.</summary>
     [ObservableProperty] private string? _resultsSummary;
 
     /// <summary>The files whose last conversion failed, and why.</summary>

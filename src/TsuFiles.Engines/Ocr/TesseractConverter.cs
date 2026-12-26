@@ -422,8 +422,10 @@ public sealed class TesseractConverter : IConverter, IScanDetector
     private static bool HasText(UglyToad.PdfPig.Content.Page page)
     {
         var letters = page.Letters.Where(l => !string.IsNullOrWhiteSpace(l.Value)).ToList();
+        // An empty page of a document (a last page with only a page break) has nothing to recognize: it must not send the
+        // whole document through OCR. The blank back of a scanned sheet is a picture, so it is no such page.
         if (letters.Count == 0)
-            return false;
+            return !page.GetImages().Any() && page.Paths.Count == 0 && !page.GetAnnotations().Any();
         if (letters.Any(l => l.RenderingMode is TextRenderingMode.Neither or TextRenderingMode.NeitherClip))
             return true;
         var area = page.Width * page.Height;
