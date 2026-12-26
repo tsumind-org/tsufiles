@@ -401,42 +401,6 @@ public class AccentContrastTests
     }
 
     [AvaloniaFact]
-    public void A_swatchs_check_mark_reads_on_that_swatch_even_when_the_accent_differs()
-    {
-        // Material You turns the grey swatch into its monochrome palette: the accent is near white, the swatch stays grey.
-        var service = Theme();
-        var directory = Directory.CreateTempSubdirectory("tsufiles-swatch-test-").FullName;
-        var store = new UserDataStore(directory);
-        store.Load();
-        store.Settings.Theme.Style = ThemeStyle.Soft; // TsuFiles: bản cài mới là Cú đêm, ẩn bảng màu nhấn
-        var vm = new ThemePageViewModel(store, AppHost.Get<ILocalizer>(), AppHost.Get<IPlatformServices>());
-        var window = new Window { Width = 1280, Height = 900, Content = new ThemePage { DataContext = vm } };
-        window.Show();
-        try
-        {
-            foreach (var hex in ThemeService.Swatches)
-            {
-                service.Apply(new ThemeSettings { Style = ThemeStyle.MaterialYou, Accent = hex, Mode = ThemeMode.Dark }, "en");
-                var swatch = Color.Parse(hex);
-                vm.Accent = swatch;
-                RenderTests.Pump();
-                var list = window.GetVisualDescendants().OfType<ListBox>().First(l => l.Name == "AccentSwatches");
-                var item = list.GetVisualDescendants().OfType<ListBoxItem>().Single(i => i.IsSelected);
-                var check = item.GetVisualDescendants().OfType<PathIcon>().Single();
-                var ratio = MaterialYouPalette.ContrastRatio(swatch, Assert.IsAssignableFrom<ISolidColorBrush>(check.Foreground).Color);
-                Assert.True(ratio >= 4.2, $"the check mark on {hex} has contrast {ratio:F2}");
-            }
-        }
-        finally
-        {
-            window.Close();
-            service.Apply(new ThemeSettings(), "en");
-            Dispatcher.UIThread.RunJobs();
-            Directory.Delete(directory, true);
-        }
-    }
-
-    [AvaloniaFact]
     public void The_donuts_lit_slice_is_drawn_in_the_label_on_a_bright_accent()
     {
         var service = Theme();

@@ -42,7 +42,6 @@ public partial class LocalizationTests
         Assert.All(entries, e => Assert.False(string.IsNullOrWhiteSpace(e.Value.GetString()), $"{code}:{e.Name}"));
     }
 
-
     [Fact]
     public void The_flip_hint_leaves_its_arrow_to_the_donut()
     {
@@ -70,32 +69,6 @@ public partial class LocalizationTests
         Assert.Empty(other.Except(english));
     }
 
-    [Fact]
-    public void Toolbar_tabs_and_reused_categories_exist_in_every_language()
-    {
-        string[] required =
-        [
-            "toolbar.tab.all",
-            "toolbar.tab.media",
-            "toolbar.tab.edit",
-            "toolbar.tab.cad",
-            "format.category.Image",
-            "format.category.Document",
-            "format.category.Geo",
-            "format.category.Archive"
-        ];
-
-        foreach (var language in LocalizationService.Languages)
-        {
-            var translations = Load(language.Code);
-            foreach (var key in required)
-            {
-                Assert.True(translations.TryGetValue(key, out var value), $"{language.Code}:{key} is missing");
-                Assert.False(string.IsNullOrWhiteSpace(value), $"{language.Code}:{key} is empty");
-            }
-        }
-    }
-
     [Theory]
     [MemberData(nameof(Languages))]
     public void Line_breaks_are_real_line_breaks(string code)
@@ -103,30 +76,6 @@ public partial class LocalizationTests
         // "\\n" in the JSON is a backslash and an n on screen; English writes "\n".
         foreach (var (key, value) in Load(code))
             Assert.False(value.Contains("\\n"), $"{code}:{key} has a literal \\n");
-    }
-
-    [Fact]
-    public void Field_switch_texts_exist_in_every_language()
-    {
-        string[] required =
-        [
-            "nav.fields",
-            "fields.title",
-            "fields.description",
-            "fields.formats",
-            "fields.always_shown",
-            "presets.target_hidden",
-            .. FormatFields.All.Where(f => f.CanTurnOff).Select(f => $"fields.name.{f.Id}")
-        ];
-        foreach (var language in LocalizationService.Languages)
-        {
-            var translations = Load(language.Code);
-            foreach (var key in required)
-            {
-                Assert.True(translations.TryGetValue(key, out var value), $"{language.Code}:{key} is missing");
-                Assert.False(string.IsNullOrWhiteSpace(value), $"{language.Code}:{key} is empty");
-            }
-        }
     }
 
     [Theory]

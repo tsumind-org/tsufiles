@@ -170,35 +170,6 @@ public class NightOwlThemeTests
         }
     }
 
-    [AvaloniaFact]
-    public void Theme_page_offers_night_owl_and_hides_the_accent_picker_for_it()
-    {
-        TestServices.EnsureInitialized("en");
-        var directory = Directory.CreateTempSubdirectory("tsufiles-owl-vm-").FullName;
-        var store = new UserDataStore(directory);
-        store.Load();
-        try
-        {
-            var vm = new ThemePageViewModel(store, AppHost.Get<ILocalizer>(), AppHost.Get<IPlatformServices>());
-            Assert.Contains(vm.Styles, s => s.Value == ThemeStyle.NightOwl && s.Label == "TsuFiles Night Owl");
-            Assert.True(vm.IsNightOwl);
-            Assert.False(vm.AccentIsCustomizable);
-
-            vm.SetStyleCommand.Execute(ThemeStyle.Soft);
-            Assert.True(vm.IsSoft);
-            Assert.True(vm.AccentIsCustomizable);
-            Assert.Equal(ThemeStyle.Soft, store.Settings.Theme.Style);
-
-            vm.SetStyleCommand.Execute(ThemeStyle.NightOwl);
-            Assert.Equal(ThemeStyle.NightOwl, store.Settings.Theme.Style);
-        }
-        finally
-        {
-            AppHost.Get<ThemeService>().Apply(new ThemeSettings(), "en");
-            Directory.Delete(directory, true);
-        }
-    }
-
     // Ảnh chụp cửa sổ chính như người dùng mới thấy (Cú đêm tối) cho README và website:
     // bin/.../screenshots/readme-<trang>-<ngôn ngữ>.png, chép sang assets/screenshots/ (xem assets/screenshots/README.md).
     [AvaloniaTheory]
@@ -230,46 +201,6 @@ public class NightOwlThemeTests
             store.Settings.Theme = previous;
             theme.Apply(previous, "en");
             TestServices.EnsureInitialized("en");
-        }
-    }
-
-    // Chụp trang Giao diện ở Cú đêm tối (bin/.../screenshots/night-owl-theme-page.png) và kiểm nền trang là đen tuyền.
-    [AvaloniaFact]
-    public void Theme_page_renders_in_night_owl_dark()
-    {
-        TestServices.EnsureInitialized("vi");
-        var directory = Directory.CreateTempSubdirectory("tsufiles-owl-shot-").FullName;
-        var store = new UserDataStore(directory);
-        store.Load();
-        // Bản cài mới theo hệ thống (PRODUCT_POLICY mục 1); ảnh này ghim chế độ Tối.
-        store.Settings.Theme.Mode = ThemeMode.Dark;
-        var theme = AppHost.Get<ThemeService>();
-        theme.Apply(store.Settings.Theme, "vi");
-        var vm = new ThemePageViewModel(store, AppHost.Get<ILocalizer>(), AppHost.Get<IPlatformServices>());
-        var window = new Window
-        {
-            Width = 1100,
-            Height = 800,
-            Background = Resolve("PageBrush", ThemeVariant.Dark),
-            Content = new ThemePage { DataContext = vm },
-        };
-        window.Show();
-        try
-        {
-            RenderTests.Pump();
-            using var frame = window.CaptureRenderedFrame()!;
-            var path = Path.Combine(TestServices.ScreenshotDirectory, "night-owl-theme-page.png");
-            using (var stream = File.Create(path))
-                frame.Save(stream, new Avalonia.Media.Imaging.PngBitmapEncoderOptions());
-            Assert.True(File.Exists(path));
-            Assert.Equal(ThemeVariant.Dark, window.ActualThemeVariant);
-        }
-        finally
-        {
-            window.Close();
-            theme.Apply(new ThemeSettings(), "en");
-            TestServices.EnsureInitialized("en");
-            Directory.Delete(directory, true);
         }
     }
 

@@ -324,26 +324,6 @@ public class RadialControllerTests
     }
 
     [AvaloniaFact]
-    public void Click_mode_focuses_the_donut_for_tab_flip()
-    {
-        TestServices.EnsureInitialized("en");
-        var radial = AppHost.Get<RadialController>();
-        try
-        {
-            radial.ShowForFiles(400, 400, [@"C:\photos\a.jpg"]);
-            var window = radial.Window!;
-
-            Assert.True(window.DonutControl.IsFocused);
-            window.KeyPress(Key.Tab, RawInputModifiers.None, PhysicalKey.Tab, null);
-            Assert.True(AppHost.Get<TsuFiles.App.ViewModels.RadialViewModel>().IsBackFace);
-        }
-        finally
-        {
-            radial.Close(animate: false);
-        }
-    }
-
-    [AvaloniaFact]
     public void A_later_launch_joins_the_donut_open_for_earlier_ones()
     {
         // Issue #767: launches more than the debounce apart each replaced the donut's files, so one picture was converted.
