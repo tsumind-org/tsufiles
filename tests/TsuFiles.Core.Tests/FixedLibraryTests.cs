@@ -79,6 +79,21 @@ public class FixedLibraryTests
         Assert.Equal([presets, Path.Combine(dir.Path, "settings.json")], Directory.GetFiles(dir.Path).Order());
     }
 
+    [Theory]
+    [InlineData(null)]
+    [InlineData("{ not json")]
+    public void It_goes_too_when_the_settings_are_missing_or_broken(string? settings)
+    {
+        using var dir = new TempDir();
+        var presets = dir.File("presets.json", """[ { "id": "khoa", "pdf": { "password": "mat-khau-gia" } } ]""");
+        if (settings is not null)
+            dir.File("settings.json", settings);
+
+        new UserDataStore(dir.Path).Load();
+
+        Assert.DoesNotContain("mat-khau-gia", File.ReadAllText(presets));
+    }
+
     [Fact]
     public void Version_90_settings_lose_the_choices_no_page_shows_and_keep_the_rest()
     {

@@ -83,7 +83,8 @@ public sealed class UserDataStore
         // A new install is told by the file missing, not by Read returning null: a settings file that can't be read is an
         // existing user's.
         var fresh = !File.Exists(SettingsPath);
-        Settings = Read(SettingsPath, TsuFilesJsonContext.Default.AppSettings) ?? new AppSettings();
+        var saved = Read(SettingsPath, TsuFilesJsonContext.Default.AppSettings);
+        Settings = saved ?? new AppSettings();
         Settings.TurnedOffFields ??= [];
         if (fresh)
         {
@@ -97,7 +98,8 @@ public sealed class UserDataStore
         var schema = Settings.SchemaVersion;
         SettingsMigrations.Apply(Settings);
 
-        if (schema < 91)
+        // Also when the settings are gone or broken: new ones carry today's schema, which says nothing about the old presets.
+        if (saved is null || schema < 91)
             ForgetPlainPasswords(Path.Combine(Directory, "presets.json"));
 
         // Persist upgrades right away so they run once, even if the user never changes a setting.
