@@ -51,6 +51,12 @@ internal sealed class PdfStampedText(IPdfTokenScanner scanner)
     /// <summary>Bytes of streams (unpacked) left to copy in this document.</summary>
     private int _copied = 128 * 1024 * 1024;
 
+    /// <summary>
+    /// Numbers, names and other tokens left to copy in this document, one copied again (a font used on every page)
+    /// counting again: a whole font's table of widths has a few thousand.
+    /// </summary>
+    private int _tokens = 1_000_000;
+
     private readonly Dictionary<StreamToken, byte[]?> _contents = new(ReferenceEqualityComparer.Instance);
 
     /// <summary>What the annotations of a page are.</summary>
@@ -136,6 +142,22 @@ internal sealed class PdfStampedText(IPdfTokenScanner scanner)
         return matrix.All(double.IsFinite) ? matrix : null;
     }
 
+    /// <summary>
+    /// A box of a page as the file has it, its own or that of the pages above it, or null when it has none.
+    /// <see cref="Page.MediaBox"/> and <see cref="Page.CropBox"/> are the page as shown: turned, scaled and moved to the origin.
+    /// </summary>
+    private double[]? PageBox(Page page, string name)
+    {
+        var dictionary = page.Dictionary;
+        for (var i = 0; dictionary is not null && i < 64; i++)
+        {
+            if (Get(dictionary, name) is { } box)
+                return Numbers(box, 4);
+            dictionary = Resolve(Get(dictionary, "Parent")) as DictionaryToken;
+        }
+        return null;
+    }
+
     private double[]? Numbers(IToken? item, int count)
     {
         if (Resolve(item) is not ArrayToken array || array.Length != count)
@@ -212,9 +234,17 @@ internal sealed class PdfStampedText(IPdfTokenScanner scanner)
             var unit = source.Resolve(Get(page.Dictionary, "UserUnit")) as NumericToken ?? new NumericToken(1);
             Object(catalog, Entries(("Type", NameToken.Create("Catalog")), ("Pages", Reference(pages))));
             Object(pages, Entries(("Type", NameToken.Create("Pages")), ("Count", new NumericToken(1)), ("Kids", new ArrayToken([Reference(sheet)]))));
-            Object(sheet, Entries(("Type", NameToken.Create("Page")), ("Parent", Reference(pages)), ("MediaBox", Box(page.MediaBox.Bounds)),
-                ("CropBox", Box(page.CropBox.Bounds)), ("Rotate", new NumericToken(page.Rotation.Value)), ("UserUnit", unit),
-                ("Contents", Reference(contents)), ("Resources", Entries(("XObject", Renumbered(new DictionaryToken(forms)))))));
+            var entries = new List<(string, IToken)>
+            {
+                ("Type", NameToken.Create("Page")), ("Parent", Reference(pages)), ("Rotate", new NumericToken(page.Rotation.Value)), ("UserUnit", unit),
+                ("Contents", Reference(contents)), ("Resources", Entries(("XObject", Renumbered(new DictionaryToken(forms))))),
+            };
+            foreach (var name in new[] { "MediaBox", "CropBox" })
+            {
+                if (source.PageBox(page, name) is { } box)
+                    entries.Add((name, new ArrayToken([.. box.Select(v => new NumericToken(v))])));
+            }
+            Object(sheet, Entries([.. entries]));
             Object(contents, new StreamToken(Entries(("Length", new NumericToken(content.Length))), Encoding.ASCII.GetBytes(content)));
             while (_waiting.TryDequeue(out var next))
                 Object(next.Number, Copied(source.Resolve(new IndirectReferenceToken(next.From))));
@@ -243,6 +273,8 @@ internal sealed class PdfStampedText(IPdfTokenScanner scanner)
         /// <summary>A token whose references lead to the copies (nested no deeper than PdfPig reads).</summary>
         private IToken Renumbered(IToken token)
         {
+            if (--source._tokens < 0)
+                throw new InvalidDataException("The fields use too many tokens.");
             switch (token)
             {
                 case IndirectReferenceToken reference:
@@ -286,9 +318,6 @@ internal sealed class PdfStampedText(IPdfTokenScanner scanner)
 
         private static DictionaryToken Entries(params (string Name, IToken Value)[] entries) =>
             new(entries.ToDictionary(e => NameToken.Create(e.Name), e => e.Value));
-
-        private static ArrayToken Box(PdfRectangle box) =>
-            new([new NumericToken(box.Left), new NumericToken(box.Bottom), new NumericToken(box.Right), new NumericToken(box.Top)]);
     }
 
     private const string Delimiters = "()<>[]{}/%";

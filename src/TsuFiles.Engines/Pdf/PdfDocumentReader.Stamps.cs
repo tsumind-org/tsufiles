@@ -37,12 +37,13 @@ internal sealed partial class PdfDocumentReader
             return taken;
 
         var stamps = StampWords(read.Pdf);
-        var pictures = read.Pictures.Select(i => annotations[i].Rectangle).ToList();
+        var pictures = read.Pictures.Select(i => Upright(annotations[i].Rectangle)).ToList();
         var printed = words.ToList();
         var all = stamps.ToList();
         foreach (var i in read.Text.Order())
         {
-            var inside = all.Where(w => Inside(annotations[i].Rectangle, Center(w))).ToList();
+            var field = Upright(annotations[i].Rectangle);
+            var inside = all.Where(w => Inside(field, Center(w))).ToList();
             // Over the page's own words it is a stamp, not a blank filled in; on a seal it is part of that picture.
             if (inside.Count == 0 || inside.Any(s => printed.Any(w => Covers(s, w)) || pictures.Any(p => Touches(s, p))))
                 continue;

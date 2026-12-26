@@ -895,8 +895,13 @@ bị ống lệnh từ chối ⇒ buộc dừng app; thẻ "Đã có bản mới
 - [x] (26/12) Rà độc lập trước thẻ: lượt 1 KHÔNG ĐẠT (2 lỗi chặn đều do #423: PDF có mảng lồng sâu làm tắt cả tiến trình, con dấu mất khi trường ngày nằm trong khung của nó; cùng 6 lỗi nhẹ
       hơn ở chú thích, giải nén, tốc độ, địa chỉ mạng bị hiểu là số). Đã sửa cả, mỗi lỗi có test; 11 mẫu TG7 ra `document.xml` giống từng byte bản đã đo
 - [x] (26/12) Rà độc lập lượt 2: ĐẠT. Sửa thêm số tiền tỷ tròn (`1.200.000.000`) bị coi là địa chỉ mạng
-- [ ] (bản sau, mức thấp) Trang `/Rotate 90`, `270`: số đóng dấu vẫn là ảnh; mảng rất lớn trong trường ký dùng lại ở nhiều trang chưa có trần chung cả tệp (1 MB, 60 trang: 12,7 giây);
-      `Gutters` hết bộ nhớ khi ma trận trang cỡ 1e300 (có từ trước); trang 40.000 từ đọc quá 140 giây (chưa so bản cũ)
+- [x] (26/12, chưa phát hành) Mục mức thấp để lại từ lượt rà:
+      - Trang `/Rotate 90`, `270`: số đóng dấu thành chữ. Lỗi thật nặng hơn đã ghi: con dấu, chữ ký ảnh và liên kết trên trang đó **bị mất**, ảnh nằm nghiêng bị đặt sai chiều, vì PdfPig trả
+        khung đã xoay có bề ngang bằng 0. Trang có hộp cắt lệch gốc cũng lấy đúng khung (`PdfStampedText.PageBox` đọc khung gốc trong tệp)
+      - Trần chung 1.000.000 token cho mọi trường ký của một tệp (60 trang dùng chung mảng 500.000 số: 22 giây còn dưới 4 giây)
+      - Chữ đặt ở toạ độ 1e12 trở lên không còn làm hết bộ nhớ khi chuyển sang TXT
+      - Trang 40.000 từ: 56 giây còn khoảng 6 giây (dò chữ nâng cao bằng tìm nhị phân, bỏ qua khi không có cỡ chữ nào lớn hơn)
+      - Đối chứng: 11 mẫu TG7 ra `document.xml` giống từng byte bản `main`; 415 test PDF xanh
 - [x] (26/12, Phase PS1) Chế độ giữ nguyên bố cục (`PdfHiddenText`), ghép và nén PDF vẫn mở tệp bằng PDFsharp nên cùng nguy cơ tràn ngăn xếp với tệp dựng cố ý: chặn độ sâu trước khi mở
 - [x] (26/12, `2ff2139d`) Thẻ `v26.12.2601` ⇒ bản nháp đủ 9 tệp, băm khớp, `gh attestation verify` (provenance, SBOM) ĐẠT cả 4 gói, VirusTotal 0/74 cả 5 tệp. Bản di động của bản nháp:
       11 mẫu TG7 ra `document.xml` giống từng byte bản đã đo, 11/11 đúng số trang; 4 bản scan đúng số trang (113 4/4, 49/2026 7/7, 64-l 1/1, 30 76/76). Dòng lệnh qua proxy chặn hết: 5 tệp

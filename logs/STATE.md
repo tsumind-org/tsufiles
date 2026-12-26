@@ -36,7 +36,9 @@
 - [x] 26/12: **HD-0286**: `tools/deploy-website.sh` lấy token từ kho qua `tsu-kv`, `--kiem` đạt; khoá ký khai trong `.standards-tep-bi-mat-bo-qua`. Triển khai thật một lần đạt; sửa phần đo để host cũ được 301.
 - [x] 26/12: **Phase PS1** (#429): mọi PDF mở qua `PdfSharpGuard`, tệp lồng quá sâu hoặc cây trang vòng báo lỗi thay vì tắt ứng dụng. Chưa phát hành, gom vào bản kế.
       Rà sâu 26/12: Pillow GHSA-rr9w-vmjp-9cg9 vẫn chưa có bản vá; máy này chưa cài `tsuguard`.
-- [ ] ⚡ TIẾP THEO: mục mức thấp còn ở PLAN R11 (trang `/Rotate 90`, `270`; trần chung trường ký; ma trận 1e300), rồi gom PS1 vào bản phát hành kế.
+- [x] 26/12: **mục mức thấp của R11** (nhánh `fix/r11-muc-thap`), chi tiết ở PLAN R11. Đáng chú ý: PDF có trang `/Rotate 90`, `270` sang Word từng mất con dấu, chữ ký ảnh và liên kết.
+      Đối chứng DLL mới với bộ đo cũ phải chép cả `TsuFiles.Core.dll` cùng số bản vào `tsft\app7`.
+- [ ] ⚡ TIẾP THEO: chuẩn bị bản phát hành kế (PS1 + mục mức thấp R11, mức `required` vì có lỗi mất con dấu): PR chuẩn bị, thẻ, rồi 👤 ký.
 - [x] 26/12: **C1 `build_repeatable`** (#420): workflow "Dựng lặp lại" so hai lần dựng trên hai máy, 336/336 tệp giống từng byte. Silver chỉ còn 👤 người thứ hai giữ quyền (`access_continuity`).
       Trước bản phát hành kế: bật menu Explorer Windows 11 một lần từ bản dựng mới (gói MSIX nay mang giờ cố định, chưa thử cài thật). Mục còn của TG5 chờ mẫu: bộ DOCX/XLSX và CV_Y đã mất cùng ổ SSD 22/12, thư mục mẫu chỉ còn PDF.
       Mẫu chép 26/12 chỉ có PDF và ảnh nên hai mục Word/Excel vẫn chờ.

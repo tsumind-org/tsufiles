@@ -541,4 +541,183 @@ public class PdfSignedLetterTests(EngineFixture fx) : IClassFixture<EngineFixtur
         Read(path);
         Assert.True(watch.Elapsed < TimeSpan.FromSeconds(20), $"{watch.Elapsed}");
     }
+
+    // ───────────────────────── Turned pages, big arrays, odd matrices ─────────────────────────
+
+    private static PdfDictionary Behind(PdfItem? item) => (PdfDictionary)((PdfSharp.Pdf.Advanced.PdfReference)item!).Value;
+
+    private static PdfArray Reals(PdfSharp.Pdf.PdfDocument document, params double[] values) => new(document, [.. values.Select(v => new PdfReal(v))]);
+
+    [Theory]
+    [InlineData(0, 20)]
+    [InlineData(90, 0)]
+    [InlineData(90, 20)]
+    [InlineData(270, 0)]
+    [InlineData(270, 20)]
+    public void A_number_stamped_on_a_page_shown_turned_becomes_text_of_its_line(int rotate, double inset)
+    {
+        var path = Numbered("BT /F1 13 Tf 0 0 0 rg 3 4 Td (125) Tj ET");
+        PdfBuilder.Turn(path, rotate, inset: inset);
+        using (var document = PdfReader.Open(path, PdfDocumentOpenMode.Modify))
+        {
+            TurnField(document, Behind(document.Pages[0].Elements.GetArray("/Annots")!.Elements[0]), rotate);
+            document.Save(path);
+        }
+
+        var read = Read(path);
+
+        Assert.Matches("^No\\.: *125 */GM-OFF$", TextOf(Find(read, "GM-OFF")).Trim());
+        Assert.DoesNotContain(All(read).SelectMany(p => p.Inlines), i => i is HImage);
+    }
+
+    /// <summary>Turns an annotation of a page as <see cref="PdfBuilder.Turn"/> turns the page's content.</summary>
+    private static void TurnField(PdfSharp.Pdf.PdfDocument document, PdfDictionary field, int rotate)
+    {
+        if (rotate == 0)
+            return;
+        var rect = field.Elements.GetArray("/Rect")!;
+        double At(int i) => rect.Elements.GetReal(i);
+        field.Elements["/Rect"] = rotate == 90
+            ? Reals(document, 842 - At(3), At(0), 842 - At(1), At(2))
+            : Reals(document, At(1), 595 - At(2), At(3), 595 - At(0));
+        if (field.Elements.GetDictionary("/AP") is { } states)
+            Behind(states.Elements["/N"]).Elements["/Matrix"] = rotate == 90 ? Reals(document, 0, 1, -1, 0, 0, 0) : Reals(document, 0, -1, 1, 0, 0, 0);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(90)]
+    [InlineData(270)]
+    public void Seals_and_links_of_a_page_shown_turned_are_kept(int rotate)
+    {
+        var pdf = new PdfBuilder().NewPage();
+        pdf.Paragraph(Text, 12, pdf.Font(), 60, 100, 475, 16);
+        pdf.Line("Rules", 12, pdf.Font(), 60, 200);
+        var path = Save(pdf);
+        AddField(path, [300, 400, 400, 460], "0.85 0.1 0.1 rg 0 0 100 60 re f");
+        PdfBuilder.Turn(path, rotate);
+        using (var document = PdfReader.Open(path, PdfDocumentOpenMode.Modify))
+        {
+            var annotations = document.Pages[0].Elements.GetArray("/Annots")!;
+            TurnField(document, Behind(annotations.Elements[0]), rotate);
+            var action = new PdfDictionary(document);
+            action.Elements.SetName("/S", "/URI");
+            action.Elements.SetString("/URI", "https://example.com/rules");
+            var link = new PdfDictionary(document);
+            link.Elements.SetName("/Type", "/Annot");
+            link.Elements.SetName("/Subtype", "/Link");
+            link.Elements["/Rect"] = Reals(document, 58, 842 - 204, 100, 842 - 186);
+            link.Elements["/A"] = action;
+            document.Internals.AddObject(link);
+            TurnField(document, link, rotate);
+            annotations.Elements.Add(link.Reference!);
+            document.Save(path);
+        }
+
+        var inlines = All(Read(path)).SelectMany(p => p.Inlines).ToList();
+
+        var seal = Assert.Single(inlines.OfType<HImage>());
+        Assert.InRange(seal.Width!.Value, 9900, 10100);
+        Assert.InRange(seal.Height!.Value, 5900, 6100);
+        Assert.Equal("https://example.com/rules", Assert.Single(inlines.OfType<HLink>()).Target);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(90)]
+    [InlineData(270)]
+    public void A_picture_lying_on_its_side_is_kept_as_the_page_shows_it(int rotate)
+    {
+        var folder = fx.NewFolder();
+        var pdf = new PdfBuilder().NewPage();
+        pdf.Paragraph(Text, 12, pdf.Font(), 60, 100, 475, 16);
+        pdf.Picture(PdfBuilder.Photo(folder, "photo.jpg", ImageMagick.MagickFormat.Jpeg), 100, 200, 200, 120);
+        var path = Save(pdf);
+        if (rotate != 0)
+        {
+            using var document = PdfReader.Open(path, PdfDocumentOpenMode.Modify);
+            // The picture's matrix, turned about the middle of its place.
+            var stream = document.Pages[0].Contents.Elements.GetDictionary(0)!.Stream!;
+            var content = Encoding.Latin1.GetString(stream.UnfilteredValue);
+            var turned = System.Text.RegularExpressions.Regex.Replace(content, @"200(\.0+)? 0 0 120(\.0+)? \S+ \S+ cm",
+                rotate == 90 ? "0 200 -120 0 260 482 cm" : "0 -200 120 0 140 682 cm");
+            Assert.NotEqual(content, turned);
+            stream.Value = Encoding.Latin1.GetBytes(turned);
+            document.Pages[0].Contents.Elements.GetDictionary(0)!.Elements.Remove("/Filter");
+            document.Save(path);
+        }
+
+        var picture = Assert.Single(All(Read(path)).SelectMany(p => p.Inlines).OfType<HImage>());
+
+        Assert.Equal(rotate != 0, picture.Height > picture.Width);
+        var file = new ImageMagick.MagickImageInfo(picture.Path);
+        Assert.Equal(rotate != 0, file.Height > file.Width);
+    }
+
+    [Fact]
+    public void A_big_array_used_by_the_fields_of_many_pages_is_copied_within_a_limit()
+    {
+        const int Pages = 4;
+        var pdf = new PdfBuilder();
+        for (var i = 0; i < Pages; i++)
+            pdf.NewPage().Line("No.:", 12, pdf.Font(), 60, 100);
+        var path = Save(pdf);
+        AddField(path, [86, 736, 118, 754], "BT /F1 13 Tf 3 4 Td (125) Tj ET");
+        using (var document = PdfReader.Open(path, PdfDocumentOpenMode.Modify))
+        {
+            var field = document.Pages[0].Elements.GetArray("/Annots")!.Elements[0];
+            var big = new PdfArray(document, [.. Enumerable.Repeat(1, 500_000).Select(v => new PdfInteger(v))]);
+            document.Internals.AddObject(big);
+            Behind(Behind(field).Elements.GetDictionary("/AP")!.Elements["/N"]).Elements["/Big"] = big.Reference;
+            for (var i = 1; i < Pages; i++)
+                document.Pages[i].Elements["/Annots"] = new PdfArray(document, field);
+            document.Save(path);
+        }
+
+        using var opened = UglyToad.PdfPig.PdfDocument.Open(path);
+        var stamps = new PdfStampedText(opened.Structure.TokenScanner);
+        var read = opened.GetPages().Select(p => stamps.Read(p, p.GetAnnotations().ToList()) is not null).ToList();
+
+        // Half a million numbers a page: the second page goes over a million tokens, and its field stays a picture.
+        Assert.Equal([true, false, false, false], read);
+    }
+
+    [Theory]
+    [InlineData(1e300)]
+    [InlineData(1e12)]
+    [InlineData(1e6)]
+    public void Words_set_unthinkably_far_apart_do_not_use_up_the_memory(double far)
+    {
+        var pdf = new PdfBuilder().NewPage();
+        pdf.Paragraph(Text, 12, pdf.Font(), 60, 100, 475, 16);
+        var path = Save(pdf);
+        using (var document = PdfReader.Open(path, PdfDocumentOpenMode.Modify))
+        {
+            // The page's text once more, where the matrix puts it.
+            var contents = document.Pages[0].Contents;
+            var text = contents.Elements.GetDictionary(0)!.Stream!.UnfilteredValue;
+            var matrix = string.Create(CultureInfo.InvariantCulture, $"\nq 1 0 0 1 {far:F0} 0 cm\n");
+            contents.AppendContent().CreateStream([.. Encoding.ASCII.GetBytes(matrix), .. text, .. "\nQ\n"u8]);
+            document.Save(path);
+        }
+
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        Read(path);
+        Assert.Contains("officers", PdfDocumentReader.PlainText(PdfDocumentReader.ReadText(path)), StringComparison.Ordinal);
+        Assert.InRange(GC.GetAllocatedBytesForCurrentThread() - before, 0, 200L << 20);
+    }
+
+    [Fact]
+    public void A_page_of_forty_thousand_words_is_read_in_time()
+    {
+        var pdf = new PdfBuilder().NewPage();
+        var font = pdf.Font();
+        for (var i = 0; i < 40_000; i++)
+            pdf.Line("a", 1, font, 20 + i % 400 * 1.4, 20 + i / 400 * 8);
+        var path = Save(pdf);
+
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        Read(path);
+        Assert.True(watch.Elapsed < TimeSpan.FromSeconds(30), $"{watch.Elapsed}");
+    }
 }
