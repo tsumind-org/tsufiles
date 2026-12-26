@@ -1070,6 +1070,21 @@ số trang là đoạn rời; khung bảng vẽ bằng nhiều mẩu ngắn; kho
 
 Tiếp theo là **R11 - bản phát hành kế** (#415, #419, #420, TG7): lập checklist theo mẫu R10; agent làm tới bản nháp đã kiểm, 👤 ký và Publish.
 
+## Phase PS1 - PDF lồng quá sâu không còn tắt được ứng dụng (lập 26/12/2026)
+
+PDFsharp đọc mảng và từ điển bằng đệ quy không trần: tệp dựng cố ý làm tràn ngăn xếp, tắt cả tiến trình, `catch` không bắt được. TG7 đã tránh ở `PdfStampedText`; các đường khác còn nguyên.
+
+Đã khảo sát (26/12): mọi đường mở tệp của người dùng qua `PdfSharpConverter.OpenTolerant` (gồm bản đã vá của `PdfRepair`), trừ `XPdfForm` ở `PdfSheets.Write` (mở lại đúng tệp vừa qua `Open`).
+`TesseractConverter` dòng 345 chỉ mở PDF do Tesseract vừa tạo. `PdfContentNesting` đã có bộ đếm độ sâu nhưng cho nội dung trang, không cho cấu trúc tệp.
+
+- [ ] Chọn cách chặn. Quét trước phải bắt đầu từ mọi chỗ PDFsharp có thể đọc (mỗi `obj`, `trailer`), hiểu chuỗi và chú thích (`[(])` giấu dấu đóng), và soi cả luồng đối tượng nén,
+      kể cả tệp mã hoá bằng mật khẩu rỗng. Phương án đối chiếu: đọc bằng PdfPig (có trần) trước, hoặc chạy PDFsharp ở tiến trình con. So sánh theo độ kín và thời gian trên tệp lớn
+- [ ] Trần công việc cho bộ quét: tệp có rất nhiều `obj` không đóng không được thành bậc hai
+- [ ] Test: mảng và từ điển lồng 100.000 cấp ở đối tượng thường, ở luồng đối tượng nén, có dấu đóng giấu trong chuỗi; mỗi tệp qua ghép, nén, giữ nguyên bố cục, nhiều trang một tờ, OCR
+- [ ] Không từ chối nhầm: mọi PDF mẫu và PDF trong bộ test vẫn mở được; ghi thời gian thêm trên tệp lớn nhất; cập nhật `docs/THREAT_MODEL.md`
+
+Nghiệm thu: các tệp trên báo lỗi đọc được, tiến trình không tắt; rà độc lập ĐẠT.
+
 ## Phase chờ bên ngoài (giữ ở TM7b)
 
 - TM7XR: đồng bộ bộ quy ước v10.10.0 khi `tsumind-standards` có tag.
