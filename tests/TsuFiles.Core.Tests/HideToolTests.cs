@@ -13,7 +13,6 @@ namespace TsuFiles.Core.Tests;
 
 public class HideToolTests
 {
-    private static Preset Tool() => BuiltInData.CreatePresets().Single(p => p.Id == "tool-hide");
 
     private static HiddenArea Area(double x, double y, double w, double h) => new() { X = x, Y = y, Width = w, Height = h };
 
