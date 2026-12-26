@@ -41,8 +41,7 @@
 - [x] 27/12: **ĐÃ PHÁT HÀNH `26.12.2602`** (BuildNumber 11, `required`), PLAN R12. Chữ ký 2/2 hợp lệ theo khoá chính; bản kê `github` + `scoop` = 26.12.2602; `/download/` hiện đúng bản;
       thử thật từ 26.12.2601 qua modal bắt buộc ĐẠT (run 51981067003); phiếu WEB-0056. Dọn build: ~1,5 GB.
       Rà sâu 26/12 còn 1 vi phạm: Pillow GHSA-rr9w-vmjp-9cg9 chưa có bản vá (THREAT_MODEL 6.1). Scoop: đổi `bucket/` xong phải chạy `python3 tools/catalog.py`.
-- [ ] ⚡ TIẾP THEO: không còn việc agent tự làm được trong hàng đợi R11/R12; các mục mở ở PLAN chờ 👤 hoặc chờ mẫu (Word/Excel). Menu Explorer Windows 11 đã cài thử đạt 27/12 (PLAN R11);
-      gói `Filee.ExplorerMenu` và `tsft\menu2602` CÒN trên máy chờ 👤 xem bằng mắt, gỡ bằng `~/.cache/tsufiles-do/go-menu.ps1` (UAC một lần).
+- [ ] ⚡ TIẾP THEO: không còn việc agent tự làm được trong hàng đợi R11/R12; các mục mở ở PLAN chờ 👤 hoặc chờ mẫu (Word/Excel). Menu Explorer Windows 11 đã cài thử đạt và gỡ sạch 27/12 (PLAN R11).
 - [x] 26/12: **C1 `build_repeatable`** (#420): workflow "Dựng lặp lại" so hai lần dựng trên hai máy, 336/336 tệp giống từng byte. Silver chỉ còn 👤 người thứ hai giữ quyền (`access_continuity`).
       Trước bản phát hành kế: bật menu Explorer Windows 11 một lần từ bản dựng mới (gói MSIX nay mang giờ cố định, chưa thử cài thật). Mục còn của TG5 chờ mẫu: bộ DOCX/XLSX và CV_Y đã mất cùng ổ SSD 22/12, thư mục mẫu chỉ còn PDF.
       Mẫu chép 26/12 chỉ có PDF và ảnh nên hai mục Word/Excel vẫn chờ.
