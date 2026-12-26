@@ -39,7 +39,7 @@ internal sealed partial class PdfDocumentReader
         {
             boxes = [.. page.GetAnnotations()
                 .Where((a, i) => PdfStampedText.IsDrawn(a) && stamped?.Contains(i) != true)
-                .Select(a => Clip(a.Rectangle, content))
+                .Select(a => Clip(Upright(a.Rectangle), content))
                 .Where(b => b.Width >= 3 && b.Height >= 3)
                 .Take(MaxOverlays)];
         }

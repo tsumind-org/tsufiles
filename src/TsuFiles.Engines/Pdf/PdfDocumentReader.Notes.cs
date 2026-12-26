@@ -40,15 +40,15 @@ internal sealed partial class PdfDocumentReader
         // Only words a little lower than the mark can be beside it. A page made of tens of thousands of marks is no text.
         var order = Enumerable.Range(0, words.Count).OrderBy(i => words[i].Baseline).ToArray();
         var baselines = order.Select(i => words[i].Baseline).ToArray();
-        var reach = words.Select(w => 0.6 * w.Size).DefaultIfEmpty().Max();
+        var largest = words.Select(w => w.Size).DefaultIfEmpty().Max();
         var left = 20_000_000;
         for (var i = 0; i < words.Count; i++)
         {
             var mark = words[i];
-            if (mark.Text.Length > 4 || mark.Recognized)
+            if (mark.Text.Length > 4 || mark.Recognized || mark.Size > 0.8 * largest)
                 continue;
             var beside = new List<TextWord>();
-            var from = Array.FindIndex(baselines, b => b >= mark.Baseline - reach);
+            var from = FirstAtLeast(baselines, mark.Baseline - 0.6 * largest);
             for (var k = from; k < order.Length && baselines[k] <= mark.Baseline + 0.01; k++)
             {
                 if (--left < 0)
@@ -67,6 +67,20 @@ internal sealed partial class PdfDocumentReader
                 Format = mark.Format with { Size = text.Format.Size, Superscript = true },
                 Glued = before is not null,
             };
+        }
+
+        static int FirstAtLeast(double[] sorted, double value)
+        {
+            var (low, high) = (0, sorted.Length);
+            while (low < high)
+            {
+                var middle = (low + high) / 2;
+                if (sorted[middle] < value)
+                    low = middle + 1;
+                else
+                    high = middle;
+            }
+            return low;
         }
     }
 

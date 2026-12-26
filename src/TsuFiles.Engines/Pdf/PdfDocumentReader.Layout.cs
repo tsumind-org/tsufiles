@@ -519,7 +519,8 @@ internal sealed partial class PdfDocumentReader
     {
         var width = right - left;
         var narrow = items.Where(i => i.Width < width * 0.6).ToList();
-        if (narrow.Count < 2 || width < 100)
+        // Broken matrices put text at 1e300: no page is 70 m wide, and a strip for every 2 pt would take all memory.
+        if (narrow.Count < 2 || width is not (>= 100 and <= 200_000))
             return [];
 
         const double Bin = 2;

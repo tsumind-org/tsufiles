@@ -544,7 +544,7 @@ internal sealed partial class PdfDocumentReader
     {
         var links = page.GetHyperlinks()
             .Where(h => h.Uri is { } uri && (uri.StartsWith("http://", StringComparison.OrdinalIgnoreCase) || uri.StartsWith("https://", StringComparison.OrdinalIgnoreCase) || uri.StartsWith("mailto:", StringComparison.OrdinalIgnoreCase)))
-            .Select(h => (h.Bounds, Uri: h.Uri!))
+            .Select(h => (Bounds: Upright(h.Bounds), Uri: h.Uri!))
             .ToList();
 
         // Text that needs shaping (Arabic, Indic, ...) is read in content-stream order (PdfDocumentReader.ComplexText).
@@ -626,6 +626,16 @@ internal sealed partial class PdfDocumentReader
             result.Add(new TextLine(words, row.Key));
         }
         return result;
+    }
+
+    /// <summary>
+    /// The box from edge to edge of a rectangle that PdfPig may have turned: on a page with /Rotate 90 or 270 the
+    /// corners of a field or a link keep the names they have in the file, and Left and Right are the same.
+    /// </summary>
+    private static PdfRectangle Upright(PdfRectangle box)
+    {
+        PdfPoint[] corners = [box.BottomLeft, box.BottomRight, box.TopLeft, box.TopRight];
+        return new PdfRectangle(corners.Min(c => c.X), corners.Min(c => c.Y), corners.Max(c => c.X), corners.Max(c => c.Y));
     }
 
     private static bool Inside(PdfRectangle box, PdfPoint point) =>
@@ -734,6 +744,10 @@ internal sealed partial class PdfDocumentReader
             foreach (var image in page.GetImages().Take(200))
             {
                 var box = image.BoundingBox;
+                // A picture lying on its side: its file is not as the page shows it.
+                var turned = Math.Abs(box.TopRight.X - box.TopLeft.X) < 0.01 * Math.Abs(box.TopRight.Y - box.TopLeft.Y);
+                if (turned)
+                    box = Upright(box);
                 var bounds = new PdfRectangle(Math.Max(0, box.Left), Math.Max(0, box.Bottom), Math.Min(content.Width, box.Right), Math.Min(content.Height, box.Top));
                 if (bounds.Width < 6 || bounds.Height < 6 || image.IsImageMask)
                     continue;
@@ -741,12 +755,12 @@ internal sealed partial class PdfDocumentReader
                     continue;
 
                 string? path = null;
-                if (IsPlainJpeg(image))
+                if (!turned && IsPlainJpeg(image))
                 {
                     path = NewMediaPath("jpg");
                     File.WriteAllBytes(path, image.RawMemory.ToArray());
                 }
-                else if (image.TryGetPng(out var png))
+                else if (!turned && image.TryGetPng(out var png))
                 {
                     path = NewMediaPath("png");
                     File.WriteAllBytes(path, png);
