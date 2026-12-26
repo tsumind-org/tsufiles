@@ -902,8 +902,8 @@ bị ống lệnh từ chối ⇒ buộc dừng app; thẻ "Đã có bản mới
       11 mẫu TG7 ra `document.xml` giống từng byte bản đã đo, 11/11 đúng số trang; 4 bản scan đúng số trang (113 4/4, 49/2026 7/7, 64-l 1/1, 30 76/76). Dòng lệnh qua proxy chặn hết: 5 tệp
       (md, csv, html có ảnh web, yaml), 0 yêu cầu mạng, YAML tự tham chiếu bị từ chối. Chưa mở app để đo proxy: mã mạng không đổi so với 26.12.2401
 - [ ] 👤 cho phép bật menu Explorer Windows 11 một lần từ bản dựng mới (cài gói MSIX vào máy chủ dự án; gói nay mang giờ cố định, chưa thử cài thật)
-- [ ] 👤 ký 2 tệp SHA256SUMS; kiểm chữ ký rồi Publish
-- [ ] Sau Publish: `phien-ban.json` (`moiNhat` 10), Scoop, bản kê github + scoop, `/download/`, phiếu `WEB`, thử cập nhật từ 26.12.2401
+- [x] (26/12) 👤 ký 2 tệp SHA256SUMS; agent kiểm chữ ký bằng khoá công khai chính, 11/11 tệp trên GitHub giống từng byte tệp đã kiểm, Publish
+- [x] (26/12) Sau Publish: `phien-ban.json` (#427), Scoop (scoop-bucket#91), bản kê github + scoop, `/download/`, phiếu WEB-0055, thử cập nhật thật từ 26.12.2401 ĐẠT (run 51919785449)
 
 **Phụ thuộc 👤**: ký + Publish (R5); ký tuyên bố liên tục khoá (R3); quyết định WEB2 khối Linux (ảnh hưởng `/tai-ve/` ở R0 -
 mặc định nếu chưa chốt: giữ nguyên khối Linux 2.4.1 như hiện nay). Không chặn bởi: `WINGET_TOKEN` (winget đi sau), SignPath (C6).
