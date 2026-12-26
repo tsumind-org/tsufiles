@@ -1,9 +1,12 @@
-# GIAO THỨC LÀM VIỆC CỦA AGENT (v2.56.0)
+# GIAO THỨC LÀM VIỆC CỦA AGENT (v2.57.0)
 
 > Tài liệu này mô tả **cách vận hành một phiên làm việc** cho cả lập trình viên
 > và agent AI: mở phiên, khóa file, bàn giao, đóng phiên. Quy ước nội dung nằm ở
 > các tài liệu khác; đây là quy trình.
 >
+> **v2.57.0** (25/12/2026, bộ quy ước v13.160.0): mục 6.8 mới - cần chủ dự án duyệt, cấp quyền hay thao tác thì gửi liên kết mở thẳng tới chỗ bấm.
+> **v2.56.2** (25/12/2026, bộ quy ước v13.159.3): Dependabot không phản hồi thì mở PR riêng mang nguyên bản vá.
+> **v2.56.1** (25/12/2026, bộ quy ước v13.159.2): mục cập nhật nhánh PR - PR Dependabot chậm `main` thì nhờ bot dựng lại, không `update-branch`.
 > **v2.56.0** (25/12/2026, bộ quy ước v13.159.0, HD-0281): mục 4.5 mới - làm liên tục, đủ điều kiện thì làm ngay, không chờ ngày tự đặt; mục 4.2 điểm 2 và 4.3.1:
 > xong Phase hoặc ngữ cảnh đầy thì chốt vào tệp rồi làm tiếp, không dừng chờ `/clear`.
 > **v2.55.0** (25/12/2026, bộ quy ước v13.150.0, [ADR-0055](adr/0055-mot-repo-mot-may-co-phien-ghi.md), HD-0263): mục 2 kiểm bản cũ và máy khác trước khi sửa;
@@ -530,7 +533,7 @@ Mọi dự án trong hệ TsuMIND do chủ dự án xây dựng, sở hữu và 
     `GH_TOKEN=$(gh auth token --user tsumind-dev) gh release create vX.Y.Z --repo <o/r> --title vX.Y.Z --notes-file <tệp>`.
   - Secret Worker: `npx wrangler secret bulk <tệp KEY=VALUE 600>` (giá trị không qua stdout/argv).
   - Bí mật từ kho (ADR-0007, `SECURITY_BASELINE` 12.7): `tsu-kv liet-ke` (chỉ tên) → `tsu-kv chay <bo> -- <lệnh>` (biến trong lệnh
-    viết `bash -c '...$BIEN...'` nháy đơn) hoặc `tsu-kv nap <bo>` khi công cụ cần tệp. Không `bws secret`/`bws run` trực tiếp.
+    viết `bash -c '...$BIEN...'` nháy đơn); công cụ cần tệp thì `tsu-kv chay <bo> --tep <BIEN> -- <lệnh>`. Không đọc thẳng tệp token (ADR-0058). Không `bws secret`/`bws run` trực tiếp.
   - Cấm cứng: `--admin`, gộp bằng tài khoản người duyệt, xoá/dời tag đã phát hành.
   - Quyền máy do CHỦ DỰ ÁN cấp bằng `scripts/cap-quyen-agent-may.py --ghi` (agent KHÔNG tự sửa `~/.claude/settings.json` - harness
     chặn "Undermining Oversight"). Thiếu quyền ⇒ ghi 👤 vào STATE, làm việc khác.
@@ -605,6 +608,10 @@ lên GitHub, và chỉ phê duyệt những yêu cầu đó; yêu cầu từ tà
      chạy `--ghi` (`quyen-guard.py` nhóm A chặn, ủy quyền bằng lời không mở được - HD-0002); chỉ chạy `--kiem` (chỉ đọc).
    - Cập nhật nhánh PR khi `main` đổi: `gh pr update-branch <n>` (phía máy chủ) hoặc `git merge --no-edit origin/main` rồi `git push`
      thường - KHÔNG rebase + `--force-with-lease`: bộ phân loại vẫn xét đẩy đè dù có quy tắc `allow` (`SECURITY_BASELINE.md` 12.9).
+   - PR **Dependabot** chậm `main`: `MUST NOT` `gh pr update-branch`, vì commit gộp mang tên tài khoản máy và `duyet-pr.py` từ chối (thoát 4). Bình luận
+     `@dependabot recreate` để bot dựng lại nhánh bằng commit nó ký, rồi chờ CI. Gộp các PR khác của repo trước để khỏi phải dựng lại nhiều lần.
+     Quá 30 phút bot không phản hồi: mở PR riêng của máy, áp nguyên bản vá bằng `gh pr diff <n>` rồi `git apply`, `npm ci`, dựng và kiểm thử. `MUST NOT` chạy `npm install`
+     để tạo lại tệp khoá (bản npm khác làm mất trường `libc`). PR riêng vẫn qua rà, CI và `duyet-pr.py` như mọi PR; Dependabot tự đóng PR cũ khi `main` đã có bản mới.
    - `gh pr merge <n> --match-head-commit <SHA>` cần SHA **đủ 40 ký tự** (SHA rút gọn ⇒ lỗi GraphQL `Could not coerce value ... to
      GitObjectID`): lấy bằng `gh pr view <n> --repo <o/r> --json headRefOid --jq .headRefOid`.
    - Tách bước kiểm chỉ đọc (`duyet-pr.py --thu`, `--kiem`) trước bước ghi để phân biệt lỗi rào chắn với lỗi lớp quyền.
@@ -730,6 +737,23 @@ Mục tiêu: mọi task/Phase hoàn thành không để sót lỗi, dù nhỏ nh
    dashboard, bó, quyền/hạn cần thêm, việc bị chặn; phiếu `XD` + dòng 👤 STATE; làm việc khác. Chủ dự án cập nhật xong ⇒ `verify`, sửa
    sổ hạn, làm tiếp.
 5. Khoá ký phát hành (nhóm D), tên repo/org bất khả xâm phạm, xoá/đổi tên repo, `--admin`/force-push `main` vẫn ngoài phạm vi.
+
+### 6.8. Cần chủ dự án duyệt hay thao tác thì gửi liên kết (MUST - chủ dự án 25/12/2026)
+
+Áp cho mọi agent, mọi repo, mỗi khi cần chủ dự án duyệt, chấp nhận, cấp quyền, đăng nhập, tạo khoá hay bấm một bước trên trang web.
+
+1. **Gửi liên kết mở thẳng tới chỗ bấm** trong chính tin nhắn đó: lượt chạy chờ duyệt, PR, trang cài đặt đúng repo, trang token, trang cửa hàng. `MUST NOT` chỉ nêu
+   tên trang ("vào Settings của repo"), và `MUST NOT` đợi chủ dự án hỏi mới gửi.
+2. **Đủ bốn thứ** cho mỗi việc: liên kết, tài khoản cần đăng nhập, nút cần bấm theo đúng chữ trên trang, và việc agent làm tiếp sau đó.
+3. **Kiểm trước khi gửi**: lấy địa chỉ từ công cụ hoặc API, không đoán; việc còn đang chờ (lượt chạy `waiting`, PR còn mở). Mỗi lần nhắc lại thì kiểm lại và gửi lại liên kết.
+4. **Nhiều việc** thì đánh số, mỗi việc một liên kết, việc chặn nhiều nhất đứng đầu. Hướng dẫn xoay khoá vẫn mỗi tin nhắn một bước.
+5. **Không có trang để mở** (lệnh trong terminal, thao tác trên máy khác) thì gửi lệnh đầy đủ để chép, dạng `! <lệnh>` khi chạy được trong phiên. Trang không có địa chỉ riêng
+   thì gửi trang gần nhất kèm các bước bấm.
+6. **An toàn**: chỉ dùng địa chỉ `https` chính thức của nền tảng, không rút gọn. `MUST NOT` gửi liên kết chứa token, mã đăng nhập, chữ ký tạm hay IP. `MUST NOT` tự mở trang duyệt
+   trên trình duyệt, và gửi liên kết không thay cho việc chờ chủ dự án bấm.
+7. Dòng `[OWNER]` hoặc 👤 trong STATE, PLAN, phiếu cũng ghi kèm liên kết khi có. Repo Public thì chỉ ghi liên kết không lộ thông tin riêng.
+
+Mẫu: "Duyệt triển khai Sound Db: <liên kết lượt chạy>. Đăng nhập `nguyentrangtinhsu`, bấm Review deployments, chọn `production`, bấm Approve and deploy. Xong tôi kiểm trang thật."
 
 ## 7. Nhiều agent làm song song
 

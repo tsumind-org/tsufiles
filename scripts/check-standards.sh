@@ -953,6 +953,25 @@ else
   fi
 fi
 
+# 5v. Script không đọc thẳng tệp token (SECURITY_BASELINE.md mục 12.7, ADR-0058, HD-0286). LƯU Ý tới hết 28/02/2027, TRƯỢT từ 01/03/2027.
+echo
+echo "5v. Token lấy từ kho, không đọc thẳng tệp (SECURITY_BASELINE.md mục 12.7)"
+TK_GATE="$STD_DIR/scripts/check-doc-tep-bi-mat.py"
+if [[ $IS_CENTRAL == 1 ]]; then
+  pass "repo trung tâm giữ công cụ và ca kiểm thử"
+elif [[ ! -f "$TK_GATE" ]]; then
+  warn "thiếu $TK_GATE - nâng bộ quy ước lên >= 13.163.0 (./scripts/sync-standards.sh)"
+elif tk_out="$(python3 -I -X utf8 "$TK_GATE" --root "$ROOT" 2>&1)"; then
+  pass "$tk_out"
+else
+  tk_tom="$(printf '%s\n' "$tk_out" | head -4 | paste -sd ';' -)"
+  if [[ "$(date +%Y%m%d)" -lt 20270301 ]]; then
+    warn "đọc thẳng tệp token (hạn 01/03/2027, sau đó chặn merge): $tk_tom"
+  else
+    fail "đọc thẳng tệp token: $tk_tom"
+  fi
+fi
+
 # 5o. Không dấu vết AI ở commit mới, mô tả PR, tệp công khai (AGENT_PROTOCOL.md 6.1 lớp 3, HD-0017 mục 2.3, Phase DV1). Commit mới
 #     của nhánh/PR và mô tả PR: TRƯỢT ngay. Tệp công khai đã có từ trước: LƯU Ý tới hết 15/01/2027 (phiếu con sửa), TRƯỢT từ 16/01/2027.
 #     Lịch sử `main` KHÔNG kiểm (HD-0017 mục 2.5). CI: checkout `fetch-depth: 0` + GH_TOKEN chỉ đọc để kiểm mô tả PR.
@@ -1284,6 +1303,16 @@ if [[ $IS_CENTRAL == 1 ]]; then
       pass "sao-luu-github.sh: mirror lớp 1 không prune, giữ commit bị đè, lỗi một repo không dừng lượt, không thông tin xác thực trong config - mọi ca đạt (ADR-0034 3.5)"
     else
       fail "sao-luu-github.sh trượt kiểm thử - chạy: bash scripts/sao-luu/test-sao-luu-github.sh"
+    fi
+  fi
+  if [[ -f scripts/sao-luu/test-sao-luu-khoa-ky.sh ]]; then
+    slk_ra="$(bash scripts/sao-luu/test-sao-luu-khoa-ky.sh 2>&1)" && slk_ma=0 || slk_ma=$?
+    if [[ $slk_ma != 0 ]]; then
+      fail "sao-luu-khoa-ky.sh trượt kiểm thử - chạy: bash scripts/sao-luu/test-sao-luu-khoa-ky.sh"
+    elif [[ "$slk_ra" == *"BỎ QUA"* ]]; then
+      warn "sao-luu-khoa-ky.sh: máy chưa có age nên bỏ qua kiểm thử"
+    else
+      pass "sao-luu-khoa-ky.sh: mã hoá, giải mã thử, khôi phục, dọn bản cũ - mọi ca đạt (KN-0079)"
     fi
   fi
 

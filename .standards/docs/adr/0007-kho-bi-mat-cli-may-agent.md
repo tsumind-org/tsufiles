@@ -62,8 +62,8 @@ repo, nên 50+ repo vẫn chỉ cần 3 nhóm. Hạn mức kiểm lại lúc t�
    + mật khẩu chính mạnh + tệp khoá/YubiKey nếu có; bản sao `.kdbx` lên ổ ngoài là đủ - tệp đã mã hoá). Không cần Bitwarden Password Manager.
 7. **Access token của machine account** là bí mật gốc duy nhất trên máy cho kho: hạn <= 90 ngày, ghi sổ hạn (`so-han.py them`), tệp 600 trong
    thư mục 700 trên ổ Linux. Nghi lộ ⇒ thu hồi trên web (toàn bộ agent mất quyền ngay) + phiếu XK.
-8. **Chuyển dần**: token mới tạo/xoay ⇒ chủ dự án dán thẳng vào kho (giao diện web), agent `tsu-kv nap`/`chay`. Tệp `.env` cũ giữ nguyên tới
-   lần xoay kế tiếp. `tsu-nhan-bi-mat` (clipboard) đưa vào git làm đường dự phòng, chỉ dùng để nhận access token machine account lần đầu.
+8. **Chuyển dần**: token mới tạo/xoay ⇒ chủ dự án dán thẳng vào kho (giao diện web), agent `tsu-kv nap`/`chay`. Tệp `.env` cũ chuyển vào kho
+   rồi xoá theo [ADR-0058](0058-agent-chi-dung-token-tu-kho.md) (từ 26/12/2026, trước đó: giữ tới lần xoay kế tiếp). `tsu-nhan-bi-mat` (clipboard) đưa vào git làm đường dự phòng, chỉ dùng để nhận access token machine account lần đầu.
 9. **Kho của khách** (bổ sung 05/12/2026, phiếu XD-0012, chủ dự án chọn): khách có token nền tảng mà agent dự án dùng thường xuyên ⇒ một
    **tổ chức Bitwarden Free riêng của khách** (hạn mức gói Free tính theo tổ chức - không tốn tiền, không chiếm 3 project của TsuMIND),
    machine account riêng chỉ **Can read**, tên bó vẫn theo điểm 3. `tsu-kv` khai tài khoản khách trong `TK_KHACH` (tài khoản -> repo GitHub

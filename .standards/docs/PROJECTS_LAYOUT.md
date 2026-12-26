@@ -103,7 +103,7 @@ Bắt buộc ở gốc mọi repo đã chuyển. Schema [`templates/projects/pro
 | Loại | Nơi | Vào git? | Agent đọc? |
 | --- | --- | --- | --- |
 | Mã nguồn, tài liệu, cấu hình mẫu (`*.example`) | repo | có | có |
-| Bí mật (token, khoá, `.env` thật) | `~/.config/tsumind/*.env` (600) hoặc `tsu-kv` (ADR-0007) | KHÔNG | KHÔNG (hook chặn) |
+| Bí mật (token, khoá, `.env` thật) | Kho, qua `tsu-kv` (ADR-0058); ngoại lệ ở `~/.config/tsumind/` (600) | KHÔNG | KHÔNG (hook chặn) |
 | Log, trạng thái chạy, ảnh chụp kiểm thử | `~/.local/state/tsumind/<owner>/<repo>/` | KHÔNG | có, đã lọc |
 | Dữ liệu máy dùng chung (tài khoản máy, bản đồ dự án, sổ hạn) | `~/.local/share/tsumind/` | KHÔNG | có (chỉ siêu dữ liệu) |
 | Bộ đệm, `target/`, `node_modules/`, `.wrangler/` | trong repo (gitignore) hoặc `~/.cache/tsumind/` | KHÔNG | không cần |

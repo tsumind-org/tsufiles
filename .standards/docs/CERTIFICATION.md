@@ -94,6 +94,10 @@ Trạng thái: `chưa` / `đang soạn` / `đã nộp <ngày>` / `đạt <mức>
 `~/.config/tsumind/bp-profile` (700, chỉ một tiến trình một lúc). Chỉ bộ công cụ OpenSSF này còn dùng Chromium; mọi biểu mẫu khác mở trình duyệt theo
 `STORE_SUBMISSION.md` mục 2, `MUST NOT` dựng thêm cách mở thứ ba. Định dạng `<kenh>.json`:
 `{ "fields": {...}, "criteria": { "<tiêu chí>": ["Met"|"Unmet"|"N/A", "<justification tiếng Anh + URL>"] } }`.
+Thư mục này không có ở mọi máy (máy `vp` không có). Khi đó dùng liên kết điền sẵn của trang và nhớ hai điều đã đo ngày 25/12/2026:
+
+- Đăng nhập trước, rồi mới mở liên kết điền sẵn. Liên kết từ khoảng 2.200 ký tự làm bước đăng nhập GitHub của trang trả lỗi 500.
+- Nút đăng xuất là biểu mẫu, không phải thẻ `a`: tập lệnh phải gửi biểu mẫu, không tìm liên kết.
 
 ## 5. Bảo trì
 

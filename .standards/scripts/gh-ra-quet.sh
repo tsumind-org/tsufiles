@@ -68,6 +68,15 @@ het_dia() {
 TMP="$(mktemp -d)" || het_dia
 trap 'rm -rf "$TMP"' EXIT
 luu() { printf '%s' "$2" > "$TMP/$1" || het_dia; }  # $1=tên tệp $2=nội dung. KHÔNG gọi trong $( ) - exit chỉ thoát tiến trình con.
+# Đúng (0) chỉ khi đọc được danh sách tệp của Release tsuguard và chắc chắn không tệp nào cho hệ điều hành đang chạy (XD-0082).
+# Không đọc được, danh sách rỗng, không nhận ra hệ điều hành ⇒ 1: vẫn tính vi phạm, không mở cổng khi lỗi.
+tsuguard_khong_co_ban_cho_may() {
+  local he tep
+  case "$(uname -s)" in Linux) he='linux|\.deb|\.rpm|appimage|\.apk' ;; Darwin) he='macos|darwin' ;; MINGW*|MSYS*|CYGWIN*) he=windows ;; *) return 1 ;; esac
+  tep="$(gh release view -R tsumind-org/tsuguard --json assets --jq '.assets[].name' 2>/dev/null)" || return 1
+  grep -qiE 'windows|linux|macos|darwin|\.deb|\.rpm|appimage' <<<"$tep" || return 1
+  ! grep -qiE "$he" <<<"$tep"
+}
 # Công cụ ngoài tự ghi báo cáo (gitleaks, tsuguard) hết chỗ thì không báo rõ: ghi thử 256 KB để biết đĩa còn chỗ.
 thu_dia() { head -c 262144 /dev/zero > "$TMP/thu" 2>/dev/null || het_dia; rm -f "$TMP/thu"; }
 thu_dia
@@ -365,6 +374,8 @@ quet_sau() {
       tg_rel="$(gh release view -R tsumind-org/tsuguard 2>&1 >/dev/null)" && tg_rc=0 || tg_rc=$?
       if [ "$tg_rc" -ne 0 ] && printf '%s' "$tg_rel" | grep -qi 'release not found'; then
         echo "LƯU Ý: tsuguard chưa có bản phát hành - lượt này chỉ gitleaks rà lịch sử (không tính vi phạm, XD-TR8NK)"
+      elif [ "$tg_rc" -eq 0 ] && ! command -v tsuguard >/dev/null && tsuguard_khong_co_ban_cho_may; then
+        echo "LƯU Ý: Release tsuguard chưa có bản cho hệ điều hành này - lượt này chỉ gitleaks rà lịch sử (không tính vi phạm, XD-0082)"
       else
         VI_PHAM+=("rà sâu chưa đủ công cụ (tsuguard=-) - cài binary ghim từ Release tsumind-org/tsuguard rồi rà lại")
       fi

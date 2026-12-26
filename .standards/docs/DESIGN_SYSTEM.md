@@ -225,6 +225,10 @@ Flutter không dùng gói `tsumind_ui` (KN-0037): bộ sinh token gộp `colors.
 Một hoạ tiết **tĩnh** (không chuyển động) ở nền hero và ảnh `og-image`, vẽ bằng `accent`/`glow` của chính sản phẩm,
 độ phủ ≤ 15% để không giảm tương phản chữ đè lên. Được dùng lại ở sản phẩm khác.
 
+**Ngoại lệ duy nhất**: `tsumind.com` có nền thiên hà chuyển động (chủ dự án quyết 25/12/2026, ADR-0007 của repo `tsumind`). Đó là lớp riêng nằm dưới
+hoạ tiết `quang-sang`, hoạ tiết này vẫn tĩnh. Trang đọc chữ hạ độ sáng; người dùng chọn giảm chuyển động thì nền đứng yên; `id.` và `console.`
+giữ nền tĩnh. Website sản phẩm `MUST NOT` dùng ngoại lệ này.
+
 `quang-sang` quầng sáng đỉnh trang · `luoi-quet` vạch quét ngang · `mach-in` đường mạch in · `the-xep` thẻ xếp chồng
 lệch · `quy-dao` vòng quỹ đạo · `canh-sen` cánh sen nối điểm · `duong-bieu-do` đường biểu đồ lưu lượng ·
 `cot-tang-truong` cột tăng dần · `khoi-phan-vung` thanh chia phân vùng · `song-am` sóng âm · `vong-dong-tam` vòng
