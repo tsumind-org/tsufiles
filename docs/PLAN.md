@@ -897,7 +897,7 @@ bị ống lệnh từ chối ⇒ buộc dừng app; thẻ "Đã có bản mới
 - [x] (26/12) Rà độc lập lượt 2: ĐẠT. Sửa thêm số tiền tỷ tròn (`1.200.000.000`) bị coi là địa chỉ mạng
 - [ ] (bản sau, mức thấp) Trang `/Rotate 90`, `270`: số đóng dấu vẫn là ảnh; mảng rất lớn trong trường ký dùng lại ở nhiều trang chưa có trần chung cả tệp (1 MB, 60 trang: 12,7 giây);
       `Gutters` hết bộ nhớ khi ma trận trang cỡ 1e300 (có từ trước); trang 40.000 từ đọc quá 140 giây (chưa so bản cũ)
-- [ ] (có từ trước, bản sau) Chế độ giữ nguyên bố cục (`PdfHiddenText`), ghép và nén PDF vẫn mở tệp bằng PDFsharp nên cùng nguy cơ tràn ngăn xếp với tệp dựng cố ý: chặn độ sâu trước khi mở
+- [x] (26/12, Phase PS1) Chế độ giữ nguyên bố cục (`PdfHiddenText`), ghép và nén PDF vẫn mở tệp bằng PDFsharp nên cùng nguy cơ tràn ngăn xếp với tệp dựng cố ý: chặn độ sâu trước khi mở
 - [x] (26/12, `2ff2139d`) Thẻ `v26.12.2601` ⇒ bản nháp đủ 9 tệp, băm khớp, `gh attestation verify` (provenance, SBOM) ĐẠT cả 4 gói, VirusTotal 0/74 cả 5 tệp. Bản di động của bản nháp:
       11 mẫu TG7 ra `document.xml` giống từng byte bản đã đo, 11/11 đúng số trang; 4 bản scan đúng số trang (113 4/4, 49/2026 7/7, 64-l 1/1, 30 76/76). Dòng lệnh qua proxy chặn hết: 5 tệp
       (md, csv, html có ảnh web, yaml), 0 yêu cầu mạng, YAML tự tham chiếu bị từ chối. Chưa mở app để đo proxy: mã mạng không đổi so với 26.12.2401
@@ -1077,11 +1077,14 @@ PDFsharp đọc mảng và từ điển bằng đệ quy không trần: tệp d�
 Đã khảo sát (26/12): mọi đường mở tệp của người dùng qua `PdfSharpConverter.OpenTolerant` (gồm bản đã vá của `PdfRepair`), trừ `XPdfForm` ở `PdfSheets.Write` (mở lại đúng tệp vừa qua `Open`).
 `TesseractConverter` dòng 345 chỉ mở PDF do Tesseract vừa tạo. `PdfContentNesting` đã có bộ đếm độ sâu nhưng cho nội dung trang, không cho cấu trúc tệp.
 
-- [ ] Chọn cách chặn. Quét trước phải bắt đầu từ mọi chỗ PDFsharp có thể đọc (mỗi `obj`, `trailer`), hiểu chuỗi và chú thích (`[(])` giấu dấu đóng), và soi cả luồng đối tượng nén,
-      kể cả tệp mã hoá bằng mật khẩu rỗng. Phương án đối chiếu: đọc bằng PdfPig (có trần) trước, hoặc chạy PDFsharp ở tiến trình con. So sánh theo độ kín và thời gian trên tệp lớn
-- [ ] Trần công việc cho bộ quét: tệp có rất nhiều `obj` không đóng không được thành bậc hai
-- [ ] Test: mảng và từ điển lồng 100.000 cấp ở đối tượng thường, ở luồng đối tượng nén, có dấu đóng giấu trong chuỗi; mỗi tệp qua ghép, nén, giữ nguyên bố cục, nhiều trang một tờ, OCR
-- [ ] Không từ chối nhầm: mọi PDF mẫu và PDF trong bộ test vẫn mở được; ghi thời gian thêm trên tệp lớn nhất; cập nhật `docs/THREAT_MODEL.md`
+- [x] (26/12) Cách chặn: `PdfSharpGuard` cho chính bộ phân tích của PDFsharp đọc thử trên luồng ngăn xếp 16 MB, đo ngăn xếp ở mỗi byte đọc (kể cả trong luồng đối tượng nén), quá 384 KB thì
+      từ chối; sau đó duyệt không đệ quy: đối tượng lồng tối đa 256 cấp, cây trang tối đa 256 tầng. Không tự viết bộ tách cú pháp nên không lệch cách hiểu với PDFsharp, chạy cả với tệp mã
+      hoá mật khẩu rỗng. Đổi lại dùng thành phần nội bộ của PDFsharp 6.2.4 qua reflection: nâng phiên bản mà đổi tên thì `PdfSharpGuardTests` đỏ
+- [x] (26/12) Tìm thêm ba lối ngoài mảng và từ điển: cây trang tự trỏ vào mình, chuỗi `/Length` gián tiếp (cả hai tắt tiến trình), cây trang nhân đôi mỗi tầng (chạy chưa xong sau 15 giây)
+- [x] (26/12) Chi phí tuyến tính vì chỉ đọc thêm một lượt. 23 PDF thật, 46 lượt mở: thêm trung bình 7 ms, tệp 2,5-3 MB thêm 15-20 ms; không từ chối nhầm lượt nào
+- [x] (26/12) Test: 11 tệp bẫy × mở đọc, mở sửa, ghép, nhiều trang một tờ, bỏ trang trắng, giữ nguyên bố cục; ngưỡng 256/257/600...5.000 cấp; tệp có mật khẩu chủ. Test quét mã nguồn giữ mọi chỗ mở PDF
+      (nén, OCR, trích trang cho Draw) đi qua lớp chặn
+- [ ] Rà độc lập toàn diff, CI xanh, gộp
 
 Nghiệm thu: các tệp trên báo lỗi đọc được, tiến trình không tắt; rà độc lập ĐẠT.
 
