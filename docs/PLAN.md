@@ -1108,6 +1108,38 @@ PDFsharp đọc mảng và từ điển bằng đệ quy không trần: tệp d�
 
 Nghiệm thu: các tệp trên báo lỗi đọc được, tiến trình không tắt; rà độc lập ĐẠT.
 
+## Phase TG8a - Tối giản: thư viện cố định, 4 trang (chủ dự án chốt 27/12/2026, [ADR-0014](adr/0014-chi-chuyen-doi-word-excel-pdf-anh.md))
+
+- [ ] Core: thư viện chỉ còn 5 preset dựng sẵn và 5 vòng chọn, không đọc hay ghi `presets.json`, `profiles.json`; bỏ mã di trú thư viện
+- [ ] Lược đồ 91: thư mục theo dõi dùng preset đã bỏ thì tắt, chờ chọn lại
+- [ ] Ảnh sang Word luôn nhận dạng chữ
+- [ ] Cửa sổ chính còn Trang chủ, Cài đặt, Công cụ chuyển đổi, Giới thiệu; Cài đặt có chọn Sáng, Tối, Theo hệ thống và phần Theo dõi thư mục
+- [ ] Bỏ trang Phím tắt, Thanh công cụ, Preset, Lĩnh vực, Chia sẻ, Giao diện cùng test và chuỗi
+
+Nghiệm thu: build 0 cảnh báo; test Core, App, Cli xanh; `dotnet format`, i18n, `doi-ten --kiem`, CI xanh.
+
+## Phase TG8b - Xoá cửa sổ công cụ, chia sẻ, tải từ trình duyệt
+
+- [ ] Xoá cửa sổ cắt video, cắt, che, chú thích, nền, sửa ảnh, metadata, sửa trang PDF, in bảng tính, sửa preset và nhóm, cùng trường preset chỉ chúng dùng
+- [ ] Xoá chia sẻ qua điện thoại, Lotus Share, tải từ trình duyệt; cập nhật `network-egress.json`, đóng ADR-0009 và phiếu NB1R
+- [ ] Dòng lệnh: bỏ `share` và tuỳ chọn của định dạng đã bỏ, báo lỗi rõ, giữ khoá JSON
+- [ ] Vòng chọn: bỏ mặt sau và nhóm
+
+## Phase TG8c - Xoá engine và định dạng ngoài phạm vi
+
+- [ ] `FormatRegistry` chỉ còn định dạng ở ADR-0014 mục 2.1 và 2.2; định dạng trung gian dùng nội bộ không hiện cho người dùng
+- [ ] Xoá engine CAD, bản đồ, sách, phụ đề, media, nén, email, chữ ký P7M, dữ liệu, metadata, vector cùng test, gói NuGet, FFmpeg và ExifTool
+- [ ] Đo trước và sau: dòng mã, kích thước gói, thời gian CI; bộ mẫu PDF, scan, Word, Excel cho kết quả không đổi
+
+## Phase TG8d - Scan và ảnh sang Excel
+
+- [ ] Nhận dạng chữ rồi dựng bảng cho PDF scan và ảnh (hiện `PdfOptions.OcrTargets` chưa có `xlsx`); đo trên bộ mẫu scan
+
+## Phase TG8e - Tài liệu, website, phát hành
+
+- [ ] README, website, ảnh chụp, hồ sơ cửa hàng, ghi chú phát hành nêu rõ phần đã bỏ; phiếu `WEB`
+- [ ] Bản nháp phát hành; 👤 ký và Publish
+
 ## Phase chờ bên ngoài (giữ ở TM7b)
 
 - TM7XR: đồng bộ bộ quy ước v10.10.0 khi `tsumind-standards` có tag.
