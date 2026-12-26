@@ -584,6 +584,44 @@ public class PdfSignedLetterTests(EngineFixture fx) : IClassFixture<EngineFixtur
             Behind(states.Elements["/N"]).Elements["/Matrix"] = rotate == 90 ? Reals(document, 0, 1, -1, 0, 0, 0) : Reals(document, 0, -1, 1, 0, 0, 0);
     }
 
+    /// <summary>Written by hand: PDFsharp puts the boxes a page inherits into the page itself.</summary>
+    [Theory]
+    [InlineData("/MediaBox[0 0 595 842]", "")]
+    [InlineData("/MediaBox[0 0 595 842]/CropBox[20 20 575 822]", "")]
+    [InlineData("/CropBox[50 60 575 822]", "/MediaBox[0 0 595 842]")]
+    [InlineData("", "/MediaBox[0 0 595 842]/CropBox[20 20 575 822]")]
+    [InlineData("/MediaBox[0 0 100 100]", "/MediaBox[0 0 595 842]/CropBox[20 20 575 822]")]
+    public void A_stamped_number_stays_on_its_line_whichever_way_the_page_has_its_boxes(string above, string own)
+    {
+        static string Stream(string entries, string content) => $"<<{entries}/Length {content.Length}>>\nstream\n{content}\nendstream";
+        string[] objects =
+        [
+            "<</Type/Catalog/Pages 2 0 R>>",
+            $"<</Type/Pages/Count 1/Kids[3 0 R]{above}>>",
+            $"<</Type/Page/Parent 2 0 R{own}/Resources<</Font<</F1 5 0 R>>>>/Contents 4 0 R/Annots[6 0 R]>>",
+            Stream("", "BT /F1 12 Tf 60 742 Td (No.:) Tj 60 0 Td (/GM-OFF) Tj -60 -40 Td (The office asks every unit to review the list.) Tj ET"),
+            "<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>>",
+            "<</Type/Annot/Subtype/Widget/FT/Sig/F 132/Rect[86 736 118 754]/AP<</N 7 0 R>>>>",
+            Stream("/Type/XObject/Subtype/Form/BBox[0 0 32 18]/Resources<</Font<</F1 5 0 R>>>>", "BT /F1 13 Tf 3 4 Td (125) Tj ET"),
+        ];
+        var pdf = new StringBuilder("%PDF-1.7\n");
+        var places = new List<int>();
+        for (var i = 0; i < objects.Length; i++)
+        {
+            places.Add(pdf.Length);
+            pdf.Append(CultureInfo.InvariantCulture, $"{i + 1} 0 obj\n{objects[i]}\nendobj\n");
+        }
+        var start = pdf.Length;
+        pdf.Append(CultureInfo.InvariantCulture, $"xref\n0 {objects.Length + 1}\n0000000000 65535 f \n");
+        foreach (var place in places)
+            pdf.Append(CultureInfo.InvariantCulture, $"{place:0000000000} 00000 n \n");
+        pdf.Append(CultureInfo.InvariantCulture, $"trailer\n<</Size {objects.Length + 1}/Root 1 0 R>>\nstartxref\n{start}\n%%EOF\n");
+        var path = Path.Combine(fx.NewFolder(), "boxes.pdf");
+        File.WriteAllText(path, pdf.ToString(), Encoding.Latin1);
+
+        Assert.Matches("^No\\.: *125 */GM-OFF$", TextOf(Find(Read(path), "GM-OFF")).Trim());
+    }
+
     [Theory]
     [InlineData(0)]
     [InlineData(90)]

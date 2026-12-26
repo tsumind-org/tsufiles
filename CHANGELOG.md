@@ -14,6 +14,23 @@ repeat; a language without lines shows the English ones):
 - `recommended`: bug fixes. The card shows once per version.
 - `optional`: new features only. No card, the sidebar button only.
 
+## 26.12.2602
+
+<!-- update
+level: required
+vi: Sửa lỗi mất con dấu, chữ ký và liên kết khi chuyển PDF có trang xoay sang Word
+vi: PDF hỏng hoặc bất thường báo lỗi, không còn làm tắt ứng dụng
+-->
+
+### Chi tiết (tiếng Việt)
+
+- PDF có trang lưu xoay ngang (90 hoặc 270 độ) sang Word:
+  - **Con dấu, chữ ký dạng ảnh và liên kết không còn bị mất.** Nếu đã chuyển loại tệp này bằng bản trước, hãy chuyển lại.
+  - Số và ngày văn bản do phần mềm ký số đóng vào là chữ sửa được, như ở trang thường.
+  - Ảnh nằm nghiêng giữ đúng chiều như trên trang.
+- Mở, ghép, nén hoặc chuyển một PDF hỏng hay dựng bất thường nay báo lỗi thay vì tắt cả ứng dụng.
+- PDF có trang rất nhiều chữ chuyển nhanh hơn.
+
 ## 26.12.2601
 
 <!-- update

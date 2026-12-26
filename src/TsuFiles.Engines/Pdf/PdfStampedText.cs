@@ -143,7 +143,8 @@ internal sealed class PdfStampedText(IPdfTokenScanner scanner)
     }
 
     /// <summary>
-    /// A box of a page as the file has it, its own or that of the pages above it, or null when it has none.
+    /// A box of a page as the file has it, or null when it has none. PdfPig takes a /MediaBox from the pages above, but
+    /// not a /CropBox: the small PDF must be cut as PdfPig cuts the page, or the stamped words move off their fields.
     /// <see cref="Page.MediaBox"/> and <see cref="Page.CropBox"/> are the page as shown: turned, scaled and moved to the origin.
     /// </summary>
     private double[]? PageBox(Page page, string name)
@@ -153,7 +154,7 @@ internal sealed class PdfStampedText(IPdfTokenScanner scanner)
         {
             if (Get(dictionary, name) is { } box)
                 return Numbers(box, 4);
-            dictionary = Resolve(Get(dictionary, "Parent")) as DictionaryToken;
+            dictionary = name == "CropBox" ? null : Resolve(Get(dictionary, "Parent")) as DictionaryToken;
         }
         return null;
     }
