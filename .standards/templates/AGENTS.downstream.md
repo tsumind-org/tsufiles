@@ -53,7 +53,7 @@ xuất tại repo `tsumind-standards` theo `.standards/docs/SYNC.md` mục 1.
 - **Website sản phẩm** (`PRODUCT_POLICY.md` 5.1): <`<ten>.tsumind.com` | không áp dụng (thư viện/hạ tầng)>; bố cục khai ở `docs/ARCHITECTURE.md`
 - **Mức phân loại dữ liệu cao nhất**: <D0 | D1 | D2 | D3>
 - **Người liên hệ khi có sự cố**: <tên>
-- **Token nền tảng** (`SECURITY_BASELINE.md` 12.6): <tầng 0: workflow deploy CI + Environment `production` | tầng 1: `~/.config/tsumind/<nen-tang>-<tai-khoan>-<nhom-quyen>.env` | tầng 2: `<repo>-<nền tảng>.env` + lý do>; `account_id`/`project_ref` ghim ở <tệp cấu hình>
+- **Token nền tảng** (`SECURITY_BASELINE.md` 12.6): <tầng 0: workflow deploy CI + Environment `production` | tầng 1: bó `<nen-tang>-<tai-khoan>-<nhom-quyen>` trong kho, qua `tsu-kv` | tầng 2: bó `<repo>-<nen-tang>` + lý do>; `account_id`/`project_ref` ghim ở <tệp cấu hình>
 
 ### B.2. Chạy trong 5 phút
 

@@ -179,7 +179,7 @@ Thao tác lặp mỗi bản phát hành mà không có bước tự động thì
    rồi gửi phiếu cho website chính `tsumind-org/tsumind` (mã sản phẩm, repo, kênh) - phiên đó cấp bí mật riêng bằng `scripts/bi-mat-nang-ban-ke.sh
    --dat <sp> <repo> <kênh,...>` (sinh, đặt secret repo qua stdin TRƯỚC rồi mới đăng ký băm ở máy chủ - mục máy chủ có hiệu lực thì bí mật chung thôi nâng được sản phẩm đó; `--xoay` khi cần xoay); cuối cùng `--kiem` (chỉ
    đọc, kiểm CHỈ bằng tên) ĐẠT. Script từ chối `VERSIONS_RAISE_TOKEN` chung; tự đặt chỉ với `TSU_VERSIONS_TOKEN`/`VERSIONS_RAISE_SECRET`
-   từ tệp riêng sản phẩm `~/.config/tsumind/versions-raise-<sp>.env`. Repo mới cần kênh tự nâng ⇒ phiếu cho tsumind.
+   từ bó riêng sản phẩm `versions-raise-<sp>` trong kho (`tsu-kv chay`, ADR-0058). Repo mới cần kênh tự nâng ⇒ phiếu cho tsumind.
 6. **Kiểm sau phát hành** (`MUST`, tự động từ v2.11.0, HD-0211): job `nang-latest` chạy tiếp `nang-ban-ke.py --kiem-sau --version <V>`
    (đọc bản kê công khai, thử lại khi CDN chưa làm mới; chưa thấy `latest` kênh `github` >= V ⇒ mở Issue như khi nâng lỗi). Rà định kỳ
    `gh-ra-quet.sh` tính **VI PHẠM** khi Release chính thức mới nhất cao hơn `latest` của bản kê quá 24 giờ (kể cả bản kê chưa có sản phẩm).

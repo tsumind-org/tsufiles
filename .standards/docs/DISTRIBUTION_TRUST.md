@@ -72,6 +72,11 @@ cho tới khi có Apple Developer Program:
 
 1. **Google Play là kênh chính.** Phát hành **AAB**, bật **Play App Signing**, khoá upload giữ ngoài repo (bí mật CI).
    `targetSdkVersion` theo mức Play yêu cầu tại thời điểm nộp (đo lại mỗi lần - Play nâng mức hằng năm).
+   **App mới có BA khoá ký** (từ `v13.161.2`, đọc 26/12/2026 ở
+   [trang trợ giúp của Google](https://support.google.com/googleplay/android-developer/answer/9842756)): Google mặc định bật chữ ký lai, hai khoá cho máy Android 17 trở lên,
+   một khoá cho máy đời cũ, và chỉ sinh khoá sau khi nhận gói đầu. App tự kiểm chữ ký, `assetlinks.json` và mọi dịch vụ đăng ký vân tay `MUST` khai **đủ**
+   vân tay ở khối "Khoá ký ứng dụng" của Play Console; thiếu một khoá là khoá app của người dùng. Chưa có vân tay thì bản Play để trống danh sách, không
+   điền khoá upload. Thứ tự làm mẫu: `app-la-ban`, `docs/store/huong-dan-play-console.md` mục B2.
 2. **Xác minh nhà phát triển Android:** từ 30/09/2026 thiết bị được chứng nhận ở Brazil, Indonesia, Singapore, Thái Lan
    chỉ cài app của nhà phát triển đã đăng ký; mở rộng toàn cầu dự kiến 2027. Mọi package name của TsuMIND - kể cả app chỉ
    phát hành APK ngoài Play - `MUST` được đăng ký trong Play Console / Android Developer Console cùng chứng chỉ ký của

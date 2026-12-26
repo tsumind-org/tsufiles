@@ -20,7 +20,7 @@
   <apps:property name='shouldAlwaysMarkAsImportant' value="true"/>
 </entry>
 <entry><category term='filter'></category><title>Mail Filter</title><content></content>
-  <apps:property name='to' value="{contact@tsumind.com support@tsumind.com hello@tsumind.com contact@tsudev.com conduct@tsudev.com pkg@tsudev.com tsufiles-donut@tsudev.com ban@tsudev.com ptsam@tsudev.com}"/>
+  <apps:property name='to' value="{contact@tsumind.com contact@tsudev.com conduct@tsudev.com pkg@tsudev.com tsufiles-donut@tsudev.com ban@tsudev.com ptsam@tsudev.com}"/>
   <apps:property name='label' value="TsuMIND/Liên hệ"/>
   <apps:property name='shouldNeverSpam' value="true"/>
 </entry>
