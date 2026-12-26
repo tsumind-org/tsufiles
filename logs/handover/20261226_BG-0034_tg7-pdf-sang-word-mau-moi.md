@@ -3,7 +3,7 @@
 - **Mã phiếu**: BG-0034
 - **Từ**: phiên agent tsufiles 26/12/2026 - **Đến**: phiên agent tsufiles kế tiếp
 - **Thời điểm**: 26/12/2026
-- **Trạng thái**: ĐANG LÀM (chờ chủ dự án ký bản nháp)
+- **Trạng thái**: HOÀN THÀNH
 - **Nhánh git**: không có nhánh làm dở; mở nhánh mới từ `main`
 
 Chủ dự án yêu cầu 26/12: phiên kế làm liên tục các task/Phase tiếp theo cho đến khi hoàn thành (quy ước `AGENT_PROTOCOL.md` mục 4.5). Chỉ dừng khi
@@ -81,4 +81,5 @@ Các bước:
 ## 7. Kết quả xử lý (agent nhận điền sau khi thực hiện)
 
 - **26/12/2026**: TG7 xong (#423): 11/11 mẫu đúng số trang. R11 (#424): rà độc lập hai lượt, lượt 1 tìm 2 lỗi chặn, đã sửa; thẻ `v26.12.2601`, bản nháp kiểm ĐẠT.
-- **Còn**: 👤 ký 2 tệp SHA256SUMS rồi Publish; 👤 cho phép cài thử gói menu Explorer Windows 11.
+- **26/12/2026**: chủ dự án đã ký, bản `26.12.2601` đã phát hành, thử cập nhật thật ĐẠT.
+- **Còn (theo dõi ở PLAN R11)**: 👤 cho phép cài thử gói menu Explorer Windows 11.

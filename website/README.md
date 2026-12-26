@@ -43,10 +43,9 @@ npm run check:theme  # nút đổi giao diện trong Chromium, với CSP của p
 - **Tầng 0 - CI (đích)**: job "Deploy production" của `.github/workflows/website.yml` chạy khi gộp vào `main`, dùng secret
   `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID` của Environment `production` (chủ dự án tạo token CI riêng, giới hạn
   Environment chỉ nhánh `main`). Chưa có secret thì job bỏ qua, không đỏ.
-- **Tầng 1 - máy agent**: `tools/deploy-website.sh` đọc `~/.config/tsumind/cloudflare-tsumind-workers.env` (Account API token
-  nhóm `workers`: Workers Scripts Edit + Workers Routes Edit, Zone Read trên `tsumind.com`, `tsudev.com`). Script kiểm
+- **Tầng 1 - máy agent**: `tools/deploy-website.sh` tự lấy bó `cloudflare-tsumind-workers` trong kho qua `tsu-kv` (ADR-0058; nhóm `workers`: Workers Scripts Edit + Workers Routes Edit, Zone Read trên `tsumind.com`, `tsudev.com`). Script kiểm
   `account_id` ghim trong `wrangler.jsonc`, kiểm quyền bằng lệnh chỉ đọc (`--kiem`), build, `wrangler deploy`, rồi `curl`
-  mọi host trong `routes`. Từ chối `~/.config/tsumind/cloudflare.env` (token hạ tầng). Token nhóm `pages` không đủ (Worker).
+  mọi host trong `routes`. Không đọc tệp token trên máy. Token nhóm `pages` không đủ (Worker).
 - Không dùng `npm run deploy` trực tiếp hay phiên `wrangler login` chung.
 
 Đổi tên Worker `tsudev-files` -> `tsufiles` (13/11/2026, ADR-0003 mục 7) - làm MỘT lần, theo thứ tự:

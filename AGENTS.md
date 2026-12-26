@@ -47,9 +47,9 @@ xuất tại repo `tsumind-standards` theo `.standards/docs/SYNC.md` mục 1.
   `docs/vi/PHAT-TRIEN.md`
 - **Website sản phẩm** (`PRODUCT_POLICY.md` 5.1): `files.tsumind.com` (`website/`); bố cục khai ở `docs/ARCHITECTURE.md`
 - **Token nền tảng** (`SECURITY_BASELINE.md` 12.6, ADR-0003, phiếu TK1-ADR3): tầng 0 job "Deploy production" của
-  `.github/workflows/website.yml` (PR riêng chờ code owner) + secret Environment `production` (👤 chưa có); tầng 1 Cloudflare
-  `~/.config/tsumind/cloudflare-tsumind-workers.env` (Workers Scripts/Routes Edit - website là Worker, nhóm `pages` không đủ;
-  👤 chưa có) qua `tools/deploy-website.sh`; VirusTotal `virustotal.env` tầng 1 (một khoá theo tài khoản, chỉ quét) - CI
+  `.github/workflows/website.yml` + secret Environment `production`; tầng 1 Cloudflare: bó `cloudflare-tsumind-workers` trong kho
+  (Workers Scripts/Routes Edit - website là Worker, nhóm `pages` không đủ), `tools/deploy-website.sh` tự lấy qua `tsu-kv`
+  (ADR-0058, HD-0286), không đọc tệp token trên máy; VirusTotal `virustotal.env` tầng 1 (một khoá theo tài khoản, chỉ quét) - CI
   dùng secret repo `VT_API_KEY`. Không tầng 2 (Worker/route không cô lập theo dự án, không tài khoản khách, website không
   giữ dữ liệu cá nhân). CẤM `cloudflare.env` (hạ tầng). `account_id` ghim ở `website/wrangler.jsonc`. Khoá ký
   `tsufiles-khoa-*.env` ngoài phạm vi ADR-0003
