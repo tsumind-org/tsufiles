@@ -149,7 +149,7 @@ public class SizeLimitTests
     {
         using var dir = new TempDir();
         var tiny = dir.File("tiny.jpg", "x");
-        var preset = BuiltInData.CreatePresets().Single(p => p.Id == "compress-image").Clone();
+        var preset = new Preset { TargetFormat = BuiltInData.SameAsSource, Image = { MaxCompression = true }, Output = { FileNamePattern = "{name}_compressed", OnlyIfSmaller = true } };
         preset.Image.MinSizeMb = 0.0001; // 100 bytes
         await using var queue = new JobQueue(new ConverterCatalog([new FakeConverter("magick", new ConversionEdge("jpg", "jpg"))]));
         var job = new ConversionJob([tiny], preset, "JPG");

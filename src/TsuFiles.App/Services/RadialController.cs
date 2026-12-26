@@ -7,8 +7,7 @@
 // Files from a web browser (a picture, a link to a PDF) stand as placeholder paths named like the files will be, so the
 // donut shows their slices at once; they are saved when the conversion starts (WebDrop, ConversionService).
 // Click mode (keyboard shortcut, context menu, drop zone):
-//   files are known up front → donut appears activated → click a slice to convert, right-click to edit,
-//   Esc / click outside closes.
+//   files are known up front → donut appears activated → click a slice to convert, Esc / click outside closes.
 // The flip key (Tab) and the mouse wheel flip the open donut to its other face (DonutMenu.Flip.cs): in click mode the
 // focused window gets them, in drag mode (no focus during an OS drag) the global hook reports them while the donut
 // shows files.
@@ -37,7 +36,6 @@ public sealed class RadialController(
     RadialViewModel viewModel,
     ConversionService conversions,
     WindowService windows,
-    UserDataStore store,
     IPlatformServices platform,
     TriggerService triggers,
     ILogger<RadialController> log)
@@ -51,7 +49,6 @@ public sealed class RadialController(
     private RadialWindow? _window;
     private bool _visible;
     private bool _dropped;
-    private bool _editing;
     private JobViewModel? _progressJob;   // job currently shown by the ring (null once finished / handed off)
     private JobViewModel? _lastRingJob;   // for "click the ✓ to open the folder"
     private IDisposable? _handOffTimer;
@@ -108,7 +105,6 @@ public sealed class RadialController(
         _keepOrder = false;
         _onJob = null;
         viewModel.ResetForDrag();
-        window.DonutControl.AllowContextEdit = false;
         PlaceAndShow(window, x, y, activate: false);
         WatchFlipKey();
 
@@ -162,7 +158,6 @@ public sealed class RadialController(
         _converted = false;
         viewModel.Load(files, clickMode: true);
         viewModel.FitToThisDonut();
-        window.DonutControl.AllowContextEdit = true;
         // Set the initial pose before showing the reused window, avoiding a fully-open flash.
         window.DonutControl.PlayOpenAnimation();
         PlaceAndShow(window, x, y, activate: true);
@@ -341,7 +336,7 @@ public sealed class RadialController(
         };
         window.Deactivated += (_, _) =>
         {
-            if (!viewModel.IsClickMode || _editing)
+            if (!viewModel.IsClickMode)
                 return;
             if (_grace.Forgives())
             {
@@ -372,8 +367,6 @@ public sealed class RadialController(
         donut.SegmentInvoked += (_, index) => Convert(index, -1, viewModel.Files, TakeWeb());
         donut.SubSegmentInvoked += (_, hit) => Convert(hit.Group, hit.Sub, viewModel.Files, TakeWeb());
         donut.CenterInvoked += (_, _) => Close();
-        donut.SegmentContextRequested += async (_, index) => await EditPresetAsync(index);
-        donut.SubSegmentContextRequested += async (_, hit) => await EditPresetAsync(hit.Group, hit.Sub);
         donut.ProgressCancelRequested += (_, _) => _progressJob?.CancelCommand.Execute(null);
         donut.ProgressClicked += (_, _) =>
         {
@@ -405,35 +398,12 @@ public sealed class RadialController(
             return;
         }
 
-        if (preset.IsTool && !preset.IsCopyToFolder)
-        {
-            log.LogInformation("Opening {Preset} for {Count} file(s)", preset.Id, sources.Count);
-            var near = _window?.Position;
-            KeepKeyboard(); // for the tool's window
-            Close(animate: false);
-            if (web is null)
-                windows.ShowTool(sources, preset, near);
-            else
-                _ = ShowToolForBrowserFilesAsync(web, preset, near);
-            return;
-        }
-
         // Merged PDFs, joined clips, slideshows and merged pictures follow the order the user picks.
         if ((preset.TargetFormat == "pdf" && preset.Pdf.MergeIntoSingle || preset.JoinsIntoOneMedia || preset.JoinsImages) && sources.Count > 1)
         {
             KeepKeyboard(); // for the order window
             Close(animate: false);
             _ = MergeInOrderAsync(sources, preset.Clone(), web, _toClipboard, _keepOrder);
-            return;
-        }
-
-        // "Ask every time" for the pages (#981): a small window per PDF first, then the save dialog when that asks too; the
-        // toast shows the jobs, the donut has closed for the window.
-        if (AskedPages.Asks(preset) && sources.Any(AskedPages.IsPdf))
-        {
-            KeepKeyboard(); // for the pages window
-            Close(animate: false);
-            _ = AskPagesThenConvertAsync(sources, preset, web, _toClipboard, _onJob);
             return;
         }
 
@@ -472,8 +442,6 @@ public sealed class RadialController(
             var ordered = keepOrder && !preset.JoinsImages
                 ? files
                 : await windows.ChooseMergeOrderAsync(files, preset, keepOrder);
-            if (ordered is not null && preset.JoinsImages)
-                RememberMergeLayout(preset);
             if (ordered is not null && preset.Output.AskEveryTime && web is null)
                 await AskThenConvertAsync(ordered, preset, toClipboard, null, onJob);
             else if (ordered is not null)
@@ -494,112 +462,6 @@ public sealed class RadialController(
         }
     }
 
-    /// <summary>
-    /// "Merge images": the layout chosen in the merge order window (<paramref name="chosen"/>, a copy of the preset)
-    /// goes into the preset as saved, so the window opens with it next time.
-    /// </summary>
-    private void RememberMergeLayout(Preset chosen)
-    {
-        if (store.FindPreset(chosen.Id) is not { JoinsImages: true } saved)
-            return;
-        var image = saved.Image;
-        if (image.JoinDirection == chosen.Image.JoinDirection && image.JoinFit == chosen.Image.JoinFit
-            && image.JoinGap == chosen.Image.JoinGap && image.JoinBackground == chosen.Image.JoinBackground)
-            return;
-        image.JoinDirection = chosen.Image.JoinDirection;
-        image.JoinFit = chosen.Image.JoinFit;
-        image.JoinGap = chosen.Image.JoinGap;
-        image.JoinBackground = chosen.Image.JoinBackground;
-        try
-        {
-            store.SaveLibrary();
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            log.LogWarning(ex, "Could not remember the layout of merged pictures");
-        }
-    }
-
-    /// <summary>
-    /// "Choose pages" (#981): one window per PDF, in the order dropped, each with its own page count, so two PDFs can
-    /// give two different chapters. Cancelling any of them starts nothing. PDFs given the same pages convert as one
-    /// job; other files dropped with them convert as the preset says. Files from a browser are saved first, as for a
-    /// tool: the window counts the pages of the PDF itself.
-    /// </summary>
-    private async Task AskPagesThenConvertAsync(IReadOnlyList<string> files, Preset preset, WebDrop? web, bool toClipboard,
-        Action<ConversionJob>? onJob)
-    {
-        try
-        {
-            if (web is not null)
-            {
-                var drop = web;
-                web = null; // saving it disposes it
-                files = await conversions.SaveBrowserFilesAsync(drop, (placeholder, ex) =>
-                    log.LogWarning(ex, "Saving {File} from a browser for {Preset} failed", Path.GetFileName(placeholder), preset.Id));
-            }
-            var pdfs = files.Where(AskedPages.IsPdf).ToList();
-            var chosen = new List<(string File, PageChoice Choice)>();
-            var asked = preset;
-            for (var i = 0; i < pdfs.Count; i++)
-            {
-                if (await windows.AskPagesAsync(pdfs[i], asked, i, pdfs.Count) is not { } choice)
-                {
-                    log.LogInformation("Choosing the pages for {Preset} was cancelled; nothing converts", preset.Id);
-                    return;
-                }
-                chosen.Add((pdfs[i], choice));
-                // The next PDF's window starts with this one's choice of one PDF or one file per page.
-                asked = AskedPages.Apply(preset, preset.Pdf.PageRange, choice.SplitPages);
-            }
-            if (chosen.Count == 0)
-                return;
-            RememberSplitChoice(preset, chosen[^1].Choice);
-
-            var runs = new List<(IReadOnlyList<string> Files, Preset Preset)>();
-            var others = files.Where(file => !AskedPages.IsPdf(file)).ToList();
-            if (others.Count > 0)
-                runs.Add((others, preset));
-            runs.AddRange(chosen.GroupBy(c => c.Choice).Select(group =>
-                ((IReadOnlyList<string>)[.. group.Select(c => c.File)], AskedPages.Apply(preset, group.Key.Range, group.Key.SplitPages))));
-            log.LogInformation("Converting {Count} PDF(s) with preset {Preset} on the pages chosen", pdfs.Count, preset.Id);
-            foreach (var (runFiles, runPreset) in runs)
-            {
-                if (runPreset.Output.AskEveryTime)
-                    await AskThenConvertAsync(runFiles, runPreset, toClipboard, null, onJob);
-                else if (conversions.Start(runFiles, runPreset, toClipboard: toClipboard) is { } job)
-                    onJob?.Invoke(job.Job);
-            }
-        }
-        catch (Exception ex) when (ex is not OutOfMemoryException)
-        {
-            log.LogError(ex, "Could not convert on the pages chosen");
-        }
-        finally
-        {
-            web?.Dispose();
-        }
-    }
-
-    /// <summary>
-    /// "Choose pages": one PDF or one file per page, as chosen last (<paramref name="chosen"/>), goes into the preset as
-    /// saved, so the window starts with it next time (as "Merge images" keeps its layout). The range is not kept.
-    /// </summary>
-    private void RememberSplitChoice(Preset preset, PageChoice chosen)
-    {
-        if (!AskedPages.OffersSplit(preset) || store.FindPreset(preset.Id) is not { } saved || saved.Pdf.SplitPages == chosen.SplitPages)
-            return;
-        saved.Pdf.SplitPages = chosen.SplitPages;
-        try
-        {
-            store.SaveLibrary();
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            log.LogWarning(ex, "Could not remember one PDF or one file per page");
-        }
-    }
-
     private async Task AskThenConvertAsync(IReadOnlyList<string> sources, Preset preset, bool toClipboard, WebDrop? web = null,
         Action<ConversionJob>? onJob = null)
     {
@@ -615,15 +477,6 @@ public sealed class RadialController(
         {
             log.LogError(ex, "Could not ask where to save");
         }
-    }
-
-    /// <summary>A tool (crop, clip) on files from a browser: they are saved first, then it opens on them.</summary>
-    private async Task ShowToolForBrowserFilesAsync(WebDrop web, TsuFiles.Core.Presets.Preset preset, PixelPoint? near)
-    {
-        var files = await conversions.SaveBrowserFilesAsync(web, (placeholder, ex) =>
-            log.LogWarning(ex, "Saving {File} from a browser for {Preset} failed", Path.GetFileName(placeholder), preset.Id));
-        if (files.Count > 0)
-            windows.ShowTool(files, preset, near);
     }
 
     /// <summary>
@@ -708,29 +561,6 @@ public sealed class RadialController(
         WatchFlipKey();
         _window?.DonutControl.CollapseGroup();
         _window?.Hide();
-    }
-
-    /// <summary>Edits the preset of slice <paramref name="index"/>, or of slice <paramref name="sub"/> of its group's ring.</summary>
-    private async Task EditPresetAsync(int index, int sub = -1)
-    {
-        if (_window is null || viewModel.PresetShownAt(index, sub) is not { } preset)
-            return;
-        _editing = true;
-        try
-        {
-            if (await windows.EditPresetAsync(preset, _window,
-                folderInput: viewModel.Files.Count > 0 && viewModel.Files.All(Directory.Exists)))
-            {
-                store.SaveLibrary();
-                viewModel.Load(viewModel.Files, viewModel.IsClickMode, viewModel.IsBackFace);
-            }
-        }
-        finally
-        {
-            _editing = false;
-        }
-        if (_visible)
-            _window.Activate();
     }
 
     /// <summary>

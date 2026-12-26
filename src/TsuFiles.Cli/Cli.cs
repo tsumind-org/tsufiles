@@ -396,9 +396,11 @@ internal static class Cli
             var installed = host.Catalog.CreatePlanner();
             var optional = new OptionalEngineRoutes(host.Catalog);
             var targets = FormatRegistry.Known.Where(t => t.Writable && t.Id != from.Id).ToList();
-            var now = targets.Where(t => installed.CanConvert(from.Id, t.Id)).Select(t => t.Id).ToList();
+            // A picture going to Word or text takes the recognition of its text, as the conversion will.
+            bool Recognizes(FileFormat target) => new Preset { TargetFormat = target.Id }.RecognizesTextOf(from.Id);
+            var now = targets.Where(t => installed.CanConvert(from.Id, t.Id, ocr: Recognizes(t))).Select(t => t.Id).ToList();
             var later = targets.Where(t => !now.Contains(t.Id)
-                && optional.MissingPackages(new RouteRequest(from.Id, t.Id)) is not null).Select(t => t.Id).ToList();
+                && optional.MissingPackages(new RouteRequest(from.Id, t.Id, Ocr: Recognizes(t))) is not null).Select(t => t.Id).ToList();
             if (options.Json)
             {
                 WriteJsonDocument(output, json =>

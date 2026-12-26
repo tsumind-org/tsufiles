@@ -406,10 +406,10 @@ public class RecentConversionTests
         TestServices.EnsureInitialized("en");
         var loc = AppHost.Get<ILocalizer>();
         var platform = new OpeningPlatform(false);
-        var builtIn = Entry([], "长图");
-        builtIn.PresetNameKey = "preset.long_image";
-        Assert.Equal(loc["preset.long_image"], new HistoryItemViewModel(builtIn, loc, platform).Title);
-        Assert.NotEqual("长图", loc["preset.long_image"]);
+        var builtIn = Entry([], "合并 PDF");
+        builtIn.PresetNameKey = "preset.merge_pdf";
+        Assert.Equal(loc["preset.merge_pdf"], new HistoryItemViewModel(builtIn, loc, platform).Title);
+        Assert.NotEqual("合并 PDF", loc["preset.merge_pdf"]);
 
         // The user's own name, an older entry and a key TsuFiles no longer has keep the saved name.
         Assert.Equal("My PNG", new HistoryItemViewModel(Entry([], "My PNG"), loc, platform).Title);

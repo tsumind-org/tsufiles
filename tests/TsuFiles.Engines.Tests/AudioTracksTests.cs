@@ -89,7 +89,7 @@ public class AudioTracksTests(EngineFixture fx) : IClassFixture<EngineFixture>
         ], TimeSpan.FromMinutes(2), CancellationToken.None);
         Assert.True(made.ExitCode == 0, made.StandardError);
 
-        var job = await fx.ConvertAsync([film], BuiltInData.CreatePresets().Single(p => p.Id == "mp4-720"));
+        var job = await fx.ConvertAsync([film], new Preset { TargetFormat = "mp4", Media = { MaxHeight = 720, Quality = MediaQuality.Small }, Output = { FileNamePattern = "{name}_720p" } });
 
         Assert.True(job.State == JobState.Completed, string.Join("; ", job.Files.Select(f => $"{f.ErrorKey} {f.ErrorDetail}")));
         var probe = await ProcessRunner.RunAsync(Tools.Value.Ffprobe,

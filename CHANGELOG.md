@@ -14,6 +14,18 @@ repeat; a language without lines shows the English ones):
 - `recommended`: bug fixes. The card shows once per version.
 - `optional`: new features only. No card, the sidebar button only.
 
+## Chưa phát hành
+
+### Chi tiết (tiếng Việt)
+
+TsuFiles tập trung vào một việc: chuyển đổi đúng Word, Excel, PDF, PDF scan và ảnh sang Word, Excel hoặc PDF.
+
+- **Vòng chọn gọn hơn**: mỗi loại tệp chỉ còn các đích cần dùng (Word, Excel, PDF, PDF tìm kiếm được, Gộp thành một PDF).
+- **Ảnh chụp, ảnh scan sang Word và Excel luôn nhận dạng chữ**, không còn ra tệp Word chỉ chứa một tấm ảnh. Cần cài Tesseract ở trang Công cụ chuyển đổi.
+- **Cửa sổ chính còn bốn trang**: Trang chủ, Cài đặt, Công cụ chuyển đổi, Giới thiệu. Theo dõi thư mục và chọn giao diện sáng, tối nằm trong Cài đặt.
+- **Đã bỏ**: cắt, che, chú thích và sửa ảnh; cắt video; sửa metadata; sửa trang PDF; chỉnh trang in bảng tính; preset và vòng chọn tự tạo; chia sẻ với điện thoại; đổi phím tắt và màu giao diện.
+- Khi cập nhật: lịch sử và nơi lưu tệp giữ nguyên. Giao diện về kiểu mặc định, vẫn giữ sáng hoặc tối đã chọn. Preset tự tạo không dùng được nữa, tệp cũ vẫn còn trên máy. Thư mục đang theo dõi bằng preset đã bỏ, hoặc preset có đặt mật khẩu PDF, sẽ bị tắt cho tới khi chọn đích mới. TsuFiles không còn đặt mật khẩu cho PDF.
+
 ## 26.12.2602
 
 <!-- update

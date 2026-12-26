@@ -11,8 +11,6 @@ namespace TsuFiles.Core.Tests;
 
 public class ImageEditToolTests
 {
-    private static Preset Tool() => BuiltInData.ImageEditPresets().Single();
-
     [Theory]
     [InlineData(3.5, SizeUnit.Centimetres, 300, 413)]
     [InlineData(45, SizeUnit.Millimetres, 300, 531)]

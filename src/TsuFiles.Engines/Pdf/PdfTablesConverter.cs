@@ -10,7 +10,8 @@
 // - "36.000" is thirty-six thousand in a Vietnamese table and thirty-six in an English one. The other numbers of the
 //   document tell ("1.800.000", "1.234,5" or "1,234.50"); where none does, it stays text: read as a decimal, a price of
 //   36.000 đồng came out as the number 36 (TG7).
-// - A PDF without such a table (or a scan, which has no text) fails with a message instead of an empty workbook.
+// - A scan or a picture is recognized first (PdfOptions.Ocr); its tables are the ones drawn on the page (TG8d).
+// - A PDF without such a table fails with a message instead of an empty workbook.
 //   Tables aligned by white space only aren't found, as in PDF → DOCX.
 
 using System.Globalization;
@@ -46,7 +47,11 @@ public sealed partial class PdfTablesConverter : IConverter
     public Task<IReadOnlyList<string>> ConvertAsync(ConversionStep step, IProgress<double>? progress, CancellationToken cancellationToken) =>
         Task.Run<IReadOnlyList<string>>(() =>
         {
-            var document = PdfDocumentReader.Read(step.InputPath, Path.Combine(step.WorkDirectory, $"media-{Guid.NewGuid():N}"));
+            var media = Path.Combine(step.WorkDirectory, $"media-{Guid.NewGuid():N}");
+            // A recognized scan: its words are in the layer Tesseract added, its tables in the pixels of the page.
+            var document = step.Preset.Pdf.Ocr
+                ? PdfDocumentReader.ReadWithOcrLayer(step.InputPath, media, layout: true)
+                : PdfDocumentReader.Read(step.InputPath, media);
             cancellationToken.ThrowIfCancellationRequested();
             progress?.Report(0.7);
             var book = Build(document);
@@ -89,7 +94,8 @@ public sealed partial class PdfTablesConverter : IConverter
                 }
                 else if (block is HTable table && table.Rows.Count > 0)
                 {
-                    items.Add((new Placed(table, page), page));
+                    // The letterhead and the signature block of a recognized scan are text, not tables.
+                    items.Add((table.Layout ? null : new Placed(table, page), page));
                 }
             }
         }

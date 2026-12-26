@@ -42,43 +42,41 @@ public class SelectionGuardTests
         Pump();
     }
 
-    private static Point Middle(Control control, Visual to) =>
-        control.TranslatePoint(new Point(control.Bounds.Width / 2, control.Bounds.Height / 2), to)!.Value;
-
-    private static (Window Window, TriggerGestureViewModel Gesture, ComboBox Kind) ShowTriggers()
+    /// <summary>The Settings page and its list of looks (light, dark, as the system).</summary>
+    private static (Window Window, GeneralPageViewModel Page, ComboBox Mode) ShowSettings()
     {
         TestServices.EnsureInitialized("en");
-        var vm = new TriggersPageViewModel(AppHost.Get<UserDataStore>(), AppHost.Get<ILocalizer>());
-        var window = new Window { Content = new TriggersPage { DataContext = vm }, Width = 900, Height = 900 };
+        var page = Microsoft.Extensions.DependencyInjection.ActivatorUtilities.CreateInstance<GeneralPageViewModel>(AppHost.Services);
+        var window = new Window { Width = 900, Height = 700, Content = new Views.Pages.GeneralPage { DataContext = page } };
         window.Show();
         Pump();
-        var gesture = vm.Gestures[0];
-        var kind = window.GetVisualDescendants().OfType<ComboBox>().First(c => ReferenceEquals(c.ItemsSource, gesture.Kinds));
-        return (window, gesture, kind);
+        return (window, page, window.GetVisualDescendants().OfType<ComboBox>().First(c => ReferenceEquals(c.ItemsSource, page.ThemeModes)));
     }
+
+    private static Point Middle(Control control, Visual to) =>
+        control.TranslatePoint(new Point(control.Bounds.Width / 2, control.Bounds.Height / 2), to)!.Value;
 
     [AvaloniaFact]
     public void Ctrl_space_twice_on_a_combo_box_keeps_its_choice()
     {
-        var (window, gesture, kind) = ShowTriggers();
+        var (window, page, mode) = ShowSettings();
         try
         {
-            var before = gesture.Kind;
+            var before = page.ThemeMode;
             var changes = 0;
-            kind.SelectionChanged += (_, _) => changes++;
-            Assert.True(kind.Focus(NavigationMethod.Tab));
+            mode.SelectionChanged += (_, _) => changes++;
+            Assert.True(mode.Focus(NavigationMethod.Tab));
 
             CtrlSpace(window); // opens the drop-down on the selected item
             CtrlSpace(window); // picks that item again: used to clear the selection
             CtrlSpace(window);
             CtrlSpace(window);
 
-            Assert.Same(before, gesture.Kind);
-            Assert.Same(before, kind.SelectedItem);
+            Assert.Same(before, page.ThemeMode);
+            Assert.Same(before, mode.SelectedItem);
             Assert.Equal(0, changes); // never cleared, not just put back
-            Assert.False(kind.IsDropDownOpen);
-            Assert.Equal(before.Value, gesture.Gesture.Kind);
-            Assert.Empty(DataValidationErrors.GetErrors(kind) ?? []);
+            Assert.False(mode.IsDropDownOpen);
+            Assert.Empty(DataValidationErrors.GetErrors(mode) ?? []);
         }
         finally
         {
@@ -89,25 +87,25 @@ public class SelectionGuardTests
     [AvaloniaFact]
     public void Ctrl_clicking_the_selected_item_of_an_open_combo_box_keeps_it_and_closes_the_drop_down()
     {
-        var (window, gesture, kind) = ShowTriggers();
+        var (window, page, mode) = ShowSettings();
         try
         {
-            var before = gesture.Kind;
-            kind.IsDropDownOpen = true;
+            var before = page.ThemeMode;
+            mode.IsDropDownOpen = true;
             Pump();
             var changes = 0;
-            kind.SelectionChanged += (_, _) => changes++;
-            var item = (ComboBoxItem)kind.ContainerFromItem(before)!;
+            mode.SelectionChanged += (_, _) => changes++;
+            var item = (ComboBoxItem)mode.ContainerFromItem(before)!;
             var root = TopLevel.GetTopLevel(item)!;
             var at = Middle(item, root);
             root.MouseDown(at, MouseButton.Left, Toggle(root));
             root.MouseUp(at, MouseButton.Left, Toggle(root));
             Pump();
 
-            Assert.Same(before, gesture.Kind);
-            Assert.Same(before, kind.SelectedItem);
+            Assert.Same(before, page.ThemeMode);
+            Assert.Same(before, mode.SelectedItem);
             Assert.Equal(0, changes);
-            Assert.False(kind.IsDropDownOpen);
+            Assert.False(mode.IsDropDownOpen);
         }
         finally
         {
@@ -118,16 +116,16 @@ public class SelectionGuardTests
     [AvaloniaFact]
     public void A_combo_box_cleared_anyway_shows_its_choice_again()
     {
-        var (window, gesture, kind) = ShowTriggers();
+        var (window, page, mode) = ShowSettings();
         try
         {
-            var before = gesture.Kind;
-            kind.SelectedItem = null; // e.g. an Avalonia path the guard does not know
+            var before = page.ThemeMode;
+            mode.SelectedItem = null; // e.g. an Avalonia path the guard does not know
             Pump();
 
-            Assert.Same(before, gesture.Kind);
-            Assert.Same(before, kind.SelectedItem);
-            Assert.Empty(DataValidationErrors.GetErrors(kind) ?? []);
+            Assert.Same(before, page.ThemeMode);
+            Assert.Same(before, mode.SelectedItem);
+            Assert.Empty(DataValidationErrors.GetErrors(mode) ?? []);
         }
         finally
         {
@@ -198,46 +196,14 @@ public class SelectionGuardTests
     {
         TestServices.EnsureInitialized("en");
         var loc = AppHost.Get<ILocalizer>();
-        var store = AppHost.Get<UserDataStore>();
-
-        var gesture = new TriggerGestureViewModel(new TriggerGesture { Button = TriggerMouseButton.Left }, loc, () => { });
-        AssertKeeps(gesture, nameof(gesture.Kind), () => gesture.Kind, v => gesture.Kind = v);
-        AssertKeeps(gesture, nameof(gesture.Button), () => gesture.Button, v => gesture.Button = v);
-        AssertKeeps(gesture, nameof(gesture.Scope), () => gesture.Scope, v => gesture.Scope = v);
-
-        var theme = new ThemePageViewModel(store, loc, AppHost.Get<IPlatformServices>());
-        AssertKeeps(theme, nameof(theme.Mode), () => theme.Mode, v => theme.Mode = v);
 
         var general = ActivatorUtilitiesCreate<GeneralPageViewModel>();
         AssertKeeps(general, nameof(general.DefaultLocation), () => general.DefaultLocation, v => general.DefaultLocation = v);
-
-        var editor = new PresetEditorViewModel(store.FindPreset("to-png")!, loc);
-        AssertKeeps(editor, nameof(editor.Target), () => editor.Target, v => editor.Target = v);
-        AssertKeeps(editor, nameof(editor.Resize), () => editor.Resize, v => editor.Resize = v);
-        AssertKeeps(editor, nameof(editor.Rotation), () => editor.Rotation, v => editor.Rotation = v);
-        AssertKeeps(editor, nameof(editor.Flip), () => editor.Flip, v => editor.Flip = v);
-        AssertKeeps(editor, nameof(editor.PageSize), () => editor.PageSize, v => editor.PageSize = v);
-        AssertKeeps(editor, nameof(editor.Location), () => editor.Location, v => editor.Location = v);
-        AssertKeeps(editor, nameof(editor.Conflict), () => editor.Conflict, v => editor.Conflict = v);
-        AssertKeeps(editor, nameof(editor.TiffCompression), () => editor.TiffCompression, v => editor.TiffCompression = v);
-        AssertKeeps(editor, nameof(editor.MediaQuality), () => editor.MediaQuality, v => editor.MediaQuality = v);
-        AssertKeeps(editor, nameof(editor.MaxHeight), () => editor.MaxHeight, v => editor.MaxHeight = v);
-        AssertKeeps(editor, nameof(editor.AudioBitrate), () => editor.AudioBitrate, v => editor.AudioBitrate = v);
-        AssertKeeps(editor, nameof(editor.AudioChannels), () => editor.AudioChannels, v => editor.AudioChannels = v);
-        AssertKeeps(editor, nameof(editor.SampleRate), () => editor.SampleRate, v => editor.SampleRate = v);
-        AssertKeeps(editor, nameof(editor.WavFormat), () => editor.WavFormat, v => editor.WavFormat = v);
-        AssertKeeps(editor, nameof(editor.ArchiveLevel), () => editor.ArchiveLevel, v => editor.ArchiveLevel = v);
-        AssertKeeps(editor, nameof(editor.TraceMode), () => editor.TraceMode, v => editor.TraceMode = v);
-        AssertKeeps(editor, nameof(editor.VideoCodecChoice), () => editor.VideoCodecChoice, v => editor.VideoCodecChoice = v);
-        AssertKeeps(editor, nameof(editor.AudioCodecChoice), () => editor.AudioCodecChoice, v => editor.AudioCodecChoice = v);
-        Assert.True(editor.Apply());
+        AssertKeeps(general, nameof(general.ThemeMode), () => general.ThemeMode, v => general.ThemeMode = v);
+        AssertKeeps(general, nameof(general.CloseChoice), () => general.CloseChoice, v => general.CloseChoice = v);
 
         var nav = new MainWindowViewModel(AppHost.Services, loc, AppHost.Get<UpdateService>(), AppHost.Get<UserDataStore>());
         AssertKeeps(nav, nameof(nav.SelectedItem), () => nav.SelectedItem, v => nav.SelectedItem = v);
-
-        var rename = new RenameToolViewModel("", "{name}", [new RenameStep()], [], (_, _, name) => name, loc);
-        var step = rename.Steps[0];
-        AssertKeeps(step, nameof(step.Kind), () => step.Kind, v => step.Kind = v);
 
         var watch = ActivatorUtilitiesCreate<WatchFoldersPageViewModel>();
         watch.AddCommand.Execute(null);
@@ -250,8 +216,8 @@ public class SelectionGuardTests
         }
         finally
         {
-            store.Settings.WatchFolders.Remove(rule.Rule);
-            store.SaveSettings();
+            AppHost.Get<UserDataStore>().Settings.WatchFolders.Remove(rule.Rule);
+            AppHost.Get<UserDataStore>().SaveSettings();
             watch.Dispose();
         }
     }

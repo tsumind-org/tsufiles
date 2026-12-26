@@ -112,7 +112,7 @@ public sealed partial class UpdateBadgeServiceTests
         var logos = Directory.EnumerateFiles(views, "*.axaml", SearchOption.AllDirectories)
             .SelectMany(file => LogoImage().Matches(File.ReadAllText(file)).Select(m => (File: Path.GetFileName(file), m.Value)))
             .ToList();
-        Assert.True(logos.Count >= 8, $"Chỉ thấy {logos.Count} logo");
+        Assert.True(logos.Count >= 7, $"Chỉ thấy {logos.Count} logo");
         Assert.All(logos, logo => Assert.Contains("RenderOptions.BitmapInterpolationMode=\"HighQuality\"", logo.Value, StringComparison.Ordinal));
     }
 

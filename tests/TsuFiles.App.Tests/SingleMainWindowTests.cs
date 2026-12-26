@@ -131,7 +131,7 @@ public class SingleMainWindowTests
             // A few trips to the tray first: from then on the window opens where, and on the page, the last one was.
             for (var i = 0; i < 3; i++)
             {
-                tracker.ShowMain(i == 0 ? "theme" : null);
+                tracker.ShowMain(i == 0 ? "general" : null);
                 Pump();
                 tracker.AssertOneMainWindow();
                 CloseToTray(windows, tracker);
@@ -146,18 +146,18 @@ public class SingleMainWindowTests
             Pump();
             tracker.AssertOneMainWindow();
             tracker.AssertOthersClosed();
-            Assert.Equal("theme", ((ViewModels.MainWindowViewModel)windows.Main!.DataContext!).SelectedItem.Key);
+            Assert.Equal("general", ((ViewModels.MainWindowViewModel)windows.Main!.DataContext!).SelectedItem.Key);
 
             // A page asked for by the click handled meanwhile still opens.
             CloseToTray(windows, tracker);
             Pump();
             tracker.ClickWhileBuilding = true;
-            tracker.ClickPage = "watch";
+            tracker.ClickPage = "engines";
             tracker.ShowMain();
             Pump();
             tracker.AssertOneMainWindow();
             tracker.AssertOthersClosed();
-            Assert.Equal("watch", ((ViewModels.MainWindowViewModel)windows.Main!.DataContext!).SelectedItem.Key);
+            Assert.Equal("engines", ((ViewModels.MainWindowViewModel)windows.Main!.DataContext!).SelectedItem.Key);
         }
         finally
         {

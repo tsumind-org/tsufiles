@@ -168,13 +168,15 @@ public class OcrPdfFontTests(EngineFixture fx) : IClassFixture<EngineFixture>
 /// <summary>Which pages count as having text, so OCR leaves them alone (no Tesseract needed).</summary>
 public class OcrPagesWithTextTests(EngineFixture fx) : IClassFixture<EngineFixture>
 {
+    private const string Image = "<< /Type /XObject /Subtype /Image /Width 1 /Height 1 /ColorSpace /DeviceGray /BitsPerComponent 8 /Length 1 >>\nstream\n\u00c8\nendstream";
+
     /// <summary>
     /// A one-page A4 PDF written by hand: optionally a picture over the whole page (a scan), then lines of Helvetica
     /// text, visible or invisible (render mode 3, as an OCR layer is written).
     /// </summary>
-    private string Pdf(bool scan, int lines, string text = "ABC-000123", bool invisible = false)
+    private string Pdf(bool scan, int lines, string text = "ABC-000123", bool invisible = false, string drawing = "", bool inForm = false)
     {
-        var content = new StringBuilder();
+        var content = new StringBuilder(drawing);
         if (scan)
             content.Append("q 595 0 0 842 0 0 cm /Im1 Do Q\n");
         for (var i = 0; i < lines; i++)
@@ -186,7 +188,8 @@ public class OcrPagesWithTextTests(EngineFixture fx) : IClassFixture<EngineFixtu
             "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> /XObject << /Im1 6 0 R >> >> >>",
             $"<< /Length {content.Length} >>\nstream\n{content}endstream",
             "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
-            "<< /Type /XObject /Subtype /Image /Width 1 /Height 1 /ColorSpace /DeviceGray /BitsPerComponent 8 /Length 1 >>\nstream\n\u00c8\nendstream",
+            inForm ? "<< /Type /XObject /Subtype /Form /BBox [0 0 1 1] /Resources << /XObject << /Im2 7 0 R >> >> /Length 8 >>\nstream\n/Im2 Do \nendstream" : Image,
+            Image,
         ];
         var pdf = new StringBuilder("%PDF-1.4\n");
         var offsets = new List<int>();
@@ -320,6 +323,16 @@ public class OcrPagesWithTextTests(EngineFixture fx) : IClassFixture<EngineFixtu
         Assert.Equal([true], TesseractConverter.PagesWithText(Pdf(scan: true, lines: 1, invisible: true)));
         Assert.Equal([true], TesseractConverter.PagesWithText(Pdf(scan: true, lines: 40, text: "The quick brown fox jumps over the lazy dog again and again")));
         Assert.Equal([true], TesseractConverter.PagesWithText(Pdf(scan: false, lines: 1)));
+        Assert.Equal([true], TesseractConverter.PagesWithText(Pdf(scan: false, lines: 0))); // empty: nothing to recognize
+    }
+
+    [Fact]
+    public void An_empty_page_is_no_scan_but_drawn_or_nested_print_is_one()
+    {
+        // Word clips the empty paragraph of a last page.
+        Assert.Equal([true], TesseractConverter.PagesWithText(Pdf(scan: false, lines: 1, text: " ", drawing: "q 40 40 500 700 re W* n Q\n")));
+        Assert.Equal([false], TesseractConverter.PagesWithText(Pdf(scan: false, lines: 0, drawing: "40 40 200 12 re f\n")));
+        Assert.Equal([false], TesseractConverter.PagesWithText(Pdf(scan: true, lines: 0, inForm: true)));
     }
 }
 
