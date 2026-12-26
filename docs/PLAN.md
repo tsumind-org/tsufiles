@@ -1087,7 +1087,8 @@ PDFsharp đọc mảng và từ điển bằng đệ quy không trần: tệp d�
 - [x] (26/12) Rà độc lập lượt 1: KHÔNG ĐẠT, ba đường lách chạy thật làm sập tiến trình, đã sửa và có test trên ngăn xếp 1,5 MB: `/Length` của luồng nén nằm trong luồng nén khác (nay gắn bộ đo
       ngay lúc tra đối tượng); chuỗi `/Length` 50-300 mắt xích kết thúc bằng lỗi (nay mở thật cũng trên ngăn xếp lớn); `/Root` của trailer cũ thay `/Root` mới (nay kiểm mọi trailer). Sửa kèm
       `/Prev` tự trỏ làm đọc mãi không dừng
-- [ ] Rà độc lập lượt 2, CI xanh, gộp
+- [x] (26/12) Rà độc lập lượt 2: ĐẠT, chạy lại mọi tệp bẫy. Gộp ở #429
+- Ghi chú (không chặn): số mục cây trang cộng dồn qua danh mục của mọi trailer; tệp hàng chục nghìn trang mà mỗi lần cập nhật lại tạo danh mục số mới có thể bị từ chối nhầm. Chưa gặp tệp thật nào.
 
 Nghiệm thu: các tệp trên báo lỗi đọc được, tiến trình không tắt; rà độc lập ĐẠT.
 
