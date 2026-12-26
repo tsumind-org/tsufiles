@@ -38,7 +38,9 @@
       Rà sâu 26/12: Pillow GHSA-rr9w-vmjp-9cg9 vẫn chưa có bản vá; máy này chưa cài `tsuguard`.
 - [x] 26/12: **mục mức thấp của R11** (nhánh `fix/r11-muc-thap`), chi tiết ở PLAN R11. Đáng chú ý: PDF có trang `/Rotate 90`, `270` sang Word từng mất con dấu, chữ ký ảnh và liên kết.
       Đối chứng DLL mới với bộ đo cũ phải chép cả `TsuFiles.Core.dll` cùng số bản vào `tsft\app7`.
-- [ ] ⚡ TIẾP THEO: bản `26.12.2602` (PS1 + mục mức thấp R11, mức `required`), checklist ở PLAN R12: PR chuẩn bị, thẻ, rồi 👤 ký.
+- [ ] ⚡ TIẾP THEO: **R12** bản `26.12.2602` (PS1 + mục mức thấp R11, mức `required`): bản nháp đã kiểm ĐẠT (PLAN R12). Chờ 👤 ký 2 tệp:
+      `tools/sign-checksums-vn.sh ~/.cache/tsufiles-do/nhap-26.12.2602/*SHA256SUMS*.txt`; sau đó agent kiểm chữ ký, tải `.sig` lên, Publish, `phien-ban.json`, Scoop, bản kê, phiếu `WEB`,
+      thử cập nhật từ 26.12.2601. Rà sâu 26/12 còn 1 vi phạm: Pillow GHSA-rr9w-vmjp-9cg9 chưa có bản vá (THREAT_MODEL 6.1). Dọn build: ~1,5 GB.
 - [x] 26/12: **C1 `build_repeatable`** (#420): workflow "Dựng lặp lại" so hai lần dựng trên hai máy, 336/336 tệp giống từng byte. Silver chỉ còn 👤 người thứ hai giữ quyền (`access_continuity`).
       Trước bản phát hành kế: bật menu Explorer Windows 11 một lần từ bản dựng mới (gói MSIX nay mang giờ cố định, chưa thử cài thật). Mục còn của TG5 chờ mẫu: bộ DOCX/XLSX và CV_Y đã mất cùng ổ SSD 22/12, thư mục mẫu chỉ còn PDF.
       Mẫu chép 26/12 chỉ có PDF và ảnh nên hai mục Word/Excel vẫn chờ.

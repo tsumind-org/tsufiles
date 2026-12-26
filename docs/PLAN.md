@@ -913,8 +913,9 @@ bị ống lệnh từ chối ⇒ buộc dừng app; thẻ "Đã có bản mới
 **R12 - Bản 26.12.2602** (PDF trang xoay mất con dấu, PDF bất thường tắt ứng dụng; #429, #430; 26/12/2026):
 - [x] PR chuẩn bị (BuildNumber 11, CHANGELOG mức `required`: bản trước làm mất con dấu, chữ ký ở trang xoay)
 - [x] (26/12) Rà độc lập lượt 1: KHÔNG ĐẠT, hồi quy của #430: `/CropBox` thừa kế từ `/Pages` làm mất số đóng dấu (PdfPig không thừa kế `CropBox`). Đã sửa, test bằng PDF viết thô
-- [ ] Rà độc lập lượt 2
-- [ ] Thẻ `v26.12.2602` ⇒ bản nháp: đủ 9 tệp, băm khớp, `gh attestation verify` (provenance, SBOM), VirusTotal, chuyển thử 11 mẫu TG7 + 4 bản scan bằng bản di động
+- [x] (26/12) Rà độc lập lượt 2: ĐẠT, 31 biến thể khung trang so với 26.12.2601 không hồi quy
+- [x] (26/12, `5b66fb2e`) Thẻ `v26.12.2602` ⇒ bản nháp đủ 9 tệp, băm khớp, `gh attestation verify` (provenance, SBOM) ĐẠT cả 4 gói, VirusTotal 0/74 cả 5 tệp. Bản di động của bản nháp:
+      11 mẫu TG7 và 4 bản scan ra `document.xml` giống từng byte bản 26.12.2601 đã phát hành. Không đo proxy lại: mã mạng không đổi so với 26.12.2601
 - [ ] 👤 ký 2 tệp SHA256SUMS; kiểm chữ ký rồi Publish
 - [ ] Sau Publish: `phien-ban.json` (`moiNhat` 11), Scoop, bản kê github + scoop, `/download/`, phiếu `WEB`, thử cập nhật từ 26.12.2601
 
