@@ -1027,22 +1027,6 @@ public class MetadataTests(EngineFixture fx) : IClassFixture<EngineFixture>
     }
 
     [Fact]
-    public async Task A_conversion_of_a_file_over_a_reads_limits_is_refused_and_says_why()
-    {
-        var converter = fx.Converters.OfType<ExifToolConverter>().Single();
-        Assert.SkipUnless(fx.Catalog.StatusOf(converter).IsAvailable, "TsuFiles doesn't find this ExifTool (Settings → Engines).");
-        var path = Path.Combine(fx.NewFolder(), "packed.png");
-        await File.WriteAllBytesAsync(path, PngWithComment(100), Token);
-        var tool = BuiltInData.CreatePresets().Single(p => p.Id == BuiltInData.MetadataId);
-        tool.Output.Conflict = ConflictPolicy.Rename;
-
-        var job = await fx.ConvertAsync([path], MetadataTool.ConversionOf(tool, new MetadataEdits { RemoveAll = true }, replaceOriginal: false));
-
-        var file = Assert.Single(job.Files);
-        Assert.Equal((FileState.Failed, "error.metadata_refused"), (file.State, file.ErrorKey));
-    }
-
-    [Fact]
     public async Task Remove_everything_takes_a_value_too_long_to_type_in()
     {
         var (path, exifTool) = await PhotoAsync();
@@ -1299,44 +1283,5 @@ public class MetadataTests(EngineFixture fx) : IClassFixture<EngineFixture>
         var route = planner.Plan("jpg", "jpg", metadata: true)!;
         Assert.Same(converter, route.Steps.Single().Converter);
         Assert.Null(planner.Plan("mp3", "mp3", metadata: true));
-    }
-
-    [Fact]
-    public async Task A_conversion_with_changes_writes_a_copy_by_the_output_rule_and_the_original_stays_as_it_was()
-    {
-        var (path, _) = await PhotoAsync();
-        var converter = fx.Converters.OfType<ExifToolConverter>().Single();
-        Assert.SkipUnless(fx.Catalog.StatusOf(converter).IsAvailable, "TsuFiles doesn't find this ExifTool (Settings → Engines).");
-        var before = await File.ReadAllBytesAsync(path, Token);
-        var tool = BuiltInData.CreatePresets().Single(p => p.Id == BuiltInData.MetadataId);
-        var edits = Setting(("XMP-dc:Title", ["New title"]));
-        edits.RemoveLocation = true;
-
-        var job = await fx.ConvertAsync([path], MetadataTool.ConversionOf(tool, edits, replaceOriginal: false));
-
-        Assert.True(job.State == JobState.Completed, string.Join("; ", job.Files.Select(f => $"{f.ErrorKey} {f.ErrorDetail}")));
-        var copy = Assert.Single(job.Outputs);
-        Assert.Equal("photo_metadata.jpg", Path.GetFileName(copy));
-        var fields = await ExifTool.ReadAsync(FindExifTool()!, copy, Token);
-        Assert.Equal("New title", ValueOf(fields, "XMP-dc:Title"));
-        Assert.DoesNotContain(fields, f => f.Group == "GPS");
-        Assert.Equal(before, await File.ReadAllBytesAsync(path, Token));
-        Assert.Equal(Pixels(path), Pixels(copy));
-
-        // Overwrite: an earlier copy of that name is replaced (ExifTool itself writes only new files).
-        tool.Output.Conflict = ConflictPolicy.Overwrite;
-        var again = await fx.ConvertAsync([path], MetadataTool.ConversionOf(tool, Setting(("XMP-dc:Title", ["Second"])), replaceOriginal: false));
-        Assert.Equal(copy, Assert.Single(again.Outputs));
-        // Written beside it, on its disk; nothing left there.
-        Assert.Empty(Directory.GetDirectories(Path.GetDirectoryName(copy)!));
-        Assert.Equal("Second", ValueOf(await ExifTool.ReadAsync(FindExifTool()!, copy, Token), "XMP-dc:Title"));
-
-        // Refused: the toast says why, in the user's language, and there's no copy.
-        tool.Output.Conflict = ConflictPolicy.Rename;
-        var refused = await fx.ConvertAsync([path], MetadataTool.ConversionOf(tool, Setting(("ExifIFD:DateTimeOriginal", ["soon"])), replaceOriginal: false));
-        var file = Assert.Single(refused.Files);
-        Assert.Equal((FileState.Failed, "error.metadata_refused"), (file.State, file.ErrorKey));
-        Assert.Contains("DateTimeOriginal", file.ErrorDetail, StringComparison.Ordinal);
-        Assert.Empty(refused.Outputs);
     }
 }

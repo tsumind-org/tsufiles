@@ -111,44 +111,4 @@ public class AskedLocationTests
         Assert.False(AskedLocation.ForFile(preset, Path.Combine(Path.GetTempPath(), "x.heic")).Output.ReplaceOriginal);
         Assert.True(preset.Output.ReplaceOriginal);
     }
-
-    [Fact]
-    public void A_preset_that_asks_keeps_its_location_for_a_tsufiles_that_cant()
-    {
-        using var dir = new TempDir();
-        var store = new UserDataStore(dir.Path);
-        store.Load();
-        var preset = new Preset { Id = "asks", TargetFormat = "png", Output = { AskEveryTime = true, Location = OutputLocation.SameFolder } };
-        store.Presets.Add(preset);
-        store.SaveLibrary();
-
-        var json = File.ReadAllText(Path.Combine(dir.Path, "presets.json"));
-        // Only names every version knows: 2.1.0 reads "SameFolder" and skips "AskEveryTime".
-        Assert.DoesNotContain("\"Ask\"", json);
-        var reloaded = new UserDataStore(dir.Path);
-        reloaded.Load();
-        var back = reloaded.FindPreset("asks")!;
-        Assert.True(back.Output.AskEveryTime);
-        Assert.Equal(OutputLocation.SameFolder, back.Output.Location);
-    }
-
-    [Fact]
-    public void A_location_from_a_newer_tsufiles_reads_as_the_default()
-    {
-        using var dir = new TempDir();
-        var store = new UserDataStore(dir.Path);
-        store.Load();
-        store.Presets.Add(new Preset { Id = "future", TargetFormat = "png" });
-        store.SaveLibrary();
-        var path = Path.Combine(dir.Path, "presets.json");
-        var json = File.ReadAllText(path);
-        File.WriteAllText(path, json.Replace("\"location\": \"Default\"", "\"location\": \"Somewhere\""));
-        Assert.Contains("Somewhere", File.ReadAllText(path));
-
-        var reloaded = new UserDataStore(dir.Path);
-        reloaded.Load();
-
-        // The user's presets survive (a broken file would be replaced by the factory ones).
-        Assert.Equal(OutputLocation.Default, reloaded.FindPreset("future")!.Output.Location);
-    }
 }

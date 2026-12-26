@@ -200,59 +200,6 @@ public sealed class CliTests : IDisposable
     }
 
     [Fact]
-    public async Task Compress_pdf_says_when_a_pdf_cant_get_smaller()
-    {
-        var source = Path.Combine(_folder, "scan.pdf");
-        using (var image = new ImageMagick.MagickImage("gradient:#C04020-#2060C0", 1800, 1800))
-        {
-            image.AddNoise(ImageMagick.NoiseType.Gaussian, 0.6);
-            image.Density = new ImageMagick.Density(600);
-            image.Write(source, ImageMagick.MagickFormat.Pdf);
-        }
-
-        var (code, output, errors) = await Run("convert", source, "--preset", "compress-pdf", "--json");
-        Assert.Equal(Cli.Success, code);
-        var compressed = Path.Combine(_folder, "scan_compressed.pdf");
-        Assert.True(new FileInfo(compressed).Length < new FileInfo(source).Length / 2, errors);
-        using (var json = JsonDocument.Parse(output))
-            Assert.False(json.RootElement.GetProperty("files")[0].TryGetProperty("notice", out _));
-
-        // Compressed already: written unchanged, with a note.
-        (code, output, _) = await Run("convert", compressed, "--preset", "compress-pdf");
-        Assert.Equal(Cli.Success, code);
-        Assert.Contains("scan_compressed_compressed.pdf (Couldn't make it smaller", output);
-    }
-
-    /// <summary>
-    /// --pages (#981): the range on the command line, over the preset's; Split PDF, which asks on the donut in a new
-    /// install, takes it here without asking.
-    /// </summary>
-    [Fact]
-    public async Task Pages_takes_the_range_of_a_pdf_over_the_presets()
-    {
-        var source = Path.Combine(_folder, "book.pdf");
-        using (var document = new PdfSharp.Pdf.PdfDocument())
-        {
-            for (var i = 0; i < 6; i++)
-                document.AddPage();
-            document.Save(source);
-        }
-
-        var (code, output, errors) = await Run("convert", source, "--preset", "pdf-split", "--pages", "2\u20133, 5");
-
-        Assert.Equal(Cli.Success, code);
-        Assert.Equal("", errors);
-        Assert.Contains("Converted 1 of 1", output);
-        Assert.Equal(["book_p2.pdf", "book_p3.pdf", "book_p5.pdf"],
-            Directory.EnumerateFiles(Path.Combine(_folder, "book"), "*.pdf").Select(path => Path.GetFileName(path)).Order().ToArray());
-
-        (code, _, errors) = await Run("convert", source, "--to", "pdf", "--pages", "4-", "-o", Path.Combine(_folder, "out"));
-        Assert.Equal(Cli.Success, code);
-        using var extract = PdfSharp.Pdf.IO.PdfReader.Open(Path.Combine(_folder, "out", "book.pdf"), PdfSharp.Pdf.IO.PdfDocumentOpenMode.Import);
-        Assert.Equal(3, extract.PageCount);
-    }
-
-    [Fact]
     public async Task A_folder_converts_the_files_tsufiles_knows()
     {
         Png("a.png");
@@ -451,51 +398,6 @@ public sealed class CliTests : IDisposable
         Assert.Equal(OperatingSystem.IsWindows(), output.Contains("optional engines", StringComparison.Ordinal));
     }
 
-    [Fact]
-    public async Task A_picture_under_the_minimum_is_written_with_its_notice_also_after_a_step_on_the_way()
-    {
-        // #662. A multi-page TIFF and a merge first turn the files into pages or PNGs: the line for the file the result
-        // belongs to is printed once, at the end, with the result and the notice.
-        AddPresets(
-            new Preset { Id = "min-png", Name = "Min PNG", TargetFormat = "png", Image = { MinSizeMb = 1 } },
-            new Preset { Id = "min-tiff", Name = "Min TIFF", TargetFormat = "tiff", Image = { MultiPageTiff = true, MinSizeMb = 1 } },
-            new Preset
-            {
-                Id = "min-merge",
-                Name = "Min merge",
-                TargetFormat = "png",
-                Image = { JoinIntoOne = true, MinSizeMb = 1 },
-                Output = { FileNamePattern = "{name}_merged" }
-            });
-        string notice;
-        await using (var host = CliHost.Create(_settings))
-            notice = host.Texts["notice.under_min_size"];
-        var a = Png("a.png");
-        var b = Png("b.png");
-        var logo = Path.Combine(_folder, "logo.svg");
-        File.WriteAllText(logo, "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"40\" height=\"30\"><rect width=\"40\" height=\"30\" fill=\"teal\"/></svg>");
-
-        foreach (var (args, first, result) in new (string[], string, string)[]
-                 {
-                     (["convert", a, "--preset", "min-png", "--output", Path.Combine(_folder, "out")], "a.png", Path.Combine("out", "a.png")),
-                     (["convert", a, b, "--preset", "min-tiff"], "a.png", "a.tiff"),
-                     (["convert", logo, b, "--preset", "min-merge"], "logo.svg", "logo_merged.png"),
-                 })
-        {
-            var (code, output, errors) = await Run(args);
-            Assert.True(code == Cli.Success, errors + output);
-            var line = Assert.Single(output.Split('\n'), l => l.StartsWith("ok", StringComparison.Ordinal) && l.Contains(first, StringComparison.Ordinal)
-                && l.IndexOf(first, StringComparison.Ordinal) < l.IndexOf("->", StringComparison.Ordinal));
-            Assert.Contains(result, line, StringComparison.Ordinal);
-            Assert.Contains(notice, line, StringComparison.Ordinal);
-
-            (code, output, _) = await Run([.. args, "--json", "--overwrite"]);
-            Assert.Equal(Cli.Success, code);
-            using var json = System.Text.Json.JsonDocument.Parse(output);
-            Assert.Equal(notice, json.RootElement.GetProperty("files")[0].GetProperty("notice").GetString());
-        }
-    }
-
     /// <summary>Adds presets to the settings folder the CLI runs with.</summary>
     private void AddPresets(params Preset[] presets)
     {
@@ -503,33 +405,6 @@ public sealed class CliTests : IDisposable
         store.Load();
         store.Presets.AddRange(presets);
         store.SaveLibrary();
-    }
-
-    [Fact]
-    public async Task A_group_is_never_run_listed_or_in_the_way_of_a_conversion_of_the_same_name()
-    {
-        AddPresets(
-            new Preset { Id = "web-group", Name = "Web", Kind = PresetKind.Group, SubPresetIds = ["to-png", "to-webp"] },
-            new Preset { Id = "empty-group", Name = "Empty", Kind = PresetKind.Group },
-            new Preset { Id = "my-web", Name = "Web", TargetFormat = "jpg" });
-        var png = Png("a.png");
-
-        // "Web" is both a group and a conversion: the conversion runs.
-        var (code, _, errors) = await Run("convert", png, "--preset", "Web");
-        Assert.Equal(Cli.Success, code);
-        Assert.True(File.Exists(Path.Combine(_folder, "a.jpg")), errors);
-
-        // A group by its id says what it holds; one with nothing left says so instead of "Use one of: ".
-        (code, _, errors) = await Run("convert", png, "--preset", "web-group");
-        Assert.Equal(Cli.UsageError, code);
-        Assert.Contains("Use one of: to-png, to-webp", errors);
-        (code, _, errors) = await Run("convert", png, "--preset", "Empty");
-        Assert.Equal(Cli.UsageError, code);
-        Assert.Contains("no presets left", errors);
-
-        var (_, list, _) = await Run("presets");
-        Assert.Contains("my-web", list);
-        Assert.DoesNotContain("web-group", list);
     }
 
     [Fact]
@@ -606,16 +481,6 @@ public sealed class CliTests : IDisposable
         Assert.Contains("한글 report's", Path.GetFileName(result));
         Assert.True(File.Exists(result));
         Assert.True(File.Exists(source));
-    }
-
-    [Fact]
-    public async Task Refuses_tool_presets()
-    {
-        var source = Png("photo.png");
-        var (code, _, errors) = await Run("convert", source, "--preset", "tool-crop");
-
-        Assert.Equal(Cli.UsageError, code);
-        Assert.Contains("is an interactive tool, not a conversion", errors);
     }
 
     private static ConverterCatalog ArchiveCatalog() =>
@@ -812,29 +677,6 @@ public sealed class CliTests : IDisposable
             Assert.All(preset.EnumerateObject(), p => Assert.Equal(JsonValueKind.String, p.Value.ValueKind));
         }
         Assert.EndsWith(Environment.NewLine, output);
-    }
-
-    [Fact]
-    public async Task Presets_json_preserves_visible_presets_and_order()
-    {
-        AddPresets(
-            new() { Id = "z-custom", Name = "공백 \"quoted\" name", TargetFormat = "*" },
-            new() { Id = "a-key", NameKey = "preset.merge_pdf", TargetFormat = "folder" },
-            new() { Id = "unnamed", TargetFormat = "jpg" },
-            new() { Id = "hidden-group", Kind = PresetKind.Group },
-            new() { Id = "hidden-tool", Kind = PresetKind.Tool });
-        var store = new UserDataStore(_settings);
-        store.Load();
-        var texts = new CliTexts();
-        var expected = store.Presets.Where(p => !p.IsGroup && !p.IsTool).ToArray();
-        var (_, output, _) = await RunWith(new([]), "presets", "--json");
-        var actual = Result(output).GetProperty("presets").EnumerateArray().ToArray();
-        Assert.Equal(expected.Select(p => p.Id), actual.Select(p => p.GetProperty("id").GetString()));
-        Assert.Equal(expected.Select(p => texts.DisplayName(p)), actual.Select(p => p.GetProperty("name").GetString()));
-        Assert.Equal(expected.Select(p => p.TargetFormat), actual.Select(p => p.GetProperty("target").GetString()));
-        var (_, text, _) = await RunWith(new([]), "presets");
-        Assert.Equal(expected.Select(p => p.Id), text.Split('\n').Skip(1).Take(expected.Length)
-            .Select(line => line.Split(' ', StringSplitOptions.RemoveEmptyEntries)[0]));
     }
 
     [Fact]

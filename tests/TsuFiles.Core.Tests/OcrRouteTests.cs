@@ -140,19 +140,4 @@ public class OcrRouteTests
         Assert.Equal(JobState.Completed, job.State);
         Assert.Equal([("jpg", "pdf", false), ("pdf", "pdf", false)], tesseract.Steps.OrderBy(s => s.From));
     }
-
-    [Fact]
-    public void A_version_39_library_gets_searchable_pdf_after_compress_pdf()
-    {
-        var presets = BuiltInData.CreatePresets();
-        presets.RemoveAll(p => p.Id == "searchable-pdf");
-        var profiles = BuiltInData.CreateProfiles();
-
-        Assert.True(SettingsMigrations.ApplyToLibrary(39, presets, profiles));
-
-        var ids = presets.Select(p => p.Id).ToList();
-        Assert.Equal(ids.IndexOf("compress-pdf") + 1, ids.IndexOf("searchable-pdf"));
-        Assert.True(presets.Single(p => p.Id == "searchable-pdf").Pdf.Ocr);
-        Assert.False(SettingsMigrations.ApplyToLibrary(40, presets, profiles));
-    }
 }

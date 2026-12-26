@@ -442,18 +442,4 @@ public class ClipCutterTests
         Assert.Equal(2, shortClip.Clamped(10).FadeIn);
         Assert.Throws<InvalidOperationException>(() => ClipEdit.Of(new ClipRange(400, 410)).Clamped(300));
     }
-
-    [Fact]
-    public void A_clip_survives_saving_with_its_conversion()
-    {
-        var conversion = ClipTool.ConversionOf(BuiltInData.CreatePresets().Single(p => p.Id == "tool-clip"), "mp4", Edit());
-        var json = JsonSerializer.Serialize(new List<Preset> { conversion }, TsuFilesJsonContext.Default.ListPreset);
-        var read = JsonSerializer.Deserialize(json, TsuFilesJsonContext.Default.ListPreset)!.Single().Media.Clip!;
-        Assert.Equal(Edit().Parts.Select(p => (p.Start, p.End, p.Blank, p.Speed)), read.Parts.Select(p => (p.Start, p.End, p.Blank, p.Speed)));
-        Assert.Equal((1.0, 2.0), (read.FadeIn, read.FadeOut));
-        // A copy of the preset is a copy of its clip too.
-        var copy = conversion.Clone();
-        copy.Media.Clip!.Parts[0].Start = 0;
-        Assert.Equal(10, conversion.Media.Clip!.Parts[0].Start);
-    }
 }

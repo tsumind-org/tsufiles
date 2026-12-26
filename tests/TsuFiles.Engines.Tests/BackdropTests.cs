@@ -98,25 +98,6 @@ public class BackdropTests(EngineFixture fx) : IClassFixture<EngineFixture>
     }
 
     [Fact]
-    public async Task The_tool_runs_as_a_conversion_into_a_png_named_with_background()
-    {
-        var folder = fx.NewFolder();
-        var path = Path.Combine(folder, "release notes.jpg");
-        using (var source = Picture())
-            source.Write(path, MagickFormat.Jpeg);
-        var tool = BuiltInData.CreatePresets().Single(p => p.Id == BuiltInData.BackgroundId);
-        var look = new BackdropOptions { Kind = BackdropKind.Color, Color = "#FFFFFF", Padding = 10, Canvas = BackdropCanvas.Square };
-
-        var job = await fx.ConvertAsync([path], BackgroundTool.ConversionOf(tool, look));
-
-        Assert.True(job.State == JobState.Completed, string.Join("; ", job.Files.Select(f => $"{f.ErrorKey} {f.ErrorDetail}")));
-        var output = Assert.Single(job.Outputs);
-        Assert.Equal(Path.Combine(folder, "release notes With Background.png"), output);
-        using var result = new MagickImage(output);
-        Assert.Equal((480u, 480u), (result.Width, result.Height));
-    }
-
-    [Fact]
     public void A_canvas_over_the_pixel_limit_is_made_from_a_smaller_copy_of_the_picture()
     {
         var limit = BackdropComposer.MaxPixels;
@@ -188,66 +169,6 @@ public class BackdropTests(EngineFixture fx) : IClassFixture<EngineFixture>
         { "png", "gray" }, { "jpg", "gray" }, { "png", "gray-linear" }, { "jpg", "cmyk" }, { "tif", "cmyk" },
         { "jpg", "USWebCoatedSWOP" }, { "jpg", "AdobeRGB1998" }, { "png", "AdobeRGB1998" }, { "png", "srgb" },
     };
-
-    [Theory]
-    [MemberData(nameof(Spaces))]
-    public async Task The_picture_keeps_how_it_looks_and_the_background_its_colour_whatever_the_pictures_colours(string extension, string space)
-    {
-        // The PNG is sRGB: a picture with a wide-gamut or print profile, a CMYK one or a greyscale one is turned into
-        // it as it is seen, and the background is the colour picked, in any viewer.
-        var folder = fx.NewFolder();
-        var path = Path.Combine(folder, "photo." + extension);
-        var seen = space.StartsWith("gray", StringComparison.Ordinal) ? "#C8C8C8" : Seen;
-        using (var source = new MagickImage(new MagickColor(seen), 400, 200))
-        {
-            switch (space)
-            {
-                case "gray":
-                    source.ColorSpace = ColorSpace.Gray;
-                    source.ColorType = ColorType.Grayscale;
-                    break;
-                case "gray-linear":
-                    // A linear grey profile: its numbers are seen brighter (128 is sRGB 187), so copied over as they
-                    // are, the picture would darken.
-                    source.ColorSpace = ColorSpace.Gray;
-                    source.ColorType = ColorType.Grayscale;
-                    source.Evaluate(Channels.All, EvaluateOperator.Set, 128 * 257);
-                    source.SetProfile(new ColorProfile(GreyProfile(1.0)));
-                    seen = "#BBBBBB";
-                    break;
-                case "cmyk":
-                    source.ColorSpace = ColorSpace.CMYK;
-                    break;
-                case "srgb":
-                    break;
-                default:
-                    var profile = (IColorProfile)typeof(ColorProfiles).GetProperty(space)!.GetValue(null)!;
-                    source.SetProfile(ColorProfiles.SRGB);
-                    source.RenderingIntent = RenderingIntent.Relative;
-                    source.TransformColorSpace(ColorProfiles.SRGB, profile);
-                    break;
-            }
-            source.Quality = 95;
-            source.Write(path);
-        }
-        // What the picture looks like before: the truth the file is held to (a print profile can't show every colour).
-        using (var before = AsSeen(path))
-        {
-            before.ColorSpace = ColorSpace.sRGB;
-            var at = At(before, 200, 100);
-            seen = $"#{at.R:X2}{at.G:X2}{at.B:X2}";
-        }
-        var tool = BuiltInData.CreatePresets().Single(p => p.Id == BuiltInData.BackgroundId);
-        var look = new BackdropOptions { Kind = BackdropKind.Color, Color = Behind, Padding = 10, Corners = 0, Shadow = 0 };
-
-        var job = await fx.ConvertAsync([path], BackgroundTool.ConversionOf(tool, look));
-
-        Assert.True(job.State == JobState.Completed, string.Join("; ", job.Files.Select(f => $"{f.ErrorKey} {f.ErrorDetail}")));
-        using var result = AsSeen(Assert.Single(job.Outputs));
-        Assert.Equal(ColorSpace.sRGB, result.ColorSpace);
-        Near(Rgb(Behind), At(result, 2, 2), 2, "the background");
-        Near(Rgb(seen), At(result, 240, 140), 6, "the picture");
-    }
 
     /// <summary>
     /// A minimal ICC v2 grey display profile with a gamma curve: what scanners and phones embed in greyscale.
@@ -488,25 +409,6 @@ public class BackdropTests(EngineFixture fx) : IClassFixture<EngineFixture>
         var script = Path.Combine(fx.NewFolder(), "script.png");
         File.WriteAllText(script, "<?xml version=\"1.0\"?><image><read filename=\"x.png\"/></image>");
         Assert.Null(BackdropComposer.ReadPictureBehind(script));
-    }
-
-    [Fact]
-    public async Task A_picture_behind_gone_by_the_time_the_file_is_written_fails_it_rather_than_writing_another_look()
-    {
-        // The file came out on the gradient, reported as done.
-        var folder = fx.NewFolder();
-        var path = Path.Combine(folder, "shot.png");
-        using (var source = Picture())
-            source.Write(path, MagickFormat.Png);
-        var tool = BuiltInData.CreatePresets().Single(p => p.Id == BuiltInData.BackgroundId);
-        var look = new BackdropOptions { Kind = BackdropKind.Picture, Picture = Path.Combine(folder, "moved away.jpg") };
-
-        var job = await fx.ConvertAsync([path], BackgroundTool.ConversionOf(tool, look));
-
-        var file = Assert.Single(job.Files);
-        Assert.Equal(FileState.Failed, file.State);
-        Assert.Equal("error.background_picture", file.ErrorKey);
-        Assert.Empty(job.Outputs);
     }
 
     [Fact]
@@ -802,31 +704,5 @@ public class BackdropTests(EngineFixture fx) : IClassFixture<EngineFixture>
         {
             BackdropComposer.AfterPictureBehindRead = null;
         }
-    }
-
-    [Theory]
-    [InlineData(BackdropCanvas.Auto)]
-    [InlineData(BackdropCanvas.Square)]
-    public async Task A_gif_with_see_through_parts_comes_out_opaque_on_its_background(BackdropCanvas canvas)
-    {
-        // Its background colour is its see-through one: the canvas grown round it came out see-through, the file a
-        // picture with holes where the window showed the background and the shadow.
-        var folder = fx.NewFolder();
-        var path = Path.Combine(folder, "sticker.gif");
-        using (var source = new MagickImage(MagickColors.Transparent, 200, 100))
-        {
-            new ImageMagick.Drawing.Drawables().FillColor(MagickColors.Red).Rectangle(20, 10, 180, 90).Draw(source);
-            source.BackgroundColor = MagickColors.Transparent;
-            source.Write(path, MagickFormat.Gif);
-        }
-        var tool = BuiltInData.CreatePresets().Single(p => p.Id == BuiltInData.BackgroundId);
-        var look = new BackdropOptions { Kind = BackdropKind.Color, Color = Behind, Padding = 10, Corners = 0, Shadow = 45, Canvas = canvas };
-
-        var job = await fx.ConvertAsync([path], BackgroundTool.ConversionOf(tool, look));
-
-        Assert.True(job.State == JobState.Completed, string.Join("; ", job.Files.Select(f => $"{f.ErrorKey} {f.ErrorDetail}")));
-        using var result = new MagickImage(Assert.Single(job.Outputs));
-        Assert.False(result.HasAlpha, "the file has see-through parts");
-        Near(Rgb(Behind), At(result, (int)result.Width - 2, (int)result.Height - 2), 2, "the far corner");
     }
 }

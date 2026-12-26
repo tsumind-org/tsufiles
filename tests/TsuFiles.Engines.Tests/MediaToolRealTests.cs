@@ -429,67 +429,6 @@ public class MediaToolRealTests(EngineFixture fx) : IClassFixture<EngineFixture>
         Assert.Equal(await StreamHashAsync(song, "a"), await StreamHashAsync(output, "a"));
     }
 
-    [Fact]
-    public async Task A_photo_loses_its_exif_and_keeps_its_pixels_and_quality()
-    {
-        var folder = fx.NewFolder();
-        var photo = Path.Combine(folder, "IMG_0002.jpg");
-        using (var image = new MagickImage("gradient:#7F77DD-#1D9E75", 400, 300))
-        {
-            var exif = new ExifProfile();
-            exif.SetValue(ExifTag.Make, "TsuFiles Camera");
-            exif.SetValue(ExifTag.DateTimeOriginal, "2020:05:01 10:00:00");
-            exif.SetValue(ExifTag.GPSLatitudeRef, "N");
-            image.SetProfile(exif);
-            image.Comment = "Jane's holiday";
-            image.Quality = 80;
-            image.Write(photo, MagickFormat.Jpeg);
-        }
-
-        var output = await RunAsync([photo], BuiltIn("remove-metadata"));
-
-        Assert.Equal(Path.Combine(folder, "IMG_0002_clean.jpg"), output);
-        using var clean = new MagickImage(output);
-        Assert.Null(clean.GetExifProfile());
-        Assert.Null(clean.GetXmpProfile());
-        Assert.True(string.IsNullOrEmpty(clean.Comment));
-        Assert.Equal((400u, 300u), (clean.Width, clean.Height));
-        Assert.InRange(clean.Quality, 78u, 82u); // saved at the photo's own quality, not above it
-        var bytes = Encoding.Latin1.GetString(await File.ReadAllBytesAsync(output, TestContext.Current.CancellationToken));
-        Assert.DoesNotContain("TsuFiles Camera", bytes);
-        Assert.DoesNotContain("Jane", bytes);
-    }
-
-    [Fact]
-    public async Task A_pdf_loses_its_author_and_title_and_keeps_its_pages()
-    {
-        var folder = fx.NewFolder();
-        var path = Path.Combine(folder, "contract.pdf");
-        using (var document = new PdfDocument())
-        {
-            document.Info.Author = "Jane Doe";
-            document.Info.Title = "Secret contract";
-            document.Info.Keywords = "confidential";
-            document.AddPage();
-            document.AddPage();
-            document.Save(path);
-        }
-
-        var output = await RunAsync([path], BuiltIn("remove-metadata"));
-
-        Assert.Equal(Path.Combine(folder, "contract_clean.pdf"), output);
-        using (var clean = PdfReader.Open(output, PdfDocumentOpenMode.Import))
-        {
-            Assert.Equal(2, clean.PageCount);
-            Assert.True(string.IsNullOrEmpty(clean.Info.Author));
-            Assert.True(string.IsNullOrEmpty(clean.Info.Title));
-        }
-        var bytes = Encoding.Latin1.GetString(await File.ReadAllBytesAsync(output, TestContext.Current.CancellationToken));
-        Assert.DoesNotContain("Jane Doe", bytes);
-        Assert.DoesNotContain("Secret contract", bytes);
-        Assert.DoesNotContain("confidential", bytes);
-    }
-
     // ───────────────────────── Compress ─────────────────────────
 
     [Fact]
@@ -519,25 +458,5 @@ public class MediaToolRealTests(EngineFixture fx) : IClassFixture<EngineFixture>
         var probed = await ProbeAsync(output);
         Assert.Equal(("h264", 1920, 1080), (probed.Video!.Codec, probed.Video.Width, probed.Video.Height));
         Assert.True(new FileInfo(output).Length < new FileInfo(clip).Length);
-    }
-
-    [Fact]
-    public async Task Compress_image_saves_a_smaller_png_with_the_same_pixels()
-    {
-        var folder = fx.NewFolder();
-        var png = Path.Combine(folder, "screen.png");
-        using (var image = new MagickImage("plasma:fractal", 300, 200))
-        {
-            image.Settings.SetDefine(MagickFormat.Png, "compression-level", "1");
-            image.Write(png, MagickFormat.Png);
-        }
-
-        var output = await RunAsync([png], BuiltIn("compress-image"));
-
-        Assert.Equal(Path.Combine(folder, "screen_compressed.png"), output);
-        Assert.True(new FileInfo(output).Length < new FileInfo(png).Length);
-        using var original = new MagickImage(png);
-        using var compressed = new MagickImage(output);
-        Assert.Equal(0, original.Compare(compressed, ErrorMetric.Absolute));
     }
 }

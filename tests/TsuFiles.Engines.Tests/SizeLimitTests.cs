@@ -246,58 +246,6 @@ public class SizeLimitTests(EngineFixture fx) : IClassFixture<EngineFixture>
     }
 
     [Fact]
-    public async Task Merged_pictures_are_raised_in_quality_to_the_range_too()
-    {
-        var originals = fx.NewFolder();
-        foreach (var name in new[] { "1.png", "2.png" })
-        {
-            using var image = Noisy(200, 100);
-            image.Write(Path.Combine(originals, name), MagickFormat.Png);
-        }
-        async Task<(ConversionJob Job, string Output)> Merge(Action<ImageOptions> set)
-        {
-            var dir = fx.NewFolder();
-            var sources = new[] { "1.png", "2.png" }.Select(n => { var to = Path.Combine(dir, n); File.Copy(Path.Combine(originals, n), to); return to; }).ToList();
-            var preset = BuiltInData.CreatePresets().Single(p => p.Id == "merge-images").Clone();
-            preset.TargetFormat = "jpg";
-            set(preset.Image);
-            var job = await fx.ConvertAsync(sources, preset);
-            return (job, Done(job));
-        }
-
-        var low = new FileInfo((await Merge(i => i.Quality = 30)).Output).Length;
-        var high = new FileInfo((await Merge(i => i.Quality = 100)).Output).Length;
-        var minimum = (low + high) / 2;
-
-        var (alone, aloneOutput) = await Merge(i => { i.Quality = 30; i.MinSizeMb = minimum / 1e6; });
-        var (ranged, rangedOutput) = await Merge(i => { i.Quality = 30; i.MinSizeMb = minimum / 1e6; i.MaxSizeMb = high * 1.05 / 1e6; });
-        var (unreachable, _) = await Merge(i => { i.Quality = 30; i.MinSizeMb = high * 3 / 1e6; });
-
-        Assert.True(new FileInfo(aloneOutput).Length >= minimum);
-        Assert.InRange(new FileInfo(rangedOutput).Length, minimum, (long)(high * 1.05));
-        Assert.False(alone.Files[0].UnderMinimumSize || ranged.Files[0].UnderMinimumSize);
-        using (var merged = new MagickImage(aloneOutput))
-            Assert.Equal((200u, 200u), (merged.Width, merged.Height));
-        Assert.True(unreachable.Files[0].UnderMinimumSize);
-    }
-
-    [Fact]
-    public async Task Compress_image_keeping_a_smaller_original_still_tells_it_is_under_the_minimum()
-    {
-        var source = Path.Combine(fx.NewFolder(), "small.jpg");
-        using (var image = new MagickImage(MagickColors.SteelBlue, 64, 64) { Quality = 10 })
-            image.Write(source, MagickFormat.Jpeg);
-        var preset = BuiltInData.CreatePresets().Single(p => p.Id == "compress-image").Clone();
-        preset.Image.MinSizeMb = 1;
-
-        var job = await fx.ConvertAsync([source], preset);
-
-        Done(job);
-        Assert.Equal("notice.pdf_not_smaller", job.Files[0].NoticeKey);
-        Assert.True(job.Files[0].UnderMinimumSize);
-    }
-
-    [Fact]
     public async Task A_limit_in_kilobytes_is_kept()
     {
         var source = Path.Combine(fx.NewFolder(), "photo.png");

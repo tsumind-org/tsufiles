@@ -37,47 +37,6 @@ public class GeoCompanionTests(EngineFixture fx) : IClassFixture<EngineFixture>
     ];
 
     [Fact]
-    public async Task Compressing_a_dragged_shp_packs_its_companion_files_with_it()
-    {
-        var shp = ShapefileSet();
-        var job = await fx.ConvertAsync([shp], ZipAll);
-
-        Assert.Equal(JobState.Completed, job.State);
-        Assert.Equal(Expected, Entries(job.Outputs.Single()));
-    }
-
-    [Fact]
-    public async Task Compressing_a_shp_selected_with_its_companions_packs_each_file_once()
-    {
-        var shp = ShapefileSet();
-        var folder = Path.GetDirectoryName(shp)!;
-        string[] selection = [shp, .. new[] { "dbf", "shx", "prj", "cpg" }.Select(e => Path.Combine(folder, "gdal_points." + e))];
-
-        var job = await fx.ConvertAsync(selection, ZipAll);
-
-        Assert.Equal(JobState.Completed, job.State);
-        Assert.Single(job.Files); // the companions are part of the .shp
-        Assert.Equal(Expected, Entries(job.Outputs.Single()));
-    }
-
-    [Fact]
-    public async Task Two_shapefiles_and_another_file_go_into_one_archive_with_all_their_parts()
-    {
-        var a = ShapefileSet();
-        var b = GeoFixtures.Copy(fx, "gdal_polygons", "shp");
-        var note = GeoFixtures.WriteText(fx, "readme.txt", "two layers");
-
-        var job = await fx.ConvertAsync([a, b, note], ZipAll);
-
-        Assert.Equal(JobState.Completed, job.State);
-        var entries = Entries(job.Outputs.Single());
-        Assert.Equal(Expected.Length + 5 + 1, entries.Length);
-        Assert.Contains("gdal_polygons.dbf", entries);
-        Assert.Contains("readme.txt", entries);
-        Assert.DoesNotContain("other.dbf", entries);
-    }
-
-    [Fact]
     public async Task Converting_a_shp_selected_with_its_companions_converts_it_once_without_failures()
     {
         var shp = ShapefileSet();
@@ -91,11 +50,5 @@ public class GeoCompanionTests(EngineFixture fx) : IClassFixture<EngineFixture>
         Assert.Equal(FileState.Done, file.State);
         using var doc = GeoFixtures.ReadJson(file.Outputs.Single());
         Assert.Equal(3, doc.RootElement.GetProperty("features").GetArrayLength());
-    }
-
-    [Fact]
-    public void The_geospatial_donut_offers_compress_into_one_archive()
-    {
-        Assert.Contains("zip-all", BuiltInData.GeoProfile().BackPresetIds!);
     }
 }

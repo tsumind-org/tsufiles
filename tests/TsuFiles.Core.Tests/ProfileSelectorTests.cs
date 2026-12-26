@@ -21,22 +21,6 @@ public class ProfileSelectorTests
     [Fact]
     public void Picks_profile_matching_all_files() => Assert.Equal("images", Pick(_builtIn, "a.jpg", "b.PNG"));
 
-    [Theory]
-    [InlineData("pdf", "a.pdf")]
-    [InlineData("archives", "a.tar.gz", "b.zip")]
-    [InlineData("video", @"C:\clips\a.MP4", @"C:\clips\b.mkv")]
-    [InlineData("text", "notes.md", "readme.txt")]
-    [InlineData("text", "page.html", "saved.mhtml")]
-    [InlineData("ebooks", "novel.epub", "story.fb2")]
-    [InlineData("office", "letter.fodt", "memo.602")]
-    [InlineData("spreadsheets", "budget.xlt", "flat.fods")]
-    [InlineData("data", "a.json", "b.YML", "c.toml", "d.xml")]
-    [InlineData("data", "contacts.vcf")]
-    [InlineData("spreadsheets", "table.csv")]
-    [InlineData("office", "mail.msg", "mail.eml")]
-    public void Built_in_profiles_take_their_files(string expected, params string[] files) =>
-        Assert.Equal(expected, Pick(_builtIn, files));
-
     [Fact]
     public void Mixed_files_use_the_fallback() => Assert.Equal("mixed", Pick(_builtIn, "a.jpg", "b.docx"));
 

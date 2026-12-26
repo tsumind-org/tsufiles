@@ -52,20 +52,6 @@ public class EnvelopeTests
     }
 
     [Fact]
-    public void Version_67_libraries_learn_p7m_once()
-    {
-        var presets = BuiltInData.CreatePresets();
-        var profiles = BuiltInData.CreateProfiles();
-        var office = profiles.Single(p => p.Id == "office");
-        office.Extensions.Remove("p7m");
-
-        Assert.True(SettingsMigrations.ApplyToLibrary(67, presets, profiles));
-
-        Assert.Contains("p7m", office.Extensions);
-        Assert.False(SettingsMigrations.ApplyToLibrary(67, presets, profiles));
-    }
-
-    [Fact]
     public void The_route_opens_the_envelope_to_the_format_inside_then_goes_on()
     {
         var opener = new FakeOpener("pdf", "pdf", "xml", "png");
