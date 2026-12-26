@@ -29,7 +29,7 @@ vi: PDF hỏng hoặc bất thường báo lỗi, không còn làm tắt ứng d
   - Số và ngày văn bản do phần mềm ký số đóng vào là chữ sửa được, như ở trang thường.
   - Ảnh nằm nghiêng giữ đúng chiều như trên trang.
 - Mở, ghép, nén hoặc chuyển một PDF hỏng hay dựng bất thường nay báo lỗi thay vì tắt cả ứng dụng.
-- PDF có trang rất nhiều chữ chuyển nhanh hơn nhiều.
+- PDF có trang rất nhiều chữ chuyển nhanh hơn.
 
 ## 26.12.2601
 
