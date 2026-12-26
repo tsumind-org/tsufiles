@@ -42,7 +42,7 @@
       Rà sâu 26/12 còn 1 vi phạm: Pillow GHSA-rr9w-vmjp-9cg9 chưa có bản vá (THREAT_MODEL 6.1). Scoop: đổi `bucket/` xong phải chạy `python3 tools/catalog.py`.
 - [ ] ⚡ TIẾP THEO: **Phase TG8b** (PLAN): xoá chia sẻ, tải từ trình duyệt, mã công cụ còn lại, mặt sau và nhóm của vòng chọn. Sau đó TG8c (engine, định dạng), TG8d (đo scan sang Excel), TG8e (tài liệu, phát hành).
       `MUST NOT` phát hành giữa chừng: chỉ ra bản khi TG8a đến TG8e xong (ADR-0014 mục 5).
-- [x] 27/12: **Phase TG8a** (nhánh `feat/tg8a-giao-dien-toi-gian`): chủ dự án yêu cầu tối giản, chỉ chuyển Word, Excel, PDF, scan, ảnh (ADR-0014). Còn 4 trang, 5 kiểu chuyển, bỏ mọi cửa sổ công cụ.
+- [x] 27/12: **Phase TG8a** (#439, #440, #442 và PR xoá mã mồ côi; tách 4 phần vì diff #438 vượt 20.000 dòng): chủ dự án yêu cầu tối giản, chỉ chuyển Word, Excel, PDF, scan, ảnh (ADR-0014). Còn 4 trang, 5 kiểu chuyển, bỏ mọi cửa sổ công cụ.
       Chủ dự án chốt: giữ vòng tròn rút gọn, gộp PDF, PDF tìm kiếm được, theo dõi thư mục. Chưa thử trên Windows thật và chưa đo ảnh sang Word/Excel bằng Tesseract (việc của TG8d).
 - [ ] R11/R12: không còn việc agent tự làm được; các mục mở ở PLAN chờ 👤 hoặc chờ mẫu (Word/Excel). Menu Explorer Windows 11 đã cài thử đạt và gỡ sạch 27/12 (PLAN R11).
 - [x] 26/12: **C1 `build_repeatable`** (#420): workflow "Dựng lặp lại" so hai lần dựng trên hai máy, 336/336 tệp giống từng byte. Silver chỉ còn 👤 người thứ hai giữ quyền (`access_continuity`).
