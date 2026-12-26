@@ -14,7 +14,8 @@
 # khoản khác bị từ chối.
 set -euo pipefail
 SCRIPT=$(realpath "$0")
-cd "$(git rev-parse --show-toplevel)"
+# Theo vị trí script, không theo thư mục đang đứng: đứng ở repo khác cùng tài khoản thì không triển khai nhầm website của nó.
+cd "$(dirname "$SCRIPT")/.."
 
 CHI_KIEM=0
 for a in "$@"; do
@@ -46,11 +47,12 @@ kiem() { # $1 = tên quyền, còn lại = lệnh
   local ten="$1"; shift
   if "$@" >/dev/null 2>&1; then echo "  ĐẠT  $ten"; else echo "  THIẾU $ten" >&2; THIEU=1; fi
 }
-api() { curl -sf --max-time 20 -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4$1"; }
+# Header đi qua stdin để token không nằm trong tham số lệnh.
+api() { printf 'Authorization: Bearer %s' "$CLOUDFLARE_API_TOKEN" | curl -sf --max-time 20 -H @- "https://api.cloudflare.com/client/v4$1"; }
 kiem "Workers Scripts (Edit/Read)" npx wrangler deployments list
 for h in $HOSTS; do
   zone="${h#*.}"
-  kiem "Zone $zone (Zone Read + Workers Routes Edit)" bash -c "$(declare -f api); api '/zones?name=$zone' | grep -q '\"id\"'"
+  kiem "Zone $zone (Zone Read; Workers Routes Edit chỉ lộ khi triển khai)" bash -c "$(declare -f api); api '/zones?name=$zone' | grep -q '\"id\"'"
 done
 [[ "$THIEU" == 0 ]] || { echo "Token thiếu quyền (cần Workers Scripts Edit + Workers Routes Edit trên tsudev.com, tsumind.com)." >&2; exit 1; }
 [[ "$CHI_KIEM" == 1 ]] && exit 0
