@@ -240,9 +240,6 @@ public sealed class UserDataStore
         HistoryChanged?.Invoke(this, EventArgs.Empty);
     }
 
-    /// <summary>Does nothing: the library is fixed (ADR-0014). For the unused clip window only; both go next (TG8a, part 4).</summary>
-    public void SaveLibrary() { }
-
     public Preset? FindPreset(string id) => Presets.FirstOrDefault(p => p.Id == id);
 
     /// <summary>The preset <paramref name="id"/> when it converts (a group or tool doesn't), for every place that runs one.</summary>
