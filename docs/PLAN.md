@@ -916,8 +916,8 @@ bị ống lệnh từ chối ⇒ buộc dừng app; thẻ "Đã có bản mới
 - [x] (26/12) Rà độc lập lượt 2: ĐẠT, 31 biến thể khung trang so với 26.12.2601 không hồi quy
 - [x] (26/12, `5b66fb2e`) Thẻ `v26.12.2602` ⇒ bản nháp đủ 9 tệp, băm khớp, `gh attestation verify` (provenance, SBOM) ĐẠT cả 4 gói, VirusTotal 0/74 cả 5 tệp. Bản di động của bản nháp:
       11 mẫu TG7 và 4 bản scan ra `document.xml` giống từng byte bản 26.12.2601 đã phát hành. Không đo proxy lại: mã mạng không đổi so với 26.12.2601
-- [ ] 👤 ký 2 tệp SHA256SUMS; kiểm chữ ký rồi Publish
-- [ ] Sau Publish: `phien-ban.json` (`moiNhat` 11), Scoop, bản kê github + scoop, `/download/`, phiếu `WEB`, thử cập nhật từ 26.12.2601
+- [x] (27/12) 👤 ký 2 tệp SHA256SUMS; agent kiểm chữ ký bằng khoá công khai chính, 11/11 tệp trên GitHub giống từng byte tệp đã kiểm, Publish
+- [x] (27/12) Sau Publish: `phien-ban.json` (#434), Scoop (scoop-bucket#92), bản kê github + scoop, `/download/`, phiếu WEB-0056, thử cập nhật thật từ 26.12.2601 ĐẠT (run 51981067003)
 
 **Phụ thuộc 👤**: ký + Publish (R5); ký tuyên bố liên tục khoá (R3); quyết định WEB2 khối Linux (ảnh hưởng `/tai-ve/` ở R0 -
 mặc định nếu chưa chốt: giữ nguyên khối Linux 2.4.1 như hiện nay). Không chặn bởi: `WINGET_TOKEN` (winget đi sau), SignPath (C6).
