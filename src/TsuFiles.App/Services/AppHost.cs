@@ -36,8 +36,7 @@ public static class AppHost
                 : Path.Combine(dataDirectory, DataLocations.LegacyLogsFolderName)))
             .SetMinimumLevel(LogLevel.Information));
 
-        services.AddSingleton(sp => preloadedStore ?? new UserDataStore(dataDir, sp.GetRequiredService<ILogger<UserDataStore>>(),
-            OperatingSystem.IsWindows() ? new DpapiSecretProtector() : null));
+        services.AddSingleton(sp => preloadedStore ?? new UserDataStore(dataDir, sp.GetRequiredService<ILogger<UserDataStore>>()));
         services.AddSingleton<IPlatformServices>(_ =>
             OperatingSystem.IsWindows() ? new WindowsPlatformServices()
             : OperatingSystem.IsMacOS() ? new MacOSPlatformServices()
@@ -69,9 +68,7 @@ public static class AppHost
         services.AddSingleton<PresetAvailability>();
         services.AddSingleton<RadialViewModel>();
         services.AddSingleton<ConversionService>();
-        services.AddSingleton<SpreadsheetPrintService>();
         services.AddSingleton<WatchFolderService>();
-        services.AddSingleton<PhoneShareService>(); // ADR-0004 S2
         services.AddSingleton<TriggerService>();
         services.AddSingleton<RadialController>();
         services.AddSingleton<StagedFiles>();

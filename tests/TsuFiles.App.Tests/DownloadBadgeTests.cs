@@ -182,7 +182,7 @@ public class DownloadBadgeTests
                 var center = new Point(donut.Bounds.Width / 2, donut.Bounds.Height / 2);
                 var bottom = badge.TranslatePoint(new Point(badge.Bounds.Width / 2, badge.Bounds.Height), donut)!.Value;
                 Assert.InRange(center.Y - bottom.Y, 36 + 6, 60); // above the ring, close to it
-                Assert.Equal(center.X, bottom.X, 1);
+                Assert.InRange(bottom.X - center.X, -0.5, 0.5); // centred to the pixel: an odd width leaves half a one
                 Save(window, $"donut-download-badge-{mode.ToString().ToLowerInvariant()}.png");
 
                 // Downloads done, converting: the badge goes.

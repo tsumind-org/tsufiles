@@ -68,7 +68,7 @@ public class AskedPagesTests
         Assert.Null(unknown.Pages);
     }
 
-    private static Preset Split() => BuiltInData.CreatePresets().Single(p => p.Id == "pdf-split");
+    private static Preset Split() => new() { TargetFormat = "pdf", Pdf = { SplitPages = true, AskPageRange = true } };
 
     [Theory]
     [InlineData("book.pdf", true)]

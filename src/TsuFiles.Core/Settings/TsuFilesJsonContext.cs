@@ -3,7 +3,6 @@
 using System.Text.Json.Serialization;
 using TsuFiles.Core.History;
 using TsuFiles.Core.Presets;
-using TsuFiles.Core.Profiles;
 
 namespace TsuFiles.Core.Settings;
 
@@ -17,16 +16,6 @@ namespace TsuFiles.Core.Settings;
 [JsonSerializable(typeof(AppSettings))]
 [JsonSerializable(typeof(ThemeStyle))]
 [JsonSerializable(typeof(List<Preset>))]
-[JsonSerializable(typeof(List<ToolbarProfile>))]
-[JsonSerializable(typeof(PresetBundle))]
 [JsonSerializable(typeof(List<HistoryEntry>))]
 [JsonSerializable(typeof(CustomTheme))]
 internal sealed partial class TsuFilesJsonContext : JsonSerializerContext;
-
-/// <summary>File format used to import / export presets and profiles.</summary>
-public sealed class PresetBundle
-{
-    public int SchemaVersion { get; set; } = 1;
-    public List<Preset> Presets { get; set; } = [];
-    public List<ToolbarProfile> Profiles { get; set; } = [];
-}

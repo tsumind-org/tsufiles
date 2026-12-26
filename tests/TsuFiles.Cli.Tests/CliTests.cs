@@ -199,13 +199,35 @@ public sealed class CliTests : IDisposable
         Assert.EndsWith("a.webp", file.GetProperty("outputs")[0].GetString());
     }
 
+    /// <summary>
+    /// --pages (#981): the range on the command line, over the preset's; Split PDF, which asks on the donut in a new
+    /// install, takes it here without asking.
+    /// </summary>
+    [Fact]
+    public async Task Pages_takes_the_range_of_a_pdf()
+    {
+        var source = Path.Combine(_folder, "book.pdf");
+        using (var document = new PdfSharp.Pdf.PdfDocument())
+        {
+            for (var i = 0; i < 6; i++)
+                document.AddPage();
+            document.Save(source);
+        }
+
+        var (code, _, errors) = await Run("convert", source, "--to", "pdf", "--pages", "4-", "-o", Path.Combine(_folder, "out"));
+        Assert.Equal(Cli.Success, code);
+        Assert.Equal("", errors);
+        using var extract = PdfSharp.Pdf.IO.PdfReader.Open(Path.Combine(_folder, "out", "book.pdf"), PdfSharp.Pdf.IO.PdfDocumentOpenMode.Import);
+        Assert.Equal(3, extract.PageCount);
+    }
+
     [Fact]
     public async Task A_folder_converts_the_files_tsufiles_knows()
     {
         Png("a.png");
         File.WriteAllText(Path.Combine(_folder, "notes.unknownformat"), "x");
 
-        var (code, output, _) = await Run("convert", _folder, "--preset", BuiltInData.CreatePresets().First(p => p.TargetFormat == "jpg").Id);
+        var (code, output, _) = await Run("convert", _folder, "--preset", "to-pdf");
 
         Assert.Equal(Cli.Success, code);
         Assert.Contains("Converted 1 of 1", output);
@@ -240,7 +262,6 @@ public sealed class CliTests : IDisposable
     [InlineData(new[] { "convert", "a.png", "--to", "jpg", "--preset", "x" }, "--to")]
     [InlineData(new[] { "convert", "a.png", "--to", "nosuchformat" }, "unknown format")]
     [InlineData(new[] { "convert", "a.png", "--preset", "nosuchpreset" }, "no preset")]
-    [InlineData(new[] { "convert", "a.png", "--preset", "rotate" }, "rotate-left, rotate-right, rotate-180")]
     [InlineData(new[] { "convert", "--to", "jpg" }, "at least one file")]
     [InlineData(new[] { "convert", "a.png", "--to", "jpg", "--quality", "300" }, "--quality")]
     [InlineData(new[] { "convert", "a.png", "--to", "pdf", "--pages", "1-x" }, "--pages")]
@@ -335,7 +356,7 @@ public sealed class CliTests : IDisposable
 
         (code, output, _) = await Run("presets");
         Assert.Equal(Cli.Success, code);
-        Assert.Contains("to-png", output);
+        Assert.Contains("to-docx", output);
     }
 
     [Fact]
@@ -396,15 +417,6 @@ public sealed class CliTests : IDisposable
         Assert.Equal(OperatingSystem.IsWindows(), output.Contains("png, jpg", StringComparison.Ordinal));
         // Elsewhere no download would help (on Windows, FFmpeg adds HEIC and video).
         Assert.Equal(OperatingSystem.IsWindows(), output.Contains("optional engines", StringComparison.Ordinal));
-    }
-
-    /// <summary>Adds presets to the settings folder the CLI runs with.</summary>
-    private void AddPresets(params Preset[] presets)
-    {
-        var store = new TsuFiles.Core.Settings.UserDataStore(_settings);
-        store.Load();
-        store.Presets.AddRange(presets);
-        store.SaveLibrary();
     }
 
     [Fact]
@@ -481,6 +493,16 @@ public sealed class CliTests : IDisposable
         Assert.Contains("한글 report's", Path.GetFileName(result));
         Assert.True(File.Exists(result));
         Assert.True(File.Exists(source));
+    }
+
+    [Fact]
+    public async Task A_preset_of_an_earlier_version_is_unknown()
+    {
+        var source = Png("photo.png");
+        var (code, _, errors) = await Run("convert", source, "--preset", "tool-crop");
+
+        Assert.Equal(Cli.UsageError, code);
+        Assert.Contains("no preset 'tool-crop'", errors);
     }
 
     private static ConverterCatalog ArchiveCatalog() =>
@@ -850,44 +872,6 @@ public sealed class CliTests : IDisposable
     }
 
     [Fact]
-    public async Task Non_route_failures_do_not_suggest_packages()
-    {
-        var magick = new TsuFiles.Engines.Magick.MagickImageConverter();
-        var catalog = new ConverterCatalog([magick, Package("tesseract", false, new ConversionEdge("png", "jpg"))]);
-        Assert.NotNull(catalog.CreatePlanner().Plan("png", "jpg"));
-        var (_, output, _) = await RunWith(catalog, "convert", Input("png", "not a png"), "--to", "jpg", "--json");
-        Assert.Equal("error.conversion_failed", FileResultOf(output).GetProperty("errorKey").GetString());
-        Assert.False(FileResultOf(output).TryGetProperty("needsEngines", out _));
-        foreach (var (extension, content, key) in new[] {
-            ("png", "", "error.empty_file"), ("unknown", "bytes", "error.unsupported_source") })
-        {
-            (_, output, _) = await RunWith(catalog, "convert", Input(extension, content), "--to", "jpg", "--json");
-            var file = FileResultOf(output);
-            Assert.Equal(key, file.GetProperty("errorKey").GetString());
-            Assert.False(file.TryGetProperty("needsEngines", out _));
-        }
-        foreach (var key in new[] { "error.no_route", "error.needs_shaping", "error.cannot_turn", "" })
-        {
-            var refusal = new ControlledConverter("built-in", true, [new("md", "pptx")])
-            {
-                Convert = (_, _) => throw new ConversionRefusedException(key, "not a route request"),
-            };
-            (_, output, _) = await RunWith(new([refusal]), "convert", Input("md"), "--to", "pptx", "--json");
-            Assert.Equal(key, FileResultOf(output).GetProperty("errorKey").GetString());
-            Assert.False(FileResultOf(output).TryGetProperty("needsEngines", out _));
-        }
-        var unshaped = new ControlledConverter("rhwp", true, [new("md", "pptx", Unshaped: true)]) { NeedsShaping = true };
-        (_, output, _) = await RunWith(new([unshaped]), "convert", Input("md"), "--to", "pptx", "--json");
-        Assert.Equal("error.needs_shaping", FileResultOf(output).GetProperty("errorKey").GetString());
-        Assert.False(FileResultOf(output).TryGetProperty("needsEngines", out _));
-        AddPresets(new Preset { Id = "turn", TargetFormat = "pptx", Image = { Rotation = ImageRotation.Right90 } });
-        (_, output, _) = await RunWith(new([new ControlledConverter("built-in", true, [new("md", "pptx")])]),
-            "convert", Input("md"), "--preset", "turn", "--json");
-        Assert.Equal("error.cannot_turn", FileResultOf(output).GetProperty("errorKey").GetString());
-        Assert.False(FileResultOf(output).TryGetProperty("needsEngines", out _));
-    }
-
-    [Fact]
     public async Task Cancelled_files_do_not_invent_failure_metadata()
     {
         var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -928,72 +912,6 @@ public sealed class CliTests : IDisposable
         Assert.Empty(Strings(file.GetProperty("outputs")));
         Assert.False(file.TryGetProperty("errorKey", out _));
         Assert.False(file.TryGetProperty("needsEngines", out _));
-    }
-
-    [Fact]
-    public async Task Engine_hints_follow_the_failed_operation()
-    {
-        var mp3 = Input("mp3");
-        var catalog = new ConverterCatalog([Package("ffmpeg", false, new ConversionEdge("mp3", "mp3"))]);
-        var (_, output, _) = await RunWith(catalog, "convert", mp3, "--to", "mp3", "--json");
-        Hints(FileResultOf(output), "ffmpeg");
-        AddPresets(new Preset { Id = "same", TargetFormat = "*" });
-        (_, output, _) = await RunWith(catalog, "convert", mp3, "--preset", "same", "--json");
-        Hints(FileResultOf(output), "ffmpeg");
-        (_, output, _) = await RunWith(catalog, "formats", "mp3", "--json");
-        Assert.DoesNotContain("mp3", Strings(Result(output).GetProperty("withEngines")));
-
-        var cases = new (string Source, Preset Preset, ConversionEdge Edge, string Package)[] {
-            ("mp4", new() { TargetFormat = "png", Media = { SaveEveryFrame = true } }, new("mp4", "png", FrameSequence: true), "ffmpeg"),
-            ("jpg", new() { TargetFormat = "mp4", Media = { ExtractMotionPhoto = true } }, new("jpg", "mp4", MotionPhoto: true), "ffmpeg"),
-            ("png", new() { TargetFormat = "pdf", Pdf = { Ocr = true } }, new("png", "pdf", Ocr: true), "tesseract"),
-        };
-        foreach (var (source, preset, edge, package) in cases)
-        {
-            preset.Id = "special-" + Guid.NewGuid().ToString("N");
-            AddPresets(preset);
-            var specialCatalog = new ConverterCatalog([
-                new ControlledConverter("ordinary", true, [new(edge.From, edge.To)]),
-                Package(package, false, edge),
-            ]);
-            (_, output, _) = await RunWith(specialCatalog, "convert", Input(source), "--preset", preset.Id, "--json");
-            Hints(FileResultOf(output), package);
-            (_, output, _) = await RunWith(specialCatalog, "convert", Input(source), "--to", preset.TargetFormat, "--json");
-            Assert.Equal("done", FileResultOf(output).GetProperty("state").GetString());
-            Assert.False(FileResultOf(output).TryGetProperty("needsEngines", out _));
-        }
-
-        // Intermediate PDF, TIFF and slideshow PNG requests discard final-output-only flags.
-        var intermediateCases = new (Preset Preset, string Target)[] {
-            (new() { TargetFormat = "pdf", Pdf = { MergeIntoSingle = true, Ocr = true } }, "pdf"),
-            (new() { TargetFormat = "tiff", Image = { MultiPageTiff = true }, Media = { SaveEveryFrame = true } }, "tiff"),
-            (new() { TargetFormat = "mp4", Media = { Slideshow = true, ExtractMotionPhoto = true } }, "png"),
-        };
-        foreach (var (preset, target) in intermediateCases)
-        {
-            preset.Id = "intermediate-" + target;
-            AddPresets(preset);
-            var edge = new ConversionEdge("jpg", target, Ocr: preset.Pdf.Ocr);
-            var package = preset.Pdf.Ocr ? "tesseract" : "exiftool";
-            catalog = new([Package(package, false, edge)]);
-            var source = Input("jpg");
-            var second = Path.Combine(_folder, "second.jpg");
-            File.WriteAllText(second, "input");
-            (_, output, _) = await RunWith(catalog, "convert", source, second, "--preset", preset.Id, "--json");
-            Assert.All(Result(output).GetProperty("files").EnumerateArray(), file => Hints(file, package));
-        }
-
-        var imageJoiner = new ControlledConverter("joiner", true, []) { ReadsImages = false };
-        var merge = new Preset { Id = "plain-merge", TargetFormat = "jpg", Image = { JoinIntoOne = true }, Pdf = { Ocr = true } };
-        AddPresets(merge);
-        catalog = new([imageJoiner, Package("exiftool", false, new ConversionEdge("heic", "png")), Package("tesseract", false, new ConversionEdge("heic", "pdf", Ocr: true))]);
-        (_, output, _) = await RunWith(catalog, "convert", Input("heic"), "--preset", merge.Id, "--json");
-        Hints(FileResultOf(output), "exiftool");
-        // The image joiner cannot write the target. An ordinary package route is irrelevant.
-        imageJoiner.ReadsImages = true;
-        catalog = new([imageJoiner, Package("exiftool", false, new ConversionEdge("heic", "jpg"))]);
-        (_, output, _) = await RunWith(catalog, "convert", Input("heic"), "--preset", merge.Id, "--json");
-        Hints(FileResultOf(output));
     }
 
     [Fact]
@@ -1070,5 +988,79 @@ public sealed class CliTests : IDisposable
         public Task JoinAsync(IReadOnlyList<string> inputPaths, string outputPath, string format, Preset preset,
             string workDirectory, IProgress<double>? progress, CancellationToken cancellationToken) =>
             throw new InvalidOperationException("Unexpected media join");
+    }
+
+    [Fact]
+    public async Task Non_route_failures_do_not_suggest_packages()
+    {
+        var magick = new TsuFiles.Engines.Magick.MagickImageConverter();
+        var catalog = new ConverterCatalog([magick, Package("tesseract", false, new ConversionEdge("png", "jpg"))]);
+        Assert.NotNull(catalog.CreatePlanner().Plan("png", "jpg"));
+        var (_, output, _) = await RunWith(catalog, "convert", Input("png", "not a png"), "--to", "jpg", "--json");
+        Assert.Equal("error.conversion_failed", FileResultOf(output).GetProperty("errorKey").GetString());
+        Assert.False(FileResultOf(output).TryGetProperty("needsEngines", out _));
+        foreach (var (extension, content, key) in new[] {
+            ("png", "", "error.empty_file"), ("unknown", "bytes", "error.unsupported_source") })
+        {
+            (_, output, _) = await RunWith(catalog, "convert", Input(extension, content), "--to", "jpg", "--json");
+            var file = FileResultOf(output);
+            Assert.Equal(key, file.GetProperty("errorKey").GetString());
+            Assert.False(file.TryGetProperty("needsEngines", out _));
+        }
+        foreach (var key in new[] { "error.no_route", "error.needs_shaping", "error.cannot_turn", "" })
+        {
+            var refusal = new ControlledConverter("built-in", true, [new("md", "pptx")])
+            {
+                Convert = (_, _) => throw new ConversionRefusedException(key, "not a route request"),
+            };
+            (_, output, _) = await RunWith(new([refusal]), "convert", Input("md"), "--to", "pptx", "--json");
+            Assert.Equal(key, FileResultOf(output).GetProperty("errorKey").GetString());
+            Assert.False(FileResultOf(output).TryGetProperty("needsEngines", out _));
+        }
+        var unshaped = new ControlledConverter("rhwp", true, [new("md", "pptx", Unshaped: true)]) { NeedsShaping = true };
+        (_, output, _) = await RunWith(new([unshaped]), "convert", Input("md"), "--to", "pptx", "--json");
+        Assert.Equal("error.needs_shaping", FileResultOf(output).GetProperty("errorKey").GetString());
+        Assert.False(FileResultOf(output).TryGetProperty("needsEngines", out _));
+    }
+
+    [Fact]
+    public async Task Presets_json_lists_the_built_in_conversions_in_order()
+    {
+        var store = new UserDataStore(_settings);
+        store.Load();
+        var texts = new CliTexts();
+        var expected = store.Presets.ToArray();
+        var (_, output, _) = await RunWith(new([]), "presets", "--json");
+        var actual = Result(output).GetProperty("presets").EnumerateArray().ToArray();
+        Assert.Equal(expected.Select(p => p.Id), actual.Select(p => p.GetProperty("id").GetString()));
+        Assert.Equal(expected.Select(p => texts.DisplayName(p)), actual.Select(p => p.GetProperty("name").GetString()));
+        Assert.Equal(expected.Select(p => p.TargetFormat), actual.Select(p => p.GetProperty("target").GetString()));
+        var (_, text, _) = await RunWith(new([]), "presets");
+        Assert.Equal(expected.Select(p => p.Id), text.Split('\n').Skip(1).Take(expected.Length)
+            .Select(line => line.Split(' ', StringSplitOptions.RemoveEmptyEntries)[0]));
+    }
+
+    [Fact]
+    public async Task Engine_hints_follow_the_failed_operation()
+    {
+        var catalog = new ConverterCatalog([Package("ffmpeg", false, new ConversionEdge("mp3", "mp3"))]);
+        var (_, output, _) = await RunWith(catalog, "convert", Input("mp3"), "--to", "mp3", "--json");
+        Hints(FileResultOf(output), "ffmpeg");
+        (_, output, _) = await RunWith(catalog, "formats", "mp3", "--json");
+        Assert.DoesNotContain("mp3", Strings(Result(output).GetProperty("withEngines")));
+
+        // A picture goes to Word and into a searchable PDF through Tesseract only (ADR-0014): a route without it is no way round.
+        catalog = new([
+            new ControlledConverter("ordinary", true, [new("png", "pdf"), new("pdf", "docx")]),
+            Package("tesseract", false, new ConversionEdge("png", "pdf", Ocr: true)),
+        ]);
+        foreach (var preset in new[] { "to-docx", "searchable-pdf" })
+        {
+            (_, output, _) = await RunWith(catalog, "convert", Input("png"), "--preset", preset, "--json");
+            Hints(FileResultOf(output), "tesseract");
+        }
+        (_, output, _) = await RunWith(catalog, "convert", Input("png"), "--preset", "to-pdf", "--json");
+        Assert.Equal("done", FileResultOf(output).GetProperty("state").GetString());
+        Assert.False(FileResultOf(output).TryGetProperty("needsEngines", out _));
     }
 }

@@ -307,16 +307,6 @@ public partial class UserDataStoreTests
         Assert.Equal(AppSettings.CurrentSchemaVersion, store.Settings.SchemaVersion);
     }
 
-    /// <summary>Presets and donuts as a TsuFiles before PDF → PPTX wrote them (schema 17).</summary>
-    private static (List<Preset> Presets, List<ToolbarProfile> Profiles) Version17Library()
-    {
-        var presets = BuiltInData.CreatePresets();
-        presets.RemoveAll(p => p.Id == "pdf-slides");
-        var profiles = BuiltInData.ProfilesSchema58();
-        profiles.Single(p => p.Id == "pdf").PresetIds = [.. BuiltInData.PdfDonutBefore18];
-        return (presets, profiles);
-    }
-
     [Fact]
     public void Version_17_settings_get_the_pdf_slides_engine_after_pdf_text()
     {
@@ -407,7 +397,6 @@ public partial class UserDataStoreTests
     public void Corrupt_file_falls_back_to_defaults_and_is_kept()
     {
         using var dir = new TempDir();
-        File.WriteAllText(Path.Combine(dir.Path, "presets.json"), "{ not json");
         File.WriteAllText(Path.Combine(dir.Path, "settings.json"), "{ not json");
 
         var store = new UserDataStore(dir.Path);
@@ -416,7 +405,6 @@ public partial class UserDataStoreTests
         Assert.NotEmpty(store.Presets);
         Assert.True(store.Settings.ShowInDock);
         Assert.True(store.Settings.ShowMenuBarIcon);
-        Assert.True(File.Exists(Path.Combine(dir.Path, "presets.json.broken")));
         Assert.True(File.Exists(Path.Combine(dir.Path, "settings.json.broken")));
     }
 

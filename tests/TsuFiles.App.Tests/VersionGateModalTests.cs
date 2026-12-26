@@ -119,7 +119,7 @@ public sealed class VersionGateModalTests
         hooks.AllowExit.Set();
         using var triggers = TriggerServiceLifecycleTests.Create(hooks, () => { });
         var radial = new RadialController(AppHost.Get<RadialViewModel>(), AppHost.Get<ConversionService>(), windows,
-            AppHost.Get<UserDataStore>(), AppHost.Get<IPlatformServices>(), triggers, NullLogger<RadialController>.Instance);
+            AppHost.Get<IPlatformServices>(), triggers, NullLogger<RadialController>.Instance);
         var file = System.IO.Path.Combine(directory, "photo.jpg");
         System.IO.File.WriteAllBytes(file, [0xFF, 0xD8, 0xFF]);
         try

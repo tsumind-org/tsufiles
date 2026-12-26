@@ -625,6 +625,7 @@ internal sealed partial class PdfDocumentReader
         var marginY = tops is null ? CellMarginsY(grid, rules) : 0;
         var table = new HTable
         {
+            Layout = grid.Layout,
             ColumnCount = grid.Columns.Length - 1,
             ColumnWidths = [.. grid.Columns.Zip(grid.Columns.Skip(1), (a, b) => Hwp(b - a))],
             Borders = HBorders.Empty,

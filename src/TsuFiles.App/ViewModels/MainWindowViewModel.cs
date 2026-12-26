@@ -2,7 +2,6 @@
 
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Primitives;
 using Avalonia.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -68,13 +67,6 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         [
             new("home", "nav.home", "Icon.Home", typeof(HomePageViewModel)),
             new("general", "nav.general", "Icon.Settings", typeof(GeneralPageViewModel)),
-            new("triggers", "nav.triggers", "Icon.Keyboard", typeof(TriggersPageViewModel)),
-            new("toolbar", "nav.toolbar", "Icon.Donut", typeof(ToolbarPageViewModel)),
-            new("presets", "nav.presets", "Icon.Tune", typeof(PresetsPageViewModel)),
-            new("fields", "nav.fields", "Icon.Shapes", typeof(FieldsPageViewModel)),
-            new("watch", "nav.watch", "Icon.Folder", typeof(WatchFoldersPageViewModel)),
-            new("share", "nav.share", "Icon.Phone", typeof(SharePageViewModel)),
-            new("theme", "nav.theme", "Icon.Palette", typeof(ThemePageViewModel)),
             new("engines", "nav.engines", "Icon.Engine", typeof(EnginesPageViewModel)),
             new("about", "nav.about", "Icon.Info", typeof(AboutPageViewModel)),
         ];
@@ -120,15 +112,8 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     public UpdateService Updates { get; }
 
     [ObservableProperty] private NavItem _selectedItem;
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(PageScroll))]
-    private ObservableObject _currentPage;
+    [ObservableProperty] private ObservableObject _currentPage;
 
-    /// <summary>
-    /// Pages scroll as a whole, except pages that fit the window height and scroll their own parts
-    /// (<see cref="IFitsWindowHeight"/>, e.g. the presets list and editor).
-    /// </summary>
-    public ScrollBarVisibility PageScroll => CurrentPage is IFitsWindowHeight ? ScrollBarVisibility.Disabled : ScrollBarVisibility.Auto;
     [ObservableProperty] private string _versionText = "";
     [ObservableProperty] private string _updateText = "";
     [ObservableProperty] private string _updateTip = "";

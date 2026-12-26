@@ -75,11 +75,11 @@ Stop-App
 Start-Process $app
 Confirm-That (Wait-Until { (Get-App).Count -ge 1 } 60) 'bản trước mở được'
 Start-Sleep -Seconds 15
-# Trạng thái updater của app ghi ngay trước khi chạy Setup (UpdateResume): đang mở cửa sổ ở trang Cấu hình sẵn
+# Trạng thái updater của app ghi ngay trước khi chạy Setup (UpdateResume): đang mở cửa sổ ở trang Công cụ chuyển đổi
 # (khoá và thứ tự trang: MainWindowViewModel.Items).
 New-Item -ItemType Directory -Force -Path $data | Out-Null
 $resume = Join-Path $data 'update-resume.json'
-@{ v = 1; page = 'presets'; shown = $true; at = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds() } | ConvertTo-Json -Compress | Set-Content $resume -Encoding utf8NoBOM
+@{ v = 1; page = 'engines'; shown = $true; at = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds() } | ConvertTo-Json -Compress | Set-Content $resume -Encoding utf8NoBOM
 $before = @(Get-ChildItem $data -File | Where-Object Name -ne 'update-resume.json' | ForEach-Object Name)
 Confirm-That ($before.Count -gt 0) "bản trước đã ghi dữ liệu người dùng ($($before -join ', '))"
 $mark = Join-Path $data 'moc-thu-cai-dat.txt'
@@ -102,7 +102,7 @@ $selected = @(foreach ($item in $window.FindAll([System.Windows.Automation.TreeS
         $item.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Current.IsSelected
     })
 Write-Host "   Trang đang chọn: thứ $([Array]::IndexOf($selected, $true) + 1) trong $($selected.Count)"
-Confirm-That ($selected.Count -ge 5 -and [Array]::IndexOf($selected, $true) -eq 4) 'mở lại đúng trang Cấu hình sẵn'
+Confirm-That ($selected.Count -ge 4 -and [Array]::IndexOf($selected, $true) -eq 2) 'mở lại đúng trang Công cụ chuyển đổi'
 Confirm-That (@($before | Where-Object { -not (Test-Path (Join-Path $data $_)) }).Count -eq 0 -and (Get-Content $mark -Raw) -ceq $content) 'các tệp dữ liệu vẫn còn, tệp mốc không đổi nội dung'
 try {
     Add-Type -AssemblyName System.Windows.Forms, System.Drawing

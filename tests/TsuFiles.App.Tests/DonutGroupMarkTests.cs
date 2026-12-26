@@ -344,22 +344,5 @@ public class DonutGroupMarkTests
         });
     }
 
-    /// <summary>The Donut toolbar page on the PDF donut's front or back, and where to point at its slices.</summary>
-    private static (MainWindow Window, ToolbarPageViewModel Page, DonutMenu Donut, Func<double, int, Point> On) Editor(MainWindowViewModel main, bool back)
-    {
-        main.Navigate("toolbar");
-        var window = new MainWindow { DataContext = main, Width = 1080, Height = 1000 };
-        window.Show();
-        var page = (ToolbarPageViewModel)main.CurrentPage!;
-        page.SelectedProfile = page.Profiles.Single(p => p.Profile.Id == "pdf");
-        page.EditingBack = back;
-        RenderTests.Pump();
-        var donut = window.GetVisualDescendants().OfType<DonutMenu>().Single(d => d.IsEditMode);
-        var count = page.DonutItems.Count;
-        Point On(double radius, int slice) => donut.TranslatePoint(
-            DonutGeometry.PointAt(new Point(donut.Bounds.Width / 2, donut.Bounds.Height / 2), radius, DonutGeometry.MidAngle(slice, count)), window)!.Value;
-        return (window, page, donut, On);
-    }
-
     private static bool Dragging(MainWindow window) => window.GetVisualDescendants().OfType<Control>().Single(c => c.Name == "Ghost").IsVisible;
 }

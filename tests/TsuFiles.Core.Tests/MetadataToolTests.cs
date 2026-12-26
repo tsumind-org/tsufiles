@@ -14,23 +14,12 @@ namespace TsuFiles.Core.Tests;
 
 public class MetadataToolTests
 {
-    private static Preset Tool() => BuiltInData.CreatePresets().Single(p => p.Id == BuiltInData.MetadataId);
-
     private static MetadataEdits Edits() => new()
     {
         Set = { ["XMP-dc:Title"] = ["Harbour"], ["XMP-dc:Creator"] = ["Smith, John", "Kim"] },
         Remove = ["GPS:GPSLatitude"],
         RemoveLocation = true,
     };
-
-    private static UserDataStore Saved(TempDir dir)
-    {
-        var store = new UserDataStore(dir.Path);
-        store.Load();
-        store.SaveSettings();
-        store.SaveLibrary();
-        return store;
-    }
 
     [Theory]
     [InlineData("XMP-dc:Title", true)]

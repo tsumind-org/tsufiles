@@ -142,6 +142,9 @@ internal sealed class HTable : HBlock
     /// <summary>Borders used where a cell does not define its own; null = thin solid grid.</summary>
     public HBorders? Borders { get; set; }
 
+    /// <summary>Not a table of the source: blocks of text side by side, held in place by cells without rules (PDF).</summary>
+    public bool Layout { get; init; }
+
     /// <summary>The table starts a new page (a page break set in Excel).</summary>
     public bool PageBreakBefore { get; set; }
 

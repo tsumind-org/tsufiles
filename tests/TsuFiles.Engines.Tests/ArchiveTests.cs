@@ -31,7 +31,7 @@ public class ArchiveTests(EngineFixture fx) : IClassFixture<EngineFixture>
         return job;
     }
 
-    private static Preset Extract => BuiltInData.CreatePresets().Single(p => p.Id == "extract");
+    private static Preset Extract => new() { Id = "extract", TargetFormat = FormatRegistry.Folder };
 
     // ───────── Routes ─────────
 

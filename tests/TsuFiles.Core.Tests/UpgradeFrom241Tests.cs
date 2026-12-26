@@ -57,6 +57,55 @@ public class UpgradeFrom241Tests
     }
 
     [Fact]
+    public void Upgrading_from_2_4_1_keeps_settings_and_history_and_leaves_the_old_library()
+    {
+        using var m = NewMachine();
+        // Dữ liệu do chính UserDataStore ghi ở chỗ của bản 2.4.1 (cùng định dạng tệp).
+        var before = new UserDataStore(m.Old);
+        before.Load();
+        before.Settings.Language = "en";
+        before.SaveSettings();
+        before.AddHistory(new HistoryEntry { JobId = "job-241", PresetName = "PDF" });
+        Write(Path.Combine(m.Old, "presets.json"), "[]");
+        Write(Path.Combine(m.Old, "explorer-menu.txt"), "Chuyển đổi bằng TsuFiles");
+        Write(Path.Combine(m.Old, "logs", "tsufiles-20261201.log"), "old log");
+        Write(Path.Combine(m.OldEngines, "pandoc", ".filee-component"), "3.6");
+        Write(Path.Combine(m.OldEngines, "ocr-languages", "vie.traineddata"), "vie");
+        var oldFiles = Directory.GetFiles(m.Old, "*", SearchOption.AllDirectories)
+            .ToDictionary(f => Path.GetRelativePath(m.Old, f), File.ReadAllBytes);
+
+        var steps = LegacyDataMigration.Run(m.AppData, m.Local, publisherLayout: true);
+
+        Assert.Contains(steps, s => s.To == m.New && s.Outcome == LegacyDataMigration.Outcome.Copied);
+        Assert.Contains(steps, s => s.To == m.NewEngines && s.Outcome == LegacyDataMigration.Outcome.Moved);
+
+        // Chép đủ, từng byte; chỗ cũ còn nguyên (giữ tới TM11).
+        foreach (var (relative, bytes) in oldFiles)
+        {
+            Assert.Equal(bytes, File.ReadAllBytes(Path.Combine(m.Old, relative)));
+            if (!relative.StartsWith("logs", StringComparison.Ordinal))
+                Assert.Equal(bytes, File.ReadAllBytes(Path.Combine(m.New, relative)));
+        }
+        // Nhật ký không chép (nhật ký mới ở LocalAppData\TsuMIND\TsuFiles\Logs); dấu đã chép có ghi chỗ nguồn.
+        Assert.False(Directory.Exists(Path.Combine(m.New, "logs")));
+        Assert.StartsWith(Path.GetFullPath(m.Old), File.ReadAllText(Path.Combine(m.New, LegacyDataMigration.MarkerFileName)));
+        Assert.Empty(Directory.GetDirectories(Path.Combine(m.AppData, "TsuMIND"), ".TsuFiles-dang-chep-*"));
+
+        // Engine: chuyển (không chép đôi vài GB), LocalAppData\TsuFiles trống thì bỏ.
+        Assert.Equal("3.6", File.ReadAllText(Path.Combine(m.NewEngines, "pandoc", ".filee-component")));
+        Assert.Equal("vie", File.ReadAllText(Path.Combine(m.NewEngines, "ocr-languages", "vie.traineddata")));
+        Assert.False(Directory.Exists(Path.Combine(m.Local, "TsuFiles")));
+
+        // Ứng dụng mới đọc chỗ mới và thấy đủ cài đặt, lịch sử; thư viện là bộ dựng sẵn (ADR-0014).
+        Assert.Equal(m.New, DataLocations.ResolveUserDataFolder(m.AppData, publisherLayout: true));
+        var after = new UserDataStore(m.New);
+        after.Load();
+        Assert.Equal("vi", after.Settings.Language); // ADR-0021: tiếng Anh của 2.4.1 thành tiếng Việt
+        Assert.Equal(5, after.Presets.Count);
+        Assert.Contains(after.History, h => h.JobId == "job-241");
+    }
+
+    [Fact]
     public void Upgrading_from_2_4_0_goes_straight_to_the_new_folders()
     {
         using var m = NewMachine();

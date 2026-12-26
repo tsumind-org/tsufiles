@@ -100,6 +100,27 @@ public class PdfScanLayoutTests(EngineFixture fx) : IClassFixture<EngineFixture>
     }
 
     [Fact]
+    public void Only_the_drawn_tables_of_a_scan_become_sheets()
+    {
+        var form = PdfTablesConverter.Build(PdfDocumentReader.ReadWithOcrLayer(Form(fx.NewFolder()), Path.Combine(fx.NewFolder(), "media"), layout: true));
+        Assert.Single(form.Sheets);
+
+        // An official letter without a table: its letterhead, two blocks side by side, is no sheet.
+        var folder = fx.NewFolder();
+        using var bitmap = new SKBitmap(595 * Scale, 842 * Scale);
+        bitmap.Erase(SKColors.White);
+        var pdf = new PdfBuilder().NewPage();
+        pdf.Picture(SavePng(bitmap, folder, "letter.png"), 0, 0, 595, 842);
+        var font = pdf.Font();
+        pdf.Invisible("UBND XA NUI CAM", 12, font, 60, 60).Invisible("CONG HOA XA HOI CHU NGHIA VIET NAM", 12, font, 300, 60)
+            .Invisible("So: 12/UBND", 12, font, 60, 76).Invisible("Doc lap - Tu do - Hanh phuc", 12, font, 320, 76)
+            .Invisible("Kinh gui cac phong ban chuyen mon", 12, font, 60, 140);
+        var letter = PdfDocumentReader.ReadWithOcrLayer(pdf.Save(Path.Combine(folder, "letter.pdf")), Path.Combine(folder, "media"), layout: true);
+        Assert.Contains(AllBlocks(letter.Sections.SelectMany(s => s.Blocks)), b => b is HTable { Layout: true });
+        Assert.Empty(PdfTablesConverter.Build(letter).Sheets);
+    }
+
+    [Fact]
     public async Task A_recognized_scan_is_editable_text_in_the_exact_layout_too()
     {
         var path = Form(fx.NewFolder());

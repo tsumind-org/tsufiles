@@ -244,8 +244,7 @@ public class RadialControllerTests
     }
 
     private static RadialController Create(IPlatformServices platform) =>
-        new(AppHost.Get<RadialViewModel>(), AppHost.Get<ConversionService>(), AppHost.Get<WindowService>(),
-            AppHost.Get<UserDataStore>(), platform, AppHost.Get<TriggerService>(), NullLogger<RadialController>.Instance);
+        new(AppHost.Get<RadialViewModel>(), AppHost.Get<ConversionService>(), AppHost.Get<WindowService>(), platform, AppHost.Get<TriggerService>(), NullLogger<RadialController>.Instance);
 
     private sealed class WindowPlatform : IPlatformServices
     {
@@ -321,6 +320,24 @@ public class RadialControllerTests
 
         Assert.False(radial.IsVisible);
         Assert.False(radial.Window.IsVisible);
+    }
+
+    [AvaloniaFact]
+    public void Click_mode_focuses_the_donut()
+    {
+        TestServices.EnsureInitialized("en");
+        var radial = AppHost.Get<RadialController>();
+        try
+        {
+            radial.ShowForFiles(400, 400, [@"C:\photos\a.jpg"]);
+            var window = radial.Window!;
+
+            Assert.True(window.DonutControl.IsFocused);
+        }
+        finally
+        {
+            radial.Close(animate: false);
+        }
     }
 
     [AvaloniaFact]
