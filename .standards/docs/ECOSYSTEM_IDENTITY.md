@@ -257,7 +257,8 @@ trên, chỉ các vai trò dưới đây khác:
 Ngôn ngữ thiết kế (tham khảo supabase.com, không chép logo/chữ/ảnh):
 
 - MỘT nền liền mạch từ đầu tới chân trang: không dải nền khác màu giữa các khối, không viền ngang cắt trang;
-  ranh giới là khoảng trống. Xanh chỉ ở điểm nhấn; một quầng xanh lơ **tĩnh** ở đỉnh trang, không chuyển động nền.
+  ranh giới là khoảng trống. Xanh chỉ ở điểm nhấn; một quầng xanh lơ **tĩnh** ở đỉnh trang, không chuyển động nền
+  (riêng `tsumind.com` có nền thiên hà: `DESIGN_SYSTEM.md` mục 1.2.4).
 - Đầu trang dính, kính mờ trên cùng màu nền + một đường hairline; bên phải nút phụ + nút chính cao 32px.
 - Nút chính: nền `primary` + viền `primary-hover`, bo 6px, chữ `font-medium` 14px; nút phụ: nền bề mặt + viền
   `border-control`. Từ ADR-0033 nút chính `SHOULD` dùng gradient cùng tông của `DESIGN_SYSTEM.md` mục 5.1; nền phẳng là dự phòng.

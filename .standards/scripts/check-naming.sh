@@ -62,7 +62,7 @@ allow=()
 regex=$(IFS='|'; echo "${patterns[*]}")
 rc=0
 spec=(-- . ':!*.lock' ':!package-lock.json' ':!MANIFEST.sha256' \
-  ':!docs/NAMING_CONVENTION.md' ':!scripts/check-naming.sh' ':!.standards/' ':!allowlist-legacy.txt' ':!naming-old.txt')
+  ':!docs/NAMING_CONVENTION.md' ':!scripts/check-naming.sh' ':!.standards/' ':!allowlist-legacy.txt' ':!naming-old.txt' ':!.standards-ma-goi-bo-qua')
 hits=$(git grep --untracked -nIP "$regex" "${spec[@]}") || rc=$?
 if (( rc > 1 )); then
   echo "check-naming: git grep lỗi (mã $rc) - không kết luận được, coi là thất bại." >&2

@@ -3,7 +3,7 @@
 - **Trạng thái**: ĐÃ CHẤP NHẬN - 02/12/2026, chủ dự án quyết (phiếu `20261202-NB1` mục 2: D-NB1 "Tuyệt đối - chỉ kiểm phiên bản",
   D-NB2, D-NB5). Bộ quy ước `v12.0.0` (MAJOR)
 - **Ngày**: 02/12/2026
-- **Sửa bởi**: [ADR-0044](0044-he-thong-lam-viec-nhom-cua-to-chuc.md) (23/12/2026) - ngoại lệ đích danh cho hệ thống làm việc nhóm của tổ chức
+- **Sửa bởi**: [ADR-0044](0044-he-thong-lam-viec-nhom-cua-to-chuc.md) (23/12/2026) - ngoại lệ đích danh cho hệ thống làm việc nhóm của tổ chức; [ADR-0057](0057-o-ban-do-tu-may-chu-rieng.md) (26/12/2026) - ngoại lệ ô bản đồ của La bàn
 - **Thay thế một phần**: `PRODUCT_POLICY.md` (v4.x) mục 3.4, 6, 7.1 (N2, N4, N6, N7), 7.4, 7.6, 7.7; `APP_INTEGRITY.md` I1, I3, I4 (vế chứng thực),
   I5, mục 3, 4; `AUTH_AND_ACCOUNT.md` và `CROSS_DEVICE_LOGIN.md` (thành LỊCH SỬ với người dùng sản phẩm)
 - **Liên quan**: `LOCAL_SYNC.md` (E4), `DISTRIBUTION_TRUST.md` 2.5 (gói ký), `LEGAL_COMPLIANCE.md`, `SECURITY_BASELINE.md` 12.4, ADR-0009
@@ -126,6 +126,8 @@ Mỗi repo sản phẩm có `network-egress.json` ở gốc (mẫu `templates/ne
    trong bảng mục 4 ADR-0037 (hiện chỉ `tsutmylink`). Không cho đăng nhập trong app, không gửi dữ liệu người dùng, không cấu hình từ xa.
    `org_workspace` (bổ sung `v13.123.0`, phiếu XD-0088): app của một tổ chức đăng nhập bằng tài khoản tổ chức cấp và đồng bộ với máy chủ API riêng, theo
    [ADR-0044](0044-he-thong-lam-viec-nhom-cua-to-chuc.md). Giữ `kind` `app`; `product` và máy chủ phải có trong bảng mục 4 ADR-0044 (hiện chỉ `tsutmylink`). `push_wake` mở đúng gói nhắn tin FCM.
+   `map_tiles` (bổ sung `v13.161.0`): app tải ô bản đồ từ máy chủ riêng của hệ, không lưu nhật ký, theo [ADR-0057](0057-o-ban-do-tu-may-chu-rieng.md). Giữ `kind` `app`; `product` và máy chủ
+   phải có trong bảng mục 4 ADR-0057 (hiện chỉ `compass`).
 6. Cổng có test bằng dữ liệu giả trong bộ quy ước (`scripts/test-check-network-egress.sh`), fail-closed (tệp khai sai JSON ⇒ thoát 2).
 
 Cổng tĩnh không bắt được mọi đường (URL ghép chuỗi, mã nhị phân). Bổ sung bằng **test chế độ máy bay** (`TESTING_QUALITY.md`): app chạy đủ

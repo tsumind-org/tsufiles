@@ -48,9 +48,8 @@ Mã nguồn / người gửi tay ──▶ Resend (API hoặc SMTP smtp.resend.c
 ### 3.1. Địa chỉ `@tsumind.com`
 
 **Chỉ công bố ba địa chỉ**: `contact@`, `security@`, `privacy@` (phiên website chính `tsumind` chuyển lời chủ dự án 24/12/2026). `abuse@`, `postmaster@`, `admin@`, `tls-rpt@` vẫn nhận thư nhưng
-`MUST NOT` công bố. `support@`, `hello@` bỏ: không dùng ở nội dung mới; route do `tsumind-infra` gỡ theo phiếu XD-0091.
-
-`support@` và `hello@` vẫn nhận thư tới khi XD-0091 gỡ xong.
+`MUST NOT` công bố. `support@`, `hello@` đã gỡ ngày 26/12/2026 (phiếu XD-0091): thư gửi tới hai địa chỉ này bị trả lại,
+`MUST NOT` dùng. Không tạo `info@` (XD-0089).
 
 Đo 16/12/2026 (LO-0044): cả 9 luật khi đó (gồm hai địa chỉ trên) đang bật, đích đã xác minh. Mức bằng chứng ghi theo từng địa chỉ; "luật bật" CHƯA phải bằng chứng thư tới nơi.
 

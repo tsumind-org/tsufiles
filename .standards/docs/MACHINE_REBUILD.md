@@ -1,8 +1,8 @@
-# SỔ TAY DỰNG LẠI MÁY CHÍNH SAU MẤT Ổ - agent và chủ dự án TsuMIND (v1.6.0)
+# SỔ TAY DỰNG LẠI MÁY CHÍNH SAU MẤT Ổ - agent và chủ dự án TsuMIND (v1.7.0)
 
 | Mục | Nội dung |
 | --- | --- |
-| **Phiên bản** | 1.6.0 (25/12/2026) |
+| **Phiên bản** | 1.7.0 (26/12/2026) |
 | **Nguồn** | ADR-0042 mục 2.8; lần dựng lại thật 22/12/2026 sau sự cố SSD (LM-078..098, PC-053..060, KN-0069) |
 | **Liên quan** | ADR-0040 (sao lưu LM), `SECURITY_BASELINE.md` 12.1, 12.9, 12.12, 12.13, `AGENT_PROTOCOL.md` 7.2 + 7.4, `PROJECTS_LAYOUT.md` |
 | **Mục tiêu** | RTO <= 4 giờ; không mất nhánh/việc dở nào còn trong snapshot; không lộ bí mật; không xung đột với GitHub |
@@ -73,7 +73,9 @@ Trong lúc vẫn chạy trên ổ cũ/tạm: tối đa 2 phiên agent, không bu
 
 ## 6. Phần ngoài git
 
-- Khôi phục không ghi đè: `~/.local/bin`, `~/.local/share/tsumind`, `~/.config/tsumind` (chép, **không đọc**), `~/.ssh`, `~/tsumind-lien-may`, `~/agent-kb`,
+- `~/.config`: khôi phục **mọi** thư mục con, không chỉ `tsumind` (KN-0082: thiếu một thư mục khoá, ba ngày sau mới biết). Chép, **không đọc**. So danh sách tên thư mục con trong
+  snapshot với trên máy, trước và sau; dòng thiếu phải có lý do. Trừ `~/.config/gh`: đăng nhập lại ở bước 4.
+- Khôi phục không ghi đè: `~/.local/bin`, `~/.local/share/tsumind`, `~/.ssh`, `~/tsumind-lien-may`, `~/agent-kb`,
   bộ nhớ dự án của Claude, `~/.claude/CLAUDE.md`, Desktop/Documents.
 - **Không** khôi phục `~/.claude/settings.json`, `~/.claude/hooks`, tệp đăng nhập: cài lại từ bộ quy ước (bước 10) để không mang cấu hình quyền cũ/lệch.
 - Symlink công cụ gãy (trỏ vào đường dẫn cũ): xoá link rồi cài lại; công cụ bị cấm chạy (ví dụ `git filter-repo`) thì không cài lại.
@@ -85,6 +87,7 @@ Trong lúc vẫn chạy trên ổ cũ/tạm: tối đa 2 phiên agent, không bu
 2. Ghi lại tệp mốc mà script đọc (`trang-thai-hang-ngay/dat-cuoi`, `snapshot-moi-nhat`) theo snapshot mới - mốc cũ làm timer báo trượt nhầm.
 3. Ghi `SAOLUU_DELL.md` (kèm dòng SMART, `chmod 644` trên kênh). Bật `tsumind-saoluu-lm.timer`; bí mật lấy qua `tsu-kv chay saoluu-lm -- ...` (không `bws` trực tiếp).
 4. Đạt khi `trang-thai-sao-luu --ngan` mã 0 và LM thấy `POST /maychinh/snapshots/<id>` trong nhật ký rest-server.
+5. Máy không sao lưu sang LM mà có giữ khoá: 👤 chạy `scripts/sao-luu/sao-luu-khoa-ky.sh --cai-dat` (`SECURITY_BASELINE.md` mục 12.12 điểm 6). Đạt khi `--kiem` mã 0.
 
 ## 8. Gỡ đường vào dựng lúc cứu máy
 
@@ -294,6 +297,7 @@ Chỉ liệt kê; chủ dự án duyệt từng tên rồi mới gỡ. **Xong kh
 | Phiên bản | Ngày | Thay đổi |
 | --- | --- | --- |
 | 1.6.0 | 25/12/2026 | Mục 20.1 liên kết đăng nhập không tự mở trình duyệt (HD-0270); mục 9 thêm bẫy gọi Windows từ WSL (KN-0078) |
+| 1.7.0 | 26/12/2026 | Mục 6: khôi phục mọi thư mục con của `~/.config`, so danh sách trước và sau (KN-0082) |
 | 1.5.0 | 25/12/2026 | Bước 10a-10c; mục 20 trình duyệt theo tài khoản (HD-0260, HD-0262); mục 21 app chạy trực tiếp và tường lửa mồ côi (KN-0075) |
 | 1.4.1 | 24/12/2026 | Mục 18 điểm 8 thư mục tạm của phiên (KN-0073) |
 | 1.4.0 | 23/12/2026 | Mục 15 điểm 3, mục 19 máy Windows thứ ba và cấu hình git chung (ADR-0048, LM-099, LM-100) |
