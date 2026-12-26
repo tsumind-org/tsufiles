@@ -906,7 +906,9 @@ bị ống lệnh từ chối ⇒ buộc dừng app; thẻ "Đã có bản mới
 - [x] (26/12, `2ff2139d`) Thẻ `v26.12.2601` ⇒ bản nháp đủ 9 tệp, băm khớp, `gh attestation verify` (provenance, SBOM) ĐẠT cả 4 gói, VirusTotal 0/74 cả 5 tệp. Bản di động của bản nháp:
       11 mẫu TG7 ra `document.xml` giống từng byte bản đã đo, 11/11 đúng số trang; 4 bản scan đúng số trang (113 4/4, 49/2026 7/7, 64-l 1/1, 30 76/76). Dòng lệnh qua proxy chặn hết: 5 tệp
       (md, csv, html có ảnh web, yaml), 0 yêu cầu mạng, YAML tự tham chiếu bị từ chối. Chưa mở app để đo proxy: mã mạng không đổi so với 26.12.2401
-- [ ] 👤 cho phép bật menu Explorer Windows 11 một lần từ bản dựng mới (cài gói MSIX vào máy chủ dự án; gói nay mang giờ cố định, chưa thử cài thật)
+- [x] (27/12) 👤 cho phép; cài thử gói MSIX của 26.12.2602 trên Windows 11 (26300): `Add-AppxPackage` đạt, trạng thái `Ok`. Gọi mục menu qua COM: ẩn khi tắt cài đặt, hiện với tệp, ẩn với thư mục,
+      bấm thì mở `TsuFiles.exe --convert` đúng đường dẫn có dấu
+- [ ] 👤 nhìn mục "Chuyển đổi bằng TsuFiles" ở menu chuột phải rồi gỡ bản thử: `~/.cache/tsufiles-do/go-menu.ps1`
 - [x] (26/12) 👤 ký 2 tệp SHA256SUMS; agent kiểm chữ ký bằng khoá công khai chính, 11/11 tệp trên GitHub giống từng byte tệp đã kiểm, Publish
 - [x] (26/12) Sau Publish: `phien-ban.json` (#427), Scoop (scoop-bucket#91), bản kê github + scoop, `/download/`, phiếu WEB-0055, thử cập nhật thật từ 26.12.2401 ĐẠT (run 51919785449)
 
