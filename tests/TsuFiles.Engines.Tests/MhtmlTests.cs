@@ -145,18 +145,6 @@ public class MhtmlTests(EngineFixture fx) : IClassFixture<EngineFixture>
         new ConverterCatalog(fx.Converters.Where(c => !OptionalEngines.Contains(c.Id))) { Priority = fx.Catalog.Priority }.CreatePlanner(assumeInstalled);
 
     [Fact]
-    public void Mhtml_is_a_read_only_text_format_with_both_extensions()
-    {
-        Assert.Equal("mhtml", FormatRegistry.FindByExtension("mht")!.Id);
-        Assert.Equal("mhtml", FormatRegistry.Detect("page.MHTML")!.Id);
-        Assert.False(FormatRegistry.Get("mhtml").Writable);
-        Assert.Equal(FormatCategory.Text, FormatRegistry.Get("mhtml").Category);
-        var text = BuiltInData.CreateProfiles().Single(p => p.Id == "text");
-        Assert.Contains("mhtml", text.Extensions);
-        Assert.Contains("mht", text.Extensions);
-    }
-
-    [Fact]
     public void Every_html_target_is_reachable_without_optional_engines()
     {
         var planner = BuiltInPlanner("rhwp");

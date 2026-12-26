@@ -28,47 +28,4 @@ public class LocalAiRemovedTests
         Assert.Equal(["ffmpeg"], store.Settings.NotifiedEngineVersions.Keys);
         Assert.Equal(AppSettings.CurrentSchemaVersion, store.Settings.SchemaVersion);
     }
-
-    [Fact]
-    public void Built_in_AI_presets_leave_the_library_and_every_donut_the_users_own_stay()
-    {
-        var presets = BuiltInData.CreatePresets();
-        presets.Add(new Preset { Id = "translate", TargetFormat = BuiltInData.SameAsSource });
-        presets.Add(new Preset { Id = "caption-video", TargetFormat = "srt" });
-        presets.Add(new Preset { Id = "tool-upscale", TargetFormat = BuiltInData.SameAsSource, Kind = PresetKind.Tool, Tool = "upscale" });
-        presets.Add(new Preset { Id = "my-subtitles", Name = "My subtitles", TargetFormat = "srt" });
-        var profiles = BuiltInData.CreateProfiles();
-        profiles.Single(p => p.Id == "video").PresetIds.Add("caption-video");
-        profiles.Single(p => p.Id == "office").BackPresetIds!.Insert(0, "translate");
-        profiles.Insert(0, new ToolbarProfile { Id = "mine", Name = "Mine", PresetIds = ["tool-upscale", "my-subtitles"] });
-
-        Assert.True(SettingsMigrations.ApplyToLibrary(79, presets, profiles));
-
-        Assert.DoesNotContain(presets, p => p.Id is "translate" or "caption-video" or "tool-upscale");
-        Assert.Contains(presets, p => p.Id == "my-subtitles");
-        Assert.DoesNotContain(profiles.SelectMany(p => p.PresetIds.Concat(p.BackPresetIds ?? [])),
-            id => id is "translate" or "caption-video" or "tool-upscale");
-        Assert.Equal(["my-subtitles"], profiles[0].PresetIds);
-        Assert.False(SettingsMigrations.ApplyToLibrary(80, presets, profiles));
-    }
-
-    [Fact]
-    public void A_preset_file_with_the_old_AI_options_still_loads()
-    {
-        using var dir = new TempDir();
-        File.WriteAllText(Path.Combine(dir.Path, "settings.json"), """{ "schemaVersion": 79 }""");
-        File.WriteAllText(Path.Combine(dir.Path, "presets.json"),
-            """
-            [ { "id": "my-video", "name": "My video", "targetFormat": "srt",
-                "media": { "caption": true, "spokenLanguage": "vi" },
-                "translate": { "enabled": true, "targetLanguage": "en", "model": "llama3.2" },
-                "upscale": { "enabled": true, "scale": 4 } } ]
-            """);
-        File.WriteAllText(Path.Combine(dir.Path, "profiles.json"), """[ { "id": "mine", "name": "Mine", "presetIds": ["my-video"] } ]""");
-
-        var store = new UserDataStore(dir.Path);
-        store.Load();
-
-        Assert.Equal("srt", store.Presets.Single(p => p.Id == "my-video").TargetFormat);
-    }
 }

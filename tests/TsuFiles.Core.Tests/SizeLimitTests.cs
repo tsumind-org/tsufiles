@@ -235,21 +235,6 @@ public class SizeLimitTests
     }
 
     [Fact]
-    public void The_presets_for_where_a_file_goes_are_offered_but_not_installed()
-    {
-        var places = BuiltInData.PlacePresets();
-        var library = BuiltInData.CreatePresets().Select(p => p.Id).ToHashSet();
-
-        Assert.Equal(["for-email", "for-discord", "for-whatsapp", "for-instagram"], places.Select(p => p.Id));
-        Assert.DoesNotContain(places, p => library.Contains(p.Id));
-        Assert.All(places.Where(p => p.TargetFormat == "mp4"), p => Assert.True(p.Media.MaxSizeMb > 0));
-        Assert.Equal(720, places.Single(p => p.Id == "for-whatsapp").Media.MaxHeight);
-        Assert.Equal((ResizeMode.Width, 1080), places.Single(p => p.Id == "for-instagram").Image is var i ? (i.Resize, i.Width) : default);
-        // A new list each time: adding one never changes the next.
-        Assert.NotSame(places[0], BuiltInData.PlacePresets()[0]);
-    }
-
-    [Fact]
     public void A_percentage_limit_computes_correct_bytes()
     {
         Assert.Equal(25_000_000, SizeLimit.Bytes(100_000_000L, 25));

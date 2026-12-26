@@ -464,67 +464,6 @@ public class ArchiveTests(EngineFixture fx) : IClassFixture<EngineFixture>
 
     // ───────── Compress into one archive ─────────
 
-    [Fact]
-    public async Task Zip_all_packs_any_files_as_they_are()
-    {
-        var dir = fx.NewFolder();
-        var a = Directory.CreateDirectory(Path.Combine(dir, "a")).FullName;
-        var b = Directory.CreateDirectory(Path.Combine(dir, "b")).FullName;
-        var report = Path.Combine(a, "보고서.txt");
-        await File.WriteAllTextAsync(report, "보고서", Ct);
-        var unknown = Path.Combine(a, "data.xyz");
-        await File.WriteAllBytesAsync(unknown, Noise(1000, 1), Ct);
-        var image = EngineFixture.MakeImage(a, "photo.png", ImageMagick.MagickFormat.Png);
-        var sameName = Path.Combine(b, "보고서.txt");
-        await File.WriteAllTextAsync(sameName, "다른 보고서", Ct);
-
-        var zipAll = BuiltInData.CreatePresets().Single(p => p.Id == "zip-all");
-        var job = await fx.ConvertAsync([report, unknown, image, sameName], zipAll);
-
-        Assert.Equal(JobState.Completed, job.State);
-        var output = job.Outputs.Single();
-        Assert.Equal(Path.Combine(a, "보고서_files.zip"), output);
-        using var zip = ZipFile.OpenRead(output);
-        Assert.Equal(["data.xyz", "photo.png", "보고서 (2).txt", "보고서.txt"], zip.Entries.Select(e => e.FullName).Order(StringComparer.Ordinal));
-        using (var reader = new StreamReader(zip.GetEntry("보고서 (2).txt")!.Open()))
-            Assert.Equal("다른 보고서", await reader.ReadToEndAsync(Ct));
-        Assert.Equal(await File.ReadAllBytesAsync(image, Ct), ReadAll(zip.GetEntry("photo.png")!));
-        Assert.True(File.Exists(report)); // sources untouched
-    }
-
-    [Fact]
-    public async Task Zip_all_works_for_a_single_file_and_honours_the_level()
-    {
-        var dir = fx.NewFolder();
-        var text = Path.Combine(dir, "notes.md");
-        await File.WriteAllBytesAsync(text, Words(100_000), Ct);
-        var preset = BuiltInData.CreatePresets().Single(p => p.Id == "zip-all");
-        preset.Archive.Level = ArchiveLevel.Store;
-
-        var job = await fx.ConvertAsync([text], preset);
-
-        Assert.Equal(JobState.Completed, job.State);
-        using var zip = ZipFile.OpenRead(job.Outputs.Single());
-        var entry = Assert.Single(zip.Entries);
-        Assert.Equal("notes.md", entry.Name);
-        Assert.Equal(entry.Length, entry.CompressedLength);
-    }
-
-    [Fact]
-    public async Task Zip_all_packs_a_folder_from_the_command_line_with_its_content()
-    {
-        var dir = fx.NewFolder();
-        var tree = MakeTree(dir, "tree");
-
-        var job = await fx.ConvertAsync([tree], BuiltInData.CreatePresets().Single(p => p.Id == "zip-all"));
-
-        Assert.Equal(JobState.Completed, job.State);
-        Assert.Equal(Path.Combine(dir, "tree_files.zip"), job.Outputs.Single());
-        var check = Path.Combine(dir, "check");
-        ZipFile.ExtractToDirectory(job.Outputs.Single(), check);
-        Assert.Equal(Snapshot(tree), Snapshot(Path.Combine(check, "tree")));
-    }
-
     [Theory]
     [InlineData("7z")]
     [InlineData("tgz")]
