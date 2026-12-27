@@ -3,7 +3,8 @@
 //   1. Files the browser hands over itself (the picture's own bytes as a Windows virtual file, Firefox's temporary
 //      copy): taken as they are. Internet shortcuts (".url", what any dragged link also comes with) and programs are
 //      not taken.
-//   2. The picture itself when the drag carries it another way: a data: address, or its pixels (as PNG).
+//   2. The picture itself when the drag carries it another way: a data: address, or its pixels (as PNG). A download the
+//      page offers (4) still comes first: the pixels may only be its icon.
 //   3. A picture that only has an address (the dragged HTML fragment is one <img> and no text; a Firefox file promise).
 //   4. A download a page offers (DownloadURL): named as the page says.
 //   5. Links: only when the address ends in an extension TsuFiles converts (".pdf", ".docx", ".png"), never a web page

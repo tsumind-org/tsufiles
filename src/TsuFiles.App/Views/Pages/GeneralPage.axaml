@@ -24,6 +24,12 @@
           <ComboBox ItemsSource="{Binding CloseChoices}" SelectedItem="{Binding CloseChoice}" MinWidth="240" AutomationProperties.Name="{DynamicResource general.close_action}" />
         </StackPanel>
         <ToggleSwitch Content="{Binding ContextMenuText}" IsChecked="{Binding ContextMenu}" IsVisible="{Binding HasSystemIntegration}" />
+        <!-- Only when an earlier version changed the gestures or the programs without the donut. -->
+        <StackPanel Spacing="6" IsVisible="{Binding HasOldTriggers}">
+          <TextBlock Classes="label" Text="{DynamicResource general.old_triggers}" />
+          <TextBlock Classes="caption" TextWrapping="Wrap" Text="{Binding OldTriggersHint}" />
+          <Button HorizontalAlignment="Left" Content="{DynamicResource general.old_triggers_reset}" Command="{Binding ResetTriggersCommand}" />
+        </StackPanel>
         <TextBlock Classes="caption" TextWrapping="Wrap" Text="{Binding IntegrationMessage}"
                    IsVisible="{Binding IntegrationMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
         <!-- Windows 11: optional top-level entry (needs one administrator prompt), see ExplorerMenuRegistration. -->

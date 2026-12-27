@@ -161,12 +161,6 @@ public sealed class AppSettings
     [JsonConverter(typeof(LenientEnumJsonConverter<CloseAction>))]
     public CloseAction CloseAction { get; set; } = CloseAction.Tray;
 
-    /// <summary>
-    /// Thư mục lưu tệp điện thoại gửi lên ("Chia sẻ với điện thoại", ADR-0004 S2); null = Downloads/TsuFiles. Thêm
-    /// 18/11/2026, không cần di trú: tệp cài đặt cũ không có khóa này thì đọc ra null.
-    /// </summary>
-    public string? ShareReceiveFolder { get; set; }
-
     /// <summary>Record finished conversions in the history (home page). Off: nothing new is recorded.</summary>
     public bool KeepHistory { get; set; } = true;
 
@@ -230,7 +224,7 @@ public sealed class AppSettings
     /// <summary>Where presets set to "Default" save (Settings → General).</summary>
     public DefaultOutputSettings DefaultOutput { get; set; } = new();
 
-    /// <summary>Where files dragged from a web browser are saved (Settings → General).</summary>
+    /// <summary>Where files dragged from a web browser are saved (no longer on a page).</summary>
     public BrowserDropSettings BrowserDrops { get; set; } = new();
 
     /// <summary>
@@ -366,7 +360,7 @@ public sealed class DefaultOutputSettings
     public string CustomFolder { get; set; } = "";
 }
 
-/// <summary>Files dragged out of a web browser (Settings → General).</summary>
+/// <summary>Files dragged out of a web browser (no longer on a page).</summary>
 public sealed class BrowserDropSettings
 {
     /// <summary>Where they are saved; empty means the user's Downloads folder (looked up each time, as it can move).</summary>

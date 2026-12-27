@@ -230,8 +230,8 @@ public sealed partial class WatchRuleViewModel : ObservableObject
     /// <summary>"2 failed": the button that shows the list.</summary>
     public string ResultFailuresLabel => _page.Format("home.failed_files", ResultFailures.Count);
 
-    /// <summary>A failed file is still there and its preset is known.</summary>
-    public bool CanRetryResults => _results.Failures.Any(f => f.Preset is not null && ConversionService.Exists(f.Failure.Source));
+    /// <summary>A failed file is still there and its preset is known and still offered.</summary>
+    public bool CanRetryResults => _results.Failures.Any(f => f.Preset is { } used && BuiltInData.Offers(used) && ConversionService.Exists(f.Failure.Source));
 
     [RelayCommand]
     private void ToggleResultFailures() => ShowResultFailures = !ShowResultFailures;

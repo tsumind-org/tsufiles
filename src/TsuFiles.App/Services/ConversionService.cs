@@ -129,13 +129,13 @@ public sealed class ConversionService
 
     /// <summary>
     /// Converts files that failed again with the preset their job ran with (shown in the toast). Files that are no
-    /// longer there are left out. Files of a watch folder go through <see cref="WatchRetry"/>.
+    /// longer there are left out, and a preset TsuFiles no longer offers isn't run. Files of a watch folder go through <see cref="WatchRetry"/>.
     /// </summary>
     /// <returns>The new job, or null when none of the files is left or the watch folder converts them.</returns>
     public JobViewModel? Retry(IEnumerable<string> sources, Preset preset, string? watchRuleId = null)
     {
         var files = sources.Where(Exists).Distinct(StringComparer.Ordinal).ToList();
-        if (files.Count == 0)
+        if (files.Count == 0 || !BuiltInData.Offers(preset))
             return null;
         // History keeps no PDF password: it comes from the preset when that still has one (else the job refuses).
         if (preset.Pdf.PasswordLeftOut && _store.FindPreset(preset.Id)?.Pdf.Password is { Length: > 0 } password)

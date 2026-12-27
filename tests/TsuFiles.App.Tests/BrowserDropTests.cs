@@ -192,6 +192,22 @@ public class BrowserDropTests
         }
     }
 
+    [AvaloniaFact]
+    public void Pixels_are_only_named_while_dragging_and_read_from_the_drop()
+    {
+        TestServices.EnsureInitialized("en");
+        using var data = new DataTransfer();
+        data.Add(Platform(BrowserDragFormats.MozUrl, "https://example.com/dog.jpg\nDog"));
+        data.Add(DataTransferItem.Create(DataFormat.CreateBytesPlatformFormat("image/png"), Png));
+        foreach (var forDrop in new[] { false, true })
+        {
+            var picture = BrowserDrags.Content(data, forDrop, _ => false)!.Picture!()!;
+            Assert.Equal("dog.png", picture.Name);
+            Assert.False(picture.IsLink);
+            Assert.Equal(forDrop ? Png.Length : 0, picture.Size);
+        }
+    }
+
     private static IStorageItem StorageItem(string path) => VirtualFile.Create(Path.GetFileName(path), Png, path).Item;
 
     [AvaloniaFact]

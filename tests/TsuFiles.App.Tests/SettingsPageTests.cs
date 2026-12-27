@@ -65,6 +65,35 @@ public class SettingsPageTests
     }
 
     [AvaloniaFact]
+    public void Gestures_an_earlier_version_changed_can_only_go_back_to_the_default()
+    {
+        TestServices.EnsureInitialized("vi");
+        var store = AppHost.Get<UserDataStore>();
+        store.Settings.Triggers = TriggerGesture.Defaults();
+        using var vm = ActivatorUtilities.CreateInstance<GeneralPageViewModel>(AppHost.Services);
+        Assert.False(vm.HasOldTriggers); // nothing to show to who never changed them
+        try
+        {
+            store.Settings.Triggers[0].Modifiers = ModifierKeys.Alt;
+            Assert.True(vm.HasOldTriggers);
+            store.Settings.ExcludedProcesses = ["acad", "excel"];
+            Assert.Contains("acad, excel", vm.OldTriggersHint);
+
+            vm.ResetTriggersCommand.Execute(null);
+
+            Assert.False(vm.HasOldTriggers);
+            Assert.True(TriggerGesture.AreDefaults(store.Settings.Triggers));
+            Assert.Empty(store.Settings.ExcludedProcesses);
+        }
+        finally
+        {
+            store.Settings.Triggers = TriggerGesture.Defaults();
+            store.Settings.ExcludedProcesses = [];
+            store.SaveSettings();
+        }
+    }
+
+    [AvaloniaFact]
     public void Watch_folders_are_on_the_settings_page_with_what_an_earlier_version_set()
     {
         TestServices.EnsureInitialized("vi");
