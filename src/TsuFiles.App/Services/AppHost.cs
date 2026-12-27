@@ -63,7 +63,6 @@ public static class AppHost
             sp.GetRequiredService<IPlatformServices>().MoveToTrash));
 
         // Files dragged from a browser with only an address are downloaded without the browser's cookies.
-        services.AddSingleton(_ => new WebDownloader(userAgent: WebDownloader.UserAgent));
         services.AddSingleton<EngineDownloadService>();
         services.AddSingleton<PresetAvailability>();
         services.AddSingleton<RadialViewModel>();

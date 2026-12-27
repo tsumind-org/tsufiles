@@ -3,11 +3,14 @@
 //   1. Files the browser hands over itself (the picture's own bytes as a Windows virtual file, Firefox's temporary
 //      copy): taken as they are. Internet shortcuts (".url", what any dragged link also comes with) and programs are
 //      not taken.
-//   2. A picture (the dragged HTML fragment is one <img> and no text; a Firefox file promise): its address.
-//   3. A download a page offers (DownloadURL): its address, named as the page says.
-//   4. Links: only when the address ends in an extension TsuFiles converts (".pdf", ".docx", ".png"), never a web page
-//      (".html", ".php", no extension). The server's answer is checked again when downloading.
-//   5. Nothing else, but the drag carries the picture's pixels (a blob: address TsuFiles can't fetch): those, as PNG.
+//   2. The picture itself when the drag carries it another way: a data: address, or its pixels (as PNG).
+//   3. A picture that only has an address (the dragged HTML fragment is one <img> and no text; a Firefox file promise).
+//   4. A download a page offers (DownloadURL): named as the page says.
+//   5. Links: only when the address ends in an extension TsuFiles converts (".pdf", ".docx", ".png"), never a web page
+//      (".html", ".php", no extension).
+//
+// TsuFiles downloads nothing: what only has an address (3 to 5) is offered under its name and refused when it is to be
+// saved, with the advice to save it from the browser first (WebDropItem.FromLink).
 //
 // A complete standalone SVG text selection is a picture too. Other plain text is not a file.
 
@@ -64,31 +67,34 @@ public static class BrowserDrag
         if (InlineSvg.Read(content.Text(BrowserDragFormats.PlainText)) is { } svg)
             return [WebDropItem.FromInlineSvg(svg)];
 
-        var picture = content.Picture is not null;
         var html = content.Text(BrowserDragFormats.Html) ?? content.Text(BrowserDragFormats.WindowsHtml) ?? content.Text(BrowserDragFormats.MacHtml);
         if (BrowserDragFormats.ImageOnly(html) is { } src && Address(src, image: true, Base(content)) is { } image)
-            return [image];
+            return [image.IsLink ? Pixels(content) ?? image : image];
 
         if (content.Text(BrowserDragFormats.MozFilePromiseUrl) is { } promised
             && Address(promised.Trim(), image: true, null, content.Text(BrowserDragFormats.MozFilePromiseName)?.Trim()) is { } promise)
-            return [promise];
+            return [promise.IsLink ? Pixels(content) ?? promise : promise];
 
         if (BrowserDragFormats.ParseDownloadUrl(content.Text(BrowserDragFormats.DownloadUrlFormat)) is { } download
             && Address(download.Url.OriginalString, image: false, null, download.Name, download.Mime) is { } offered)
             return [offered];
 
+        // A picture with its pixels: better than an address nothing is downloaded from.
+        if (Pixels(content) is { } pixels)
+            return [pixels];
+
         var items = new List<WebDropItem>();
         var seen = new HashSet<string>(StringComparer.Ordinal);
         foreach (var url in Links(content))
         {
-            if (seen.Add(url) && Address(url, picture, null) is { } item)
+            if (seen.Add(url) && Address(url, image: false, null) is { } item)
                 items.Add(item);
         }
-        if (items.Count > 0)
-            return items;
-
-        return picture && content.HasAddress && content.Picture!() is { } pixels ? [pixels] : [];
+        return items;
     }
+
+    /// <summary>The picture's pixels as a file; null without them, or without an address (not from a browser).</summary>
+    private static WebDropItem? Pixels(BrowserDragContent content) => content.HasAddress ? content.Picture?.Invoke() : null;
 
     /// <summary>The addresses of the link formats, the most precise first.</summary>
     private static IEnumerable<string> Links(BrowserDragContent content)
@@ -112,9 +118,9 @@ public static class BrowserDrag
 
     /// <summary>
     /// The file at <paramref name="address"/>, or null when it isn't one TsuFiles takes: not http(s) or data:, a web
-    /// page, a program, or a link whose type can't be told before downloading.
+    /// page, a program, or a link whose type can't be told from its name.
     /// </summary>
-    /// <param name="image">The address is a picture's: taken even without an extension (".jpg" stands in until the bytes say).</param>
+    /// <param name="image">The address is a picture's: taken even without an extension (".jpg" stands in).</param>
     internal static WebDropItem? Address(string address, bool image, Uri? pageAddress, string? name = null, string? mime = null)
     {
         if (address.StartsWith("data:", StringComparison.OrdinalIgnoreCase))
@@ -132,7 +138,7 @@ public static class BrowserDrag
             Uri.TryCreate(address, UriKind.Absolute, out url);
         else if (pageAddress is not null)
             Uri.TryCreate(pageAddress, address, out url);
-        if (url is null || !WebDownloader.IsWebAddress(url))
+        if (url is null || (url.Scheme != Uri.UriSchemeHttps && url.Scheme != Uri.UriSchemeHttp))
             return null;
 
         var fileName = WebFileNames.Sanitize(name ?? WebFileNames.FromUrl(url), image ? "image" : "download");
@@ -145,11 +151,11 @@ public static class BrowserDrag
             fileName = FormatRegistry.NameWithoutExtension(fileName);
         }
         if (FormatRegistry.Detect(fileName) is not null)
-            return WebDropItem.FromAddress(fileName, url);
+            return WebDropItem.FromLink(fileName);
         if (image || WebFormats.IsImage(mime))
-            return WebDropItem.FromAddress(WebFileNames.WithExtension(fileName, WebFormats.ExtensionForMime(mime) ?? "jpg"), url);
+            return WebDropItem.FromLink(WebFileNames.WithExtension(fileName, WebFormats.ExtensionForMime(mime) ?? "jpg"));
         if (WebFormats.ExtensionForMime(mime) is { } extension && FormatRegistry.FindByExtension(extension) is not null)
-            return WebDropItem.FromAddress(WebFileNames.WithExtension(fileName, extension), url);
+            return WebDropItem.FromLink(WebFileNames.WithExtension(fileName, extension));
         return null;
     }
 }

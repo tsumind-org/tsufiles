@@ -31,7 +31,7 @@ internal sealed record CliOptions
     public double? SettleSeconds { get; set; }
     public string? Error { get; set; }
 
-    public static readonly string[] Commands = ["convert", "watch", "formats", "presets", "engines", "share", "update", "help", "version"];
+    public static readonly string[] Commands = ["convert", "watch", "formats", "presets", "engines", "update", "help", "version"];
 
     public static CliOptions Parse(IReadOnlyList<string> args)
     {
@@ -47,7 +47,10 @@ internal sealed record CliOptions
         var options = new CliOptions { Command = command };
         if (!Commands.Contains(command))
         {
-            options.Error = CliLanguage.T($"Lệnh không xác định '{args[0]}'.", $"Unknown command '{args[0]}'.");
+            options.Error = command == "share"
+                ? CliLanguage.T("Lệnh 'share' đã bỏ: TsuFiles không còn gửi, nhận tệp qua mạng nội bộ.",
+                    "The 'share' command is gone: TsuFiles no longer sends or receives files over the local network.")
+                : CliLanguage.T($"Lệnh không xác định '{args[0]}'.", $"Unknown command '{args[0]}'.");
             return options;
         }
 

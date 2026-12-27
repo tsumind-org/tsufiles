@@ -1,6 +1,7 @@
 # ADR-0004: Chia sẻ tệp giữa các thiết bị và bản cho iPhone (kể cả iPhone 8)
 
-- **Trạng thái**: Đề xuất (17/11/2026). Phase S1-S3 agent tự làm; S4 chờ chủ dự án quyết (chi phí).
+- **Trạng thái**: Đã thay bởi [ADR-0014](0014-chi-chuyen-doi-word-excel-pdf-anh.md) (27/12/2026): đã xoá máy chủ chia sẻ, mã QR, lệnh `share`
+  và nút Lotus Share. Đề xuất ngày 17/11/2026.
 - **Yêu cầu**: chủ dự án 16/11/2026 - bản cho smartphone iOS, máy cũ như iPhone 8 vẫn tìm thấy, gửi và nhận dữ liệu
   với máy tính và thiết bị khác.
 

@@ -117,7 +117,7 @@ public class FixedLibraryTests
               "zipGeoResults": true,
               "collectDroppedFiles": true,
               "historyLimit": 1500,
-              "browserDrops": { "downloadLinks": true },
+              "browserDrops": { "folder": "D:/tai", "saveOnlyConverted": true, "downloadLinks": true },
               "keepFileDates": true,
               "excludedProcesses": ["acad"],
               "defaultOutput": { "location": "Subfolder", "subfolderName": "ket-qua" } }
@@ -135,7 +135,7 @@ public class FixedLibraryTests
         Assert.False(settings.ZipGeoResults);
         Assert.False(settings.CollectDroppedFiles);
         Assert.Equal(1500, settings.HistoryLimit); // lower would delete history
-        Assert.False(settings.BrowserDrops.DownloadLinks);
+        Assert.Equal(("", false), (settings.BrowserDrops.Folder, settings.BrowserDrops.SaveOnlyConverted));
         // What the Settings page or nothing at all replaces stays as the user had it.
         Assert.False(settings.StartWithSystem);
         Assert.True(settings.KeepFileDates);

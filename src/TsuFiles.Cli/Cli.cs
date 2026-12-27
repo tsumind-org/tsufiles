@@ -1,4 +1,4 @@
-// The "tsufiles" commands: convert, watch, formats, presets, engines, share, update. Writes results for people (one line per file) or, with
+// The "tsufiles" commands: convert, watch, formats, presets, engines, update. Writes results for people (one line per file) or, with
 // --json, one JSON document for other programs; while it runs, convert --json writes events to stderr and watch --json
 // to stdout, one JSON object per line. Exit codes: 0 nothing failed (skipped files included), 1 some failed or were
 // cancelled, 2 wrong arguments or a missing input, 3 nothing to convert.
@@ -43,8 +43,6 @@ internal static class Cli
                 // VERSIONING.md 2.3: bản Filee gốc làm nền ở dòng riêng (không qua T(): Brand() sẽ đổi chữ "Filee").
                 output.WriteLine((CliLanguage.IsVietnamese ? "Dựa trên " : "Based on ") + $"{ForkDefaults.UpstreamName} {ForkDefaults.UpstreamBaseVersion}");
                 return Success;
-            case "share":
-                return await ShareCommand.RunAsync(options, output, errors, cancellationToken);
             case "update":
                 return UpdateCommand.Run(options, output);
         }

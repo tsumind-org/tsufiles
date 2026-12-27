@@ -66,8 +66,8 @@
    Đường mạng (bộ quy ước ADR-0008, phiếu NB1R): `.standards/scripts/check-network-egress.sh` phải ĐẠT; trên máy Windows
    thử bản dựng ứng viên (a) **chế độ máy bay**: chuyển đổi tệp, mở Cài đặt, xem lịch sử, kéo tệp từ trình duyệt - đủ tính
    năng, chỉ kiểm cập nhật/tải engine báo không có mạng; (b) **đo proxy** (Fiddler/mitmproxy làm proxy hệ thống, mở app,
-   kiểm cập nhật, cài một engine, chuyển vài tệp; bật "Tải tệp từ liên kết được kéo thả" rồi kéo một liên kết): mọi yêu
-   cầu chỉ tới máy chủ trong `network-egress.json` (`update_hosts`) hoặc đúng địa chỉ đã kéo (E5). Ghi kết quả vào
+   kiểm cập nhật, cài một engine, chuyển vài tệp, kéo một liên kết từ trình duyệt): mọi yêu
+   cầu chỉ tới máy chủ trong `network-egress.json` (`update_hosts`), kéo liên kết không sinh yêu cầu nào. Ghi kết quả vào
    ghi chú PR phát hành.
 2. Mở PR vào `main`, chờ CI + workflow "Bảo mật" xanh, merge.
 3. Gắn nhãn và đẩy: `git tag -m "TsuFiles 26.12.1001" v26.12.1001 && git push origin v26.12.1001` (khuôn `vYY.M.DDNN` của `packaging/package.json`,

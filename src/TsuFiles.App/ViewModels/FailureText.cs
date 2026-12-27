@@ -9,9 +9,12 @@ public sealed record FailureItem(string Name, string Reason);
 
 internal static class FailureText
 {
-    /// <summary>"Conversion failed (detail)" in the current language.</summary>
+    /// <summary>
+    /// "Conversion failed (detail)" in the current language; also for a reason only an earlier version gave (its key is
+    /// still in the history but no longer has a text).
+    /// </summary>
     public static string Reason(ILocalizer loc, string? key, string? detail) =>
-        loc[key ?? "error.conversion_failed"] + (string.IsNullOrWhiteSpace(detail) ? "" : $" ({detail})");
+        (key is not null && loc[key] is var text && text != key ? text : loc["error.conversion_failed"]) + (string.IsNullOrWhiteSpace(detail) ? "" : $" ({detail})");
 
     /// <summary>
     /// Reads a "file: error.key detail" line as TsuFiles 1.7 and earlier saved it in the history.

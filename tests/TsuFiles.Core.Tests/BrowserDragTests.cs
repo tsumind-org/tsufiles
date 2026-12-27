@@ -120,33 +120,31 @@ public class BrowserDragTests
         Assert.Equal(["a.pdf", "b.png"], Names(content));
     }
 
-    [Fact]
-    public void Pixels_only_stand_in_when_the_picture_has_no_address_TsuFiles_can_fetch()
+    [Theory]
+    [InlineData(BrowserDragFormats.UniformResourceLocatorW, "blob:https://example.com/0b1c")]
+    [InlineData(BrowserDragFormats.UniformResourceLocatorW, "https://example.com/photo.jpg")]
+    [InlineData(BrowserDragFormats.UniformResourceLocatorW, "https://example.com/post/42", "<img src=\"https://example.com/photo.jpg\">")]
+    [InlineData(BrowserDragFormats.MozFilePromiseUrl, "https://example.com/render?id=3")]
+    public void Pixels_are_taken_over_an_address_nothing_is_downloaded_from(string format, string address, string? html = null)
     {
-        var asked = 0;
-        WebDropItem Pixels()
+        var texts = new Dictionary<string, string> { [format] = address };
+        if (html is not null)
+            texts[BrowserDragFormats.Html] = html;
+        var item = Assert.Single(BrowserDrag.Files(new BrowserDragContent
         {
-            asked++;
-            return WebDropItem.FromBytes("image.png", [1, 2, 3]);
-        }
+            Texts = texts,
+            Picture = () => WebDropItem.FromBytes("pixels.png", [1, 2, 3]),
+        }));
+        Assert.Equal("pixels.png", item.Name);
+        Assert.False(item.IsLink);
+    }
 
-        var blob = new BrowserDragContent
-        {
-            Texts = new Dictionary<string, string> { [BrowserDragFormats.UniformResourceLocatorW] = "blob:https://example.com/0b1c" },
-            Picture = Pixels,
-        };
-        Assert.Equal(["image.png"], Names(blob));
-
-        var fetchable = new BrowserDragContent
-        {
-            Texts = new Dictionary<string, string> { [BrowserDragFormats.UniformResourceLocatorW] = "https://example.com/photo.jpg" },
-            Picture = Pixels,
-        };
-        Assert.Equal(["photo.jpg"], Names(fetchable));
-        Assert.Equal(1, asked);
-
-        // Pixels from an app that isn't a browser (no address at all) are not taken.
-        Assert.Empty(Names(new BrowserDragContent { Picture = Pixels }));
+    [Fact]
+    public void A_file_with_only_an_address_is_a_link_and_pixels_without_one_are_not_taken()
+    {
+        Assert.True(Assert.Single(BrowserDrag.Files(Drag((BrowserDragFormats.MozUrl, "https://example.com/a.pdf\nA")))).IsLink);
+        // Pixels from an app that isn't a browser.
+        Assert.Empty(Names(new BrowserDragContent { Picture = () => WebDropItem.FromBytes("image.png", [1]) }));
     }
 
     [Fact]

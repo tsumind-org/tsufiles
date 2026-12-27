@@ -94,50 +94,39 @@ decides what in the drag is a file:
 | Chrome / Firefox, Linux | `text/x-moz-url`, `_NETSCAPE_URL`, `text/html` (Avalonia turns `text/uri-list` into local files only and drops http addresses) | the address |
 | Safari / Chrome, macOS | file promises (not receivable through Avalonia), `public.url`, `public.html`, sometimes picture data | the address, else the picture data |
 
-Rules, in order: files handed over with their bytes (never `.url` shortcuts or programs); a picture (an HTML fragment
-that is one `<img>` and no text, or a Firefox file promise); a `DownloadURL` a page sets; links only when the address
-ends in an extension TsuFiles converts and isn't a web page (`.html`, `.php`, none); last, picture pixels for a `blob:`
-picture. Plain text is never read. `data:` addresses are decoded.
+Rules, in order: files handed over with their bytes (never `.url` shortcuts or programs); the picture itself when the
+drag carries it as a `data:` address or as pixels; a picture that only has an address (an HTML fragment that is one
+`<img>` and no text, or a Firefox file promise); a `DownloadURL` a page sets; links only when the address ends in an
+extension TsuFiles converts and isn't a web page (`.html`, `.php`, none). Plain text is never read. `data:` addresses are decoded.
 
 Until the conversion runs, the files stand as **placeholders** (`WebDrop`): paths in `%TEMP%\TsuFiles\web\<drop>\drop\<n>\`
 (`web/` in the work root on Linux and macOS) named like the file will be, so the donut picks the profile by extension without touching the network. No HEAD request
 is made: a picture without an extension stands as `.jpg` and a link without one isn't offered. `ConversionService.Start`
 gives the job a `WebDropFetcher` (`ISourceFetcher`): `JobQueue` saves every source first (half of its progress), then
-converts. Failures are per file (`error.web_*`), cancelling stops a download, and the job toast/ring shows both phases.
+converts. Failures are per file (`error.web_*`), cancelling stops the save, and the job toast/ring shows both phases.
 While files are saved, a badge pops up above the donut's progress ring and above the toast's progress bar with the
 speed and the amounts ("2.4 MB/s · 12.3 / 48.0 MB", "· 2 of 3 files" for several): `FileResult.Transfer` holds each
 file's byte count, `ConversionJob.Transfer()` sums them, and `DownloadBadge` (App) averages the speed over the last
 second with the Engines page's `TransferRate` and units, rewritten four times a second and shown after 300 ms.
 
-- **Where**: Settings → General → "Files dragged from a browser" (`AppSettings.BrowserDrops`): the user's Downloads
+- **Where** (`AppSettings.BrowserDrops`, no longer on a page): the user's Downloads
   folder (`IPlatformServices.DownloadsFolder`: the shell's known folder on Windows, `XDG_DOWNLOAD_DIR` on Linux,
   `~/Downloads` on macOS) or a chosen one. "Next to the source" means this folder for these files
   (`OutputRule.SourceFolder`, set per job, never saved), so subfolder rules apply there and fixed folders stay fixed.
 - **Save only the converted file**: the original goes to the drop's work folder, which `Release` deletes when the job
   ends; leftovers from a crash are deleted at start-up after a day.
-- **Downloads** (`WebDownloader`, network exception E5 - [ADR-0009](adr/0009-tai-tep-tu-lien-ket-keo-tha-e5.md)): a drag
-  that brought only an address is downloaded only when "Download files from dragged links" (Settings → General,
-  `BrowserDropSettings.DownloadLinks`) is on - off by default; off, the item fails with `error.web_links_off` before any
-  request. GET only, User-Agent `TsuMIND/TsuFiles` without a version; http and https only, at most 5 redirects (never from https to http or off the web),
-  2 GB cap whether or not the server says the size, 30 s to answer and 30 s without data at most. No cookies or
-  credentials are sent: a file behind a sign-in comes back as the sign-in page, which is refused as a web page
-  ("save it from the browser first"). A browser's own bytes (virtual files, Firefox's copy) don't have that limit.
-  Only the public internet is reached (`LocalNetwork`): an address on this computer or the local network (loopback,
-  private, carrier-grade NAT, link-local, unique local, multicast, `localhost` and `.local` names, IPv4 inside IPv6)
-  is refused (`error.web_local_address`), on every redirect and after the name is looked up: the handler's
-  `ConnectCallback` connects only to the checked addresses, so a name that changes its answer (DNS rebinding) gets
-  nowhere. A connection to the user's proxy isn't checked; the names and numbers in the address still are.
-  No setting lifts this (the former "AllowLocalNetwork" option is gone and ignored: bộ quy ước ADR-0008 mục 2.3 điểm 4).
+- **No downloads** ([ADR-0014](adr/0014-chi-chuyen-doi-word-excel-pdf-anh.md)): a drag that brought only an address stands in the donut
+  under its name, and converting it fails with `error.web_links_off` ("save it from the browser first") without a
+  request. `WebFileSaver` writes what the drag did bring: 2 GB cap, 30 s without data at most.
   Every network path of the product is declared in `network-egress.json` and checked by
   `.standards/scripts/check-network-egress.sh`.
-- **Names and safety**: Content-Disposition, else the page's name, else the address; then the first bytes decide the
+- **Names and safety**: the name the browser gives, else the page's name, else the address; then the first bytes decide the
   extension of pictures and PDFs (`.jpg` that is WebP becomes `.webp`). Names are cut to a plain file name (no folders,
   no device names, at most 120 characters) and never replace an existing file (`name (2).ext`). Programs, installers and
-  scripts are refused by extension, media type and first bytes; nothing downloaded is ever run, and every file goes
+  scripts are refused by extension and first bytes; nothing saved is ever run, and every file goes
   through the same converters as any other.
 - **Mark of the Web** (`Platform/MarkOfTheWeb`, Windows): every saved file gets a `Zone.Identifier` stream as a
-  browser's download would (`ZoneId=3`, and `HostUrl` with the address a download came from, without sign-in or
-  fragment), so SmartScreen, Office's block on macros from the internet and Protected View still apply. `JobQueue`
+  browser's download would (`ZoneId=3`), so SmartScreen, Office's block on macros from the internet and Protected View still apply. `JobQueue`
   copies a source's mark onto the files converted from it (also for "Save only the converted file"), and onto an
   archive packed from many files when any of them has one (files inside folders too, links not followed); a folder
   result is left to its engine (the archive engine marks what it unpacked). A drive without NTFS streams gets no mark, and

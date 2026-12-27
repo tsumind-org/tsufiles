@@ -52,9 +52,7 @@ account. The program connects to other networked systems only in these cases:
   carries (IP address, user agent).
 - **Optional engines**: downloaded from their official sources only when the user installs one; each file is checked
   against a SHA-256 pinned in the signed program.
-- **Links dragged from a browser**: off by default; when the user turns "Download files from dragged links" on, one GET
-  to the dragged address (public internet only, no cookies, generic user agent). Dragged files need no network.
-- **Share with phone / LAN send**: off by default; started by the user, local network only.
+- **Files dragged from a browser**: saved from what the browser hands over; nothing is downloaded from a dragged link.
 
 With the update check turned off, the program does not transfer any information to other networked systems unless
 specifically requested by the user. Privacy policy: [tsumind.com/privacy](https://tsumind.com/privacy). Security

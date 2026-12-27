@@ -1,7 +1,6 @@
 // Names for files that come from the web: whatever a server or a page says a file is called is cut down to a plain
 // file name that is safe on every supported OS, and files are created under a free name (never over an existing one).
 
-using System.Net.Http.Headers;
 using TsuFiles.Core.Formats;
 using TsuFiles.Core.Presets;
 
@@ -13,7 +12,7 @@ public static class WebFileNames
     public const int MaxLength = 120;
 
     /// <summary>
-    /// Programs, installers and scripts. TsuFiles converts none of them; a drag or a server that offers one is refused
+    /// Programs, installers and scripts. TsuFiles converts none of them; a drag that offers one is refused
     /// rather than saved.
     /// </summary>
     private static readonly HashSet<string> Blocked = new(StringComparer.OrdinalIgnoreCase)
@@ -79,16 +78,6 @@ public static class WebFileNames
         return stem + extension;
     }
 
-    /// <summary>The file name a Content-Disposition header gives (RFC 6266, <c>filename*</c> first), or null.</summary>
-    public static string? FromContentDisposition(string? header)
-    {
-        if (string.IsNullOrWhiteSpace(header) || !ContentDispositionHeaderValue.TryParse(header, out var value))
-            return null;
-        var name = value.FileNameStar ?? value.FileName;
-        name = name?.Trim().Trim('"');
-        return string.IsNullOrWhiteSpace(name) ? null : name;
-    }
-
     /// <summary>The last part of the URL's path, unescaped ("photo%201.jpg" → "photo 1.jpg"), or null when there is none.</summary>
     public static string? FromUrl(Uri url)
     {
@@ -138,29 +127,6 @@ public static class WebFileNames
             try
             {
                 return new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None, 1 << 16, useAsync: true);
-            }
-            catch (IOException) when ((File.Exists(path) || Directory.Exists(path)) && n < 10_000)
-            {
-            }
-        }
-    }
-
-    /// <summary>
-    /// Moves <paramref name="source"/> into <paramref name="folder"/> as <paramref name="name"/>, numbered like
-    /// <see cref="CreateUnique"/> when taken, and returns where it went. Never replaces an existing file.
-    /// </summary>
-    public static string MoveUnique(string source, string folder, string name)
-    {
-        Directory.CreateDirectory(folder);
-        for (var n = 1; ; n++)
-        {
-            var path = Path.Combine(folder, Numbered(name, n));
-            if (File.Exists(path) || Directory.Exists(path))
-                continue;
-            try
-            {
-                File.Move(source, path, overwrite: false);
-                return path;
             }
             catch (IOException) when ((File.Exists(path) || Directory.Exists(path)) && n < 10_000)
             {

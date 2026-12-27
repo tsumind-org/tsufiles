@@ -190,15 +190,6 @@ public class BrowserDragFormatsTests
     public void Programs_installers_and_scripts_are_blocked(string name, bool blocked) =>
         Assert.Equal(blocked, WebFileNames.IsBlocked(name));
 
-    [Theory]
-    [InlineData("attachment; filename=\"report.pdf\"", "report.pdf")]
-    [InlineData("attachment; filename=plain.png", "plain.png")]
-    [InlineData("attachment; filename=\"fallback.pdf\"; filename*=UTF-8''%ED%95%9C%EA%B8%80.pdf", "한글.pdf")]
-    [InlineData("inline", null)]
-    [InlineData("", null)]
-    public void Reads_the_name_a_server_gives(string header, string? expected) =>
-        Assert.Equal(expected, WebFileNames.FromContentDisposition(header));
-
     [Fact]
     public void Reads_the_name_an_address_ends_in()
     {
@@ -216,10 +207,6 @@ public class BrowserDragFormatsTests
             Assert.Equal(Path.Combine(dir.Path, "a (2).pdf"), path);
         using (WebFileNames.CreateUnique(dir.Path, "a.pdf", out var path))
             Assert.Equal(Path.Combine(dir.Path, "a (3).pdf"), path);
-        Assert.Equal("old", File.ReadAllText(Path.Combine(dir.Path, "a.pdf")));
-
-        var source = dir.File("incoming.tmp", "new");
-        Assert.Equal(Path.Combine(dir.Path, "a (4).pdf"), WebFileNames.MoveUnique(source, dir.Path, "a.pdf"));
         Assert.Equal("old", File.ReadAllText(Path.Combine(dir.Path, "a.pdf")));
     }
 
@@ -272,7 +259,5 @@ public class BrowserDragFormatsTests
         Assert.Equal("jpg", WebFormats.ExtensionForMime("image/JPEG"));
         Assert.Equal("docx", WebFormats.ExtensionForMime("application/vnd.openxmlformats-officedocument.wordprocessingml.document"));
         Assert.Null(WebFormats.ExtensionForMime("application/octet-stream"));
-        Assert.True(WebFormats.IsPage("text/html; charset=utf-8"));
-        Assert.True(WebFormats.IsProgram("application/x-msdownload"));
     }
 }

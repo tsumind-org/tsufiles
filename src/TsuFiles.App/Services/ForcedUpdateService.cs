@@ -84,7 +84,7 @@ public sealed class ForcedUpdateService
     /// <summary>Mỗi lượt kiểm xong (trên luồng giao diện).</summary>
     public event EventHandler<GateDecision>? Checked;
 
-    /// <summary>Gọi khi khoá để dừng mọi dịch vụ nền (App gắn TriggerService, WatchFolderService, PhoneShareService).</summary>
+    /// <summary>Gọi khi khoá để dừng mọi dịch vụ nền (App gắn TriggerService, WatchFolderService).</summary>
     public Action? StopBackgroundServices { get; set; }
 
     /// <summary>Đang chuyển đổi tệp: modal chờ hàng đợi xong rồi mới hiện (App gắn JobQueue.IsBusy).</summary>

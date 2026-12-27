@@ -14,7 +14,6 @@ using TsuFiles.Core.Localization;
 using TsuFiles.Core.Platform;
 using TsuFiles.Core.Presets;
 using TsuFiles.Core.Settings;
-using TsuFiles.Core.Web;
 
 namespace TsuFiles.App.Tests;
 
@@ -56,7 +55,7 @@ public class ClipboardShortcutTests
         await using var queue = new JobQueue(new ConverterCatalog([]));
         var platform = new ClipboardPlatform();
         var log = new CapturingLogger();
-        var service = new ConversionService(queue, new UserDataStore(dir), new KeyLocalizer(), platform, new WebDownloader(), log);
+        var service = new ConversionService(queue, new UserDataStore(dir), new KeyLocalizer(), platform, log);
         try
         {
             // One of three converted: its output replaces the copied files, and the log carries the two failures.
