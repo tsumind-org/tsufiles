@@ -99,7 +99,7 @@ internal static class BrowserDrags
 
         if (files.Count == 0 && !hasAddress && !texts.ContainsKey(BrowserDragFormats.PlainText))
             return null;
-        return new BrowserDragContent { Files = files, Texts = texts, Picture = Picture(data, texts) };
+        return new BrowserDragContent { Files = files, Texts = texts, Picture = Picture(data, texts, forDrop) };
     }
 
     /// <summary>True for a path in the system's temporary folder (but not in TsuFiles's own work folders).</summary>
@@ -159,8 +159,11 @@ internal static class BrowserDrags
         return null;
     }
 
-    /// <summary>The picture's pixels from the drag, made into a file when nothing better is found (a blob: picture).</summary>
-    private static Func<WebDropItem?>? Picture(IDataTransfer data, IReadOnlyDictionary<string, string> texts)
+    /// <summary>
+    /// The picture's pixels from the drag, made into a file when the browser hands over none. While dragging only its name
+    /// is given: decoding a large picture then would hold the drag up.
+    /// </summary>
+    private static Func<WebDropItem?>? Picture(IDataTransfer data, IReadOnlyDictionary<string, string> texts, bool forDrop)
     {
         var raw = PictureFormats.FirstOrDefault(p => Raw(data, p.Format) is byte[] { Length: > 0 });
         var hasBitmap = data.Formats.Contains(DataFormat.Bitmap);
@@ -169,6 +172,8 @@ internal static class BrowserDrags
         return () =>
         {
             var name = PictureName(texts);
+            if (!forDrop)
+                return WebDropItem.FromBytes($"{name}.{raw.Extension ?? "png"}", []);
             if (raw.Format is not null && Raw(data, raw.Format) is byte[] { Length: > 0 } bytes)
                 return WebDropItem.FromBytes($"{name}.{raw.Extension}", bytes);
             if (data.TryGetValue(DataFormat.Bitmap) is not Bitmap bitmap)

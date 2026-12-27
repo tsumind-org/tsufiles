@@ -21,7 +21,7 @@
 | --- | --- | --- |
 | Tệp độc hại chiếm quyền máy | PDF/Office/ảnh/email/tệp nén được dựng sẵn | Bộ đọc thuần .NET (managed) cho phần lớn định dạng; XML tắt DTD hoặc không có resolver và giới hạn thực thể (13 vị trí); engine ngoài chạy tiến trình riêng |
 | Ghi tệp ra ngoài thư mục đích | "zip slip", liên kết tượng trưng trong tệp nén | `Archives/ArchiveSafety.cs`: chặn đường dẫn thoát thư mục, symlink, nội dung mã hóa, "entry bomb", kiểm dung lượng trống |
-| Rò rỉ dữ liệu/SSRF khi chuyển đổi | Tài liệu nhúng liên kết tới URL/tệp ngoài | `Office/LinkedContent.cs`, `Web/LocalNetwork.cs`; MsgReader 6.2 không đọc tệp đính kèm theo tham chiếu |
+| Rò rỉ dữ liệu/SSRF khi chuyển đổi | Tài liệu nhúng liên kết tới URL/tệp ngoài | `Office/LinkedContent.cs`; MsgReader 6.2 không đọc tệp đính kèm theo tham chiếu |
 | Từ chối dịch vụ | Tệp "bom" giải nén, ảnh khổng lồ | Giới hạn số mục, dung lượng; tiến trình có thể hủy |
 | Cập nhật giả mạo | Chiếm repo/CDN, MITM | HTTPS + SHA-256 + **chữ ký ECDSA P-256 riêng của fork** trên SHA256SUMS + chống hạ cấp (chỉ nhận số phiên bản lớn hơn) |
 | Engine tải về bị tráo | Chiếm nguồn tải FFmpeg/LibreOffice/... | SHA-256 ghim sẵn trong mã (`EngineDownloads`/`EngineInstaller`), sai thì hủy |

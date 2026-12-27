@@ -83,6 +83,13 @@ public sealed class TriggerGesture
 
     public TriggerGesture Clone() => (TriggerGesture)MemberwiseClone();
 
+    /// <summary>Whether <paramref name="gestures"/> are the <see cref="Defaults"/>, whatever their ids.</summary>
+    public static bool AreDefaults(IReadOnlyList<TriggerGesture> gestures) =>
+        gestures.Select(What).SequenceEqual(Defaults().Select(What));
+
+    private static object What(TriggerGesture g) =>
+        (g.Enabled, g.Kind, g.Modifiers, g.Button, g.Key, g.DragThreshold, g.HoldMilliseconds, g.Scope, g.Clipboard);
+
     /// <summary>Default gestures for the current OS.</summary>
     public static List<TriggerGesture> Defaults()
     {

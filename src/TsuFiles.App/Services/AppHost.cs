@@ -62,7 +62,6 @@ public static class AppHost
             EngineRegistry.FindMediaJoiner(sp.GetRequiredService<IReadOnlyList<IConverter>>()),
             sp.GetRequiredService<IPlatformServices>().MoveToTrash));
 
-        // Files dragged from a browser with only an address are downloaded without the browser's cookies.
         services.AddSingleton<EngineDownloadService>();
         services.AddSingleton<PresetAvailability>();
         services.AddSingleton<RadialViewModel>();

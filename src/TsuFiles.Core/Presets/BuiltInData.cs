@@ -11,6 +11,13 @@ public static class BuiltInData
     /// <summary>Special target format meaning "same format as the source file".</summary>
     public const string SameAsSource = "*";
 
+    /// <summary>
+    /// Whether TsuFiles still makes what <paramref name="preset"/> does (ADR-0014: Word, Excel or PDF). The history keeps
+    /// the presets of earlier versions, which also made pictures, videos or archives; those aren't run again.
+    /// </summary>
+    public static bool Offers(Preset preset) => preset.Kind == PresetKind.Convert
+        && CreatePresets().Any(p => string.Equals(p.TargetFormat, preset.TargetFormat, StringComparison.OrdinalIgnoreCase));
+
     /// <summary>Whether a preset accepts folders without converting their individual files.</summary>
     public static bool AcceptsFolders(Preset preset) => !preset.IsGroup
         && (preset.IsCopyToFolder || preset.PacksIntoOneArchive);

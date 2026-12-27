@@ -126,6 +126,28 @@ public sealed partial class GeneralPageViewModel : ObservableObject, IDisposable
         Watch?.Dispose();
     }
 
+    /// <summary>
+    /// An earlier version changed how the donut opens (gestures, programs it stays closed in): it still applies, and
+    /// there is no page for it any more, only the way back.
+    /// </summary>
+    public bool HasOldTriggers => _store.Settings.ExcludedProcesses.Count > 0 || !TriggerGesture.AreDefaults(_store.Settings.Triggers);
+
+    public string OldTriggersHint => _store.Settings.ExcludedProcesses is { Count: > 0 } programs
+        ? _loc.Format("general.old_triggers_programs", string.Join(", ", programs))
+        : _loc["general.old_triggers_hint"];
+
+    [RelayCommand]
+    private void ResetTriggers()
+    {
+        Save(s =>
+        {
+            s.Triggers = TriggerGesture.Defaults();
+            s.ExcludedProcesses = [];
+        });
+        OnPropertyChanged(nameof(HasOldTriggers));
+        OnPropertyChanged(nameof(OldTriggersHint));
+    }
+
     partial void OnKeepFileDatesChanged(bool value) => Save(s => s.KeepFileDates = value);
 
     [ObservableProperty] private bool _startWithSystem;

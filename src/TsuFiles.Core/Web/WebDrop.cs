@@ -22,6 +22,9 @@ public abstract class WebDropItem : IDisposable
     /// <summary>True when the drag gave only an address for it, so it can't be saved (<see cref="FromLink"/>).</summary>
     public virtual bool IsLink => false;
 
+    /// <summary>Its length in bytes when the drag says it.</summary>
+    public virtual long? Size => null;
+
     /// <summary>Writes the file into <paramref name="folder"/> and returns its path.</summary>
     public abstract Task<string> SaveAsync(string folder, WebFileSaver saver, IProgress<TransferProgress>? progress,
         CancellationToken cancellationToken);
@@ -75,6 +78,8 @@ public abstract class WebDropItem : IDisposable
     private sealed class StreamItem(string name, Func<CancellationToken, Task<Stream>> open, long? size, string? mime, IDisposable? owner)
         : WebDropItem(name)
     {
+        public override long? Size => size;
+
         public override async Task<string> SaveAsync(string folder, WebFileSaver saver, IProgress<TransferProgress>? progress,
             CancellationToken cancellationToken)
         {

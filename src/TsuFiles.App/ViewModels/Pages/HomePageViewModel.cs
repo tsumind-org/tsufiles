@@ -13,6 +13,7 @@ using TsuFiles.Core.Formats;
 using TsuFiles.Core.History;
 using TsuFiles.Core.Localization;
 using TsuFiles.Core.Platform;
+using TsuFiles.Core.Presets;
 using TsuFiles.Core.Settings;
 
 namespace TsuFiles.App.ViewModels.Pages;
@@ -57,8 +58,8 @@ public sealed partial class HistoryItemViewModel : ObservableObject
         FormatBadge = extension.Length > 4 ? extension[..4] : extension;
         var picture = _output ?? entry.Sources.FirstOrDefault(s => HistoryThumbnails.CanShow(s) && ConversionService.Exists(s));
         ThumbnailSource = picture is not null && HistoryThumbnails.CanShow(picture) ? picture : null;
-        // Only entries that remember their preset (TsuFiles 1.8 and later) and still have a failed file to convert.
-        CanRetry = conversions is not null && entry.Preset is not null && entry.Failures.Any(f => ConversionService.Exists(f.Source));
+        // Only entries that remember their preset (TsuFiles 1.8 and later), one TsuFiles still offers, and still have a failed file to convert.
+        CanRetry = conversions is not null && entry.Preset is { } used && BuiltInData.Offers(used) && entry.Failures.Any(f => ConversionService.Exists(f.Source));
         CanUndo = store is not null && UndoLeft();
         UndoneText = entry.Undone ? loc[entry.OriginalsInTrash ? "home.undone_original" : "home.undone"] : "";
     }
