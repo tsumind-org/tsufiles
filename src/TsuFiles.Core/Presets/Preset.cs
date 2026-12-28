@@ -5,21 +5,20 @@ using System.Text.Json.Serialization;
 
 namespace TsuFiles.Core.Presets;
 
-/// <summary>What a preset is: a conversion, or a group of conversions fanned out on the donut.</summary>
+/// <summary>What a preset is.</summary>
 public enum PresetKind
 {
     /// <summary>Converts files.</summary>
     Convert,
 
     /// <summary>
-    /// Converts nothing itself: its donut slice fans out <see cref="Preset.SubPresetIds"/>. Never offered where a
-    /// conversion is picked (preset list, watch folders, <c>tsufiles --preset</c>).
+    /// A kind this version doesn't know: a group of an earlier version, or one of a newer TsuFiles. Never run.
     /// </summary>
-    Group,
+    Unknown,
 
     /// <summary>
     /// Opens its own window on the dropped files instead of converting them (the interactive Crop, Cut a clip; see
-    /// <see cref="Preset.Tool"/>). Like a group, never offered where a conversion is picked.
+    /// <see cref="Preset.Tool"/>). Never offered where a conversion is picked.
     /// </summary>
     Tool,
 
@@ -65,10 +64,10 @@ public sealed class AnnotationKindJsonConverter : LenientEnumJsonConverter<Annot
     protected override AnnotationKind Unknown => AnnotationKind.Unknown;
 }
 
-/// <summary>An unknown kind is read as a group: never run as a conversion.</summary>
+/// <summary>An unknown kind is never run as a conversion.</summary>
 public sealed class PresetKindJsonConverter : LenientEnumJsonConverter<PresetKind>
 {
-    protected override PresetKind Unknown => PresetKind.Group;
+    protected override PresetKind Unknown => PresetKind.Unknown;
 }
 
 /// <summary>A PDF → Word layout this version doesn't know reads as the default, the flowing one (phiếu TG6).</summary>
@@ -146,29 +145,13 @@ public sealed class Preset
     /// <summary>Where and how output files are written.</summary>
     public OutputRule Output { get; set; } = new();
 
-    /// <summary>A conversion or a group. A kind this version doesn't know (from a newer TsuFiles) is read as a group.</summary>
+    /// <summary>A conversion, unless it says otherwise.</summary>
     [JsonConverter(typeof(PresetKindJsonConverter))]
     public PresetKind Kind { get; set; } = PresetKind.Convert;
 
-    /// <summary>Most presets one group fans out: more slices would get too narrow to hit.</summary>
-    public const int MaxSubPresets = 6;
-
-    /// <summary>
-    /// <see cref="TargetFormat"/> of a group: no format at all. A TsuFiles from before groups reads a group as a
-    /// conversion; with this it finds no route and greys the slice out instead of re-encoding files "as the same format".
-    /// </summary>
-    public const string GroupTarget = "group";
-
-    /// <summary>
-    /// <see cref="PresetKind.Group"/>: the presets (by <see cref="Id"/>) its donut slice fans out in a small ring
-    /// outside it, e.g. "Rotate" → left 90° / right 90° / 180°. At most <see cref="MaxSubPresets"/>, never groups.
-    /// Ignored for a conversion.
-    /// </summary>
-    public List<string> SubPresetIds { get; set; } = [];
-
-    /// <summary>True for a <see cref="PresetKind.Group"/>.</summary>
+    /// <summary>True for a <see cref="PresetKind.Convert"/>.</summary>
     [JsonIgnore]
-    public bool IsGroup => Kind == PresetKind.Group;
+    public bool IsConversion => Kind == PresetKind.Convert;
 
     /// <summary>True for "Compress into one archive": files and folders go into one archive as they are.</summary>
     [JsonIgnore]
@@ -371,7 +354,6 @@ public sealed class Preset
         Output = Output.Clone(),
         Kind = Kind,
         Tool = Tool,
-        SubPresetIds = [.. SubPresetIds],
     };
 }
 

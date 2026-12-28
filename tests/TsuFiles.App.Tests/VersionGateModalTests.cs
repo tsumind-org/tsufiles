@@ -115,11 +115,8 @@ public sealed class VersionGateModalTests
         var (gate, directory) = Make(latest, current: "26.12.0101");
         using var provider = new ServiceCollection().AddSingleton(gate).BuildServiceProvider();
         var windows = new WindowService(AppHost.Get<ILocalizer>(), provider, AppHost.Get<MemoryTrimmer>());
-        var hooks = new TriggerServiceLifecycleTests.DelayedProvider();
-        hooks.AllowExit.Set();
-        using var triggers = TriggerServiceLifecycleTests.Create(hooks, () => { });
         var radial = new RadialController(AppHost.Get<RadialViewModel>(), AppHost.Get<ConversionService>(), windows,
-            AppHost.Get<IPlatformServices>(), triggers, NullLogger<RadialController>.Instance);
+            AppHost.Get<IPlatformServices>(), NullLogger<RadialController>.Instance);
         var file = System.IO.Path.Combine(directory, "photo.jpg");
         System.IO.File.WriteAllBytes(file, [0xFF, 0xD8, 0xFF]);
         try

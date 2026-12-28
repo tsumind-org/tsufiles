@@ -243,7 +243,7 @@ public sealed class UserDataStore
     public Preset? FindPreset(string id) => Presets.FirstOrDefault(p => p.Id == id);
 
     /// <summary>The preset <paramref name="id"/> when it converts (a group or tool doesn't), for every place that runs one.</summary>
-    public Preset? FindConversion(string id) => Presets.FirstOrDefault(p => p.Id == id && !p.IsGroup && !p.IsTool);
+    public Preset? FindConversion(string id) => Presets.FirstOrDefault(p => p.Id == id && p.IsConversion);
 
     private T? Read<T>(string path, JsonTypeInfo<T> type) where T : class
     {

@@ -69,16 +69,15 @@ public class BuiltInDataTests
         Assert.Equal(expected, System.Text.Json.JsonSerializer.Deserialize<ImageRotation>(json, options));
     }
 
-    [Fact]
-    public void A_group_clone_keeps_its_kind_and_members()
+    [Theory]
+    [InlineData("Group")] // saved by an earlier version, in the history
+    [InlineData("Teleport")] // a newer one's
+    public void A_preset_of_a_kind_not_known_is_never_a_conversion(string kind)
     {
-        var group = new Preset { Kind = PresetKind.Group, SubPresetIds = ["to-png", "to-jpg"] };
-        var clone = group.Clone();
-        Assert.True(clone.IsGroup);
-        Assert.Equal(["to-png", "to-jpg"], clone.SubPresetIds);
-        clone.SubPresetIds.Add("to-webp");
-        Assert.Equal(2, group.SubPresetIds.Count); // a copy, not the same list
-        Assert.False(new Preset { SubPresetIds = ["to-png"] }.IsGroup); // members alone don't make a group
+        var preset = System.Text.Json.JsonSerializer.Deserialize<Preset>($$"""{ "Kind": "{{kind}}", "TargetFormat": "pdf", "SubPresetIds": ["to-pdf"] }""")!;
+        Assert.Equal(PresetKind.Unknown, preset.Kind);
+        Assert.False(preset.IsConversion || preset.Clone().IsConversion);
+        Assert.False(BuiltInData.Offers(preset));
     }
 
     [Fact]
@@ -97,10 +96,7 @@ public class BuiltInDataTests
     {
         foreach (var preset in BuiltInData.CreatePresets())
         {
-            if (preset.IsGroup)
-                Assert.Equal(Preset.GroupTarget, preset.TargetFormat); // none an older TsuFiles could run it with
-            else
-                Assert.True(preset.TargetFormat == BuiltInData.SameAsSource || FormatRegistry.FindById(preset.TargetFormat) is not null, preset.Id);
+            Assert.True(preset.TargetFormat == BuiltInData.SameAsSource || FormatRegistry.FindById(preset.TargetFormat) is not null, preset.Id);
         }
     }
 

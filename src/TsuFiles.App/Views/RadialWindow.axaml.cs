@@ -21,8 +21,6 @@ public partial class RadialWindow : Window
         DragDrop.AddDragOverHandler(Root, OnDragOver);
         DragDrop.AddDragLeaveHandler(Root, OnDragLeave);
         DragDrop.AddDropHandler(Root, OnDrop);
-        // Halfway through a flip (Tab) the donut shows the other face of the profile.
-        Donut.FaceSwapping += (_, _) => (DataContext as RadialViewModel)?.ToggleFace();
     }
 
     public DonutMenu DonutControl => Donut;
@@ -50,7 +48,6 @@ public partial class RadialWindow : Window
     private int _dragOverEvents;
     private bool _dragOffersFiles;
     private DonutHit _lastDragHit;
-    private Point? _lastDragAt;
 
     private void OnDragEnter(object? sender, DragEventArgs e)
     {
@@ -67,19 +64,16 @@ public partial class RadialWindow : Window
             return;
         }
         _dragOverEvents = 0;
-        _lastDragAt = null;
         FilesEntered?.Invoke(files);
         OnDragOver(sender, e);
     }
 
     private void OnDragOver(object? sender, DragEventArgs e)
     {
-        var at = e.GetPosition(Donut);
-        var hit = Donut.HitTest(at);
+        var hit = Donut.HitTest(e.GetPosition(Donut));
         _dragOverEvents++;
         _lastDragHit = hit;
-        _lastDragAt = at;
-        Donut.SetExternalHit(hit, at);
+        Donut.SetExternalHit(hit);
 
         // Always COPY. Reporting MOVE would make Explorer delete the source files after the drop.
         e.DragEffects = _dragOffersFiles && Donut.Converts(hit) ? DragDropEffects.Copy : DragDropEffects.None;
@@ -89,7 +83,7 @@ public partial class RadialWindow : Window
     private void OnDragLeave(object? sender, DragEventArgs e)
     {
         DragSummary?.Invoke(_dragOverEvents, _lastDragHit, Donut.LitAmount(_lastDragHit.Index), false);
-        Donut.ExternalDragLeft(_lastDragAt);
+        Donut.SetExternalHighlight(-1);
         DragLeft?.Invoke();
     }
 
@@ -97,7 +91,6 @@ public partial class RadialWindow : Window
     {
         var hit = Donut.HitTest(e.GetPosition(Donut));
         DragSummary?.Invoke(_dragOverEvents, hit, Donut.LitAmount(hit.Index), true);
-        Donut.CollapseGroup();
         Donut.SetExternalHighlight(-1);
         e.DragEffects = Donut.Converts(hit) ? DragDropEffects.Copy : DragDropEffects.None;
         var dropped = DraggedFiles.Read(e.DataTransfer, forDrop: true);
@@ -111,7 +104,7 @@ public partial class RadialWindow : Window
     protected override void OnKeyDown(KeyEventArgs e)
     {
         base.OnKeyDown(e);
-        if (Donut.HandleKey(e.Key, e.KeyModifiers))
+        if (Donut.HandleKey(e.Key))
         {
             e.Handled = true;
             return;
@@ -124,12 +117,4 @@ public partial class RadialWindow : Window
     }
 
     public event Action? EscapePressed;
-
-    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
-    {
-        base.OnPropertyChanged(change);
-        // Hidden, however that happened: a group waiting to open doesn't open on the hidden donut.
-        if (change.Property == IsVisibleProperty && !change.GetNewValue<bool>())
-            Donut.CollapseGroup();
-    }
 }

@@ -18,7 +18,6 @@ public static class MetadataTool
         var preset = tool.Clone();
         preset.Kind = PresetKind.Convert;
         preset.Tool = null;
-        preset.SubPresetIds = [];
         preset.TargetFormat = BuiltInData.SameAsSource;
         preset.Metadata = edits.Clone();
         preset.Output.ReplaceOriginal = replaceOriginal;

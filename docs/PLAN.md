@@ -1128,7 +1128,8 @@ Nghiệm thu: build 0 cảnh báo; test Core, App, Cli xanh; `dotnet format`, i1
 - [x] (29/12) Gỡ trang chiếu "Có gì mới" 2.0.0 và 2.3.0 (cửa sổ, liên kết ở Giới thiệu, thẻ tiến trình của bộ cài): chúng giới thiệu các tính năng đã bỏ.
       Giữ cờ `--whats-new` vì bộ cài và trình cập nhật dùng nó để mở lại ứng dụng
 - [ ] Dòng lệnh: bỏ `share` và tuỳ chọn của định dạng đã bỏ, báo lỗi rõ, giữ khoá JSON
-- [ ] Vòng chọn: bỏ mặt sau và nhóm
+- [x] (29/12) Vòng chọn một mặt: bỏ mặt sau, vòng nhóm, chế độ chỉnh sửa, phím và con lăn lật. Móc toàn cục thôi nghe con lăn; trên macOS vòng chọn thôi giành bàn phím.
+      Preset nhóm còn trong lịch sử của bản cũ đọc thành loại không rõ, không chạy được
 - [x] (27/12) Cử chỉ và ứng dụng loại trừ đặt từ bản cũ: giữ nguyên, Cài đặt hiện mục "Cách mở vòng tròn" kèm nút Đưa về mặc định, chỉ khi khác mặc định
 - [x] (27/12) Thử lại từ lịch sử: từ chối đích ngoài Word, Excel, PDF; gỡ ngoại lệ `RenderTests.cs` thừa trong `.tsuguard.toml`
 

@@ -126,24 +126,6 @@ internal static class NativeMethods
         return Marshal.PtrToStringUTF8(Send(bundle, sel_registerName("UTF8String"))) == "com.apple.finder";
     }
 
-    /// <summary>The process id of the app in front (NSWorkspace.frontmostApplication), 0 if none.</summary>
-    internal static int FrontmostProcessId()
-    {
-        using var pool = new AutoreleasePool();
-        var workspace = Send(objc_getClass("NSWorkspace"), sel_registerName("sharedWorkspace"));
-        var application = Send(workspace, sel_registerName("frontmostApplication"));
-        return application == 0 ? 0 : (int)Send(application, sel_registerName("processIdentifier"));
-    }
-
-    /// <summary>Brings the app with process id <paramref name="pid"/> to the front, if it still runs.</summary>
-    internal static void ActivateProcess(int pid)
-    {
-        using var pool = new AutoreleasePool();
-        var application = Send(objc_getClass("NSRunningApplication"), sel_registerName("runningApplicationWithProcessIdentifier:"), pid);
-        if (application != 0)
-            SendBool(application, sel_registerName("activateWithOptions:"), 0);
-    }
-
     internal static bool PrefersReducedMotion()
     {
         using var pool = new AutoreleasePool();
@@ -529,38 +511,4 @@ internal static class NativeMethods
     [DllImport(ObjC, EntryPoint = "objc_msgSend")]
     [return: MarshalAs(UnmanagedType.I1)]
     private static extern bool SendBoolWithInteger(nint receiver, nint selector, nint value);
-
-    internal static void TakeKeyWindow(nint window)
-    {
-        var selector = sel_registerName("makeKeyAndOrderFront:");
-        if (SendBool(window, sel_registerName("respondsToSelector:"), selector))
-            SendVoid(window, selector, 0);
-    }
-
-    internal static void ReleaseKeyWindow(nint window)
-    {
-        if (!IsKeyWindow(window))
-            return;
-
-        var isVisibleSelector = sel_registerName("isVisible");
-        var wasVisible = SendBool(window, sel_registerName("respondsToSelector:"), isVisibleSelector)
-            && SendBool(window, isVisibleSelector);
-
-        var orderOutSelector = sel_registerName("orderOut:");
-        if (SendBool(window, sel_registerName("respondsToSelector:"), orderOutSelector))
-            SendVoid(window, orderOutSelector, 0);
-
-        if (wasVisible)
-        {
-            var orderFrontSelector = sel_registerName("orderFrontRegardless");
-            if (SendBool(window, sel_registerName("respondsToSelector:"), orderFrontSelector))
-                SendVoid(window, orderFrontSelector);
-        }
-    }
-
-    internal static bool IsKeyWindow(nint window)
-    {
-        var selector = sel_registerName("isKeyWindow");
-        return SendBool(window, sel_registerName("respondsToSelector:"), selector) && SendBool(window, selector);
-    }
 }

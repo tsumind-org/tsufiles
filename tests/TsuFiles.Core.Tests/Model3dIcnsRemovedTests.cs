@@ -23,7 +23,6 @@ public class Model3dIcnsRemovedTests
         foreach (var profile in profiles)
         {
             profile.PresetIds.RemoveAll(Presets.Contains);
-            profile.BackPresetIds?.RemoveAll(Presets.Contains);
             profile.Extensions.RemoveAll(Extensions.Contains);
         }
         profiles.RemoveAll(p => p.Id == "models" && p.Extensions.Count == 0);
@@ -65,7 +64,7 @@ public class Model3dIcnsRemovedTests
         Assert.DoesNotContain(FormatFields.All, f => f.Id == "model3d");
         Assert.DoesNotContain(BuiltInData.CreatePresets(), p => Extensions.Contains(p.TargetFormat));
         Assert.DoesNotContain(BuiltInData.CreateProfiles(), p => p.Id == "models"
-            || p.PresetIds.Concat(p.BackPresetIds ?? []).Any(Presets.Contains));
+            || p.PresetIds.Any(Presets.Contains));
         Assert.DoesNotContain(new AppSettings().EnginePriority, id => id is "model3d" or "image3d" or "icns");
     }
 }

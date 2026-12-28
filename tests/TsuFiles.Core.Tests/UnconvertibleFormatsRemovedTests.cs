@@ -26,7 +26,6 @@ public class UnconvertibleFormatsRemovedTests
         foreach (var profile in result)
         {
             profile.PresetIds.RemoveAll(RemovedPresets.Contains);
-            profile.BackPresetIds?.RemoveAll(RemovedPresets.Contains);
         }
         return result;
     }

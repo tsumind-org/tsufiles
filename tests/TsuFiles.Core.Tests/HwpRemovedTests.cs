@@ -20,7 +20,6 @@ public class HwpRemovedTests
         foreach (var profile in profiles)
         {
             profile.PresetIds.RemoveAll(id => id is "to-hwpx" or "to-hwp");
-            profile.BackPresetIds?.RemoveAll(id => id is "to-hwpx" or "to-hwp");
             profile.Extensions.RemoveAll(e => e is "hwp" or "hwpx");
         }
         profiles.RemoveAll(p => p.Id == "hwp" && p.Extensions.Count == 0);
@@ -58,7 +57,7 @@ public class HwpRemovedTests
         Assert.DoesNotContain(FormatFields.All, f => f.Id == "hwp");
         Assert.DoesNotContain(BuiltInData.CreatePresets(), p => p.TargetFormat is "hwp" or "hwpx");
         Assert.DoesNotContain(BuiltInData.CreateProfiles(), p => p.Id == "hwp"
-            || p.PresetIds.Concat(p.BackPresetIds ?? []).Any(id => id is "to-hwpx" or "to-hwp"));
+            || p.PresetIds.Any(id => id is "to-hwpx" or "to-hwp"));
         Assert.DoesNotContain(new AppSettings().EnginePriority, id => id is "hwpx-writer" or "h2orestart" or "jre");
     }
 }

@@ -1,6 +1,6 @@
 // Verifies that retrying gestures waits for the previous native hook to release its shared callback, that
-// Wayland's relative mouse motion still starts a drag gesture, and that Tab is reported (to flip the drag donut) only
-// while asked for; and that on macOS a press takes the modifiers the system reports when the hook's mask lost them
+// Wayland's relative mouse motion still starts a drag gesture, and that on macOS a press takes the modifiers the
+// system reports when the hook's mask lost them
 // (another app holding Secure Input).
 
 using Avalonia.Headless.XUnit;
@@ -224,38 +224,6 @@ public sealed class TriggerServiceLifecycleTests
         Assert.Equal((60, 60), service.LastCursor);
     }
 
-    [AvaloniaFact]
-    public void Tab_is_reported_only_while_watched_and_once_per_press()
-    {
-        var provider = new DelayedProvider();
-        provider.AllowExit.Set();
-        using var service = Create(provider, () => { });
-        var flips = 0;
-        service.FlipKeyPressed += (_, _) => flips++;
-        service.Start();
-        Assert.True(SpinWait.SpinUntil(() => provider.Runs == 1, 2000));
-
-        // The donut is closed: Tab is none of TsuFiles's business.
-        provider.PostKey(EventType.KeyPressed, KeyCode.VcTab);
-        provider.PostKey(EventType.KeyReleased, KeyCode.VcTab);
-        Assert.Equal(0, Settle(() => flips));
-
-        service.WatchFlipKey = true;
-        provider.PostKey(EventType.KeyPressed, KeyCode.VcTab, EventMask.LeftCtrl); // the drag's modifier still held
-        Assert.Equal(1, Settle(() => flips));
-        provider.PostKey(EventType.KeyPressed, KeyCode.VcTab); // the key repeating while held: no second flip
-        provider.PostKey(EventType.KeyPressed, KeyCode.VcA);
-        Assert.Equal(1, Settle(() => flips));
-        provider.PostKey(EventType.KeyReleased, KeyCode.VcTab);
-        provider.PostKey(EventType.KeyPressed, KeyCode.VcTab);
-        Assert.Equal(2, Settle(() => flips));
-
-        service.WatchFlipKey = false;
-        provider.PostKey(EventType.KeyReleased, KeyCode.VcTab);
-        provider.PostKey(EventType.KeyPressed, KeyCode.VcTab);
-        Assert.Equal(2, Settle(() => flips));
-    }
-
     /// <summary>Runs the work the hook posted to the UI thread for a moment, then reads the value.</summary>
     [AvaloniaFact]
     public void A_drag_over_a_web_browser_counts_as_over_the_file_manager()
@@ -424,9 +392,5 @@ public sealed class TriggerServiceLifecycleTests
         public void RevealInFileManager(string path) { }
         public void OpenFile(string path) { }
         public void RaiseTopmost(nint windowHandle) { }
-        public int Remembered { get; private set; }
-        public int Returned { get; private set; }
-        public void RememberFrontApp() => Remembered++;
-        public void ReturnFocus() => Returned++;
     }
 }

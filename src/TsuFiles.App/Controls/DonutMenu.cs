@@ -1,12 +1,10 @@
 // The donut toolbar: a ring completely divided into equal slices, one per preset.
-// Used both as the live toolbar (RadialWindow) and as the editor in Settings → Donut toolbar (IsEditMode).
 //
 // Drawn by hand (no child controls) so it stays fast on low-end PCs and so every slice can be hit-tested by
 // its exact wedge shape. Animations are tiny springs advanced on each rendered frame; with
 // Motion.Enabled == false every value jumps straight to its target.
 //
-// After a drop the donut turns into a progress ring: see DonutMenu.Progress.cs. Group slices, which fan out a ring
-// of presets, and the keyboard: DonutMenu.Groups.cs. Tab (or the wheel) flips the donut over: DonutMenu.Flip.cs.
+// After a drop the donut turns into a progress ring: see DonutMenu.Progress.cs. The keyboard: DonutMenu.Keyboard.cs.
 
 using System.Globalization;
 using Avalonia;
@@ -41,18 +39,6 @@ public sealed class DonutItem
 
     /// <summary>Tooltip shown for disabled slices.</summary>
     public string? DisabledReason { get; init; }
-
-    /// <summary>
-    /// A group slice: converts nothing itself; hovering it fans these out in a small ring outside the donut, where they
-    /// are clicked or dropped on like ordinary slices.
-    /// </summary>
-    public IReadOnlyList<DonutItem>? Children { get; init; }
-
-    /// <summary>A group slice (<see cref="Children"/> set), even one left with nothing to fan out.</summary>
-    public bool IsGroup => Children is not null;
-
-    /// <summary>A group with something to fan out.</summary>
-    public bool CanExpand => Children is { Count: > 0 };
 }
 
 /// <summary>Donut-shaped menu control.</summary>
@@ -70,12 +56,6 @@ public sealed partial class DonutMenu : Control
         AvaloniaProperty.Register<DonutMenu, string?>(nameof(CenterTitle));
     public static readonly StyledProperty<string?> CenterSubtitleProperty =
         AvaloniaProperty.Register<DonutMenu, string?>(nameof(CenterSubtitle));
-    public static readonly StyledProperty<bool> IsEditModeProperty =
-        AvaloniaProperty.Register<DonutMenu, bool>(nameof(IsEditMode));
-    public static readonly StyledProperty<bool> AllowContextEditProperty =
-        AvaloniaProperty.Register<DonutMenu, bool>(nameof(AllowContextEdit));
-    public static readonly StyledProperty<bool> ReserveSubRingProperty =
-        AvaloniaProperty.Register<DonutMenu, bool>(nameof(ReserveSubRing));
     public static readonly StyledProperty<bool> ShowCaptionsProperty =
         AvaloniaProperty.Register<DonutMenu, bool>(nameof(ShowCaptions), true);
 
@@ -106,11 +86,6 @@ public sealed partial class DonutMenu : Control
     private const double OpenDuration = 0.30;
     private const double OpenStagger = 0.012;
     private double[] _closeFrom = [];
-    private const double DragStartDistance = 5;
-
-    // Pencil (Material "edit") path in a 24×24 box.
-    private static readonly Geometry PencilIcon = Geometry.Parse(
-        "M3,17.25V21h3.75L17.81,9.94l-3.75-3.75L3,17.25z M20.71,7.04c0.39-0.39,0.39-1.02,0-1.41l-2.34-2.34c-0.39-0.39-1.02-0.39-1.41,0l-1.83,1.83l3.75,3.75L20.71,7.04z");
 
     private Spring[] _hover = [];
     private double[] _open = [];
@@ -124,29 +99,15 @@ public sealed partial class DonutMenu : Control
     private int _hoverIndex = -1;
     private int _externalHighlight = -1;
     private bool _externalCenterHot;
-    private int _dimmedIndex = -1;
-    private int _dropTargetIndex = -1;
-
-    // Edit mode drop preview: the slices make room where a dragged preset would land and a translucent slice shows
-    // it there. Every slice's centre angle and width is a spring, so the others slide aside instead of jumping.
-    private Spring[] _mid = [];
-    private Spring[] _span = [];
-    private Spring _previewMid;
-    private Spring _previewSpan;
-    private int _previewSlot = -1;
-    private int _previewRemoved = -1;
-    private string? _previewLabel;
-    private bool _previewGroup;
-    internal bool PreviewIsGroup => _previewGroup;
-    private (int Index, string? Id, Point Start, PointerPressedEventArgs Args)? _press;
+    private bool _pressed;
 
     static DonutMenu()
     {
-        AffectsMeasure<DonutMenu>(OuterRadiusProperty, ReserveSubRingProperty);
+        AffectsMeasure<DonutMenu>(OuterRadiusProperty);
         AffectsRender<DonutMenu>(HoleRatioProperty, SliceOpacityProperty, CenterTitleProperty, CenterSubtitleProperty,
-            IsEditModeProperty, SliceBrushProperty, SliceBorderBrushProperty, CenterBrushProperty, AccentBrushProperty,
+            SliceBrushProperty, SliceBorderBrushProperty, CenterBrushProperty, AccentBrushProperty,
             OnAccentBrushProperty, ForegroundProperty, SecondaryForegroundProperty, SuccessBrushProperty, CornerRadiusProperty,
-            CenterHintProperty, CenterHintWheelProperty, ShowCaptionsProperty);
+            ShowCaptionsProperty);
         ItemsProperty.Changed.AddClassHandler<DonutMenu>((d, _) => d.OnItemsChanged());
     }
 
@@ -157,7 +118,7 @@ public sealed partial class DonutMenu : Control
         FlowDirection = FlowDirection.LeftToRight;
         ClipToBounds = false;
         Cursor = new Cursor(StandardCursorType.Hand);
-        // The live click-mode donut handles Tab, arrows, Enter and Escape itself. It must be the focused control
+        // The live click-mode donut handles arrows, Enter and Escape itself. It must be the focused control
         // after a context-menu/shortcut launch; otherwise Avalonia has no focused target to which the key events can
         // be routed. It is focused explicitly by RadialController, so it must not participate in normal Tab order.
         Focusable = true;
@@ -171,23 +132,10 @@ public sealed partial class DonutMenu : Control
     public string? CenterTitle { get => GetValue(CenterTitleProperty); set => SetValue(CenterTitleProperty, value); }
     public string? CenterSubtitle { get => GetValue(CenterSubtitleProperty); set => SetValue(CenterSubtitleProperty, value); }
 
-    /// <summary>Settings editor mode: shows ✎ on hover, raises drag and edit events instead of invoking slices.</summary>
-    public bool IsEditMode { get => GetValue(IsEditModeProperty); set => SetValue(IsEditModeProperty, value); }
-
-    /// <summary>Live toolbar in click mode: right-click on a slice raises <see cref="SegmentContextRequested"/>.</summary>
-    public bool AllowContextEdit { get => GetValue(AllowContextEditProperty); set => SetValue(AllowContextEditProperty, value); }
-
     /// <summary>
-    /// Leave room for a group's ring even before the slices are known (the drag window is placed before files arrive),
-    /// so the window doesn't grow, and the donut move, when they do.
-    /// </summary>
-    public bool ReserveSubRing { get => GetValue(ReserveSubRingProperty); set => SetValue(ReserveSubRingProperty, value); }
-
-    /// <summary>
-    /// Draw a slice's <see cref="DonutItem.Caption"/> under its name (Settings → Donut toolbar → Appearance). Off, the
-    /// name is centred alone, a group's "Group of N" included: its chevron (<see cref="DrawGroupMark"/>) still tells
-    /// it from a preset. <see cref="DonutItem.KeepsCaption"/> stays, and so does the line of a slice that shares its
-    /// name with another on the face: nothing else would tell them apart.
+    /// Draw a slice's <see cref="DonutItem.Caption"/> under its name. Off, the name is centred alone;
+    /// <see cref="DonutItem.KeepsCaption"/> stays, and so does the line of a slice that shares its name with another:
+    /// nothing else would tell them apart.
     /// </summary>
     public bool ShowCaptions { get => GetValue(ShowCaptionsProperty); set => SetValue(ShowCaptionsProperty, value); }
 
@@ -211,23 +159,8 @@ public sealed partial class DonutMenu : Control
     /// <summary>A slice was clicked (live toolbar, click mode).</summary>
     public event EventHandler<int>? SegmentInvoked;
 
-    /// <summary>A slice of a group's ring was clicked: (group, slice in the group).</summary>
-    public event EventHandler<(int Group, int Sub)>? SubSegmentInvoked;
-
-    /// <summary>The hovered slice of a group's ring, or -1. <see cref="ActiveIndexChanged"/> is raised when it changes.</summary>
-    public int ActiveSubIndex => _subHover;
-
-    /// <summary>Right-click or ✎ on a slice.</summary>
-    public event EventHandler<int>? SegmentContextRequested;
-
-    /// <summary>Right-click on a slice of a group's ring (live toolbar, click mode): (group, slice in the group).</summary>
-    public event EventHandler<(int Group, int Sub)>? SubSegmentContextRequested;
-
     /// <summary>The hole was clicked.</summary>
     public event EventHandler? CenterInvoked;
-
-    /// <summary>Edit mode: the user started dragging slice <c>Index</c>.</summary>
-    public event EventHandler<(int Index, PointerEventArgs Args)>? SegmentDragStarted;
 
     /// <summary>The emphasised slice changed (-1 = none). Useful to update the centre text.</summary>
     public event EventHandler<int>? ActiveIndexChanged;
@@ -259,8 +192,6 @@ public sealed partial class DonutMenu : Control
     /// <summary>Shrinks the donut back into the centre, then calls <paramref name="done"/>.</summary>
     public void PlayCloseAnimation(Action done)
     {
-        if (IsFlipping)
-            FinishFlip();
         if (!Motion.Enabled || Count == 0)
         {
             done();
@@ -296,132 +227,16 @@ public sealed partial class DonutMenu : Control
     /// <summary>How far slice <paramref name="index"/> is drawn lit up right now (0 to 1), for the drag log.</summary>
     public double LitAmount(int index) => index >= 0 && index < _hover.Length ? _hover[index].Value : 0;
 
-    /// <summary>Edit mode: the slice being dragged is drawn faded.</summary>
-    public void SetDimmedIndex(int index)
-    {
-        _dimmedIndex = index;
-        InvalidateVisual();
-    }
-
-    /// <summary>Edit mode: highlights where a dragged item would land (-1 none, Count = empty ring).</summary>
-    public void SetDropTarget(int index)
-    {
-        if (_dropTargetIndex == index)
-            return;
-        _dropTargetIndex = index;
-        InvalidateVisual();
-    }
-
-    /// <summary>
-    /// Edit mode: opens a gap at <paramref name="slot"/> (the position in the list after the drop) and shows a
-    /// translucent slice labelled <paramref name="label"/> there. <paramref name="removed"/> is the slice being moved,
-    /// which leaves its place. -1 closes the gap. <paramref name="group"/>: the slice is a group, and marked as one.
-    /// </summary>
-    public void SetDropPreview(int slot, string? label = null, int removed = -1, bool group = false)
-    {
-        if (_previewSlot == slot && _previewRemoved == removed && _previewLabel == label && _previewGroup == group)
-            return;
-        if (_previewSlot < 0 && slot >= 0)
-        {
-            // The new slice grows out of nothing where it appears.
-            _previewMid = new Spring { Value = DonutGeometry.MidAngle(slot, SlotCount(removed)) };
-            _previewSpan = default;
-        }
-        _previewSlot = slot;
-        _previewRemoved = removed;
-        _previewLabel = label;
-        _previewGroup = group;
-        StartAnimation();
-    }
-
-    /// <summary>The slot under <paramref name="p"/> when the donut has <paramref name="slots"/> slices; -1 off the ring.</summary>
-    public int SlotAt(Point p, int slots)
-    {
-        var hit = DonutGeometry.HitTest(Center, p, InnerRadius, OuterRadius, Math.Max(slots, 1), PopOut);
-        return hit.Kind == DonutHitKind.Segment ? hit.Index : -1;
-    }
-
-    /// <summary>Slices while previewing: the items, minus the one being moved, plus the preview.</summary>
-    private int SlotCount(int removed) => Count + 1 - (removed >= 0 ? 1 : 0);
-
-    /// <summary>Where slice <paramref name="i"/> belongs: its usual place, or shifted to make room for the preview.</summary>
-    private (double Mid, double Span) LayoutTarget(int i)
-    {
-        var n = Count;
-        if (_previewSlot < 0)
-            return (DonutGeometry.MidAngle(i, n), DonutGeometry.Span(n));
-        if (i == _previewRemoved)
-            return (i < _mid.Length ? _mid[i].Value : DonutGeometry.MidAngle(i, n), 0); // it becomes the preview
-        var slot = _previewRemoved >= 0 && i > _previewRemoved ? i - 1 : i;
-        if (slot >= _previewSlot)
-            slot++;
-        var m = SlotCount(_previewRemoved);
-        return (DonutGeometry.MidAngle(slot, m), DonutGeometry.Span(m));
-    }
-
-    /// <summary>Moves the slices and the preview towards their places. Returns true while they are still moving.</summary>
-    private bool StepLayout(double dt, bool snap = false)
-    {
-        snap |= !Motion.Enabled;
-        var active = false;
-        for (var i = 0; i < _mid.Length; i++)
-        {
-            var (mid, span) = LayoutTarget(i);
-            if (snap)
-            {
-                _mid[i] = new Spring { Value = mid };
-                _span[i] = new Spring { Value = span };
-                continue;
-            }
-            active |= _mid[i].Step(mid, dt, 420, 36);
-            active |= _span[i].Step(span, dt, 420, 36);
-        }
-        var m = SlotCount(_previewRemoved);
-        var previewMid = _previewSlot >= 0 ? DonutGeometry.MidAngle(_previewSlot, m) : _previewMid.Value;
-        var previewSpan = _previewSlot >= 0 ? DonutGeometry.Span(m) : 0;
-        if (snap)
-        {
-            _previewMid = new Spring { Value = previewMid };
-            _previewSpan = new Spring { Value = previewSpan };
-            return false;
-        }
-        active |= _previewMid.Step(previewMid, dt, 420, 36);
-        active |= _previewSpan.Step(previewSpan, dt, 420, 36);
-        return active;
-    }
-
     /// <summary>Hit-tests a point in this control's coordinates.</summary>
-    public DonutHit HitTest(Point p)
-    {
-        if (_progressMode)
-            return HitTestProgress(p);
-        if (IsEditMode && _hoverIndex >= 0 && _hoverIndex < Count &&
-            Distance(p, EditButtonCenter(_hoverIndex)) <= 13)
-            return new DonutHit(DonutHitKind.EditButton, _hoverIndex);
-        var hit = DonutGeometry.HitTest(Center, p, InnerRadius, OuterRadius, Count, PopOut);
-        if (ExpandedChildren is { } children)
-        {
-            var (inner, outer) = SubRadii;
-            var parentMid = DonutGeometry.MidAngle(_expanded, Count);
-            var subSpan = SubSpanOf(children.Count);
-            var sub = DonutGeometry.SubIndexAt(Center, p, inner, outer, parentMid, children.Count, subSpan);
-            if (sub >= 0)
-                return new DonutHit(DonutHitKind.SubSegment, _expanded, sub);
-            // On the way out to the ring the pointer crosses the gap before it: there it still belongs to the group, or
-            // the ring would fold away (or the hint and the drag cursor flicker) just before it is reached. A neighbour's
-            // outer half stays that neighbour, so a click or a drop there converts with it; TrackGroups keeps the ring
-            // open over it (OnWayToRing).
-            if (hit.Kind == DonutHitKind.Outside && Distance(p, Center) < inner && InFan(p, _expanded))
-                return new DonutHit(DonutHitKind.Segment, _expanded);
-        }
-        return hit;
-    }
+    public DonutHit HitTest(Point p) => _progressMode
+        ? HitTestProgress(p)
+        : DonutGeometry.HitTest(Center, p, InnerRadius, OuterRadius, Count, PopOut);
 
     // ───────────────────────── Layout ─────────────────────────
 
     protected override Size MeasureOverride(Size availableSize)
     {
-        var side = SideFor(OuterRadius, ReserveSubRing || (!IsEditMode && Items?.Any(i => i.IsGroup) == true));
+        var side = SideFor(OuterRadius);
         return new Size(side, side);
     }
 
@@ -432,28 +247,9 @@ public sealed partial class DonutMenu : Control
         _open = Enumerable.Repeat(1.0, n).ToArray();
         _hoverIndex = -1;
         _externalHighlight = -1;
-        _dimmedIndex = -1;
-        _dropTargetIndex = -1;
-        // A drop changes the items into exactly what the preview showed: start there, without a jump.
-        _previewSlot = -1;
-        _previewRemoved = -1;
-        _previewSpan = default;
-        _mid = Enumerable.Range(0, n).Select(i => new Spring { Value = DonutGeometry.MidAngle(i, n) }).ToArray();
-        _span = Enumerable.Range(0, n).Select(_ => new Spring { Value = DonutGeometry.Span(n) }).ToArray();
-        _expanded = _shownExpanded = _subHover = -1;
-        ClearPending();
-        _expand = default;
-        // New files (or none): a flip of the old ones is over. A flip's own swap keeps going (SwapFaces).
-        if (!_swapping)
-            CancelFlip();
-        _lastExternalAt = null;
         // The window is reused: a keyboard hold from the last time it was open must not swallow the first moves now.
-        _keyboardHold = _ringFromKeys = false;
+        _keyboardHold = false;
         _keyAnchor = _lastPointer = null;
-        // The editor's slice under a press is gone: moving on must not drag what took its place. New items with the
-        // same slice keep it, and the live donut reads its click from the release.
-        if (IsEditMode && _press is { Index: >= 0 } press && Items?.ElementAtOrDefault(press.Index)?.Id != press.Id)
-            _press = null;
         InvalidateMeasure();
         InvalidateVisual();
     }
@@ -470,13 +266,6 @@ public sealed partial class DonutMenu : Control
             return;
         }
 
-        if (_press is { } press && IsEditMode && press.Args.Pointer == e.Pointer && Distance(p, press.Start) > DragStartDistance && press.Index >= 0)
-        {
-            _press = null;
-            SegmentDragStarted?.Invoke(this, (press.Index, e));
-            return;
-        }
-
         if (_keyboardHold)
         {
             if (_keyAnchor is not { } anchor)
@@ -487,18 +276,8 @@ public sealed partial class DonutMenu : Control
         }
         _lastPointer = p;
         var hit = HitTest(p);
-        if (IsFlipping)
-            PointAtAngle(DonutGeometry.AngleOf(Center, p), hit.Kind is DonutHitKind.Segment or DonutHitKind.SubSegment);
-        TrackGroups(hit, p);
-        SetHover(hit.Kind switch
-        {
-            DonutHitKind.Segment or DonutHitKind.EditButton or DonutHitKind.SubSegment => hit.Index,
-            _ => -1,
-        });
-        // On a group's ring, why that slice (not the group) is disabled.
-        var hovered = hit.Kind == DonutHitKind.SubSegment ? Items![hit.Index].Children![hit.Sub]
-            : _hoverIndex >= 0 ? Items![_hoverIndex] : null;
-        ToolTip.SetTip(this, hovered is { IsEnabled: false } ? hovered.DisabledReason : null);
+        SetHover(hit.Kind == DonutHitKind.Segment ? hit.Index : -1);
+        ToolTip.SetTip(this, _hoverIndex >= 0 && Items![_hoverIndex] is { IsEnabled: false } hovered ? hovered.DisabledReason : null);
     }
 
     protected override void OnPointerExited(PointerEventArgs e)
@@ -509,100 +288,38 @@ public sealed partial class DonutMenu : Control
             OnProgressPointerMoved(new Point(double.MaxValue / 4, 0));
             return;
         }
-        if ((_press is null || PressHeldByAnother(e.Pointer)) && !LeftThroughSeam(e.GetPosition(this)))
-        {
-            CollapseGroup();
+        if (!_pressed)
             SetHover(-1);
-        }
     }
-
-    /// <summary>In the editor a pressed slice is its pointer's: no other finger or mouse can move or end it.</summary>
-    private bool PressHeldByAnother(IPointer pointer) => IsEditMode && _press is { Index: >= 0 } press && press.Args.Pointer != pointer;
 
     protected override void OnPointerPressed(PointerPressedEventArgs e)
     {
         base.OnPointerPressed(e);
-        var point = e.GetCurrentPoint(this);
-        var hit = HitTest(point.Position);
-
-        if (_progressMode)
-        {
-            if (point.Properties.IsLeftButtonPressed)
-            {
-                _press = (-1, null, point.Position, e);
-                e.Handled = true;
-            }
+        if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
             return;
-        }
-
-        if (point.Properties.IsRightButtonPressed)
-        {
-            if (hit.Kind is DonutHitKind.Segment or DonutHitKind.EditButton && (IsEditMode || AllowContextEdit))
-            {
-                SegmentContextRequested?.Invoke(this, hit.Index);
-                e.Handled = true;
-            }
-            else if (hit.Kind == DonutHitKind.SubSegment && AllowContextEdit)
-            {
-                SubSegmentContextRequested?.Invoke(this, (hit.Index, hit.Sub));
-                e.Handled = true;
-            }
-            return;
-        }
-
-        if (point.Properties.IsLeftButtonPressed && !PressHeldByAnother(e.Pointer))
-        {
-            var pressed = hit.Kind == DonutHitKind.Segment ? hit.Index : -1;
-            _press = (pressed, pressed >= 0 ? Items![pressed].Id : null, point.Position, e);
-            e.Handled = true;
-        }
-    }
-
-    protected override void OnPointerCaptureLost(PointerCaptureLostEventArgs e)
-    {
-        base.OnPointerCaptureLost(e);
-        // The editor's press can't become a drag without the capture. The live donut reads its click from the release.
-        if (IsEditMode && !PressHeldByAnother(e.Pointer))
-            _press = null;
+        _pressed = true;
+        e.Handled = true;
     }
 
     protected override void OnPointerReleased(PointerReleasedEventArgs e)
     {
         base.OnPointerReleased(e);
-        if (_press is null || PressHeldByAnother(e.Pointer))
+        if (!_pressed)
             return;
-        _press = null;
+        _pressed = false;
+        e.Handled = true;
 
         if (_progressMode)
         {
             OnProgressPointerReleased(e.GetPosition(this));
-            e.Handled = true;
             return;
         }
 
         var hit = HitTest(e.GetPosition(this));
-        switch (hit.Kind)
-        {
-            case DonutHitKind.EditButton:
-                SegmentContextRequested?.Invoke(this, hit.Index);
-                break;
-            case DonutHitKind.Segment when !IsEditMode && Items![hit.Index] is { IsEnabled: true, IsGroup: false }:
-                SegmentInvoked?.Invoke(this, hit.Index);
-                break;
-            case DonutHitKind.Segment when !IsEditMode && Items![hit.Index].Children is { Count: > 0 }:
-                Expand(hit.Index); // no waiting when clicked; a tap has no hover to rest on at all
-                break;
-            case DonutHitKind.Outside when !IsEditMode && _expanded >= 0:
-                CollapseGroup(); // clicked past the ring
-                break;
-            case DonutHitKind.SubSegment when !IsEditMode && Items![hit.Index].Children![hit.Sub].IsEnabled:
-                SubSegmentInvoked?.Invoke(this, (hit.Index, hit.Sub));
-                break;
-            case DonutHitKind.Center when !IsEditMode:
-                CenterInvoked?.Invoke(this, EventArgs.Empty);
-                break;
-        }
-        e.Handled = true;
+        if (Converts(hit))
+            SegmentInvoked?.Invoke(this, hit.Index);
+        else if (hit.Kind == DonutHitKind.Center)
+            CenterInvoked?.Invoke(this, EventArgs.Empty);
     }
 
     private void SetHover(int index)
@@ -724,19 +441,14 @@ public sealed partial class DonutMenu : Control
     }
 
     /// <summary>
-    /// Sets the opening, the highlights and the slice layout to where they end (a closing donut closes). The progress
-    /// ring keeps its own timers.
+    /// Sets the opening and the highlights to where they end (a closing donut closes). The progress ring
+    /// keeps its own timers.
     /// </summary>
     internal void FinishAnimations()
     {
         for (var i = 0; i < _hover.Length; i++)
             _hover[i] = new Spring { Value = i == ActiveIndex ? 1 : 0 };
         _centerPulse = default;
-        _expand = new Spring { Value = _expanded >= 0 ? 1 : 0 };
-        if (_expanded < 0)
-            _shownExpanded = -1;
-        StepLayout(0, snap: true);
-        FinishFlip();
         if (_openClock < double.MaxValue)
         {
             _openClock = double.MaxValue;
@@ -781,11 +493,6 @@ public sealed partial class DonutMenu : Control
             }
             Array.Fill(_open, _closing ? 0 : 1);
             _centerPulse = default;
-            _expand = new Spring { Value = _expanded >= 0 ? 1 : 0 };
-            if (_expanded < 0)
-                _shownExpanded = -1;
-            StepLayout(dt);
-            FinishFlip(); // animations switched off halfway through a flip
             if (_closing)
                 FinishClose();
             active |= StepProgress(dt); // hold timers still run without animation
@@ -797,14 +504,7 @@ public sealed partial class DonutMenu : Control
             for (var i = 0; i < _hover.Length; i++)
                 active |= i == ActiveIndex ? _hover[i].Step(1, dt) : _hover[i].Step(0, dt, 320, CriticalDamping);
             active |= _centerPulse.Step(0, dt, 260, 12);
-            // A soft bounce opening, like the slices popping out; folding away settles without one. The bounce grows the
-            // ring by about a pixel, well inside the room kept for it (SubRingSpace).
-            active |= _expanded >= 0 ? _expand.Step(1, dt, 320, 24) : _expand.Step(0, dt, 320, CriticalDamping);
-            if (_expanded < 0 && _expand.Value <= 0.001)
-                _shownExpanded = -1;
             active |= StepProgress(dt);
-            active |= StepLayout(dt);
-            active |= StepFlip(elapsed ?? dt);
 
             if (_openClock < double.MaxValue)
             {
@@ -872,21 +572,10 @@ public sealed partial class DonutMenu : Control
 
         RenderRing(context, center, r1, r2, n, typeface, typefaceRegular);
 
-        var reaching = _expanded >= 0 ? _expanded : _pendingGroup;
-        if (!IsEditMode && reaching >= 0 && reaching < n && Items![reaching].Children is { Count: > 0 } reachable)
-            DrawHitBackdrop(context, center, reaching, reachable.Count);
-        if (!IsEditMode && _shownExpanded >= 0 && _shownExpanded < n && _expand.Value > 0.01)
-            DrawSubRing(context, center, typeface, typefaceRegular);
-        if (HasOldGroupRing)
-            DrawOldSubRing(context, center, typeface, typefaceRegular);
-
         DrawCenter(context, center, r1, typeface, typefaceRegular);
-
-        if (IsEditMode && _hoverIndex >= 0 && _hoverIndex < n && _dimmedIndex < 0 && !IsFlipping)
-            DrawEditButton(context, EditButtonCenter(_hoverIndex));
     }
 
-    /// <summary>The shadow, the slices and the edit mode's drop preview.</summary>
+    /// <summary>The shadow and the slices.</summary>
     private void RenderRing(DrawingContext context, Point center, double r1, double r2, int n, Typeface typeface, Typeface typefaceRegular)
     {
         DrawSoftShadow(context, center, r2);
@@ -895,25 +584,18 @@ public sealed partial class DonutMenu : Control
         {
             var ring = CreateRing(center, r1, r2);
             context.DrawGeometry(WithOpacity(SliceBrush, SliceOpacity), BorderPen(), ring);
-            if (_dropTargetIndex >= 0)
-                context.DrawGeometry(WithOpacity(AccentBrush, 0.35), null, ring);
         }
 
         for (var i = 0; i < n; i++)
         {
-            if (IsFlipping && SliceFlipWidth(false, i) == 0)
-                continue;
             var item = Items![i];
             var open = i < _open.Length ? _open[i] : 1;
             if (open <= 0.001)
                 continue;
 
-            var previewing = IsEditMode && i < _mid.Length;
-            var hover = i < _hover.Length && _previewSlot < 0 ? _hover[i].Value : 0;
-            var mid = previewing ? _mid[i].Value : DonutGeometry.MidAngle(i, n);
-            var span = previewing ? _span[i].Value : DonutGeometry.Span(n);
-            if (span < 0.01)
-                continue;
+            var hover = i < _hover.Length ? _hover[i].Value : 0;
+            var mid = DonutGeometry.MidAngle(i, n);
+            var span = DonutGeometry.Span(n);
             var offset = DonutGeometry.PointAt(new Point(0, 0), hover * PopOut, mid);
 
             // Open animation: scale up from the centre with a small twist.
@@ -923,56 +605,22 @@ public sealed partial class DonutMenu : Control
                 Matrix.CreateTranslation(-center.X, -center.Y) *
                 Matrix.CreateRotation(rotate) *
                 Matrix.CreateScale(scale * (1 + hover * 0.025), scale * (1 + hover * 0.025)) *
-                Matrix.CreateTranslation(center.X + offset.X, center.Y + offset.Y) *
-                SliceFlipTransform(false, i);
+                Matrix.CreateTranslation(center.X + offset.X, center.Y + offset.Y);
 
             using (context.PushTransform(transform))
-            using (context.PushOpacity(Math.Clamp(open, 0, 1) * (i == _dimmedIndex ? 0.3 : 1)))
+            using (context.PushOpacity(Math.Clamp(open, 0, 1)))
             {
                 var wedge = CreateWedge(center, r1, r2, mid, span);
                 context.DrawGeometry(WithOpacity(SliceBrush, SliceOpacity * (item.IsEnabled ? 1 : 0.55)), BorderPen(), wedge);
 
                 // The accent fades in and out with the highlight (no floor: a floor made it vanish with a jump).
-                var emphasis = i == _dropTargetIndex ? 1.0 : hover;
-                if (emphasis > 0.01 && item.IsEnabled)
-                    context.DrawGeometry(WithOpacity(AccentBrush, 0.82 * Math.Clamp(emphasis, 0, 1)), null, wedge);
+                if (hover > 0.01 && item.IsEnabled)
+                    context.DrawGeometry(WithOpacity(AccentBrush, 0.82 * Math.Clamp(hover, 0, 1)), null, wedge);
 
-                var hot = (i == ActiveIndex || i == _dropTargetIndex) && item.IsEnabled;
-                DrawSliceLabel(context, item, Items!, center, r1, r2, mid, span, typeface, typefaceRegular, hot);
+                var hot = i == ActiveIndex && item.IsEnabled;
+                DrawLabel(context, item, Items!, center, (r1 + r2) / 2, mid, span * (r1 + r2) / 2 - 10, r2 - r1 - 16, typeface, typefaceRegular, hot);
             }
         }
-
-        if (_oldFace is { } old)
-        {
-            // Items holds the incoming face by now: the outgoing slices are compared with their own face.
-            var oldItems = Array.ConvertAll(old, slice => slice.Item);
-            for (var i = 0; i < old.Length; i++)
-            {
-                var slice = old[i];
-                if (SliceFlipWidth(true, i) == 0 || slice.Open <= 0.001)
-                    continue;
-                var offset = DonutGeometry.PointAt(new Point(0, 0), slice.Hover * PopOut, slice.Mid);
-                var scale = 0.78 + 0.22 * slice.Open;
-                var rotate = (1 - Math.Min(slice.Open, 1)) * -0.12;
-                var transform = Matrix.CreateTranslation(-center.X, -center.Y) * Matrix.CreateRotation(rotate) *
-                                Matrix.CreateScale(scale * (1 + slice.Hover * 0.025), scale * (1 + slice.Hover * 0.025)) *
-                                Matrix.CreateTranslation(center.X + offset.X, center.Y + offset.Y) *
-                                SliceFlipTransform(true, i);
-                using (context.PushTransform(transform))
-                using (context.PushOpacity(Math.Clamp(slice.Open, 0, 1) * (slice.Dimmed ? 0.3 : 1)))
-                {
-                    var wedge = CreateWedge(center, r1, r2, slice.Mid, slice.Span);
-                    context.DrawGeometry(WithOpacity(SliceBrush, SliceOpacity * (slice.Item.IsEnabled ? 1 : 0.55)), BorderPen(), wedge);
-                    if (slice.Emphasis > 0.01 && slice.Item.IsEnabled)
-                        context.DrawGeometry(WithOpacity(AccentBrush, 0.82 * Math.Clamp(slice.Emphasis, 0, 1)), null, wedge);
-                    DrawSliceLabel(context, slice.Item, oldItems, center, r1, r2, slice.Mid, slice.Span, typeface,
-                        typefaceRegular, slice.Hot && slice.Item.IsEnabled);
-                }
-            }
-        }
-
-        if (IsEditMode && _previewSpan.Value > 0.01)
-            DrawPreview(context, center, r1, r2, typeface, typefaceRegular);
     }
 
     private void DrawSoftShadow(DrawingContext context, Point center, double r2)
@@ -990,7 +638,7 @@ public sealed partial class DonutMenu : Control
             },
         };
         var opening = _open.Length == 0 ? 1 : Math.Clamp(_open.Average(), 0, 1);
-        using (context.PushOpacity(opening * ShadowCoverage))
+        using (context.PushOpacity(opening))
             context.DrawEllipse(brush, null, new Point(center.X, center.Y + 4), shadowRadius, shadowRadius);
     }
 
@@ -1006,98 +654,14 @@ public sealed partial class DonutMenu : Control
         var maxWidth = radius * 1.6;
         var title = CachedText(CenterTitle ?? "", bold, 14, Foreground, maxWidth, maxLines: 2);
         var subtitle = CachedText(CenterSubtitle ?? "", regular, 11.5, cancelHot ? DangerBrush : SecondaryForeground, maxWidth, maxLines: 2);
-        // "⟳ Tab back": small, under the rest, a little narrower (the hub is round), with room for its icons.
-        var hintIcons = FlipArrowSize + (CenterHintWheel ? MouseWidth + MouseGap : 0) + IconGap;
-        var hint = string.IsNullOrEmpty(CenterHint) ? null : CachedText(CenterHint, regular, 10.5, SecondaryForeground, maxWidth * 0.85 - hintIcons);
-        var total = title.Height + (string.IsNullOrEmpty(CenterSubtitle) ? 0 : subtitle.Height + 2) + (hint is null ? 0 : hint.Height + 5);
+        var total = title.Height + (string.IsNullOrEmpty(CenterSubtitle) ? 0 : subtitle.Height + 2);
         var y = center.Y - total / 2;
         DrawCentered(context, title, center.X, y);
-        y += title.Height;
         if (!string.IsNullOrEmpty(CenterSubtitle))
-        {
-            DrawCentered(context, subtitle, center.X, y + 2);
-            y += subtitle.Height + 2;
-        }
-        if (hint is not null)
-        {
-            using (context.PushOpacity(0.85))
-            {
-                // The flip arrow is drawn, not typed: a font without "↻" showed a box in its place (#554). A small mouse
-                // comes first when the wheel flips and no key does. The icons stand at the start of the line: on its
-                // left, or on its right in a right-to-left language, in reading order there too.
-                var left = center.X - (hintIcons + hint.Width) / 2;
-                var rtl = TextDirection == FlowDirection.RightToLeft;
-                var textLeft = rtl ? left : left + hintIcons;
-                var middle = y + 5 + hint.Height / 2;
-                var x = rtl ? left + hint.Width + IconGap : left;
-                var arrowFirst = rtl && CenterHintWheel;
-                if (CenterHintWheel && !arrowFirst)
-                {
-                    DrawMouse(context, new Rect(x, middle - 5, MouseWidth, 10), SecondaryForeground);
-                    x += MouseWidth + MouseGap;
-                }
-                DrawFlipArrow(context, new Point(x + FlipArrowSize / 2, middle), FlipArrowSize / 2, SecondaryForeground);
-                x += FlipArrowSize + (arrowFirst ? MouseGap : IconGap);
-                if (arrowFirst)
-                    DrawMouse(context, new Rect(x, middle - 5, MouseWidth, 10), SecondaryForeground);
-                DrawCentered(context, hint, textLeft + hint.Width / 2, y + 5);
-            }
-        }
+            DrawCentered(context, subtitle, center.X, y + title.Height + 2);
     }
 
-    // The hub hint's icons: the flip arrow, the mouse (wheel only) and the room between them and before the text. The
-    // arrow's head reaches a little past its circle towards the mouse, so that gap is wider.
-    private const double FlipArrowSize = 10, MouseWidth = 7, IconGap = 4, MouseGap = 6;
-
-    /// <summary>
-    /// A small arrow turning clockwise round <paramref name="center"/>, the "flip" in the hub hint: three quarters of a
-    /// circle with a solid head at its end.
-    /// </summary>
-    internal static void DrawFlipArrow(DrawingContext context, Point center, double radius, IBrush? brush)
-    {
-        var pen = new Pen(brush, 1.2, lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round);
-        // Angles in radians from 3 o'clock, growing clockwise on screen (y points down). From half past one round to half
-        // past ten, leaving a quarter of the circle open at the top for the head to point into. A narrower gap let the
-        // head run into the start of the arc.
-        const double start = -Math.PI / 4, sweep = Math.PI * 3 / 2;
-        Point At(double angle) => new(center.X + radius * Math.Cos(angle), center.Y + radius * Math.Sin(angle));
-        var endAngle = start + sweep;
-        var arc = new StreamGeometry();
-        using (var g = arc.Open())
-        {
-            g.BeginFigure(At(start), false);
-            g.ArcTo(At(endAngle), new Size(radius, radius), 0, sweep > Math.PI, SweepDirection.Clockwise);
-            g.EndFigure(false);
-        }
-        context.DrawGeometry(null, pen, arc);
-
-        // The head: a small solid triangle. Its base crosses the end of the arc and its point goes on along the circle's
-        // tangent there, into the gap. Two thin strokes ran almost parallel to the ring at this size and blurred into it.
-        var end = At(endAngle);
-        var along = new Vector(-Math.Sin(endAngle), Math.Cos(endAngle)); // clockwise
-        var outward = new Vector(Math.Cos(endAngle), Math.Sin(endAngle));
-        var length = radius * 0.72;
-        var halfWidth = radius * 0.5;
-        var head = new StreamGeometry();
-        using (var g = head.Open())
-        {
-            g.BeginFigure(end + along * length, true);
-            g.LineTo(end + outward * halfWidth);
-            g.LineTo(end - outward * halfWidth);
-            g.EndFigure(true);
-        }
-        context.DrawGeometry(brush, new Pen(brush, 0.7, lineJoin: PenLineJoin.Round), head);
-    }
-
-    /// <summary>An outline of a mouse with its wheel, filling <paramref name="box"/>.</summary>
-    private static void DrawMouse(DrawingContext context, Rect box, IBrush? brush)
-    {
-        var pen = new Pen(brush, 1.1);
-        context.DrawRectangle(null, pen, box, box.Width / 2, box.Width / 2);
-        context.DrawLine(pen, new Point(box.Center.X, box.Top + 2), new Point(box.Center.X, box.Top + 4.5));
-    }
-
-    /// <param name="face">The slices <paramref name="item"/> is shown among: its face, or its group's ring.</param>
+    /// <param name="face">The slices <paramref name="item"/> is shown among.</param>
     private void DrawLabel(DrawingContext context, DonutItem item, IReadOnlyList<DonutItem> face, Point center,
         double radius, double angle, double maxWidth, double maxHeight, Typeface bold, Typeface regular, bool hot)
     {
@@ -1126,69 +690,7 @@ public sealed partial class DonutMenu : Control
     private static bool SharesItsName(DonutItem item, IReadOnlyList<DonutItem> face) =>
         face.Any(other => !ReferenceEquals(other, item) && string.Equals(other.Label, item.Label, StringComparison.OrdinalIgnoreCase));
 
-    /// <summary>A slice's name and caption, and a group's mark, the name moved in to leave the mark room.</summary>
-    private void DrawSliceLabel(DrawingContext context, DonutItem item, IReadOnlyList<DonutItem> face, Point center,
-        double r1, double r2, double mid, double span, Typeface bold, Typeface regular, bool hot)
-    {
-        var room = item.IsGroup ? GroupMarkRoom * GroupMarkScale : 0;
-        DrawLabel(context, item, face, center, (r1 + r2 - room) / 2, mid, span * (r1 + r2) / 2 - 10, r2 - r1 - 16, bold, regular, hot);
-        DrawGroupMark(context, item, center, r2, mid, hot);
-    }
-
-    /// <summary>
-    /// A group slice's mark: a small chevron by its outer edge pointing outward, where its ring fans out, as a
-    /// submenu's ▸ points to where it opens. Drawn inside the slice's transform, it opens, pops out and flips with it.
-    /// </summary>
-    private void DrawGroupMark(DrawingContext context, DonutItem item, Point center, double r2, double mid, bool hot)
-    {
-        if (!item.IsGroup)
-            return;
-        var brush = hot ? OnAccentBrush : SecondaryForeground;
-        if (brush is null)
-            return;
-        var size = GroupMarkScale;
-        var pen = new Pen(brush, GroupMarkStroke * size, lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round);
-        using (context.PushOpacity(item.IsEnabled ? 1 : 0.5))
-            context.DrawGeometry(null, pen, CreateGroupMark(center, r2, mid, size));
-    }
-
-    // The marks are drawn every frame with their slices and kept the same way as the slices' shapes (see _wedges).
-    private readonly Dictionary<(Point C, double R2, double Mid, double Size), StreamGeometry> _groupMarks = new();
-
-    private StreamGeometry CreateGroupMark(Point c, double r2, double mid, double size)
-    {
-        var key = (c, r2, mid, size);
-        if (_groupMarks.TryGetValue(key, out var cached))
-            return cached;
-        if (_groupMarks.Count >= MaxCachedWedges)
-            _groupMarks.Clear();
-        return _groupMarks[key] = BuildGroupMark(c, r2, mid, size);
-    }
-
-    private static StreamGeometry BuildGroupMark(Point c, double r2, double mid, double size)
-    {
-        var inset = GroupMarkInset * size;
-        var tip = DonutGeometry.PointAt(c, r2 - inset, mid);
-        var back = r2 - inset - GroupMarkDepth * size;
-        // The arms' ends sit GroupMarkHalfWidth to either side of the slice's middle line.
-        var turn = GroupMarkHalfWidth * size / back;
-        var mark = new StreamGeometry();
-        using var g = mark.Open();
-        g.BeginFigure(DonutGeometry.PointAt(c, back, mid - turn), false);
-        g.LineTo(tip);
-        g.LineTo(DonutGeometry.PointAt(c, back, mid + turn));
-        g.EndFigure(false);
-        return mark;
-    }
-
-    /// <summary>The group mark's size follows the donut's: 1 at the default radius.</summary>
-    private double GroupMarkScale => OuterRadius / DefaultOuterRadius;
-
     private const double DefaultOuterRadius = 150;
-
-    // The group mark at the default radius: its tip this far in from the outer edge, its arms this far back and this
-    // far to each side, its line this thick, and how far a group's text area gives way for it.
-    private const double GroupMarkInset = 7, GroupMarkDepth = 4.5, GroupMarkHalfWidth = 5, GroupMarkStroke = 1.6, GroupMarkRoom = 6;
 
     /// <summary>
     /// A slice's caption under its name: one line, or two where the slice is deep enough, so a caption wider than the
@@ -1249,22 +751,6 @@ public sealed partial class DonutMenu : Control
 
     private static bool IsHangul(char c) => c is >= '\uAC00' and <= '\uD7A3';
 
-    private Point EditButtonCenter(int index)
-    {
-        var mid = DonutGeometry.MidAngle(index, Count);
-        return DonutGeometry.PointAt(Center, OuterRadius - 14 + PopOut, mid);
-    }
-
-    private void DrawEditButton(DrawingContext context, Point at)
-    {
-        context.DrawEllipse(AccentBrush, new Pen(CenterBrush, 2), at, 12, 12);
-        var bounds = PencilIcon.Bounds;
-        var s = 13 / Math.Max(bounds.Width, bounds.Height);
-        var matrix = Matrix.CreateTranslation(-bounds.Center.X, -bounds.Center.Y) * Matrix.CreateScale(s, s) * Matrix.CreateTranslation(at.X, at.Y);
-        using (context.PushTransform(matrix))
-            context.DrawGeometry(OnAccentBrush, null, PencilIcon);
-    }
-
     /// <summary>
     /// Draws text horizontally centred on <paramref name="centerX"/>.
     /// The text is laid out with <see cref="TextAlignment.Center"/> inside a box of <see cref="FormattedText.MaxTextWidth"/>,
@@ -1308,21 +794,6 @@ public sealed partial class DonutMenu : Control
 
     private static double Distance(Point a, Point b) => Math.Sqrt(Math.Pow(a.X - b.X, 2) + Math.Pow(a.Y - b.Y, 2));
 
-    /// <summary>The translucent slice where a dragged preset would land, with its name.</summary>
-    private void DrawPreview(DrawingContext context, Point center, double r1, double r2, Typeface bold, Typeface regular)
-    {
-        var mid = _previewMid.Value;
-        var span = _previewSpan.Value;
-        var wedge = CreateWedge(center, r1, r2, mid, span);
-        var outline = new Pen(WithOpacity(AccentBrush, 0.9), 1.5, new DashStyle([4, 3], 0));
-        context.DrawGeometry(WithOpacity(AccentBrush, 0.22), outline, wedge);
-        if (_previewLabel is null || span < 0.25)
-            return;
-        using (context.PushOpacity(Math.Clamp((span - 0.25) / 0.3, 0, 1) * 0.9))
-            DrawSliceLabel(context, new DonutItem { Id = "", Label = _previewLabel, Children = _previewGroup ? [] : null }, [], center,
-                r1, r2, mid, span, bold, regular, hot: false);
-    }
-
     /// <summary>
     /// How round the slices' corners are: half the theme's softness (0 to 28), so the largest setting still leaves the
     /// slices clearly apart. <see cref="DonutGeometry.Wedge"/> shrinks it for slices too thin for it.
@@ -1337,8 +808,8 @@ public sealed partial class DonutMenu : Control
         CreateWedge(c, r1, r2, mid, span, SliceCornerRadius);
 
     // Slices are drawn every frame while the donut animates, but their shapes only change with the size, the layout
-    // or the softness: the shapes are kept and reused. Animations move them with transforms; only the edit mode's
-    // sliding slices make new ones, and the cache starts over when it fills up.
+    // or the softness: the shapes are kept and reused. Animations move them with transforms, and the cache starts over
+    // when it fills up.
     private readonly Dictionary<(Point C, double R1, double R2, double Mid, double Span, double Corner), StreamGeometry> _wedges = new();
     private const int MaxCachedWedges = 256;
 

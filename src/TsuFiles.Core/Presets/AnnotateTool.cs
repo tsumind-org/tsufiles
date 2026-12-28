@@ -28,7 +28,6 @@ public static class AnnotateTool
         var preset = tool.Clone();
         preset.Kind = PresetKind.Convert;
         preset.Tool = null;
-        preset.SubPresetIds = [];
         preset.TargetFormat = targetFormat;
         preset.Image.Annotations = [.. marks.Where(IsDrawable).Select(mark => mark.Clone())];
         preset.Output.OnlyIfSmaller = false;
