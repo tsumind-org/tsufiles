@@ -71,13 +71,6 @@
                 <TextBlock Text="{x:Static fork:ForkDefaults.HomepageUrl}" Foreground="{DynamicResource AccentBrush}" TextWrapping="Wrap" />
               </StackPanel>
             </Button>
-            <!-- This version's "What's new" slides again -->
-            <Button x:Name="WhatsNewLink" Classes="ghost" Padding="0" Command="{Binding ShowWhatsNewCommand}" IsVisible="{Binding HasWhatsNew}">
-              <StackPanel Orientation="Horizontal" Spacing="6">
-                <PathIcon Width="13" Height="13" Data="{StaticResource Icon.Info}" Foreground="{DynamicResource AccentBrush}" />
-                <TextBlock Text="{Binding WhatsNewText}" Foreground="{DynamicResource AccentBrush}" TextWrapping="Wrap" />
-              </StackPanel>
-            </Button>
           </StackPanel>
         </Grid>
       </Border>

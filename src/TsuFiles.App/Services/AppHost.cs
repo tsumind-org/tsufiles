@@ -76,7 +76,6 @@ public static class AppHost
         services.AddSingleton<UpdateBadgeService>(); // TsuFiles: huy hiệu "bản cũ" vàng/đỏ (APP_INTEGRITY 2.6)
         services.AddSingleton<MemoryTrimmer>();
         services.AddSingleton<WindowService>();
-        services.AddSingleton<WhatsNewService>();
 
         _services = services.BuildServiceProvider();
         return _services;

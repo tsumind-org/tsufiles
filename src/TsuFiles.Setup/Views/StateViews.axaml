@@ -3,8 +3,7 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:fork="using:TsuFiles.Core"
                     xmlns:vm="using:TsuFiles.Setup.ViewModels"
-                    xmlns:c="using:TsuFiles.Setup.Controls"
-                    xmlns:shared="using:TsuFiles.App.Controls">
+                    xmlns:c="using:TsuFiles.Setup.Controls">
 
   <!-- Welcome: the logo assembling, one big button, Options. -->
   <DataTemplate x:Key="Setup.Welcome" x:DataType="vm:SetupViewModel">
@@ -33,12 +32,10 @@
     </Grid>
   </DataTemplate>
 
-  <!-- Installing (and uninstalling): the new version's "What's new" slides, one status line, a thin bar. -->
+  <!-- Installing (and uninstalling): the logo, one status line, a thin bar. -->
   <DataTemplate x:Key="Setup.Progress" x:DataType="vm:SetupViewModel">
     <Grid RowDefinitions="*,Auto" Margin="32,0,32,26">
-      <shared:SlideShow x:Name="Slides" VerticalAlignment="Center" MaxWidth="520" MediaWidth="304" MediaHeight="171"
-                        AutoAdvance="0:0:6" IsVisible="{Binding ShowShowcase}" />
-      <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="14" IsVisible="{Binding !ShowShowcase}">
+      <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="14">
         <c:AppLogo Width="84" Height="84" HorizontalAlignment="Center" />
         <TextBlock Classes="heading" TextAlignment="Center" TextWrapping="Wrap" Text="{Binding ProgressTitle}" />
       </StackPanel>
