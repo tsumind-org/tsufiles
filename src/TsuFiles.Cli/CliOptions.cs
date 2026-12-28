@@ -27,7 +27,6 @@ internal sealed record CliOptions
     public bool MoveOriginals { get; set; }
     public bool KeepDates { get; set; }
 
-    public bool Zip { get; set; }
     public double? SettleSeconds { get; set; }
     public string? Error { get; set; }
 
@@ -161,7 +160,8 @@ internal sealed record CliOptions
                     options.KeepDates = true;
                     break;
                 case "--zip":
-                    options.Zip = true;
+                    options.Error ??= CliLanguage.T("Tùy chọn '--zip' đã bỏ: mỗi tệp chỉ tạo ra một tệp Word, Excel hoặc PDF.",
+                        "The '--zip' option is gone: each file becomes one Word, Excel or PDF file.");
                     break;
                 case "--settle":
                     var settle = Value();
@@ -193,7 +193,7 @@ internal sealed record CliOptions
             "watch" when options.Sort is not null => CliLanguage.T("--sort chỉ dùng được với 'tsufiles convert'.", "--sort only works with 'tsufiles convert'."),
             "engines" when options.Inputs.Count > 0 && options.Inputs[0].ToLowerInvariant() is not ("install" or "remove") =>
                 CliLanguage.T($"Lệnh engines không xác định '{options.Inputs[0]}'. Dùng 'tsufiles engines', 'tsufiles engines install <id>' hoặc 'tsufiles engines remove <id>'.", $"Unknown engines command '{options.Inputs[0]}'. Use 'tsufiles engines', 'tsufiles engines install <id>' or 'tsufiles engines remove <id>'."),
-            "engines" when options.Inputs.Count == 1 => CliLanguage.T($"Hãy chỉ định engine cần {options.Inputs[0].ToLowerInvariant()}, ví dụ 'tsufiles engines {options.Inputs[0].ToLowerInvariant()} ffmpeg'.", $"Give the engine to {options.Inputs[0].ToLowerInvariant()}, e.g. 'tsufiles engines {options.Inputs[0].ToLowerInvariant()} ffmpeg'."),
+            "engines" when options.Inputs.Count == 1 => CliLanguage.T($"Hãy chỉ định engine cần {options.Inputs[0].ToLowerInvariant()}, ví dụ 'tsufiles engines {options.Inputs[0].ToLowerInvariant()} tesseract'.", $"Give the engine to {options.Inputs[0].ToLowerInvariant()}, e.g. 'tsufiles engines {options.Inputs[0].ToLowerInvariant()} tesseract'."),
             "engines" when options.Inputs.Count > 2 => CliLanguage.T("Mỗi lần chỉ chỉ định một engine.", "Give one engine at a time."),
             _ => null,
         };

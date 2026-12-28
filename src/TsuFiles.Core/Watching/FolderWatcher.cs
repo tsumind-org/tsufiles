@@ -133,7 +133,7 @@ public sealed class FolderWatcher : IAsyncDisposable
     /// <summary>Registers a file that appeared or changed; it is converted once it has settled.</summary>
     public void Notice(string path)
     {
-        if (Presets.FolderCopy.IsWorkPath(path))
+        if (Presets.WorkFolder.Contains(path))
             return;
         // A complete folder can arrive in one rename (Copy to folder publishes it atomically).
         if (Rule.IncludeSubfolders && Directory.Exists(path))
@@ -249,7 +249,7 @@ public sealed class FolderWatcher : IAsyncDisposable
     /// <see cref="WatchRule.Include"/> leaves out.</summary>
     public static bool ShouldIgnore(string path, WatchRule rule)
     {
-        if (Presets.FolderCopy.IsWorkPath(path))
+        if (Presets.WorkFolder.Contains(path))
             return true;
         var name = Path.GetFileName(path);
         // A backup is written next to the file on every save; converting it too would put the previous picture under the

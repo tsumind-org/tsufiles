@@ -165,12 +165,6 @@ public interface IPlatformServices
 
     /// <summary>Restores temporary native window configuration after a raised window hides or before it closes.</summary>
     void RestoreWindow(nint windowHandle) { }
-
-    /// <summary>
-    /// Configures a dialog host window on macOS with full-screen auxiliary collection behavior and moves it to the
-    /// active space so that file and folder pickers open on the active full-screen Space without switching Spaces.
-    /// </summary>
-    void MoveToActiveSpace(nint windowHandle) { }
 }
 
 /// <summary>

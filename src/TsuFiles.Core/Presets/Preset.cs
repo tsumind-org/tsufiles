@@ -12,18 +12,10 @@ public enum PresetKind
     Convert,
 
     /// <summary>
-    /// A kind this version doesn't know: a group of an earlier version, or one of a newer TsuFiles. Never run.
+    /// A kind this version doesn't know: a group, a tool window or a copy to a folder of an earlier version, or one of a
+    /// newer TsuFiles. Never run.
     /// </summary>
     Unknown,
-
-    /// <summary>
-    /// Opens its own window on the dropped files instead of converting them (the interactive Crop, Cut a clip; see
-    /// <see cref="Preset.Tool"/>). Never offered where a conversion is picked.
-    /// </summary>
-    Tool,
-
-    /// <summary>Copies files and folders byte for byte to a chosen destination.</summary>
-    CopyToFolder,
 }
 
 /// <summary>
@@ -132,7 +124,7 @@ public sealed class Preset
     public CadOptions Cad { get; set; } = new();
 
     /// <summary>
-    /// "Metadata": the fields its window changes, on the conversion it starts (<see cref="MetadataTool"/>); null for
+    /// "Metadata": the fields its window changes, on the conversion it starts; null for
     /// every other preset. Only an engine that writes metadata and nothing else applies it
     /// (<see cref="Conversion.ConversionEdge.Metadata"/>).
     /// </summary>
@@ -214,85 +206,6 @@ public sealed class Preset
         Image.JoinIntoOne
         && (TargetFormat == BuiltInData.SameAsSource || Formats.FormatRegistry.FindById(TargetFormat)?.Category == Formats.FormatCategory.Image);
 
-    /// <summary>True for a <see cref="PresetKind.Tool"/>.</summary>
-    [JsonIgnore]
-    public bool IsTool => Kind is PresetKind.Tool or PresetKind.CopyToFolder;
-
-    [JsonIgnore]
-    public bool IsCopyToFolder => Kind == PresetKind.CopyToFolder;
-
-    public const string CopyTarget = "copy-to-folder";
-
-    /// <summary><see cref="Tool"/> of the interactive crop (also a tool saved without one, from before clips).</summary>
-    public const string CropTool = "crop";
-
-    /// <summary><see cref="Tool"/> of "Cut a clip": a part of a video, chosen on a timeline.</summary>
-    public const string ClipTool = "clip";
-
-    /// <summary>
-    /// <see cref="Tool"/> of "Edit pictures": the size, format, turn and colour of pictures, chosen in a small window each
-    /// time (#584).
-    /// </summary>
-    public const string ImageEditTool = "image-edit";
-
-    /// <summary>
-    /// <see cref="Tool"/> of "Pixelate / blur": parts of a picture covered before it is shared (names, faces, numbers).
-    /// </summary>
-    public const string HideTool = "hide";
-
-    /// <summary>
-    /// <see cref="Tool"/> of "Annotate" (settings schema 60): pen, arrows, boxes, highlights, text and numbers drawn on
-    /// a picture (<see cref="ImageOptions.Annotations"/>).
-    /// </summary>
-    public const string AnnotateTool = "annotate";
-
-    /// <summary>
-    /// <see cref="Tool"/> of "Add background" (settings schema 64): a picture on a gradient, a colour or a picture of
-    /// one's own, with padding, rounded corners and a shadow (<see cref="ImageOptions.Backdrop"/>).
-    /// </summary>
-    public const string BackgroundTool = "background";
-
-    /// <summary>
-    /// <see cref="Tool"/> of "Metadata" (settings schema 72): every metadata field of a file shown, edited or removed
-    /// with ExifTool, the picture or document itself untouched.
-    /// </summary>
-    public const string MetadataTool = "metadata";
-
-    /// <summary>
-    /// <see cref="PresetKind.Tool"/>: which window it opens, <see cref="CropTool"/> (or null, as saved before there
-    /// were other tools), <see cref="ClipTool"/>, <see cref="ImageEditTool"/>, <see cref="HideTool"/>,
-    /// <see cref="AnnotateTool"/>, <see cref="BackgroundTool"/> or <see cref="MetadataTool"/>.
-    /// A tool this version doesn't know (from a newer TsuFiles) opens nothing. Ignored for other kinds.
-    /// </summary>
-    public string? Tool { get; set; }
-
-    /// <summary>True for the interactive crop.</summary>
-    [JsonIgnore]
-    public bool IsCropTool => Kind == PresetKind.Tool && Tool is null or CropTool;
-
-    /// <summary>True for "Cut a clip".</summary>
-    [JsonIgnore]
-    public bool IsClipTool => IsTool && Tool == ClipTool;
-
-    /// <summary>True for "Edit pictures".</summary>
-    [JsonIgnore]
-    public bool IsImageEditTool => IsTool && Tool == ImageEditTool;
-
-    /// <summary>True for "Pixelate / blur".</summary>
-    [JsonIgnore]
-    public bool IsHideTool => IsTool && Tool == HideTool;
-
-    /// <summary>True for "Annotate".</summary>
-    [JsonIgnore]
-    public bool IsAnnotateTool => IsTool && Tool == AnnotateTool;
-    /// <summary>True for "Add background".</summary>
-    [JsonIgnore]
-    public bool IsBackgroundTool => IsTool && Tool == BackgroundTool;
-
-    /// <summary>True for "Metadata".</summary>
-    [JsonIgnore]
-    public bool IsMetadataTool => IsTool && Tool == MetadataTool;
-
     /// <summary>
     /// True if converting a <paramref name="sourceFormat"/> file cuts a clip of it (<see cref="MediaOptions.Clip"/>,
     /// set by the clip window on the conversion it starts): the file is a video. Other files convert as usual.
@@ -353,7 +266,6 @@ public sealed class Preset
         Metadata = Metadata?.Clone(),
         Output = Output.Clone(),
         Kind = Kind,
-        Tool = Tool,
     };
 }
 
@@ -1101,15 +1013,6 @@ public sealed class PdfOptions
 
     /// <summary>Pages to process, e.g. <c>"1-3,5"</c>. Empty means all pages.</summary>
     public string PageRange { get; set; } = "";
-
-    /// <summary>
-    /// "Ask every time" for the pages (#981): a PDF dropped on the donut opens a small window that shows its page
-    /// count and takes the range, and for a PDF target whether it becomes one PDF or one file per page
-    /// (<see cref="AskedPages"/>). <see cref="PageRange"/> is what the window starts with, and what applies where
-    /// nothing can ask (watch folders, the command line). Off by default, so a preset saved before it reads unchanged
-    /// and a TsuFiles from before it ignores it; on for "Split PDF" in a new install.
-    /// </summary>
-    public bool AskPageRange { get; set; }
 
     /// <summary>For PDF → PDF: write every page as its own file.</summary>
     public bool SplitPages { get; set; }

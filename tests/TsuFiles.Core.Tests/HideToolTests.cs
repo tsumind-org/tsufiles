@@ -1,13 +1,7 @@
-// "Pixelate / blur": where a part lies in pixels, how large the squares or the blur are and which square a pixel is in,
-// the conversion the tool becomes, how it is saved (and read by an older TsuFiles), the job queue covering the parts once
-// and never handing the picture over uncovered, and the tool arriving in libraries from before it (settings schema 52).
+// Covering parts of a picture: where a part lies in pixels, how large the squares or the blur are and which square a pixel
+// is in.
 
-using System.Text.Json;
-using TsuFiles.Core.Conversion;
-using TsuFiles.Core.History;
 using TsuFiles.Core.Presets;
-using TsuFiles.Core.Profiles;
-using TsuFiles.Core.Settings;
 
 namespace TsuFiles.Core.Tests;
 
@@ -76,50 +70,5 @@ public class HideToolTests
         // Whole-pixel squares start on their multiples.
         Assert.Equal((0, 10, 20), (HideTool.CellStart(0, 10), HideTool.CellStart(1, 10), HideTool.CellStart(2, 10)));
         Assert.Equal((0, 2, 5), (HideTool.CellStart(0, 2.5), HideTool.CellStart(1, 2.5), HideTool.CellStart(2, 2.5)));
-    }
-
-    // ───────────────────────── The tool and its conversion ─────────────────────────
-
-    [Fact]
-    public void A_picture_keeps_its_format_where_it_can_be_written_else_becomes_png()
-    {
-        var magick = new FakeConverter("magick", new ConversionEdge("jpg", "jpg"), new ConversionEdge("raw", "png"), new ConversionEdge("png", "png"));
-        var planner = new ConverterCatalog([magick]).CreatePlanner();
-
-        Assert.Equal(BuiltInData.SameAsSource, HideTool.TargetFor("jpg", planner));
-        Assert.Equal(HideTool.FallbackTarget, HideTool.TargetFor("raw", planner)); // a camera RAW is read only
-        Assert.Equal(HideTool.FallbackTarget, HideTool.TargetFor("webp", planner)); // no engine here
-        Assert.True(HideTool.CanHide("jpg"));
-        Assert.False(HideTool.CanHide("pdf"));
-        Assert.False(HideTool.CanHide("mp4"));
-    }
-
-    // ───────────────────────── Saved, and read by an older TsuFiles ─────────────────────────
-
-    // ───────────────────────── The job queue ─────────────────────────
-
-    // ───────────────────────── Settings schema 52 ─────────────────────────
-
-    /// <summary>An engine that records how many hidden parts each step was given; it may say it applies image options.</summary>
-    private sealed class AreaRecorder(string id, bool transforms, params ConversionEdge[] edges) : IConverter, IImageTransformer
-    {
-        private readonly FakeConverter _writer = new(id, edges);
-
-        public string Id => id;
-        public string DisplayName => id;
-        public IReadOnlyList<ConversionEdge> Edges => edges;
-        public int MaxParallelism => 0;
-        public List<int> Areas { get; } = [];
-
-        public bool Transforms(string from, string to) => transforms;
-
-        public EngineStatus GetStatus() => EngineStatus.Available();
-
-        public Task<IReadOnlyList<string>> ConvertAsync(ConversionStep step, IProgress<double>? progress, CancellationToken cancellationToken)
-        {
-            lock (Areas)
-                Areas.Add(step.Preset.Image.HiddenAreas?.Count ?? 0);
-            return _writer.ConvertAsync(step, progress, cancellationToken);
-        }
     }
 }

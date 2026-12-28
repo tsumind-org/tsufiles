@@ -360,7 +360,7 @@ public static partial class ExifTool
         source = Path.GetFullPath(source);
         target = Path.GetFullPath(target);
         // Beside the target: on its disk, where a long video has room, and the finished copy is only moved.
-        var work = Path.Combine(Path.GetDirectoryName(target)!, FolderCopy.WorkName("exiftool"));
+        var work = Path.Combine(Path.GetDirectoryName(target)!, WorkFolder.NameFor("exiftool"));
         // Private from the start: the copy in it gets the original's mode only when it is done.
         if (OperatingSystem.IsWindows())
             Directory.CreateDirectory(work);

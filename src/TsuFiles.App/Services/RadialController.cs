@@ -371,15 +371,6 @@ public sealed class RadialController(
             return;
         }
 
-        // "Ask every time" (#521): the save dialog first; the toast shows the job, the donut has closed for the dialog.
-        // shortcut: files from a browser aren't asked about, they save into the download folder as "next to the source".
-        if (preset.Output.AskEveryTime && (web is null || preset.IsCopyToFolder))
-        {
-            Close(animate: false);
-            _ = AskThenConvertAsync(sources, preset, _toClipboard, web, _onJob);
-            return;
-        }
-
         log.LogInformation("Converting {Count} file(s) with preset {Preset}{Web}{Clipboard}", sources.Count, preset.Id,
             web is null ? "" : " (from a browser)", _toClipboard ? " (from the clipboard)" : "");
         var job = conversions.Start(sources, preset, showInToast: false, web, _toClipboard);
@@ -404,9 +395,7 @@ public sealed class RadialController(
             var ordered = keepOrder && !preset.JoinsImages
                 ? files
                 : await windows.ChooseMergeOrderAsync(files, preset, keepOrder);
-            if (ordered is not null && preset.Output.AskEveryTime && web is null)
-                await AskThenConvertAsync(ordered, preset, toClipboard, null, onJob);
-            else if (ordered is not null)
+            if (ordered is not null)
             {
                 var job = conversions.Start(ordered, preset, web: web, toClipboard: toClipboard);
                 if (job is not null)
@@ -424,29 +413,12 @@ public sealed class RadialController(
         }
     }
 
-    private async Task AskThenConvertAsync(IReadOnlyList<string> sources, Preset preset, bool toClipboard, WebDrop? web = null,
-        Action<ConversionJob>? onJob = null)
-    {
-        try
-        {
-            // The job starts only once the user has chosen where to save: the list follows it then, as any other job.
-            var job = await conversions.AskThenStartAsync(sources, preset, web,
-                (running, one) => windows.AskSaveLocationAsync(sources, running, one), toClipboard);
-            if (job is not null)
-                onJob?.Invoke(job.Job);
-        }
-        catch (Exception ex) when (ex is not OutOfMemoryException)
-        {
-            log.LogError(ex, "Could not ask where to save");
-        }
-    }
-
     /// <summary>
     /// What <paramref name="preset"/> converts of <paramref name="files"/>: folders only go into "Compress into one
     /// archive"; any other preset converts the files beside them (issue #186).
     /// </summary>
     internal static IReadOnlyList<string> SourcesFor(Preset preset, IReadOnlyList<string> files) =>
-        preset.PacksIntoOneArchive || preset.IsCopyToFolder ? files : [.. files.Where(path => !Directory.Exists(path))];
+        preset.PacksIntoOneArchive ? files : [.. files.Where(path => !Directory.Exists(path))];
 
     // ───────── Progress ring ─────────
 

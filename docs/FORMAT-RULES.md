@@ -72,16 +72,10 @@ only developers make can't come in for now; that is looked at again when such a 
 
 ## Donuts
 
-### 6. Front converts, back edits
+### 6. Fixed donuts
 
-- The front face holds format conversions.
-- The back face holds tools that change the file itself: rotate, crop, compress and the like.
-- A type with no editing tools keeps its less common conversions on the back.
-
-### 7. New defaults reach new installs only
-
-A changed default donut applies to new installs. Existing users' donuts are never changed by a migration: no slot is
-moved, removed or added. A new tool reaches them through the toolbar editor's palette.
+The donut of each kind of file is fixed and has one face
+([ADR-0014](adr/0014-chi-chuyen-doi-word-excel-pdf-anh.md)); a change reaches every user with the version that brings it.
 
 ## Features
 

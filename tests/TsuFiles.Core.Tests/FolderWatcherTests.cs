@@ -48,11 +48,15 @@ public class FolderWatcherTests
         var rule = new WatchRule { Folder = target.Path, IncludeSubfolders = true };
         var (watcher, time, jobs, queue) = Create(rule);
         await using var watcherLifetime = watcher; await using var queueLifetime = queue;
-        var output = await FolderCopy.CopyAsync(folder, new OutputRule { Location = OutputLocation.CustomFolder, CustomFolder = target.Path }, TestContext.Current.CancellationToken);
-        watcher.Notice(output!); time.Advance(3);
+        // Another program copies it under a temporary name first, then renames it.
+        var output = Path.Combine(target.Path, "incoming"); var work = Path.Combine(target.Path, WorkFolder.NameFor("incoming"));
+        Directory.CreateDirectory(work); File.Copy(Path.Combine(folder, "a.jpg"), Path.Combine(work, "a.jpg"));
+        watcher.Notice(work); time.Advance(3);
+        Assert.Equal(0, await watcher.ProcessPendingAsync());
+        Directory.Move(work, output);
+        watcher.Notice(output); time.Advance(3);
         Assert.Equal(1, await watcher.ProcessPendingAsync());
         Assert.Equal(JobState.Completed, Assert.Single(jobs).State);
-        Assert.True(File.Exists(Path.Combine(folder, "a.jpg")));
     }
 
     [Fact]

@@ -209,7 +209,7 @@ public class ClipTests(EngineFixture fx) : IClassFixture<EngineFixture>
     private async Task<(ConversionJob Job, string Output)> CutAsync(string source, string target, ClipRange clip, bool exact = false,
         Action<Preset>? change = null)
     {
-        var tool = new Preset { TargetFormat = BuiltInData.SameAsSource, Kind = PresetKind.Tool, Tool = Preset.ClipTool, Output = { FileNamePattern = "{name}_clip" } };
+        var tool = new Preset { TargetFormat = BuiltInData.SameAsSource, Output = { FileNamePattern = "{name}_clip" } };
         tool.Media.ExactCut = exact;
         change?.Invoke(tool);
         var job = await fx.ConvertAsync([source], ClipTool.ConversionOf(tool, target, clip));
@@ -297,7 +297,7 @@ public class ClipTests(EngineFixture fx) : IClassFixture<EngineFixture>
         SkipUnlessInstalled();
         var folder = fx.NewFolder();
         var source = await MakeVideoAsync(folder, "match.mp4");
-        var tool = new Preset { TargetFormat = BuiltInData.SameAsSource, Kind = PresetKind.Tool, Tool = Preset.ClipTool, Output = { FileNamePattern = "{name}_clip" } };
+        var tool = new Preset { TargetFormat = BuiltInData.SameAsSource, Output = { FileNamePattern = "{name}_clip" } };
         tool.Media.ExactCut = true;
         var preset = ClipTool.ConversionOf(tool, "mp4", new ClipRange(0, 10));
 
@@ -472,7 +472,7 @@ public class ClipTests(EngineFixture fx) : IClassFixture<EngineFixture>
             FadeIn = 0.5,
             FadeOut = 0.5,
         };
-        var tool = new Preset { TargetFormat = BuiltInData.SameAsSource, Kind = PresetKind.Tool, Tool = Preset.ClipTool, Output = { FileNamePattern = "{name}_clip" } };
+        var tool = new Preset { TargetFormat = BuiltInData.SameAsSource, Output = { FileNamePattern = "{name}_clip" } };
 
         var job = await fx.ConvertAsync([source], ClipTool.ConversionOf(tool, "mp4", edit));
 
@@ -722,7 +722,7 @@ public class ClipTests(EngineFixture fx) : IClassFixture<EngineFixture>
             Parts = [new ClipPart { Start = 1, End = 3 }, new ClipPart { Start = 3, End = 5, Muted = true }],
             Music = new ClipMusic { Path = song, Offset = 1, Length = 20, Volume = 1, Fade = false },
         };
-        var tool = new Preset { TargetFormat = BuiltInData.SameAsSource, Kind = PresetKind.Tool, Tool = Preset.ClipTool, Output = { FileNamePattern = "{name}_clip" } };
+        var tool = new Preset { TargetFormat = BuiltInData.SameAsSource, Output = { FileNamePattern = "{name}_clip" } };
         var job = await fx.ConvertAsync([source], ClipTool.ConversionOf(tool, "mp4", edit));
         Assert.True(job.State == JobState.Completed, string.Join("; ", job.Files.Select(f => $"{f.ErrorKey} {f.ErrorDetail}")));
         var output = Assert.Single(job.Outputs);
@@ -785,7 +785,7 @@ public class ClipTests(EngineFixture fx) : IClassFixture<EngineFixture>
         var edit = ClipEdit.Of(new ClipRange(2, 5));
         edit.Music = new ClipMusic { Path = song, Length = 8 };
 
-        var job = await fx.ConvertAsync([source], ClipTool.ConversionOf(new Preset { TargetFormat = BuiltInData.SameAsSource, Kind = PresetKind.Tool, Tool = Preset.ClipTool, Output = { FileNamePattern = "{name}_clip" } }, "mp4", edit));
+        var job = await fx.ConvertAsync([source], ClipTool.ConversionOf(new Preset { TargetFormat = BuiltInData.SameAsSource, Output = { FileNamePattern = "{name}_clip" } }, "mp4", edit));
 
         Assert.True(job.State == JobState.Completed, string.Join("; ", job.Files.Select(f => $"{f.ErrorKey} {f.ErrorDetail}")));
         var probed = await ProbeAsync(Assert.Single(job.Outputs));
@@ -813,7 +813,7 @@ public class ClipTests(EngineFixture fx) : IClassFixture<EngineFixture>
         edit.Music = new ClipMusic { Path = song, Length = 8 };
 
         var job = await fx.ConvertAsync([source],
-            ClipTool.ConversionOf(new Preset { TargetFormat = BuiltInData.SameAsSource, Kind = PresetKind.Tool, Tool = Preset.ClipTool, Output = { FileNamePattern = "{name}_clip" } }, "mp4", edit));
+            ClipTool.ConversionOf(new Preset { TargetFormat = BuiltInData.SameAsSource, Output = { FileNamePattern = "{name}_clip" } }, "mp4", edit));
         Assert.True(job.State == JobState.Completed, string.Join("; ", job.Files.Select(f => $"{f.ErrorKey} {f.ErrorDetail}")));
         var probed = await ProbeAsync(Assert.Single(job.Outputs));
         Assert.Equal(("h264", "aac"), (probed.VideoCodec, probed.AudioCodec));

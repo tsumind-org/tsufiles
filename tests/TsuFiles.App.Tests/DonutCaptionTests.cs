@@ -72,19 +72,6 @@ public class DonutCaptionTests
     }
 
     [AvaloniaFact]
-    public void A_folder_slice_keeps_its_move_or_copy()
-    {
-        // Two slices named after one folder: without this line they look the same, and one takes the files away.
-        DonutItem[] items =
-        [
-            new() { Id = "move", Label = "Projects", Caption = "Move to folder", KeepsCaption = true },
-            new() { Id = "copy", Label = "Projects", Caption = "Copy to folder", KeepsCaption = true },
-        ];
-
-        Assert.Equal(Render(items, captions: true), Render(items, captions: false));
-    }
-
-    [AvaloniaFact]
     public void Two_slices_of_one_name_keep_what_tells_them_apart()
     {
         DonutItem[] items =

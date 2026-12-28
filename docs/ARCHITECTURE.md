@@ -135,206 +135,13 @@ second with the Engines page's `TransferRate` and units, rewritten four times a 
 ## Donut control
 
 `Controls/DonutMenu.cs` draws the ring itself (no child controls) for speed. `DonutGeometry.cs` holds the pure math
-(slice angles, hit testing) and is unit tested. The same control is the live toolbar and, with `IsEditMode`, the
-editor on the *Donut toolbar* settings page (drag to reorder, ✎ / right-click to edit).
-Animations are small springs advanced per frame; `Motion.Enabled == false` (*Reduce animations*) snaps them.
+(slice angles, hit testing) and is unit tested. Animations are small springs advanced per frame;
+`Motion.Enabled == false` (*Reduce animations*) snaps them.
 
-Every `ToolbarProfile` has two faces: `PresetIds` (the front) and `BackPresetIds` (the back; the built-in donuts get
-the less common formats and tools of their file type, see `BuiltInData.CreateProfiles`). The flip key
-(`DonutSettings.FlipKey`, Tab unless recorded otherwise in Settings → Shortcuts; `EffectiveFlipKey` refuses keys the
-donut or a keyboard shortcut uses) and the mouse wheel (`FlipWithWheel`, one flip per turn of the wheel: notches less
-than `DonutMenu.WheelQuietMs` apart are one turn) flip the open donut (`DonutMenu.Flip.cs`): the ring turns about its
-vertical axis in 200 ms, an open group's ring folding first, and halfway, edge-on, `FaceSwapping` has
-`RadialViewModel` show the other face, so slices, hit tests and drops always belong to the face that is drawn.
-*Reduce animations* swaps the faces at once. `RadialViewModel` builds both faces with the same `PresetAvailability`
-check (the back right after the front is on screen); a face with no slice for the files (or none at all) isn't
-flipped to, and only then does the hub leave out its "⟳ Tab back" hint (a mouse in place of the key when only the
-wheel flips). In click mode the focused window gets the key (`DonutMenu.HandleKey`) and the donut the wheel. During a
-drag the donut's window has no keyboard focus, so `RadialController` turns on `TriggerService.WatchFlipKey` while
-the drag donut shows files and flips on `FlipKeyPressed` / `FlipWheelTurned`: the global hook only listens (it
-can't hold an event back; Explorer and Finder ignore Tab during a drag) and reports one flip per key press. On
-macOS the drag donut takes key window status once files are on it (`RadialController.TakeKeyboard` / `IPlatformServices.TakeKeyWindow`),
-and the key reaches its window without whole-application activation, keeping macOS Show Desktop (Desktop Reveal) and Exposé uninterrupted:
-while another app holds Secure Input (Terminal with Secure Keyboard Entry can keep it from the background) macOS gives no keys to a hook,
-only to the key window and app in front. The hook's copy of a press is ignored while the window has the keyboard (`HookFlipsKey`, one flip
-per press, following `IsActive`); key window status is explicitly released once a conversion starts or the donut closes
-(`IPlatformServices.ReleaseKeyWindow` / `ReturnFocus`), returning typing to the previous app (unless the user clicked elsewhere meanwhile) while the progress ring finishes, and stays
-with TsuFiles when the drop opens a window of its own (a tool, the merge order, the save dialog). Not on Windows, where taking the keyboard
-during a drag breaks Explorer's.
-The editor's Front / Back switch (`ToolbarPageViewModel.EditingBack`) edits either list with the same drag and drop.
-
-A group is one slice that opens up to six non-group actions. Its members may be conversions or interactive tools
-(for example the PDF Edit group contains Crop and the page editor); groups cannot contain another group. The group
-editor offers both kinds, and `UserDataStore.EnsureConsistency` removes missing, duplicate, nested or excess members
-without excluding tools. A group slice is marked with a small chevron by its outer edge, drawn in the slice's transform
-(`DonutMenu.DrawGroupMark`), which also marks a dragged group in the toolbar editor.
-
-## Annotate tool
-
-"Annotate" (`tool-annotate`, palette only, settings schema 60) draws pen lines, arrows, boxes, highlights, text and
-numbers on pictures (`ImageOptions.Annotations`): points are parts of the picture, sizes parts of its shorter side.
-
-- `Engines/Annotations/AnnotationPainter` (SkiaSharp) draws the marks, always at the picture's own size in pixels. The
-  window's `AnnotationCanvas` calls it on Avalonia's own Skia canvas (a custom draw operation through
-  `ISkiaSharpApiLeaseFeature`), scaled to where the picture is shown, and `Annotator` on layers over the part the marks
-  cover, a band at a time, laid over the picture in `ImageEncoder.ApplyOptions` after hidden areas (converted to a CMYK
-  picture's colours; a greyscale picture becomes a colour one): the preview is the file. Text is shaped with HarfBuzz
-  (`Vector/GlyphOutlines`) in the system's bold sans-serif, each run of letters it lacks in a font the system finds.
-- `AnnotationSet` keeps the marks, the selection and undo / redo (a drag is one step). A mark just drawn isn't selected:
-  a colour picked next goes to the next mark; with Select, colour and width restyle the selected one.
-- `AnnotateTool.ConversionOf` (Core) turns the tool into a conversion in the picture's own format (as Pixelate / blur),
-  run by the job queue; `ReworksPixels` includes the marks.
-
-## Add background tool
-
-"Add background" (`tool-background`, palette only, settings schema 64) sets pictures on a gradient, a colour or a
-picture of one's own, with padding, rounded corners, a shadow and a canvas shape (`BackdropOptions`). Sizes are parts of
-the picture (padding of its longer side, corners of its shorter side), so a look suits any picture.
-
-- `BackgroundTool.ConversionOf` (Core) turns the tool into a PNG conversion with `ImageOptions.Backdrop`, run by the job
-  queue like Pixelate / blur's areas: `ReworksPixels` includes it, so it is applied once, in the first transform step.
-  The tool keeps the last look apart, in `ImageOptions.BackdropLook`; an export or import leaves out the path of a
-  picture of one's own.
-- `Engines/Magick/BackdropComposer` composes it in `ImageEncoder.ApplyOptions`, after resizing, background removal and
-  grayscale and before the density, metadata and alpha steps. The picture is brought to sRGB as it is seen (through its
-  profile, or by formula for CMYK and grey); the canvas grows round it to the shape (never crops) and stays within a
-  pixel limit (`PictureSizeOn`). It is drawn by Skia as the window draws it: a linear gradient shader, a colour, or
-  one's own picture covering (`ReadPictureBehind`: a raster picture of a few kinds, by extension or by its first bytes,
-  its size checked before it is decoded, read as large as covering the canvas takes and cropped to it, in sRGB, white
-  where see-through; one that can't be read refuses the file); the picture with its corners cut round in its own pixels;
-  Skia's drop shadow of what shows of it, blurred at most at a sigma of 100 (a wider one drawn smaller and scaled up,
-  where Skia's blur stays Gaussian). The canvas is drawn in tiles at most 2048 px wide, a band at a time, as RGB: a blur
-  is never larger than a tile and the shadow's reach round it (a wider shadow is blurred once, scaled down until its
-  sigma is 100 or less). The EXIF thumbnail is dropped.
-- `BackgroundViewModel` draws the same composition live with Avalonia: the layout and shadow from the composer's
-  formulas (an Avalonia drop shadow is Skia's), the picture and the one behind read through the composer's functions,
-  the preview never mirrored in a right-to-left UI. A picture behind is read when it is chosen, and again when it is
-  picked again; Save waits for one that can be read, and one whose file changed since it was read (time written or
-  length) is read again and shown before it is saved. The conversion carries that stamp, and the composer refuses the
-  file (`error.background_picture_changed`, which the toast offers no Retry for) when the picture behind changed since,
-  before it is read or after: a change after Save gives no file rather than one with a picture behind the window didn't
-  show. A change that keeps both the time and the length (a copy that keeps the time, of a picture of the same size)
-  isn't told apart, and the picture itself edited meanwhile isn't looked for (as in Pixelate / blur and Annotate). One
-  look for all pictures or one each; failures end on a summary, as in Pixelate / blur.
-
-## Metadata tool
-
-"Metadata" (`tool-metadata`, palette only, settings schema 72) shows every metadata field of pictures, PDFs, video and
-sound, grouped by where it lives (ExifTool's family-1 groups: GPS, IFD0, ExifIFD, XMP-dc, IPTC, PDF …), and edits them
-without touching the file's content.
-
-- Saving is an ordinary conversion, as for Pixelate / blur, Annotate and Add background: `MetadataTool.ConversionOf`
-  makes the tool into a conversion to the file's own format carrying the changes (`Preset.Metadata`,
-  `MetadataEdits`), so the toast, History, cancelling and the output rules (where the copy goes, its name
-  `{name}_metadata`, a name already taken, "Replace the original" sending the original to the Recycle Bin / Trash)
-  work as for any other file. "Replace the original" is the tool's own output rule, kept on disk. History offers no
-  Retry for it: a TsuFiles from before it would re-encode the file without the changes.
-- Only an engine that writes metadata and nothing else takes such a conversion: `ConversionEdge.Metadata`, never part
-  of an ordinary route, and with `RoutePlanner.Plan(metadata: true)` the whole route or none. Without one the file
-  fails (`error.no_route`, with the route asked for, so `tsufiles` can name the package), never re-encoded instead.
-- Remove location takes what ExifTool can write. What it can't reach is said, not hidden: a place kept whole with a
-  block (a camera's maker notes, a C2PA manifest; `ExifTool.LocationOutOfReach`) is named in the window, and a video
-  always says its tracks can hold location (an action camera's or a drone's route), which ExifTool can't remove.
-- `Engines/Metadata/ExifToolConverter` is that engine (`exiftool` package: Windows build renamed from
-  `exiftool(-k).exe`, the Perl version elsewhere, or one on the PATH). Its edges are the formats `exiftool -listwf`
-  names; a file of an extension it doesn't write shows read-only, saying so. `ExifTool` reads with `-j -G0:1` (lists as
-  JSON arrays, so an entry keeps its commas; "Group:Tag" where family and group share a name, as IPTC and PDF do).
-- It writes by editing a copy in a work folder beside the output, on its disk, under a plain name, so nothing in the
-  file's name reaches ExifTool (`%` is expanded in paths it takes, Perl on Windows reads its command line in the ANSI
-  code page, and `-o` refuses WebP). A `-config` of its own makes the `GPS…Ref` fields macOS puts in XMP writable, so
-  they can be removed. Edits go through an argument file, one argument per line taken literally, a value of several
-  lines through `-Tag<=file`, a list one assignment per entry. IPTC text outside Latin-1 switches the file's IPTC to
-  UTF-8 with its other IPTC text written again, so none is garbled.
-- What can be edited is a choice, not what's left over: IFDs, PDFs and PNGs offer only the fields that describe the file
-  (`IfdFields`, `PdfFields`, `PngFields`). The rest says how to read it (a TIFF's layout, a DNG's colour calibration, a
-  PDF's page mode, a PNG's colours), and a video's or HEIC's header and tracks can't be changed. Those show a lock.
-- `-m` lets a file with a small fault of its own be written. The copy is then read back: a warning naming a changed
-  field, a field unknown or not writable, text that doesn't fit its character set, a field set that isn't there, one
-  removed that still is, or an editable field Remove location or Remove everything should have taken refuses the copy
-  (`error.metadata_refused`) and leaves none. Remove location takes GPS and the XMP, IPTC and QuickTime place fields, and
-  every editable field `ExifTool.IsLocation` finds, the one rule the window strikes through by; a locked one (a camera's
-  focus location, in its maker notes) stays, in plain sight. Remove everything is `-all=` keeping the orientation and the
-  colour profile, a TIFF's descriptive IFD fields by name on every page. It may also take locked rows (maker notes, cover
-  art, a JPEG's DPI, a PNG's custom text); others stay, a video's header dates and a TIFF's other tags among them, and the
-  hint says so. A file that holds more than its picture (`ExifTool.HoldsMore`: a Motion Photo's video, an MPF second
-  picture, a gain map, a Samsung trailer) doesn't offer it, and the window says why: it would orphan what's there and
-  leave that metadata, which no field shows. Camera RAW and DNG don't offer it either.
-- Without ExifTool the window reads nothing and offers Settings → Engines: a metadata library inside TsuFiles can be made
-  to hang or fill the memory by a small file, and can't be stopped, while ExifTool runs apart under limits of time,
-  memory and output: a small file can make it hold and print gigabytes of text, and a file over them goes to the summary
-  as holding too much past the output or memory limit, as unreadable past the time limit, or with more than 3,000
-  fields, 256 KB of text to show or a field name over 256 characters, as the window lays out every row, and search waits
-  for a pause in the typing above 500 rows. A row shows and searches the first 32 KB of a value, and one longer can be
-  removed but not typed in. Closing the window stops the read. ExifTool's write has only its time limit, but the reads
-  around a save have these limits, so a conversion of a file over them is refused. It reads the file with ExifTool once
-  it is installed.
-- `MetadataViewModel` keeps one row per field (edited, removed, added; a list one entry per line) and turns them into
-  `MetadataEdits`. Add field offers XMP's descriptive fields, IPTC's where the kind of file has IPTC (JPEG, TIFF, PSD),
-  a PDF's document info for a PDF. The keys, the summary of files that could not be opened or saved, and texts that
-  follow a language change are as in Add background.
-- PDFs: ExifTool appends its changes as an update, so earlier values stay recoverable inside the file; the window says
-  so.
-
-## Crop overlay and PDF page editor
-
-The image Crop tool (`tool-crop`) and PDF Crop (`tool-pdf-crop`) open `Views/CropOverlayWindow` instead of running a job:
-the files one after another,
-each cropped by hand and saved by `CropService` (the preset's output rule, the source's quality kept, animated or
-multi-frame pictures refused, the EXIF thumbnail dropped), one history entry for the run. A PDF preview is rendered
-with PDFium and the chosen rectangle changes every page's crop box in a copied document opened in modify mode, so
-text, vectors, outlines, forms, page labels and document information remain PDF objects and stay attached.
-
-- `CropOverlayViewModel` walks the queue (Enter saves and opens the next file, Skip, Esc closes), keeps a
-  `CropQueueItem` per file for the strip of thumbnails (waiting, current, done, skipped, failed; a thumbnail is a
-  small copy of the preview, made once) and, after the last file, shows the summary when something failed or was
-  skipped. Every file starts free and whole, its portrait/landscape choice following the picture.
-- `Controls/CropCanvas` is the stage: the picture inside `ImagePadding`, the part outside the frame frosted (a copy at
-  most 40 px across, drawn large) under a veil of the page colour, the frame in the accent colour with round handles,
-  a rule-of-thirds grid while dragging and a size chip that follows the frame. A frame being moved snaps onto the
-  picture's vertical or horizontal centre line within `CropMath.SnapDistance` (8 px) and shows that line as a dashed
-  guide until the drag ends. The preview is downscaled once by
-  `CropService.LoadPreviewAsync`; nothing is decoded again while dragging. Programmatic changes (reset, a ratio, a
-  new picture) ease in with tweens read against the clock, so a lost frame never leaves one half done; dragging and
-  arrow-key nudges follow at once, and `PlayAnimations` (from `Motion.Enabled`) turns all of it off.
-- `Controls/AspectDial` is a small donut of the ratios (free, original, 1:1, 5:4, 4:3, 3:2, 16:9): each slice a
-  `RingSegment` button that answers only inside its wedge (`DonutGeometry.Wedge`, rounded by the softness), the hub
-  swaps portrait and landscape. A with the pointer over the stage opens it around the pointer, as the donut opens,
-  growing from its middle and kept inside the window; A without a pointer there (the keyboard) and its toolbar button
-  open it over the button with a slice focused for the arrow keys. `AspectGlyph` is the dial in miniature on that
-  button, and `CropSummaryRing` the end summary's donut (a slice per file).
-- `Controls/CropMath` holds the arithmetic (ratios and their portrait forms, nudging by whole pixels, the frame in
-  pixels, where the size chip goes, where the dial opens) and is unit tested.
-
-`tool-pdf-pages` opens `Views/PdfPageEditorWindow`: it previews, reorders, rotates, deletes, adds and extracts pages.
-Each source PDF's bytes and page sizes are cached once after the window has appeared; thumbnails and the large preview
-render off the UI thread. A whole-document edit keeps the original catalogue and changes `/Rotate` in modify mode.
-An actual reorder, deletion, addition or extraction builds a new PDF from selected page objects. A PDF that opens
-without a password but requires an owner password for modify mode uses the same page-copy fallback as compression;
-its outlines and form fields are not preserved by that fallback. Generated copies are writable even when the source
-has the read-only attribute; the source's bytes and attributes are left alone.
-
-## Clip window
-
-The Cut a clip tool (`tool-clip`, first on the back of the video donut) opens `Views/ClipWindow` instead of running a
-job. The window only chooses the clip; writing it is an ordinary conversion.
-
-- `Core/Presets/ClipCutter` does every edit without the window: the parts of the clip (start, end, speed, volume,
-  mute), gaps left by Delete, the blade, edge trims that take back or cut away, music on A2, fades, Remove silence and
-  undo / redo (one step per drag). The result is a `ClipEdit`, unit tested on its own.
-- `ClipWindowViewModel` holds the window's state: the overview of the whole video (`Controls/ClipTimeline`: 16
-  frames, the loudness, the handles) and the sequence under it (`Controls/ClipSequence`: V1 pictures, A1 the video's
-  sound, A2 music). Both are custom-drawn controls; their pictures and loudness are taken again only when the clip's
-  ends rest.
-- Space plays the clip as it will be written: `Engines/Media/ClipPreview` runs the same filter graph as the output,
-  the pictures as raw BGRA frames over a pipe and the sound through `ffplay` (when it sits next to TsuFiles's FFmpeg;
-  without it the preview is silent). FFmpeg for the window runs below normal priority.
-- Save calls `ClipTool.ConversionOf`, which carries the `ClipEdit` in `MediaOptions.Clip`, so the toast, cancel, the
-  output rules (`{name}_clip` next to the video) and the history work as for any conversion. `FfmpegConverter`
-  copies one plain stretch with `-ss/-to` and `-c copy` (*Fast, no re-encoding*), or encodes the exact cut.
-- Anything else is one filter graph (`MediaEncoding.ClipGraphOf`): the video is read once, `split`/`trim` per piece,
-  `setpts` and chained `atempo` for speed, `volume`, `color`/`anullsrc` for gaps, `concat`, the music as a second
-  input (`atrim`, `volume`, `afade`, `adelay`, `amix`), then `fade`/`afade`. It is encoded with the preset's quality,
-  size and codec.
+The donut has one face with the fixed presets of its `ToolbarProfile` (`BuiltInData.CreateProfiles`,
+[ADR-0014](adr/0014-chi-chuyen-doi-word-excel-pdf-anh.md)); `RadialViewModel` greys out a slice that can't convert the
+files and says why. In click mode the arrows move, Enter or Space converts and Esc closes (`DonutMenu.Keyboard.cs`).
+During a drag the window has no keyboard focus and needs none.
 
 ## Crop video
 
@@ -352,25 +159,6 @@ stretch the crop back: `VideoCrop.TargetFor`) and sets `MediaOptions.CropFrame` 
 - The crop goes before the scale filter, so the video is always encoded: an HEVC or AV1 source stays in its codec where
   the target and FFmpeg allow it (keeping 10 bits and HDR tags), the sound is copied where the container takes it, and an
   MKV keeps its subtitles and attachments.
-
-## Spreadsheet print studio
-
-The `tool-sheet-studio` tool opens an independent `Views/SpreadsheetPrintStudioWindow` for each dropped XLSX workbook
-instead of starting a normal conversion job. `SpreadsheetPrintStudioViewModel` owns an ordered, non-destructive print plan: each visible
-sheet starts as one region and the user can add more regions, change paper, orientation, scale, margins, page order,
-hidden rows and manual breaks, then see the PDF that those settings will produce.
-
-- `SpreadsheetPrintInspector` reads workbook metadata and streams the large worksheet data with `XmlReader`; opening
-  a large workbook neither builds nor retains an `XDocument` for every sheet.
-- `SpreadsheetPrintPackage` makes a disposable XLSX under `JobQueue.DefaultWorkRoot`. It keeps every worksheet and
-  named range so cross-sheet formulas remain valid, hides the sheets not being rendered, and changes only the chosen
-  sheet's print settings. A new print area is written only after the user explicitly changes or accepts the range.
-- `SpreadsheetPrintService` runs LibreOffice once for each region. Preview and export use the same disposable-workbook
-  path; export then joins the region PDFs in the chosen order with PDFsharp. The ordinary XLSX → PDF donut conversion
-  can still differ because route planning may select TsuFiles's built-in spreadsheet reader instead of LibreOffice.
-- `PdfPreviewDocument` caches a PDF's bytes and page geometry. The studio asks PDFium/PDFtoImage for small thumbnails
-  and only one large selected page, all decoded away from the UI thread; exporting never performs preview rendering.
-  Cancellation closes LibreOffice and the temporary job folder is removed on success, error or window close.
 
 ## Settings and data
 
@@ -408,33 +196,6 @@ Bump `AppSettings.CurrentSchemaVersion` and add a step to `SettingsMigrations` w
   wheel zooms the crop. Drop-down lists, context menus and tooltips open in their own popup windows outside the
   transform and stay at 100 % too. The size is `UiScale` in settings.json (1 when missing, so no schema step); it is
   written by `UserDataStore.SaveUiScale` 0.6 s after the last change (and on exit), without raising `SettingsChanged`.
-
-## "What's new" slides
-
-About → "What's new" shows the installed version's features as slides (an animation or picture, a title, a line or
-two). The pieces:
-
-- `Assets/WhatsNew/<version>/slides.json` lists the slides: `id`, `media` (a file next to it), and the i18n keys of
-  `title` and `text` (`whats_new.<version>.<id>.title`, in every language file). `SlideDeck` (Controls) reads every
-  manifest from the assembly's resources; a broken one is skipped.
-- `AnimatedImage` shows GIF, animated WebP or a still picture. Avalonia's `Image` shows only the first frame, so
-  `AnimatedImageDecoder` decodes frames with Skia's `SKCodec`, which also says which earlier frame each one is drawn
-  over (`RequiredFrame`, disposal included). The file is copied into an `SKData` and each frame is decoded straight
-  into a `WriteableBitmap`'s framebuffer: no managed buffer is ever handed to native code. `FrameTimeline` keeps the
-  frame durations (0–10 ms counts as 100 ms, as in browsers) and the loop count. The animation pauses while the
-  control is hidden or its window is minimized, shows the first frame with reduced motion (`AutoPlay`), and gives
-  the decoder and bitmap back when it leaves the visual tree or its source changes.
-- `SlideShow` is the deck itself (picture, texts, position dots), built in code so `TsuFiles.Setup` can link the same
-  files for a slideshow on its progress page (`AutoAdvance`). All slides' texts sit in one grid cell, only the
-  current one visible, so the height is the tallest slide's and the window doesn't jump.
-- `WhatsNewWindow` adds the card, ✕, Previous / Next ("Get started" on the last slide), ←/→ and Esc.
-- `WhatsNewService` opens the newest deck up to the running version, only from About → "What's new in TsuFiles X".
-  TsuFiles never opens the slides on its own (tsumind PRODUCT_POLICY 3.8). The installer still starts an updated
-  TsuFiles with `--background --whats-new`; the app accepts the switch and stays in the tray.
-
-The `<!-- update -->` lines of CHANGELOG.md are the other half: the update card shows them for a version that isn't
-installed yet; the slides introduce the installed one. The demo animations are rendered by
-`tests/TsuFiles.App.Tests/WhatsNewMedia.cs` from the real windows (see CONTRIBUTING.md, "Releasing").
 
 ## Command line and watch folders
 
@@ -568,13 +329,12 @@ have no semibold) instead of the app's embedded Noto fonts.
 
 - **Look**: one borderless 640×420 card (`SetupWindow`, its own window buttons, drag to move) whose states crossfade
   (`Views/StateViews.axaml`): Welcome (the logo springing into place, `AppLogo`; one Install button; an Options sheet
-  sliding up with the language, folder, options and engines), Progress (the new version's "What's new" slides, a thin
+  sliding up with the language, folder, options and engines), Progress (the logo, a thin
   `ShimmerBar`), Done (`CheckBurst`, "Launch TsuFiles"), Failed ("Copy details") and the uninstaller's states.
-  `SoftBackdrop` draws slowly drifting accent blobs behind it. The slides are the app's (`SlideShow`, `AnimatedImage`,
-  `SlideDeck` and `Assets/WhatsNew`, linked): the newest deck up to the version being installed, advancing every 6 s.
+  `SoftBackdrop` draws slowly drifting accent blobs behind it.
   Every animation runs only while the window is visible and not minimized (`FrameLoop`) and is a still picture when
-  Windows' "Show animations" is off (`SetupMotion`). `/SILENT` shows only the progress card, without slides. After an
-  update Setup starts TsuFiles with `--background --whats-new`, so the slides show once in the app as well.
+  Windows' "Show animations" is off (`SetupMotion`). `/SILENT` shows only the progress card. After an
+  update Setup starts TsuFiles with `--background --whats-new`, and the app reopens what was on screen.
 
 - **Build** (`build/build-installer.ps1`): Setup is published as one self-contained, trimmed file
   (`-p:TsuFilesSetupPublish=true`), so it runs on Windows 10 1809+ x64 without .NET. Skia and HarfBuzz are resources of
