@@ -8,8 +8,8 @@
 //     PATH; on Windows 11 registers the top-level Explorer menu package;
 //  7. deletes the backup, or on any failure in 4-6 puts everything back.
 // TsuFiles's own settings (Explorer menu entry, start at sign-in, engines, language) are handed to TsuFiles when Setup
-// starts it, as before: TsuFiles applies them for the signed-in user. After an update TsuFiles goes back to the tray and
-// shows the new version's "What's new" slides (--background --whats-new).
+// starts it, as before: TsuFiles applies them for the signed-in user. After an update TsuFiles goes back to the tray
+// (--background --whats-new).
 
 using TsuFiles.Platform.Windows;
 using TsuFiles.Setup.Payload;
@@ -181,8 +181,8 @@ public sealed class Installer(SetupContext context, SetupPayload payload)
     }
 
     /// <summary>
-    /// The arguments TsuFiles starts with: the choices of a fresh install, or after an update the new version's "What's new"
-    /// slides, back in the tray (/SILENT, the app's own updater) or over the main window (<paramref name="shown"/>: the
+    /// The arguments TsuFiles starts with: the choices of a fresh install, or after an update the switch that says so
+    /// (<c>--whats-new</c>), back in the tray (/SILENT, the app's own updater) or over the main window (<paramref name="shown"/>: the
     /// user clicked "Launch TsuFiles"). <paramref name="updatedFrom"/>, the version updated from, tells TsuFiles what is new.
     /// </summary>
     public static string LaunchArguments(InstallChoices choices, bool update, bool shown = false, string? updatedFrom = null) => update

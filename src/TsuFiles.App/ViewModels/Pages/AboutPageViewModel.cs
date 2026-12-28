@@ -15,10 +15,8 @@ public sealed partial class AboutPageViewModel : ObservableObject, IDisposable
     private readonly ILocalizer _loc;
     private readonly UserDataStore _store;
     private readonly UpdateService _updates;
-    private readonly WhatsNewService? _whatsNew;
 
-    public AboutPageViewModel(ILocalizer loc, UserDataStore store, UpdateService updates, WhatsNewService? whatsNew = null,
-        UpdateBadgeService? badge = null)
+    public AboutPageViewModel(ILocalizer loc, UserDataStore store, UpdateService updates, UpdateBadgeService? badge = null)
     {
         Badge = badge;
         if (badge is not null)
@@ -26,13 +24,10 @@ public sealed partial class AboutPageViewModel : ObservableObject, IDisposable
         _loc = loc;
         _store = store;
         _updates = updates;
-        _whatsNew = whatsNew;
         Version = loc.Format("about.version", UpdateService.CurrentVersion);
         VersionBadge = "v" + UpdateService.CurrentVersion;
         // VERSIONING.md 2.3: bản Filee gốc làm nền ("Dựa trên Filee 2.4.0"); tên đi qua tham số để Brand() không đổi nó.
         BasedOn = loc.Format("about.based_on", $"{ForkDefaults.UpstreamName} {ForkDefaults.UpstreamBaseVersion}");
-        if (whatsNew?.Latest is { } deck)
-            WhatsNewText = loc.Format("whats_new.about_link", deck.DisplayVersion);
         _checkForUpdates = store.Settings.CheckForUpdates;
         ShowUpdateState(updates.LatestVersion);
         updates.PropertyChanged += OnUpdatesChanged;
@@ -57,15 +52,6 @@ public sealed partial class AboutPageViewModel : ObservableObject, IDisposable
 
     /// <summary>The version as shown in the pill next to the name ("v2.3.0"); the "v" is not translated.</summary>
     public string VersionBadge { get; }
-
-
-    /// <summary>"What's new in TsuFiles 2.0": the slides of the newest version up to this one; null when there are none.</summary>
-    public string? WhatsNewText { get; }
-
-    public bool HasWhatsNew => WhatsNewText is not null;
-
-    [RelayCommand]
-    private void ShowWhatsNew() => _whatsNew?.Show();
 
     /// <summary>The page is rebuilt on every visit; the update service lives on.</summary>
     public void Dispose()

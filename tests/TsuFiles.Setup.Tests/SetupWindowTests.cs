@@ -1,6 +1,6 @@
 // Renders every state of Setup's card headlessly (Skia) in TsuFiles's languages, light and dark: catches XAML and binding
 // errors and text that doesn't fit, and leaves screenshots in bin/.../screenshots for review. Animations are off
-// (static logo, a still from each clip) except in the test that runs them.
+// (static logo) except in the test that runs them.
 
 extern alias app;
 
@@ -15,7 +15,6 @@ using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
-using TsuFiles.App.Controls;
 using TsuFiles.Setup.Controls;
 using TsuFiles.Setup.Installation;
 using TsuFiles.Setup.Payload;
@@ -111,25 +110,6 @@ public class SetupWindowTests
         Assert.True(model.IsProgress);
         Assert.False(model.OptionsOpen);
         Assert.Equal(62, model.Percent);
-        var slides = window.GetVisualDescendants().OfType<SlideShow>().Single();
-        Assert.True(slides.IsEffectivelyVisible);
-        // A busy runner can pass the six-second interval while pumping layout. Freeze the
-        // showcase and select the known slide before checking its language-specific media.
-        slides.AutoAdvance = null;
-        slides.GoTo(0);
-        Pump();
-        Assert.Equal(model.Deck!.Slides.Count, slides.Slides.Count);
-        Assert.Equal(model.Deck.Slides[0].MediaFor(language).Source, slides.Media.Source);
-        Assert.True(slides.Media.HasPicture);
-        if (language is "pt-PT" or "pt-BR")
-        {
-            // Browser and flip keep the complete shared desktop interaction; crop uses its own Portuguese media.
-            Assert.Equal(model.Deck.Slides[0].Media, slides.Media.Source);
-            slides.GoTo(3);
-            Pump();
-            Assert.Contains($"/{language}/crop.webp", slides.Media.Source!.AbsolutePath);
-            Assert.Equal(model.Deck.Slides[3].MediaFor(language).PosterFrame, slides.Media.PosterFrame);
-        }
         Check(window, $"setup-3-installing-{language}.png");
 
         runner.Result = new InstallResult(new LaunchRequest(@"C:\Program Files\Filee\TsuFiles.exe", "--install-engines=pandoc"),
@@ -278,43 +258,6 @@ public class SetupWindowTests
     }
 
     [AvaloniaFact]
-    public void The_whats_new_slides_take_turns_while_installing()
-    {
-        var (model, texts, runner) = Model("en");
-        Assert.Equal(new Version(2, 0, 0), model.Deck!.Version);
-        var window = Show(model);
-        runner.Hold = new TaskCompletionSource();
-        _ = model.InstallAsync();
-        Pump();
-        var slides = window.GetVisualDescendants().OfType<SlideShow>().Single();
-        Assert.Equal(TimeSpan.FromSeconds(6), slides.AutoAdvance);
-        // Still pictures without animations (the poster frame), the texts in Setup's language.
-        Assert.False(slides.PlayAnimations);
-        for (var i = 0; i < slides.Slides.Count; i++)
-        {
-            Assert.Equal(i, slides.Index);
-            Assert.True(slides.Media.HasPicture);
-            Assert.Contains(window.GetVisualDescendants().OfType<TextBlock>(), t => t.Text == texts[slides.Slides[i].TitleKey]);
-            slides.AdvanceNow();
-            Pump();
-        }
-        Assert.Equal(0, slides.Index);
-        runner.Hold.SetResult();
-        window.Close();
-    }
-
-    [AvaloniaFact]
-    public void Silent_and_uninstall_show_no_slides()
-    {
-        var (model, _, _) = Model("en");
-        model.Silent = true;
-        model.Page = SetupPage.Progress;
-        Assert.False(model.ShowShowcase);
-        var (uninstall, _, _) = Model("en", uninstall: true);
-        Assert.Null(uninstall.Deck);
-    }
-
-    [AvaloniaFact]
     public async Task With_animations_on_the_card_still_works()
     {
         SetupMotion.Enabled = true;
@@ -416,7 +359,7 @@ public class SetupWindowTests
     }
 
     [AvaloniaFact]
-    public async Task Launch_after_an_update_opens_the_main_window_with_the_slides()
+    public async Task Launch_after_an_update_opens_the_main_window()
     {
         var (model, _, _) = Model("en", update: true);
         var window = Show(model);
@@ -463,13 +406,6 @@ public class SetupWindowTests
             Assert.True(corner is { } p && p.Y <= cardBounds.Height + 0.5 && p.X <= cardBounds.Width + 0.5, $"{name}: \"{text.Text}\" runs out of the card");
             text.Measure(new Size(text.Bounds.Width + text.Margin.Left + text.Margin.Right, double.PositiveInfinity));
             Assert.True(text.DesiredSize.Height - text.Margin.Top - text.Margin.Bottom <= text.Bounds.Height + 1, $"{name}: \"{text.Text}\" is cut off");
-        }
-        // The slides (picture, the tallest slide's text, the dots) fit in the space they get.
-        foreach (var slides in state.GetVisualDescendants().OfType<SlideShow>().Where(s => s.IsEffectivelyVisible))
-        {
-            slides.Measure(new Size(slides.Bounds.Width, double.PositiveInfinity));
-            Assert.True(slides.DesiredSize.Height <= slides.Bounds.Height + 1, $"{name}: the slides need {slides.DesiredSize.Height:0} px, they get {slides.Bounds.Height:0}");
-            slides.InvalidateMeasure();
         }
         // Nothing may overlap the buttons at the bottom of the card.
 

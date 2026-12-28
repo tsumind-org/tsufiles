@@ -1,5 +1,5 @@
 // One compact card in a few states: Welcome (the logo, one Install button and an Options sheet with the folder, the
-// options, the engines and the language) → Progress (the new version's "What's new" slides while the files go in) → Done ("Launch TsuFiles") or
+// options, the engines and the language) → Progress → Done ("Launch TsuFiles") or
 // Failed ("Copy details"). An update shows only what it may change (desktop icon, PATH); TsuFiles's own settings stay as
 // they are. The uninstaller uses the same card: Uninstall (keep or delete the settings) → Progress → Uninstalled.
 
@@ -7,7 +7,6 @@ using System.Collections.ObjectModel;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using TsuFiles.App.Controls;
 using TsuFiles.Setup.Installation;
 using TsuFiles.Setup.Payload;
 
@@ -60,8 +59,6 @@ public sealed partial class SetupViewModel : ObservableObject
     private readonly long _neededSpace;
     private bool _languagePicked;
     private InstallResult? _result;
-    private SlideDeck? _deck;
-    private bool _deckRead;
 
     /// <param name="version">The TsuFiles version Setup installs (or the uninstaller removes).</param>
     /// <param name="initial">The choices from the command line and the defaults.</param>
@@ -115,29 +112,8 @@ public sealed partial class SetupViewModel : ObservableObject
     /// <summary>Fresh installs offer the engines that aren't downloaded yet.</summary>
     public bool HasEngines => IsFresh && Engines.Any(e => !e.Installed);
 
-    /// <summary>/SILENT: the progress card only, no slides.</summary>
+    /// <summary>/SILENT: the progress card only.</summary>
     public bool Silent { get; set; }
-
-    /// <summary>
-    /// The newest "What's new" slides up to the version being installed (Assets/WhatsNew, shared with the app), shown
-    /// while the files go in; null when there are none. Read when first asked for: the model is made before Avalonia
-    /// starts, and its resources can't be read until then.
-    /// </summary>
-    public SlideDeck? Deck
-    {
-        get
-        {
-            if (!_deckRead && !IsUninstall)
-                _deck = SlideDeck.Newest(SlideDeck.LoadAll("TsuFiles.Setup"), seen: null, SlideDeck.TryParseVersion(Version) ?? new Version(0, 0, 0));
-            _deckRead = true;
-            return _deck;
-        }
-        init
-        {
-            _deck = value;
-            _deckRead = true;
-        }
-    }
 
     /// <summary>Raised when the window should close (finished, cancelled).</summary>
     public event EventHandler? CloseRequested;
@@ -150,7 +126,7 @@ public sealed partial class SetupViewModel : ObservableObject
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsWelcome), nameof(IsProgress), nameof(IsDone), nameof(IsFailed), nameof(IsUninstallPage),
-        nameof(IsUninstalled), nameof(ShowShowcase), nameof(PrimaryText))]
+        nameof(IsUninstalled), nameof(PrimaryText))]
     private SetupPage _page;
 
     public bool IsWelcome => Page == SetupPage.Welcome;
@@ -159,9 +135,6 @@ public sealed partial class SetupViewModel : ObservableObject
     public bool IsFailed => Page == SetupPage.Failed;
     public bool IsUninstallPage => Page == SetupPage.Uninstall;
     public bool IsUninstalled => Page == SetupPage.Uninstalled;
-
-    /// <summary>The progress card shows the "What's new" slides (not for /SILENT or the uninstaller).</summary>
-    public bool ShowShowcase => IsProgress && !Silent && !IsUninstall && Deck is { Slides.Count: > 0 };
 
     [ObservableProperty] private bool _optionsOpen;
     [ObservableProperty] private LanguageItem _selectedLanguage;
@@ -235,9 +208,6 @@ public sealed partial class SetupViewModel : ObservableObject
     }
 
     partial void OnContextMenuChanged(bool value) => OnPropertyChanged(nameof(ModernMenuEnabled));
-
-    /// <summary>A translated text for the current language (the slides' titles and texts).</summary>
-    public string Text(string key) => _texts[key];
 
     /// <summary>Recomputes the texts with arguments (after a language change).</summary>
     private void RefreshTexts()

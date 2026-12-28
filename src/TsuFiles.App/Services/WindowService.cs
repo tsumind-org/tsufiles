@@ -45,7 +45,6 @@ public sealed class WindowService(ILocalizer loc, IServiceProvider services, Mem
     public bool ActivateLockIfShown() => services.GetService<ForcedUpdateService>()?.ActivateIfBlocked() == true;
     private EngineUpdateNoticeWindow? _engineNotice;
     private FormatRequestNoticeWindow? _formatRequestNotice;
-    private WhatsNewWindow? _whatsNew;
 
     internal FormatRequestNoticeWindow? FormatRequestNotice => _formatRequestNotice;
 
@@ -245,35 +244,6 @@ public sealed class WindowService(ILocalizer loc, IServiceProvider services, Mem
     private readonly List<MainWindow> _mains = [];
     private bool _openingMain;
     private string? _openingMainPage;
-
-    /// <summary>
-    /// Shows a version's "What's new" slides, centred on the main window when it is open; a second call replaces the
-    /// open window's slides.
-    /// </summary>
-    public void ShowWhatsNew(Controls.SlideDeck deck)
-    {
-        _whatsNew?.Close();
-        Motion.Refresh();
-        var window = new WhatsNewWindow(deck, loc);
-        PrepareWindow(window);
-        window.Closed += (_, _) =>
-        {
-            if (_whatsNew == window)
-                _whatsNew = null;
-            trimmer.Request();
-        };
-        _whatsNew = window;
-        if (_main is { IsVisible: true } main && main.WindowState != WindowState.Minimized)
-        {
-            window.WindowStartupLocation = WindowStartupLocation.CenterOwner;
-            window.Show(main);
-        }
-        else
-            window.Show();
-        window.Activate();
-    }
-
-    internal WhatsNewWindow? WhatsNew => _whatsNew;
 
     /// <summary>Opens the optional-engine choice (first run); a second call brings the open window to front.</summary>
     /// <summary>
