@@ -290,26 +290,10 @@ internal static class Cli
             Preset? Find(IEnumerable<Preset> presets) =>
                 presets.FirstOrDefault(p => string.Equals(p.Id, wanted, StringComparison.OrdinalIgnoreCase))
                 ?? presets.FirstOrDefault(p => string.Equals(host.Texts.DisplayName(p), wanted, StringComparison.OrdinalIgnoreCase));
-            // Conversions first: a group of the same name (say a "Rotate" group next to your own "Rotate" preset)
-            // must not hide one. A group is only found to say what it holds.
-            var found = Find(host.Store.Presets.Where(p => !p.IsGroup && !p.IsTool)) ?? Find(host.Store.Presets);
+            var found = Find(host.Store.Presets);
             if (found is null)
             {
                 errors.WriteLine(CliLanguage.T($"tsufiles: không có preset '{wanted}'. Chạy 'tsufiles presets' để xem danh sách.", $"tsufiles: no preset '{wanted}'. Run 'tsufiles presets' for the list."));
-                return null;
-            }
-            if (found.IsGroup)
-            {
-                // A donut group converts nothing; name what it holds so the right one is easy to pick.
-                var members = found.SubPresetIds.Select(host.Store.FindConversion).OfType<Preset>().Select(p => p.Id).ToList();
-                errors.WriteLine(members.Count > 0
-                    ? CliLanguage.T($"tsufiles: '{wanted}' là một nhóm trên vòng donut, không phải phép chuyển đổi. Dùng một trong: {string.Join(", ", members)}", $"tsufiles: '{wanted}' is a group on the donut, not a conversion. Use one of: {string.Join(", ", members)}")
-                    : CliLanguage.T($"tsufiles: '{wanted}' là một nhóm trên vòng donut, không phải phép chuyển đổi, và không còn preset nào. Chạy 'tsufiles presets' để xem danh sách.", $"tsufiles: '{wanted}' is a group on the donut, not a conversion, and has no presets left. Run 'tsufiles presets' for the list."));
-                return null;
-            }
-            if (found.IsTool)
-            {
-                errors.WriteLine(CliLanguage.T($"tsufiles: '{wanted}' là công cụ tương tác, không phải phép chuyển đổi.", $"tsufiles: '{wanted}' is an interactive tool, not a conversion."));
                 return null;
             }
             preset = found.Clone();
@@ -481,7 +465,7 @@ internal static class Cli
             {
                 json.WriteStartObject();
                 json.WriteStartArray("presets");
-                foreach (var preset in host.Store.Presets.Where(p => !p.IsGroup && !p.IsTool))
+                foreach (var preset in host.Store.Presets)
                 {
                     json.WriteStartObject();
                     json.WriteString("id", preset.Id);
@@ -495,7 +479,7 @@ internal static class Cli
             return Success;
         }
         output.WriteLine($"{"ID",-24} {"NAME",-28} TARGET");
-        foreach (var preset in host.Store.Presets.Where(p => !p.IsGroup && !p.IsTool))
+        foreach (var preset in host.Store.Presets)
             output.WriteLine($"{preset.Id,-24} {host.Texts.DisplayName(preset),-28} {preset.TargetFormat}");
         output.WriteLine();
         output.WriteLine(CliLanguage.T("Dùng bằng: tsufiles convert <tệp> --preset <id hoặc tên>", "Use one with: tsufiles convert <files> --preset <id or name>"));

@@ -167,29 +167,6 @@ public interface IPlatformServices
     void RestoreWindow(nint windowHandle) { }
 
     /// <summary>
-    /// Remembers the app in front now, so <see cref="ReturnFocus"/> can give it the keyboard back: on macOS the donut
-    /// takes the keyboard during a drag. Elsewhere, and when this app is the one in front, nothing is remembered.
-    /// </summary>
-    void RememberFrontApp() { }
-
-    /// <summary>
-    /// Gives the keyboard back to the app <see cref="RememberFrontApp"/> remembered, if this app still has it (the user
-    /// didn't click elsewhere meanwhile) and that app still runs; forgets it either way.
-    /// </summary>
-    void ReturnFocus() { }
-
-    /// <summary>
-    /// Makes the window key without activating the entire application, so the window can receive key presses
-    /// (such as the flip key during a drag) while leaving macOS Desktop Reveal / Exposé mode uninterrupted.
-    /// </summary>
-    void TakeKeyWindow(nint windowHandle) { }
-
-    /// <summary>
-    /// Resigns key window status on a window previously made key, returning key events to the frontmost application.
-    /// </summary>
-    void ReleaseKeyWindow(nint windowHandle) { }
-
-    /// <summary>
     /// Configures a dialog host window on macOS with full-screen auxiliary collection behavior and moves it to the
     /// active space so that file and folder pickers open on the active full-screen Space without switching Spaces.
     /// </summary>

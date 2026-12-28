@@ -8,9 +8,6 @@
 // donut shows their slices at once; they are saved when the conversion starts (WebDrop, ConversionService).
 // Click mode (keyboard shortcut, context menu, drop zone):
 //   files are known up front → donut appears activated → click a slice to convert, Esc / click outside closes.
-// The flip key (Tab) and the mouse wheel flip the open donut to its other face (DonutMenu.Flip.cs): in click mode the
-// focused window gets them, in drag mode (no focus during an OS drag) the global hook reports them while the donut
-// shows files.
 // After a drop / click the donut becomes a progress ring at the same spot (DonutMenu.Progress.cs):
 //   finished quickly → ✓ pops up in the centre, then the ring fades out;
 //   still running after HandOffAfter, failed, Esc, click elsewhere or a new gesture → the toast takes over.
@@ -20,7 +17,6 @@ using Avalonia;
 using Avalonia.Threading;
 using Microsoft.Extensions.Logging;
 using TsuFiles.App.Controls;
-using TsuFiles.App.Services.Triggers;
 using TsuFiles.App.ViewModels;
 using TsuFiles.App.Views;
 using TsuFiles.Core.Conversion;
@@ -37,7 +33,6 @@ public sealed class RadialController(
     ConversionService conversions,
     WindowService windows,
     IPlatformServices platform,
-    TriggerService triggers,
     ILogger<RadialController> log)
 {
     /// <summary>
@@ -106,7 +101,6 @@ public sealed class RadialController(
         _onJob = null;
         viewModel.ResetForDrag();
         PlaceAndShow(window, x, y, activate: false);
-        WatchFlipKey();
 
         var generation = ++_dragGeneration;
         DispatcherTimer.RunOnce(() =>
@@ -157,11 +151,9 @@ public sealed class RadialController(
         _dropped = false;
         _converted = false;
         viewModel.Load(files, clickMode: true);
-        viewModel.FitToThisDonut();
         // Set the initial pose before showing the reused window, avoiding a fully-open flash.
         window.DonutControl.PlayOpenAnimation();
         PlaceAndShow(window, x, y, activate: true);
-        WatchFlipKey();
     }
 
     /// <summary>
@@ -174,7 +166,7 @@ public sealed class RadialController(
             return false;
         var all = viewModel.Files.Union(platform.ResolveShortcuts(files), FileSystemPaths.Comparer).ToList();
         if (all.Count > viewModel.Files.Count)
-            viewModel.Load(all, clickMode: true, viewModel.IsBackFace);
+            viewModel.Load(all, clickMode: true);
         return true;
     }
 
@@ -225,13 +217,9 @@ public sealed class RadialController(
             _window.DonutControl.LeaveProgressMode();
         }
         _visible = false;
-        ReturnKeyboard();
-        WatchFlipKey();
         _grace.Cancel();
         ReplaceWeb(null);
         var window = _window;
-        // A group about to open (its dwell timer running) must not open on a closing donut.
-        window.DonutControl.CollapseGroup();
         if (animate)
             window.DonutControl.PlayCloseAnimation(() =>
             {
@@ -301,16 +289,13 @@ public sealed class RadialController(
                 return;
             viewModel.Load(files, clickMode: false);
             donut.PlayOpenAnimation();
-            TakeKeyboard(window);
-            WatchFlipKey();
         };
         window.Dropped += (hit, dropped) =>
         {
             _dropped = true;
-            WatchFlipKey();
-            if (hit.Kind is DonutHitKind.Segment or DonutHitKind.SubSegment)
+            if (hit.Kind == DonutHitKind.Segment)
             {
-                Convert(hit.Index, hit.Sub, dropped.Files.Count > 0 ? dropped.Files : viewModel.Files, dropped.Web);
+                Convert(hit.Index, dropped.Files.Count > 0 ? dropped.Files : viewModel.Files, dropped.Web);
             }
             else
             {
@@ -327,13 +312,6 @@ public sealed class RadialController(
                 events, hit.Kind, hit.Index, lit, dropped ? "" : ", left without a drop");
         };
         window.EscapePressed += () => Close();
-        // The flip key comes from the window while it has the keyboard, else from the hook (WatchFlipKey): followed by
-        // the value, which the Activated event may come before.
-        window.PropertyChanged += (_, e) =>
-        {
-            if (e.Property == Avalonia.Controls.WindowBase.IsActiveProperty)
-                WatchFlipKey();
-        };
         window.Deactivated += (_, _) =>
         {
             if (!viewModel.IsClickMode)
@@ -351,21 +329,8 @@ public sealed class RadialController(
             Close();
         };
 
-        donut.ActiveIndexChanged += (_, index) => viewModel.ShowHint(index, donut.ActiveSubIndex, donut.IsCenterHot);
-        // Drag mode: the flip key and the wheel seen by the global hook (click mode gets them in the focused window, and so
-        // does a drag-mode donut that has the keyboard: see TakeKeyboard).
-        triggers.FlipKeyPressed += (_, _) =>
-        {
-            if (HookFlipsKey)
-                donut.Flip();
-        };
-        triggers.FlipWheelTurned += (_, _) =>
-        {
-            if (FlipsFromHook)
-                donut.FlipFromWheel(Environment.TickCount64);
-        };
-        donut.SegmentInvoked += (_, index) => Convert(index, -1, viewModel.Files, TakeWeb());
-        donut.SubSegmentInvoked += (_, hit) => Convert(hit.Group, hit.Sub, viewModel.Files, TakeWeb());
+        donut.ActiveIndexChanged += (_, index) => viewModel.ShowHint(index, donut.IsCenterHot);
+        donut.SegmentInvoked += (_, index) => Convert(index, viewModel.Files, TakeWeb());
         donut.CenterInvoked += (_, _) => Close();
         donut.ProgressCancelRequested += (_, _) => _progressJob?.CancelCommand.Execute(null);
         donut.ProgressClicked += (_, _) =>
@@ -379,18 +344,18 @@ public sealed class RadialController(
     }
 
     /// <summary>
-    /// Converts with slice <paramref name="index"/>, or with slice <paramref name="sub"/> of that group's ring.
+    /// Converts with slice <paramref name="index"/>.
     /// <paramref name="web"/>: the browser drop the files stand for, handed to the conversion (or disposed).
     /// </summary>
-    private void Convert(int index, int sub, IReadOnlyList<string> files, WebDrop? web = null)
+    private void Convert(int index, IReadOnlyList<string> files, WebDrop? web = null)
     {
         // Placeholders whose drop is gone (the drag listed files it didn't hand over in the end) can't be converted.
         var orphaned = web is null && files.Any(WebDrop.IsPlaceholder);
-        if (viewModel.PresetAt(index, sub) is not { } preset || SourcesFor(preset, files) is not { Count: > 0 } sources || orphaned)
+        if (viewModel.PresetAt(index) is not { } preset || SourcesFor(preset, files) is not { Count: > 0 } sources || orphaned)
         {
             // Said in the log, as a drop that closes the donut looks the same as one the system never delivered (#784).
             log.LogInformation("The donut closed without converting: {Reason}",
-                viewModel.PresetAt(index, sub) is not { } slice ? $"no preset at slice {index}/{sub}"
+                viewModel.PresetAt(index) is not { } slice ? $"no preset at slice {index}"
                 : orphaned ? "the browser drop behind the files is gone"
                 : $"none of the {files.Count} file(s) fit preset {slice.Id}");
             web?.Dispose();
@@ -401,7 +366,6 @@ public sealed class RadialController(
         // Merged PDFs, joined clips, slideshows and merged pictures follow the order the user picks.
         if ((preset.TargetFormat == "pdf" && preset.Pdf.MergeIntoSingle || preset.JoinsIntoOneMedia || preset.JoinsImages) && sources.Count > 1)
         {
-            KeepKeyboard(); // for the order window
             Close(animate: false);
             _ = MergeInOrderAsync(sources, preset.Clone(), web, _toClipboard, _keepOrder);
             return;
@@ -411,7 +375,6 @@ public sealed class RadialController(
         // shortcut: files from a browser aren't asked about, they save into the download folder as "next to the source".
         if (preset.Output.AskEveryTime && (web is null || preset.IsCopyToFolder))
         {
-            KeepKeyboard(); // for the save dialog
             Close(animate: false);
             _ = AskThenConvertAsync(sources, preset, _toClipboard, web, _onJob);
             return;
@@ -428,7 +391,6 @@ public sealed class RadialController(
         _onJob?.Invoke(job.Job);
         _converted = true;
         ShowProgress(job);
-        ReturnKeyboard(); // the ring shows the conversion; nothing here needs the keyboard any more
     }
 
     private async Task MergeInOrderAsync(IReadOnlyList<string> files, Preset preset, WebDrop? web, bool toClipboard, bool keepOrder)
@@ -557,75 +519,12 @@ public sealed class RadialController(
     private void HideWindow()
     {
         _visible = false;
-        ReturnKeyboard();
-        WatchFlipKey();
-        _window?.DonutControl.CollapseGroup();
         _window?.Hide();
     }
 
     /// <summary>
-    /// Has the global hook report the flip key and the wheel only while a drag-mode donut shows files that could flip;
-    /// they are left alone otherwise (see <see cref="TriggerService.WatchFlipKey"/>).
-    /// </summary>
-    private void WatchFlipKey()
-    {
-        triggers.WatchFlipKey = FlipsFromHook;
-        // One source per press (#504): the window while it has the keyboard (click mode, or a drag-mode donut that took
-        // it), else the hook.
-        if (_window is not null)
-            _window.DonutControl.FlipKeyFromHook = HookFlipsKey;
-    }
-
-    /// <summary>A drag-mode donut shows files and nothing was dropped yet: the hook's flip key and wheel flip it.</summary>
-    private bool FlipsFromHook => _visible && !_dropped && !viewModel.IsClickMode && viewModel.HasFiles;
-
-    /// <summary>The hook's flip key flips the donut: in drag mode, while its window doesn't have the keyboard.</summary>
-    private bool HookFlipsKey => FlipsFromHook && _window?.IsActive != true;
-
-    // The donut took the keyboard during a drag (TakeKeyboard) and hasn't given it back yet.
-    private bool _tookKeyboard;
-
-    /// <summary>
-    /// macOS: once files are dragged onto the donut, it takes the keyboard without activating the entire application
-    /// (by making the non-activating panel the key window), so the flip key reaches its window as a key press while
-    /// leaving macOS "Show Desktop" (Desktop Reveal) mode uninterrupted. Watched from outside by the global hook it
-    /// may not reach: while an app holds Secure Input (Terminal with Secure Keyboard Entry, which can keep it from the
-    /// background) macOS gives no keys to a global hook, only to the key window and app in front. The drag carries on;
-    /// the keyboard goes back to the app that had it once the conversion starts or the donut closes (<see cref="ReturnKeyboard"/>),
-    /// releasing key window status so typing returns to the previous app while the conversion ring finishes, and stays
-    /// with TsuFiles when the drop opens a window of its own: a tool, the merge order, the save dialog (<see cref="KeepKeyboard"/>).
-    /// Not on Windows, where a window taking the keyboard during a drag breaks Explorer's drag.
-    /// </summary>
-    private void TakeKeyboard(RadialWindow window)
-    {
-        if (!OperatingSystem.IsMacOS() || _tookKeyboard || window.IsActive)
-            return;
-        platform.RememberFrontApp();
-        _tookKeyboard = true;
-        var handle = window.TryGetPlatformHandle()?.Handle ?? 0;
-        platform.TakeKeyWindow(handle);
-        if (handle == 0)
-            window.Activate();
-    }
-
-    /// <summary>The drop opens a window of TsuFiles's own: the keyboard stays with TsuFiles for it, not given back on close.</summary>
-    private void KeepKeyboard() => _tookKeyboard = false;
-
-    /// <summary>Gives the keyboard back to the app the donut took it from, if the donut still has it.</summary>
-    private void ReturnKeyboard()
-    {
-        if (!_tookKeyboard)
-            return;
-        _tookKeyboard = false;
-        var handle = _window?.TryGetPlatformHandle()?.Handle ?? 0;
-        platform.ReleaseKeyWindow(handle);
-        platform.ReturnFocus();
-    }
-
-    /// <summary>
     /// Top-left corner of a <paramref name="sidePx"/> square window centred on <paramref name="cursor"/>, moved into
-    /// <paramref name="area"/> when that would cross its edge. With group slices the window holds the ring they fan out
-    /// (<see cref="DonutMenu.SideFor"/>), so near a screen edge the donut moves in far enough for every ring to fit.
+    /// <paramref name="area"/> when that would cross its edge.
     /// </summary>
     internal static PixelPoint WindowPosition(PixelPoint cursor, PixelRect? area, int sidePx)
     {
@@ -644,7 +543,7 @@ public sealed class RadialController(
         var scaling = OperatingSystem.IsMacOS() ? 1 : screen?.Scaling ?? 1;
 
         // Window size follows the donut size (SizeToContent); compute it up front to centre on the cursor.
-        var side = DonutMenu.SideFor(viewModel.OuterRadius, viewModel.ReserveSubRing);
+        var side = DonutMenu.SideFor(viewModel.OuterRadius);
         var sidePx = (int)Math.Ceiling(side * scaling);
         var position = WindowPosition(cursor, screen?.WorkingArea, sidePx);
 
@@ -671,7 +570,7 @@ public sealed class RadialController(
             window.Activate();
             // ShowActivated is false because the same window is also used during an OS drag, where taking focus would
             // break Explorer's drag. Click mode is different: the donut owns the keyboard until it closes, so focus it
-            // explicitly for Tab/arrow/Enter handling.
+            // explicitly for arrow/Enter handling.
             window.DonutControl.Focus();
         }
     }

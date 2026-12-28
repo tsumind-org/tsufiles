@@ -25,7 +25,6 @@ public class NicheEbooksRemovedTests
         foreach (var profile in result)
         {
             profile.PresetIds.RemoveAll(RemovedPresets.Contains);
-            profile.BackPresetIds?.RemoveAll(RemovedPresets.Contains);
         }
         return result;
     }

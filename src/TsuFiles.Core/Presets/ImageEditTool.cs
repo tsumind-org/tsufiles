@@ -61,7 +61,6 @@ public static class ImageEditTool
         var preset = tool.Clone();
         preset.Kind = PresetKind.Convert;
         preset.Tool = null;
-        preset.SubPresetIds = [];
         preset.TargetFormat = targetFormat;
         preset.Image = image.Clone();
         return preset;

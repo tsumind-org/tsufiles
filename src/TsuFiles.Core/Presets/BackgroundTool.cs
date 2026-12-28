@@ -26,7 +26,6 @@ public static class BackgroundTool
         var preset = tool.Clone();
         preset.Kind = PresetKind.Convert;
         preset.Tool = null;
-        preset.SubPresetIds = [];
         preset.TargetFormat = Target;
         preset.Image.Backdrop = look.Clamped();
         preset.Image.BackdropLook = null;

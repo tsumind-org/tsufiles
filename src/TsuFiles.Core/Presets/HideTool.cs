@@ -49,7 +49,6 @@ public static class HideTool
         var preset = tool.Clone();
         preset.Kind = PresetKind.Convert;
         preset.Tool = null;
-        preset.SubPresetIds = [];
         preset.TargetFormat = targetFormat;
         preset.Image.HiddenAreas = [.. areas.Select(Clamp).OfType<HiddenArea>()];
         preset.Image.HideStrength = ClampStrength(preset.Image.HideStrength);

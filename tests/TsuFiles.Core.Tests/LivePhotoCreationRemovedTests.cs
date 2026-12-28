@@ -22,7 +22,6 @@ public class LivePhotoCreationRemovedTests
         foreach (var profile in result)
         {
             profile.PresetIds.RemoveAll(Removed.Contains);
-            profile.BackPresetIds?.RemoveAll(Removed.Contains);
         }
         return result;
     }

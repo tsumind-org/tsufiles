@@ -15,12 +15,11 @@ public static class BuiltInData
     /// Whether TsuFiles still makes what <paramref name="preset"/> does (ADR-0014: Word, Excel or PDF). The history keeps
     /// the presets of earlier versions, which also made pictures, videos or archives; those aren't run again.
     /// </summary>
-    public static bool Offers(Preset preset) => preset.Kind == PresetKind.Convert
+    public static bool Offers(Preset preset) => preset.IsConversion
         && CreatePresets().Any(p => string.Equals(p.TargetFormat, preset.TargetFormat, StringComparison.OrdinalIgnoreCase));
 
     /// <summary>Whether a preset accepts folders without converting their individual files.</summary>
-    public static bool AcceptsFolders(Preset preset) => !preset.IsGroup
-        && (preset.IsCopyToFolder || preset.PacksIntoOneArchive);
+    public static bool AcceptsFolders(Preset preset) => preset.IsCopyToFolder || preset.PacksIntoOneArchive;
 
     /// <summary>Creates the conversions: Word, Excel, PDF, one PDF of several files, and a PDF with recognized text.</summary>
     public static List<Preset> CreatePresets() =>

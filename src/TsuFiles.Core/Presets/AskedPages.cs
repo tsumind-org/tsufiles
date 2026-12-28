@@ -12,7 +12,7 @@ public static class AskedPages
     /// one range would go for every file, which the window can't show; a merge keeps <see cref="PdfOptions.PageRange"/>.
     /// </summary>
     public static bool Asks(Preset preset) =>
-        preset.Pdf.AskPageRange && !preset.IsGroup && !preset.IsTool && !Merges(preset);
+        preset.Pdf.AskPageRange && preset.IsConversion && !Merges(preset);
 
     /// <summary>True for a PDF among the dropped files (also a browser file, by its name), whose pages are asked for.</summary>
     public static bool IsPdf(string path) => FormatRegistry.Detect(path)?.Id == "pdf";

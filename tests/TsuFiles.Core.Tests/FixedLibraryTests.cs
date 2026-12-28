@@ -29,7 +29,7 @@ public class FixedLibraryTests
 
         Assert.Equal(["to-pdf", "to-docx", "to-xlsx", "merge-pdf", "searchable-pdf"], presets.Select(p => p.Id));
         Assert.All(presets, p => Assert.Contains(p.TargetFormat, (string[])["docx", "xlsx", "pdf"]));
-        Assert.All(presets, p => Assert.False(p.IsGroup || p.IsTool));
+        Assert.All(presets, p => Assert.True(p.IsConversion));
     }
 
     [Theory]
@@ -42,14 +42,8 @@ public class FixedLibraryTests
         Assert.Equal(expected, ProfileSelector.Select(BuiltInData.CreateProfiles(), files)?.Id);
 
     [Fact]
-    public void A_donut_shows_at_most_five_slices_and_no_back_face()
-    {
-        Assert.All(BuiltInData.CreateProfiles(), p =>
-        {
-            Assert.InRange(p.PresetIds.Count, 2, 5);
-            Assert.True(p.BackPresetIds is null or { Count: 0 });
-        });
-    }
+    public void A_donut_shows_at_most_five_slices() =>
+        Assert.All(BuiltInData.CreateProfiles(), p => Assert.InRange(p.PresetIds.Count, 2, 5));
 
     [Fact]
     public void The_library_files_of_an_older_version_are_neither_read_nor_changed()

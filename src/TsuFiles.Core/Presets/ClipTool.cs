@@ -39,7 +39,6 @@ public static class ClipTool
         var preset = tool.Clone();
         preset.Kind = PresetKind.Convert;
         preset.Tool = null;
-        preset.SubPresetIds = [];
         preset.TargetFormat = targetFormat;
         // Only the clip: none of the other things a video preset can make of a video.
         preset.Media.SaveEveryFrame = false;
