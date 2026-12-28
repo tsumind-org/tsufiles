@@ -1,68 +1,16 @@
-// "Pixelate / blur" runs as an ordinary conversion once its window has the parts of a picture to hide: the tool preset
-// becomes a conversion into the picture's own format with those parts (ImageOptions.HiddenAreas), so the job queue, the
-// toast, cancelling and the output rules work as for any other file. Each part is pixelated, blurred or blacked out
-// (HiddenArea.Style); the last style picked and how strongly are kept in the tool, so the window opens with them. The
-// arithmetic shared by the window's preview and the image engine is here too: where a part lies in pixels, how large
-// the squares or the blur are, and which square a pixel falls in.
-
-using TsuFiles.Core.Conversion;
-using TsuFiles.Core.Formats;
+// The arithmetic of covering parts of a picture (ImageOptions.HiddenAreas): where a part lies in pixels, how large the
+// squares or the blur are, and which square a pixel falls in.
 
 namespace TsuFiles.Core.Presets;
 
-/// <summary>Turns the "Pixelate / blur" tool into the conversion that writes a picture with parts of it covered.</summary>
+/// <summary>The arithmetic of covering parts of a picture.</summary>
 public static class HideTool
 {
-    /// <summary>Where a picture goes when its own format can't be written (a camera RAW, a DICOM …).</summary>
-    public const string FallbackTarget = "png";
-
     /// <summary>The range of <see cref="ImageOptions.HideStrength"/>.</summary>
     public const int MinStrength = 1, MaxStrength = 10, DefaultStrength = 5;
 
     /// <summary>The smallest square (or blur) in pixels, whatever the picture's size.</summary>
     public const double MinEffectPixels = 8;
-
-    /// <summary>
-    /// Parts smaller than this (in parts of the picture's side) are a click, not a drag: none is added for them.
-    /// </summary>
-    public const double MinAreaSide = 0.004;
-
-    /// <summary>True when a <paramref name="sourceFormat"/> file is a picture the tool can open.</summary>
-    public static bool CanHide(string sourceFormat) =>
-        FormatRegistry.FindById(sourceFormat)?.Category == FormatCategory.Image;
-
-    /// <summary>
-    /// The format a <paramref name="sourceFormat"/> picture is written in: its own when it can be written from itself,
-    /// else <see cref="FallbackTarget"/>.
-    /// </summary>
-    public static string TargetFor(string sourceFormat, RoutePlanner planner) =>
-        FormatRegistry.FindById(sourceFormat) is { Writable: true } && planner.Plan(sourceFormat, sourceFormat) is not null
-            ? BuiltInData.SameAsSource
-            : FallbackTarget;
-
-    /// <summary>
-    /// The conversion that writes a picture as <paramref name="targetFormat"/> with <paramref name="areas"/> covered as
-    /// the tool says, with the tool's name and output rule. The tool itself is left as it is.
-    /// </summary>
-    public static Preset ConversionOf(Preset tool, string targetFormat, IEnumerable<HiddenArea> areas)
-    {
-        var preset = tool.Clone();
-        preset.Kind = PresetKind.Convert;
-        preset.Tool = null;
-        preset.TargetFormat = targetFormat;
-        preset.Image.HiddenAreas = [.. areas.Select(Clamp).OfType<HiddenArea>()];
-        preset.Image.HideStrength = ClampStrength(preset.Image.HideStrength);
-        // "Only if smaller" would keep the original, every part of it in view, when the covered copy came out larger.
-        preset.Output.OnlyIfSmaller = false;
-        return preset;
-    }
-
-    /// <summary>Keeps the window's choice in <paramref name="tool"/> for the next time.</summary>
-    public static void Remember(Preset tool, HideStyle style, int strength)
-    {
-        tool.Image.HideStyle = style;
-        tool.Image.HideStrength = ClampStrength(strength);
-    }
 
     /// <summary><paramref name="strength"/> within <see cref="MinStrength"/> … <see cref="MaxStrength"/>.</summary>
     public static int ClampStrength(int strength) => Math.Clamp(strength, MinStrength, MaxStrength);

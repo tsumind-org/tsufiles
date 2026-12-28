@@ -11,15 +11,18 @@ public static class BuiltInData
     /// <summary>Special target format meaning "same format as the source file".</summary>
     public const string SameAsSource = "*";
 
+    /// <summary>The formats TsuFiles converts to (ADR-0014): Word, Excel and PDF.</summary>
+    public static IReadOnlyList<string> Targets { get; } = ["docx", "xlsx", "pdf"];
+
     /// <summary>
     /// Whether TsuFiles still makes what <paramref name="preset"/> does (ADR-0014: Word, Excel or PDF). The history keeps
     /// the presets of earlier versions, which also made pictures, videos or archives; those aren't run again.
     /// </summary>
     public static bool Offers(Preset preset) => preset.IsConversion
-        && CreatePresets().Any(p => string.Equals(p.TargetFormat, preset.TargetFormat, StringComparison.OrdinalIgnoreCase));
+        && Targets.Contains(preset.TargetFormat, StringComparer.OrdinalIgnoreCase);
 
     /// <summary>Whether a preset accepts folders without converting their individual files.</summary>
-    public static bool AcceptsFolders(Preset preset) => preset.IsCopyToFolder || preset.PacksIntoOneArchive;
+    public static bool AcceptsFolders(Preset preset) => preset.PacksIntoOneArchive;
 
     /// <summary>Creates the conversions: Word, Excel, PDF, one PDF of several files, and a PDF with recognized text.</summary>
     public static List<Preset> CreatePresets() =>

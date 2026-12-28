@@ -277,9 +277,9 @@ internal static class Cli
                 errors.WriteLine(CliLanguage.T($"tsufiles: định dạng không xác định '{options.To}'. Chạy 'tsufiles formats' để xem danh sách.", $"tsufiles: unknown format '{options.To}'. Run 'tsufiles formats' for the list."));
                 return null;
             }
-            if (!format.Writable)
+            if (!BuiltInData.Targets.Contains(format.Id))
             {
-                errors.WriteLine(CliLanguage.T($"tsufiles: TsuFiles đọc được {format.DisplayName} nhưng không ghi được định dạng này.", $"tsufiles: TsuFiles reads {format.DisplayName} but can't write it."));
+                errors.WriteLine(CliLanguage.T($"tsufiles: TsuFiles chỉ chuyển sang Word (docx), Excel (xlsx) và PDF (pdf), không chuyển sang {format.DisplayName}.", $"tsufiles: TsuFiles converts to Word (docx), Excel (xlsx) and PDF (pdf) only, not to {format.DisplayName}."));
                 return null;
             }
             preset = new Preset { TargetFormat = format.Id };
@@ -301,7 +301,6 @@ internal static class Cli
         preset = host.Store.Settings.WithDefaultOutput(preset);
         if (options.Quality is { } quality)
             preset.Image.Quality = quality;
-        // The pages of PDFs; asked for on the donut (AskedPages), given here.
         if (options.Pages is { } pages)
             preset.Pdf.PageRange = pages;
         if (options.WordLayout is { } wordLayout)
@@ -315,8 +314,6 @@ internal static class Cli
             preset.Output.Conflict = conflict;
         if (options.KeepDates)
             preset.Output.KeepDates = true;
-        if (options.Zip)
-            preset.Output.ZipResult = true;
         return preset;
     }
 
@@ -377,7 +374,7 @@ internal static class Cli
             }
             var installed = host.Catalog.CreatePlanner();
             var optional = new OptionalEngineRoutes(host.Catalog);
-            var targets = FormatRegistry.Known.Where(t => t.Writable && t.Id != from.Id).ToList();
+            var targets = BuiltInData.Targets.Where(id => id != from.Id).Select(FormatRegistry.Get).ToList();
             // A picture going to Word or text takes the recognition of its text, as the conversion will.
             bool Recognizes(FileFormat target) => new Preset { TargetFormat = target.Id }.RecognizesTextOf(from.Id);
             var now = targets.Where(t => installed.CanConvert(from.Id, t.Id, ocr: Recognizes(t))).Select(t => t.Id).ToList();

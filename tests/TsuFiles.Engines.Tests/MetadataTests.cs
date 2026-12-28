@@ -595,7 +595,7 @@ public class MetadataTests(EngineFixture fx) : IClassFixture<EngineFixture>
     [Fact]
     public async Task A_private_file_stays_private_and_the_work_folder_is_one_the_watchers_pass_over()
     {
-        Assert.True(TsuFiles.Core.Presets.FolderCopy.IsWorkPath(Path.Combine("folder", TsuFiles.Core.Presets.FolderCopy.WorkName("exiftool"), "copy.jpg")));
+        Assert.True(TsuFiles.Core.Presets.WorkFolder.Contains(Path.Combine("folder", TsuFiles.Core.Presets.WorkFolder.NameFor("exiftool"), "copy.jpg")));
         if (OperatingSystem.IsWindows())
             return; // no such modes
         var (path, exifTool) = await PhotoAsync();

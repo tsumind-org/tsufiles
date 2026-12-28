@@ -37,8 +37,6 @@ public static class ClipTool
     public static Preset ConversionOf(Preset tool, string targetFormat, ClipEdit clip)
     {
         var preset = tool.Clone();
-        preset.Kind = PresetKind.Convert;
-        preset.Tool = null;
         preset.TargetFormat = targetFormat;
         // Only the clip: none of the other things a video preset can make of a video.
         preset.Media.SaveEveryFrame = false;

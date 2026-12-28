@@ -45,8 +45,8 @@ public class FailedFilesTests
 
     [AvaloniaTheory]
     [InlineData("jpg", PresetKind.Convert, false)]
-    [InlineData("*", PresetKind.Tool, false)]
-    [InlineData("pdf", PresetKind.Tool, false)]
+    [InlineData("*", PresetKind.Unknown, false)]
+    [InlineData("pdf", PresetKind.Unknown, false)]
     [InlineData("xlsx", PresetKind.Convert, true)]
     public void Only_what_is_still_offered_can_be_retried(string target, PresetKind kind, bool offered)
     {

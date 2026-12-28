@@ -40,11 +40,11 @@
 - [x] 27/12: **ĐÃ PHÁT HÀNH `26.12.2602`** (BuildNumber 11, `required`), PLAN R12. Chữ ký 2/2 hợp lệ theo khoá chính; bản kê `github` + `scoop` = 26.12.2602; `/download/` hiện đúng bản;
       thử thật từ 26.12.2601 qua modal bắt buộc ĐẠT (run 51981067003); phiếu WEB-0056. Dọn build: ~1,5 GB.
       Rà sâu 26/12 còn 1 vi phạm: Pillow GHSA-rr9w-vmjp-9cg9 chưa có bản vá (THREAT_MODEL 6.1). Scoop: đổi `bucket/` xong phải chạy `python3 tools/catalog.py`.
-- [ ] ⚡ TIẾP THEO: **Phase TG8b** (PLAN): xoá chia sẻ, tải từ trình duyệt, mã công cụ còn lại, mặt sau và nhóm của vòng chọn. Sau đó TG8c (engine, định dạng), TG8d (đo scan sang Excel), TG8e (tài liệu, phát hành).
-      `MUST NOT` phát hành giữa chừng: chỉ ra bản khi TG8a đến TG8e xong (ADR-0014 mục 5).
-      TG8b làm theo PR nhỏ. Phần 1 (#444, đã gộp): xoá chia sẻ, Lotus Share, tải theo liên kết; đóng ADR-0009 và NB1R. Phần 2 (nhánh `feat/tg8b-p2-hanh-vi`): thử lại từ lịch sử chỉ còn Word, Excel, PDF;
-      cử chỉ và ứng dụng loại trừ của bản cũ có nút Đưa về mặc định trong Cài đặt. Còn: phần 3 mặt sau và nhóm của vòng chọn (`DonutMenu.Flip.cs`, `DonutMenu.Groups.cs`, `BackPresetIds`, `SubPresetIds`),
-      phần 4 lớp công cụ và trường preset ở Core (Engines còn dùng `HideTool` trong `AreaHider`), tuỳ chọn dòng lệnh. Website (`/privacy/`, `/docs/`) giữ theo bản đang phát hành, sửa ở TG8e.
+- [ ] ⚡ TIẾP THEO: **Phase TG8c** (PLAN): xoá engine và định dạng ngoài phạm vi, kèm phép tính và tuỳ chọn chỉ engine đó dùng (`HideTool`, `ClipTool`, `ClipCutter`, `VideoCrop`, tuỳ chọn ảnh, media, archive của `Preset`).
+      Sau đó TG8d (đo scan sang Excel), TG8e (tài liệu, website, phát hành). `MUST NOT` phát hành giữa chừng: chỉ ra bản khi TG8a đến TG8e xong (ADR-0014 mục 5).
+      Đo trước khi xoá (PLAN TG8c): dòng mã, kích thước gói, thời gian CI. Khoá chuỗi `error.*`, `notice.*` không còn ai gọi vẫn giữ vì lịch sử của bản cũ dùng.
+- [x] 29/12: **Phase TG8b** (#444, #445, #447, #448, #449): xoá chia sẻ, tải theo liên kết, trang chiếu "Có gì mới", mặt sau và nhóm của vòng chọn, lớp công cụ ở Core; dòng lệnh chỉ còn docx, xlsx, pdf.
+      `/privacy/`, `/docs/`, `/cli/` trên website giữ theo bản đang phát hành, sửa ở TG8e. Chưa thử trên Windows thật (thử ở TG8e trước khi phát hành).
 - [x] 27/12: **Phase TG8a** (#439, #440, #442 và PR xoá mã mồ côi; tách 4 phần vì diff #438 vượt 20.000 dòng): chủ dự án yêu cầu tối giản, chỉ chuyển Word, Excel, PDF, scan, ảnh (ADR-0014). Còn 4 trang, 5 kiểu chuyển, bỏ mọi cửa sổ công cụ.
       Chủ dự án chốt: giữ vòng tròn rút gọn, gộp PDF, PDF tìm kiếm được, theo dõi thư mục. Chưa thử trên Windows thật và chưa đo ảnh sang Word/Excel bằng Tesseract (việc của TG8d).
 - [ ] R11/R12: không còn việc agent tự làm được; các mục mở ở PLAN chờ 👤 hoặc chờ mẫu (Word/Excel). Menu Explorer Windows 11 đã cài thử đạt và gỡ sạch 27/12 (PLAN R11).

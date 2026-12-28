@@ -71,6 +71,8 @@ public class BuiltInDataTests
 
     [Theory]
     [InlineData("Group")] // saved by an earlier version, in the history
+    [InlineData("Tool")]
+    [InlineData("CopyToFolder")]
     [InlineData("Teleport")] // a newer one's
     public void A_preset_of_a_kind_not_known_is_never_a_conversion(string kind)
     {

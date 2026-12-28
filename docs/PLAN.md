@@ -1122,12 +1122,13 @@ Nghiệm thu: build 0 cảnh báo; test Core, App, Cli xanh; `dotnet format`, i1
 
 ## Phase TG8b - Xoá chia sẻ, tải từ trình duyệt, mã công cụ còn lại
 
-- [ ] Xoá trường preset và lớp Core chỉ các cửa sổ công cụ đã bỏ dùng (`ClipTool`, `HideTool`, `AnnotateTool`, `BackgroundTool`, `ImageEditTool`, `MetadataTool`...)
+- [x] (29/12) Core: bỏ loại công cụ, chép hoặc chuyển vào thư mục, hỏi nơi lưu, hỏi trang PDF, `AnnotateTool`, `BackgroundTool`, `ImageEditTool`, `MetadataTool`.
+      Lịch sử của bản cũ có các loại này đọc thành loại không rõ, không chạy lại. Phép tính engine còn gọi (`HideTool`, `ClipTool`, tuỳ chọn ảnh và media) xoá cùng engine ở TG8c
 - [x] (27/12) Xoá máy chủ chia sẻ ở Core, lệnh `share`, nút Lotus Share, tải từ trình duyệt; `network-egress.json` không còn ngoại lệ E5 và mạng nội bộ, đóng ADR-0009 và phiếu NB1R.
       Kéo ảnh từ trình duyệt vẫn chạy khi trình duyệt đưa sẵn tệp hoặc điểm ảnh
 - [x] (29/12) Gỡ trang chiếu "Có gì mới" 2.0.0 và 2.3.0 (cửa sổ, liên kết ở Giới thiệu, thẻ tiến trình của bộ cài): chúng giới thiệu các tính năng đã bỏ.
       Giữ cờ `--whats-new` vì bộ cài và trình cập nhật dùng nó để mở lại ứng dụng
-- [ ] Dòng lệnh: bỏ `share` và tuỳ chọn của định dạng đã bỏ, báo lỗi rõ, giữ khoá JSON
+- [x] (29/12) Dòng lệnh: `--to` chỉ nhận docx, xlsx, pdf; `formats` chỉ nêu ba đích đó; `--zip` và `share` báo đã bỏ; khoá JSON giữ nguyên
 - [x] (29/12) Vòng chọn một mặt: bỏ mặt sau, vòng nhóm, chế độ chỉnh sửa, phím và con lăn lật. Móc toàn cục thôi nghe con lăn; trên macOS vòng chọn thôi giành bàn phím.
       Preset nhóm còn trong lịch sử của bản cũ đọc thành loại không rõ, không chạy được
 - [x] (27/12) Cử chỉ và ứng dụng loại trừ đặt từ bản cũ: giữ nguyên, Cài đặt hiện mục "Cách mở vòng tròn" kèm nút Đưa về mặc định, chỉ khi khác mặc định

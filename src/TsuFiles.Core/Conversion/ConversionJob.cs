@@ -102,12 +102,9 @@ public sealed class ConversionJob
         IReadOnlySet<string>? folderSources = null)
     {
         // A Shapefile's .dbf, .shx, .prj, ... dropped with its .shp are part of it, not files to convert on their own.
-        if (!preset.IsCopyToFolder)
-        {
-            var mainFiles = Formats.CompanionFiles.WithoutCompanions(sources.Where(s => folderSources?.Contains(s) != true).ToList())
-                .ToHashSet(Platform.FileSystemPaths.Comparer);
-            sources = sources.Where(s => folderSources?.Contains(s) == true || mainFiles.Contains(s)).ToList();
-        }
+        var mainFiles = Formats.CompanionFiles.WithoutCompanions(sources.Where(s => folderSources?.Contains(s) != true).ToList())
+            .ToHashSet(Platform.FileSystemPaths.Comparer);
+        sources = sources.Where(s => folderSources?.Contains(s) == true || mainFiles.Contains(s)).ToList();
         Preset = preset.Clone(); // later edits of the preset must not affect a running job
         PresetDisplayName = presetDisplayName;
         Fetcher = fetcher;
