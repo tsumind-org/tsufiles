@@ -1,1 +1,43 @@
-# Ngoại lệ của tsuguard (SECURITY_BASELINE.md mục 4.5). Mỗi mục: một luật, một tệp, kèm lý do. Hiện không có ngoại lệ nào.
+# Ngoại lệ của tsuguard (SECURITY_BASELINE.md mục 4.5 điểm 5). Mỗi mục: một luật, đúng tệp, kèm lý do. Bí mật THẬT thì không
+# thêm vào đây mà xoay khoá. Rà 29/12/2026 (tsuguard scan --history --all): 10 phát hiện, đã xem từng cái, đều là dương tính
+# giả; gitleaks toàn lịch sử 0 phát hiện. Đường dẫn Filee.* chỉ còn trong lịch sử trước khi đổi tên.
+
+[[allow]]
+rule = 'tsuguard-generic-password'
+path = '''^src/Filee[.]App/Assets/i18n/(ja|zh-CN|zh-TW)[.]json$'''
+reason = 'nhãn giao diện "mật khẩu" đã dịch, không phải giá trị'
+
+[[allow]]
+rule = 'tsuguard-generic-password'
+path = '''^src/Filee[.]Engines/Archives/SevenZip[.]cs$'''
+reason = 'hằng NoPassword: chuỗi báo với 7-Zip là không có mật khẩu'
+
+[[allow]]
+rule = 'tsuguard-generic-password'
+path = '''^tests/Filee[.]Core[.]Tests/PdfPasswordPrivacyTests[.]cs$'''
+reason = 'mật khẩu giả của tệp PDF do chính test dựng'
+
+[[allow]]
+rule = 'tsuguard-generic-password'
+path = '''^tests/Filee[.]Engines[.]Tests/PdfFinishingTests[.]cs$'''
+reason = 'mật khẩu giả của tệp PDF do chính test dựng'
+
+[[allow]]
+rule = 'tsuguard-generic-password'
+path = '''^tests/Filee[.]Engines[.]Tests/PdfRepairTests[.]cs$'''
+reason = 'mật khẩu giả của tệp PDF do chính test dựng'
+
+[[allow]]
+rule = 'tsuguard-generic-password'
+path = '''^tests/TsuFiles[.]App[.]Tests/RenderTests[.]cs$'''
+reason = 'mật khẩu giả điền vào ô nhập để chụp giao diện'
+
+[[allow]]
+rule = 'tsuguard-generic-password'
+path = '''^tests/TsuFiles[.]Core[.]Tests/FixedLibraryTests[.]cs$'''
+reason = 'presets.json giả để thử việc gỡ mật khẩu chữ thường'
+
+[[allow]]
+rule = 'tsuguard-generic-password'
+path = '''^tests/TsuFiles[.]Engines[.]Tests/PdfSharpGuardTests[.]cs$'''
+reason = 'mật khẩu giả của tệp PDF do chính test dựng'
