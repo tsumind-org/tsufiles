@@ -359,12 +359,6 @@ internal static partial class ComplexScripts
             // Excel 97–2003 is binary: its cells, as the built-in reader reads them (issue #345).
             if (format is "xls" or "xlt")
                 return FindInCells(XlsReader.Read(path), classifier, skipBelow);
-            // Web archives and mail are MIME: their HTML (or text) part is what reaches the PDF.
-            if (format is "mhtml" or "eml")
-            {
-                var message = MimeKit.MimeMessage.Load(path);
-                return FindInString(message.HtmlBody ?? message.TextBody ?? "", classifier, skipBelow);
-            }
             return format is "txt" or "md" or "html" or "csv" or "tsv" or "fb2" or "rtf"
                 ? FindInText(path, classifier, skipBelow)
                 : null; // binary formats (HWP, DOC, MOBI, ...): left to the engines

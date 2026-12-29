@@ -27,7 +27,6 @@ public class FontGsIsoRemovedTests
         Assert.Equal(["magick", "ffmpeg", "libreoffice"], store.Settings.EnginePriority);
         Assert.Equal(["ffmpeg"], store.Settings.EngineOwnCopies.Keys);
         Assert.Equal(["ffmpeg"], store.Settings.NotifiedEngineVersions.Keys);
-        Assert.Empty(store.Settings.TurnedOffFields); // schema 91: no page turns fields off any more
         Assert.Equal(AppSettings.CurrentSchemaVersion, store.Settings.SchemaVersion);
     }
 
@@ -38,7 +37,6 @@ public class FontGsIsoRemovedTests
         Assert.Null(FormatRegistry.FindById("ttf"));
         Assert.Null(FormatRegistry.FindById("eps"));
         Assert.Null(FormatRegistry.FindByExtension("ps"));
-        Assert.DoesNotContain(FormatFields.All, f => f.Id == "font");
         Assert.False(BuiltInData.AcceptsFolders(new Preset { TargetFormat = "iso", Archive = { CombineIntoOne = true } }));
         Assert.True(BuiltInData.AcceptsFolders(new Preset { TargetFormat = "zip", Archive = { CombineIntoOne = true } }));
     }

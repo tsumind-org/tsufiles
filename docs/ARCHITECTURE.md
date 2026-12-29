@@ -43,9 +43,7 @@
 4. **Plan** – for every file, `RoutePlanner` finds the cheapest chain of converter edges from the source format to
    the target (at most 3 hops). Engine priority (Settings → Engines) breaks ties. Some edges are limited: tracing
    only starts from raster images (`ImageSourcesOnly`), and PDF → PPTX picture slides are only ever a route of their
-   own (`DirectOnly`), never a step of a longer one. An envelope (a signed `.p7m`) is planned from the file inside
-   it: its engine (`IEnvelopeOpener`) names that file's format, and the route opens it first, then goes on from there
-   (`RoutePlanner.PlanThrough`: P7M → PDF → PNG).
+   own (`DirectOnly`), never a step of a longer one.
 5. **Run** – `JobQueue` runs steps with per-engine concurrency limits. Intermediate files live in a work folder only
    the user can open (`WorkFolders.Root`: `%TEMP%\TsuFiles` on Windows; `~/.cache/tsufiles` on Linux and
    `~/Library/Caches/TsuFiles` on macOS, mode 700, because `/tmp` is shared by every user); final outputs are named by `OutputPathResolver` (pattern, folder, conflict policy; the source is never overwritten).

@@ -4,10 +4,7 @@ using Microsoft.Extensions.Logging;
 using TsuFiles.Core.Conversion;
 using TsuFiles.Engines.Archives;
 using TsuFiles.Engines.Cad;
-using TsuFiles.Engines.Data;
 using TsuFiles.Engines.Ebooks;
-using TsuFiles.Engines.Email;
-using TsuFiles.Engines.Geo;
 using TsuFiles.Engines.Hwp;
 using TsuFiles.Engines.Hwp.Hwpx;
 using TsuFiles.Engines.Infrastructure;
@@ -17,7 +14,6 @@ using TsuFiles.Engines.Metadata;
 using TsuFiles.Engines.Ocr;
 using TsuFiles.Engines.Office;
 using TsuFiles.Engines.Pdf;
-using TsuFiles.Engines.Signed;
 using TsuFiles.Engines.Subtitles;
 using TsuFiles.Engines.Text;
 using TsuFiles.Engines.Vector;
@@ -53,15 +49,11 @@ public static class EngineRegistry
         new PdfTextConverter(),
         new PdfSlidesConverter(),
         new PdfTablesConverter(),
-        new EmlConverter(),
-        new P7mConverter(),
-        new DataConverter(),
         new SubtitleConverter(),
         new WicImageConverter(),
         new ExifToolConverter(),
         new FfmpegConverter(loggers?.CreateLogger<FfmpegConverter>()),
         new CadConverter(),
-        new GeoConverter(),
         new EbookConverter(),
         new TesseractConverter(),
         new MicrosoftOfficeConverter(),

@@ -29,7 +29,7 @@ ngoài chạy tiến trình riêng.
 | --- | --- | --- |
 | T, E | Tệp dựng sẵn khai thác lỗi bộ đọc để chạy mã | Bộ đọc C# managed; fuzz đột biến (mục 4); engine ngoài là tiến trình riêng, không chạy trong tiến trình app |
 | T | Ghi tệp ra ngoài thư mục đích (zip slip, symlink) | `Engines/Archives/ArchiveSafety.cs` (chặn `..`, đường dẫn tuyệt đối, symlink, mục mã hoá, kiểm thuộc tính bằng fuzz) |
-| I | Tài liệu nhúng liên kết tới URL/tệp ngoài (SSRF, đọc tệp cục bộ) | `Office/LinkedContent.cs`; XML tắt DTD/resolver, giới hạn thực thể; MsgReader không theo tham chiếu đính kèm |
+| I | Tài liệu nhúng liên kết tới URL/tệp ngoài (SSRF, đọc tệp cục bộ) | `Office/LinkedContent.cs`; XML tắt DTD/resolver, giới hạn thực thể |
 | D | Bom giải nén, ảnh/mesh khổng lồ, vòng lặp vô hạn | Giới hạn số mục, dung lượng, số bản ghi (`LimitedStream`), kiểm dung lượng trống; mọi tác vụ hủy được; fuzz đo thời gian + cấp phát |
 | D | Tệp vài KB khai kích thước khổng lồ: ô ODS/ô gộp lặp cả trang tính, ô bảng trải hàng tỉ vị trí, thư mục lồng > 512 cấp, MOBI HUFF/CDIC tự tham chiếu, gói nén lại chép không đếm, ảnh khai triệu điểm ảnh mỗi cạnh, PDF lồng đệ quy | `OdsReader` (10 triệu ô, khoảng trắng 1.024), `OdsWriter` (ô gộp 10 triệu, 200 triệu vị trí), `HwpxWriter.PlaceCells`/`MarkdownWriter` (16.384 cột, 10 triệu vị trí), `ArchiveSafety` (512 cấp), `HuffCdic` (trần văn bản), `UnpackLimit.Copy/Read`, `MagickSecurity` (chỉ module định dạng app chuyển, tắt MSVG/PS/đọc PDF, trần điểm ảnh/bộ nhớ/đĩa), `PdfContentNesting` (nội dung trang), `PdfSharpGuard` (cấu trúc tệp: đối tượng lồng nhau, luồng nén, chuỗi `/Length`, cây trang; 256 cấp, Phase PS1). Chép từ bản vá dự án gốc 2.5.0 (GHSA-vcp3-99h4-v3wx, Phase SEC-UP); bản tới 26.12.1601 còn lỗi |
 | T | Tên tệp có xuống dòng chèn chỉ thị vào danh sách concat của FFmpeg (đọc tệp ngoài danh sách) | `MediaJoining.CanUseConcatList`: tên không an toàn ⇒ ghép bằng bộ lọc, không dùng danh sách (SEC-UP) |
@@ -119,7 +119,7 @@ ADR-0014 bỏ máy chủ chia sẻ, lệnh `tsufiles share` và nút Lotus Share
 
 Bộ máy dùng chung: `tests/Shared/FuzzHarness.cs` (đột biến từ đầu vào hợp lệ, kiểm treo, cấp phát, lỗi lập trình),
 liên kết vào từng dự án test; mục tiêu ở lớp `ForkFuzzTests` của `tests/TsuFiles.Engines.Tests` và
-`tests/TsuFiles.Setup.Tests`. Tệp gốc dựng bằng bộ dựng có sẵn (`GeoBuilders`, `SpreadsheetBuilders`, `MinimalPe`), không
+`tests/TsuFiles.Setup.Tests`. Tệp gốc dựng bằng bộ dựng có sẵn (`SpreadsheetBuilders`, `MinimalPe`), không
 cần tệp mẫu. 200 vòng mỗi mục tiêu ở mỗi lần CI, 20.000 vòng hằng tuần (`fuzz.yml` chạy lớp `ForkFuzzTests` của cả hai
 dự án, lọc theo tên lớp nên mục tiêu mới tự vào workflow).
 
@@ -134,7 +134,7 @@ dự án, lọc theo tên lớp nên mục tiêu mới tự vào workflow).
 | DICOM, FITS | Bỏ cùng định dạng (schema 85, 03/12/2026) |
 | APNG | Có (02/12/2026). Lượt đầu 5.000 vòng tìm ra 2 lỗi đã sửa: APNG khung khổng lồ/quá cao làm treo (trần 64 MP, cạnh 16.384), EGG độ dài tên 32 bit cấp phát 1,8 GiB (trần 64 KB); giữ làm test hồi quy (ca EGG bỏ cùng định dạng ở schema 88) |
 | Hộp MP4/MOV (`MovieBoxes`, Motion/Live Photo) | Có (02/12/2026) |
-| Shapefile (PolyLine, Polygon, MultiPoint, PointZ) + DBF | Có (02/12/2026) |
+| Shapefile + DBF | Bỏ cùng định dạng (ADR-0014, Phase TG8c) |
 | Bố cục XLS (`XlsLayout`: tệp compound + bản ghi BIFF) | Có (02/12/2026). `XlsLayout.Read` nuốt cả `IndexOutOfRange`, nên fuzz gọi thẳng `WorkbookStream`/`Parse` |
 | Chữ trong trường ký của PDF (`PdfStampedText`: đọc qua PdfPig, tự giải nén và viết lại một PDF nhỏ, bộ tách toán tử tự viết) | Có (26/12/2026). Không dùng PDFsharp: nó đọc mọi đối tượng bằng đệ quy, mảng lồng 100.000 cấp làm tràn ngăn xếp và tắt cả tiến trình; PdfPig dừng ở độ sâu có hạn. Trần: 200 trường/trang, 5.000 đối tượng/trang, 6 tầng, 2.000 biểu mẫu/tệp, 256 KB/khung và 32 MB/luồng sau giải nén, tổng 4 MB nội dung khung và 128 MB luồng sau giải nén mỗi tệp |
 | Kéo thả trình duyệt (`BrowserDragFormats`: FileGroupDescriptorW, moz-url, uri-list, DownloadURL, `.url`, HTML, data: URL) | Có (02/12/2026) |

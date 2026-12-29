@@ -83,8 +83,8 @@ The website lives in `website/` (files.tsumind.com). Its downloads must match re
 Read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) first. In short:
 
 - **New file format or engine** → `src/TsuFiles.Engines`, see [docs/ADDING-A-CONVERTER.md](docs/ADDING-A-CONVERTER.md).
-  Which formats and tools are shown by default, and which new output formats come in, is in
-  [docs/FORMAT-RULES.md](docs/FORMAT-RULES.md).
+  Which formats TsuFiles converts is decided in
+  [ADR-0014](docs/adr/0014-chi-chuyen-doi-word-excel-pdf-anh.md).
 - **New language** → `src/TsuFiles.App/Assets/i18n`, see [docs/ADDING-A-LANGUAGE.md](docs/ADDING-A-LANGUAGE.md).
 - **UI** → `src/TsuFiles.App/Views` (XAML) + `ViewModels` (CommunityToolkit.Mvvm).
 - **Domain rules** (routes, output names, settings) → `src/TsuFiles.Core` - no UI or OS code here.

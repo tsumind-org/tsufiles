@@ -1,53 +1,15 @@
-// TsuFiles: mục tiêu fuzz đợt cuối Phase NN1-B (docs/THREAT_MODEL.md mục 4): Shapefile + DBF, bố cục XLS (XlsLayout),
+// TsuFiles: mục tiêu fuzz đợt cuối Phase NN1-B (docs/THREAT_MODEL.md mục 4): bố cục XLS (XlsLayout),
 // dữ liệu kéo thả từ trình duyệt (BrowserDragFormats). Gói Setup (SetupPayload) ở tests/TsuFiles.Setup.Tests.
-// Tệp gốc dựng bằng các bộ dựng có sẵn (GeoBuilders.cs, SpreadsheetBuilders.cs) - không cần tệp mẫu.
+// Tệp gốc dựng bằng các bộ dựng có sẵn (SpreadsheetBuilders.cs) - không cần tệp mẫu.
 
 using System.Text;
 using TsuFiles.Core.Web;
-using TsuFiles.Engines.Geo;
 using TsuFiles.Engines.Office.Sheets;
 
 namespace TsuFiles.Engines.Tests;
 
 public sealed partial class ForkFuzzTests
 {
-    [Theory]
-    [InlineData(3)]    // PolyLine
-    [InlineData(5)]    // Polygon (vòng ngoài + lỗ)
-    [InlineData(8)]    // MultiPoint
-    [InlineData(11)]   // PointZ
-    public void Shapefile_reader_survives_mutations(int shapeType)
-    {
-        (double X, double Y)[] outer = [(0, 0), (0, 10), (10, 10), (10, 0), (0, 0)];
-        (double X, double Y)[] hole = [(2, 2), (4, 2), (4, 4), (2, 4), (2, 2)];
-        var builder = new ShapefileBuilder(shapeType);
-        _ = shapeType switch
-        {
-            3 => builder.Parts(3, [(0, 0), (5, 5), (10, 0)], [(1, 1), (2, 3)]),
-            5 => builder.Parts(5, outer, hole).Parts(5, outer),
-            8 => builder.MultiPoint((1, 2), (3, 4), (5, 6)),
-            _ => builder.PointZ(106.7, 10.8, 12).PointZ(105.8, 21, 3),
-        };
-        builder.Null();
-        var folder = Directory.CreateDirectory(Path.Combine(_folder, "seed-shp-" + shapeType)).FullName;
-        var seed = File.ReadAllBytes(builder.Save(folder, "seed"));
-        FuzzFile("shp", seed, path => ShapefileFormat.Read(path, CancellationToken.None));
-    }
-
-    [Fact]
-    public void Dbf_reader_survives_mutations()
-    {
-        var path = Path.Combine(_folder, "seed.dbf");
-        new DbfBuilder()
-            .Field("TEN", 'C', 24).Field("DAN_SO", 'N', 10).Field("TY_LE", 'N', 8, 3).Field("NGAY", 'D', 8).Field("CO", 'L', 1)
-            .Row("Hà Nội", "8435700", "0.125", "20261202", "T")
-            .Row(true, "đã xoá", "1", "0", "19991231", "F")
-            .Row("Huế", "", "", "", "?")
-            .Save(path);
-        FuzzFile("dbf", File.ReadAllBytes(path), p => DbfFormat.Read(p, null, 10_000, CancellationToken.None));
-        FuzzFile("dbf-cpg", File.ReadAllBytes(path), p => DbfFormat.Read(p, "UTF-8", 10_000, CancellationToken.None));
-    }
-
     [Theory]
     [InlineData(0)]     // < 4 KB: sổ nằm trong mini stream của tệp compound
     [InlineData(400)]   // lớn hơn: sector thường, chuỗi FAT dài hơn

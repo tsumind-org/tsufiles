@@ -18,8 +18,7 @@ public class RegistryCoverageTests(EngineFixture fx) : IClassFixture<EngineFixtu
     [Fact]
     public void Every_writable_format_is_the_target_of_an_edge()
     {
-        // A signed envelope (P7M) opens into any format: its edges say nothing about what TsuFiles writes.
-        var targets = fx.Converters.SelectMany(c => c.Edges).Where(e => e.From != "p7m").Select(e => e.To)
+        var targets = fx.Converters.SelectMany(c => c.Edges).Select(e => e.To)
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
         var orphans = FormatRegistry.Known.Where(f => f.Writable && f.Id != FormatRegistry.Folder && !targets.Contains(f.Id))
             .Select(f => f.Id);

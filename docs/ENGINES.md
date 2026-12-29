@@ -14,17 +14,13 @@ TsuFiles chooses engines automatically. Settings → *Engines* shows their statu
 | Spreadsheets (ExcelDataReader for XLS) | built in (library) | **XLSX, XLS, ODS, CSV, TSV → XLSX, ODS, CSV, TSV** (one CSV / TSV per sheet) |
 | Office Open XML | built in | **DOCM / DOTX / DOTM ↔ DOCX, XLSM / XLTX ↔ XLSX, PPTM / POTX / POTM / PPSX ↔ PPTX** (macros removed for macro-free types) |
 | **Built-in PDF renderer** (engine id `rhwp`: HWPX writer + rhwp) | built in + rhwp bundled with the installer (`engines/rhwp`, with the Microsoft C++ runtime, see below) | **DOCX (+ DOCM/DOTX/DOTM), XLSX (+ XLSM/XLTX), XLS, ODS, CSV, TSV, PPTX (+ PPTM/POTX/POTM/PPSX), PDF, HTML, MHTML, EPUB, MOBI/AZW3, FB2, TXT, Markdown → PDF** (and through PDF → images); the HWPX it draws from stays in the job folder |
-| **DOCX writer** | built in | **PDF, HTML, MHTML, EPUB, MOBI/AZW3, FB2, Markdown, TXT, XLSX, XLS, ODS, CSV, PPTX (+ variants) → DOCX** |
+| **DOCX writer** | built in | **PDF, HTML, EPUB, MOBI/AZW3, FB2, Markdown, TXT, XLSX, XLS, ODS, CSV, PPTX (+ variants) → DOCX** |
 | PDF text | built in (PdfPig) | **PDF → TXT, Markdown** (reading order, also two columns; Markdown keeps headings, emphasis, links and the pictures; no OCR) |
 | PDF slides | built in (PDFium, PdfPig) | **PDF → PPTX**: a picture of each page on its own slide (looks like the PDF, not editable), the page's text in the speaker notes |
 | PDF tables | built in (PdfPig) | **PDF → XLSX, ODS, CSV** (#267): each table drawn with lines on its own sheet, numbers and dates as real values, merged cells and column widths kept |
-| E-mail | built in (MimeKit, MsgReader) | **EML, Outlook MSG → HTML** (headers + body, inline pictures), **TXT**, **ZIP** (the attachments); **MSG → EML**; **MHTML → HTML** (the saved page in one file, pictures inlined; on to PDF, DOCX, TXT, Markdown, EPUB from there) |
-| Signed files | built in (System.Security.Cryptography.Pkcs) | **P7M → the signed file inside** (CMS / PKCS #7, CAdES: Italian e-invoices `*.xml.p7m`, signed PDFs `*.pdf.p7m`), then on from its format (P7M → PDF → JPG); the signature isn't checked |
-| Data | built in (System.Text.Json, YamlDotNet, Tomlyn, System.Xml) | **JSON, JSON Lines, YAML, TOML, XML, CSV ↔ each other** (CSV for tables); **vCard, iCalendar ↔ CSV**; spreadsheets, contacts and events reach JSON / YAML / TOML / XML through CSV |
 | **E-books** | built in | **EPUB, MOBI/AZW/AZW3/PRC, FB2 → EPUB, PDF, TXT, HTML, Markdown, FB2**; HTML, Markdown, TXT, DOCX → EPUB/FB2; HTML → TXT |
 | CAD (ACadSharp + built-in renderer) | built in (library) | **DWG ↔ DXF**; DWG/DXF → **PDF** (vector), **SVG**, PNG, JPG, WEBP, TIFF, BMP, GIF, ICO, AVIF |
 | **Subtitles** | built in | **SRT, ASS/SSA, WebVTT, SAMI (SMI), LRC, TTML, MicroDVD, SCC → SRT, ASS, WebVTT, SAMI, LRC, TTML, MicroDVD**, always UTF-8 (Korean CP949 / EUC-KR files read correctly) |
-| **Geospatial vector data** | built in | **GeoJSON, KML, KMZ, GPX, Shapefile ↔ each other and CSV** (longitude / latitude or WKT); projected Shapefiles (UTM, Web Mercator, Lambert, Albers) are converted to WGS 84; through CSV to XLSX, JSON, … (see below) |
 | Archives (7-Zip) | bundled with the installer (`engines/7zip`, ~2.5 MB) + built-in readers | ZIP, 7Z, RAR, TAR (+ GZ/BZ2/XZ/Z/7Z/LZ), CAB, ISO, DMG, split (.001), … **→ folder, ZIP, 7Z, TAR, TAR.GZ/BZ2/XZ**; lzip read in-process; "Compress into one archive" for any files |
 | LibreOffice | **optional download** (~350 MB, 1.2 GB on disk) | older and rare formats only: DOC, XLS, PPT, RTF and OpenDocument → PDF and to each other, output as DOCX/ODT/ODS/ODP; read-only formats (see below) → PDF and their kind's editable formats; FODT, OpenDocument templates (OTT, OTS, OTP) and XLT out; SVG → EMF/WMF/ODG, a PDF page → SVG |
 | Tesseract | **optional download** (~50 MB, 160 MB on disk; each language 0.4–10 MB when first used) | **text recognition (OCR)**: scans and pictures → searchable PDF, and their text into DOCX, TXT and Markdown ("Recognize text" in the preset, see below) |
@@ -401,12 +397,10 @@ What the readers keep:
   pictures are skipped), links and anchors, quotes, `pre`, `hr` and figures. Scripts, styles, forms and `nav` are
   skipped. The encoding comes from the BOM, the XML declaration or `<meta charset>`, else UTF-8 or the system
   code page.
-- **MHTML** (`.mhtml`, `.mht`) is turned into its standalone page first (see *E-mail* below) and that page read like
-  HTML; it refers to nothing but data: URIs, so no file outside the job's scratch folder is looked at.
 - **ODT, RTF** have no built-in reader (Pandoc left in phiếu TG1 G2): they reach PDF and DOCX through LibreOffice.
 - Markdown and HTML keep structure only, so page setup comes from the built-in template (A4).
 - Pictures (and HTML style sheets) a Markdown or HTML document links to are read only from the document's
-  own folder and its subfolders (`DocumentFiles.cs`, also for e-books, MHTML and translation): `../`, absolute paths
+  own folder and its subfolders (`DocumentFiles.cs`, also for e-books): `../`, absolute paths
   and `file:` URLs outside are left out like missing pictures. A path or `file:` URL naming another computer
   (`\\host\share`, `file://host/`, `//host/`) is refused by its text alone, so no network connection is made.
 - **Limits** (`Hwp/Hwpx/Nesting.cs`, `Infrastructure/BoundedXml.cs`): the XML parts of DOCX, PPTX, XLSX, HWPX and
@@ -744,132 +738,6 @@ signatures and data, Word's key map customisations and Excel 4.0 macro sheets (w
 relationship and content type entry pointing to them. The built-in readers take the variants directly (DOCM → HWPX,
 XLSM → CSV, PPSX → DOCX ...).
 
-## E-mail
-
-`Email/EmlConverter.cs` reads .eml files with MimeKitLite (MIT), which decodes quoted-printable and base64, encoded
-headers (RFC 2047 / 2231) and charsets including EUC-KR / CP949 and ISO-2022-KR; raw 8-bit header text that is not
-UTF-8 is read as CP949, as older Korean mail programs wrote it.
-
-Outlook .msg files are read with MsgReader (MIT, `Email/OutlookMessage.cs`) and rebuilt as a MIME message with
-MimeKit: sender, To / Cc / Bcc, subject, sent date, Message-ID, the text and HTML bodies (MsgReader takes the HTML out
-of RTF-only messages), attachments, pictures the HTML shows (`cid:`, kept with the body) and attached Outlook items
-(as attached .eml messages). That message then goes the EML way below, so MSG → HTML / TXT / ZIP are direct edges
-(cost 10; through EML would be 20 and parse twice) and **MSG → EML** writes the rebuilt message. Attachments that only
-link to a file elsewhere (`ATTACH_BY_REFERENCE`) are not followed. MsgReader brings OpenMcdf (MPL-2.0, the compound
-file reader), RtfPipe (MIT) and UTF.Unknown (MPL-1.1, charset detection for old ANSI messages).
-
-- **EML → HTML**: a standalone page with From / To / Cc / Date / Subject / Attachments and the HTML body (its style
-  sheets kept, scripts removed) or the text body; pictures sent inline (`cid:`) become data URIs.
-- **EML → TXT**: the same headers and the text body (or the HTML body as text).
-- **EML → ZIP**: the attachments (attached messages as .eml) with safe, unique file names.
-
-### MHTML web archives
-
-A web page saved as "Webpage, Single File" (`.mhtml` from Chrome and Edge, `.mht` from Word and Internet Explorer)
-is a MIME message like an e-mail: the page and its pictures, style sheets and frames as parts of a
-multipart/related body (RFC 2557). `Email/MhtmlArchive.cs` reads it with the same MimeKit parser and writes the page
-as **one HTML file** (`MHTML → HTML`, engine `email`); the HWPX and DOCX writers read archives directly through the
-same code (`DocumentReaders`), so MHTML → DOCX / HWPX is one step and → PDF two (rhwp), and TXT, Markdown, EPUB and
-the other HTML targets go on from the page.
-
-- **The page** is the root of multipart/related (its `start` parameter, else the first part), else the first
-  text/html part. Its charset parameter decodes it; without one (Chrome writes none) or with a wrong "us-ascii" over
-  8-bit text, the BOM, `<meta charset>` or UTF-8 decide, as for HTML files. Quoted-printable and base64 are undone
-  by MimeKit.
-- **References** are matched against the parts' Content-Location, as written or resolved against the page's own
-  location or its `<base href>` (Chrome: `https://…`; Word: `file:///C:/…/page_files/image001.png` named relatively
-  from the page), and `cid:` against Content-ID (Chrome names its style sheets `cid:css-…@mhtml.blink`). These are
-  compared as text only: nothing is downloaded, and no Content-Location is ever opened or written as a file.
-- **Pictures** of the archive (`img src`, `srcset`, `<picture>` sources, the `background` attribute and CSS `url()`)
-  become data URIs; raster only (PNG, JPEG, GIF, WebP, BMP, AVIF, also when saved as application/octet-stream), not
-  SVG. Linked style sheets the archive holds are inlined as `<style>` (with their `@import`s, four levels deep);
-  `url()`s that point elsewhere (web fonts, remote backgrounds) become `none`, and `<` in CSS is escaped so a style
-  sheet cannot end its element.
-- **Safety**: the result goes through the e-mail sanitizer (`EmlConverter.SafeHtml`): scripts, frames, forms,
-  `<link>`, `<base>`, `<meta>`, inline SVG / MathML, event handlers and `javascript:` links are removed, the
-  `Content-Security-Policy` meta allows only inline styles and data: pictures. Links stay when they are http(s) or
-  mailto (made absolute against the page), anchors into the page itself become `#id`.
-- **Limits**: archives over 256 MB are refused; a picture over 32 MB (decoded) is left out, as is any picture once
-  the page's data URIs reach 192 MB (a picture used many times counts each time); 8 MB of style sheet text per page.
-
-Tests (`tests/TsuFiles.Engines.Tests/MhtmlTests.cs`) write archives in code: a Chrome-style one (quoted-printable page
-with the charset only in its meta tag, a `cid:` style sheet, pictures by absolute and relative URL and from CSS, one
-saved as octet-stream, and scripts, frames, remote pictures, fonts and style sheets that must go), a Word `.mht`
-(windows-1252, `file:///C:/` locations, VML fallbacks), a `cid:`-only page in EUC-KR, a picture on disk named by a
-`file:` URI that must not be read, and the routes to HTML, TXT, DOCX, HWPX and PDF.
-
-## Signed files (.p7m)
-
-A `.p7m` (#1010) is a CMS / PKCS #7 SignedData envelope (RFC 5652; CAdES as Italian e-invoices and signed PDFs are
-made): the signed file with its signature around it. `Signed/P7mConverter.cs` takes the file out with .NET's
-`SignedCms` (System.Security.Cryptography.Pkcs): DER or BER, or the same saved as Base64 or PEM text. An envelope
-signed again is opened again, up to 8 deep. Envelopes over 512 MB are refused.
-
-- **The signature is not checked**, and nothing in it is trusted: no certificate chain, no revocation list, no
-  time-stamp server, no network. The result is the plain file without the proof the signature gives; the `.p7m` is
-  left as it was.
-- **The format inside** comes from the envelope's name (`invoice.xml.p7m` → XML), else from the first bytes: PDF and
-  pictures (as for files from a browser), XML, HTML, RTF, a MIME message (a signed e-mail, `smime.p7m`), ZIP and the
-  Word, Excel, PowerPoint, OpenDocument and EPUB files in one, plain UTF-8 text. Anything else is refused
-  (`error.p7m_unknown_content`).
-- **The route** goes on from that format. The converter is an `IEnvelopeOpener`: `JobQueue` asks it for the format
-  inside before planning, and `RoutePlanner.PlanThrough` puts the step to it first (P7M → PDF → PNG); "same format",
-  OCR and the other options apply to the file inside. The converter has an edge from P7M to every format, so the donut
-  offers what any file inside could become, and a file inside that can't become the target fails with its own
-  format's "no route" (`xml → mp4`).
-- **Names**: outputs are named after the file inside (`FormatRegistry.NameWithoutExtension`: `invoice.pdf.p7m` →
-  `invoice.pdf`, `invoice.png`).
-- **Refused**: a detached signature (`error.p7m_detached`: the signed file is kept elsewhere), an encrypted S/MIME
-  envelope (`error.p7m_encrypted`: EnvelopedData, only the recipient's key opens it) and anything that isn't a
-  SignedData (`error.p7m_unreadable`).
-
-## Data (JSON, YAML, TOML, XML, CSV, vCard, iCalendar)
-
-`Data/DataConverter.cs` (engine id `data`) reads every format into one tree (`Data/DataTree.cs`: objects with their
-keys in file order, arrays, text, true / false, integers of any size, floats, TOML dates and null) and writes it
-again, so structure and types carry over as far as the target can hold them. Output is UTF-8 without BOM with LF
-line ends, indented by two spaces (CSV: like the spreadsheet engine, UTF-8 with BOM and CRLF for Excel). There are no
-options: the output is always pretty-printed.
-
-| Format | Library | Read | Written / lost |
-|---|---|---|---|
-| JSON (`.json`) | System.Text.Json | comments and trailing commas allowed (JSONC) | non-ASCII text as it is; NaN / infinities as text ("NaN") |
-| HAR (`.har`, read only, #328) | System.Text.Json (`Data/HarData.cs`) | the HTTP Archive a browser's developer tools save: as JSON for JSON, YAML, TOML, XML and JSON Lines; as a table for CSV (and spreadsheets, Markdown, PDF through it), one row per request of `log.entries`: started, method, URL, status, time (ms), size (bytes), type. Pages, timings and headers stay in the JSON. A file without `log.entries` fails as no HAR | — (not written) |
-| JSON Lines (`.jsonl`, `.ndjson`) | System.Text.Json | one value per line, blank lines skipped, read as an array | one compact line per record (the array, or the array inside wrappers, see CSV) |
-| YAML (`.yaml`, `.yml`) | YamlDotNet (MIT) | YAML 1.2 core schema: unquoted `true`, `null` / `~`, numbers (`0x`, `0o`, `.inf`, `.nan`) are typed, the rest and anything quoted is text (`yes` / `no` stay text); explicit `!!str` / `!!int` … tags; anchors and aliases resolved (copied), merge keys (`<<`) applied; several documents (`---`) become an array; comments dropped; alias "bombs" (more than 5 million values) and nesting deeper than 256 refused | block style; text that would read back as another type (`"true"`, `"007"`, `""`, YAML 1.1's `yes` / `on`, dates) is quoted; multi-line text as a literal block (`\|`) |
-| TOML (`.toml`) | Tomlyn (BSD-2-Clause, TOML 1.1) | dates and times keep their TOML spelling (text in JSON / YAML) | written by TsuFiles: plain keys, then `[tables]` and `[[arrays of tables]]`; **null values are left out** (TOML has none); a root that is not an object goes under `items` (`[[items]]`); integers beyond 64 bits as text |
-| XML (`.xml`) | System.Xml | root element = an object with one key; attributes as `@name`, text next to attributes or children as `#text`, repeated elements as an array (**one child is no array**), `<a/>` → null, `<a></a>` → empty text, CDATA as text; all values are text (XML has no types); comments, processing instructions and the DTD dropped, external entities never loaded; the encoding from the declaration (EUC-KR …) | a root that is not one object with one key goes into `<root>`, items of nested arrays into `<item>`; names that are not XML names are escaped (`first name` → `first_x0020_name`, unescaped when read back); `x:name` keeps its namespace when `@xmlns:x` declares it; control characters XML 1.0 can't hold are removed |
-| CSV (`.csv`) | TsuFiles (`Office/Sheets/CsvFormat.cs`) | first row = keys, one object per row; plain numbers (not `007`) and `true` / `false` typed, the rest text; delimiter and encoding detected as for spreadsheets | only tables: an array of objects (columns = every key, first seen first; an object inside a row becomes `parent.child` columns, one level only), an object of arrays (columns), an array of arrays (rows) or one flat object (one row); objects that only wrap the array (`{"users": […]}`, `<rows><row/>…</rows>`) are looked through. Anything else stops with a message saying what is not a table |
-
-**`.csv` and `.xml` ownership.** CSV stays a spreadsheet format: the spreadsheets donut, XLSX / ODS routes and
-"Merge into PDF" are unchanged. The data engine adds `csv ↔ json / jsonl / yaml / toml / xml` edges, and vCard and
-iCalendar each convert to and from CSV. Routes combine: XLSX → CSV → JSON, YAML → CSV → XLSX, vCard → CSV → JSON,
-and ICS → CSV → JSON. The spreadsheets donut gets "JSON". `.xml` had no owner before; XML-based formats TsuFiles
-converts have their own extensions (`.svg`, `.fb2`, `.dbk`, `.opml` …), so a plain `.xml` file is treated as data
-and opens the data donut.
-
-**vCard** (`Data/VCard.cs`, own parser): vCard 2.1, 3.0 and 4.0 → CSV with the columns Full name, Given name, Family
-name, Organization, Title, Email, Phone, Address, Birthday, Note (one row per contact; several values joined with
-`; `, each with its kind in brackets: `010-1234-5678 (mobile); 02-123-4567 (work)`). Folded lines, quoted-printable
-with soft line breaks, `CHARSET` parameters, escapes, groups (`item1.EMAIL`), 2.1's bare types (`TEL;CELL`) and 4.0's
-quoted type lists and `tel:` URIs are read; a value without `CHARSET` is UTF-8 when valid, else CP949 (address books
-of older Korean phones); UTF-16 files with a BOM are read too. Pictures and nested cards (2.1 `AGENT`) are skipped,
-a missing full name is made from the name parts (홍길동, "Ada Lovelace"). CSV → vCard reads those columns (also
-`Name`, `Company`, `Mobile`, `E-mail` … and Korean / Chinese headers such as 이름, 전화번호, 이메일, 姓名, 电话) and writes
-vCard 3.0 in UTF-8, lines folded at 75 bytes; an address goes into the street field.
-
-**iCalendar** (`Data/ICalendar.cs`, own parser): VEVENTs and VTODOs ↔ CSV; one component per row, with these 14 columns
-in order: `Type`, `Title`, `Start`, `End`, `All day`, `Time zone`, `Location`, `Description`, `Organizer`,
-`Attendees`, `RRULE`, `EXDATE`, `Recurrence ID`, `UID`. Times use ISO 8601, retaining the original offset;
-all-day values are dates only, and a DTSTART TZID is kept in its own `Time zone` column. If a TZID cannot be
-resolved, the local time stays floating without an offset. A VTIMEZONE in the same calendar without RRULE takes
-precedence; RRULE-based zones are resolved through the system time-zone database instead, so historical years are
-not guaranteed to match. CSV → ICS writes the normalized columns as VEVENTs or VTODOs. A numeric offset without a
-`Time zone` is written in UTC. Each VTIMEZONE is built from the system rule in force at that zone's earliest timed
-Start (or End when no Start); offsets in other years, including past years, may therefore be lost. The original
-VTIMEZONE definition is not preserved, and only these columns are supported rather than arbitrary calendar data.
-VALARM, X-properties, VJOURNAL, VFREEBUSY, binary attachments and other unsupported properties are lost.
-
 ## CAD drawings (DWG, DXF)
 
 Built in, no AutoCAD or ODA software (`TsuFiles.Engines/Cad`). [ACadSharp](https://github.com/DomCR/ACadSharp) reads
@@ -946,114 +814,6 @@ and writes the files; TsuFiles's own renderer draws them with SkiaSharp (one dra
   segments in total; beyond that the drawing is cut short with a warning in the log. Damaged or truncated files fail
   with "The file is not a valid DWG/DXF drawing or is damaged: …".
 
-## 3D models, pictures to 3D relief and ICNS (removed)
-
-Removed in settings schema 83 (Phase TG3 G3c, 03/12/2026): GLB, glTF, STL, OBJ, 3MF, PLY and FBX models, the pictures →
-3D relief engine (`image3d`) and macOS icons (ICNS) are not office work, and macOS is paused (ADR-0008). Their engines
-(`model3d`, `image3d`, `icns`), presets, the 3D donut and the "3D models" field are gone; settings and libraries of
-older versions are migrated (`SettingsMigrations`, `Model3dIcnsRemovedTests`). A preset of the user's own with one of
-these targets stays and says no engine converts it. SharpGLTF is no longer a dependency. To bring them back, restore
-`src/TsuFiles.Engines/Models3D` and `Icns` from git history (the commit before this removal).
-
-## Game packs, embroidery, FIT, WBPZ and FreeMASTER (removed)
-
-Removed in settings schema 84 (Phase TG4 G4a, 03/12/2026), as not office work: Minecraft packs (MCPACK, MCADDON,
-MCWORLD, MCTEMPLATE) and Modrinth modpacks (MRPACK), Tajima embroidery designs (DST → SVG), Garmin FIT activities
-(→ geospatial formats and CSV), the ANSYS Workbench extension `.wbpz` (read as ZIP) and FreeMASTER oscilloscope
-TXT → CSV. Their presets and extensions leave libraries and donuts (`SettingsMigrations.RemoveNicheG4a`,
-`NicheG4aRemovedTests`); a preset of the user's own with one of these targets stays and says no engine converts it.
-Rename a `.wbpz` to `.zip` to unpack it. To bring them back, restore `Archives/GamePacks.cs`, `Vector/DstEmbroidery.cs`,
-`Geo/FitFormat.cs` and `Data/FreeMasterText.cs` from git history (the commit before this removal).
-
-## Geospatial data (GeoJSON, KML / KMZ, GPX, Shapefile, CSV)
-
-`TsuFiles.Engines/Geo` converts geospatial **vector** data between GeoJSON, KML, KMZ, GPX, Shapefile and CSV in managed
-code, with no GDAL and no download. Every reader fills one in-memory model (`GeoModel`: features, each with an optional
-geometry and its attributes in file order) and every writer takes it, so each pair is one step; through CSV the data
-also reaches the spreadsheet and data engines (Shapefile → XLSX, GeoJSON → JSON, KML → HWPX, …).
-
-- **Always WGS 84.** Whatever the source's coordinate system, results are longitude / latitude in degrees (and a height
-  where there is one). A Shapefile in UTM, Web Mercator or Lambert becomes a GeoJSON that opens in the right place.
-  Keeping the original system is not an option yet.
-- **One file in, one set out.** A Shapefile is read from its `.shp`; the `.dbf` (attributes), `.prj` (coordinate system)
-  and `.cpg` (text encoding) are found next to it in any letter case, the `.shx` is not needed. A Shapefile is written
-  as `name.shp`, `.shx`, `.dbf`, `.prj` and `.cpg`; the engine returns all of them. The file names always match: when
-  the `.shp` name is taken, the next free name is used for the whole set, and a leftover file of the same name (a lone
-  `.dbf`) is never written over.
-- **Save as ZIP.** A geospatial preset can pack its result into one ZIP (Settings → Presets → *Save the result as a ZIP*,
-  or Settings → General to do it for every geospatial result, or `--zip` on the command line): a Shapefile's five files
-  travel together, and the ZIP, named by the preset's file name pattern and conflict policy, is the only output. The
-  step that writes the files runs in the job's work folder and `JobQueue` packs it afterwards, so the option works for
-  any engine and any number of steps.
-- **Same format again** (`shp → shp`, `geojson → geojson`) rewrites the file in WGS 84, which is how a projected
-  Shapefile is reprojected, and splits mixed geometries (below).
-
-What each format keeps:
-
-| Format | Read | Written |
-|---|---|---|
-| GeoJSON | FeatureCollection, Feature or a bare geometry; UTF-8, UTF-16 or an old code page; comments and trailing commas; `id` (as the attribute `id`); the 2008 `crs` member for the systems below; attributes as text, numbers, true / false, null (lists and objects become their JSON text); Z | one feature per line, polygons in RFC 7946 winding (outer counter-clockwise), at most ten decimals |
-| KML / KMZ | every Placemark wherever it sits (Document, Folders), `name`, `description`, `ExtendedData` (`Data`, `SimpleData`); Point, LineString, LinearRing, Polygon with holes, MultiGeometry (as Multi* when the parts are alike, else a collection), `gx:Track`, `gx:MultiTrack`; altitude; KMZ: `doc.kml`, else the first `.kml` inside | one Document with a Placemark per feature, `name` / `description` from the attributes of that name, all other attributes as `ExtendedData`, `MultiGeometry` for several parts; KMZ is a ZIP with `doc.kml` |
-| GPX | 1.0 and 1.1; waypoints (Point), routes (LineString), tracks (LineString, or MultiLineString for several segments); `name`, `cmt`, `desc`, `src`, `sym`, `type`, `number`, `time`; `ele` as the height; `gpx_type` says which of the three a feature was | points as waypoints, lines as one track (several lines are its segments) or, with `gpx_type` = route, as routes; polygon outlines as tracks; only the fields on the left survive |
-| Shapefile | Point, MultiPoint, PolyLine, Polygon and their Z types; rings sorted into polygons and holes by direction and containment; `.dbf` text, numbers, true / false, dates; deleted rows skipped; MultiPatch is refused | one Shapefile per kind of geometry present; Z types when any height is present; WGS 84 `.prj`; `.dbf` in UTF-8 with a `.cpg` |
-| CSV | a `wkt` / `geom` / `geometry` / `the_geom` column (WKT or EWKT), or longitude and latitude columns (`lon`, `lng`, `long`, `longitude`, `x`; `lat`, `latitude`, `y`; a decimal comma is fine), and `elevation` / `alt` / `z`; other columns become attributes, typed; rows without a usable location are kept without a geometry | `longitude`, `latitude` (+ `elevation`) when every geometry is a point, else a `wkt` column; then the attributes. A dataset that already has a longitude or latitude attribute gets `wkt` so the file reads back unchanged |
-
-**Coordinate systems.** Geographic systems (degrees) and the projections most projected data uses, read from a `.prj`
-(ESRI or OGC WKT 1), a GeoJSON `crs` name or an EPSG code: Transverse Mercator (UTM, Gauss-Krüger, state plane, via
-Krüger's series), Mercator and Web Mercator, Lambert Conformal Conic (1 and 2 parallels), Albers;
-metres, feet and US survey feet. They agree with PROJ to well under a millimetre: `GeoCrsTests` checks fifteen systems against reference
-positions computed with pyproj. Anything else (Lambert azimuthal, stereographic, oblique Mercator, WKT 2, geocentric,
-local) is **refused with its name** (`error.geo_unsupported_crs`) rather than read as degrees. So is a projected system
-whose geographic part has a prime meridian other than Greenwich or an angular unit other than degrees (ESRI's NTF Paris
-Lambert zones count their longitudes from Paris in grads): the projection's formulas assume neither, and the data would
-land about 170 km from where it is. Coordinates outside the Earth with no usable system (`error.geo_unknown_crs`, a CSV or
-GeoJSON in metres, a Shapefile without `.prj`) are refused too.
-
-**Datums are not shifted.** WGS 84, NAD83, ETRS89, GDA, JGD, Korea 2000, CGCS2000, RGF93, SIRGAS and every other datum on
-the GRS 80 / WGS 84 ellipsoid agree within a metre or two. A datum on another ellipsoid (Bessel, Airy, Clarke,
-International: Tokyo / Korean 1985, DHDN, OSGB36, ED50, NAD27, …) is converted as if it were WGS 84, which can be
-tens to hundreds of metres off, and the file carries the note `notice.geo_datum_assumed`.
-
-**Shapefile writing.**
-
-- A Shapefile holds one kind of geometry. Mixed data becomes `name_points`, `name_lines` and `name_polygons` (each a
-  full set) with the note `notice.geo_shapefile_split`. A collection is split into its members, each a record with the
-  attributes repeated; features without geometry go into the first file as null shapes.
-- Polygons are written clockwise, holes counter-clockwise, rings closed; Multi* geometries are one record.
-- `.dbf` columns: whole numbers as `N`, other numbers as `N` with the decimals they need (15 at most, 24 wide), true /
-  false as `L`, everything else as text (`C`, up to 254 bytes; longer text is cut between characters,
-  `notice.geo_text_cut`). A column that mixes numbers and text is text. Field names are cut to 10 bytes, made of letters,
-  digits and underscores, and made unique (`population_2020`, `population_2021` → `population`, `populati_1`,
-  `notice.geo_field_names`). More than 255 columns keep the first 255 (`notice.geo_columns_dropped`). Features without
-  attributes get a record-number field `FID`, since a `.dbf` needs one.
-- Reading takes the text encoding from the `.cpg`, else the language driver byte of the `.dbf`, else UTF-8 if the text is
-  valid UTF-8, else Korean CP949, else Windows-1252. (Chinese GBK and Korean CP949 can't be told apart without a `.cpg`.)
-- The files are limited to 2 GB (`error.geo_too_large`); whole files are read into memory, a few at a time.
-
-**Safety.** XML (KML, GPX) is read without DTDs or external entities, so a file can't read other files or expand into
-gigabytes. The tree is built from `XmlReader` in `GeoXml.Load` rather than by `XDocument.Load` (whose time is quadratic
-in the depth: 48 seconds for 100,000 nested levels), and elements nested more than 256 levels are refused while reading;
-MultiGeometry may nest 32 levels. A document is limited to about 67 million characters and 3 million elements (a file
-of tiny elements costs about 25 bytes of memory per character: 40 million characters in a 150 KB KMZ took 1.1 GB before
-the element limit, and now stops at about 260 MB). A KMZ whose `.kml` is declared larger than 256 MB is refused before it is unpacked, and the unpacked bytes are
-counted as they are read (`LimitedStream`), since a ZIP header can understate its size. Counts and indexes in binary
-Shapefiles are checked against the record before anything is allocated, the attribute table is read only as far as there
-are shapes, rings are sorted into polygons smallest outer ring first with the cancellation token honoured, nesting of
-JSON, WKT and WKT definitions is limited, and every failure is a reason the user can act on: a damaged file, a system
-TsuFiles can't convert, a CSV with no coordinates (`error.geo_*` in the language files). Nothing is written when a
-conversion fails.
-
-Tests: `GeoFormatTests`, `GeoShapefileTests`, `GeoCrsTests`, `GeoHostileInputTests`, `GeoZipTests` and
-`GeoRobustnessTests` in `tests/TsuFiles.Engines.Tests`. The Shapefiles in `tests/TsuFiles.Engines.Tests/Geo` were written by
-GDAL (synthetic data; `Geo/make-test-geo.py` recreates them), so TsuFiles's reader and writer are not only checked against
-each other. Everything else is written in the tests: `GeoBuilders.cs` has GeoJSON, KML and GPX text and a Shapefile and
-dBASE builder that follows the ESRI specification for the cases GDAL won't write, and the Shapefiles TsuFiles writes are
-parsed in the tests from the specification, not read back with the engine. `GeoRobustnessTests` reads every file
-truncated at several lengths and with random bytes changed; `GeoHostileInputTests` keeps each input that once crashed the
-process, took minutes or used gigabytes.
-
-Not here yet: raster data (GeoTIFF, bands), GeoPackage, zipped Shapefiles as input, datum shifts, more projections.
-
 ## E-books
 
 The built-in e-book engine (`src/TsuFiles.Engines/Ebooks`) reads books into the same document model as the HWPX
@@ -1078,13 +838,6 @@ writer, so every e-book also reaches HWPX, PDF and images. The document model is
   of TsuFiles (phiếu TG4 G4d, settings schema 87). A `name.kepub.epub` file is read as the EPUB it is.
 - Books with DRM (Adobe, Apple, Kindle) are refused with a clear message; TsuFiles does not remove DRM. KFX and
   Topaz books are recognised and refused too.
-
-## Calibre (removed)
-
-calibre's `ebook-convert` was an optional download until phiếu TG1 G2 (one engine per kind of file). The formats only it
-read (CHM, LIT, LRF, PDB, PML, RB, SNB, TCR, OEB / OPF) left `FormatRegistry` in settings schema 89 (phiếu TG4 G4f):
-donuts forget their extensions (`SettingsMigrations.RemoveUnconvertibleFormats`, `UnconvertibleFormatsRemovedTests`).
-EPUB, MOBI, AZW3, AZW, PRC and FB2 are read by the built-in e-book engine above; MOBI and AZW3 are no longer written.
 
 ## rhwp (drawing the PDF)
 
@@ -1192,15 +945,6 @@ bundled with the installer), never a 7-Zip installed on the PC. It runs as a sep
   template and FODT outputs, XLT read back by the spreadsheet engine, EMF / WMF headers and the one-page PDF → SVG.
   ClarisWorks, MacWrite and Pocket Word are binary formats without sample files in the repository: only their
   filters (`ClarisWorks`, `MacWrite`, `PocketWord File`, all opening in Writer) were checked in the registry.
-
-## Pandoc (removed)
-
-Pandoc was an optional download until phiếu TG1 G2 (one engine per kind of file): Markdown, HTML and DOCX are read
-and written by the built-in engines, ODT and RTF go through LibreOffice. The markup languages only Pandoc read
-(reStructuredText, LaTeX, Org, AsciiDoc, Typst, MediaWiki, DocBook, Jupyter notebooks, Textile, man pages, OPML) left
-`FormatRegistry` in settings schema 89 (phiếu TG4 G4f), with the e-books only calibre read: donuts forget their
-extensions. `RegistryCoverageTests` keeps every format in the registry the source of an edge, so a format whose engine
-leaves has to leave the registry too.
 
 ## Subtitles
 

@@ -45,26 +45,6 @@ public class NewExtensionsRealTests(EngineFixture fx) : IClassFixture<EngineFixt
     }
 
     [Fact]
-    public async Task A_har_network_log_converts_like_json()
-    {
-        var folder = fx.NewFolder();
-        var har = Path.Combine(folder, "session.har");
-        await File.WriteAllTextAsync(har, """
-            {"log": {"version": "1.2", "creator": {"name": "Firefox", "version": "140"},
-              "entries": [{"startedDateTime": "2026-10-21T10:00:00Z", "time": 42,
-                "request": {"method": "GET", "url": "https://example.com/api/items"},
-                "response": {"status": 200, "statusText": "OK"}}]}}
-            """, TestContext.Current.CancellationToken);
-
-        // One row per request: method, address and status side by side. CSV is the table step every table route
-        // (Markdown, spreadsheets, PDF) starts from; Markdown itself goes through Unhwp, which an ARM64 build may lack.
-        var csv = await File.ReadAllTextAsync(await ConvertAsync(har, "csv"), TestContext.Current.CancellationToken);
-        Assert.Contains("GET,https://example.com/api/items,200", csv);
-        var json = await File.ReadAllTextAsync(await ConvertAsync(har, "json"), TestContext.Current.CancellationToken);
-        Assert.Contains("\"creator\"", json); // the whole log, as it was
-    }
-
-    [Fact]
     public void A_raw_stream_is_never_copied_into_a_container()
     {
         var json = """

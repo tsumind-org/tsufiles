@@ -14,6 +14,7 @@
   <ItemGroup>
     <PackageReference Include="Magick.NET-Q8-AnyCPU" />
     <PackageReference Include="PDFsharp" />
+    <!-- Used by PDFsharp only: a direct reference, so the fixed version wins over the 8.0.1 it asks for. -->
     <PackageReference Include="System.Security.Cryptography.Pkcs" />
     <PackageReference Include="PDFtoImage" />
     <PackageReference Include="Markdig" />
@@ -24,12 +25,8 @@
     <PackageReference Include="SharpCompress" />
     <PackageReference Include="ExcelDataReader" />
     <PackageReference Include="PdfPig" />
-    <PackageReference Include="MimeKitLite" />
     <PackageReference Include="ACadSharp" />
     <PackageReference Include="AngleSharp" />
-    <PackageReference Include="YamlDotNet" />
-    <PackageReference Include="Tomlyn" />
-    <PackageReference Include="MsgReader" />
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
   </ItemGroup>
 

@@ -82,7 +82,6 @@ public sealed class UserDataStore
         CreateOwnerOnlyDirectory(Directory);
         var saved = Read(SettingsPath, TsuFilesJsonContext.Default.AppSettings);
         Settings = saved ?? new AppSettings();
-        Settings.TurnedOffFields ??= [];
         if (saved is null)
         {
             // TsuFiles (ADR-0003): bản cài mới, hoặc settings.json hỏng, mở bằng kiểu Cú đêm, sáng/tối theo hệ điều hành.
@@ -438,7 +437,6 @@ internal static class SettingsMigrations
                 settings.EngineOwnCopies.Remove(id);
                 settings.NotifiedEngineVersions.Remove(id);
             }
-            settings.TurnedOffFields.RemoveAll(f => string.Equals(f, "font", StringComparison.OrdinalIgnoreCase));
         }
 
         // v82 (TsuFiles, phiếu TG1 G3a): HWP and HWPX are no formats of TsuFiles; the HWPX writer became part of the
@@ -451,7 +449,6 @@ internal static class SettingsMigrations
                 settings.EngineOwnCopies.Remove(id);
                 settings.NotifiedEngineVersions.Remove(id);
             }
-            settings.TurnedOffFields.RemoveAll(f => string.Equals(f, "hwp", StringComparison.OrdinalIgnoreCase));
         }
 
         // v83 (TsuFiles, phiếu TG3 G3c): 3D models, pictures to 3D relief and macOS icons (ICNS) are gone; the 3D models
@@ -464,7 +461,6 @@ internal static class SettingsMigrations
                 settings.EngineOwnCopies.Remove(id);
                 settings.NotifiedEngineVersions.Remove(id);
             }
-            settings.TurnedOffFields.RemoveAll(f => string.Equals(f, "model3d", StringComparison.OrdinalIgnoreCase));
         }
 
         // v91 (TsuFiles, ADR-0014): only Word, Excel, PDF and pictures; the pages for fields, themes, the donut's looks
@@ -473,10 +469,8 @@ internal static class SettingsMigrations
         //      picked: converting to something else on its own could surprise.
         if (settings.SchemaVersion < 91)
         {
-            settings.TurnedOffFields = [];
             settings.Theme = new ThemeSettings { Style = ThemeStyle.NightOwl, Mode = settings.Theme.Mode };
             settings.Donut = new DonutSettings();
-            settings.ZipGeoResults = false;
             settings.CollectDroppedFiles = false;
             settings.BrowserDrops = new BrowserDropSettings();
             // Never lower: the next conversion would delete the entries above the limit.

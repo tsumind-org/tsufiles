@@ -45,7 +45,6 @@ public class HwpRemovedTests
         Assert.Equal(["magick", "markdown", "rhwp", "libreoffice"], store.Settings.EnginePriority);
         Assert.Equal(["rhwp"], store.Settings.EngineOwnCopies.Keys);
         Assert.Equal(["libreoffice"], store.Settings.NotifiedEngineVersions.Keys);
-        Assert.Empty(store.Settings.TurnedOffFields); // schema 91: no page turns fields off any more
         Assert.Equal(AppSettings.CurrentSchemaVersion, store.Settings.SchemaVersion);
     }
 
@@ -54,7 +53,6 @@ public class HwpRemovedTests
     {
         Assert.Null(FormatRegistry.FindById("hwp"));
         Assert.Null(FormatRegistry.FindByExtension("hwpx"));
-        Assert.DoesNotContain(FormatFields.All, f => f.Id == "hwp");
         Assert.DoesNotContain(BuiltInData.CreatePresets(), p => p.TargetFormat is "hwp" or "hwpx");
         Assert.DoesNotContain(BuiltInData.CreateProfiles(), p => p.Id == "hwp"
             || p.PresetIds.Any(id => id is "to-hwpx" or "to-hwp"));

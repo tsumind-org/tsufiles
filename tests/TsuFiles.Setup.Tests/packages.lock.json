@@ -222,13 +222,8 @@
       },
       "Microsoft.IO.RecyclableMemoryStream": {
         "type": "Transitive",
-        "resolved": "4.0.1",
-        "contentHash": "+AgZ8B7QIcy2MZyqp1eeJlSgt03h0oyPeEhNWb1aAdgV9C0l8HdboJ1yt/DMu9qv7HTOA18WJUzKWB3j/WlTqg=="
-      },
-      "Microsoft.Maui.Graphics": {
-        "type": "Transitive",
-        "resolved": "10.0.120",
-        "contentHash": "Z1ZkDyUIpMPYH84wC8za4n/OcSXIKU6fGc2EfZ0dWGldPjrJtbYLWqFLBSK3QW80/FbpGDsskhaynDUnC+dOlw=="
+        "resolved": "3.0.1",
+        "contentHash": "s/s20YTVY9r9TPfTrN5g8zPF1YhwxyqO6PxUkrYTGI2B+OGPe9AdajWZrLhFqXIvqIW23fnUE4+ztrUWNU1+9g=="
       },
       "Microsoft.Testing.Extensions.Telemetry": {
         "type": "Transitive",
@@ -282,16 +277,6 @@
         "type": "Transitive",
         "resolved": "0.11.0",
         "contentHash": "sTqw0WWcFd/UsF9JoWDn76+2CrCMrNZgR9jgTCqx2WTaSc/UmQ0pgo9Cbn/CRoEyXv+lIHhMygzFexv5p9ve8g=="
-      },
-      "OpenMcdf": {
-        "type": "Transitive",
-        "resolved": "3.4.0",
-        "contentHash": "HO/oY3oEUJw1DEcjSxR/dMEhYbJ/psUH1mZ0OFDhqrDaZg/kEPc4Go1U7eRjYgEgsEqujYueE+0+A67VlttemQ=="
-      },
-      "RtfPipe": {
-        "type": "Transitive",
-        "resolved": "2.0.7677.4303",
-        "contentHash": "ek6wuC69GYVJr0b/C5mcgbFUHPLL11iAbUFqQphdBaqSoEjOdSB/HWCID5nneA5exM88UZzOTCJCMpftDYnCZA=="
       },
       "ShimSkiaSharp": {
         "type": "Transitive",
@@ -360,11 +345,6 @@
         "type": "Transitive",
         "resolved": "0.94.1",
         "contentHash": "11YMr7FnAbL83bQmVxlhbIKHvSLxjO81D12Ej0QMSGXMDTxNA9MTOa4MQxx43nv5el/efuPHwzyrj6a5ha2gug=="
-      },
-      "UTF.Unknown": {
-        "type": "Transitive",
-        "resolved": "2.8.0",
-        "contentHash": "bpDbg9Hjuenm/vMhxavOb/cLivRBQxhU4Dc6iRPPoEUM80qlAnRQ7c2niLQJPxLV/XBEGGhda5cNLkcQuHxULA=="
       },
       "xunit.analyzers": {
         "type": "Transitive",
@@ -446,11 +426,11 @@
           "Markdig": "[1.6.0, )",
           "Microsoft.Extensions.Logging": "[10.0.15, )",
           "SharpHook": "[8.0.3, )",
-          "TsuFiles.Core": "[26.12.1602, )",
-          "TsuFiles.Engines": "[26.12.1602, )",
-          "TsuFiles.Platform.Linux": "[26.12.1602, )",
-          "TsuFiles.Platform.MacOS": "[26.12.1602, )",
-          "TsuFiles.Platform.Windows": "[26.12.1602, )"
+          "TsuFiles.Core": "[26.12.2602, )",
+          "TsuFiles.Engines": "[26.12.2602, )",
+          "TsuFiles.Platform.Linux": "[26.12.2602, )",
+          "TsuFiles.Platform.MacOS": "[26.12.2602, )",
+          "TsuFiles.Platform.Windows": "[26.12.2602, )"
         }
       },
       "tsufiles.core": {
@@ -470,8 +450,6 @@
           "Magick.NET-Q8-AnyCPU": "[15.1.1, )",
           "Markdig": "[1.6.0, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.15, )",
-          "MimeKitLite": "[4.18.1, )",
-          "MsgReader": "[6.2.1, )",
           "PDFsharp": "[6.2.4, )",
           "PDFtoImage": "[5.2.1, )",
           "PdfPig": "[0.1.16, )",
@@ -480,27 +458,25 @@
           "SkiaSharp.NativeAssets.Linux.NoDependencies": "[3.119.4, )",
           "Svg.Skia": "[5.1.1, )",
           "System.Security.Cryptography.Pkcs": "[10.0.15, )",
-          "Tomlyn": "[2.11.1, )",
-          "TsuFiles.Core": "[26.12.1602, )",
-          "YamlDotNet": "[18.1.2, )"
+          "TsuFiles.Core": "[26.12.2602, )"
         }
       },
       "tsufiles.platform.linux": {
         "type": "Project",
         "dependencies": {
-          "TsuFiles.Core": "[26.12.1602, )"
+          "TsuFiles.Core": "[26.12.2602, )"
         }
       },
       "tsufiles.platform.macos": {
         "type": "Project",
         "dependencies": {
-          "TsuFiles.Core": "[26.12.1602, )"
+          "TsuFiles.Core": "[26.12.2602, )"
         }
       },
       "tsufiles.platform.windows": {
         "type": "Project",
         "dependencies": {
-          "TsuFiles.Core": "[26.12.1602, )"
+          "TsuFiles.Core": "[26.12.2602, )"
         }
       },
       "tsufiles.setup": {
@@ -511,7 +487,7 @@
           "Avalonia.Themes.Fluent": "[12.2.0, )",
           "CommunityToolkit.Mvvm": "[8.4.2, )",
           "SharpCompress": "[1.0.0, )",
-          "TsuFiles.Platform.Windows": "[26.12.1602, )"
+          "TsuFiles.Platform.Windows": "[26.12.2602, )"
         }
       },
       "ACadSharp": {
@@ -669,26 +645,6 @@
           "Microsoft.Extensions.DependencyInjection.Abstractions": "10.0.15"
         }
       },
-      "MimeKitLite": {
-        "type": "CentralTransitive",
-        "requested": "[4.18.1, )",
-        "resolved": "4.18.1",
-        "contentHash": "lZdJDlHonEeObqHx64+FOl2BoPeSpfzT9GyuRZ4KF0SUS8chMarrk9we6K1pR3SiRVe8TwGGbGh7yvEXFyfUMw=="
-      },
-      "MsgReader": {
-        "type": "CentralTransitive",
-        "requested": "[6.2.1, )",
-        "resolved": "6.2.1",
-        "contentHash": "HdkhMttCMYLZ9mbppspwWBmVIkpo1Lzma8p8IYuaXbc/2L9+QcLc5haEDafphzx2g27d1L+4SmCnuDXZ+K8Nsw==",
-        "dependencies": {
-          "Microsoft.IO.RecyclableMemoryStream": "4.0.1",
-          "Microsoft.Maui.Graphics": "10.0.120",
-          "OpenMcdf": "3.4.0",
-          "RtfPipe": "2.0.7677.4303",
-          "System.Security.Cryptography.Pkcs": "10.0.14",
-          "UTF.Unknown": "2.8.0"
-        }
-      },
       "PdfPig": {
         "type": "CentralTransitive",
         "requested": "[0.1.16, )",
@@ -770,18 +726,6 @@
         "requested": "[10.0.15, )",
         "resolved": "10.0.15",
         "contentHash": "4jEv/lXDuQkh60lPU3hlwASErXdv1ZMKmsxVuBfZWiVKT5Q2QGo58kTa6rN519+PU+m4Hsj1m3yT8fN+Xw0XZw=="
-      },
-      "Tomlyn": {
-        "type": "CentralTransitive",
-        "requested": "[2.11.1, )",
-        "resolved": "2.11.1",
-        "contentHash": "ePC5kPidQngNoOi7jCDeRo5hbXS5uV3o4CAzz5QaxkDo1IhgM0QtGinuI03tqj8/Dl/FigRG4gRiatUsV3pcrA=="
-      },
-      "YamlDotNet": {
-        "type": "CentralTransitive",
-        "requested": "[18.1.2, )",
-        "resolved": "18.1.2",
-        "contentHash": "tICOyA2dfHxfaz1zYUQuos988sMUk/EMjmZ+BR97Y0I6vdjwSdAsIiZM5ev8abxYc+8Sbej1mYCYT2J3sjJ98w=="
       }
     }
   }

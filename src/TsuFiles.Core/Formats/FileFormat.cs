@@ -18,8 +18,6 @@ public enum FormatCategory
     Vector,
     Cad,
     Subtitle,
-    Data,
-    Geo,
 }
 
 /// <summary>

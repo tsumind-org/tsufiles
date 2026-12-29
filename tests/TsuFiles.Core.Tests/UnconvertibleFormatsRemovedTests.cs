@@ -38,7 +38,7 @@ public class UnconvertibleFormatsRemovedTests
             Assert.Null(FormatRegistry.FindById(extension));
             Assert.Null(FormatRegistry.FindByExtension(extension));
         }
-        foreach (var id in new[] { "txt", "md", "html", "mhtml", "epub", "mobi", "azw3", "azw", "prc", "fb2" })
+        foreach (var id in new[] { "txt", "md", "html", "epub", "mobi", "azw3", "azw", "prc", "fb2" })
             Assert.NotNull(FormatRegistry.FindById(id));
         Assert.All(BuiltInData.CreateProfiles(), p => Assert.DoesNotContain(p.Extensions, Extensions.Contains));
     }
