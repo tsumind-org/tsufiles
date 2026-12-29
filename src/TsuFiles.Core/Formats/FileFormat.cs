@@ -11,13 +11,10 @@ public enum FormatCategory
     Spreadsheet,
     Presentation,
     Text,
-    Video,
-    Audio,
     Ebook,
     Archive,
     Vector,
     Cad,
-    Subtitle,
 }
 
 /// <summary>

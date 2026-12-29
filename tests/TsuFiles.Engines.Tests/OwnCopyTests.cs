@@ -3,8 +3,6 @@
 
 using TsuFiles.Engines.Ebooks;
 using TsuFiles.Engines.Infrastructure;
-using TsuFiles.Engines.Media;
-using TsuFiles.Engines.Metadata;
 using TsuFiles.Engines.Office;
 
 namespace TsuFiles.Engines.Tests;
@@ -31,37 +29,25 @@ public sealed class OwnCopyTests : IDisposable
     [Fact]
     public void The_users_own_copy_wins_over_tsufiles_download()
     {
-        var ffmpeg = Program(Path.Combine("ffmpeg", "bin", EngineEnvironment.ProgramName("ffmpeg.exe")));
-        var ffprobe = Program(Path.Combine("ffmpeg", "bin", EngineEnvironment.ProgramName("ffprobe.exe")));
+        var tesseract = Program(Path.Combine("tesseract", "bin", EngineEnvironment.ProgramName("tesseract.exe")));
 
         EngineEnvironment.OwnCopies = new Dictionary<string, string>
         {
-            ["ffmpeg"] = Path.Combine(_folder, "ffmpeg"), // the folder of an FFmpeg build: its bin\ is found
+            ["tesseract"] = Path.Combine(_folder, "tesseract"), // the folder of a build: its bin\ is found
         };
 
-        Assert.Equal((ffmpeg, ffprobe), FfmpegConverter.Locate());
+        Assert.Equal(tesseract, EngineEnvironment.OwnProgram("tesseract", "tesseract.exe"));
     }
 
     [Fact]
-    public void A_folder_without_every_program_is_not_used()
+    public void A_folder_without_the_program_is_not_used()
     {
-        var ffmpeg = Program(Path.Combine("tools", EngineEnvironment.ProgramName("ffmpeg.exe")));
+        var other = Program(Path.Combine("tools", EngineEnvironment.ProgramName("other.exe")));
 
-        Assert.Null(EngineEnvironment.FolderWithPrograms("ffmpeg", ffmpeg));
-        EngineEnvironment.OwnCopies = new Dictionary<string, string> { ["ffmpeg"] = ffmpeg };
-        Assert.Null(EngineEnvironment.OwnCopyFolder("ffmpeg"));
-        Assert.NotEqual(ffmpeg, FfmpegConverter.Locate()?.Ffmpeg);
-    }
-
-    [Fact]
-    public void An_exiftool_script_with_nothing_to_run_it_reports_the_missing_perl()
-    {
-        Assert.SkipWhen(OperatingSystem.IsWindows(), "ExifTool is a program on Windows.");
-        var script = Path.Combine(_folder, "exiftool");
-        File.WriteAllText(script, "#!/no/such/perl\nprint 1;\n");
-        EngineEnvironment.OwnCopies = new Dictionary<string, string> { ["exiftool"] = script };
-
-        Assert.Equal("engine.reason.needs_perl", new ExifToolConverter().GetStatus().ReasonKey);
+        Assert.Null(EngineEnvironment.FolderWithPrograms("tesseract", other));
+        EngineEnvironment.OwnCopies = new Dictionary<string, string> { ["tesseract"] = other };
+        Assert.Null(EngineEnvironment.OwnCopyFolder("tesseract"));
+        Assert.Null(EngineEnvironment.OwnProgram("tesseract", "tesseract.exe"));
     }
 }
 
@@ -85,13 +71,12 @@ public sealed class SystemCopyTests : IDisposable
     [Fact]
     public void A_tool_on_the_path_is_found_when_tsufiles_has_no_copy()
     {
-        File.WriteAllBytes(Path.Combine(_folder, EngineEnvironment.ProgramName("ffmpeg.exe")), [0x4D, 0x5A]);
-        File.WriteAllBytes(Path.Combine(_folder, EngineEnvironment.ProgramName("ffprobe.exe")), [0x4D, 0x5A]);
+        File.WriteAllBytes(Path.Combine(_folder, EngineEnvironment.ProgramName("tesseract.exe")), [0x4D, 0x5A]);
         Environment.SetEnvironmentVariable("PATH", _folder + Path.PathSeparator + _path);
         EngineEnvironment.ForgetSystemCopies();
 
-        Assert.Equal(_folder, EngineEnvironment.SystemCopyFolder("ffmpeg"));
-        Assert.Equal(Path.Combine(_folder, EngineEnvironment.ProgramName("ffmpeg.exe")), EngineEnvironment.SystemProgram("ffmpeg", "ffmpeg.exe"));
+        Assert.Equal(_folder, EngineEnvironment.SystemCopyFolder("tesseract"));
+        Assert.Equal(Path.Combine(_folder, EngineEnvironment.ProgramName("tesseract.exe")), EngineEnvironment.SystemProgram("tesseract", "tesseract.exe"));
     }
 
     [Fact]
@@ -119,9 +104,6 @@ public sealed class SystemCopyTests : IDisposable
     }
 
     [Theory]
-    [InlineData("ffmpeg", "ffmpeg version 7.1.1-full_build-www.gyan.dev Copyright (c) 2000-2025", "7.1")]
-    [InlineData("ffmpeg", "ffmpeg version n8.0 Copyright (c) 2000-2025", "8.0")]
-    [InlineData("ffmpeg", "ffmpeg version 2025-06-02-git-688f3944ce-full_build", null)]
     [InlineData("tesseract", "10.04.0\r\n", "10.4")]
     [InlineData("libreoffice", "[Version]\nAllLanguages=en-US\nMsiProductVersion=25.2.4.3\n", "25.2")]
     [InlineData("libreoffice", "LibreOffice 26.2.6.2 98d5f8\n", "26.2")]
@@ -154,5 +136,5 @@ public sealed class SystemCopyTests : IDisposable
 
     [Fact]
     public void Expected_versions_come_from_engines_json() =>
-        Assert.NotNull(CopyVersions.Expected("ffmpeg"));
+        Assert.NotNull(CopyVersions.Expected("tesseract"));
 }

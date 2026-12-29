@@ -445,7 +445,7 @@ public sealed class CliTests : IDisposable
         var store = new UserDataStore(_settings);
         store.Load();
         var joins = new UnexpectedMerger();
-        return new CliHost(store, catalog, new JobQueue(catalog, joins, tiffMerger: joins, mediaJoiner: joins));
+        return new CliHost(store, catalog, new JobQueue(catalog, joins, tiffMerger: joins));
     }
 
     private async Task<(int Code, string Output, string Errors)> RunWith(ConverterCatalog catalog, params string[] args)
@@ -749,17 +749,18 @@ public sealed class CliTests : IDisposable
     [Fact]
     public async Task Multi_step_failure_lists_all_missing_packages_once()
     {
-        var tesseract = Package("tesseract", false, new("md", "pdf"), new("wav", "docx"));
-        var ffmpeg = Package("ffmpeg", false, new ConversionEdge("pdf", "wav"));
+        var tesseract = Package("tesseract", false, new("md", "pdf"), new("odt", "docx"));
+        var office = Package("libreoffice", false, new ConversionEdge("pdf", "odt"));
         var source = Input("md");
-        var (_, output, _) = await RunWith(new([tesseract, ffmpeg]), "convert", source, "--to", "docx", "--json");
-        Hints(FileResultOf(output), "tesseract", "ffmpeg");
-        ffmpeg.Available = true;
-        (_, output, _) = await RunWith(new([tesseract, ffmpeg]), "convert", source, "--to", "docx", "--json");
+        var (_, output, _) = await RunWith(new([tesseract, office]), "convert", source, "--to", "docx", "--json");
+        Hints(FileResultOf(output), "tesseract", "libreoffice");
+        office.Available = true;
+        (_, output, _) = await RunWith(new([tesseract, office]), "convert", source, "--to", "docx", "--json");
         Hints(FileResultOf(output), "tesseract");
 
+        var middle = new ControlledConverter("magick", true, [new("pdf", "odt")]);
         var direct = Package("libreoffice", false, new ConversionEdge("md", "docx", 40));
-        var catalog = new ConverterCatalog([tesseract, ffmpeg, direct]) { Priority = ["tesseract", "ffmpeg", "libreoffice"] };
+        var catalog = new ConverterCatalog([tesseract, middle, direct]) { Priority = ["tesseract", "magick", "libreoffice"] };
         (_, output, _) = await RunWith(catalog, "convert", source, "--to", "docx", "--json");
         Hints(FileResultOf(output), "tesseract");
         direct.Edges = [new("md", "docx", 1)];
@@ -911,15 +912,12 @@ public sealed class CliTests : IDisposable
             IProgress<double>? progress, CancellationToken cancellationToken) => throw new InvalidOperationException("Unexpected image join");
     }
 
-    private sealed class UnexpectedMerger : IPdfMerger, ITiffMerger, IMediaJoiner
+    private sealed class UnexpectedMerger : IPdfMerger, ITiffMerger
     {
         public Task MergeAsync(IReadOnlyList<string> inputPaths, string outputPath, CancellationToken cancellationToken) =>
             throw new InvalidOperationException("Unexpected PDF merge");
         public Task MergeAsync(IReadOnlyList<string> inputPaths, string outputPath, ImageOptions options, CancellationToken cancellationToken) =>
             throw new InvalidOperationException("Unexpected TIFF merge");
-        public Task JoinAsync(IReadOnlyList<string> inputPaths, string outputPath, string format, Preset preset,
-            string workDirectory, IProgress<double>? progress, CancellationToken cancellationToken) =>
-            throw new InvalidOperationException("Unexpected media join");
     }
 
     [Fact]

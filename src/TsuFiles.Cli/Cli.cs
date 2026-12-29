@@ -586,8 +586,8 @@ internal static class Cli
                 .SelectMany(s => _packages[s.Converter.Id]).Distinct().ToList();
             return packages.Count > 0 ? packages : null;
 
-            Route? Plan(RoutePlanner planner) => planner.Plan(request.Source, request.Target, frames: request.Frames,
-                shaping: request.Shaping, motionPhoto: request.MotionPhoto, ocr: request.Ocr, metadata: request.Metadata);
+            Route? Plan(RoutePlanner planner) => planner.Plan(request.Source, request.Target,
+                shaping: request.Shaping, ocr: request.Ocr);
         }
     }
 }

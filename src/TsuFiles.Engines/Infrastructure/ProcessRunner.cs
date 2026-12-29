@@ -1,5 +1,4 @@
-// Runs command line engines (LibreOffice, rhwp, ...) with a timeout, cancellation and captured output. Engines that
-// report their progress while they work (calibre) can be stopped when they go silent instead (see StallWatch).
+// Runs command line engines (LibreOffice, rhwp, ...) with a timeout, cancellation and captured output.
 
 using System.Diagnostics;
 using System.Runtime.InteropServices;
@@ -22,26 +21,18 @@ public sealed record ProcessResult(int ExitCode, string StandardOutput, string S
 /// <summary>Helper for starting external tools safely.</summary>
 public static class ProcessRunner
 {
-    /// <summary>The reason shown when a program stopped writing anything for the stall limit and was stopped.</summary>
-    public const string StalledErrorKey = "error.engine_stalled";
-
     /// <summary>
     /// Starts <paramref name="executable"/> with the given arguments (no shell, arguments are escaped),
     /// waits for it to exit and kills the whole process tree on timeout or cancellation.
     /// </summary>
     /// <exception cref="ConversionRefusedException">
-    /// Windows could not start the program because a DLL is missing (see <see cref="AppLocalRuntime"/>), or it stalled
-    /// (<see cref="StalledErrorKey"/>).
+    /// Windows could not start the program because a DLL is missing (see <see cref="AppLocalRuntime"/>).
     /// </exception>
     /// <exception cref="TimeoutException">The program did not exit within <paramref name="timeout"/>; it was killed.</exception>
     /// <param name="timeout">The longest the program may run; <see cref="Timeout.InfiniteTimeSpan"/> for no limit.</param>
     /// <param name="onOutput">Called with every line of standard output and error as it arrives (e.g. to parse progress).</param>
-    /// <param name="stallTimeout">
-    /// When set, the program is also killed once it has written nothing (no line on either stream) for this long: for
-    /// engines that keep reporting progress, so a long run that does goes on and a hung one stops early.
-    /// </param>
     /// <param name="outputReady">
-    /// Polled while the program runs (not together with <paramref name="stallTimeout"/>); once it has returned true on
+    /// Polled while the program runs; once it has returned true on
     /// several polls in a row the program is killed and treated as finished (exit code 0). On Windows, a Job Object also
     /// ends the programs it started, even after it exited itself.
     /// </param>
@@ -53,7 +44,6 @@ public static class ProcessRunner
         string? workingDirectory = null,
         IDictionary<string, string>? environment = null,
         Action<string>? onOutput = null,
-        TimeSpan? stallTimeout = null,
         Func<bool>? outputReady = null)
     {
         var psi = new ProcessStartInfo(executable)
@@ -79,9 +69,8 @@ public static class ProcessRunner
         using var job = outputReady is not null && OperatingSystem.IsWindows() ? ProcessJob.TryCreate() : null;
         var stdout = new StringBuilder();
         var stderr = new StringBuilder();
-        var watch = stallTimeout is { } limit ? new StallWatch(limit) : null;
-        process.OutputDataReceived += (_, e) => { if (e.Data is not null) { watch?.Touch(); lock (stdout) stdout.AppendLine(e.Data); onOutput?.Invoke(e.Data); } };
-        process.ErrorDataReceived += (_, e) => { if (e.Data is not null) { watch?.Touch(); lock (stderr) stderr.AppendLine(e.Data); onOutput?.Invoke(e.Data); } };
+        process.OutputDataReceived += (_, e) => { if (e.Data is not null) { lock (stdout) stdout.AppendLine(e.Data); onOutput?.Invoke(e.Data); } };
+        process.ErrorDataReceived += (_, e) => { if (e.Data is not null) { lock (stderr) stderr.AppendLine(e.Data); onOutput?.Invoke(e.Data); } };
 
         if (!process.Start())
             throw new InvalidOperationException($"Could not start {executable}.");
@@ -101,17 +90,14 @@ public static class ProcessRunner
         try
         {
             var exited = WaitForExitOnlyAsync(process, timeoutCts.Token);
-            if (watch is null && outputReady is not null && await WatchOutputAsync(outputReady, exited, timeoutCts.Token))
+            if (outputReady is not null && await WatchOutputAsync(outputReady, exited, timeoutCts.Token))
             {
                 TryKill(process, job);
                 finishedEarly = true;
             }
-            else if (watch is null)
-                await exited;
-            else if (!await watch.WaitAsync(exited, timeoutCts.Token))
+            else
             {
-                TryKill(process, job);
-                throw new ConversionRefusedException(StalledErrorKey, $"{Path.GetFileName(executable)}, {Describe(watch.Limit)}");
+                await exited;
             }
         }
         catch (OperationCanceledException)
@@ -268,10 +254,6 @@ public static class ProcessRunner
         }
         return true;
     }
-
-    /// <summary>"10 min", or "30 s" below a minute.</summary>
-    internal static string Describe(TimeSpan limit) =>
-        limit >= TimeSpan.FromMinutes(1) ? $"{limit.TotalMinutes:0} min" : $"{limit.TotalSeconds:0} s";
 
     /// <summary>How long the rest of the output may take once the program has exited.</summary>
     private static readonly TimeSpan DrainTimeout = TimeSpan.FromSeconds(30);

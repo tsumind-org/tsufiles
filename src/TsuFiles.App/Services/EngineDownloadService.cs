@@ -48,7 +48,7 @@ public sealed partial class EnginePackageState : ObservableObject
         : _loc["engines.package.system_required"];
 
     /// <summary>
-    /// How to get an engine TsuFiles doesn't download on this system (FFmpeg from Homebrew on macOS,
+    /// How to get an engine TsuFiles doesn't download on this system (Tesseract from Homebrew on macOS,
     /// the distribution's packages on Linux), in the app's language; null when TsuFiles can download it.
     /// </summary>
     public string? InstallGuidance
@@ -77,7 +77,7 @@ public sealed partial class EnginePackageState : ObservableObject
     [NotifyPropertyChangedFor(nameof(StatusText), nameof(CanUpdate))]
     private bool _isOutdated;
 
-    /// <summary>The version TsuFiles downloads now, e.g. "8.0" for FFmpeg (the package's main component).</summary>
+    /// <summary>The version TsuFiles downloads now, e.g. "26.2" for LibreOffice (the package's main component).</summary>
     public string? Version => EngineDownloads.Components.TryGetValue(Package.Components[0], out var component) ? component.Version : null;
 
     /// <summary>TsuFiles's download is installed in an older version than the one TsuFiles downloads now.</summary>

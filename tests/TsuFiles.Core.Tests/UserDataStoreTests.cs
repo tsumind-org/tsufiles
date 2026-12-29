@@ -248,38 +248,7 @@ public partial class UserDataStoreTests
         var store = new UserDataStore(dir.Path);
         store.Load();
 
-        Assert.Equal(["magick", "markdown", "spreadsheet", "ooxml", "docx-writer", "pdf-text", "pdf-slides", "email", "data", "vector", "cad", "geo", "archive", "ebook", "subtitle", "wic", "ffmpeg", "libreoffice"], store.Settings.EnginePriority);
-        Assert.Equal(AppSettings.CurrentSchemaVersion, store.Settings.SchemaVersion);
-    }
-
-    [Fact]
-    public void Version_13_settings_get_the_data_engine_after_email()
-    {
-        using var dir = new TempDir();
-        File.WriteAllText(Path.Combine(dir.Path, "settings.json"),
-            """{ "schemaVersion": 13, "enginePriority": ["magick", "email", "vector", "pandoc", "libreoffice"] }""");
-
-        var store = new UserDataStore(dir.Path);
-        store.Load();
-
-        // ... and, from schema 15, the 3D model engine before Pandoc (no CAD or archive engine in this list), from
-        // schema 18 the PDF slides engine there too (no PDF text engine), from schema 21 the WIC engine (no FFmpeg),
-        // from schema 25 the geospatial engine after the 3D models engine. Schema 77 removes Pandoc, schema 83 the 3D
-        // models engine.
-        Assert.Equal(["magick", "email", "data", "vector", "geo", "pdf-slides", "wic", "libreoffice"], store.Settings.EnginePriority);
-    }
-
-    [Fact]
-    public void Version_24_settings_get_the_geo_engine_after_the_3d_models_engine()
-    {
-        using var dir = new TempDir();
-        File.WriteAllText(Path.Combine(dir.Path, "settings.json"),
-            """{ "schemaVersion": 24, "enginePriority": ["magick", "cad", "model3d", "archive", "pandoc", "libreoffice"] }""");
-
-        var store = new UserDataStore(dir.Path);
-        store.Load();
-
-        Assert.Equal(["magick", "cad", "geo", "archive", "libreoffice"], store.Settings.EnginePriority); // 3D gone in schema 83
+        Assert.Equal(["magick", "markdown", "spreadsheet", "ooxml", "docx-writer", "pdf-text", "pdf-slides", "vector", "cad", "archive", "ebook", "wic", "libreoffice"], store.Settings.EnginePriority);
         Assert.Equal(AppSettings.CurrentSchemaVersion, store.Settings.SchemaVersion);
     }
 
@@ -293,7 +262,7 @@ public partial class UserDataStoreTests
         var store = new UserDataStore(dir.Path);
         store.Load();
 
-        Assert.Equal(["magick", "pdfium", "docx-writer", "pdf-text", "pdf-slides", "email", "geo", "wic", "libreoffice"], store.Settings.EnginePriority);
+        Assert.Equal(["magick", "pdfium", "docx-writer", "pdf-text", "pdf-slides", "wic", "libreoffice"], store.Settings.EnginePriority);
         Assert.Equal(AppSettings.CurrentSchemaVersion, store.Settings.SchemaVersion);
     }
 
@@ -308,7 +277,7 @@ public partial class UserDataStoreTests
         store.Load();
 
         // Not near the top: the HWPX writer stays among the ranks that win ties (see EbookTests).
-        Assert.Equal(["magick", "pdfium", "subtitle", "wic", "ffmpeg", "geo", "libreoffice"], store.Settings.EnginePriority);
+        Assert.Equal(["magick", "pdfium", "wic", "libreoffice"], store.Settings.EnginePriority);
         Assert.Equal(AppSettings.CurrentSchemaVersion, store.Settings.SchemaVersion);
     }
 
@@ -319,19 +288,43 @@ public partial class UserDataStoreTests
         File.WriteAllText(Path.Combine(dir.Path, "settings.json"),
             """
             { "schemaVersion": 76,
-              "enginePriority": ["magick", "rhwp", "unhwp", "markdown", "wic", "ffmpeg", "pandoc", "Calibre", "libreoffice"],
-              "engineOwnCopies": { "pandoc": "/opt/pandoc", "ffmpeg": "/opt/ffmpeg" },
-              "notifiedEngineVersions": { "calibre": "9.17", "ffmpeg": "8.0" } }
+              "enginePriority": ["magick", "rhwp", "unhwp", "markdown", "wic", "pandoc", "Calibre", "libreoffice"],
+              "engineOwnCopies": { "pandoc": "/opt/pandoc", "tesseract": "/opt/tesseract" },
+              "notifiedEngineVersions": { "calibre": "9.17", "tesseract": "5.5" } }
             """);
 
         var store = new UserDataStore(dir.Path);
         store.Load();
 
-        Assert.Equal(["magick", "rhwp", "markdown", "wic", "ffmpeg", "libreoffice"], store.Settings.EnginePriority);
-        Assert.Equal(["ffmpeg"], store.Settings.EngineOwnCopies.Keys);
-        Assert.Equal(["ffmpeg"], store.Settings.NotifiedEngineVersions.Keys);
+        Assert.Equal(["magick", "rhwp", "markdown", "wic", "libreoffice"], store.Settings.EnginePriority);
+        Assert.Equal(["tesseract"], store.Settings.EngineOwnCopies.Keys);
+        Assert.Equal(["tesseract"], store.Settings.NotifiedEngineVersions.Keys);
         Assert.Equal(AppSettings.CurrentSchemaVersion, store.Settings.SchemaVersion);
     }
+
+    [Fact]
+    public void Version_91_settings_lose_the_engines_outside_word_excel_pdf_and_pictures()
+    {
+        using var dir = new TempDir();
+        File.WriteAllText(Path.Combine(dir.Path, "settings.json"),
+            """
+            { "schemaVersion": 91,
+              "enginePriority": ["magick", "email", "data", "Geo", "subtitle", "FFmpeg", "exiftool", "libreoffice"],
+              "engineOwnCopies": { "ffmpeg": "/opt/ffmpeg", "exiftool": "/opt/exiftool", "libreoffice": "/opt/lo" },
+              "notifiedEngineVersions": { "ffmpeg": "8.0", "libreoffice": "25.8" } }
+            """);
+
+        var store = new UserDataStore(dir.Path);
+        store.Load();
+
+        Assert.Equal(["magick", "libreoffice"], store.Settings.EnginePriority);
+        Assert.Equal(["libreoffice"], store.Settings.EngineOwnCopies.Keys);
+        Assert.Equal(["libreoffice"], store.Settings.NotifiedEngineVersions.Keys);
+        Assert.Equal(AppSettings.CurrentSchemaVersion, store.Settings.SchemaVersion);
+        Assert.DoesNotContain(new AppSettings().EnginePriority, OutOfScope.Contains);
+    }
+
+    private static readonly string[] OutOfScope = ["email", "data", "geo", "subtitle", "ffmpeg", "exiftool"];
 
     [Fact]
     public void The_close_action_is_saved_and_one_from_a_newer_TsuFiles_reads_as_ask()

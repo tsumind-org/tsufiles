@@ -89,8 +89,7 @@ public sealed class FileResult
 }
 
 /// <summary>The source, target and constraints of a route planning request.</summary>
-public sealed record RouteRequest(string Source, string Target, bool Frames = false, bool Shaping = false,
-    bool MotionPhoto = false, bool Ocr = false, bool Metadata = false);
+public sealed record RouteRequest(string Source, string Target, bool Shaping = false, bool Ocr = false);
 
 /// <summary>A batch of files converted with one preset.</summary>
 public sealed class ConversionJob

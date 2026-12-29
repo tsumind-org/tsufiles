@@ -13,7 +13,7 @@ public static partial class CopyVersions
     private static readonly ConcurrentDictionary<string, Version?> Cache = new();
 
     /// <summary>The version TsuFiles is tested with ("9.0"), from engines.json; null for unknown packages.</summary>
-    // Where TsuFiles offers no download (FFmpeg on macOS comes from Homebrew), the version it is tested
+    // Where TsuFiles offers no download (Tesseract on macOS comes from Homebrew), the version it is tested
     // with is the one the Windows list names, so an older copy still gets "update recommended".
     public static Version? Expected(string id) =>
         Parse(EngineVersions.Component(id) ?? ReferenceComponents.Value.GetValueOrDefault(id)?.Version);
@@ -22,8 +22,8 @@ public static partial class CopyVersions
         new(() => EngineDownloads.ComponentsForRuntime("win-x64"));
 
     /// <summary>
-    /// The version of the copy in <paramref name="folder"/> (major.minor), or null when it can't be told (e.g. an
-    /// FFmpeg git build named by date). Cached per program and file time.
+    /// The version of the copy in <paramref name="folder"/> (major.minor), or null when it can't be
+    /// told. Cached per program and file time.
     /// </summary>
     public static Version? Installed(string id, string folder)
     {
@@ -47,7 +47,6 @@ public static partial class CopyVersions
     {
         var match = id switch
         {
-            "ffmpeg" => FfmpegVersion().Match(text),
             "libreoffice" => LibreOfficeVersion().Match(text),
             _ => LeadingVersion().Match(text),
         };
@@ -69,10 +68,9 @@ public static partial class CopyVersions
             var product = File.Exists(soffice) ? FileVersionInfo.GetVersionInfo(soffice).ProductVersion : null;
             return File.ReadAllText(program) + (product is null ? "" : $"\nLibreOffice {product}");
         }
-        var arguments = id == "ffmpeg" ? "-hide_banner -version" : "--version";
         try
         {
-            using var process = Process.Start(new ProcessStartInfo(program, arguments)
+            using var process = Process.Start(new ProcessStartInfo(program, "--version")
             {
                 UseShellExecute = false,
                 CreateNoWindow = true,
@@ -95,9 +93,6 @@ public static partial class CopyVersions
             return "";
         }
     }
-
-    [GeneratedRegex(@"ffmpeg version n?(\d+)\.(\d+)")]
-    private static partial Regex FfmpegVersion();
 
     [GeneratedRegex(@"(?:MsiProductVersion=|LibreOffice\s+)(\d+)\.(\d+)")]
     private static partial Regex LibreOfficeVersion();

@@ -9,12 +9,9 @@ using TsuFiles.Engines.Hwp;
 using TsuFiles.Engines.Hwp.Hwpx;
 using TsuFiles.Engines.Infrastructure;
 using TsuFiles.Engines.Magick;
-using TsuFiles.Engines.Media;
-using TsuFiles.Engines.Metadata;
 using TsuFiles.Engines.Ocr;
 using TsuFiles.Engines.Office;
 using TsuFiles.Engines.Pdf;
-using TsuFiles.Engines.Subtitles;
 using TsuFiles.Engines.Text;
 using TsuFiles.Engines.Vector;
 using TsuFiles.Engines.Wic;
@@ -31,8 +28,7 @@ public static class EngineRegistry
     /// LibreOffice or tools on PATH are never used.
     /// </summary>
     /// <param name="loggers">
-    /// The app's log; FFmpeg writes which hardware encoders work and when one failed, LibreOffice when a file needed
-    /// its container repacked.
+    /// The app's log; LibreOffice writes when a file needed its container repacked.
     /// </param>
     public static IReadOnlyList<IConverter> CreateAll(EngineEnvironment env, ILoggerFactory? loggers = null) =>
     [
@@ -49,10 +45,7 @@ public static class EngineRegistry
         new PdfTextConverter(),
         new PdfSlidesConverter(),
         new PdfTablesConverter(),
-        new SubtitleConverter(),
         new WicImageConverter(),
-        new ExifToolConverter(),
-        new FfmpegConverter(loggers?.CreateLogger<FfmpegConverter>()),
         new CadConverter(),
         new EbookConverter(),
         new TesseractConverter(),
@@ -71,8 +64,4 @@ public static class EngineRegistry
     /// <summary>Finds the engine that packs several files into one archive ("Compress into one archive").</summary>
     public static IFileCombiner? FindFileCombiner(IEnumerable<IConverter> converters) =>
         converters.OfType<IFileCombiner>().FirstOrDefault();
-
-    /// <summary>The engine that joins videos, audio files and pictures into one (FFmpeg).</summary>
-    public static IMediaJoiner? FindMediaJoiner(IEnumerable<IConverter> converters) =>
-        converters.OfType<IMediaJoiner>().FirstOrDefault();
 }

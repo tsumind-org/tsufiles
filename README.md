@@ -62,7 +62,7 @@ Chuẩn bị một lần sau khi clone (giống CI): phông Noto và engine dùn
 ```bash
 dotnet tool install --global PowerShell   # cần cho script build/*.ps1 trên Linux/WSL
 pwsh -NoProfile -File build/fetch-fonts.ps1
-tools/fetch-engines-linux.sh 7zip         # Windows: pwsh build/fetch-engines.ps1 -Only rhwp,7zip,exiftool
+tools/fetch-engines-linux.sh 7zip         # Windows: pwsh build/fetch-engines.ps1 -Only rhwp,7zip
 ```
 
 ```bash

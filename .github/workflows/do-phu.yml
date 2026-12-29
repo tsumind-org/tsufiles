@@ -76,13 +76,12 @@ jobs:
         shell: pwsh
         run: ./build/build-explorer-menu.ps1
 
-      - name: Fetch rhwp, 7-Zip and ExifTool
+      - name: Fetch rhwp and 7-Zip
         shell: pwsh
-        run: ./build/fetch-engines.ps1 -Only rhwp,7zip,exiftool
+        run: ./build/fetch-engines.ps1 -Only rhwp,7zip
 
       - name: Test
         env:
-          TSUFILES_TEST_EXIFTOOL: ${{ github.workspace }}\engines\exiftool\exiftool.exe
           DU_AN: ${{ matrix.du_an }}
           LOC: ${{ matrix.loc }}
         run: dotnet test $env:DU_AN --no-build -c Release --filter "$env:LOC" --collect "Code Coverage" --settings tests/do-phu.runsettings --results-directory TestResults --diag "TestResults/chan-doan/vstest.log"

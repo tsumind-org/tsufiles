@@ -9,12 +9,8 @@ using TsuFiles.Core.Formats;
 namespace TsuFiles.Core.Conversion;
 
 /// <summary>One hop of a route.</summary>
-/// <param name="FrameSequence">The hop saves every frame of a video (<see cref="ConversionEdge.FrameSequence"/>).</param>
 /// <param name="Unshaped">The hop draws text without complex-script shaping (<see cref="ConversionEdge.Unshaped"/>).</param>
-/// <param name="MotionPhoto">The hop takes the video of a Live / Motion Photo (<see cref="ConversionEdge.MotionPhoto"/>).</param>
-/// <param name="Metadata">The hop writes metadata changes only (<see cref="ConversionEdge.Metadata"/>).</param>
-public sealed record RouteStep(IConverter Converter, string From, string To, bool FrameSequence = false, bool Unshaped = false,
-    bool MotionPhoto = false, bool Metadata = false);
+public sealed record RouteStep(IConverter Converter, string From, string To, bool Unshaped = false);
 
 /// <summary>A planned conversion from one format to another.</summary>
 public sealed record Route(IReadOnlyList<RouteStep> Steps, int Cost)
@@ -62,65 +58,29 @@ public sealed class RoutePlanner
         new(_edgesFrom.ToDictionary(p => p.Key, p => p.Value.Where(e => e.Converter != converter).ToList()));
 
     /// <summary>Returns the cheapest route, or <c>null</c> if the conversion is impossible.</summary>
-    /// <param name="frames">
-    /// Save every frame of a video (<see cref="Presets.Preset.SavesFramesOf"/>): the route is one
-    /// <see cref="ConversionEdge.FrameSequence"/> edge from <paramref name="from"/> to <paramref name="to"/>, or none.
-    /// Without it those edges are never taken.
-    /// </param>
     /// <param name="shaping">
     /// The source has text that needs complex-script shaping — or letters the unshaped engine has no widths for
     /// (outside ASCII and Latin-1 other than full-width CJK): <see cref="ConversionEdge.Unshaped"/> edges are
     /// left out.
-    /// </param>
-    /// <param name="motionPhoto">
-    /// Take the video of a Live / Motion Photo (<see cref="Presets.Preset.ExtractsMotionOf"/>): the route is one
-    /// <see cref="ConversionEdge.MotionPhoto"/> edge, or none. Without it those edges are never taken.
     /// </param>
     /// <param name="ocr">
     /// Recognize the text first (<see cref="Presets.Preset.RecognizesTextOf"/>): an <see cref="ConversionEdge.Ocr"/>
     /// edge to PDF, from the file itself or from a PNG of a picture Tesseract can't read, then the cheapest route from
     /// that PDF on. Without it those edges are never taken.
     /// </param>
-    /// <param name="metadata">
-    /// Write metadata changes only (<see cref="Presets.Preset.EditsMetadata"/>): the route is one
-    /// <see cref="ConversionEdge.Metadata"/> edge from the format to itself, or none. Without it those edges are never
-    /// taken.
-    /// </param>
-    public Route? Plan(string from, string to, bool frames = false, bool shaping = false, bool motionPhoto = false,
-        bool ocr = false, bool metadata = false)
+    public Route? Plan(string from, string to, bool shaping = false, bool ocr = false)
     {
         from = from.ToLowerInvariant();
         to = to.ToLowerInvariant();
 
-        // Nothing else may write the file: any other engine would re-encode it, and no other step may come with it.
-        if (metadata)
-        {
-            var writer = from == to ? EdgesFrom(from).Where(e => e.Edge.To == to && e.Edge.Metadata).OrderBy(e => e.Cost).FirstOrDefault() : default;
-            return writer.Converter is null ? null : new Route([new RouteStep(writer.Converter, from, to, Metadata: true)], writer.Cost);
-        }
-
         if (ocr)
             return PlanWithOcr(from, to, shaping);
-
-        if (frames || motionPhoto)
-        {
-            // One of them: frames, then the video of a photo.
-            motionPhoto &= !frames;
-            var special = EdgesFrom(from)
-                .Where(e => e.Edge.To == to && (frames ? e.Edge.FrameSequence : e.Edge.MotionPhoto))
-                .OrderBy(e => e.Cost)
-                .FirstOrDefault();
-            return special.Converter is null
-                ? null
-                : new Route([new RouteStep(special.Converter, from, to, FrameSequence: frames, MotionPhoto: motionPhoto)], special.Cost);
-        }
 
         // Same-format "conversions" (re-encode, split, compress) must use an explicit self edge.
         if (from == to)
         {
             var best = EdgesFrom(from)
-                .Where(e => e.Edge.To == to && !e.Edge.FrameSequence && !e.Edge.MotionPhoto && !e.Edge.Ocr
-                    && !e.Edge.Metadata)
+                .Where(e => e.Edge.To == to && !e.Edge.Ocr)
                 .OrderBy(e => e.Cost)
                 .FirstOrDefault();
             return best.Converter is null
@@ -149,7 +109,7 @@ public sealed class RoutePlanner
 
             foreach (var (converter, edge, edgeCost) in EdgesFrom(node))
             {
-                if (edge.To == edge.From || edge.FrameSequence || edge.MotionPhoto || edge.Ocr
+                if (edge.To == edge.From || edge.Ocr
                     || (edge.ImageSourcesOnly && !imageSource) || (edge.NotForImageSources && imageSource)
                     || (edge.Unshaped && shaping)
                     || (edge.DirectOnly && (node != from || edge.To != to)))
@@ -176,13 +136,8 @@ public sealed class RoutePlanner
     }
 
     /// <summary>True if <paramref name="from"/> can be converted to <paramref name="to"/>.</summary>
-    /// <param name="frames">Every frame of a video as pictures (see <see cref="Plan"/>).</param>
-    /// <param name="motionPhoto">The video of a Live / Motion Photo (see <see cref="Plan"/>).</param>
     /// <param name="ocr">Recognize the text first (see <see cref="Plan"/>).</param>
-    /// <param name="metadata">Write metadata changes only (see <see cref="Plan"/>).</param>
-    public bool CanConvert(string from, string to, bool frames = false, bool motionPhoto = false, bool ocr = false,
-        bool metadata = false) =>
-        Plan(from, to, frames, motionPhoto: motionPhoto, ocr: ocr, metadata: metadata) is not null;
+    public bool CanConvert(string from, string to, bool ocr = false) => Plan(from, to, ocr: ocr) is not null;
 
     private Route? PlanWithOcr(string from, string to, bool shaping)
     {

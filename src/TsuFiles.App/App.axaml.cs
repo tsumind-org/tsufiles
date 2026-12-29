@@ -84,7 +84,7 @@ public partial class App : Application
             }
         });
         // Every engine's availability, checked once off the UI thread: the first donut or drop otherwise starts
-        // every engine's check (FFmpeg -version, folder searches) on the UI thread and freezes it meanwhile.
+        // every engine's check (folder searches) on the UI thread and freezes it meanwhile.
         var catalog = AppHost.Get<ConverterCatalog>();
         _ = catalog.CheckInBackgroundAsync();
 

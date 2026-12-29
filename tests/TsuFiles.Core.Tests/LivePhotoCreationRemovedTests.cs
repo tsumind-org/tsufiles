@@ -6,7 +6,6 @@ namespace TsuFiles.Core.Tests;
 
 /// <summary>
 /// Settings schema 86 (Phase TG4 G4c): making a Live / Motion Photo of a video clip is no longer a feature of TsuFiles.
-/// Taking the video out of one ("Extract Live/Motion Photo video") stays.
 /// </summary>
 public class LivePhotoCreationRemovedTests
 {
@@ -29,7 +28,7 @@ public class LivePhotoCreationRemovedTests
     private static Preset Made(string id) => new() { Id = id, NameKey = "preset." + id.Replace('-', '_'), TargetFormat = "jpg" };
 
     [Fact]
-    public void A_preset_file_with_the_old_live_photo_options_still_loads_as_a_still_frame()
+    public void A_preset_file_with_the_old_live_photo_options_still_loads()
     {
         const string json = """
             [{ "id": "mine", "name": "Mine", "targetFormat": "jpg",
@@ -37,7 +36,5 @@ public class LivePhotoCreationRemovedTests
             """;
         var preset = Assert.Single(System.Text.Json.JsonSerializer.Deserialize(json, TsuFilesJsonContext.Default.ListPreset)!);
         Assert.Equal("jpg", preset.TargetFormat);
-        Assert.False(preset.SavesFramesOf("mp4"));
-        Assert.False(preset.ExtractsMotionOf("mp4"));
     }
 }

@@ -29,26 +29,12 @@
       "size": 682908,
       "kind": "conda"
     },
-    "ffmpeg": {
-      "version": "9.0.2",
-      "url": "https://github.com/GyanD/codexffmpeg/releases/download/9.0.2/ffmpeg-9.0.2-full_build-shared.zip",
-      "sha256": "8D31E162F1616E37AAB3FA2DB991B97E1B8DBEB1C8465FD81A81BE16FF91B328",
-      "size": 99899672,
-      "kind": "zip"
-    },
     "tesseract": {
       "version": "5.4.0.20240606",
       "url": "https://github.com/UB-Mannheim/tesseract/releases/download/v5.4.0.20240606/tesseract-ocr-w64-setup-5.4.0.20240606.exe",
       "sha256": "C885FFF6998E0608BA4BB8AB51436E1C6775C2BAFC2559A19B423E18678B60C9",
       "size": 50175248,
       "kind": "nsis"
-    },
-    "exiftool": {
-      "version": "13.60",
-      "url": "https://sourceforge.net/projects/exiftool/files/exiftool-13.60_64.zip/download",
-      "sha256": "548B1F4E0B713CD2A26824B34080C35DB4E2D2EDD166468EB38B1D55ADA90C2E",
-      "size": 11198064,
-      "kind": "zip"
     }
   },
   "platforms": {
@@ -67,20 +53,6 @@
           "sha256": "22CF82FCC6EB7474F1D5BB4F02C0F8EBD573A718089D6833DC30F8350A3B232E",
           "size": 1579976,
           "kind": "tar.xz"
-        },
-        "ffmpeg": {
-          "version": "9.0.2",
-          "url": "https://github.com/BtbN/FFmpeg-Builds/releases/download/autobuild-2026-09-30-13-08/ffmpeg-n9.0.2-17-g2a571b6068-linux64-gpl-9.0.tar.xz",
-          "sha256": "68EE646831ADAAE2495618346F3BBA94FF207FF83BBD34D643E7004730D66269",
-          "size": 151017172,
-          "kind": "tar.xz"
-        },
-        "exiftool": {
-          "version": "13.60",
-          "url": "https://sourceforge.net/projects/exiftool/files/Image-ExifTool-13.60.tar.gz/download",
-          "sha256": "C8E3C42576F46D862E4CD9C192989776E7363931E890C95056BCD6293E83EA36",
-          "size": 7941781,
-          "kind": "tar.gz"
         }
       }
     },
@@ -99,20 +71,6 @@
           "sha256": "0B71F6CFC34669B3BF69F2347EFD3429F77020665003A13B9CDC53B784270421",
           "size": 1317128,
           "kind": "tar.xz"
-        },
-        "ffmpeg": {
-          "version": "9.0.2",
-          "url": "https://github.com/BtbN/FFmpeg-Builds/releases/download/autobuild-2026-09-30-13-08/ffmpeg-n9.0.2-17-g2a571b6068-linuxarm64-gpl-9.0.tar.xz",
-          "sha256": "91AFCD7695D4BBBB9E0057AA10BAAF9875EC4E1A97303F9059EC971336A2AB46",
-          "size": 127445692,
-          "kind": "tar.xz"
-        },
-        "exiftool": {
-          "version": "13.60",
-          "url": "https://sourceforge.net/projects/exiftool/files/Image-ExifTool-13.60.tar.gz/download",
-          "sha256": "C8E3C42576F46D862E4CD9C192989776E7363931E890C95056BCD6293E83EA36",
-          "size": 7941781,
-          "kind": "tar.gz"
         }
       }
     },
@@ -138,13 +96,6 @@
           "sha256": "135B8A95B8133396D54BF8E726DBC0066145EFA0D785963FC3D4592ACBFCFE5B",
           "size": 308308875,
           "kind": "dmg"
-        },
-        "exiftool": {
-          "version": "13.60",
-          "url": "https://sourceforge.net/projects/exiftool/files/Image-ExifTool-13.60.tar.gz/download",
-          "sha256": "C8E3C42576F46D862E4CD9C192989776E7363931E890C95056BCD6293E83EA36",
-          "size": 7941781,
-          "kind": "tar.gz"
         }
       }
     },
@@ -170,13 +121,6 @@
           "sha256": "94BB3248DF074C225490A8A6D1D9DC87C7D6783DBB7A8E9F0D0C3D94348552AF",
           "size": 297798926,
           "kind": "dmg"
-        },
-        "exiftool": {
-          "version": "13.60",
-          "url": "https://sourceforge.net/projects/exiftool/files/Image-ExifTool-13.60.tar.gz/download",
-          "sha256": "C8E3C42576F46D862E4CD9C192989776E7363931E890C95056BCD6293E83EA36",
-          "size": 7941781,
-          "kind": "tar.gz"
         }
       }
     }

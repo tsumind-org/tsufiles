@@ -13,8 +13,8 @@ public class InstallerTests
     [Fact]
     public void Installer_choices_are_parsed()
     {
-        var options = CommandLine.Parse(["--install-engines=pandoc, FFmpeg,pandoc", "--start-with-windows=off", "--context-menu=on", "--language=ko"]);
-        Assert.Equal(["pandoc", "ffmpeg"], options.InstallEngines);
+        var options = CommandLine.Parse(["--install-engines=libreoffice, Tesseract,libreoffice", "--start-with-windows=off", "--context-menu=on", "--language=ko"]);
+        Assert.Equal(["libreoffice", "tesseract"], options.InstallEngines);
         Assert.False(options.StartWithWindows);
         Assert.True(options.ContextMenu);
         Assert.Equal("ko", options.Language);

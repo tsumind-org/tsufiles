@@ -19,12 +19,12 @@
 
 | Mối đe dọa | Vector | Lớp phòng thủ |
 | --- | --- | --- |
-| Tệp độc hại chiếm quyền máy | PDF/Office/ảnh/email/tệp nén được dựng sẵn | Bộ đọc thuần .NET (managed) cho phần lớn định dạng; XML tắt DTD hoặc không có resolver và giới hạn thực thể (13 vị trí); engine ngoài chạy tiến trình riêng |
+| Tệp độc hại chiếm quyền máy | PDF/Office/ảnh/tệp nén được dựng sẵn | Bộ đọc thuần .NET (managed) cho phần lớn định dạng; XML tắt DTD hoặc không có resolver và giới hạn thực thể (13 vị trí); engine ngoài chạy tiến trình riêng |
 | Ghi tệp ra ngoài thư mục đích | "zip slip", liên kết tượng trưng trong tệp nén | `Archives/ArchiveSafety.cs`: chặn đường dẫn thoát thư mục, symlink, nội dung mã hóa, "entry bomb", kiểm dung lượng trống |
-| Rò rỉ dữ liệu/SSRF khi chuyển đổi | Tài liệu nhúng liên kết tới URL/tệp ngoài | `Office/LinkedContent.cs`; MsgReader 6.2 không đọc tệp đính kèm theo tham chiếu |
+| Rò rỉ dữ liệu/SSRF khi chuyển đổi | Tài liệu nhúng liên kết tới URL/tệp ngoài | `Office/LinkedContent.cs` |
 | Từ chối dịch vụ | Tệp "bom" giải nén, ảnh khổng lồ | Giới hạn số mục, dung lượng; tiến trình có thể hủy |
 | Cập nhật giả mạo | Chiếm repo/CDN, MITM | HTTPS + SHA-256 + **chữ ký ECDSA P-256 riêng của fork** trên SHA256SUMS + chống hạ cấp (chỉ nhận số phiên bản lớn hơn) |
-| Engine tải về bị tráo | Chiếm nguồn tải FFmpeg/LibreOffice/... | SHA-256 ghim sẵn trong mã (`EngineDownloads`/`EngineInstaller`), sai thì hủy |
+| Engine tải về bị tráo | Chiếm nguồn tải LibreOffice/Tesseract | SHA-256 ghim sẵn trong mã (`EngineDownloads`/`EngineInstaller`), sai thì hủy |
 | Chuỗi cung ứng CI | Tag action bị sửa, workflow bị lạm dụng | Action ghim SHA commit, `permissions` tối thiểu, `persist-credentials: false` ở workflow mới, `pull_request_target` không checkout mã PR |
 | Lộ bí mật trong repo | Commit nhầm khóa/token | gitleaks trong CI, `.gitignore` chuẩn TsuMIND, cổng kiểm `scripts/check-standards.sh` |
 | Phụ thuộc có lỗ hổng | Gói NuGet | Quản lý phiên bản tập trung (`Directory.Packages.props`), Dependabot hằng tháng, CI (mỗi PR và hằng tuần) chặn gói High/Critical |
@@ -34,7 +34,7 @@
 
 | Workflow | Nội dung | Chặn merge |
 | --- | --- | --- |
-| `ci.yml` (upstream) | Build + toàn bộ test trên Windows x64 (+ Linux cho metadata; ARM64 chỉ khi chạy tay, ADR-0010) | Có |
+| `ci.yml` (upstream) | Build + toàn bộ test trên Windows x64 (ARM64 chỉ khi chạy tay, ADR-0010) | Có |
 | `security.yml` | CodeQL `security-extended` (C#), gitleaks, `dotnet list package --vulnerable`, `tools/check_i18n_vi.py` | Có (khi bật branch protection) |
 | Dependabot | NuGet + GitHub Actions + npm, hằng tháng | - |
 

@@ -272,7 +272,7 @@ public sealed class EnginesCommandTests : IDisposable
     [Theory]
     [InlineData("engines", "install", "nonesuch")]
     [InlineData("engines", "install")]
-    [InlineData("engines", "install", "tesseract", "ffmpeg")]
+    [InlineData("engines", "install", "tesseract", "libreoffice")]
     [InlineData("engines", "update", "tesseract")]
     public async Task Wrong_engine_arguments_are_usage_errors(params string[] args)
     {

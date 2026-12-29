@@ -494,25 +494,25 @@ public sealed class EngineInstallerTests : IDisposable
     [InlineData("tar.gz")]
     public async Task An_incomplete_engine_update_preserves_the_working_install_and_its_marker(string kind)
     {
-        var programs = EngineEnvironment.OwnCopyPrograms["ffmpeg"];
+        var program = EngineEnvironment.OwnCopyPrograms["tesseract"].Single();
         byte[] Archive(params (string Path, string Text)[] files) => kind == "zip" ? Zip(files) : TarGzip(files);
-        var previousArchive = Archive(($"ffmpeg-1.0/bin/{programs[0]}", "working encoder"),
-            ($"ffmpeg-1.0/bin/{programs[1]}", "working probe"));
-        var previousComponent = Component("ffmpeg", kind, previousArchive);
-        var package = new EnginePackage("ffmpeg", ["ffmpeg"], 1, ["ffmpeg"]);
+        var previousArchive = Archive(($"tesseract-1.0/bin/{program}", "working program"),
+            ("tesseract-1.0/bin/library.dll", "working library"));
+        var previousComponent = Component("tesseract", kind, previousArchive);
+        var package = new EnginePackage("tesseract", ["tesseract"], 1, ["tesseract"]);
         var previousInstaller = Installer(new FakeServer(new() { [previousComponent.Url] = previousArchive }), previousComponent);
         await previousInstaller.InstallAsync(package, null, TestContext.Current.CancellationToken);
 
-        var incompleteArchive = Archive(($"ffmpeg-2.0/bin/{programs[0]}", "new encoder without probe"));
-        var incompleteComponent = Component("ffmpeg", kind, incompleteArchive) with { Version = "2.0" };
+        var incompleteArchive = Archive(("tesseract-2.0/bin/library.dll", "new library without its program"));
+        var incompleteComponent = Component("tesseract", kind, incompleteArchive) with { Version = "2.0" };
         var installer = Installer(new FakeServer(new() { [incompleteComponent.Url] = incompleteArchive }), incompleteComponent);
         var error = await Assert.ThrowsAsync<InvalidDataException>(() =>
             installer.InstallAsync(package, null, TestContext.Current.CancellationToken));
 
-        Assert.Contains("ffmpeg", error.Message);
-        var folder = Path.Combine(_root, "ffmpeg");
-        Assert.Equal("working encoder", File.ReadAllText(Path.Combine(folder, "bin", programs[0])));
-        Assert.Equal("working probe", File.ReadAllText(Path.Combine(folder, "bin", programs[1])));
+        Assert.Contains("tesseract", error.Message);
+        var folder = Path.Combine(_root, "tesseract");
+        Assert.Equal("working program", File.ReadAllText(Path.Combine(folder, "bin", program)));
+        Assert.Equal("working library", File.ReadAllText(Path.Combine(folder, "bin", "library.dll")));
         Assert.Equal(previousComponent.Sha256, File.ReadAllText(Path.Combine(folder, ".filee-component")));
         Assert.True(previousInstaller.IsUpToDate(package));
         Assert.True(installer.IsInstalled(package));
@@ -748,43 +748,5 @@ public sealed class EngineInstallerTests : IDisposable
     private sealed class SyncProgress(Action<EngineInstallProgress> report) : IProgress<EngineInstallProgress>
     {
         public void Report(EngineInstallProgress value) => report(value);
-    }
-
-    [Fact]
-    public void ExifTools_Windows_build_is_renamed_so_it_doesnt_wait_for_a_key_and_its_folder_is_found()
-    {
-        var root = Directory.CreateTempSubdirectory("tsufiles-exiftool-").FullName;
-        try
-        {
-            File.WriteAllText(Path.Combine(root, "exiftool(-k).exe"), "");
-            Directory.CreateDirectory(Path.Combine(root, "exiftool_files"));
-
-            EngineInstaller.RenameExifTool("exiftool", root);
-
-            Assert.True(File.Exists(Path.Combine(root, "exiftool.exe")));
-            Assert.False(File.Exists(Path.Combine(root, "exiftool(-k).exe")));
-            Assert.Equal(root, EngineEnvironment.FolderWithPrograms("exiftool", root, windows: true));
-            // Another package's files are left as they are.
-            File.WriteAllText(Path.Combine(root, "exiftool(-k).exe"), "");
-            EngineInstaller.RenameExifTool("pandoc", root);
-            Assert.True(File.Exists(Path.Combine(root, "exiftool(-k).exe")));
-        }
-        finally
-        {
-            Directory.Delete(root, recursive: true);
-        }
-    }
-
-    [Fact]
-    public void ExifTool_is_offered_on_every_platform_and_runs_the_Metadata_tools_converter()
-    {
-        var package = Assert.Single(EngineDownloads.Packages, p => p.Id == "exiftool");
-        Assert.Equal(["exiftool"], package.ConverterIds);
-        foreach (var runtime in new[] { "win-x64", "osx-arm64", "osx-x64", "linux-x64", "linux-arm64" })
-        {
-            var component = EngineDownloads.ComponentsForRuntime(runtime)["exiftool"];
-            Assert.Equal("13.60", component.Version);
-            Assert.Equal(runtime == "win-x64" ? "zip" : "tar.gz", component.Kind);
-        }
     }
 }

@@ -29,7 +29,7 @@ public class ToastWindowTests
         {
             for (var round = 0; round < 3; round++)
             {
-                var job = new JobViewModel(new ConversionJob(["C:/clip.mp4"], new Preset { TargetFormat = "mp4" }, "MP4"),
+                var job = new JobViewModel(new ConversionJob(["C:/report.docx"], new Preset { TargetFormat = "pdf" }, "PDF"),
                     AppHost.Get<ILocalizer>(), AppHost.Get<IPlatformServices>(), _ => { });
                 service.Jobs.Insert(0, job);
                 service.ShowInToast(job);

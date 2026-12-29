@@ -59,7 +59,6 @@ public static class AppHost
             sp.GetRequiredService<ILogger<JobQueue>>(),
             EngineRegistry.FindFileCombiner(sp.GetRequiredService<IReadOnlyList<IConverter>>()),
             EngineRegistry.FindTiffMerger(sp.GetRequiredService<IReadOnlyList<IConverter>>()),
-            EngineRegistry.FindMediaJoiner(sp.GetRequiredService<IReadOnlyList<IConverter>>()),
             sp.GetRequiredService<IPlatformServices>().MoveToTrash));
 
         services.AddSingleton<EngineDownloadService>();

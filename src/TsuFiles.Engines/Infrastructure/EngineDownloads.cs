@@ -44,10 +44,7 @@ public static class EngineDownloads
     public static IReadOnlyList<EnginePackage> Packages { get; } =
     [
         new("libreoffice", ["libreoffice"], 1_265_000_000, ["libreoffice"]),
-        new("ffmpeg", ["ffmpeg"], 272_000_000, ["ffmpeg"]),
         new("tesseract", ["tesseract"], 168_000_000, ["tesseract"]),
-        // The Metadata tool reads with it and its conversions write with it (TsuFiles.Engines.Metadata).
-        new("exiftool", ["exiftool"], 30_000_000, ["exiftool"]),
     ];
 
     /// <summary>Total download size of a package in bytes.</summary>
@@ -62,9 +59,7 @@ public static class EngineDownloads
         if (OperatingSystem.IsMacOS())
             return package.Id switch
             {
-                "ffmpeg" => "Install FFmpeg with Homebrew (brew install ffmpeg), then check again or select its bin folder.",
                 "tesseract" => "Install Tesseract with Homebrew (brew install tesseract), then check again or select its bin folder.",
-                "exiftool" => "Install ExifTool with Homebrew (brew install exiftool), then check again or select its folder.",
                 _ => $"No TsuFiles download is available for {RuntimeIdentifier}. Install {package.Id} for this Mac and select its program or .app folder.",
             };
         if (OperatingSystem.IsLinux())
@@ -82,8 +77,8 @@ public static class EngineDownloads
 
     /// <summary>
     /// Ticked by default in the installer and in the first-run choice. Large downloads are offered, not suggested:
-    /// LibreOffice is only needed for older formats (DOC, XLS, PPT, OpenDocument), FFmpeg (~100 MB) only for video and
-    /// audio. Tesseract is small but only needed for scans.
+    /// LibreOffice is only needed for older formats (DOC, XLS). Tesseract is small but only
+    /// needed for scans.
     /// </summary>
     public static bool IsSuggested(EnginePackage package) =>
         CanDownload(package) && DownloadSize(package) < SuggestLimit && package.Id is not "tesseract";

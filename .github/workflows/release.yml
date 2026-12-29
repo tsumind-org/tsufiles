@@ -101,10 +101,10 @@ jobs:
         shell: pwsh
         run: ./build/build-explorer-menu.ps1
 
-      - name: Fetch rhwp, 7-Zip and ExifTool
+      - name: Fetch rhwp and 7-Zip
         if: matrix.engines
         shell: pwsh
-        run: ./build/fetch-engines.ps1 -Only rhwp,7zip,exiftool
+        run: ./build/fetch-engines.ps1 -Only rhwp,7zip
 
       - name: Test UI
         env:

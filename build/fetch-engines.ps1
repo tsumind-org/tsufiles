@@ -11,11 +11,8 @@
       rhwp/          rhwp command line (MIT), the built-in PDF renderer of documents, with the Microsoft C++ runtime
                      DLLs next to rhwp.exe
       7zip/          7-Zip console (7z.exe + 7z.dll, LGPL-2.1 + unRAR restriction, separate program), archives
-      ffmpeg/        FFmpeg (GPL-3.0 build, separate program), video and audio; bin/ffmpeg.exe + bin/ffprobe.exe
       tesseract/     Tesseract OCR (Apache-2.0, separate program), UB Mannheim's Windows build unpacked from its
                      installer with 7-Zip (never run); the language data is downloaded by the app when needed
-      exiftool/      ExifTool (Perl's licence, separate program), the Windows build: exiftool(-k).exe renamed
-                     exiftool.exe (the "-k" makes it wait for a key), with its exiftool_files/ beside it
 
   Every download is pinned to a version and verified with SHA-256 (src/TsuFiles.Engines/Infrastructure/engines.json,
   shared with the app). Downloads are cached in build/.cache.
@@ -269,15 +266,6 @@ if ('7zip' -in $selected) {
     }
 }
 
-if ('ffmpeg' -in $selected) {
-    # Same layout as the app's installer: the archive's single top folder is dropped, the programs stay in bin/.
-    $zip = Get-Engine 'ffmpeg'
-    Expand-Flat $zip (Join-Path $Destination 'ffmpeg')
-    foreach ($exe in 'ffmpeg.exe', 'ffprobe.exe') {
-        if (-not (Test-Path (Join-Path $Destination "ffmpeg\bin\$exe"))) { throw "$exe not found in the archive." }
-    }
-}
-
 if ('libreoffice' -in $selected) {
     $msi = Get-Engine 'libreoffice'
     $tmp = Join-Path $cache 'lo-admin'
@@ -313,14 +301,6 @@ if ('tesseract' -in $selected) {
     foreach ($folder in '$PLUGINSDIR', 'tessdata') { Remove-Item -LiteralPath (Join-Path $target $folder) -Recurse -Force -ErrorAction SilentlyContinue }
     Get-ChildItem $target -File | Where-Object { $_.Extension -in '.exe', '.html' -and $_.Name -ne 'tesseract.exe' } | Remove-Item -Force
     if (-not (Test-Path (Join-Path $target 'tesseract.exe'))) { throw 'tesseract.exe not found in the installer.' }
-}
-
-if ('exiftool' -in $selected) {
-    # As EngineInstaller does: the one top folder unpacked, the program renamed so it doesn't wait for a key.
-    $target = Join-Path $Destination 'exiftool'
-    Expand-Flat (Get-Engine 'exiftool') $target
-    Move-Item -LiteralPath (Join-Path $target 'exiftool(-k).exe') -Destination (Join-Path $target 'exiftool.exe') -Force
-    if (-not (Test-Path (Join-Path $target 'exiftool.exe'))) { throw 'exiftool.exe not found in the archive.' }
 }
 
 foreach ($folder in $RuntimeTo) {

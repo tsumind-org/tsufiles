@@ -1,4 +1,4 @@
-<!-- Merge order: shown before files merge into one PDF, video or image from the donut (RadialController, issue #268).
+<!-- Merge order: shown before files merge into one PDF or image from the donut (RadialController, issue #268).
      Merge starts the conversion in the order shown; Cancel or closing the window starts nothing. Pictures merged into
      one image (#645) also get their layout here, below the list. The smallest size still shows a whole row of cards
      under the hint, which runs longest in Arabic. -->

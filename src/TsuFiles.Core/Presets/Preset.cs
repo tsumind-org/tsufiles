@@ -111,9 +111,6 @@ public sealed class Preset
     /// <summary>Options used for office documents.</summary>
     public DocumentOptions Document { get; set; } = new();
 
-    /// <summary>Options used for video and audio.</summary>
-    public MediaOptions Media { get; set; } = new();
-
     /// <summary>Options used for archives (ZIP, 7Z, TAR ...).</summary>
     public ArchiveOptions Archive { get; set; } = new();
 
@@ -122,17 +119,6 @@ public sealed class Preset
 
     /// <summary>Options used when a DWG or DXF is written or drawn.</summary>
     public CadOptions Cad { get; set; } = new();
-
-    /// <summary>
-    /// "Metadata": the fields its window changes, on the conversion it starts; null for
-    /// every other preset. Only an engine that writes metadata and nothing else applies it
-    /// (<see cref="Conversion.ConversionEdge.Metadata"/>).
-    /// </summary>
-    public MetadataEdits? Metadata { get; set; }
-
-    /// <summary>The conversion changes the file's metadata (<see cref="Metadata"/>).</summary>
-    [JsonIgnore]
-    public bool EditsMetadata => Metadata is { IsEmpty: false };
 
     /// <summary>Where and how output files are written.</summary>
     public OutputRule Output { get; set; } = new();
@@ -153,30 +139,6 @@ public sealed class Preset
         && archive.Writable && archive.Id != Formats.FormatRegistry.Folder;
 
     /// <summary>
-    /// True if converting a <paramref name="sourceFormat"/> file saves every frame as a picture
-    /// (<see cref="MediaOptions.SaveEveryFrame"/>): the file is a video and the target one of
-    /// <see cref="MediaOptions.FrameTargets"/>. Other files, and other targets, convert as usual.
-    /// </summary>
-    public bool SavesFramesOf(string sourceFormat) =>
-        Media.SaveEveryFrame
-        && MediaOptions.FrameTargets.Contains(TargetFormat)
-        && Formats.FormatRegistry.FindById(sourceFormat)?.Category == Formats.FormatCategory.Video;
-
-    /// <summary>
-    /// True if converting a <paramref name="sourceFormat"/> file takes the video of a Live / Motion Photo instead of a
-    /// video of the still picture: the target is one of <see cref="MediaOptions.MotionPhotoTargets"/> and the source one
-    /// of <see cref="MediaOptions.MotionPhotoSources"/>, with <see cref="MediaOptions.ExtractMotionPhoto"/> on. Other
-    /// pictures (GIF, PNG, …) convert as usual.
-    /// </summary>
-    public bool ExtractsMotionOf(string sourceFormat) =>
-        MediaOptions.MotionPhotoTargets.Contains(TargetFormat)
-        && MediaOptions.MotionPhotoSources.Contains(sourceFormat)
-        && Media.ExtractMotionPhoto;
-
-
-
-
-    /// <summary>
     /// True if converting a <paramref name="sourceFormat"/> file recognizes its text first: asked for with
     /// <see cref="PdfOptions.Ocr"/> (a PDF or a picture into one of <see cref="PdfOptions.OcrTargets"/>), or a picture going
     /// into a target that is only useful as text (<see cref="PdfOptions.AutoOcrTargets"/>): a Word file that holds nothing
@@ -190,14 +152,6 @@ public sealed class Preset
     }
 
     /// <summary>
-    /// True for "Merge videos", "Merge audio" and "Video from images": every dropped file goes, in order, into one
-    /// video or audio file (<see cref="MediaOptions.JoinIntoOne"/>, <see cref="MediaOptions.Slideshow"/>).
-    /// </summary>
-    [JsonIgnore]
-    public bool JoinsIntoOneMedia =>
-        (Media.JoinIntoOne || Media.Slideshow) && MediaOptions.JoinTargets.Contains(TargetFormat);
-
-    /// <summary>
     /// True for "Merge images": every dropped picture goes, in order, into one image (<see cref="ImageOptions.JoinIntoOne"/>)
     /// of a picture format, or of the first picture's format for <see cref="BuiltInData.SameAsSource"/>.
     /// </summary>
@@ -205,17 +159,6 @@ public sealed class Preset
     public bool JoinsImages =>
         Image.JoinIntoOne
         && (TargetFormat == BuiltInData.SameAsSource || Formats.FormatRegistry.FindById(TargetFormat)?.Category == Formats.FormatCategory.Image);
-
-    /// <summary>
-    /// True if converting a <paramref name="sourceFormat"/> file cuts a clip of it (<see cref="MediaOptions.Clip"/>,
-    /// set by the clip window on the conversion it starts): the file is a video. Other files convert as usual.
-    /// </summary>
-    public bool CutsClipOf(string sourceFormat) =>
-        Media.Clip is { Parts.Count: > 0 } && Formats.FormatRegistry.FindById(sourceFormat)?.Category == Formats.FormatCategory.Video;
-
-    /// <summary>True for "Crop video" (<see cref="MediaOptions.CropFrame"/>): it works on videos only.</summary>
-    [JsonIgnore]
-    public bool CropsVideo => VideoCrop.Crops(Media.CropFrame);
 
     /// <summary>Creates a new random preset id.</summary>
     public static string NewId() => Guid.NewGuid().ToString("N")[..12];
@@ -259,11 +202,9 @@ public sealed class Preset
         Image = Image.Clone(),
         Pdf = Pdf.Clone(),
         Document = Document.Clone(),
-        Media = Media.Clone(),
         Archive = Archive.Clone(),
         Trace = Trace.Clone(),
         Cad = Cad.Clone(),
-        Metadata = Metadata?.Clone(),
         Output = Output.Clone(),
         Kind = Kind,
     };
@@ -819,7 +760,7 @@ public sealed class ImageOptions
     public static readonly double[] AnimationSpeeds = [0.25, 0.5, 0.75, 1, 1.5, 2, 4];
 
     /// <summary>
-    /// Plays an animation (GIF, WebP, APNG, MNG, AVIF; video → GIF or APNG) this many times as fast: 2 halves every frame
+    /// Plays an animation (GIF, WebP, APNG, MNG, AVIF) this many times as fast: 2 halves every frame
     /// delay, 0.5 doubles it. 1 (the default, also for presets saved before the option) leaves the timing as it is.
     /// </summary>
     public double AnimationSpeed { get; set; } = 1;
@@ -1165,254 +1106,6 @@ public sealed class DocumentOptions
     public bool LeaveOutPictures { get; set; }
 
     public DocumentOptions Clone() => (DocumentOptions)MemberwiseClone();
-}
-
-/// <summary>Trade-off between quality and file size for video and lossy audio.</summary>
-public enum MediaQuality
-{
-    /// <summary>Visually lossless, large files.</summary>
-    High,
-    /// <summary>Good quality at a reasonable size (default).</summary>
-    Balanced,
-    /// <summary>Small files for sharing, visible compression.</summary>
-    Small,
-}
-
-/// <summary>Video and audio options.</summary>
-public sealed class MediaOptions
-{
-    public MediaQuality Quality { get; set; } = MediaQuality.Balanced;
-
-    /// <summary>Largest output height in pixels (e.g. 720); 0 keeps the source size. Never upscales.</summary>
-    public int MaxHeight { get; set; }
-
-    /// <summary>
-    /// Keep each video under this many MB of 1,000,000 bytes (WhatsApp 16, Discord 10, email 18 …); 0 = no limit. Its
-    /// bitrate is capped at what its length allows, and it is encoded once more if it still misses (#553).
-    /// </summary>
-    public double MaxSizeMb { get; set; }
-
-    /// <summary>
-    /// Keep each video under this percentage (1–99) of the original file's size (#680); 0 = off. One of
-    /// <see cref="MaxSizeMb"/> and this is in use at a time.
-    /// </summary>
-    public int MaxSizePercent { get; set; }
-
-    /// <summary>Audio bitrate in kbit/s for lossy audio; 0 uses a good default for the format.</summary>
-    public int AudioBitrateKbps { get; set; }
-
-    /// <summary>Drop the audio track of a video.</summary>
-    public bool RemoveAudio { get; set; }
-
-    /// <summary>
-    /// "Crop video" (#830): the frame cut to a "width:height" ratio, centred, or to <see cref="VideoCrop.Auto"/> (the
-    /// picture inside black bars); empty keeps the whole frame. The video is encoded again, the sound copied.
-    /// </summary>
-    public string CropFrame { get; set; } = "";
-
-    /// <summary>Audio channels of an audio file: 0 keeps the source's, 1 mono, 2 stereo.</summary>
-    public int AudioChannels { get; set; }
-
-    /// <summary>Sample rate in Hz of a WAV file (8000 … 48000); 0 keeps the source's.</summary>
-    public int AudioSampleRate { get; set; }
-
-    /// <summary>How a WAV (or W64) file stores its samples.</summary>
-    public WavSampleFormat WavFormat { get; set; } = WavSampleFormat.Pcm16;
-
-    /// <summary>
-    /// Video codec for targets that can hold several (<see cref="MediaCodecs.VideoCodecsFor"/>); targets that can't
-    /// hold the chosen one use their usual codec.
-    /// </summary>
-    public VideoCodec VideoCodec { get; set; } = VideoCodec.Default;
-
-    /// <summary>Audio codec for targets that can hold several (<see cref="MediaCodecs.AudioCodecsFor"/>).</summary>
-    public AudioCodec AudioCodec { get; set; } = AudioCodec.Default;
-
-    /// <summary>
-    /// Encode H.264, HEVC and AV1 video with the graphics chip's encoder (NVENC, Quick Sync, AMF, VideoToolbox or VA-API;
-    /// AV1 only on recent chips and not on a Mac) when one works on this computer, else with x264 / x265 / SVT-AV1 as
-    /// usual. Much faster and lighter on power, a little larger at the same quality. Off by default (and for presets
-    /// saved before it existed), so results never change without the user asking for it.
-    /// </summary>
-    public bool HardwareEncoding { get; set; }
-
-    /// <summary>Picture formats a video's frames can be saved as (<see cref="SaveEveryFrame"/>).</summary>
-    public static readonly IReadOnlyList<string> FrameTargets = ["png", "jpg"];
-
-    /// <summary>
-    /// Video → PNG or JPG: save every frame as a picture, in a folder, instead of one still frame. Only for video
-    /// sources and a target in <see cref="FrameTargets"/> (<see cref="Preset.SavesFramesOf"/>).
-    /// </summary>
-    public bool SaveEveryFrame { get; set; }
-
-    /// <summary>Formats a Live / Motion Photo video can be taken into (<see cref="ExtractMotionPhoto"/>).</summary>
-    public static readonly IReadOnlyList<string> MotionPhotoTargets = ["mp4", "mov"];
-
-    /// <summary>
-    /// Photos that can hold a video (<see cref="ExtractMotionPhoto"/>): Android Motion Photos (JPEG with the video
-    /// appended, HEIC / AVIF with an <c>mpvd</c> box), iPhone Live Photos (a JPEG or HEIC with its MOV next to it).
-    /// </summary>
-    public static readonly IReadOnlyList<string> MotionPhotoSources = ["jpg", "heic", "avif"];
-
-    /// <summary>
-    /// MP4 / MOV: a Live / Motion Photo becomes its video (with sound) instead of a video of the still picture. Only
-    /// for sources in <see cref="MotionPhotoSources"/> (<see cref="Preset.ExtractsMotionOf"/>); a photo without a video
-    /// fails with <c>error.no_motion_photo</c>.
-    /// </summary>
-    public bool ExtractMotionPhoto { get; set; }
-
-    /// <summary>With <see cref="SaveEveryFrame"/>: extract every Nth frame (1 = every frame).</summary>
-    public int FrameInterval { get; set; } = 1;
-
-    /// <summary>
-    /// "Cut a clip": cut exactly at the chosen frames by encoding the clip again (with <see cref="Quality"/>,
-    /// <see cref="MaxHeight"/>, <see cref="VideoCodec"/>, …). Off by default: the streams are copied as they are, which
-    /// takes a moment and loses nothing, but the clip starts at the key frame before the chosen start.
-    /// </summary>
-    public bool ExactCut { get; set; }
-
-    /// <summary>
-    /// A clip of a video (<see cref="Preset.CutsClipOf"/>): its parts, their volume and speed, and its fades. Set by the
-    /// clip window on the conversion it starts, never on a saved preset.
-    /// </summary>
-    public ClipEdit? Clip { get; set; }
-
-    /// <summary>
-    /// Most pictures one video may become (<see cref="SaveEveryFrame"/>): about an hour at 30 fps, already more than
-    /// anyone looks through. A longer video needs a larger <see cref="FrameInterval"/>.
-    /// </summary>
-    public const long MaxFrames = 100_000;
-
-    /// <summary>Targets the dropped files can be joined into (<see cref="JoinIntoOne"/>, <see cref="Slideshow"/>).</summary>
-    public static readonly IReadOnlyList<string> JoinTargets = ["mp4", "m4a"];
-
-    /// <summary>
-    /// MP4 or M4A: every dropped video (or audio file) goes, in order and without gaps, into one file named after the
-    /// first. Clips that share codecs and picture size are copied; others are encoded to match the first.
-    /// </summary>
-    public bool JoinIntoOne { get; set; }
-
-    /// <summary>
-    /// MP4: the dropped pictures become one 1080p video, each shown for <see cref="SlideSeconds"/>, fitted in with
-    /// black bars.
-    /// </summary>
-    public bool Slideshow { get; set; }
-
-    /// <summary>
-    /// Most pictures one <see cref="Slideshow"/> takes: every picture is an FFmpeg input, held while the video is encoded.
-    /// </summary>
-    public const int MaxSlides = 300;
-
-    /// <summary>Shortest and longest time one picture of a <see cref="Slideshow"/> is shown, in seconds.</summary>
-    public const double MinSlideSeconds = 0.5, MaxSlideSeconds = 60;
-
-    /// <summary>With <see cref="Slideshow"/>: how long each picture is shown, in seconds.</summary>
-    public double SlideSeconds { get; set; } = 3;
-
-    /// <summary>With <see cref="Slideshow"/>: fade from one picture into the next instead of cutting.</summary>
-    public bool Crossfade { get; set; } = true;
-
-    /// <summary>With <see cref="Crossfade"/>: how long a fade takes, in seconds (at most half a picture's time).</summary>
-    public const double CrossfadeSeconds = 1;
-
-    /// <summary>
-    /// Audio target: copy the sound as it is when the target takes its codec (AAC from a phone video into M4A), with
-    /// no bitrate, channel or Small quality asking for an encode. Off: always encoded, as before the option existed.
-    /// </summary>
-    public bool CopyAudioWhenPossible { get; set; }
-
-    /// <summary>
-    /// Video and audio: drop the tags (title, artist, dates, location, camera, encoder) and chapters, copying the
-    /// streams as they are. Only when the file keeps its format.
-    /// </summary>
-    public bool RemoveMetadata { get; set; }
-
-    /// <summary><see cref="SlideSeconds"/> within its limits (a hand-edited preset file may hold anything).</summary>
-    [JsonIgnore]
-    public double SlideDuration => double.IsFinite(SlideSeconds) ? Math.Clamp(SlideSeconds, MinSlideSeconds, MaxSlideSeconds) : 3;
-
-    /// <summary>The fade between two pictures in seconds: 0 without <see cref="Crossfade"/>, never over half a picture's time.</summary>
-    [JsonIgnore]
-    public double FadeDuration => Crossfade ? Math.Min(CrossfadeSeconds, SlideDuration / 2) : 0;
-
-    public MediaOptions Clone()
-    {
-        var copy = (MediaOptions)MemberwiseClone();
-        copy.Clip = Clip?.Clone();
-        return copy;
-    }
-}
-
-/// <summary>Video codec of a video target. <see cref="Default"/> is the target's usual codec (H.264, VP9 for WebM, ...).</summary>
-public enum VideoCodec
-{
-    Default,
-    /// <summary>H.265 / HEVC (x265): about half the size of H.264 at the same quality.</summary>
-    Hevc,
-    /// <summary>AV1 (SVT-AV1, or libaom): smaller still, slower to encode.</summary>
-    Av1,
-}
-
-/// <summary>Audio codec of an audio target. <see cref="Default"/> is the target's usual codec (AAC for M4A, ...).</summary>
-public enum AudioCodec
-{
-    Default,
-    /// <summary>Apple Lossless in M4A / M4B.</summary>
-    Alac,
-}
-
-/// <summary>Which targets take which codecs besides their default one.</summary>
-public static class MediaCodecs
-{
-    /// <summary>The video codecs <paramref name="target"/> can be written with; only Default for most targets.</summary>
-    public static IReadOnlyList<VideoCodec> VideoCodecsFor(string target) => target switch
-    {
-        // AV1 in MP4 plays in browsers, Android and Windows; QuickTime (MOV) has no AV1 mapping.
-        "mp4" or "m4v" or "mkv" => [VideoCodec.Default, VideoCodec.Hevc, VideoCodec.Av1],
-        "mov" => [VideoCodec.Default, VideoCodec.Hevc],
-        // The WebM specification allows VP8, VP9 and AV1.
-        "webm" => [VideoCodec.Default, VideoCodec.Av1],
-        _ => [VideoCodec.Default],
-    };
-
-    /// <summary>The audio codecs <paramref name="target"/> can be written with; only Default for most targets.</summary>
-    public static IReadOnlyList<AudioCodec> AudioCodecsFor(string target) => target switch
-    {
-        "m4a" or "m4b" => [AudioCodec.Default, AudioCodec.Alac],
-        _ => [AudioCodec.Default],
-    };
-
-    /// <summary>The codec <paramref name="target"/> is written with: the chosen one if the target takes it, else Default.</summary>
-    public static VideoCodec Effective(string target, VideoCodec codec) =>
-        VideoCodecsFor(target).Contains(codec) ? codec : VideoCodec.Default;
-
-    /// <summary>Video targets whose usual codec is H.264 (the others have their container's own: VP9, MPEG-2, …).</summary>
-    public static IReadOnlySet<string> H264Targets { get; } = new HashSet<string> { "mp4", "m4v", "mov", "mkv", "flv", "ts", "m2ts", "3gp", "3g2" };
-
-    /// <summary>
-    /// True when <paramref name="target"/> with <paramref name="codec"/> is written as H.264, HEVC or AV1, the codecs
-    /// <see cref="MediaOptions.HardwareEncoding"/> applies to.
-    /// </summary>
-    public static bool TakesHardwareEncoding(string target, VideoCodec codec) => Effective(target, codec) switch
-    {
-        VideoCodec.Hevc or VideoCodec.Av1 => true,
-        VideoCodec.Default => H264Targets.Contains(target),
-        _ => false,
-    };
-
-    /// <summary>The codec <paramref name="target"/> is written with: the chosen one if the target takes it, else Default.</summary>
-    public static AudioCodec Effective(string target, AudioCodec codec) =>
-        AudioCodecsFor(target).Contains(codec) ? codec : AudioCodec.Default;
-}
-
-/// <summary>Sample format of a WAV file. 16-bit PCM is what every player reads (and was the only one before 1.6).</summary>
-public enum WavSampleFormat
-{
-    Pcm16,
-    Pcm8,
-    Pcm24,
-    Pcm32,
-    Float32,
 }
 
 /// <summary>How hard archives are compressed.</summary>

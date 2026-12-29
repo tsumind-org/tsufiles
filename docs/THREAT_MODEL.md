@@ -13,8 +13,8 @@
   repo, `docs/vi/PHAT-HANH.md`). Phân loại đầy đủ: `docs/vi/KIEN-TRUC-BAO-MAT.md` mục 1.
 - Ranh giới tin cậy: (1) nội dung tệp đầu vào, (2) mạng (GitHub Releases, nguồn tải engine), (3) tiến trình khác trên cùng máy (Explorer, trình duyệt, engine ngoài),
   (4) chuỗi cung ứng dựng/phát hành.
-- Ngoài phạm vi: kẻ tấn công đã có quyền quản trị/root trên máy người dùng; lỗi bên trong engine bên thứ ba (FFmpeg,
-  LibreOffice, ImageMagick, Tesseract...) ngoài việc cô lập và ghim băm chúng.
+- Ngoài phạm vi: kẻ tấn công đã có quyền quản trị/root trên máy người dùng; lỗi bên trong engine bên thứ ba (ImageMagick,
+  LibreOffice, Tesseract...) ngoài việc cô lập và ghim băm chúng.
 
 Ký hiệu STRIDE: **S** giả mạo, **T** sửa đổi, **R** chối bỏ, **I** lộ thông tin, **D** từ chối dịch vụ, **E** nâng quyền.
 
@@ -30,9 +30,8 @@ ngoài chạy tiến trình riêng.
 | T, E | Tệp dựng sẵn khai thác lỗi bộ đọc để chạy mã | Bộ đọc C# managed; fuzz đột biến (mục 4); engine ngoài là tiến trình riêng, không chạy trong tiến trình app |
 | T | Ghi tệp ra ngoài thư mục đích (zip slip, symlink) | `Engines/Archives/ArchiveSafety.cs` (chặn `..`, đường dẫn tuyệt đối, symlink, mục mã hoá, kiểm thuộc tính bằng fuzz) |
 | I | Tài liệu nhúng liên kết tới URL/tệp ngoài (SSRF, đọc tệp cục bộ) | `Office/LinkedContent.cs`; XML tắt DTD/resolver, giới hạn thực thể |
-| D | Bom giải nén, ảnh/mesh khổng lồ, vòng lặp vô hạn | Giới hạn số mục, dung lượng, số bản ghi (`LimitedStream`), kiểm dung lượng trống; mọi tác vụ hủy được; fuzz đo thời gian + cấp phát |
+| D | Bom giải nén, ảnh/mesh khổng lồ, vòng lặp vô hạn | Giới hạn số mục, dung lượng, số byte đọc ra (`UnpackLimit`, `BoundedXml`), kiểm dung lượng trống; mọi tác vụ hủy được; fuzz đo thời gian + cấp phát |
 | D | Tệp vài KB khai kích thước khổng lồ: ô ODS/ô gộp lặp cả trang tính, ô bảng trải hàng tỉ vị trí, thư mục lồng > 512 cấp, MOBI HUFF/CDIC tự tham chiếu, gói nén lại chép không đếm, ảnh khai triệu điểm ảnh mỗi cạnh, PDF lồng đệ quy | `OdsReader` (10 triệu ô, khoảng trắng 1.024), `OdsWriter` (ô gộp 10 triệu, 200 triệu vị trí), `HwpxWriter.PlaceCells`/`MarkdownWriter` (16.384 cột, 10 triệu vị trí), `ArchiveSafety` (512 cấp), `HuffCdic` (trần văn bản), `UnpackLimit.Copy/Read`, `MagickSecurity` (chỉ module định dạng app chuyển, tắt MSVG/PS/đọc PDF, trần điểm ảnh/bộ nhớ/đĩa), `PdfContentNesting` (nội dung trang), `PdfSharpGuard` (cấu trúc tệp: đối tượng lồng nhau, luồng nén, chuỗi `/Length`, cây trang; 256 cấp, Phase PS1). Chép từ bản vá dự án gốc 2.5.0 (GHSA-vcp3-99h4-v3wx, Phase SEC-UP); bản tới 26.12.1601 còn lỗi |
-| T | Tên tệp có xuống dòng chèn chỉ thị vào danh sách concat của FFmpeg (đọc tệp ngoài danh sách) | `MediaJoining.CanUseConcatList`: tên không an toàn ⇒ ghép bằng bộ lọc, không dùng danh sách (SEC-UP) |
 | T, E | Engine tải về bị tráo (chiếm nguồn tải) | SHA-256 ghim trong mã (`EngineDownloads`/`EngineInstaller`); tệp build ở repo `tsumind-org/tsufiles-assets` |
 | I | Lộ nội dung tệp | Không lệnh gọi mạng nào trong luồng chuyển đổi (`KIEN-TRUC-BAO-MAT.md` mục 4.2); tệp tạm trong thư mục tạm riêng, dọn khi xong |
 | R | - | Không áp dụng (ứng dụng một người dùng, cục bộ); lịch sử chuyển đổi chỉ để người dùng xem |
@@ -112,7 +111,7 @@ ADR-0014 bỏ máy chủ chia sẻ, lệnh `tsufiles share` và nút Lotus Share
   một tệp nguồn nhỏ, không phân tích dữ liệu không tin cậy (chỉ đọc tệp tiêu đề do chính app ghi và thuộc tính shell),
   không mạng. Giữ bằng C vì DLL nạp trong `explorer.exe` phải nhỏ, không phụ thuộc runtime. **Không thêm mã C/C++
   mới**; thay đổi lớn ở mô-đun này phải viết lại bằng Rust (`windows-rs`) hoặc C# AOT trước.
-- Engine bên thứ ba bằng C/C++ (FFmpeg, ImageMagick, LibreOffice, Tesseract...): không phải mã của dự án; cô lập
+- Engine bên thứ ba bằng C/C++ (ImageMagick, LibreOffice, Tesseract...): không phải mã của dự án; cô lập
   bằng tiến trình riêng/ghim băm (mục 2.1).
 
 ## 4. Fuzz bộ đọc định dạng tự viết

@@ -48,7 +48,7 @@ public class ElevationStateTests
 // The waits are generous: on a busy CI runner the background check can take seconds just to start.
 public class CatalogBackgroundCheckTests
 {
-    /// <summary>An engine whose check waits for the test, like FFmpeg answering <c>-version</c> slowly.</summary>
+    /// <summary>An engine whose check waits for the test, like a program answering <c>--version</c> slowly.</summary>
     private sealed class SlowEngine : IConverter
     {
         public ManualResetEventSlim Gate { get; } = new(false);

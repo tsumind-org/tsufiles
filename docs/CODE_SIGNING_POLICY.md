@@ -28,7 +28,7 @@ version tag `v<version>`:
 Third-party binaries bundled with the application (the .NET runtime, Avalonia, SkiaSharp, Magick.NET, PDFium and the
 other libraries listed in [THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md))
 are upstream files. They are listed in the CycloneDX SBOM attached to each release and are not signed as our own.
-Optional engines (LibreOffice, FFmpeg, Pandoc and others) are not part of the release: the application downloads them
+Optional engines (LibreOffice and Tesseract) are not part of the release: the application downloads them
 only when the user asks, from their official sources, and checks a pinned SHA-256 before use.
 
 ## Team roles

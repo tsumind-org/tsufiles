@@ -1,4 +1,4 @@
-// The order of a merge into one PDF (issue #268), one video or one image (#645): the files start sorted by name the way
+// The order of a merge into one PDF (issue #268) or one image (#645): the files start sorted by name the way
 // people count ("page 2" before "page 10"); the user can sort them by name or date, and move them, before the merge
 // starts. Moving a row changes only this copy of the selection. Pictures merged into one image also get their layout
 // here: one under another or side by side, the same width or their own sizes, the gap and the background.
