@@ -1,7 +1,6 @@
 // A copy of an optional engine the user already has (Settings → Engines → "Use my copy…") is found from the program
 // they picked, wins over TsuFiles's download, and is refused when its folder lacks a program the engine needs.
 
-using TsuFiles.Engines.Ebooks;
 using TsuFiles.Engines.Infrastructure;
 using TsuFiles.Engines.Office;
 

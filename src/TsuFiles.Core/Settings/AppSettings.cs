@@ -162,7 +162,7 @@ public sealed class AppSettings
     public List<string> EnginePriority { get; set; } =
     [
         "magick", "pdfium", "pdfsharp", "rhwp", "markdown", "spreadsheet", "ooxml", "docx-writer",
-        "pdf-text", "pdf-slides", "vector", "cad", "archive", "ebook",
+        "pdf-text", "pdf-slides", "vector", "cad", "archive",
         "wic", "libreoffice",
     ];
 

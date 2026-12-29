@@ -129,14 +129,6 @@ public static class FormatRegistry
         new("md", "Markdown", FormatCategory.Text, ["md", "markdown"]),
         new("html", "HTML", FormatCategory.Text, ["html", "htm", "xhtml"]),
 
-        // E-books
-        new("epub", "EPUB", FormatCategory.Ebook, ["epub"]),
-        new("mobi", "MOBI", FormatCategory.Ebook, ["mobi"], Writable: false),
-        new("azw3", "AZW3", FormatCategory.Ebook, ["azw3"], Writable: false),
-        new("azw", "AZW", FormatCategory.Ebook, ["azw"], Writable: false),
-        new("prc", "PRC", FormatCategory.Ebook, ["prc"], Writable: false),
-        new("fb2", "FB2", FormatCategory.Ebook, ["fb2"]),
-
         // Archives
         // ANSYS Workbench project archives use the ZIP container (issue #294).
         new("zip", "ZIP", FormatCategory.Archive, ["zip"]),

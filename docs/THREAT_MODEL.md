@@ -31,7 +31,7 @@ ngoài chạy tiến trình riêng.
 | T | Ghi tệp ra ngoài thư mục đích (zip slip, symlink) | `Engines/Archives/ArchiveSafety.cs` (chặn `..`, đường dẫn tuyệt đối, symlink, mục mã hoá, kiểm thuộc tính bằng fuzz) |
 | I | Tài liệu nhúng liên kết tới URL/tệp ngoài (SSRF, đọc tệp cục bộ) | `Office/LinkedContent.cs`; XML tắt DTD/resolver, giới hạn thực thể |
 | D | Bom giải nén, ảnh/mesh khổng lồ, vòng lặp vô hạn | Giới hạn số mục, dung lượng, số byte đọc ra (`UnpackLimit`, `BoundedXml`), kiểm dung lượng trống; mọi tác vụ hủy được; fuzz đo thời gian + cấp phát |
-| D | Tệp vài KB khai kích thước khổng lồ: ô ODS/ô gộp lặp cả trang tính, ô bảng trải hàng tỉ vị trí, thư mục lồng > 512 cấp, MOBI HUFF/CDIC tự tham chiếu, gói nén lại chép không đếm, ảnh khai triệu điểm ảnh mỗi cạnh, PDF lồng đệ quy | `OdsReader` (10 triệu ô, khoảng trắng 1.024), `OdsWriter` (ô gộp 10 triệu, 200 triệu vị trí), `HwpxWriter.PlaceCells`/`MarkdownWriter` (16.384 cột, 10 triệu vị trí), `ArchiveSafety` (512 cấp), `HuffCdic` (trần văn bản), `UnpackLimit.Copy/Read`, `MagickSecurity` (chỉ module định dạng app chuyển, tắt MSVG/PS/đọc PDF, trần điểm ảnh/bộ nhớ/đĩa), `PdfContentNesting` (nội dung trang), `PdfSharpGuard` (cấu trúc tệp: đối tượng lồng nhau, luồng nén, chuỗi `/Length`, cây trang; 256 cấp, Phase PS1). Chép từ bản vá dự án gốc 2.5.0 (GHSA-vcp3-99h4-v3wx, Phase SEC-UP); bản tới 26.12.1601 còn lỗi |
+| D | Tệp vài KB khai kích thước khổng lồ: ô ODS/ô gộp lặp cả trang tính, ô bảng trải hàng tỉ vị trí, thư mục lồng > 512 cấp, gói nén lại chép không đếm, ảnh khai triệu điểm ảnh mỗi cạnh, PDF lồng đệ quy | `OdsReader` (10 triệu ô, khoảng trắng 1.024), `OdsWriter` (ô gộp 10 triệu, 200 triệu vị trí), `HwpxWriter.PlaceCells`/`MarkdownWriter` (16.384 cột, 10 triệu vị trí), `ArchiveSafety` (512 cấp), `HuffCdic` (trần văn bản), `UnpackLimit.Copy/Read`, `MagickSecurity` (chỉ module định dạng app chuyển, tắt MSVG/PS/đọc PDF, trần điểm ảnh/bộ nhớ/đĩa), `PdfContentNesting` (nội dung trang), `PdfSharpGuard` (cấu trúc tệp: đối tượng lồng nhau, luồng nén, chuỗi `/Length`, cây trang; 256 cấp, Phase PS1). Chép từ bản vá dự án gốc 2.5.0 (GHSA-vcp3-99h4-v3wx, Phase SEC-UP); bản tới 26.12.1601 còn lỗi |
 | T, E | Engine tải về bị tráo (chiếm nguồn tải) | SHA-256 ghim trong mã (`EngineDownloads`/`EngineInstaller`); tệp build ở repo `tsumind-org/tsufiles-assets` |
 | I | Lộ nội dung tệp | Không lệnh gọi mạng nào trong luồng chuyển đổi (`KIEN-TRUC-BAO-MAT.md` mục 4.2); tệp tạm trong thư mục tạm riêng, dọn khi xong |
 | R | - | Không áp dụng (ứng dụng một người dùng, cục bộ); lịch sử chuyển đổi chỉ để người dùng xem |
@@ -124,7 +124,7 @@ dự án, lọc theo tên lớp nên mục tiêu mới tự vào workflow).
 
 | Bộ đọc | Mục tiêu fuzz |
 | --- | --- |
-| MOBI/PalmDOC/HUFF-CDIC, Palm database | Có (11/11/2026) |
+| MOBI/PalmDOC/HUFF-CDIC, Palm database | Bỏ cùng định dạng (TG8c, 30/12/2026) |
 | ICNS | Bỏ cùng định dạng (schema 83, 03/12/2026) |
 | Đường dẫn mục tệp nén (`ArchiveSafety`) | Kiểm thuộc tính (11/11/2026) |
 | STL, PLY, OBJ, GLB, 3MF, FBX | Bỏ cùng định dạng (schema 83, 03/12/2026) |

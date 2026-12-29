@@ -21,8 +21,8 @@
             ┌──────────────────────────── TsuFiles.Engines ────────────────────────────────────────┐
             │ Built in: Magick (images, RAW) · PdfSharp · Pdfium · PdfPig · Svg.Skia             │
             │ DocxWriter + PDF renderer (HWPX + rhwp) over DocumentReaders (DOCX,                │
-            │   XLSX, XLS, ODS, PPTX, PDF, HTML, EPUB, MOBI, FB2, Markdown) · Spreadsheets       │
-            │   · OOXML variants · E-books · CAD                                                 │
+            │   XLSX, XLS, ODS, PPTX, PDF, HTML, Markdown) · Spreadsheets                        │
+            │   · OOXML variants · CAD                                                           │
             │ Bundled: rhwp (draws the PDFs) · 7-Zip (archives) · Markdig                        │
             │ Optional: LibreOffice · Tesseract                                                  │
             └────────────────────────────────────────────────────────────────────────────────────┘

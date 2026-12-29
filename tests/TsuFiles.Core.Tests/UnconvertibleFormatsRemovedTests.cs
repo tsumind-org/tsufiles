@@ -31,14 +31,14 @@ public class UnconvertibleFormatsRemovedTests
     }
 
     [Fact]
-    public void The_removed_formats_are_unknown_and_the_main_text_and_ebook_formats_stay()
+    public void The_removed_formats_are_unknown_and_the_main_text_formats_stay()
     {
         foreach (var extension in Extensions)
         {
             Assert.Null(FormatRegistry.FindById(extension));
             Assert.Null(FormatRegistry.FindByExtension(extension));
         }
-        foreach (var id in new[] { "txt", "md", "html", "epub", "mobi", "azw3", "azw", "prc", "fb2" })
+        foreach (var id in new[] { "txt", "md", "html" })
             Assert.NotNull(FormatRegistry.FindById(id));
         Assert.All(BuiltInData.CreateProfiles(), p => Assert.DoesNotContain(p.Extensions, Extensions.Contains));
     }

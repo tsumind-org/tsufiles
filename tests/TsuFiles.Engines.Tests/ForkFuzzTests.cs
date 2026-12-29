@@ -14,7 +14,6 @@
 using System.IO.Compression;
 using System.Text;
 using TsuFiles.Engines.Archives;
-using TsuFiles.Engines.Ebooks;
 using TsuFiles.Tests.Fuzz;
 
 namespace TsuFiles.Engines.Tests;
@@ -38,35 +37,6 @@ public sealed partial class ForkFuzzTests : IDisposable
         var seed = PdfSignedLetterTests.Sample(_folder);
         Assert.NotNull(PdfSignedLetterTests.Stamped(seed));
         Fuzz(nameof(TsuFiles.Engines.Pdf.PdfStampedText), seed, data => PdfSignedLetterTests.Stamped(data));
-    }
-
-    [Fact]
-    public void PalmDoc_decompression_survives_random_input()
-    {
-        var seed = EbookBuilders.PalmDocCompress(Encoding.UTF8.GetBytes(string.Concat(Enumerable.Repeat("tsufiles fuzz ", 400))));
-        Fuzz(nameof(PalmDocCompression), seed, data => PalmDocCompression.Decompress(data));
-    }
-
-    [Fact]
-    public void Palm_database_survives_mutations()
-    {
-        var seed = EbookBuilders.PalmDb("fuzz", "BOOKMOBI", [new byte[64], Encoding.ASCII.GetBytes("record one"), new byte[300]]);
-        Fuzz(nameof(PalmDatabase), seed, data =>
-        {
-            var db = PalmDatabase.Open(data);
-            for (var i = 0; i < Math.Min(db.Count, 64); i++) _ = db.Record(i).Length;
-        });
-    }
-
-    [Theory]
-    [InlineData(1)]
-    [InlineData(2)]
-    [InlineData(17480)]
-    public void Mobi_reader_survives_mutations(int compression)
-    {
-        var seed = EbookBuilders.Mobi("<html><body><p>tsufiles <b>fuzz</b></p><mbp:pagebreak/><p>hai</p></body></html>", [],
-            new EbookBuilders.MobiOptions(Compression: compression));
-        FuzzFile("mobi", seed, path => MobiReader.ReadBook(path, _folder));
     }
 
     [Fact]
