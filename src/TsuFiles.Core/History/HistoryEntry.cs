@@ -67,8 +67,9 @@ public sealed class HistoryEntry
             Outputs = [.. job.Outputs],
             Failures = failures,
             // history.json isn't the place for a PDF password: a retry takes it from the preset again. No Retry for
-            // parts of a picture to hide, marks drawn on it or a background set behind it: a TsuFiles from before them would write the file as it is.
-            Preset = failures.Count > 0 && !job.Preset.Image.HidesAreas && !job.Preset.Image.HasAnnotations
+            // parts of a picture to hide or a background set behind it: a TsuFiles from before them would write the file
+            // as it is.
+            Preset = failures.Count > 0 && !job.Preset.Image.HidesAreas
                      && !job.Preset.Image.AddsBackdrop
                 ? job.Preset.Clone().WithoutPassword(mark: true)
                 : null,
@@ -94,7 +95,7 @@ public sealed class HistoryEntry
                 // A source left as it was ("Only if smaller" with "Replace the original") is the user's file, not a result.
                 if (!file.OriginalInTrash && string.Equals(Path.GetFullPath(output), Path.GetFullPath(file.SourcePath), Platform.FileSystemPaths.Comparison))
                     continue;
-                // An output folder (Extract), or a document whose pictures Pandoc wrote into "<name>_files" beside it
+                // An output folder, or a document whose pictures Pandoc wrote into "<name>_files" beside it
                 // (not one of the outputs): Undo only moves files, so the whole job gets none rather than half of it.
                 if (!File.Exists(output)
                     || Directory.Exists(Path.Combine(Path.GetDirectoryName(output)!, Path.GetFileNameWithoutExtension(output) + "_files")))

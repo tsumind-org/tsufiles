@@ -39,8 +39,7 @@ internal static class BrowserDrags
     public static bool MayOffer(IDataTransfer data) =>
         data.Formats.Any(f => f.Kind == DataFormatKind.Platform
                               && (BrowserDragFormats.FileGroupDescriptorW.Equals(f.Identifier, StringComparison.OrdinalIgnoreCase)
-                                  || BrowserDragContent.AddressFormatNames.Contains(f.Identifier, StringComparer.OrdinalIgnoreCase)))
-        || InlineSvg.Read(data.TryGetText()) is not null;
+                                  || BrowserDragContent.AddressFormatNames.Contains(f.Identifier, StringComparer.OrdinalIgnoreCase)));
 
     /// <summary>
     /// The files of a drag from a browser (or another app that holds them only in memory), standing as placeholders;

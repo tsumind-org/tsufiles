@@ -61,7 +61,7 @@ internal static partial class LinkedContent
             return StripPackage(input, workDirectory);
         if (Encoding.ASCII.GetString(head).StartsWith(@"{\rtf", StringComparison.Ordinal))
             return Write(input, workDirectory, StripRtf(File.ReadAllBytes(input)));
-        if (from is "fodt" or "fods" or "fodp" or "fodg")
+        if (from is "fodt" or "fods" or "fodp")
             return Write(input, workDirectory, StripOpenDocument(File.ReadAllBytes(input), entries: null));
         if (from == "html")
             return Write(input, workDirectory, StripHtml(File.ReadAllBytes(input), PagePictures(input, originalSource)));

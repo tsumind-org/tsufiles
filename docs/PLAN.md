@@ -1141,6 +1141,9 @@ Nghiệm thu: build 0 cảnh báo; test Core, App, Cli xanh; `dotnet format`, i1
       bỏ gói MimeKitLite, MsgReader, YamlDotNet, Tomlyn
 - [x] (29/12) Phần 2: xoá video, âm thanh, phụ đề, công cụ Siêu dữ liệu, ghi HEIC; bỏ FFmpeg, ExifTool và job CI `metadata (linux-x64)`. Đọc HEIC giữ nguyên, có test mẫu.
       Cài đặt cũ có các engine này được dọn ở schema 92
+- [x] (30/12) Phần 3: xoá tệp nén, CAD, sách điện tử, đồ hoạ vector (SVG, DXF, PLT, tô nét) và nhận thư mục trên vòng chọn; bỏ gói ACadSharp,
+      Svg.Skia (mã định hình chữ chép từ Svg.Skia vẫn dùng cho số trang và chữ mờ, giữ ghi công). 7-Zip còn trong gói, chỉ để mở bộ cài Tesseract
+      Khoảng trống test chấp nhận tới phần 4: ảnh PSD/XCF nhiều lớp, RAW, JPEG XL, netpbm (các định dạng này bị bỏ hẳn ở phần 4)
 - [ ] Xoá engine CAD, bản đồ, sách, phụ đề, media, nén, email, chữ ký P7M, dữ liệu, metadata, vector cùng test, gói NuGet, FFmpeg và ExifTool
 - [ ] Trang Công cụ chuyển đổi chỉ còn LibreOffice và Tesseract, bỏ danh sách xếp thứ tự bộ xử lý
 - [ ] Đo trước và sau: dòng mã, kích thước gói, thời gian CI; bộ mẫu PDF, scan, Word, Excel cho kết quả không đổi

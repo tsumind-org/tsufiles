@@ -28,10 +28,10 @@ ngoài chạy tiến trình riêng.
 | STRIDE | Mối đe dọa | Lớp phòng thủ (vị trí) |
 | --- | --- | --- |
 | T, E | Tệp dựng sẵn khai thác lỗi bộ đọc để chạy mã | Bộ đọc C# managed; fuzz đột biến (mục 4); engine ngoài là tiến trình riêng, không chạy trong tiến trình app |
-| T | Ghi tệp ra ngoài thư mục đích (zip slip, symlink) | `Engines/Archives/ArchiveSafety.cs` (chặn `..`, đường dẫn tuyệt đối, symlink, mục mã hoá, kiểm thuộc tính bằng fuzz) |
+| T | Ghi tệp ra ngoài thư mục đích (zip slip, symlink) | Không còn chuyển tệp nén (TG8c, 30/12/2026): không tính năng nào giải nén tệp của người dùng ra đĩa. 7-Zip và bộ giải nén engine chỉ mở gói TsuFiles tải về đã khớp SHA-256 |
 | I | Tài liệu nhúng liên kết tới URL/tệp ngoài (SSRF, đọc tệp cục bộ) | `Office/LinkedContent.cs`; XML tắt DTD/resolver, giới hạn thực thể |
 | D | Bom giải nén, ảnh/mesh khổng lồ, vòng lặp vô hạn | Giới hạn số mục, dung lượng, số byte đọc ra (`UnpackLimit`, `BoundedXml`), kiểm dung lượng trống; mọi tác vụ hủy được; fuzz đo thời gian + cấp phát |
-| D | Tệp vài KB khai kích thước khổng lồ: ô ODS/ô gộp lặp cả trang tính, ô bảng trải hàng tỉ vị trí, thư mục lồng > 512 cấp, gói nén lại chép không đếm, ảnh khai triệu điểm ảnh mỗi cạnh, PDF lồng đệ quy | `OdsReader` (10 triệu ô, khoảng trắng 1.024), `OdsWriter` (ô gộp 10 triệu, 200 triệu vị trí), `HwpxWriter.PlaceCells`/`MarkdownWriter` (16.384 cột, 10 triệu vị trí), `ArchiveSafety` (512 cấp), `HuffCdic` (trần văn bản), `UnpackLimit.Copy/Read`, `MagickSecurity` (chỉ module định dạng app chuyển, tắt MSVG/PS/đọc PDF, trần điểm ảnh/bộ nhớ/đĩa), `PdfContentNesting` (nội dung trang), `PdfSharpGuard` (cấu trúc tệp: đối tượng lồng nhau, luồng nén, chuỗi `/Length`, cây trang; 256 cấp, Phase PS1). Chép từ bản vá dự án gốc 2.5.0 (GHSA-vcp3-99h4-v3wx, Phase SEC-UP); bản tới 26.12.1601 còn lỗi |
+| D | Tệp vài KB khai kích thước khổng lồ: ô ODS/ô gộp lặp cả trang tính, ô bảng trải hàng tỉ vị trí, gói nén lại chép không đếm, ảnh khai triệu điểm ảnh mỗi cạnh, PDF lồng đệ quy | `OdsReader` (10 triệu ô, khoảng trắng 1.024), `OdsWriter` (ô gộp 10 triệu, 200 triệu vị trí), `HwpxWriter.PlaceCells`/`MarkdownWriter` (16.384 cột, 10 triệu vị trí), `UnpackLimit.Copy/Read`, `MagickSecurity` (chỉ module định dạng app chuyển, tắt MSVG/PS/đọc PDF, trần điểm ảnh/bộ nhớ/đĩa), `PdfContentNesting` (nội dung trang), `PdfSharpGuard` (cấu trúc tệp: đối tượng lồng nhau, luồng nén, chuỗi `/Length`, cây trang; 256 cấp, Phase PS1). Chép từ bản vá dự án gốc 2.5.0 (GHSA-vcp3-99h4-v3wx, Phase SEC-UP); bản tới 26.12.1601 còn lỗi |
 | T, E | Engine tải về bị tráo (chiếm nguồn tải) | SHA-256 ghim trong mã (`EngineDownloads`/`EngineInstaller`); tệp build ở repo `tsumind-org/tsufiles-assets` |
 | I | Lộ nội dung tệp | Không lệnh gọi mạng nào trong luồng chuyển đổi (`KIEN-TRUC-BAO-MAT.md` mục 4.2); tệp tạm trong thư mục tạm riêng, dọn khi xong |
 | R | - | Không áp dụng (ứng dụng một người dùng, cục bộ); lịch sử chuyển đổi chỉ để người dùng xem |
@@ -126,7 +126,7 @@ dự án, lọc theo tên lớp nên mục tiêu mới tự vào workflow).
 | --- | --- |
 | MOBI/PalmDOC/HUFF-CDIC, Palm database | Bỏ cùng định dạng (TG8c, 30/12/2026) |
 | ICNS | Bỏ cùng định dạng (schema 83, 03/12/2026) |
-| Đường dẫn mục tệp nén (`ArchiveSafety`) | Kiểm thuộc tính (11/11/2026) |
+| Đường dẫn mục tệp nén (`ArchiveSafety`) | Bỏ cùng định dạng (TG8c, 30/12/2026) |
 | STL, PLY, OBJ, GLB, 3MF, FBX | Bỏ cùng định dạng (schema 83, 03/12/2026) |
 | FIT (GPS) | Bỏ cùng định dạng (schema 84, 03/12/2026) |
 | ALZ, EGG | Bỏ cùng định dạng (schema 88, 04/12/2026) |
@@ -202,7 +202,7 @@ lý do và thời điểm xử lý. Tính năng mới chạm dữ liệu, mạng
 | --- | --- |
 | Cơ chế tiết kiệm (economy of mechanism) | Không máy chủ, không tài khoản, không telemetry; DLL menu Explorer nhỏ, không C runtime, không mạng (2.4); không nhận kết nối mạng nào (2.5) |
 | Mặc định an toàn (fail-safe defaults) | Không tải theo địa chỉ kéo thả (2.3); giá trị lạ của biến môi trường về mặc định (2.6); chữ ký cập nhật sai thì không cài (2.2); dữ liệu không đọc được thì dùng mặc định và giữ tệp hỏng để xem |
-| Kiểm tra mọi truy cập (complete mediation) | Mọi URL mở ra ngoài qua một chỗ `ExternalLinks` + danh sách trắng (2.8); mọi đường dẫn giải nén qua `ArchiveSafety` |
+| Kiểm tra mọi truy cập (complete mediation) | Mọi URL mở ra ngoài qua một chỗ `ExternalLinks` + danh sách trắng (2.8) |
 | Thiết kế mở (open design) | Mã nguồn công khai; an toàn dựa vào khoá ký (ngoài repo) và thuật toán chuẩn (ECDSA P-256, SHA-256, AES-256), không dựa vào giấu cách làm |
 | Tách đặc quyền (separation of privilege) | Bản phát hành cần cả hai: CI dựng từ thẻ trên `main` (mã vào `main` qua PR, CODEOWNERS cho vùng nhạy cảm) và chữ ký `SHA256SUMS` bằng khoá chỉ chủ dự án giữ, ký ngoài CI; ứng dụng chỉ cài bản có chữ ký đúng (2.2, 2.7) |
 | Đặc quyền tối thiểu (least privilege) | Cài theo người dùng là mặc định, chỉ xin quyền quản trị khi người dùng chọn cài cho cả máy; tiến trình nâng quyền không ghi vào thư mục người dùng ghi được (2.2, 2.4); workflow `permissions` tối thiểu (2.7) |
@@ -214,7 +214,7 @@ lý do và thời điểm xử lý. Tính năng mới chạm dữ liệu, mạng
 | Lớp lỗi (CWE) | Chặn bằng |
 | --- | --- |
 | Lỗi an toàn bộ nhớ (CWE-787, CWE-125) | Bộ đọc định dạng viết bằng C# managed; mã C duy nhất (menu Explorer) không đọc nội dung tệp (mục 3); fuzz bộ đọc tự viết (mục 4) |
-| Duyệt đường dẫn, zip slip, liên kết (CWE-22, CWE-59) | `ArchiveSafety` chặn `..`, đường dẫn tuyệt đối, symlink; Setup nâng quyền không ghi `%TEMP%` người dùng (2.4) |
+| Duyệt đường dẫn, zip slip, liên kết (CWE-22, CWE-59) | Không giải nén tệp của người dùng ra đĩa; Setup nâng quyền không ghi `%TEMP%` người dùng (2.4) |
 | XXE, thực thể XML (CWE-611, CWE-776) | XML tắt DTD/resolver, giới hạn thực thể (2.1) |
 | SSRF (CWE-918) | Chỉ http/https, kiểm IP từng bước chuyển hướng, cấm mạng nội bộ (2.3) |
 | Cạn tài nguyên (CWE-400, CWE-409) | Giới hạn số mục/dung lượng/số bản ghi, kiểm dung lượng trống, tác vụ hủy được, fuzz đo thời gian và cấp phát (2.1) |

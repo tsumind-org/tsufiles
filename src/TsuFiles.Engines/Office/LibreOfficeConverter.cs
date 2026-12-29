@@ -1,8 +1,7 @@
 // Office documents via LibreOffice in headless mode (MPL-2.0): the optional fallback for formats the built-in engines
 // don't handle (DOC, XLS, PPT, OpenDocument, ...) and the only reader of rarer ones: Works / WPS, WordPerfect, Lotus
 // Word Pro, AbiWord, Apple Pages / Numbers / Keynote, StarOffice, WPS Office, ClarisWorks / AppleWorks, MacWrite, T602,
-// Pocket Word, flat OpenDocument, Publisher, CorelDRAW, Visio, CGM. It also writes the OpenDocument templates, FODT,
-// XLT and EMF / WMF, and turns SVG into EMF / WMF / ODG and a PDF page into SVG.
+// Pocket Word, flat OpenDocument. It also writes the OpenDocument templates, FODT and XLT.
 // Uses a selected installation, TsuFiles's downloaded copy, or the system installation.
 //
 // Gotchas handled here:
@@ -23,8 +22,6 @@
 
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
-using PdfSharp.Pdf;
-using PdfSharp.Pdf.IO;
 using TsuFiles.Core.Conversion;
 using TsuFiles.Core.Formats;
 using TsuFiles.Engines.Infrastructure;
@@ -32,7 +29,7 @@ using TsuFiles.Engines.Pdf;
 
 namespace TsuFiles.Engines.Office;
 
-/// <summary>Word processor, spreadsheet, presentation and drawing conversions through LibreOffice.</summary>
+/// <summary>Word processor, spreadsheet and presentation conversions through LibreOffice.</summary>
 public sealed class LibreOfficeConverter : IConverter
 {
     private const int Workers = 2;
@@ -52,24 +49,10 @@ public sealed class LibreOfficeConverter : IConverter
     private static readonly string[] WriterImport = ["dot", "wps", "wpd", "lwp", "abw", "pages", "sdw", "cwk", "mcw", "602", "psw"];
     private static readonly string[] CalcImport = ["et", "numbers", "sdc", "fods"];
 
-    /// <summary>"sda" also covers .sdd: StarDraw files (.sda) open in Draw, StarImpress files (.sdd) in Impress.</summary>
-    private static readonly string[] ImpressImport = ["key", "dps", "sda", "fodp"];
-
-    /// <summary>CGM opens in Impress but is a drawing: exported like one (PDF, ODG, SVG, PNG, EMF, WMF).</summary>
-    private static readonly string[] ImpressGraphics = ["cgm"];
-    private static readonly string[] Draw = ["pub", "cdr", "vsd", "odg", "fodg", "emf", "wmf"];
-
-    /// <summary>What a drawing is exported as. SVG, PNG, EMF and WMF hold the first page.</summary>
-    private static readonly string[] DrawTargets = ["pdf", "odg", "svg", "png", "emf", "wmf"];
-
-    /// <summary>
-    /// Opened in Draw although another engine reads them better: SVG (only → EMF / WMF / ODG; the vector engine draws it
-    /// to PDF and images) and PDF (only → SVG / ODG; one page for SVG, see <see cref="FirstPage"/>).
-    /// </summary>
-    private static readonly string[] DrawOnlyFor = ["svg", "pdf"];
+    private static readonly string[] ImpressImport = ["key", "dps", "fodp"];
 
     /// <summary>Outputs for which LibreOffice lays out document text rather than preserving it for a later editor.</summary>
-    private static readonly HashSet<string> RenderedTargets = ["pdf", "png", "svg", "emf", "wmf"];
+    private static readonly HashSet<string> RenderedTargets = ["pdf"];
 
     private readonly EngineEnvironment _env;
     private readonly ILogger _logger;
@@ -114,7 +97,7 @@ public sealed class LibreOfficeConverter : IConverter
         try
         {
             progress?.Report(0.1);
-            var input = step.From == "pdf" && step.To == "svg" ? FirstPage(step) : step.InputPath;
+            var input = step.InputPath;
             if (LinkedContent.Strip(input, step.From, step.WorkDirectory, step.OriginalSourcePath) is { } unlinked)
             {
                 _logger.LogInformation("{File}: links to content outside the document were taken out of the copy for LibreOffice", step.InputPath);
@@ -124,7 +107,7 @@ public sealed class LibreOfficeConverter : IConverter
             if (RenderedTargets.Contains(step.To) && DocxNoteMarks.Reads(step.From)
                 && DocxNoteMarks.Prepare(input, step.WorkDirectory) is { } numbered)
                 input = numbered;
-            var filter = FilterFor(step.From, step.To, step.Preset.Document.PdfA, FormatRegistry.ExtensionOf(step.InputPath));
+            var filter = FilterFor(step.From, step.To, step.Preset.Document.PdfA);
             var (produced, result) = await ConvertOnceAsync(soffice, slot, filter, step.WorkDirectory, input, progress, cancellationToken);
             if (produced is null && Repack(input, step.WorkDirectory) is { } repacked)
             {
@@ -179,7 +162,7 @@ public sealed class LibreOfficeConverter : IConverter
     /// </summary>
     internal static int RemoveEmptySpreadsheetPages(ConversionStep step, string path) =>
         step.To == "pdf" && !step.Preset.Document.PdfA
-        && FamilyOf(step.From, FormatRegistry.ExtensionOf(step.InputPath)) == "calc"
+        && FamilyOf(step.From) == "calc"
             ? PdfBlankPages.Remove(path) : 0;
 
     /// <summary>Runs LibreOffice into a fresh folder; returns the file it wrote (null if none) and how it ended.</summary>
@@ -245,25 +228,6 @@ public sealed class LibreOfficeConverter : IConverter
             _logger.LogInformation("{File}: could not repack the ZIP container: {Message}", input, e.Message);
             return null;
         }
-    }
-
-    /// <summary>
-    /// The first page of the preset's page range as a PDF of its own: Draw's SVG export writes every page of a PDF on
-    /// top of each other, so it gets one page (like the other drawings, whose SVG holds the first page).
-    /// </summary>
-    private static string FirstPage(ConversionStep step)
-    {
-        using var source = PdfSharpConverter.Open(step.InputPath, PdfDocumentOpenMode.Import);
-        var pages = PageRange.Parse(step.Preset.Pdf.PageRange, source.PageCount);
-        if (pages.Count == 0)
-            throw new InvalidOperationException("The PDF has no pages in the selected range.");
-        using var single = new PdfDocument();
-        single.AddPage(source.Pages[pages[0]]);
-        var folder = Path.Combine(step.WorkDirectory, "lo-page-" + Guid.NewGuid().ToString("N")[..8]);
-        Directory.CreateDirectory(folder);
-        var path = Path.Combine(folder, FormatRegistry.NameWithoutExtension(step.InputPath) + ".pdf");
-        single.Save(path);
-        return path;
     }
 
     /// <summary>
@@ -361,10 +325,9 @@ public sealed class LibreOfficeConverter : IConverter
     }
 
     /// <summary>Maps a target format to a LibreOffice <c>--convert-to</c> filter specification.</summary>
-    /// <param name="extension">Extension of the input file, for format ids that cover files of two applications.</param>
-    internal static string FilterFor(string from, string to, bool pdfA, string? extension = null)
+    internal static string FilterFor(string from, string to, bool pdfA)
     {
-        var family = FamilyOf(from, extension);
+        var family = FamilyOf(from);
         return to switch
         {
             // PDF/A-2b via the JSON filter options syntax (LibreOffice 7.4+).
@@ -389,26 +352,18 @@ public sealed class LibreOfficeConverter : IConverter
             "ppt" => "ppt:MS PowerPoint 97",
             "odp" => "odp",
             "otp" => "otp:impress8_template",
-            "odg" when family == "impress" => "odg:impress8_draw",
-            "odg" => "odg:draw8",
-            "svg" => $"svg:{family}_svg_Export",
-            "png" => $"png:{family}_png_Export",
-            "emf" => $"emf:{family}_emf_Export",
-            "wmf" => $"wmf:{family}_wmf_Export",
             _ => to,
         };
     }
 
-    /// <summary>The LibreOffice application that opens a format: writer, calc, impress or draw.</summary>
-    private static string FamilyOf(string from, string? extension)
+    /// <summary>The LibreOffice application that opens a format: writer, calc or impress.</summary>
+    private static string FamilyOf(string from)
     {
-        if (from == "sda")
-            return string.Equals(extension, "sda", StringComparison.OrdinalIgnoreCase) ? "draw" : "impress";
         if (Calc.Contains(from) || CalcImport.Contains(from))
             return "calc";
-        if (Impress.Contains(from) || ImpressImport.Contains(from) || ImpressGraphics.Contains(from))
+        if (Impress.Contains(from) || ImpressImport.Contains(from))
             return "impress";
-        return Draw.Contains(from) || DrawOnlyFor.Contains(from) ? "draw" : "writer";
+        return "writer";
     }
 
     /// <param name="slides">Presentations → PDF should go through LibreOffice (<see cref="EngineEnvironment.LibreOfficeForSlides"/>).</param>
@@ -422,9 +377,7 @@ public sealed class LibreOfficeConverter : IConverter
             foreach (var s in sources)
                 foreach (var t in targets)
                     if (s != t)
-                        // An image that reached a drawing or a PDF would come back as a picture inside the SVG:
-                        // images are traced instead.
-                        edges.Add(new ConversionEdge(s, t, cost, NotForImageSources: t == "svg"));
+                        edges.Add(new ConversionEdge(s, t, cost));
         }
 
         // LibreOffice is the fallback: its costs make the built-in engines win wherever they can do the job
@@ -449,9 +402,6 @@ public sealed class LibreOfficeConverter : IConverter
         Add(WriterImport, [.. Writer, "pdf", "txt", "html"], Fallback);
         Add(CalcImport, [.. Calc, "pdf", "html"], Fallback);
         Add(ImpressImport, [.. Impress, "pdf"], Fallback);
-        Add([.. ImpressGraphics, .. Draw], DrawTargets, Fallback);
-        Add(["svg"], ["odg", "emf", "wmf"], Fallback);
-        Add(["pdf"], ["svg", "odg"], Fallback);
         return edges;
     }
 

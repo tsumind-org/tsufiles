@@ -46,14 +46,13 @@ SOFTWARE.
 | PDFtoImage | MIT | https://github.com/sungaila/PDFtoImage |
 | PDFium (bblanchon.PDFium) | BSD-3-Clause / Apache-2.0 | https://pdfium.googlesource.com/pdfium |
 | SkiaSharp | MIT | https://github.com/mono/SkiaSharp |
-| Svg.Skia (incl. Svg, ShimSkiaSharp, ExCSS; text shaping in `TsuFiles.Engines/Vector/OutlinedTextPlayback.cs` adapted from it) | MIT | https://github.com/wieslawsoltes/Svg.Skia |
+| Svg.Skia (source only: text shaping in `TsuFiles.Engines/Vector/GlyphOutlines.cs` is adapted from it) | MIT | https://github.com/wieslawsoltes/Svg.Skia |
 | HarfBuzzSharp | MIT | https://github.com/mono/SkiaSharp |
-| SharpCompress (zstd decompression for engine downloads; RAR, 7z and TAR comics) | MIT | https://github.com/adamhathcock/sharpcompress |
+| SharpCompress (zstd decompression for engine downloads, LZMA in Setup) | MIT | https://github.com/adamhathcock/sharpcompress |
 | Markdig | BSD-2-Clause | https://github.com/xoofx/markdig |
 | ExcelNumberFormat | MIT | https://github.com/andersnm/ExcelNumberFormat |
 | ExcelDataReader | MIT | https://github.com/ExcelDataReader/ExcelDataReader |
 | PdfPig (PDF text, layout and pictures) | Apache-2.0 | https://github.com/UglyToad/PdfPig |
-| ACadSharp (DWG/DXF reading and writing; includes CSMath and CSUtilities) | MIT, Copyright (c) Albert Domenech | https://github.com/DomCR/ACadSharp |
 | AngleSharp | MIT | https://github.com/AngleSharp/AngleSharp |
 | pypandoc-hwpx (Pandoc AST mapping and package layout in `TsuFiles.Engines/Hwp/Hwpx`, incl. the `blank.hwpx` reference document) | MIT, Copyright (c) 2024 pypandoc-hwpx Contributors | https://github.com/msjang/pypandoc-hwpx |
 | BouncyCastle.Cryptography (signature check of downloads and updates) | MIT | https://github.com/bcgit/bc-csharp |
@@ -84,8 +83,8 @@ license; its `LICENSE` is next to them (`engines/rhwp`). Windows x64 and macOS u
 
 7-Zip is Copyright (C) 1999-2026 Igor Pavlov; its `License.txt` is installed next to it (`engines/7zip`). The RAR
 decompression code in `7z.dll` is under the unRAR license restriction: it may be used to unpack RAR archives, but not
-to develop a RAR (WinRAR) compatible archiver or to re-create the RAR compression algorithm. TsuFiles only reads RAR
-files. Source code: https://github.com/ip7z/7zip.
+to develop a RAR (WinRAR) compatible archiver or to re-create the RAR compression algorithm. TsuFiles uses 7-Zip
+only to open the Tesseract installer. Source code: https://github.com/ip7z/7zip.
 
 Downloaded from their official release pages when the user chooses to install them
 (pinned in `src/TsuFiles.Engines/Infrastructure/engines.json`):

@@ -2,8 +2,6 @@
 
 using Microsoft.Extensions.Logging;
 using TsuFiles.Core.Conversion;
-using TsuFiles.Engines.Archives;
-using TsuFiles.Engines.Cad;
 using TsuFiles.Engines.Hwp;
 using TsuFiles.Engines.Hwp.Hwpx;
 using TsuFiles.Engines.Infrastructure;
@@ -12,7 +10,6 @@ using TsuFiles.Engines.Ocr;
 using TsuFiles.Engines.Office;
 using TsuFiles.Engines.Pdf;
 using TsuFiles.Engines.Text;
-using TsuFiles.Engines.Vector;
 using TsuFiles.Engines.Wic;
 
 namespace TsuFiles.Engines;
@@ -38,14 +35,11 @@ public static class EngineRegistry
         new MarkdownConverter(),
         new SpreadsheetConverter(),
         new OoxmlConverter(),
-        new ArchiveConverter(),
-        new VectorConverter(),
         new DocxWriterConverter(),
         new PdfTextConverter(),
         new PdfSlidesConverter(),
         new PdfTablesConverter(),
         new WicImageConverter(),
-        new CadConverter(),
         new TesseractConverter(),
         new MicrosoftOfficeConverter(),
         new LibreOfficeConverter(env, loggers?.CreateLogger<LibreOfficeConverter>()),
@@ -58,8 +52,4 @@ public static class EngineRegistry
     /// <summary>Finds the engine that writes several pages into one multi-page TIFF.</summary>
     public static ITiffMerger? FindTiffMerger(IEnumerable<IConverter> converters) =>
         converters.OfType<ITiffMerger>().FirstOrDefault();
-
-    /// <summary>Finds the engine that packs several files into one archive ("Compress into one archive").</summary>
-    public static IFileCombiner? FindFileCombiner(IEnumerable<IConverter> converters) =>
-        converters.OfType<IFileCombiner>().FirstOrDefault();
 }

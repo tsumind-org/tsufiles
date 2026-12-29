@@ -29,7 +29,7 @@ public sealed class PdfSharpConverter : IConverter, IPdfMerger, IPdfFinisher, II
 
     public IReadOnlyList<ConversionEdge> Edges { get; } =
     [
-        .. ImageEncoder.Sources.Select(source => new ConversionEdge(source, "pdf")),
+        .. ImageEncoder.Readable.Select(source => new ConversionEdge(source, "pdf")),
         new("pdf", "pdf"),
     ];
 

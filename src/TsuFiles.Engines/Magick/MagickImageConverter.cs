@@ -8,8 +8,7 @@ namespace TsuFiles.Engines.Magick;
 
 /// <summary>
 /// Converts between PNG, JPG, WEBP, TIFF, BMP, GIF, ICO, AVIF, JPEG XL, JPEG 2000, PSD/PSB, TGA, PPM, APNG, MNG, QOI,
-/// DDS, PCX, CUR, XPM, XBM, WBMP, PAM, PFM, SGI, Sun Raster and MIFF, and reads HEIC, XCF, camera RAW, DICOM,
-/// Photo CD, OpenEXR, Radiance HDR, FITS and (on Windows) EMF/WMF.
+/// DDS, PCX, CUR, XPM, XBM, WBMP, PAM, PFM, SGI, Sun Raster and MIFF, and reads HEIC, XCF, camera RAW, OpenEXR and Radiance HDR.
 /// </summary>
 public sealed class MagickImageConverter : IConverter, ITiffMerger, IImageTransformer, IImageJoiner
 {
@@ -20,7 +19,7 @@ public sealed class MagickImageConverter : IConverter, ITiffMerger, IImageTransf
     public bool Transforms(string from, string to) => true;
 
     public IReadOnlyList<ConversionEdge> Edges { get; } =
-        (from source in ImageEncoder.Sources
+        (from source in ImageEncoder.Readable
          from target in ImageEncoder.Writable
          select ImageEncoder.Edge(source, target)).ToList();
 
@@ -66,7 +65,7 @@ public sealed class MagickImageConverter : IConverter, ITiffMerger, IImageTransf
             pages.Write(outputPath, MagickFormat.Tiff);
         }, cancellationToken);
 
-    public bool CanRead(string format) => ImageEncoder.Sources.Contains(format);
+    public bool CanRead(string format) => ImageEncoder.Readable.Contains(format);
 
     public bool CanWrite(string format) => ImageEncoder.Writable.Contains(format);
 

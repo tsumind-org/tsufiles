@@ -1,4 +1,4 @@
-// CRC-32 (IEEE 802.3, as in ZIP, gzip and lzip) for checking what TsuFiles's own archive readers unpack.
+// CRC-32 (IEEE 802.3, as in ZIP and PNG): the checksums of the chunks TsuFiles writes in animated PNGs.
 
 namespace TsuFiles.Engines.Archives;
 

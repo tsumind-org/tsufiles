@@ -29,7 +29,7 @@ public sealed partial class WatchFoldersPageViewModel : ObservableObject, IDispo
         _service = service;
         _loc = loc;
         _conversions = conversions;
-        Presets = store.Presets.Where(p => p.IsConversion).Select(p => new Choice<string>(p.Id, loc.DisplayName(p), FormatLabels.NameOf(loc, p.TargetFormat))).ToList();
+        Presets = store.Presets.Where(p => p.IsConversion).Select(p => new Choice<string>(p.Id, loc.DisplayName(p), FormatLabels.NameOf(p.TargetFormat))).ToList();
         OriginalsChoices =
         [
             new Choice<AfterConversion>(AfterConversion.Keep, loc["watch.originals_keep"]),
@@ -106,7 +106,6 @@ public sealed partial class WatchFoldersPageViewModel : ObservableObject, IDispo
     private static string TargetExtension(Preset preset, string source) => preset.TargetFormat switch
     {
         BuiltInData.SameAsSource => FormatRegistry.ExtensionOf(source),
-        FormatRegistry.Folder => "",
         var id => FormatRegistry.FindById(id)?.PrimaryExtension ?? id,
     };
 

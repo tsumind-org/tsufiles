@@ -248,7 +248,7 @@ public partial class UserDataStoreTests
         var store = new UserDataStore(dir.Path);
         store.Load();
 
-        Assert.Equal(["magick", "markdown", "spreadsheet", "ooxml", "docx-writer", "pdf-text", "pdf-slides", "vector", "cad", "archive", "wic", "libreoffice"], store.Settings.EnginePriority);
+        Assert.Equal(["magick", "markdown", "spreadsheet", "ooxml", "docx-writer", "pdf-text", "pdf-slides", "wic", "libreoffice"], store.Settings.EnginePriority);
         Assert.Equal(AppSettings.CurrentSchemaVersion, store.Settings.SchemaVersion);
     }
 
@@ -276,7 +276,7 @@ public partial class UserDataStoreTests
         var store = new UserDataStore(dir.Path);
         store.Load();
 
-        // Not near the top: the HWPX writer stays among the ranks that win ties.
+        // Not near the top: the HWPX writer stays among the ranks that win ties (see EbookTests).
         Assert.Equal(["magick", "pdfium", "wic", "libreoffice"], store.Settings.EnginePriority);
         Assert.Equal(AppSettings.CurrentSchemaVersion, store.Settings.SchemaVersion);
     }

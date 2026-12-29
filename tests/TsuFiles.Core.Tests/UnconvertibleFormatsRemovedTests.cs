@@ -7,7 +7,7 @@ namespace TsuFiles.Core.Tests;
 
 /// <summary>
 /// Settings schema 89 (Phase TG4 G4f): the markup languages only Pandoc read and the e-books only calibre read have had no
-/// engine since phiếu TG1; they are no formats of TsuFiles any more. Markdown, HTML, TXT, EPUB, MOBI, AZW3 and FB2 stay.
+/// engine since phiếu TG1; they are no formats of TsuFiles any more. Markdown, HTML and TXT stay.
 /// </summary>
 public class UnconvertibleFormatsRemovedTests
 {

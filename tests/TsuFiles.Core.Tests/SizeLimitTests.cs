@@ -98,36 +98,6 @@ public class SizeLimitTests
         Assert.Equal(under, file.HasNotice);
     }
 
-    [Theory]
-    [InlineData(1)]
-    [InlineData(2)]
-    public async Task Under_save_as_zip_the_pictures_are_measured_not_the_zip(int pictures)
-    {
-        using var dir = new TempDir();
-        var photo = dir.File("photo.jpg");
-        var big = new string('a', 5_000); // packs into a ZIP far under 4,000 bytes
-        var converter = new FakeConverter("magick", new ConversionEdge("jpg", "png")) { OutputsPerInput = pictures, Content = _ => big };
-        await using var queue = new JobQueue(new ConverterCatalog([converter]));
-        var preset = new Preset { TargetFormat = "png", Image = { MinSizeMb = 0.004 }, Output = { ZipResult = true } };
-
-        var fits = new ConversionJob([photo], preset, "PNG");
-        await queue.RunAsync(fits);
-
-        var zip = Assert.Single(fits.Files[0].Outputs);
-        Assert.EndsWith(".zip", zip);
-        Assert.True(new FileInfo(zip).Length < 4_000);
-        Assert.False(fits.Files[0].UnderMinimumSize);
-
-        // One picture short (the last one) is enough for the notice.
-        converter.Content = i => i == pictures - 1 ? "short" : big;
-        preset.Output.FileNamePattern = "{name}_2";
-        var shortJob = new ConversionJob([photo], preset, "PNG");
-        await queue.RunAsync(shortJob);
-
-        Assert.Equal(FileState.Done, shortJob.Files[0].State);
-        Assert.True(shortJob.Files[0].UnderMinimumSize);
-    }
-
     [Fact]
     public async Task One_page_under_the_minimum_is_enough_for_the_notice()
     {

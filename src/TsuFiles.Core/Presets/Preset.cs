@@ -48,14 +48,6 @@ public class LenientEnumJsonConverter<TEnum> : JsonConverter<TEnum> where TEnum 
         writer.WriteStringValue(value.ToString());
 }
 
-/// <summary>
-/// An unknown mark kind (a newer TsuFiles's) is read as <see cref="AnnotationKind.Unknown"/>: never drawn.
-/// </summary>
-public sealed class AnnotationKindJsonConverter : LenientEnumJsonConverter<AnnotationKind>
-{
-    protected override AnnotationKind Unknown => AnnotationKind.Unknown;
-}
-
 /// <summary>An unknown kind is never run as a conversion.</summary>
 public sealed class PresetKindJsonConverter : LenientEnumJsonConverter<PresetKind>
 {
@@ -111,15 +103,6 @@ public sealed class Preset
     /// <summary>Options used for office documents.</summary>
     public DocumentOptions Document { get; set; } = new();
 
-    /// <summary>Options used for archives (ZIP, 7Z, TAR ...).</summary>
-    public ArchiveOptions Archive { get; set; } = new();
-
-    /// <summary>Options used when a raster image is traced into vector shapes (PNG → SVG, DXF ...).</summary>
-    public TracingOptions Trace { get; set; } = new();
-
-    /// <summary>Options used when a DWG or DXF is written or drawn.</summary>
-    public CadOptions Cad { get; set; } = new();
-
     /// <summary>Where and how output files are written.</summary>
     public OutputRule Output { get; set; } = new();
 
@@ -130,13 +113,6 @@ public sealed class Preset
     /// <summary>True for a <see cref="PresetKind.Convert"/>.</summary>
     [JsonIgnore]
     public bool IsConversion => Kind == PresetKind.Convert;
-
-    /// <summary>True for "Compress into one archive": files and folders go into one archive as they are.</summary>
-    [JsonIgnore]
-    public bool PacksIntoOneArchive =>
-        Archive.CombineIntoOne
-        && Formats.FormatRegistry.FindById(TargetFormat) is { Category: Formats.FormatCategory.Archive } archive
-        && archive.Writable && archive.Id != Formats.FormatRegistry.Folder;
 
     /// <summary>
     /// True if converting a <paramref name="sourceFormat"/> file recognizes its text first: asked for with
@@ -202,9 +178,6 @@ public sealed class Preset
         Image = Image.Clone(),
         Pdf = Pdf.Clone(),
         Document = Document.Clone(),
-        Archive = Archive.Clone(),
-        Trace = Trace.Clone(),
-        Cad = Cad.Clone(),
         Output = Output.Clone(),
         Kind = Kind,
     };
@@ -312,83 +285,6 @@ public sealed class HiddenArea
     public HideStyle? Style { get; set; }
 
     public HiddenArea Clone() => (HiddenArea)MemberwiseClone();
-}
-
-/// <summary>What an "Annotate" mark is (<see cref="Annotation.Kind"/>).</summary>
-public enum AnnotationKind
-{
-    /// <summary>A kind from a newer TsuFiles: not drawn, rather than drawn as something it isn't.</summary>
-    Unknown = -1,
-    /// <summary>A freehand line through <see cref="Annotation.Points"/>.</summary>
-    Pen,
-    /// <summary>An arrow from its first point (the tail) to its second (the tip).</summary>
-    Arrow,
-    /// <summary>A frame from one corner to the other.</summary>
-    Box,
-    /// <summary>A see-through marker from one corner to the other.</summary>
-    Highlight,
-    /// <summary><see cref="Annotation.Text"/> on a tag in the colour, at its point.</summary>
-    Text,
-    /// <summary><see cref="Annotation.Number"/> in a circle in the colour, at its point.</summary>
-    Number,
-}
-
-/// <summary>How thick a mark is drawn: lines, text and numbers alike.</summary>
-public enum AnnotationWidth
-{
-    Thin,
-    Medium,
-    Thick,
-}
-
-/// <summary>A point on the picture as it is seen, in parts of it: 0 to 1 from its left and top edges.</summary>
-public sealed class AnnotationPoint
-{
-    public double X { get; set; }
-    public double Y { get; set; }
-
-    public AnnotationPoint Clone() => (AnnotationPoint)MemberwiseClone();
-}
-
-/// <summary>
-/// A mark "Annotate" draws on a picture. Its points are parts of the picture, and its sizes parts of the picture's
-/// shorter side, so a mark looks the same at any size.
-/// </summary>
-public sealed class Annotation
-{
-    [JsonConverter(typeof(AnnotationKindJsonConverter))]
-    public AnnotationKind Kind { get; set; }
-
-    /// <summary>"#RRGGBB".</summary>
-    public string Color { get; set; } = "#E5484D";
-
-    [JsonConverter(typeof(LenientEnumJsonConverter<AnnotationWidth>))]
-    public AnnotationWidth Width { get; set; } = AnnotationWidth.Medium;
-
-    /// <summary>
-    /// The pen's line; the two corners of a box or highlight; an arrow's tail and tip; a text's or number's place.
-    /// </summary>
-    public List<AnnotationPoint> Points
-    {
-        get => _points;
-        // Read leniently: no list, or empty places in it, are no points.
-        set => _points = value is null ? [] : [.. value.Where(point => point is not null)];
-    }
-
-    private List<AnnotationPoint> _points = [];
-
-    /// <summary>What a <see cref="AnnotationKind.Text"/> says.</summary>
-    public string? Text { get; set; }
-
-    /// <summary>The number a <see cref="AnnotationKind.Number"/> shows.</summary>
-    public int Number { get; set; }
-
-    public Annotation Clone()
-    {
-        var copy = (Annotation)MemberwiseClone();
-        copy.Points = [.. Points.Select(p => p.Clone())];
-        return copy;
-    }
 }
 
 /// <summary>What "Add background" sets a picture on (<see cref="BackdropOptions.Kind"/>).</summary>
@@ -536,33 +432,12 @@ public sealed class ImageOptions
     public bool TurnsOrMirrors => Rotation != ImageRotation.None || Flip != ImageFlip.None;
 
     /// <summary>
-    /// Turns, mirrors, covers parts of, draws on or sets the image on a background: done once, in the first step of a
+    /// Turns, mirrors, covers parts of or sets the image on a background: done once, in the first step of a
     /// route whose engine applies image options (<see cref="Conversion.IImageTransformer"/>); a file is never passed on
     /// as it is.
     /// </summary>
     [JsonIgnore]
-    public bool ReworksPixels => TurnsOrMirrors || HidesAreas || HasAnnotations || AddsBackdrop;
-
-    /// <summary>"Annotate": the marks drawn on the picture as it is seen; null for every other preset.</summary>
-    public List<Annotation>? Annotations
-    {
-        get => _annotations;
-        // Read leniently: an empty place in the list (a preset edited by hand) is no mark.
-        set => _annotations = value?.Where(mark => mark is not null).ToList();
-    }
-
-    private List<Annotation>? _annotations;
-
-    /// <summary>The picture gets marks drawn on it (<see cref="Annotations"/>).</summary>
-    [JsonIgnore]
-    public bool HasAnnotations => Annotations is { Count: > 0 };
-
-    /// <summary>"Annotate": the colour picked last, "#RRGGBB", kept in the tool for the next time.</summary>
-    public string? AnnotationColor { get; set; }
-
-    /// <summary>"Annotate": the width picked last, kept in the tool for the next time.</summary>
-    [JsonConverter(typeof(LenientEnumJsonConverter<AnnotationWidth>))]
-    public AnnotationWidth AnnotationWidth { get; set; } = AnnotationWidth.Medium;
+    public bool ReworksPixels => TurnsOrMirrors || HidesAreas || AddsBackdrop;
 
     /// <summary>
     /// "Add background": the picture set on a background (<see cref="BackdropOptions"/>), on the conversion the window
@@ -781,7 +656,6 @@ public sealed class ImageOptions
         var copy = (ImageOptions)MemberwiseClone();
         copy.IcoSizes = [.. IcoSizes];
         copy.HiddenAreas = HiddenAreas?.Select(area => area.Clone()).ToList();
-        copy.Annotations = Annotations?.Select(mark => mark.Clone()).ToList();
         copy.Backdrop = Backdrop?.Clone();
         copy.BackdropLook = BackdropLook?.Clone();
         copy.CustomSize = CustomSize is { } size
@@ -1106,100 +980,4 @@ public sealed class DocumentOptions
     public bool LeaveOutPictures { get; set; }
 
     public DocumentOptions Clone() => (DocumentOptions)MemberwiseClone();
-}
-
-/// <summary>How hard archives are compressed.</summary>
-public enum ArchiveLevel
-{
-    /// <summary>No compression (fast, for already compressed files).</summary>
-    Store,
-    Fast,
-    Normal,
-    Maximum,
-}
-
-/// <summary>Archive options.</summary>
-public sealed class ArchiveOptions
-{
-    /// <summary>Put all dropped files into one archive instead of one archive per file.</summary>
-    public bool CombineIntoOne { get; set; }
-
-    public ArchiveLevel Level { get; set; } = ArchiveLevel.Normal;
-
-    public ArchiveOptions Clone() => (ArchiveOptions)MemberwiseClone();
-}
-
-/// <summary>How a raster image is traced.</summary>
-public enum TracingMode
-{
-    /// <summary>The image is reduced to <see cref="TracingOptions.Colors"/> colours, each traced as stacked shapes.</summary>
-    Color,
-    /// <summary>Dark pixels become black shapes on a transparent background (logos, signatures, scans).</summary>
-    BlackAndWhite,
-}
-
-/// <summary>Raster → vector tracing options.</summary>
-public sealed class TracingOptions
-{
-    /// <summary>Smallest and largest <see cref="Colors"/>.</summary>
-    public const int MinColors = 2, MaxColors = 64;
-
-    public TracingMode Mode { get; set; } = TracingMode.Color;
-
-    /// <summary>Number of colours in <see cref="TracingMode.Color"/> mode (2–64).</summary>
-    public int Colors { get; set; } = 16;
-
-    /// <summary>
-    /// 0–100: low values smooth the outlines and drop specks, high values follow the pixels more closely and keep
-    /// small details.
-    /// </summary>
-    public int Detail { get; set; } = 50;
-
-    public TracingOptions Clone() => (TracingOptions)MemberwiseClone();
-}
-
-/// <summary>The AutoCAD version a DWG or DXF is written in (#489).</summary>
-public enum CadVersion
-{
-    /// <summary>AutoCAD 2018 (AC1032): still current in AutoCAD 2026.</summary>
-    AutoCad2018,
-    AutoCad2013,
-    AutoCad2010,
-    /// <summary>A DWG is written as 2004, which AutoCAD 2007 opens: ACadSharp can't write a 2007 DWG.</summary>
-    AutoCad2007,
-    AutoCad2004,
-    AutoCad2000,
-    /// <summary>The version of the drawing converted, within what can be written (2000–2018).</summary>
-    SameAsSource,
-}
-
-/// <summary>How a DWG or DXF drawn to PDF, SVG or a picture is coloured (#411), like a plot style in AutoCAD.</summary>
-public enum CadColors
-{
-    /// <summary>The drawing's own colours; only white lines turn black on the white page.</summary>
-    AsDrawn,
-    /// <summary>
-    /// Lines, text and arrowheads in black like monochrome.ctb; filled hatches in the gray of their brightness, so a
-    /// light fill doesn't become a black block.
-    /// </summary>
-    BlackAndWhite,
-    /// <summary>Every colour as the gray of its brightness, lines and text kept dark enough to read.</summary>
-    Grayscale,
-}
-
-/// <summary>Options for DWG and DXF: the version they are written in and the colours they are drawn in.</summary>
-public sealed class CadOptions
-{
-    /// <summary>A version from a newer TsuFiles reads as <see cref="CadVersion.AutoCad2018"/>.</summary>
-    [JsonConverter(typeof(LenientEnumJsonConverter<CadVersion>))]
-    public CadVersion Version { get; set; }
-
-    /// <summary>
-    /// Colours of a drawing rendered to PDF, SVG or a picture. Filee 2.1.0 skips the property it doesn't know, and
-    /// a choice from a newer TsuFiles reads as <see cref="CadColors.AsDrawn"/>.
-    /// </summary>
-    [JsonConverter(typeof(LenientEnumJsonConverter<CadColors>))]
-    public CadColors Colors { get; set; }
-
-    public CadOptions Clone() => (CadOptions)MemberwiseClone();
 }

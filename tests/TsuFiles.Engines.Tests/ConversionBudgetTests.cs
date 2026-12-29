@@ -1,8 +1,8 @@
 // Files a few bytes long that ask for gigabytes or hours: repeated spaces in a spreadsheet cell, table spans over
-// billions of cells, a run of a hundred thousand spaces, folders nested tens of thousands deep,
-// copies of packages that unpack without end, and pictures that are not pictures. Each must
+// billions of cells, a run of a hundred thousand spaces, copies of packages that unpack without end, and pictures that are not pictures. Each must
 // give a bounded result or a reasoned refusal, quickly. Every input is built here.
 
+using System.Buffers.Binary;
 using System.Diagnostics.CodeAnalysis;
 using System.IO.Compression;
 using System.Runtime.CompilerServices;
@@ -222,23 +222,6 @@ public class ConversionBudgetTests(EngineFixture fx) : IClassFixture<EngineFixtu
         Assert.Contains("| a | b |", MarkdownWriter.Write(WithTable(table), _ => null));
     }
 
-    // ───────────────────────── Archives ─────────────────────────
-
-    private static string Deep(int folders) => string.Concat(Enumerable.Repeat("a/", folders)) + "f.txt";
-
-    [Fact]
-    public void Entries_nested_in_more_than_512_folders_are_refused()
-    {
-        var root = fx.NewFolder();
-
-        Assert.Throws<InvalidDataException>(() => ArchiveSafety.ResolveEntryPath(root, Deep(16_000), "deep.alz"));
-        Assert.Throws<InvalidDataException>(() => ArchiveSafety.CheckListing([new SevenZipEntry(Deep(16_000), false, 1, false, null, null)], "deep.tar", root));
-        Assert.Throws<InvalidDataException>(() => ArchiveSafety.CheckListing([new SevenZipEntry("f.txt", false, 1, false, null, Deep(600))], "deep.tar", root));
-        Assert.False(ArchiveSafety.IsTooDeep(Deep(ArchiveSafety.MaxPathDepth - 1)));
-        Assert.True(ArchiveSafety.IsTooDeep(Deep(ArchiveSafety.MaxPathDepth)));
-        Assert.False(ArchiveSafety.IsTooDeep("./a//b/./c.txt"));
-    }
-
     // ───────────────────────── Copies of packages ─────────────────────────
 
     private string Zip(params (string Name, int Bytes)[] entries)
@@ -278,7 +261,7 @@ public class ConversionBudgetTests(EngineFixture fx) : IClassFixture<EngineFixtu
     [Fact]
     public void Every_format_imagemagick_converts_for_tsufiles_is_allowed()
     {
-        var formats = ImageEncoder.Readable.Concat(ImageEncoder.Writable).Concat(ImageEncoder.Metafiles)
+        var formats = ImageEncoder.Readable.Concat(ImageEncoder.Writable)
             .Where(f => f is not ("fits" or "ani")) // read by TsuFiles itself
             .Distinct();
         foreach (var format in formats)
@@ -287,13 +270,9 @@ public class ConversionBudgetTests(EngineFixture fx) : IClassFixture<EngineFixtu
             {
                 "raw" => MagickFormat.Dng,
                 "xcf" => MagickFormat.Xcf,
-                "emf" => MagickFormat.Emf,
-                "wmf" => MagickFormat.Wmf,
                 _ => ImageEncoder.ToMagickFormat(format),
             };
             var info = MagickFormatInfo.Create(magick);
-            if (info is null && magick is MagickFormat.Emf or MagickFormat.Wmf && !OperatingSystem.IsWindows())
-                continue; // TsuFiles: ImageMagick reads EMF/WMF through GDI, only on Windows
             Assert.True(info is not null, $"{format}: ImageMagick has no format {magick}");
             var module = info.ModuleFormat.ToString().ToUpperInvariant();
             Assert.True(MagickSecurity.Modules.Contains(module), $"{format}: module {module} is not allowed");

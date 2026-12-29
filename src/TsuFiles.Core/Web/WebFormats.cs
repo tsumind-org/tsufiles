@@ -20,7 +20,6 @@ public static class WebFormats
         ["image/bmp"] = "bmp",
         ["image/x-ms-bmp"] = "bmp",
         ["image/tiff"] = "tiff",
-        ["image/svg+xml"] = "svg",
         ["image/avif"] = "avif",
         ["image/heic"] = "heic",
         ["image/heif"] = "heic",
@@ -45,16 +44,6 @@ public static class WebFormats
         ["text/plain"] = "txt",
         ["text/csv"] = "csv",
         ["text/markdown"] = "md",
-        ["application/zip"] = "zip",
-        ["application/x-zip-compressed"] = "zip",
-        ["application/x-7z-compressed"] = "7z",
-        ["application/vnd.rar"] = "rar",
-        ["application/x-rar-compressed"] = "rar",
-        ["application/gzip"] = "gz",
-        ["font/ttf"] = "ttf",
-        ["font/otf"] = "otf",
-        ["font/woff"] = "woff",
-        ["font/woff2"] = "woff2",
     };
 
     /// <summary>The media type without parameters, lower case ("Image/PNG; charset=x" → "image/png"), or "".</summary>
@@ -163,7 +152,7 @@ public static class WebFormats
         if (sniffed is not null)
         {
             var real = FormatRegistry.FindByExtension(sniffed);
-            // "a.apng" sniffs as PNG and "a.ai" as PDF: keep a name whose format is a kind of what was sniffed.
+            // "a.apng" sniffs as PNG: keep a name whose format is a kind of what was sniffed.
             if (current is null || (current != real && IsSniffable(current)))
                 return WebFileNames.WithExtension(name, sniffed);
             return name;

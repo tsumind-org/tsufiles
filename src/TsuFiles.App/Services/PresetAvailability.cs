@@ -48,18 +48,6 @@ public sealed class PresetAvailability
     private PresetJudgement Evaluate(Preset preset, IReadOnlyList<FileFormat> formats,
         Func<RoutePlanner> installedPlanner, Func<Func<RoutePlanner, bool>, EnginePackageState?> packageEnabling)
     {
-        // Single-file compressors also implement combining, but cannot hold a directory tree.
-        if (formats.Count > 0 && formats.All(f => f.Id == FormatRegistry.Folder) && !BuiltInData.AcceptsFolders(preset))
-            return new(PresetUse.Unusable, _loc["error.no_route"]);
-
-        // "Compress into one archive" packs the files as they are, so any file works, even of an unknown type.
-        if (preset.PacksIntoOneArchive)
-        {
-            var archive = FormatRegistry.Get(preset.TargetFormat).Id;
-            return _catalog.All.OfType<IFileCombiner>().Any(c => c.CanCombineInto(archive))
-                ? new(PresetUse.Usable, null) : new(PresetUse.Unusable, _loc["error.no_route"]);
-        }
-
         if (formats.Count == 0)
             return new(PresetUse.Unusable, _loc["error.unsupported_source"]);
 

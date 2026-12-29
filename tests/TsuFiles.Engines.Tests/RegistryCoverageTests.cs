@@ -11,7 +11,7 @@ public class RegistryCoverageTests(EngineFixture fx) : IClassFixture<EngineFixtu
     public void Every_known_format_is_the_source_of_an_edge()
     {
         var sources = fx.Converters.SelectMany(c => c.Edges).Select(e => e.From).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        var orphans = FormatRegistry.Known.Where(f => f.Id != FormatRegistry.Folder && !sources.Contains(f.Id)).Select(f => f.Id);
+        var orphans = FormatRegistry.Known.Where(f => !sources.Contains(f.Id)).Select(f => f.Id);
         Assert.Equal("", string.Join(" ", orphans));
     }
 
@@ -20,7 +20,7 @@ public class RegistryCoverageTests(EngineFixture fx) : IClassFixture<EngineFixtu
     {
         var targets = fx.Converters.SelectMany(c => c.Edges).Select(e => e.To)
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
-        var orphans = FormatRegistry.Known.Where(f => f.Writable && f.Id != FormatRegistry.Folder && !targets.Contains(f.Id))
+        var orphans = FormatRegistry.Known.Where(f => f.Writable && !targets.Contains(f.Id))
             .Select(f => f.Id);
         Assert.Equal("", string.Join(" ", orphans));
     }

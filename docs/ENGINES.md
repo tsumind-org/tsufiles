@@ -5,22 +5,19 @@ TsuFiles chooses engines automatically. Settings → *Engines* shows their statu
 
 | Engine | How it gets there | Handles |
 |---|---|---|
-| ImageMagick (Magick.NET) | built in (library) | JPG, PNG, WEBP, TIFF, BMP, GIF, ICO, AVIF, JPEG XL, JPEG 2000, PSD/PSB, TGA, PPM, MNG, QOI, DDS, PCX, CUR, XPM, XBM, WBMP, PAM, PFM, SGI, Sun Raster, MIFF ↔ each other, and **APNG** (TsuFiles's own reader and writer); HEIC, XCF, camera RAW (LibRaw), OpenEXR, Radiance HDR, EMF/WMF (Windows) read. FITS, DICOM, Krita KRA, iPhone LIVP and Photo CD were removed in schema 85 (plan TG4 G4b) |
-| Windows Imaging Component | part of Windows (Windows only) | **JPEG XR** (JXR, WDP, HDP; HDR screenshots of Windows) → the images ImageMagick writes, and PDF and SVG through PNG; HDR tone-mapped to SDR |
-| Vector graphics | built in (Svg.Skia, SkiaSharp, ACadSharp) | **SVG/SVGZ → PDF (vector) and images**, SVG ↔ SVGZ, **SVG → DXF** (→ DWG with the CAD engine), **raster images → SVG (tracing)**, PDF-compatible AI → PDF, **HP-GL / HP-GL/2 plot files (PLT) → SVG**, PDF and images (pen moves, packed PE polylines, arcs and filled polygons; text labels are not drawn) |
+| ImageMagick (Magick.NET) | built in (library) | JPG, PNG, WEBP, TIFF, BMP, GIF, ICO, AVIF, JPEG XL, JPEG 2000, PSD/PSB, TGA, PPM, MNG, QOI, DDS, PCX, CUR, XPM, XBM, WBMP, PAM, PFM, SGI, Sun Raster, MIFF ↔ each other, and **APNG** (TsuFiles's own reader and writer); HEIC, XCF, camera RAW (LibRaw), OpenEXR, Radiance HDR read. FITS, DICOM, Krita KRA, iPhone LIVP and Photo CD were removed in schema 85 (plan TG4 G4b) |
+| Windows Imaging Component | part of Windows (Windows only) | **JPEG XR** (JXR, WDP, HDP; HDR screenshots of Windows) → the images ImageMagick writes, and PDF through PNG; HDR tone-mapped to SDR |
 | PDFsharp | built in (library) | images → PDF (CMYK pictures stay CMYK), merge, split, page ranges, page organising, lossless rotate and crop-box edits, pages per sheet (N-up), spreadsheet print-studio assembly, **compression** (smaller PDFs, see below), PDFs without their metadata |
 | PDFium | built in (library) | PDF → images (multi-page TIFF/GIF supported) |
 | Text & Markdown (Markdig) | built in (library) | **Markdown → HTML, TXT**; **TXT, LOG, PY, PAC, BAT, CMD, COMMAND, LUA, CSS, PS1, SQL, AHK, INI, RSC, C, H, CPP, CC, CXX, HPP, HH, HXX, CS, DART, HQL, DBML, JAVA → UTF-8 TXT**, preserving source text without running scripts (and → PDF / DOCX through the built-in PDF renderer or LibreOffice) |
 | Spreadsheets (ExcelDataReader for XLS) | built in (library) | **XLSX, XLS, ODS, CSV, TSV → XLSX, ODS, CSV, TSV** (one CSV / TSV per sheet) |
 | Office Open XML | built in | **DOCM / DOTX / DOTM ↔ DOCX, XLSM / XLTX ↔ XLSX, PPTM / POTX / POTM / PPSX ↔ PPTX** (macros removed for macro-free types) |
-| **Built-in PDF renderer** (engine id `rhwp`: HWPX writer + rhwp) | built in + rhwp bundled with the installer (`engines/rhwp`, with the Microsoft C++ runtime, see below) | **DOCX (+ DOCM/DOTX/DOTM), XLSX (+ XLSM/XLTX), XLS, ODS, CSV, TSV, PPTX (+ PPTM/POTX/POTM/PPSX), PDF, HTML, MHTML, EPUB, MOBI/AZW3, FB2, TXT, Markdown → PDF** (and through PDF → images); the HWPX it draws from stays in the job folder |
+| **Built-in PDF renderer** (engine id `rhwp`: HWPX writer + rhwp) | built in + rhwp bundled with the installer (`engines/rhwp`, with the Microsoft C++ runtime, see below) | **DOCX (+ DOCM/DOTX/DOTM), XLSX (+ XLSM/XLTX), XLS, ODS, CSV, TSV, PPTX (+ PPTM/POTX/POTM/PPSX), PDF, HTML, TXT, Markdown → PDF** (and through PDF → images); the HWPX it draws from stays in the job folder |
 | **DOCX writer** | built in | **PDF, HTML, Markdown, TXT, XLSX, XLS, ODS, CSV, PPTX (+ variants) → DOCX** |
 | PDF text | built in (PdfPig) | **PDF → TXT, Markdown** (reading order, also two columns; Markdown keeps headings, emphasis, links and the pictures; no OCR) |
 | PDF slides | built in (PDFium, PdfPig) | **PDF → PPTX**: a picture of each page on its own slide (looks like the PDF, not editable), the page's text in the speaker notes |
 | PDF tables | built in (PdfPig) | **PDF → XLSX, ODS, CSV** (#267): each table drawn with lines on its own sheet, numbers and dates as real values, merged cells and column widths kept |
-| CAD (ACadSharp + built-in renderer) | built in (library) | **DWG ↔ DXF**; DWG/DXF → **PDF** (vector), **SVG**, PNG, JPG, WEBP, TIFF, BMP, GIF, ICO, AVIF |
-| Archives (7-Zip) | bundled with the installer (`engines/7zip`, ~2.5 MB) + built-in readers | ZIP, 7Z, RAR, TAR (+ GZ/BZ2/XZ/Z/7Z/LZ), CAB, ISO, DMG, split (.001), … **→ folder, ZIP, 7Z, TAR, TAR.GZ/BZ2/XZ**; lzip read in-process; "Compress into one archive" for any files |
-| LibreOffice | **optional download** (~350 MB, 1.2 GB on disk) | older and rare formats only: DOC, XLS, PPT, RTF and OpenDocument → PDF and to each other, output as DOCX/ODT/ODS/ODP; read-only formats (see below) → PDF and their kind's editable formats; FODT, OpenDocument templates (OTT, OTS, OTP) and XLT out; SVG → EMF/WMF/ODG, a PDF page → SVG |
+| LibreOffice | **optional download** (~350 MB, 1.2 GB on disk) | older and rare formats only: DOC, XLS, PPT, RTF and OpenDocument → PDF and to each other, output as DOCX/ODT/ODS/ODP; read-only formats (see below) → PDF and their kind's editable formats; FODT, OpenDocument templates (OTT, OTS, OTP) and XLT out |
 | Tesseract | **optional download** (~50 MB, 160 MB on disk; each language 0.4–10 MB when first used) | **text recognition (OCR)**: scans and pictures → searchable PDF, and their text into DOCX, TXT and Markdown ("Recognize text" in the preset, see below) |
 
 DOCX, XLSX, XLS, ODS and PPTX → PDF need neither Microsoft Office nor LibreOffice: they are read in-process, written as HWPX
@@ -87,7 +84,7 @@ they can be installed or removed later in Settings → *Engines*. A conversion t
   (~500 MB). msiexec gets the real paths of the package, the target and its log: the Windows Installer service won't
   follow a junction a user made (error 1620 or 1622, #527), as when `AppData\Local` was moved to another drive.
 - Tesseract is UB Mannheim's Windows build (the one Tesseract's documentation points to), published only as an NSIS
-  installer. It is never run: TsuFiles's own 7-Zip unpacks it (`nsis` kind), and the training programs, manuals,
+  installer. It is never run: TsuFiles's own copy of 7-Zip (`engines/7zip`, bundled with the installer, used for nothing else) unpacks it (`nsis` kind), and the training programs, manuals,
   installer files and bundled language data are removed (`TrimTesseract`, ~80 MB). The languages come from
   `tessdata_fast` 4.1.0, pinned like the engines in `Infrastructure/ocr-languages.json` (`traineddata` kind, one
   folder per language under `engines/ocr-languages`), and are downloaded the first time a preset uses one.
@@ -169,7 +166,7 @@ available on this platform. Releases are win-x64 only (docs/adr/0010-chi-mot-tar
 job runs only when started by hand (CI > Run workflow, "arm64" ticked, docs/vi/PHAT-TRIEN.md); it builds and tests on
 Windows 11 ARM64 and, with both pins filled in, builds a trial package (artifact `windows-arm64-package`).
 
-## Images and vector graphics
+## Images
 
 - **Trim transparent borders** (preset *Trim transparent borders*, `ImageOptions.TrimTransparent`, #332) crops a PNG,
   WebP, … to the box around its pixels that aren't fully transparent (`ImageEncoder.TrimTransparentBorders`) and saves
@@ -253,75 +250,7 @@ Windows 11 ARM64 and, with both pins filled in, builds a trial package (artifact
   mask. Grey and RGB pictures go in through PDFsharp as before.
 - **Camera RAW** (DNG, CR2, CR3, NEF, ARW, …, and `.raw`) is decoded by LibRaw with the camera's white balance,
   sRGB output and AHD demosaicing, then turned upright from the EXIF orientation.
-- **EMF/WMF** are rendered through GDI+ (Windows only) at the preset's render DPI (at least 150), keeping their
-  physical size in PDF output.
-- **SVG → PDF** replays the drawing into Skia's PDF backend: paths, gradients and clips stay vector. Text is written
-  as glyph outlines (shaped with HarfBuzz), because SkiaSharp's PDF backend has no font subsetter and would embed
-  every font whole (13 MB for one line of Korean). SVG → images is rendered at its final size: the preset's DPI, at
-  least 1024 px on the long edge, or exactly the preset's resize target. External files next to the SVG are
-  loaded; nothing is fetched from the network and scripts don't run.
-- **Illustrator** files saved with "Create PDF compatible file" (the default since Illustrator 9) are PDFs and need
-  nothing extra; PostScript-based ones are refused with a message (`error.ai_postscript`).
-- **CMYK pages** (#1027): PDFium renders RGB only, so a CMYK PDF or Illustrator file becomes an RGB picture.
-
-## Tracing (raster images → SVG)
-
-Built in (`Vector/Tracing`), no Potrace or other program: TsuFiles's own code, written from published descriptions of the
-steps (no code of Potrace, AutoTrace or VTracer is used). Every raster format ImageMagick reads (PNG, JPG, BMP, GIF,
-WEBP, TIFF, HEIC, PSD, RAW, …) is traced, and other raster images through PNG (JPEG XR, APNG). Only raster images are traced:
-PDF, EPS, PS, AI, EMF/WMF, CDR, and documents are never redrawn from a rendering, so without a real vector
-route they have no SVG target (PDF → SVG, for example, needs LibreOffice). The first frame or page is used, turned upright, in sRGB. The SVG has the picture's pixel size
-(`width`/`height`/`viewBox` in pixels), so it lines up with the original.
-
-- **Black and white** (*Line art to SVG*: logos, signatures, scans): pixels darker than Otsu's threshold are ink
-  (transparent pixels count as white paper). On a transparent background the opaque pixels are the ink, or only their
-  darker part when the opaque area itself is light and dark. One black `<path>` on a transparent background.
-- **Colour** (*Trace to SVG*: illustrations, icons): k-means reduces the picture to the preset's number of colours
-  (2–64; run on the mean colours of 32 768 colour boxes weighted by their pixel counts, so it sees every pixel). One-pixel
-  bands of in-between colours along edges (anti-aliasing) join the colour on either side; regions smaller than a few
-  pixels (more on large pictures) join the neighbour they share most border with. Colours are stacked largest first,
-  and each colour's shape is the union of itself and every colour above it: lower shapes run under upper ones, so no
-  background shows through between neighbouring shapes. Transparent areas stay transparent. One `<path>` per colour.
-- **Outlines**: each shape's boundary is followed along the pixel edges (inside always on the right, so holes come out
-  reversed and fill correctly with the non-zero rule; pixels touching only at a corner stay one shape). Outlines
-  smaller than the speck size are dropped (and small holes filled).
-- **Curves**: the staircase is replaced by points on the edge it approximates (midpoints of the steps); corners are
-  kept where two long pixel runs meet, at the ends of thin lines, where the direction turns sharply within two
-  pixels, or where a gentler turn happens all at once (unlike a small circle). Points between corners are smoothed;
-  stretches that stay within half a pixel of a line without bending become lines; the rest becomes cubic Béziers
-  fitted by least squares (Philip J. Schneider, "An Algorithm for Automatically Fitting Digitized Curves", Graphics
-  Gems, 1990), meeting lines and each other with matching tangents.
-- **Options** (Settings → Presets): mode, colours (colour mode) and *Detail* 0–100. Low detail drops larger specks,
-  smooths more and allows the curves 1.15 px of deviation; high detail keeps every pixel's shape (0.25 px). The
-  default 50 drops specks under 6 px (black and white) or merges regions under 17 px (colour), at 0.7 px; speck and
-  region sizes grow with pictures larger than 1000 px (up to four times).
-- **Size and speed**: pictures over 6 megapixels or 4096 px on a side are reduced before tracing; the SVG keeps the
-  original size and says so in a comment. A 2000 × 2000 illustration traces in 1–3 s at 16 colours and well under a
-  second in black and white; a noisy 2000 × 2000 photo at 16 colours takes about 4 s (64 colours about 5 s, and a
-  20 MB SVG). Photos are not what tracing is for: they come out as posterized patches.
-- **Routes**: tracing is the only raster → SVG route and costs 40 (`VectorConverter.TraceCost`), more than any route
-  from an image to a format SVG leads to, so it is never a step on the way to PDF, PNG, EPS, …; a test checks every
-  pair of formats. Its edges are marked `ImageSourcesOnly`: the planner uses them only when the file being
-  converted is a raster image (`FormatCategory.Image`), so a vector file rendered to PNG can't be traced; a test
-  checks this for every pair of formats too. Through SVG, pictures reach DXF and DWG.
-
-## SVG → DXF / DWG
-
-`Vector/SvgDxfWriter.cs` writes the drawing's outlines with ACadSharp (DXF in the preset's version like the CAD engine; DWG is
-DXF → DWG by the CAD engine). The SVG is loaded with Svg.Skia as for PDF output, so groups, transforms, `<use>`,
-nested `<svg>`, CSS and text are resolved the same way.
-
-- Circles and ellipses become CIRCLE and ELLIPSE (also rotated, scaled or skewed: the transformed axes come from the
-  singular values of the transform). Paths, lines, polylines, polygons and rectangles (rounded too) become
-  LWPOLYLINEs, closed where the shape is closed, or a LINE for one straight segment. Bézier curves and arcs are divided
-  into straight pieces within 0.01 mm of the curve: every CAD and CAM program reads polylines, while SPLINE support
-  varies. Text becomes its glyph outlines.
-- Units: SVG user units are CSS pixels, 96 per inch, so 1 px = 25.4 / 96 mm and the DXF is in millimetres
-  (`$INSUNITS` 4, metric): a drawing 100 mm wide in the SVG is 100 mm wide in CAD. The y axis is flipped (SVG points
-  down, DXF up) with the viewport's bottom-left corner at (0, 0).
-- Colours are kept as true colours (the stroke's, else the fill's; black for gradients). Fills, stroke widths,
-  clipping, masks, images and filters are not represented; a shape both filled and stroked is written once. An SVG
-  with nothing to outline fails with a message.
+- **CMYK pages** (#1027): PDFium renders RGB only, so a CMYK PDF becomes an RGB picture.
 
 ## Built-in PDF renderer (HWPX writer + rhwp)
 
@@ -669,7 +598,7 @@ wrote it (PDFsharp, rhwp, LibreOffice …), and once on a merged PDF, so its pag
 - **Page numbers**: "3 / 10", 9 pt dark grey, centred 10 mm above the bottom edge.
 - Both go on the page as it is shown: centred in its crop box (the media box when it has none), the right way up
   for its `/Rotate`. The page is drawn on unturned and its `/Rotate` put back.
-- Text is drawn as glyph outlines (`Vector/GlyphOutlines.cs`, HarfBuzz shaping, shared with SVG text in PDFs). Any
+- Text is drawn as glyph outlines (`Vector/GlyphOutlines.cs`, HarfBuzz shaping). Any
   script works with a font the PC has for it (Skia's font fallback, else Arial or the default face), and no font is
   embedded, so the PDF grows by a few kilobytes. The text can't be selected or searched.
 - **Password**: opens the PDF (user and owner password are the same), AES-256 (`SetEncryptionToV5`). It is saved with
@@ -685,82 +614,6 @@ package with the main part's content type rewritten. Going to a macro-free type 
 signatures and data, Word's key map customisations and Excel 4.0 macro sheets (with their sheet entries), and every
 relationship and content type entry pointing to them. The built-in readers take the variants directly (DOCM → HWPX,
 XLSM → CSV, PPSX → DOCX ...).
-
-## CAD drawings (DWG, DXF)
-
-Built in, no AutoCAD or ODA software (`TsuFiles.Engines/Cad`). [ACadSharp](https://github.com/DomCR/ACadSharp) reads
-and writes the files; TsuFiles's own renderer draws them with SkiaSharp (one drawing routine for PDF, SVG and images).
-
-- **Reading**: DWG from R14 (AC1014) to the AutoCAD 2018 format (AC1032, still current in AutoCAD 2026); DXF R12 to
-  2018, ASCII and binary. DWG R13 and older fail with "version not supported". Korean AutoCAD writes pre-2007 DXF with
-  the code page name `ANSI_949`, which ACadSharp 3.8 does not map; TsuFiles rewrites that header in memory so the text
-  is decoded as CP949 (`CadFile.OpenDxf`, covered by a test that fails once ACadSharp handles it).
-- **Writing** (DWG ↔ DXF, and DWG → DWG / DXF → DXF in another version): **AutoCAD 2018 (AC1032)** by default — the
-  current DWG format (AutoCAD 2018 and later, DWG TrueView, BricsCAD, ODA tools); 2018 DXF stores text as UTF-8.
-  A preset can choose an older version (#489, `CadOptions.Version`): 2013, 2010, 2007, 2004, 2000, or the source's
-  own version (older than 2000 becomes 2000). ACadSharp 3.8 can't write a 2007 DWG: chosen, it is written as 2004,
-  which AutoCAD 2007 opens; kept from a 2007 source, as 2010. Before 2007, text is stored in the drawing's code page
-  (`$DWGCODEPAGE`), so `CadCodePages` picks the one that holds the most of the drawing's text (its own on a tie;
-  Korean for Hangul, Japanese for Kana, Big5 before GBK for Chinese, East Asian pages only for East Asian text) and
-  writes any character it can't hold as `\U+XXXX` (one `?` for a character outside the BMP). Names count and are
-  escaped too: layers, blocks, text and dimension styles, linetypes, layouts and attribute tags, so a Korean layer in a
-  drawing with only English text gets `ANSI_949`. Text inside table cells (2004 and later) isn't escaped. In a DWG, the
-  header's code page index is ACadSharp's (`KSC5601` / `GB2312`), the DXF says `ANSI_949`; both read back the same. Korean is written as `ANSI_949`, as AutoCAD names it (ACadSharp
-  needs `KCS5601` to encode it, so the DXF header is renamed after writing). Objects the chosen version doesn't
-  have are left out with a note: tables and arc dimensions before 2004, multileaders and PDF underlays before 2007,
-  meshes before 2010. ACadSharp's DWG writer is younger than its reader
-  and its DXF writer, so DXF is the safer format to hand on. Objects ACadSharp does not model (proxy and AEC objects,
-  some 3D and underlay data) are not written; degenerate dimensions it cannot measure are left out of DWG output
-  instead of failing the file.
-- **What is drawn**: model space seen from the top (Z is dropped). If model space has nothing visible, the active
-  layout (paper space) is drawn instead (for a PDF, every layout, see below). The page is fitted to the extents of
-  what is actually drawn — the header's EXTMIN/EXTMAX are ignored, so drawings far from the origin still fill it.
-  - PDF: an ISO A3 sheet (A4 or Letter when the preset asks for it), landscape when the drawing is wider than tall,
-    10 mm margins (or the preset's margin). Vector paths, text as text with embedded fonts.
-  - PDF of a drawing with paper-space layouts (#172): **one page per layout** with something on it, in tab order,
-    each fitted like the one-page PDF to the layout's drawing and viewport frames. Inside each viewport model space
-    is drawn at the viewport's scale (height ÷ view height) around its view centre, clipped to the frame, under the
-    layout's own drawing (title block, notes). Viewports that are off are skipped. When no layout has anything of its
-    own besides viewports (a drawing made in model space, whose Layout1 only holds the viewport AutoCAD added), the
-    PDF stays one page of model space. Not followed: twisted views (drawn untwisted), views from another direction
-    than the top (drawn from the top), layers frozen per viewport, non-rectangular viewports and the layout's plot
-    settings (paper size, plot scale). Images and SVG stay one picture of model space.
-  - SVG: the drawing's aspect ratio with a 420 mm (A3) long edge at 96 px/inch, white background, text as `<text>`.
-  - Images: the same page rendered at the preset's render resolution (150 dpi → 2480 px on the long edge, at most
-    12 000 px / 80 MP), then the preset's image options (resize, grayscale, quality, DPI) as for other images.
-- **Entities**: LINE, XLINE/RAY (clipped to the page), LWPOLYLINE and POLYLINE (bulges, constant and tapered widths,
-  spline-fit and 3D), CIRCLE, ARC, ELLIPSE (also partial), SPLINE (NURBS from control points, knots and weights, or
-  a smooth curve through fit points), TEXT, ATTRIB and MTEXT (justification, rotation, width factor, oblique,
-  mirroring; MTEXT word wrap, height/colour/font/width codes, stacked fractions shown as `1/2`, `%%d` `%%c` `%%p`,
-  `\U+` and `\M+` escapes), INSERT (base point, scale, rotation, MINSERT arrays, nesting, attributes), DIMENSION and
-  TABLE (their anonymous block), LEADER, MULTILEADER (lines, arrows, text or block content), HATCH, SOLID/TRACE,
-  3DFACE edges, POINT, MLINE, polyface and polygon meshes (edges).
-- **Hatches**: solid fills, gradients as a linear gradient, patterns as their real pattern lines clipped to the
-  boundary; a pattern too dense to draw (over 20 000 segments) becomes a light tint of its colour.
-- **Colours and lines**: ACI index table and true colour, BYLAYER / BYBLOCK (inside blocks, entities on layer "0"
-  follow the insert's layer). White and near-white (ACI 7, which AutoCAD shows white on black) draw black on the white
-  page. Line weights are plotted in millimetres ("Default" as a thin 0.18 mm line); line types become dash patterns
-  scaled by LTSCALE, the entity's scale and the block scale (shapes and text inside complex line types are omitted).
-- **Colours of the output** (preset, CAD drawing card, for PDF, SVG and image targets; #411): *As drawn* (above),
-  *Black and white* or *Grayscale*. Black and white draws every line, curve, text, dimension, hatch pattern line,
-  point, arrowhead, SOLID/TRACE and wide polyline in black, like a plot with monochrome.ctb. Filled hatches (solid,
-  gradient and the tint of a too dense pattern) are not filled black, which would hide whatever lies on a light
-  background colour: they become the gray of their brightness (Rec. 601 luma), so a light fill stays light and a black
-  one black. Grayscale gives every colour the gray of its brightness; lines and text are scaled to 0–160 so the
-  lightest (yellow) still prints as a mid gray. The page stays white. Applied while drawing, so PDF and SVG stay vector.
-- **Layers**: off, frozen and non-plotting layers (including Defpoints) are not drawn, like a plot. A frozen layer
-  hides a whole block reference; an OFF one only its layer-0 contents.
-- **Fonts**: drawings name SHX fonts, which are not available, so text uses the text style's TrueType font when it is
-  installed (arial.ttf, malgun.ttf ...) and otherwise a sans-serif face (Noto Sans, Arial, Liberation Sans ...).
-  Characters the font lacks fall back per character to a CJK font (Noto Sans KR/CJK, Malgun Gothic, Apple SD Gothic
-  Neo, ...). These come from the fonts SkiaSharp finds on the system; without any, SkiaSharp's default typeface is
-  used and the geometry is unaffected.
-- **Not drawn** (counted per type in the log): 3DSOLID, REGION and BODY (ACIS), IMAGE, OLE objects, PDF/DWF/DGN
-  underlays, WIPEOUT (its masking is not applied), SHAPE, TOLERANCE, proxy entities. MTEXT columns, tabs, underline
-  and overline are ignored.
-- **Limits**: 1 000 000 drawn primitives, block nesting depth 16, 10 000 MINSERT cells, 2 000 000 hatch pattern
-  segments in total; beyond that the drawing is cut short with a warning in the log. Damaged or truncated files fail
-  with "The file is not a valid DWG/DXF drawing or is damaged: …".
 
 ## rhwp (drawing the PDF)
 
@@ -778,54 +631,6 @@ per MB of unpacked `Contents/section*.xml`, at most
 60 minutes, after which a rhwp that hangs is stopped. The progress estimate assumes 15 minutes per MB. Cancelling
 stops rhwp at once. A time-out fails with "rhwp couldn't finish this long document in time". The other engines keep fixed limits:
 LibreOffice 3 minutes.
-
-## Archives
-
-The archive engine (`Archives/ArchiveConverter.cs`, id `archive`) uses TsuFiles's own copy of the 7-Zip console program
-(`7z.exe` + `7z.dll`, taken from the official x64 MSI with `msiexec /a` by `build/fetch-engines.ps1 -Only 7zip` and
-bundled with the installer), never a 7-Zip installed on the PC. It runs as a separate process (LGPL).
-
-| Format | Read | Write |
-|---|---|---|
-| ZIP, JAR | 7-Zip | ZIP in-process (System.IO.Compression): UTF-8 names with the language-encoding flag, times, empty folders |
-| 7Z | 7-Zip | 7-Zip |
-| TAR | 7-Zip | in-process (System.Formats.Tar, PAX: UTF-8 names, times) |
-| TAR.GZ | 7-Zip, in two stages | in-process (PAX TAR + GZipStream) |
-| TAR.BZ2, TAR.XZ | 7-Zip, in two stages | TAR in-process, compressed by 7-Zip |
-| TAR.7Z, TAR.Z | 7-Zip, in two stages | — |
-| LZ, TAR.LZ (lzip) | TsuFiles: each member rewritten as a .lzma file for 7-Zip's LZMA decoder, stopped at the size its trailer states, CRC checked | - |
-| GZ, BZ2, XZ | 7-Zip | 7-Zip; one file only (from another single-file format, or "Compress into one archive" with one file) |
-| LZMA, Z | 7-Zip | — |
-| RAR 4/5, CAB, CPIO, DEB, RPM, DMG, ISO, IMG, LHA/LZH, ARJ | 7-Zip (an RPM's payload is unpacked until the files appear) | — |
-| Split archives (.001, .7z.001, .zip.001, .tar.001) | 7-Zip (combining .002, .003 … automatically) | — |
-
-- **Extract** (target `folder`): the archive is unpacked into a hidden folder next to the result and moved into place
-  when complete. When the archive holds exactly one top folder, its content becomes the result folder (`photos.zip`
-  with `photos/…` gives `photos/…`, not `photos/photos/…`). Name conflicts follow the preset: `name (2)`, overwrite
-  (files are merged into the existing folder; refused before anything moves when that folder, or any folder in it that
-  would receive files, is a link or junction) or skip.
-- **Archive → archive** unpacks into the job's temp folder and packs everything into the target. `Preset.Archive.Level`
-  maps to Store / Fastest / Optimal / SmallestSize in-process and to 7-Zip's `-mx0/1/5/9`.
-- **Compress into one archive** (`Archive.CombineIntoOne`, the "One ZIP" preset): `JobQueue` hands all dropped files,
-  of any type and unconverted, to `IFileCombiner` (implemented by this engine). The archive is named after the first
-  file with the output pattern; files with the same name become `name (2).ext`. ZIP, TAR and TAR.GZ need no 7-Zip.
-- **Safety**: every archive is listed first. Encrypted entries or archives stop with "password-protected"; entries
-  (or hard links) with `..`, a drive or a leading slash stop the job ("points outside the target folder", nothing is
-  written); symbolic links are never unpacked and any link left afterwards is deleted; archives with more than
-  1,000,000 entries or more data than the drive has free are refused (a listing without sizes still needs the 64 MB
-  reserve); TsuFiles's own readers also stop when data unpacks to more than the entry declares, and check CRCs.
-- **Single compressed streams** (GZ, BZ2, XZ, LZMA, Z, and the first stage of TAR.GZ, TAR.BZ2, TAR.XZ, TAR.Z) state
-  no size (bzip2) or one their author chose (gzip, modulo 4 GiB), so the listing can't be trusted: 7-Zip writes them
-  to its standard output (`x -so`) and TsuFiles writes the file, stopping 7-Zip and deleting what was written once it
-  passes the room on the drive less a tenth of the free space ("unpacks to more than …, but only … is free").
-- **Mark of the Web** (Windows): unpacked files get the archive's `Zone.Identifier` stream, so a ZIP a browser saved
-  still gives SmartScreen prompts and Office's macro block once unpacked. 7-Zip copies it (`-snz`); for files TsuFiles
-  writes itself (lzip, single streams) it is copied after unpacking (`Core/Platform/MarkOfTheWeb`). A drive
-  without NTFS streams (FAT32, exFAT) gets none, and that never fails the job.
-- **Not supported**: encrypted archives, LZO / TAR.LZO (lzop; 7-Zip has no reader either), writing RAR, and the Korean
-  ALZip archives ALZ and EGG (removed in schema 88, plan TG4 G4e: ALZip or Bandizip unpack them).
-- Tests (`ArchiveTests.cs`) build lzip files in code (`ArchiveBuilders.cs`, with bzip2 and LZMA streams
-  written by 7-Zip) and skip the 7-Zip parts when `engines/7zip` is missing.
 
 ## LibreOffice
 
@@ -852,20 +657,14 @@ bundled with the installer), never a 7-Zip installed on the PC. It runs as a sep
   WPS Writer, WordPerfect, Lotus Word Pro, AbiWord, Apple Pages, StarWriter, ClarisWorks / AppleWorks (`.cwk`),
   MacWrite (`.mcw`), T602 (`.602`) and Pocket Word (`.psw`) (→ DOCX, ODT, FODT, OTT, DOC, RTF, TXT, HTML); WPS
   Spreadsheets (ET), Apple Numbers, StarCalc and flat ODS (`.fods`) (→ XLSX, ODS, OTS, XLS, XLT, CSV, HTML); Apple
-  Keynote, WPS Presentation (DPS), StarImpress / StarDraw and flat ODP (`.fodp`) (→ PPTX, ODP, OTP, PPT);
-  Publisher, CorelDRAW, Visio, CGM, ODG and flat ODG (`.fodg`) (→ ODG, SVG, PNG, EMF, WMF). The `--convert-to`
-  filter follows the application that opens the file (checked against LibreOffice's filter registry): Publisher,
-  CorelDRAW and Visio open in Draw, CGM in Impress, and "SDA" files in Draw (.sda) or Impress (.sdd). ClarisWorks
-  files can also be spreadsheets or drawings; TsuFiles treats them as text documents, the common case. SVG, PNG, EMF
-  and WMF export the first page.
+  Keynote, WPS Presentation (DPS), StarImpress / StarDraw and flat ODP (`.fodp`) (→ PPTX, ODP, OTP, PPT). The `--convert-to`
+  filter follows the application that opens the file (checked against LibreOffice's filter registry). ClarisWorks
+  files can also be spreadsheets or drawings; TsuFiles treats them as text documents, the common case.
 - Written only by LibreOffice: FODT (`OpenDocument Text Flat XML`), the OpenDocument templates OTT / OTS / OTP
   (`writer8_template`, `calc8_template`, `impress8_template`) and XLT (`MS Excel 97 Vorlage/Template`). XLT is read
   by the built-in spreadsheet engine like XLS.
-- SVG opens in Draw only for EMF, WMF and ODG; the vector engine keeps SVG → PDF and images. PDF opens in Draw
-  (`draw_pdf_import`) only for SVG and ODG: Draw's SVG export draws every page of a PDF on top of each other, so TsuFiles
-  first copies the first page of the preset's page range into a PDF of its own (PDFsharp).
-- Checked with LibreOffice 26.2.6 (`LibreOfficeFormatTests`): FODT, FODS, FODP, FODG, T602 and SVG inputs, the
-  template and FODT outputs, XLT read back by the spreadsheet engine, EMF / WMF headers and the one-page PDF → SVG.
+- Checked with LibreOffice 26.2.6 (`LibreOfficeFormatTests`): FODT, FODS, FODP and T602 inputs, the
+  template and FODT outputs, XLT read back by the spreadsheet engine.
   ClarisWorks, MacWrite and Pocket Word are binary formats without sample files in the repository: only their
   filters (`ClarisWorks`, `MacWrite`, `PocketWord File`, all opening in Writer) were checked in the registry.
 

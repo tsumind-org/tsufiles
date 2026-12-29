@@ -33,8 +33,6 @@ public sealed class FileResult
     /// </summary>
     public required string SourcePath { get; set; }
 
-    /// <summary>Identified once by drop/CLI input handling; format lookup itself never touches the filesystem.</summary>
-    public bool IsFolder { get; init; }
     public FileState State { get; set; } = FileState.Pending;
     public double Progress { get; set; }
     public List<string> Outputs { get; } = [];
@@ -97,13 +95,12 @@ public sealed class ConversionJob
     private readonly CancellationTokenSource _cts = new();
 
     /// <param name="fetcher">Saves sources that aren't files yet before they are converted (files from a browser).</param>
-    public ConversionJob(IReadOnlyList<string> sources, Preset preset, string presetDisplayName, ISourceFetcher? fetcher = null,
-        IReadOnlySet<string>? folderSources = null)
+    public ConversionJob(IReadOnlyList<string> sources, Preset preset, string presetDisplayName, ISourceFetcher? fetcher = null)
     {
         Preset = preset.Clone(); // later edits of the preset must not affect a running job
         PresetDisplayName = presetDisplayName;
         Fetcher = fetcher;
-        Files = sources.Select(s => new FileResult { SourcePath = s, IsFolder = folderSources?.Contains(s) == true, NeedsFetch = fetcher?.Fetches(s) ?? false }).ToList();
+        Files = sources.Select(s => new FileResult { SourcePath = s, NeedsFetch = fetcher?.Fetches(s) ?? false }).ToList();
     }
 
     public string Id { get; } = Guid.NewGuid().ToString("N")[..10];

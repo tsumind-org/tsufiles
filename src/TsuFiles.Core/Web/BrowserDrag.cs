@@ -65,9 +65,6 @@ public static class BrowserDrag
         if (handed.Count > 0)
             return handed;
 
-        if (InlineSvg.Read(content.Text(BrowserDragFormats.PlainText)) is { } svg)
-            return [WebDropItem.FromInlineSvg(svg)];
-
         var html = content.Text(BrowserDragFormats.Html) ?? content.Text(BrowserDragFormats.WindowsHtml) ?? content.Text(BrowserDragFormats.MacHtml);
         if (BrowserDragFormats.ImageOnly(html) is { } src && Address(src, image: true, Base(content)) is { } image)
             return [image.IsLink ? Pixels(content) ?? image : image];

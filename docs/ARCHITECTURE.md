@@ -19,11 +19,11 @@
             └──────────────────────────────────────────────┬──────────────────────────────────────┘
                                                            ▼
             ┌──────────────────────────── TsuFiles.Engines ────────────────────────────────────────┐
-            │ Built in: Magick (images, RAW) · PdfSharp · Pdfium · PdfPig · Svg.Skia             │
+            │ Built in: Magick (images, RAW) · PdfSharp · Pdfium · PdfPig                        │
             │ DocxWriter + PDF renderer (HWPX + rhwp) over DocumentReaders (DOCX,                │
             │   XLSX, XLS, ODS, PPTX, PDF, HTML, Markdown) · Spreadsheets                        │
-            │   · OOXML variants · CAD                                                           │
-            │ Bundled: rhwp (draws the PDFs) · 7-Zip (archives) · Markdig                        │
+            │   · OOXML variants                                                                 │
+            │ Bundled: rhwp (draws the PDFs) · 7-Zip (unpacks Tesseract) · Markdig               │
             │ Optional: LibreOffice · Tesseract                                                  │
             └────────────────────────────────────────────────────────────────────────────────────┘
 ```
@@ -40,8 +40,7 @@
 3. **Drop** – the slice under the cursor is a preset. `ConversionService.Start` enqueues a `ConversionJob`.
    The drop is always reported as *Copy* so Explorer never deletes the source files.
 4. **Plan** – for every file, `RoutePlanner` finds the cheapest chain of converter edges from the source format to
-   the target (at most 3 hops). Engine priority (Settings → Engines) breaks ties. Some edges are limited: tracing
-   only starts from raster images (`ImageSourcesOnly`), and PDF → PPTX picture slides are only ever a route of their
+   the target (at most 3 hops). Engine priority (Settings → Engines) breaks ties. Some edges are limited: PDF → PPTX picture slides are only ever a route of their
    own (`DirectOnly`), never a step of a longer one.
 5. **Run** – `JobQueue` runs steps with per-engine concurrency limits. Intermediate files live in a work folder only
    the user can open (`WorkFolders.Root`: `%TEMP%\TsuFiles` on Windows; `~/.cache/tsufiles` on Linux and
@@ -62,9 +61,6 @@
    Watch folders and files from a browser never replace.
    "Merge into one PDF" converts each file to PDF and merges with PDFsharp, preserving bookmarks, internal links,
    named destinations and page-backed AcroForm fields. Fields with colliding names get a file-position prefix.
-   "Compress into one archive" packs the dropped files, unconverted, with the archive engine (`IFileCombiner`).
-   Like the other one-file jobs, its output follows "subfolder only for several files", and one that fails or is
-   cancelled is undone by the job's allocator, which deletes only paths that were the job's own.
    "Merge images" puts the pictures, in the order picked in the merge order window (with their layout: one under another or
    side by side, the same width or their own sizes, a gap and a background), into one image with ImageMagick
    (`IImageJoiner`), in the first picture's format. Pictures ImageMagick doesn't read become PNG first; a merged image
@@ -122,9 +118,7 @@ second with the Engines page's `TransferRate` and units, rewritten four times a 
   through the same converters as any other.
 - **Mark of the Web** (`Platform/MarkOfTheWeb`, Windows): every saved file gets a `Zone.Identifier` stream as a
   browser's download would (`ZoneId=3`), so SmartScreen, Office's block on macros from the internet and Protected View still apply. `JobQueue`
-  copies a source's mark onto the files converted from it (also for "Save only the converted file"), and onto an
-  archive packed from many files when any of them has one (files inside folders too, links not followed); a folder
-  result is left to its engine (the archive engine marks what it unpacked). A drive without NTFS streams gets no mark, and
+  copies a source's mark onto the files converted from it (also for "Save only the converted file"). A drive without NTFS streams gets no mark, and
   that never fails a conversion.
 
 ## Donut control
@@ -453,7 +447,7 @@ Theo bộ quy ước ADR-0009 (thứ tự nền tảng TUYỆT ĐỐI Website �
   dừng**: bản cuối `v2.4.1-vn.1`, không nhận cập nhật mới (ghi rõ trên trang Tải về; `phien-ban.json` `platforms.*.paused`).
   Mã `src/TsuFiles.Platform.{Linux,MacOS}`, `installer/macos`, giữ để khỏi dựng lại khi bật lại; `portable.yml` đã xoá 04/12/2026, khôi phục theo [ADR-0008](adr/0008-tam-dung-linux.md) mục 2.1;
   `magick-native-macos.yml` đã xoá, khôi phục từ lịch sử git ([ADR-0010](adr/0010-chi-mot-target-windows-x64.md) mục 2.3).
-- **CI**: dựng + test Windows x64 (target phát hành duy nhất, ADR-0010); bản ARM64 chỉ dựng khi chạy tay (`docs/vi/PHAT-TRIEN.md`); runner Linux chỉ chạy test (`metadata-linux`, `fuzz.yml`), không dựng gói. Không
+- **CI**: dựng + test Windows x64 (target phát hành duy nhất, ADR-0010); bản ARM64 chỉ dựng khi chạy tay (`docs/vi/PHAT-TRIEN.md`); runner Linux chỉ chạy test (`fuzz.yml`), không dựng gói. Không
   job dựng Linux/macOS cho tới khi chủ dự án ấn định ngày.
 - **Khả năng chuyển nền tảng** (điểm 1): lõi `TsuFiles.Core`/`TsuFiles.Engines` không gọi API riêng của hệ điều hành
   (phần riêng ở `TsuFiles.Platform.{Windows,Linux,MacOS}`); định danh đã chốt cho mọi nền tảng: thư mục dữ liệu

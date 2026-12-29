@@ -1,6 +1,6 @@
 // Reads source images with ImageMagick, handling the formats that need more than "open the file": camera RAW
-// (LibRaw settings), layered PSD/PSB/XCF (one flattened picture instead of one file per layer) and Windows
-// metafiles (rendered at the preset's DPI) and APNG (TsuFiles's own reader composes the frames). Used by every engine
+// (LibRaw settings), layered PSD/PSB/XCF (one flattened picture instead of one file per layer) and
+// APNG (TsuFiles's own reader composes the frames). Used by every engine
 // that takes a raster image as input.
 
 using System.Buffers.Binary;
@@ -13,9 +13,6 @@ namespace TsuFiles.Engines.Magick;
 /// <summary>Opens images for conversion.</summary>
 internal static class ImageReader
 {
-    /// <summary>Smallest density metafiles are rendered at, so EMF/WMF output is never blurry.</summary>
-    private const int MinimumMetafileDpi = 150;
-
     /// <summary>
     /// Reads <paramref name="path"/> as format <paramref name="formatId"/>. Layered formats come back as a single,
     /// flattened image; other multi-frame formats (TIFF pages, GIF frames, ICO sizes) keep all frames.
@@ -26,7 +23,7 @@ internal static class ImageReader
             return Apng.Read(path);
 
         var images = new MagickImageCollection();
-        var settings = Settings(formatId, preset);
+        var settings = Settings(formatId);
         try
         {
             images.Read(path, settings);
@@ -44,14 +41,6 @@ internal static class ImageReader
         {
             images.Dispose();
             throw;
-        }
-
-        // The metafile was rendered at this density, but ImageMagick doesn't record it on the image: without it,
-        // an EMF placed in a PDF would come out at 96 dpi instead of its real size.
-        if (formatId is "emf" or "wmf" && settings.Density is { } density)
-        {
-            foreach (var image in images)
-                image.Density = density;
         }
 
         // A MIFF palette image keeps its transparency per pixel while its palette says opaque, so writers that store a
@@ -76,7 +65,7 @@ internal static class ImageReader
     }
 
     /// <summary>Read settings per source format.</summary>
-    internal static MagickReadSettings Settings(string formatId, Preset preset)
+    internal static MagickReadSettings Settings(string formatId)
     {
         var settings = new MagickReadSettings();
         if (ImageEncoder.ExplicitCoder.Contains(formatId))
@@ -103,12 +92,6 @@ internal static class ImageReader
                 // file was saved without "maximize compatibility"); asking for that frame only skips decoding layers.
                 settings.FrameIndex = 0;
                 settings.FrameCount = 1;
-                break;
-            case "emf":
-            case "wmf":
-                var dpi = Math.Max(MinimumMetafileDpi, Math.Clamp(preset.Pdf.RenderDpi, 36, 1200));
-                settings.Density = new Density(dpi, dpi, DensityUnit.PixelsPerInch);
-                settings.BackgroundColor = MagickColors.Transparent;
                 break;
         }
         return settings;

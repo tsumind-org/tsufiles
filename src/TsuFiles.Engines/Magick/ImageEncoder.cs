@@ -10,9 +10,8 @@ namespace TsuFiles.Engines.Magick;
 internal static class ImageEncoder
 {
     /// <summary>
-    /// Image formats ImageMagick can read (see <see cref="ImageReader"/> for RAW, layered and metafile sources).
-    /// Camera RAW is decoded by LibRaw; XCF, HEIC, OpenEXR and Radiance HDR are read only. EMF/WMF are Windows metafiles,
-    /// which ImageMagick renders through GDI+ on Windows only (<see cref="Metafiles"/>). APNG is read and written by
+    /// Image formats ImageMagick can read (see <see cref="ImageReader"/> for RAW and layered sources).
+    /// Camera RAW is decoded by LibRaw; XCF, HEIC, OpenEXR and Radiance HDR are read only. APNG is read and written by
     /// TsuFiles's own <see cref="Apng"/> (its frames decoded and encoded by ImageMagick).
     /// </summary>
     public static readonly string[] Readable =
@@ -22,9 +21,6 @@ internal static class ImageEncoder
         "apng", "mng", "qoi", "dds", "pcx", "cur", "xpm", "xbm", "wbmp", "pam", "pfm", "sgi", "ras", "miff",
         "exr", "hdr",
     ];
-
-    /// <summary>Vector metafiles ImageMagick rasterizes (Windows only: it uses GDI+).</summary>
-    public static readonly string[] Metafiles = ["emf", "wmf"];
 
     /// <summary>
     /// Image formats ImageMagick can write. HEIC is missing: the bundled build has no HEVC encoder (patent
@@ -78,11 +74,6 @@ internal static class ImageEncoder
 
     /// <summary>Formats holding one picture in several sizes (icons) or mipmaps: the largest is converted.</summary>
     private static readonly HashSet<string> SizeVariants = ["ico", "cur", "dds"];
-
-    /// <summary>
-    /// Every format ImageMagick reads as input: the raster formats and, on Windows, the metafiles.
-    /// </summary>
-    public static IEnumerable<string> Sources => OperatingSystem.IsWindows() ? [.. Readable, .. Metafiles] : Readable;
 
     public static MagickFormat ToMagickFormat(string formatId) => formatId switch
     {
@@ -284,8 +275,6 @@ internal static class ImageEncoder
         // "Pixelate / blur": the parts were drawn on the picture as it is seen, before it is turned or resized. It also
         // drops the small previews of the uncovered picture a file can carry.
         AreaHider.Apply(image, options);
-        // "Annotate": the marks were drawn on the picture as it is seen too, after any parts were hidden.
-        Annotations.Annotator.Apply(image, options);
 
         // After AutoOrient, so a phone photo turns the way it looks, not the way its pixels are stored.
         Turn(image, options);

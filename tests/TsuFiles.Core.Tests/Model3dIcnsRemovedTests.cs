@@ -49,7 +49,7 @@ public class Model3dIcnsRemovedTests
         var store = new UserDataStore(dir.Path);
         store.Load();
 
-        Assert.Equal(["magick", "vector", "cad", "libreoffice"], store.Settings.EnginePriority);
+        Assert.Equal(["magick", "libreoffice"], store.Settings.EnginePriority);
         Assert.Equal(["libreoffice"], store.Settings.EngineOwnCopies.Keys);
         Assert.Equal(["libreoffice"], store.Settings.NotifiedEngineVersions.Keys);
         Assert.Equal(AppSettings.CurrentSchemaVersion, store.Settings.SchemaVersion);

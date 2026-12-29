@@ -8,12 +8,8 @@
 //   - tràn ngăn xếp / lỗi truy cập vùng nhớ      -> sập tiến trình (test host chết, CI báo đỏ)
 //   - ném lỗi lập trình (NullReference, IndexOutOfRange, ...) -> dấu hiệu đọc ngoài biên chưa kiểm
 // Bộ máy (đột biến, ngân sách thời gian/cấp phát, seed cố định, số vòng TSUFILES_FUZZ_ITERATIONS) ở
-// tests/Shared/FuzzHarness.cs, dùng chung với tests/TsuFiles.Setup.Tests. ArchiveSafety được kiểm bằng thuộc tính:
-// mọi đường dẫn trả về phải nằm trong thư mục gốc.
+// tests/Shared/FuzzHarness.cs, dùng chung với tests/TsuFiles.Setup.Tests.
 
-using System.IO.Compression;
-using System.Text;
-using TsuFiles.Engines.Archives;
 using TsuFiles.Tests.Fuzz;
 
 namespace TsuFiles.Engines.Tests;
@@ -37,33 +33,6 @@ public sealed partial class ForkFuzzTests : IDisposable
         var seed = PdfSignedLetterTests.Sample(_folder);
         Assert.NotNull(PdfSignedLetterTests.Stamped(seed));
         Fuzz(nameof(TsuFiles.Engines.Pdf.PdfStampedText), seed, data => PdfSignedLetterTests.Stamped(data));
-    }
-
-    [Fact]
-    public void Archive_entry_paths_never_resolve_outside_the_root()
-    {
-        var root = Directory.CreateDirectory(Path.Combine(_folder, "root")).FullName;
-        var fullRoot = Path.TrimEndingDirectorySeparator(Path.GetFullPath(root)) + Path.DirectorySeparatorChar;
-        string[] pieces = ["..", ".", "a", "b.txt", "", " ", "...", "..∕", "C:", "\\\\?\\", "//", "\\", "%2e%2e", "\0",
-            "con", "a:b", "~", "‮", "x\ty", "..%2f", "../", "..\\", "/etc", "\\\\server\\share"];
-        var rng = new Random(0xA5C);
-        for (var i = 0; i < Iterations * 25; i++)
-        {
-            var name = string.Join(rng.Next(3) switch { 0 => "/", 1 => "\\", _ => "" },
-                Enumerable.Range(0, rng.Next(1, 7)).Select(_ => pieces[rng.Next(pieces.Length)]));
-            string resolved;
-            try
-            {
-                resolved = ArchiveSafety.ResolveEntryPath(root, name, "fuzz.zip");
-            }
-            catch (Exception ex) when (ex is not (NullReferenceException or IndexOutOfRangeException))
-            {
-                continue;   // từ chối là đúng
-            }
-            Assert.True(resolved.StartsWith(fullRoot, StringComparison.OrdinalIgnoreCase),
-                $"'{Escape(name)}' -> '{resolved}' nằm ngoài {fullRoot}");
-            Assert.False(ArchiveSafety.IsUnsafePath(name), $"'{Escape(name)}' bị coi là không an toàn nhưng vẫn được giải");
-        }
     }
 
     // ───────────────────────── Bộ máy fuzz (tests/Shared/FuzzHarness.cs) ─────────────────────────

@@ -69,7 +69,7 @@ public sealed class OutputRule
 
     /// <summary>
     /// Give converted files the creation and modification dates of their source, e.g. so converted photos still sort
-    /// by when they were taken. Not for merged PDFs or combined archives, which come from many files.
+    /// by when they were taken. Not for merged PDFs, which come from many files.
     /// </summary>
     public bool KeepDates { get; set; }
 
@@ -80,12 +80,6 @@ public sealed class OutputRule
     /// </summary>
     [System.Text.Json.Serialization.JsonIgnore]
     public string? SourceFolder { get; set; }
-
-    /// <summary>
-    /// Pack what a conversion writes for one file (a folder of pages, or a single file)
-    /// into one ZIP named by the rule, instead of leaving the files themselves. The ZIP is the only output.
-    /// </summary>
-    public bool ZipResult { get; set; }
 
     /// <summary>
     /// "Compress" presets: when a file that keeps its format doesn't get smaller, the output is a copy of the source

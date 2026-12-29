@@ -462,7 +462,7 @@ public sealed class EngineInstaller
                     var sevenZip = Archives.SevenZip.Locate()
                                    ?? throw new InvalidOperationException($"{component.Id} needs TsuFiles's 7-Zip, which is missing.");
                     Directory.CreateDirectory(staging);
-                    await sevenZip.ExtractAsync(file, staging, [], _root, cancellationToken);
+                    await sevenZip.ExtractAsync(file, staging, cancellationToken);
                     TrimTesseract(staging);
                     Replace(component.Id, staging);
                     break;

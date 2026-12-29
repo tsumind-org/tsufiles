@@ -21,9 +21,6 @@ public static class BuiltInData
     public static bool Offers(Preset preset) => preset.IsConversion
         && Targets.Contains(preset.TargetFormat, StringComparer.OrdinalIgnoreCase);
 
-    /// <summary>Whether a preset accepts folders without converting their individual files.</summary>
-    public static bool AcceptsFolders(Preset preset) => preset.PacksIntoOneArchive;
-
     /// <summary>Creates the conversions: Word, Excel, PDF, one PDF of several files, and a PDF with recognized text.</summary>
     public static List<Preset> CreatePresets() =>
     [

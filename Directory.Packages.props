@@ -41,15 +41,15 @@
     <PackageVersion Include="PDFtoImage" Version="5.2.1" />
     <PackageVersion Include="Markdig" Version="1.6.0" />
     <PackageVersion Include="ExcelNumberFormat" Version="1.2.0" />
-    <!-- 5.2+ requires SkiaSharp 4 (see PDFtoImage above); 5.1.1 uses SkiaSharp 3.119 and HarfBuzzSharp 8.3 like Avalonia. -->
-    <PackageVersion Include="Svg.Skia" Version="5.1.1" />
+    <!-- Shapes text for the glyph outlines of stamps; the version Avalonia uses. -->
+    <PackageVersion Include="HarfBuzzSharp" Version="8.3.1.3" />
+    <PackageVersion Include="HarfBuzzSharp.NativeAssets.Linux" Version="8.3.1.3" />
     <PackageVersion Include="SkiaSharp" Version="3.119.4" />
     <PackageVersion Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="3.119.4" />
     <!-- Managed zstd / bzip2 for unpacking downloaded engines (conda packages). -->
     <PackageVersion Include="SharpCompress" Version="1.0.0" />
     <PackageVersion Include="ExcelDataReader" Version="3.9.0" />
     <PackageVersion Include="PdfPig" Version="0.1.16" />
-    <PackageVersion Include="ACadSharp" Version="3.8.35" />
     <PackageVersion Include="AngleSharp" Version="1.11.0" />
   </ItemGroup>
 

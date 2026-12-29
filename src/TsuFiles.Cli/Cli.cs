@@ -66,8 +66,7 @@ internal static class Cli
             UseFolder(preset, options.Output);
 
         var missing = new List<string>();
-        var files = ExpandInputs(options.Inputs, options.Recursive, missing,
-            foldersAsInputs: preset.PacksIntoOneArchive);
+        var files = ExpandInputs(options.Inputs, options.Recursive, missing);
         foreach (var path in missing)
             errors.WriteLine(CliLanguage.T($"tsufiles: không tìm thấy: {path}", $"tsufiles: not found: {path}"));
         if (missing.Count > 0)
@@ -148,8 +147,7 @@ internal static class Cli
     private static async Task<ConversionJob> RunJobAsync(IReadOnlyList<string> files, Preset preset, CliHost host, TextWriter? output,
         JobEvents? events, CancellationToken cancellationToken)
     {
-        var job = new ConversionJob(files, preset, host.Texts.DisplayName(preset),
-            folderSources: files.Where(Directory.Exists).ToHashSet(FileSystemPaths.Comparer));
+        var job = new ConversionJob(files, preset, host.Texts.DisplayName(preset));
         var printed = new HashSet<FileResult>();
         void Print(object? sender, ConversionJob updated)
         {
@@ -334,7 +332,7 @@ internal static class Cli
     /// Files from the arguments: files as given, wildcards ("*.heic", which cmd.exe and PowerShell pass on unexpanded)
     /// and folders (their files in formats TsuFiles knows; with --recursive also in sub folders).
     /// </summary>
-    internal static List<string> ExpandInputs(IEnumerable<string> inputs, bool recursive, List<string> missing, bool foldersAsInputs = false)
+    internal static List<string> ExpandInputs(IEnumerable<string> inputs, bool recursive, List<string> missing)
     {
         var option = recursive ? SearchOption.AllDirectories : SearchOption.TopDirectoryOnly;
         var files = new List<string>();
@@ -351,10 +349,7 @@ internal static class Cli
                 files.AddRange(matches);
             }
             else if (Directory.Exists(input))
-            {
-                if (foldersAsInputs) files.Add(Path.TrimEndingDirectorySeparator(input));
-                else files.AddRange(Directory.EnumerateFiles(input, "*", option).Where(f => FormatRegistry.Detect(f) is not null));
-            }
+                files.AddRange(Directory.EnumerateFiles(input, "*", option).Where(f => FormatRegistry.Detect(f) is not null));
             else if (File.Exists(input))
                 files.Add(input);
             else
@@ -405,7 +400,7 @@ internal static class Cli
             {
                 json.WriteStartObject();
                 json.WriteStartArray("formats");
-                foreach (var format in FormatRegistry.Known.Where(f => f.Id != FormatRegistry.Folder))
+                foreach (var format in FormatRegistry.Known)
                 {
                     json.WriteStartObject();
                     WriteFormatFields(json, format);
@@ -417,7 +412,7 @@ internal static class Cli
             return Success;
         }
 
-        foreach (var group in FormatRegistry.Known.Where(f => f.Id != FormatRegistry.Folder).GroupBy(f => f.Category))
+        foreach (var group in FormatRegistry.Known.GroupBy(f => f.Category))
         {
             output.WriteLine($"{group.Key}:");
             foreach (var format in group)

@@ -10,14 +10,14 @@ namespace TsuFiles.Core.Presets;
 public static partial class OutputPathResolver
 {
     /// <summary>Values available to file name pattern tokens.</summary>
-    public readonly record struct Tokens(string SourcePath, string PresetName, int Index, DateTime Now, bool SourceIsFolder = false);
+    public readonly record struct Tokens(string SourcePath, string PresetName, int Index, DateTime Now);
 
     /// <summary>
     /// Computes the output path for one output file.
     /// </summary>
     /// <param name="rule">Placement rule of the preset.</param>
     /// <param name="tokens">Token values for the file name pattern.</param>
-    /// <param name="targetExtension">Extension of the output, without dot; empty for a folder (archive extraction).</param>
+    /// <param name="targetExtension">Extension of the output, without dot.</param>
     /// <param name="exists">Returns true if a path is already taken (on disk or reserved by this batch).</param>
     /// <param name="suffix">Optional suffix appended to the name, e.g. <c>"_p3"</c> for page 3.</param>
     /// <returns>The path to write, or <c>null</c> when the rule says to skip an existing file.</returns>
@@ -37,7 +37,7 @@ public static partial class OutputPathResolver
             _ => sourceDir,
         };
 
-        var sourceName = tokens.SourceIsFolder ? Path.GetFileName(tokens.SourcePath) : FormatRegistry.NameWithoutExtension(tokens.SourcePath);
+        var sourceName = FormatRegistry.NameWithoutExtension(tokens.SourcePath);
         var name = Sanitize(Rename(ExpandPattern(rule.FileNamePattern, tokens), rule.Renames), sourceName) + suffix;
         var ext = targetExtension.TrimStart('.');
         string PathFor(string baseName) => Path.Combine(dir, ext.Length == 0 ? baseName : $"{baseName}.{ext}");
@@ -122,8 +122,8 @@ public static partial class OutputPathResolver
         // having the token inside the inserted name expanded too.
         return Token().Replace(pattern, match => match.Groups[1].Value.ToLowerInvariant() switch
         {
-            "name" => tokens.SourceIsFolder ? Path.GetFileName(Path.TrimEndingDirectorySeparator(tokens.SourcePath)) : FormatRegistry.NameWithoutExtension(tokens.SourcePath),
-            "ext" => tokens.SourceIsFolder ? "" : FormatRegistry.ExtensionOf(tokens.SourcePath),
+            "name" => FormatRegistry.NameWithoutExtension(tokens.SourcePath),
+            "ext" => FormatRegistry.ExtensionOf(tokens.SourcePath),
             "preset" => tokens.PresetName,
             "date" => tokens.Now.ToString("yyyyMMdd"),
             "time" => tokens.Now.ToString("HHmmss"),

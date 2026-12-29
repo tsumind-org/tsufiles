@@ -238,16 +238,12 @@
   "merge.transparent_tip": "Dành cho PNG, WEBP và các định dạng khác giữ được độ trong suốt. JPG sẽ có màu trắng ở đó.",
   "preset.searchable_pdf": "PDF tìm kiếm được",
 
-  "format.folder": "Thư mục",
   "format.category.Image": "Ảnh",
   "format.category.Pdf": "PDF",
   "format.category.Document": "Tài liệu",
   "format.category.Spreadsheet": "Bảng tính",
   "format.category.Presentation": "Bản trình bày",
   "format.category.Text": "Văn bản",
-  "format.category.Archive": "Tệp nén",
-  "format.category.Vector": "Vector",
-  "format.category.Cad": "CAD",
 
   "general.title": "Cài đặt",
   "general.start_with_system": "Khởi động TsuFiles khi tôi đăng nhập",

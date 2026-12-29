@@ -69,7 +69,7 @@ internal static class ImageJoiner
     internal static void Join(IReadOnlyList<(string Path, string Format)> inputs, string outputPath, string format, ImageOptions options,
         IProgress<double>? progress, CancellationToken cancellationToken)
     {
-        // The pictures are read with the preset's picture settings (a FITS stretch, a metafile's dpi).
+        // The pictures are read with the preset's picture settings.
         var reading = new Preset { Image = options };
         var kept = new IMagickImage<byte>?[inputs.Count];
         try
