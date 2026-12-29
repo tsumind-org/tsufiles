@@ -99,7 +99,6 @@ internal sealed class FakeTurner(string id, params ConversionEdge[] edges) : ICo
     public Task<IReadOnlyList<string>> ConvertAsync(ConversionStep step, IProgress<double>? progress, CancellationToken cancellationToken)
     {
         lock (Asked)
-            Steps.Add((step.From, step.To));
             Asked.Add((step.To, step.Preset.Image.Rotation));
         return _writer.ConvertAsync(step, progress, cancellationToken);
     }
