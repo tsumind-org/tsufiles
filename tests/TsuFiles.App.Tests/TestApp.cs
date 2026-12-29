@@ -43,7 +43,6 @@ internal static class TestServices
             AppHost.Get<UserDataStore>().Load();
             // Existing app tests expect every format, like an existing user's settings.
             // Field-switch tests set their own switches and restore them afterwards.
-            AppHost.Get<UserDataStore>().Settings.TurnedOffFields.Clear();
             // TsuFiles: bản cài mới mở bằng Cú đêm tối; test cũ dựng theo giao diện Soft của người đã cài (NightOwlThemeTests
             // kiểm riêng Cú đêm).
             AppHost.Get<UserDataStore>().Settings.Theme = new ThemeSettings();

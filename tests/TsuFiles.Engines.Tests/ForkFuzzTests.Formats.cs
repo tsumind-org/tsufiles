@@ -5,7 +5,6 @@
 using System.Text;
 using ImageMagick;
 using TsuFiles.Engines.Archives;
-using TsuFiles.Engines.Geo;
 using TsuFiles.Engines.Magick;
 using TsuFiles.Engines.Media;
 

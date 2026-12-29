@@ -654,11 +654,8 @@ public sealed partial class JobQueue : IAsyncDisposable
             var packed = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (var source in inputs.Select(f => f.SourcePath))
             {
-                foreach (var file in new[] { source }.Concat(CompanionFiles.Of(source)))
-                {
-                    if (packed.Add(Path.GetFullPath(file)))
-                        files.Add(file);
-                }
+                if (packed.Add(Path.GetFullPath(source)))
+                    files.Add(source);
             }
             // An archive with a file from the internet in it still came from there, whichever file that was.
             var mark = Platform.MarkOfTheWeb.ReadFirst(files, _log, job.CancellationToken);
@@ -775,32 +772,15 @@ public sealed partial class JobQueue : IAsyncDisposable
         if (IsEmptyFile(file.SourcePath))
             return Fail(file, "error.empty_file", null);
 
-        // An envelope (a signed .p7m) is converted as the file inside it: the route opens it first, and everything
-        // below that depends on the format (same format, frames, OCR, …) asks about the file inside.
-        var from = source;
-        var opener = _catalog.All.OfType<IEnvelopeOpener>().FirstOrDefault(o => o.Opens(source.Id));
-        if (opener is not null)
-        {
-            try
-            {
-                from = FormatRegistry.Get(opener.InnerFormat(file.SourcePath, source.Id));
-            }
-            catch (ConversionRefusedException ex)
-            {
-                _log.LogInformation("Opening {File} was refused: {Reason}", file.SourcePath, ex.Message);
-                return Fail(file, ex.ErrorKey, ex.Detail);
-            }
-        }
-
         var target = !finalOutput ? intermediate
-            : runWith.TargetFormat == BuiltInData.SameAsSource ? runWith.CropsVideo ? VideoCrop.TargetFor(from.Id) : from.Id
+            : runWith.TargetFormat == BuiltInData.SameAsSource ? runWith.CropsVideo ? VideoCrop.TargetFor(source.Id) : source.Id
             : runWith.TargetFormat;
 
         // "Save every frame": a video becomes a folder of pictures in one step of its own; "Extract Live/Motion Photo
         // video" likewise takes a photo's video. Never for an intermediate file, and never on the way to another format
         // (video → JPG is otherwise one still frame, photo → MP4 a video of the still picture).
-        var frames = finalOutput && runWith.SavesFramesOf(from.Id);
-        var motionPhoto = finalOutput && runWith.ExtractsMotionOf(from.Id);
+        var frames = finalOutput && runWith.SavesFramesOf(source.Id);
+        var motionPhoto = finalOutput && runWith.ExtractsMotionOf(source.Id);
         // "Recognize text": Tesseract writes a searchable PDF first, read on into DOCX, TXT, … from there. Also for the
         // PDFs that are merged into one.
         // A PDF with scanned pages going to Word or text recognizes them even when the preset didn't ask: the result is
@@ -808,7 +788,7 @@ public sealed partial class JobQueue : IAsyncDisposable
         // Only with an OCR engine installed: the scan detector answers without one, and a route that needs it would
         // fail a conversion that worked before 26.12.1201 ("no engine can do pdf → docx"). Without one the file
         // converts as before, its scanned pages as pictures, and says how to get editable text.
-        if (finalOutput && opener is null && from.Id == "pdf" && !runWith.Pdf.Ocr && runWith.Pdf.AutoOcr && PdfOptions.AutoOcrTargets.Contains(target)
+        if (finalOutput && source.Id == "pdf" && !runWith.Pdf.Ocr && runWith.Pdf.AutoOcr && PdfOptions.AutoOcrTargets.Contains(target)
             && _catalog.All.OfType<IScanDetector>().FirstOrDefault() is { } detector && HasScans(detector, file.SourcePath))
         {
             if (planner.Plan(source.Id, target, ocr: true) is not null)
@@ -824,7 +804,7 @@ public sealed partial class JobQueue : IAsyncDisposable
                 _log.LogInformation("{File} has scanned pages but no OCR engine is installed: converting without recognition", file.SourcePath);
             }
         }
-        var ocr = (finalOutput || target == "pdf") && runWith.RecognizesTextOf(from.Id);
+        var ocr = (finalOutput || target == "pdf") && runWith.RecognizesTextOf(source.Id);
         if (ocr && !runWith.Pdf.Ocr)
         {
             // A picture going to Word: the engine after Tesseract reads the recognized layer only when told to.
@@ -832,22 +812,18 @@ public sealed partial class JobQueue : IAsyncDisposable
             runWith.Pdf.Ocr = true;
         }
         // "Metadata": only an engine that writes the metadata and nothing else, never a route that re-encodes the file.
-        // An envelope has no such edge: opening it for the file inside would drop the changes without a word.
         var metadata = finalOutput && runWith.EditsMetadata;
-        var route = opener is null || metadata
-            ? planner.Plan(source.Id, target, frames, motionPhoto: motionPhoto, ocr: ocr, metadata: metadata)
-            : planner.PlanThrough(source.Id, from.Id, target, frames, motionPhoto: motionPhoto, ocr: ocr);
+        var route = planner.Plan(source.Id, target, frames, motionPhoto: motionPhoto, ocr: ocr, metadata: metadata);
         if (route is null && gaveWay is not null)
             return Fail(file, "error.conversion_failed", gaveWay.Message);
         if (route is null)
-            return Fail(file, "error.no_route", $"{from.Id} → {target}",
-                new RouteRequest(from.Id, target, Frames: frames, MotionPhoto: motionPhoto, Ocr: ocr, Metadata: metadata));
+            return Fail(file, "error.no_route", $"{source.Id} → {target}",
+                new RouteRequest(source.Id, target, Frames: frames, MotionPhoto: motionPhoto, Ocr: ocr, Metadata: metadata));
 
         // A step that draws text without shaping (rhwp) would break Arabic, Hebrew, Indic or Thai text: such a file
         // takes a route without it (LibreOffice), or is refused with the reason rather than written broken. One
-        // scan of the file's text answers this and the widths question below. Not for an envelope, whose own bytes
-        // aren't the document's.
-        var scripts = opener is null && route.Steps.FirstOrDefault(s => s.Unshaped)?.Converter is ITextShapingCheck check
+        // scan of the file's text answers this and the widths question below.
+        var scripts = route.Steps.FirstOrDefault(s => s.Unshaped)?.Converter is ITextShapingCheck check
             ? ScanScripts(check, file.SourcePath, source.Id)
             : null;
         if (scripts?.NeedsShaping is { } script)
@@ -949,9 +925,8 @@ public sealed partial class JobQueue : IAsyncDisposable
             }
 
             // Under "Save as ZIP" the output is still in the work folder: the source copied over it goes into the ZIP.
-            // Never with hidden parts: the source copied over the result would show them again. Never for an envelope,
-            // which isn't a file of the result's format.
-            var copiedSource = finalOutput && runWith.Output.OnlyIfSmaller && !runWith.Image.HidesAreas && opener is null && inputs.Count == 1
+            // Never with hidden parts: the source copied over the result would show them again.
+            var copiedSource = finalOutput && runWith.Output.OnlyIfSmaller && !runWith.Image.HidesAreas && inputs.Count == 1
                 && CopyIfNotSmaller(file.SourcePath, inputs[0]);
             if (copiedSource)
                 file.NoticeKey = "notice.pdf_not_smaller";

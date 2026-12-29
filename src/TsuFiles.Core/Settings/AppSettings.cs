@@ -213,9 +213,6 @@ public sealed class AppSettings
     /// </summary>
     public bool CollectDroppedFiles { get; set; } = false;
 
-    /// <summary>Every geospatial conversion is saved as a ZIP, whatever the preset says (see <see cref="OutputRule.ZipResult"/>).</summary>
-    public bool ZipGeoResults { get; set; }
-
     /// <summary>
     /// How large TsuFiles's windows draw everything (Theme → Window size; Ctrl + mouse wheel, Ctrl + plus / minus, Ctrl + 0):
     /// 1 as designed, 0.7 to 1.8. A missing value (settings from before it) reads as 1, so it needs no schema step.
@@ -235,28 +232,15 @@ public sealed class AppSettings
     public WindowBounds? MainWindow { get; set; }
 
     /// <summary>
-    /// The fields turned off on the Fields page (ids of <see cref="Formats.FormatFields.All"/>): a format that belongs only to
-    /// them is left out of the donut and the preset lists. An empty list and a missing value both mean every field is on, so
-    /// settings from before it read as every field on and need no schema step. A new install gets its defaults from
-    /// <see cref="UserDataStore.Load"/>.
-    /// </summary>
-    public List<string> TurnedOffFields { get; set; } = [];
-
-    /// <summary><see cref="TurnedOffFields"/> as a set that ignores case, for <see cref="Formats.FormatFields.IsShown"/>.</summary>
-    public IReadOnlySet<string> TurnedOffFieldSet() => TurnedOffFields.ToHashSet(StringComparer.OrdinalIgnoreCase);
-
-    /// <summary>
     /// Returns <paramref name="preset"/> itself, or a copy with the app-wide output settings applied: it saves to
     /// <see cref="DefaultOutput"/> when the preset's location is <see cref="OutputLocation.Default"/>, and keeps the
-    /// original dates when <see cref="KeepFileDates"/> is on and is saved as a ZIP when <see cref="ZipGeoResults"/> is on and the
-    /// target is geospatial. Name pattern and conflict handling stay the preset's.
+    /// original dates when <see cref="KeepFileDates"/> is on. Name pattern and conflict handling stay the preset's.
     /// </summary>
     public Preset WithDefaultOutput(Preset preset)
     {
         var location = preset.Output.Location == OutputLocation.Default;
         var dates = KeepFileDates && !preset.Output.KeepDates;
-        var zip = ZipGeoResults && !preset.Output.ZipResult && Formats.FormatRegistry.FindById(preset.TargetFormat)?.Category == Formats.FormatCategory.Geo;
-        if (!location && !dates && !zip)
+        if (!location && !dates)
             return preset;
         var copy = preset.Clone();
         if (location)
@@ -268,8 +252,6 @@ public sealed class AppSettings
         }
         if (dates)
             copy.Output.KeepDates = true;
-        if (zip)
-            copy.Output.ZipResult = true;
         return copy;
     }
 }

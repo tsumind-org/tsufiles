@@ -78,6 +78,16 @@ public sealed class EngineFixture : IDisposable
         return path;
     }
 
+    /// <summary>Converts and expects the file to fail; returns its error key and detail.</summary>
+    public async Task<(string Key, string Detail)> ConvertFailsAsync(string input, string target)
+    {
+        var job = await ConvertAsync([input], new Preset { TargetFormat = target });
+        Assert.Equal(JobState.Failed, job.State);
+        var file = job.Files.Single();
+        Assert.Empty(file.Outputs);
+        return (file.ErrorKey ?? "", file.ErrorDetail ?? "");
+    }
+
     /// <param name="catalog">Other engines than <see cref="Catalog"/>, e.g. one of them set up differently.</param>
     public async Task<ConversionJob> ConvertAsync(IReadOnlyList<string> sources, Preset preset, ConverterCatalog? catalog = null)
     {

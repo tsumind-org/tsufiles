@@ -43,6 +43,9 @@
 - [ ] ⚡ TIẾP THEO: **Phase TG8c** (PLAN): xoá engine và định dạng ngoài phạm vi, kèm phép tính và tuỳ chọn chỉ engine đó dùng (`HideTool`, `ClipTool`, `ClipCutter`, `VideoCrop`, tuỳ chọn ảnh, media, archive của `Preset`).
       Sau đó TG8d (đo scan sang Excel), TG8e (tài liệu, website, phát hành). `MUST NOT` phát hành giữa chừng: chỉ ra bản khi TG8a đến TG8e xong (ADR-0014 mục 5).
       Đo trước khi xoá (PLAN TG8c): dòng mã, kích thước gói, thời gian CI. Khoá chuỗi `error.*`, `notice.*` không còn ai gọi vẫn giữ vì lịch sử của bản cũ dùng.
+      Phần 1 (29/12): email, P7M, dữ liệu, bản đồ. Còn: media + FFmpeg, metadata + ExifTool, phụ đề, nén, CAD, sách, vector, trang Công cụ chuyển đổi, đo sau.
+      Đo CLI trên Windows PHẢI đặt `TSUFILES_DATA_DIR` riêng: 29/12 một lần đo quên đặt đã ghi lại `settings.json` thật của máy.
+      Dọn build 29/12: ~6,12 GB.
 - [x] 29/12: **Phase TG8b** (#444, #445, #447, #448, #449): xoá chia sẻ, tải theo liên kết, trang chiếu "Có gì mới", mặt sau và nhóm của vòng chọn, lớp công cụ ở Core; dòng lệnh chỉ còn docx, xlsx, pdf.
       `/privacy/`, `/docs/`, `/cli/` trên website giữ theo bản đang phát hành, sửa ở TG8e. Chưa thử trên Windows thật (thử ở TG8e trước khi phát hành).
 - [x] 27/12: **Phase TG8a** (#439, #440, #442 và PR xoá mã mồ côi; tách 4 phần vì diff #438 vượt 20.000 dòng): chủ dự án yêu cầu tối giản, chỉ chuyển Word, Excel, PDF, scan, ảnh (ADR-0014). Còn 4 trang, 5 kiểu chuyển, bỏ mọi cửa sổ công cụ.

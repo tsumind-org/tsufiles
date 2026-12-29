@@ -1137,9 +1137,13 @@ Nghiệm thu: build 0 cảnh báo; test Core, App, Cli xanh; `dotnet format`, i1
 ## Phase TG8c - Xoá engine và định dạng ngoài phạm vi
 
 - [ ] `FormatRegistry` chỉ còn định dạng ở ADR-0014 mục 2.1 và 2.2; định dạng trung gian dùng nội bộ không hiện cho người dùng
+- [x] (29/12) Phần 1: xoá email (EML, MSG, MHTML), chữ ký P7M, dữ liệu (JSON, YAML, TOML, XML, vCard, HAR, ICS), bản đồ và danh sách lĩnh vực;
+      bỏ gói MimeKitLite, MsgReader, YamlDotNet, Tomlyn
 - [ ] Xoá engine CAD, bản đồ, sách, phụ đề, media, nén, email, chữ ký P7M, dữ liệu, metadata, vector cùng test, gói NuGet, FFmpeg và ExifTool
 - [ ] Trang Công cụ chuyển đổi chỉ còn LibreOffice và Tesseract, bỏ danh sách xếp thứ tự bộ xử lý
 - [ ] Đo trước và sau: dòng mã, kích thước gói, thời gian CI; bộ mẫu PDF, scan, Word, Excel cho kết quả không đổi
+      Trước (main `ffeddcbf`): 190.273 dòng C# (Engines 70.005, test Engines 45.602); bản 26.12.2602 Setup 107,8 MB, Portable 119,2 MB;
+      CI: build-core 604 giây, ui-tests 139-277 giây, format 236 giây, metadata 118 giây. Bộ mẫu 28 tệp đã đo bản trước
 
 ## Phase TG8d - Scan và ảnh sang Excel
 

@@ -39,7 +39,6 @@ public partial class UserDataStoreTests
         File.WriteAllText(path, json);
         var store = new UserDataStore(dir.Path);
         store.Load();
-        Assert.Empty(store.Settings.TurnedOffFields);
         if (broken) Assert.True(File.Exists(path + ".broken"));
     }
 
@@ -51,8 +50,6 @@ public partial class UserDataStoreTests
         File.WriteAllText(path, """{"schemaVersion":58,"turnedOffFields":null}""");
         var store = new UserDataStore(dir.Path);
         store.Load();
-        Assert.NotNull(store.Settings.TurnedOffFields);
-        Assert.Empty(store.Settings.TurnedOffFields);
         Assert.False(File.Exists(path + ".broken"));
     }
 

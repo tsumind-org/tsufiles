@@ -6,7 +6,6 @@
 using System.Globalization;
 using System.Text;
 using TsuFiles.Engines.Ebooks;
-using TsuFiles.Engines.Email;
 using TsuFiles.Engines.Hwp.Hwpx.Docx;
 using TsuFiles.Engines.Hwp.Hwpx.Pptx;
 using TsuFiles.Engines.Infrastructure;
@@ -46,7 +45,6 @@ internal static class DocumentReaders
         ["ppsx"] = PptxReader.Read,
         ["pdf"] = PdfDocumentReader.ReadLayout,
         ["html"] = HtmlReader.Read,
-        ["mhtml"] = MhtmlArchive.ReadDocument, // the saved page with its pictures, sanitized like an e-mail
         ["epub"] = EpubReader.Read,
         ["mobi"] = MobiReader.Read,
         ["azw3"] = MobiReader.Read,

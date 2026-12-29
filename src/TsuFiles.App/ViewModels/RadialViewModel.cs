@@ -75,30 +75,20 @@ public sealed partial class RadialViewModel(UserDataStore store, ILocalizer loc,
         HitBackground = "Transparent";
         ApplyAppearance();
 
-        // A Shapefile selected with its .dbf, .shx, ... picks the donut of the .shp, not the one for unknown files, and
-        // counts as one file.
         var folders = files.Where(Directory.Exists).ToHashSet(TsuFiles.Core.Platform.FileSystemPaths.Comparer);
-        var mainFiles = CompanionFiles.WithoutCompanions(files.Where(p => !folders.Contains(p)).ToList()).ToHashSet(TsuFiles.Core.Platform.FileSystemPaths.Comparer);
-        var counted = files.Where(p => folders.Contains(p) || mainFiles.Contains(p)).ToList();
-        var foldersOnly = counted.Count > 0 && counted.All(folders.Contains);
+        var foldersOnly = files.Count > 0 && files.All(folders.Contains);
         var profile = (foldersOnly ? store.Profiles.FirstOrDefault(p => p.Id == "folders") : null)
-            ?? ProfileSelector.Select(store.Profiles, counted);
-        var formats = ProfileSelector.DetectFormats(counted.Where(p => !folders.Contains(p))).ToList();
+            ?? ProfileSelector.Select(store.Profiles, files);
+        var formats = ProfileSelector.DetectFormats(files.Where(p => !folders.Contains(p))).ToList();
         if (folders.Count > 0)
             formats.Add(FormatRegistry.FindById(FormatRegistry.Folder)!);
-        // A turned-off field still shows the formats of the dropped files' own fields (FORMAT-RULES rule 4): a font file
-        // offers font conversions with Fonts off.
-        var off = store.Settings.TurnedOffFields
-            .Except(formats.SelectMany(FormatFields.Of).Select(field => field.Id), StringComparer.OrdinalIgnoreCase)
-            .ToHashSet(StringComparer.OrdinalIgnoreCase);
         // A slice that can't convert these files is greyed out and says why.
-        Presets = (profile?.PresetIds ?? []).Select(store.FindPreset).OfType<Preset>()
-            .Where(p => FormatFields.IsShown(p.TargetFormat, off)).ToList();
+        Presets = (profile?.PresetIds ?? []).Select(store.FindPreset).OfType<Preset>().ToList();
         Items = Presets.Select(p => ItemOf(p, formats)).ToList();
 
         CenterTitle = formats.Count == 1
-            ? loc.Format("donut.files_same", counted.Count, formats[0].DisplayName)
-            : loc.Format("donut.files_mixed", counted.Count);
+            ? loc.Format("donut.files_same", files.Count, formats[0].DisplayName)
+            : loc.Format("donut.files_mixed", files.Count);
         CenterSubtitle = clickMode ? loc["donut.close_hint"] : null;
     }
 

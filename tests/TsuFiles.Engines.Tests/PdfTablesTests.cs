@@ -111,7 +111,7 @@ public class PdfTablesTests(EngineFixture fx) : IClassFixture<EngineFixture>
         // optional engine installed.
         var everything = fx.Catalog.CreatePlanner([.. fx.Catalog.All.Select(c => c.Id)]);
         foreach (var image in new[] { "jpg", "png", "webp", "heic", "psd", "tiff" })
-            foreach (var target in new[] { "xlsx", "ods", "csv", "json" })
+            foreach (var target in new[] { "xlsx", "ods", "csv" })
                 Assert.Null(everything.Plan(image, target));
         foreach (var target in new[] { "xlsx", "ods", "csv" })
             Assert.Equal("pdf-tables", Assert.Single(planner.Plan("pdf", target)!.Steps).Converter.Id);

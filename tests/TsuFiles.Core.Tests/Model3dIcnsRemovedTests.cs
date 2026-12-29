@@ -52,7 +52,6 @@ public class Model3dIcnsRemovedTests
         Assert.Equal(["magick", "vector", "cad", "geo", "libreoffice"], store.Settings.EnginePriority);
         Assert.Equal(["libreoffice"], store.Settings.EngineOwnCopies.Keys);
         Assert.Equal(["libreoffice"], store.Settings.NotifiedEngineVersions.Keys);
-        Assert.Empty(store.Settings.TurnedOffFields); // schema 91: no page turns fields off any more
         Assert.Equal(AppSettings.CurrentSchemaVersion, store.Settings.SchemaVersion);
     }
 
@@ -61,7 +60,6 @@ public class Model3dIcnsRemovedTests
     {
         foreach (var extension in Extensions)
             Assert.Null(FormatRegistry.FindByExtension(extension));
-        Assert.DoesNotContain(FormatFields.All, f => f.Id == "model3d");
         Assert.DoesNotContain(BuiltInData.CreatePresets(), p => Extensions.Contains(p.TargetFormat));
         Assert.DoesNotContain(BuiltInData.CreateProfiles(), p => p.Id == "models"
             || p.PresetIds.Any(Presets.Contains));

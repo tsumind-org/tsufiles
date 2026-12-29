@@ -1,6 +1,5 @@
 // Central list of supported formats and extension lookup.
-// To add a new format: add one line to Known and give at least one converter an edge for it. Then give it a grade, and
-// any fields beyond its category's, in FormatFields.
+// To add a new format: add one line to Known and give at least one converter an edge for it.
 
 namespace TsuFiles.Core.Formats;
 
@@ -90,11 +89,6 @@ public static class FormatRegistry
         new("602", "T602", FormatCategory.Document, ["602"], Writable: false),
         new("psw", "Pocket Word", FormatCategory.Document, ["psw"], Writable: false),
         new("pub", "PUB", FormatCategory.Document, ["pub"], Writable: false),
-        new("eml", "EML", FormatCategory.Document, ["eml"]),
-        new("msg", "MSG", FormatCategory.Document, ["msg"], Writable: false),
-        // A signed envelope (CMS / PKCS #7, CAdES; #1010): Italian e-invoices (invoice.xml.p7m) and signed PDFs. It is
-        // converted as the file inside it (IEnvelopeOpener), and named after it: invoice.pdf.p7m → invoice.pdf.
-        new("p7m", "P7M", FormatCategory.Document, ["p7m"], Writable: false),
 
         // Spreadsheets
         new("xlsx", "XLSX", FormatCategory.Spreadsheet, ["xlsx"]),
@@ -134,21 +128,6 @@ public static class FormatRegistry
              "c", "h", "cpp", "cc", "cxx", "hpp", "hh", "hxx", "cs", "dart", "hql", "dbml", "java"]),
         new("md", "Markdown", FormatCategory.Text, ["md", "markdown"]),
         new("html", "HTML", FormatCategory.Text, ["html", "htm", "xhtml"]),
-        // A web page saved with its pictures in one MIME file (Chrome, Edge, Word); read as the page it holds.
-        new("mhtml", "MHTML", FormatCategory.Text, ["mhtml", "mht"], Writable: false),
-
-        // Structured data. CSV stays a spreadsheet (its donut and routes); the data engine adds CSV ↔ JSON / YAML /
-        // TOML / XML edges. ".xml" means a data document here: XML-based formats TsuFiles converts have their own
-        // extensions (.svg, .fb2, ...).
-        new("json", "JSON", FormatCategory.Data, ["json"]),
-        new("jsonl", "JSON Lines", FormatCategory.Data, ["jsonl", "ndjson"]),
-        new("yaml", "YAML", FormatCategory.Data, ["yaml", "yml"]),
-        new("toml", "TOML", FormatCategory.Data, ["toml"]),
-        new("xml", "XML", FormatCategory.Data, ["xml"]),
-        new("vcf", "vCard", FormatCategory.Data, ["vcf", "vcard"]),
-        // A browser's recorded network requests (HTTP Archive): JSON, read as one table row per request (issue #328).
-        new("har", "HAR", FormatCategory.Data, ["har"], Writable: false),
-        new("ics", "iCalendar", FormatCategory.Data, ["ics", "ical"]),
 
         // E-books
         new("epub", "EPUB", FormatCategory.Ebook, ["epub"]),
@@ -278,13 +257,6 @@ public static class FormatRegistry
         new("ttml", "TTML", FormatCategory.Subtitle, ["ttml", "dfxp"]),
         new("sub", "MicroDVD", FormatCategory.Subtitle, ["sub"]),
         new("scc", "SCC", FormatCategory.Subtitle, ["scc"], Writable: false),
-
-        // Geospatial vector data (CSV with coordinates is a Data format and reaches these through the geo engine)
-        new("geojson", "GeoJSON", FormatCategory.Geo, ["geojson"]),
-        new("kml", "KML", FormatCategory.Geo, ["kml"]),
-        new("kmz", "KMZ", FormatCategory.Geo, ["kmz"]),
-        new("gpx", "GPX", FormatCategory.Geo, ["gpx"]),
-        new("shp", "Shapefile", FormatCategory.Geo, ["shp"]),
     ];
 
     private static readonly Dictionary<string, FileFormat> ById =
@@ -329,19 +301,12 @@ public static class FormatRegistry
     }
 
     /// <summary>
-    /// The file name without its (possibly two-part) extension: "backup.tar.gz" → "backup". An envelope's name loses
-    /// the extension of the file inside too, when it has one TsuFiles knows: "invoice.pdf.p7m" → "invoice".
+    /// The file name without its (possibly two-part) extension: "backup.tar.gz" → "backup".
     /// </summary>
     public static string NameWithoutExtension(string path)
     {
         var name = Path.GetFileName(path);
         var extension = ExtensionOf(name);
-        if (extension.Length == 0)
-            return name;
-        var stem = name[..^(extension.Length + 1)];
-        return Envelopes.Contains(extension) && Detect(stem) is not null ? NameWithoutExtension(stem) : stem;
+        return extension.Length == 0 ? name : name[..^(extension.Length + 1)];
     }
-
-    /// <summary>Extensions of envelopes, which are named after the file inside (<see cref="NameWithoutExtension"/>).</summary>
-    private static readonly HashSet<string> Envelopes = new(["p7m"], StringComparer.OrdinalIgnoreCase);
 }

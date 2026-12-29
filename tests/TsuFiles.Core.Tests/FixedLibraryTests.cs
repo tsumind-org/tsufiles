@@ -125,8 +125,6 @@ public class FixedLibraryTests
         Assert.Equal(ThemeMode.Dark, settings.Theme.Mode);
         Assert.Equal(new ThemeSettings().Accent, settings.Theme.Accent);
         Assert.Equal(new DonutSettings().Opacity, settings.Donut.Opacity);
-        Assert.Empty(settings.TurnedOffFields);
-        Assert.False(settings.ZipGeoResults);
         Assert.False(settings.CollectDroppedFiles);
         Assert.Equal(1500, settings.HistoryLimit); // lower would delete history
         Assert.Equal(("", false), (settings.BrowserDrops.Folder, settings.BrowserDrops.SaveOnlyConverted));
