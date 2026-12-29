@@ -42,7 +42,6 @@ public static class WebFormats
         ["application/vnd.oasis.opendocument.presentation"] = "odp",
         ["application/rtf"] = "rtf",
         ["text/rtf"] = "rtf",
-        ["application/epub+zip"] = "epub",
         ["text/plain"] = "txt",
         ["text/csv"] = "csv",
         ["text/markdown"] = "md",

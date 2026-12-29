@@ -5,7 +5,6 @@
 
 using System.Globalization;
 using System.Text;
-using TsuFiles.Engines.Ebooks;
 using TsuFiles.Engines.Hwp.Hwpx.Docx;
 using TsuFiles.Engines.Hwp.Hwpx.Pptx;
 using TsuFiles.Engines.Infrastructure;
@@ -45,12 +44,6 @@ internal static class DocumentReaders
         ["ppsx"] = PptxReader.Read,
         ["pdf"] = PdfDocumentReader.ReadLayout,
         ["html"] = HtmlReader.Read,
-        ["epub"] = EpubReader.Read,
-        ["mobi"] = MobiReader.Read,
-        ["azw3"] = MobiReader.Read,
-        ["azw"] = MobiReader.Read,
-        ["prc"] = MobiReader.Read,
-        ["fb2"] = Fb2Reader.Read,
     };
 
     /// <summary>Formats read without any optional engine.</summary>
@@ -101,7 +94,7 @@ internal static class DocumentReaders
     }
 
     /// <summary>
-    /// Text in whatever encoding its PC used, (<see cref="TextEncoding"/>): by
+    /// Text in whatever encoding its PC used (<see cref="TextEncoding"/>): by
     /// its byte order mark, as UTF-8 when it is valid UTF-8, as CP949 when the bytes look Korean or, on Korean Windows,
     /// are valid CP949; else in the PC's own code page (GBK on Chinese Windows, #491; Shift-JIS on Japanese; Windows-1252
     /// on Western). A <c>charset=</c> in the text is content here, not the file's encoding, so it isn't followed.

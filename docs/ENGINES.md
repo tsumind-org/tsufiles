@@ -14,11 +14,10 @@ TsuFiles chooses engines automatically. Settings → *Engines* shows their statu
 | Spreadsheets (ExcelDataReader for XLS) | built in (library) | **XLSX, XLS, ODS, CSV, TSV → XLSX, ODS, CSV, TSV** (one CSV / TSV per sheet) |
 | Office Open XML | built in | **DOCM / DOTX / DOTM ↔ DOCX, XLSM / XLTX ↔ XLSX, PPTM / POTX / POTM / PPSX ↔ PPTX** (macros removed for macro-free types) |
 | **Built-in PDF renderer** (engine id `rhwp`: HWPX writer + rhwp) | built in + rhwp bundled with the installer (`engines/rhwp`, with the Microsoft C++ runtime, see below) | **DOCX (+ DOCM/DOTX/DOTM), XLSX (+ XLSM/XLTX), XLS, ODS, CSV, TSV, PPTX (+ PPTM/POTX/POTM/PPSX), PDF, HTML, MHTML, EPUB, MOBI/AZW3, FB2, TXT, Markdown → PDF** (and through PDF → images); the HWPX it draws from stays in the job folder |
-| **DOCX writer** | built in | **PDF, HTML, EPUB, MOBI/AZW3, FB2, Markdown, TXT, XLSX, XLS, ODS, CSV, PPTX (+ variants) → DOCX** |
+| **DOCX writer** | built in | **PDF, HTML, Markdown, TXT, XLSX, XLS, ODS, CSV, PPTX (+ variants) → DOCX** |
 | PDF text | built in (PdfPig) | **PDF → TXT, Markdown** (reading order, also two columns; Markdown keeps headings, emphasis, links and the pictures; no OCR) |
 | PDF slides | built in (PDFium, PdfPig) | **PDF → PPTX**: a picture of each page on its own slide (looks like the PDF, not editable), the page's text in the speaker notes |
 | PDF tables | built in (PdfPig) | **PDF → XLSX, ODS, CSV** (#267): each table drawn with lines on its own sheet, numbers and dates as real values, merged cells and column widths kept |
-| **E-books** | built in | **EPUB, MOBI/AZW/AZW3/PRC, FB2 → EPUB, PDF, TXT, HTML, Markdown, FB2**; HTML, Markdown, TXT, DOCX → EPUB/FB2; HTML → TXT |
 | CAD (ACadSharp + built-in renderer) | built in (library) | **DWG ↔ DXF**; DWG/DXF → **PDF** (vector), **SVG**, PNG, JPG, WEBP, TIFF, BMP, GIF, ICO, AVIF |
 | Archives (7-Zip) | bundled with the installer (`engines/7zip`, ~2.5 MB) + built-in readers | ZIP, 7Z, RAR, TAR (+ GZ/BZ2/XZ/Z/7Z/LZ), CAB, ISO, DMG, split (.001), … **→ folder, ZIP, 7Z, TAR, TAR.GZ/BZ2/XZ**; lzip read in-process; "Compress into one archive" for any files |
 | LibreOffice | **optional download** (~350 MB, 1.2 GB on disk) | older and rare formats only: DOC, XLS, PPT, RTF and OpenDocument → PDF and to each other, output as DOCX/ODT/ODS/ODP; read-only formats (see below) → PDF and their kind's editable formats; FODT, OpenDocument templates (OTT, OTS, OTP) and XLT out; SVG → EMF/WMF/ODG, a PDF page → SVG |
@@ -37,7 +36,7 @@ so Arabic and Hebrew come out unjoined and in the wrong order, and Indic vowel s
 with dotted circles (#185 Gujarati, #202 Arabic). Its PDF edges are marked `Unshaped`, and rhwp tells
 (`ITextShapingCheck`) whether a source has such text: `Infrastructure/ComplexScripts.cs` scans the text parts of the
 file without reading it into the document model (DOCX `word/document.xml`, headers, footers and notes, PPTX slides,
-XLSX shared strings and sheets, HWPX sections, EPUB chapters, or a text file with its HTML /
+XLSX shared strings and sheets, HWPX sections, or a text file with its HTML /
 RTF character references) for the Hebrew, Arabic, Syriac, Thaana, N'Ko, Indic, Sinhala, Thai, Lao, Tibetan, Myanmar,
 Khmer, Mongolian and other South / Southeast Asian blocks. For such a file `JobQueue` plans again without unshaped
 edges: DOCX, TXT, Markdown, HTML, XLSX, PPTX and HWPX → PDF (and → images through PDF) go through LibreOffice even
@@ -378,11 +377,11 @@ What the readers keep:
 - **ODT, RTF** have no built-in reader (Pandoc left in phiếu TG1 G2): they reach PDF and DOCX through LibreOffice.
 - Markdown and HTML keep structure only, so page setup comes from the built-in template (A4).
 - Pictures (and HTML style sheets) a Markdown or HTML document links to are read only from the document's
-  own folder and its subfolders (`DocumentFiles.cs`, also for e-books): `../`, absolute paths
+  own folder and its subfolders (`DocumentFiles.cs`): `../`, absolute paths
   and `file:` URLs outside are left out like missing pictures. A path or `file:` URL naming another computer
   (`\\host\share`, `file://host/`, `//host/`) is refused by its text alone, so no network connection is made.
 - **Limits** (`Hwp/Hwpx/Nesting.cs`, `Infrastructure/BoundedXml.cs`): the XML parts of DOCX, PPTX, XLSX, HWPX and
-  ODS packages (and FB2 and OPF files) are read without DTDs, each up to 256 MB unpacked, 1 GB per package, with
+  ODS packages are read without DTDs, each up to 256 MB unpacked, 1 GB per package, with
   elements nested at most 1,000 levels; larger or deeper files are refused (`error.document_too_large`). Tables in
   table cells, text boxes, notes and links nested more than 32 deep become plain paragraphs of their text, in the
   DOCX and HWPX readers and again in every writer (whatever reader made the model); an equation deeper than 200
@@ -422,7 +421,7 @@ so DOCX → PDF draws them with rhwp (#143):
 The box an equation is stored with (`hp:sz`) is measured like rhwp lays the script out (estimated character
 widths, script scale 0.7, fraction and root spacing, from rhwp's `equation/layout.rs`): rhwp stretches an equation to
 its stored width, so a wrong box would distort it. 한글 lays the script out again when the equation is edited.
-The model's other writers (HTML, EPUB, Markdown, TXT …) write a linear form instead, `(a+b)/(2c)`, `x_i^2`, `√(x)`,
+The model's other writers (HTML, Markdown, TXT …) write a linear form instead, `(a+b)/(2c)`, `x_i^2`, `√(x)`,
 which is also the equation's alternative text in HWPX.
 
 ## Spreadsheets
@@ -548,8 +547,8 @@ it. DOCX → DOCX is no edge; the Word variants are the Office Open XML engine's
 Password-protected PDFs fail with a clear message. Not converted: tables without rules (their cells come out as
 paragraphs in reading order), other vector drawings on text pages, form fields and annotations other than links.
 
-**PDF → Markdown** is one step (`PdfTextConverter`, a `DirectOnly` edge, so PDF → HTML, EPUB, ... never start going
-through a Markdown file): the document is written by `MarkdownWriter` as for e-books, with headings (`#`, not bold
+**PDF → Markdown** is one step (`PdfTextConverter`, a `DirectOnly` edge, so PDF → HTML, ... never start going
+through a Markdown file): the document is written by `MarkdownWriter`, with headings (`#`, not bold
 inside), bold / italic and links. Indents are the PDF's layout, not block quotes, and the PDF's information title
 (often a file name) gives no front matter. A Markdown file can't hold pictures, so `Text/MarkdownPictures.cs` writes
 them into a folder next to it, reserved through the output allocator like any output (`report.md` →
@@ -557,7 +556,7 @@ them into a folder next to it, reserved through the output allocator like any ou
 show them and the pair can be moved together; JPEGs are the PDF's own, a scanned page is the picture of the page.
 The preset option *Leave out pictures* (`DocumentOptions.LeaveOutPictures`, Documents card, shown for Markdown)
 writes the text only, read like PDF → TXT (the invisible OCR layer of scans included) and without a folder. The same
-option applies to every Markdown writer: e-books (`EbookConverter`) and the built-in Markdown writer.
+option applies to the built-in Markdown writer.
 
 ## PDF → XLSX
 
@@ -762,31 +761,6 @@ and writes the files; TsuFiles's own renderer draws them with SkiaSharp (one dra
 - **Limits**: 1 000 000 drawn primitives, block nesting depth 16, 10 000 MINSERT cells, 2 000 000 hatch pattern
   segments in total; beyond that the drawing is cut short with a warning in the log. Damaged or truncated files fail
   with "The file is not a valid DWG/DXF drawing or is damaged: …".
-
-## E-books
-
-The built-in e-book engine (`src/TsuFiles.Engines/Ebooks`) reads books into the same document model as the HWPX
-writer, so every e-book also reaches HWPX, PDF and images. The document model is written back out by
-`XhtmlWriter` (EPUB chapters, single-page HTML), `PlainTextWriter`, `MarkdownWriter` and `Fb2Writer`.
-
-- **EPUB 2 / 3**: container.xml → OPF → spine; each chapter is read by the HTML reader and starts a new page, links
-  between chapters become links to bookmarks, pictures come from the package, title / authors / language / cover
-  from the metadata. An EPUB is unpacked with at most 100,000 entries, 1 GB per entry and 2 GB
-  in all, checked while unpacking; past that it is refused.
-- **EPUB output** is EPUB 3 with an NCX for older readers: `mimetype` first and stored, a navigation document from
-  the headings, chapters split at level-1 headings and page breaks, one style sheet, pictures in formats every
-  reader shows (others become JPEG / PNG), a cover page for covers the content does not show.
-- **MOBI / AZW / AZW3 / PRC** (`Ebooks/Mobi`, written from the MobileRead wiki's format description): PalmDB
-  records, MOBI header and EXTH metadata, PalmDOC (LZ77) and HUFF/CDIC compression, MOBI 6 `filepos` links and
-  `recindex` pictures, KF8 text rebuilt from the skeleton and fragment indexes with `kindle:pos` / `kindle:embed` /
-  `kindle:flow` references resolved, and plain PalmDOC (TEXtREAd) books.
-- **FB2**: nested sections become headings, poems / epigraphs / citations / tables are kept, note links become
-  footnotes, pictures come from the base64 binaries; the XML declaration's encoding (often windows-1251) is used.
-  FB2 output nests sections by heading level.
-- KEPUB (Kobo), comic book archives (CBZ, CBR, CB7, CBT, CBC), HTMLZ / TXTZ and AZW4 (Print Replica) are no formats
-  of TsuFiles (phiếu TG4 G4d, settings schema 87). A `name.kepub.epub` file is read as the EPUB it is.
-- Books with DRM (Adobe, Apple, Kindle) are refused with a clear message; TsuFiles does not remove DRM. KFX and
-  Topaz books are recognised and refused too.
 
 ## rhwp (drawing the PDF)
 

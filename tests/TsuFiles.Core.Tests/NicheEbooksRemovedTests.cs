@@ -32,15 +32,12 @@ public class NicheEbooksRemovedTests
     private static Preset Made(string id) => new() { Id = id, Name = id[3..].ToUpperInvariant(), TargetFormat = id[3..] };
 
     [Fact]
-    public void The_formats_are_gone_and_the_main_e_books_stay()
+    public void The_formats_are_gone()
     {
         foreach (var id in RemovedFormats)
         {
             Assert.Null(FormatRegistry.FindById(id));
             Assert.Null(FormatRegistry.FindByExtension(id));
         }
-        Assert.Equal("epub", FormatRegistry.Detect("novel.kepub.epub")?.Id); // a Kobo book is still an EPUB
-        foreach (var id in new[] { "epub", "mobi", "azw3", "azw", "prc", "fb2" })
-            Assert.NotNull(FormatRegistry.FindById(id));
     }
 }

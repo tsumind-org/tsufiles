@@ -11,7 +11,6 @@ public enum FormatCategory
     Spreadsheet,
     Presentation,
     Text,
-    Ebook,
     Archive,
     Vector,
     Cad,

@@ -4,7 +4,6 @@ using Microsoft.Extensions.Logging;
 using TsuFiles.Core.Conversion;
 using TsuFiles.Engines.Archives;
 using TsuFiles.Engines.Cad;
-using TsuFiles.Engines.Ebooks;
 using TsuFiles.Engines.Hwp;
 using TsuFiles.Engines.Hwp.Hwpx;
 using TsuFiles.Engines.Infrastructure;
@@ -47,7 +46,6 @@ public static class EngineRegistry
         new PdfTablesConverter(),
         new WicImageConverter(),
         new CadConverter(),
-        new EbookConverter(),
         new TesseractConverter(),
         new MicrosoftOfficeConverter(),
         new LibreOfficeConverter(env, loggers?.CreateLogger<LibreOfficeConverter>()),
