@@ -40,7 +40,7 @@ public class Model3dIcnsRemovedTests
         File.WriteAllText(Path.Combine(dir.Path, "settings.json"),
             """
             { "schemaVersion": 82,
-              "enginePriority": ["magick", "vector", "ICNS", "cad", "model3d", "image3d", "geo", "libreoffice"],
+              "enginePriority": ["magick", "vector", "ICNS", "cad", "model3d", "image3d", "libreoffice"],
               "engineOwnCopies": { "model3d": "/opt/m", "libreoffice": "/opt/lo" },
               "notifiedEngineVersions": { "icns": "1.0", "libreoffice": "25.8" },
               "turnedOffFields": ["cad", "Model3D", "legacy"] }
@@ -49,7 +49,7 @@ public class Model3dIcnsRemovedTests
         var store = new UserDataStore(dir.Path);
         store.Load();
 
-        Assert.Equal(["magick", "vector", "cad", "geo", "libreoffice"], store.Settings.EnginePriority);
+        Assert.Equal(["magick", "vector", "cad", "libreoffice"], store.Settings.EnginePriority);
         Assert.Equal(["libreoffice"], store.Settings.EngineOwnCopies.Keys);
         Assert.Equal(["libreoffice"], store.Settings.NotifiedEngineVersions.Keys);
         Assert.Equal(AppSettings.CurrentSchemaVersion, store.Settings.SchemaVersion);

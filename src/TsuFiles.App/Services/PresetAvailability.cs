@@ -65,21 +65,18 @@ public sealed class PresetAvailability
 
         var merge = preset.Pdf.MergeIntoSingle && preset.TargetFormat == "pdf";
         var turns = preset.Image.TurnsOrMirrors;
-        string TargetFor(FileFormat f) => preset.TargetFormat != BuiltInData.SameAsSource ? preset.TargetFormat
-            : preset.CropsVideo ? VideoCrop.TargetFor(f.Id) : f.Id;
+        string TargetFor(FileFormat f) => preset.TargetFormat != BuiltInData.SameAsSource ? preset.TargetFormat : f.Id;
         var copiesUnturned = false;
         bool Possible(RoutePlanner planner) => formats.Any(f =>
         {
             var target = TargetFor(f);
             if (merge && f.Id == "pdf" && !turns && !preset.RecognizesTextOf(f.Id))
                 return true; // merged as it is
-            var frames = preset.SavesFramesOf(f.Id);
-            var motion = preset.ExtractsMotionOf(f.Id);
             var ocr = preset.RecognizesTextOf(f.Id);
             if (!turns)
-                return planner.CanConvert(f.Id, target, frames, motionPhoto: motion, ocr: ocr);
-            // Rotate / flip: a route only counts when an engine on it turns images (not a PDF or a video copied).
-            if (planner.Plan(f.Id, target, frames, motionPhoto: motion, ocr: ocr) is not { } route)
+                return planner.CanConvert(f.Id, target, ocr: ocr);
+            // Rotate / flip: a route only counts when an engine on it turns images (not a PDF copied).
+            if (planner.Plan(f.Id, target, ocr: ocr) is not { } route)
                 return false;
             if (route.FirstTransformStep() >= 0)
                 return true;

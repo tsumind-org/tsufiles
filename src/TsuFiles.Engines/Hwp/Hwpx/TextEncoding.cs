@@ -1,30 +1,20 @@
-// Subtitle files come in whatever encoding their author's PC used. Korean SAMI and SRT files are usually CP949
-// (EUC-KR plus Microsoft's extra Hangul), Chinese ones GBK, Western ones Windows-1252. TsuFiles reads them all and
-// always writes UTF-8.
+// Text files come in whatever encoding their author's PC used: Korean ones are often CP949 (EUC-KR plus Microsoft's
+// extra Hangul), Chinese ones GBK, Western ones Windows-1252. TsuFiles reads them all.
 
-using System.Globalization;
 using System.Text;
-using System.Text.RegularExpressions;
 
-namespace TsuFiles.Engines.Subtitles;
+namespace TsuFiles.Engines.Hwp.Hwpx;
 
-/// <summary>Decodes subtitle files.</summary>
-internal static partial class SubtitleEncoding
+/// <summary>Decodes text files.</summary>
+internal static class TextEncoding
 {
     /// <summary>
-    /// The text of a subtitle file: by its byte order mark; as UTF-8 when the bytes are valid UTF-8; by the charset the
-    /// file declares (SAMI, TTML); as CP949 when the bytes look like Korean (EUC-KR / CP949), or on Korean Windows when
-    /// they are valid CP949 (symbols and Hanja too); as the PC's code page on Chinese and Japanese Windows; else as the
-    /// PC's Western code page.
+    /// The text of a file: by its byte order mark; as UTF-8 when the bytes are valid UTF-8; as CP949 when the bytes look
+    /// like Korean (EUC-KR / CP949), or on Korean Windows when they are valid CP949 (symbols and Hanja too); as the PC's
+    /// code page on Chinese and Japanese Windows; else as the PC's Western code page. A <c>charset=</c> in the text is
+    /// content (a line of code, a quoted HTML tag), not what the file is saved in.
     /// </summary>
-    public static string Decode(byte[] bytes) => Decode(bytes, CultureInfo.CurrentCulture.TextInfo.ANSICodePage);
-
-    /// <summary>
-    /// <see cref="Decode(byte[])"/> with the PC's ANSI code page given (for tests). <paramref name="declaredCharset"/>
-    /// false ignores a <c>charset=</c> / <c>encoding=</c> in the text: in a TXT, Markdown or CSV file that is content
-    /// (a line of code, a quoted HTML tag), not what the file is saved in.
-    /// </summary>
-    internal static string Decode(byte[] bytes, int ansiCodePage, bool declaredCharset = true)
+    internal static string Decode(byte[] bytes, int ansiCodePage)
     {
         if (bytes is [0xEF, 0xBB, 0xBF, ..])
             return new UTF8Encoding(false).GetString(bytes, 3, bytes.Length - 3);
@@ -42,8 +32,6 @@ internal static partial class SubtitleEncoding
         }
 
         Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
-        if (declaredCharset && Declared(bytes) is { } declared)
-            return declared.GetString(bytes);
         if (LooksKorean(bytes) || (ansiCodePage == 949 && IsCp949(bytes)))
             return Encoding.GetEncoding(949).GetString(bytes);
         if (ansiCodePage is 932 or 936 or 950)
@@ -65,24 +53,6 @@ internal static partial class SubtitleEncoding
         catch (DecoderFallbackException)
         {
             return false;
-        }
-    }
-
-    /// <summary>The encoding named by <c>charset=…</c> (SAMI's HTML) or <c>encoding="…"</c> (XML) near the start.</summary>
-    private static Encoding? Declared(byte[] bytes)
-    {
-        var head = Encoding.ASCII.GetString(bytes, 0, Math.Min(bytes.Length, 2048));
-        if (DeclaredCharset().Match(head) is not { Success: true } match)
-            return null;
-        try
-        {
-            var encoding = Encoding.GetEncoding(match.Groups["name"].Value);
-            // A file claiming UTF-8 that isn't valid UTF-8 was saved by a program that lied: guess instead.
-            return encoding.CodePage is 65001 or 1200 or 1201 ? null : encoding;
-        }
-        catch (ArgumentException)
-        {
-            return null;
         }
     }
 
@@ -113,7 +83,4 @@ internal static partial class SubtitleEncoding
         }
         return pairs > 0 && hangul * 2 >= pairs && high * 10 <= pairs;
     }
-
-    [GeneratedRegex("""(?:charset|encoding)\s*=\s*["']?(?<name>[A-Za-z0-9_.:-]+)""", RegexOptions.IgnoreCase)]
-    private static partial Regex DeclaredCharset();
 }

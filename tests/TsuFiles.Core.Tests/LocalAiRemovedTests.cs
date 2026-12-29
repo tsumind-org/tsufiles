@@ -14,18 +14,18 @@ public class LocalAiRemovedTests
         File.WriteAllText(Path.Combine(dir.Path, "settings.json"),
             """
             { "schemaVersion": 79,
-              "enginePriority": ["magick", "Whisper", "ffmpeg", "upscaler", "translator", "libreoffice"],
-              "engineOwnCopies": { "whisper": "C:/whisper", "ffmpeg": "/opt/ffmpeg" },
-              "notifiedEngineVersions": { "upscaler": "20251207", "ffmpeg": "8.0" },
+              "enginePriority": ["magick", "Whisper", "tesseract", "upscaler", "translator", "libreoffice"],
+              "engineOwnCopies": { "whisper": "C:/whisper", "tesseract": "/opt/tesseract" },
+              "notifiedEngineVersions": { "upscaler": "20251207", "tesseract": "5.5" },
               "preferredOllamaModel": "llama3.2" }
             """);
 
         var store = new UserDataStore(dir.Path);
         store.Load();
 
-        Assert.Equal(["magick", "ffmpeg", "libreoffice"], store.Settings.EnginePriority);
-        Assert.Equal(["ffmpeg"], store.Settings.EngineOwnCopies.Keys);
-        Assert.Equal(["ffmpeg"], store.Settings.NotifiedEngineVersions.Keys);
+        Assert.Equal(["magick", "tesseract", "libreoffice"], store.Settings.EnginePriority);
+        Assert.Equal(["tesseract"], store.Settings.EngineOwnCopies.Keys);
+        Assert.Equal(["tesseract"], store.Settings.NotifiedEngineVersions.Keys);
         Assert.Equal(AppSettings.CurrentSchemaVersion, store.Settings.SchemaVersion);
     }
 }

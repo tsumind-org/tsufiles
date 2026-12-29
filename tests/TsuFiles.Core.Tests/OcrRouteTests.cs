@@ -77,8 +77,8 @@ public class OcrRouteTests
         await queue.RunAsync(job);
 
         Assert.Equal(JobState.Completed, job.State);
-        Assert.Equal([("jpg", "pdf", false)], tesseract.Steps);
-        Assert.Equal([("pdf", "docx", false)], writer.Steps);
+        Assert.Equal([("jpg", "pdf")], tesseract.Steps);
+        Assert.Equal([("pdf", "docx")], writer.Steps);
         Assert.Empty(magick.Steps);
     }
 
@@ -101,7 +101,7 @@ public class OcrRouteTests
         await queue.RunAsync(job);
 
         Assert.Equal(JobState.Completed, job.State);
-        Assert.Equal(recognized, tesseract.Steps.Contains(("pdf", "pdf", false)));
+        Assert.Equal(recognized, tesseract.Steps.Contains(("pdf", "pdf")));
     }
 
     [Fact]
@@ -119,7 +119,7 @@ public class OcrRouteTests
         await queue.RunAsync(job);
 
         Assert.Equal(JobState.Completed, job.State);
-        Assert.Equal([("pdf", "docx", false)], writer.Steps);
+        Assert.Equal([("pdf", "docx")], writer.Steps);
         Assert.Empty(tesseract.Steps);
         Assert.Equal("notice.ocr_engine_missing", job.Files[0].NoticeKey);
     }
@@ -138,6 +138,6 @@ public class OcrRouteTests
         await queue.RunAsync(job);
 
         Assert.Equal(JobState.Completed, job.State);
-        Assert.Equal([("jpg", "pdf", false), ("pdf", "pdf", false)], tesseract.Steps.OrderBy(s => s.From));
+        Assert.Equal([("jpg", "pdf"), ("pdf", "pdf")], tesseract.Steps.OrderBy(s => s.From));
     }
 }

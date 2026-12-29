@@ -337,24 +337,10 @@ internal static class SettingsMigrations
         if (settings.SchemaVersion < 6)
         {
             InsertBefore(settings.EnginePriority, "ooxml", "hwpx-writer");
-            foreach (var id in new[] { "docx-writer", "pdf-text", "email", "vector", "icns", "font", "cad", "archive", "ebook", "ffmpeg" })
+            foreach (var id in new[] { "docx-writer", "pdf-text", "vector", "icns", "font", "cad", "archive", "ebook" })
                 InsertBefore(settings.EnginePriority, id, "pandoc");
             foreach (var id in new[] { "ghostscript", "calibre" })
                 InsertBefore(settings.EnginePriority, id, "libreoffice");
-        }
-
-        // v12: built-in "subtitle" engine (SRT, ASS, WebVTT, SAMI, LRC, TTML, ...), before FFmpeg.
-        if (settings.SchemaVersion < 12)
-            InsertBefore(settings.EnginePriority, "subtitle", "ffmpeg");
-
-        // v14: built-in "data" engine (JSON, YAML, TOML, XML, CSV, vCard), next to the e-mail engine.
-        if (settings.SchemaVersion < 14 && !settings.EnginePriority.Contains("data"))
-        {
-            var email = settings.EnginePriority.IndexOf("email");
-            if (email >= 0)
-                settings.EnginePriority.Insert(email + 1, "data");
-            else
-                InsertBefore(settings.EnginePriority, "data", "pandoc");
         }
 
         // v15: built-in "model3d" engine (3D models: GLB, glTF, STL, OBJ, 3MF, PLY), after the CAD engine (else before
@@ -366,17 +352,6 @@ internal static class SettingsMigrations
                 settings.EnginePriority.Insert(cad + 1, "model3d");
             else
                 InsertBefore(settings.EnginePriority, "model3d", settings.EnginePriority.Contains("archive") ? "archive" : "pandoc");
-        }
-
-        // v25: built-in "geo" engine (GeoJSON, KML, KMZ, GPX, Shapefile and CSV points), after the 3D models engine (else
-        //      before the archive engine, else before Pandoc).
-        if (settings.SchemaVersion < 25 && !settings.EnginePriority.Contains("geo"))
-        {
-            var models = settings.EnginePriority.IndexOf("model3d");
-            if (models >= 0)
-                settings.EnginePriority.Insert(models + 1, "geo");
-            else
-                InsertBefore(settings.EnginePriority, "geo", settings.EnginePriority.Contains("archive") ? "archive" : "pandoc");
         }
 
         // v18: built-in "pdf-slides" engine (PDF → PPTX, a picture of each page per slide), after "pdf-text".
@@ -407,61 +382,26 @@ internal static class SettingsMigrations
         //      DOCX and HWPX writers), calibre (the built-in e-book engine), Apple Vision (Tesseract) and Unhwp (rhwp).
         //      WIC stays: no other engine reads JPEG XR. Their ids leave the priority list, the user's own copies and the update notices.
         if (settings.SchemaVersion < 77)
-        {
-            foreach (var id in RemovedEngines)
-            {
-                settings.EnginePriority.RemoveAll(e => string.Equals(e, id, StringComparison.OrdinalIgnoreCase));
-                settings.EngineOwnCopies.Remove(id);
-                settings.NotifiedEngineVersions.Remove(id);
-            }
-        }
+            Forget(settings, RemovedEngines);
 
         // v80 (TsuFiles, phiếu TG1 G3b): the local AI engines are gone (Whisper, Upscayl, the Ollama translator).
         if (settings.SchemaVersion < 80)
-        {
-            foreach (var id in RemovedLocalAiEngines)
-            {
-                settings.EnginePriority.RemoveAll(e => string.Equals(e, id, StringComparison.OrdinalIgnoreCase));
-                settings.EngineOwnCopies.Remove(id);
-                settings.NotifiedEngineVersions.Remove(id);
-            }
-        }
+            Forget(settings, RemovedLocalAiEngines);
 
         // v81 (TsuFiles, phiếu TG1 G3b): fonts, Ghostscript (EPS / PostScript) and writing ISO images are gone; the
         //      Fonts field went with its format category.
         if (settings.SchemaVersion < 81)
-        {
-            foreach (var id in RemovedFontGsIsoEngines)
-            {
-                settings.EnginePriority.RemoveAll(e => string.Equals(e, id, StringComparison.OrdinalIgnoreCase));
-                settings.EngineOwnCopies.Remove(id);
-                settings.NotifiedEngineVersions.Remove(id);
-            }
-        }
+            Forget(settings, RemovedFontGsIsoEngines);
 
         // v82 (TsuFiles, phiếu TG1 G3a): HWP and HWPX are no formats of TsuFiles; the HWPX writer became part of the
         //      built-in PDF renderer (rhwp), and LibreOffice no longer gets the H2Orestart extension and its Java.
         if (settings.SchemaVersion < 82)
-        {
-            foreach (var id in RemovedHwpEngines)
-            {
-                settings.EnginePriority.RemoveAll(e => string.Equals(e, id, StringComparison.OrdinalIgnoreCase));
-                settings.EngineOwnCopies.Remove(id);
-                settings.NotifiedEngineVersions.Remove(id);
-            }
-        }
+            Forget(settings, RemovedHwpEngines);
 
         // v83 (TsuFiles, phiếu TG3 G3c): 3D models, pictures to 3D relief and macOS icons (ICNS) are gone; the 3D models
         //      field went with its format category.
         if (settings.SchemaVersion < 83)
-        {
-            foreach (var id in Removed3dIcnsEngines)
-            {
-                settings.EnginePriority.RemoveAll(e => string.Equals(e, id, StringComparison.OrdinalIgnoreCase));
-                settings.EngineOwnCopies.Remove(id);
-                settings.NotifiedEngineVersions.Remove(id);
-            }
-        }
+            Forget(settings, Removed3dIcnsEngines);
 
         // v91 (TsuFiles, ADR-0014): only Word, Excel, PDF and pictures; the pages for fields, themes, the donut's looks
         //      and browser downloads are gone. What could only be changed there goes back to its default, so nobody is left
@@ -482,6 +422,10 @@ internal static class SettingsMigrations
                 rule.Enabled = false;
             }
         }
+
+        // v92 (TsuFiles, ADR-0014): the engines for e-mail, data, maps, subtitles, video and sound, and metadata are gone.
+        if (settings.SchemaVersion < 92)
+            Forget(settings, RemovedByScopeEngines);
 
         if (settings.Triggers.Count == 0)
             settings.Triggers = TriggerGesture.Defaults();
@@ -507,6 +451,20 @@ internal static class SettingsMigrations
 
     /// <summary>Engine ids removed in schema 81 (phiếu TG1 G3b).</summary>
     internal static readonly string[] RemovedFontGsIsoEngines = ["font", "ghostscript", "iso"];
+
+    /// <summary>Engine ids removed in schema 92 (ADR-0014: only Word, Excel, PDF and pictures).</summary>
+    internal static readonly string[] RemovedByScopeEngines = ["email", "data", "geo", "subtitle", "ffmpeg", "exiftool"];
+
+    /// <summary>Drops engines that no longer exist from the priority list, the user's own copies and the update notices.</summary>
+    private static void Forget(AppSettings settings, string[] ids)
+    {
+        foreach (var id in ids)
+        {
+            settings.EnginePriority.RemoveAll(e => string.Equals(e, id, StringComparison.OrdinalIgnoreCase));
+            settings.EngineOwnCopies.Remove(id);
+            settings.NotifiedEngineVersions.Remove(id);
+        }
+    }
 
     private static void InsertBefore(List<string> list, string id, string before)
     {

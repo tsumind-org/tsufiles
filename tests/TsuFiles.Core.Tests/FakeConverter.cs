@@ -99,6 +99,7 @@ internal sealed class FakeTurner(string id, params ConversionEdge[] edges) : ICo
     public Task<IReadOnlyList<string>> ConvertAsync(ConversionStep step, IProgress<double>? progress, CancellationToken cancellationToken)
     {
         lock (Asked)
+            Steps.Add((step.From, step.To));
             Asked.Add((step.To, step.Preset.Image.Rotation));
         return _writer.ConvertAsync(step, progress, cancellationToken);
     }
@@ -121,8 +122,8 @@ internal sealed class FakeRecorder(string id, params ConversionEdge[] edges) : I
 
     public List<(string To, TsuFiles.Core.Presets.ImageRotation Rotation)> Asked { get; } = [];
 
-    /// <summary>The steps it was asked for: (from, to, every frame).</summary>
-    public List<(string From, string To, bool FrameSequence)> Steps { get; } = [];
+    /// <summary>Every step the engine ran.</summary>
+    public List<(string From, string To)> Steps { get; } = [];
 
     /// <summary>The animation speed each step was asked for: (to, speed).</summary>
     public List<(string To, double Speed)> Speeds { get; } = [];
@@ -136,8 +137,8 @@ internal sealed class FakeRecorder(string id, params ConversionEdge[] edges) : I
     {
         lock (Asked)
         {
+            Steps.Add((step.From, step.To));
             Asked.Add((step.To, step.Preset.Image.Rotation));
-            Steps.Add((step.From, step.To, step.FrameSequence));
             Speeds.Add((step.To, step.Preset.Image.AnimationSpeed));
         }
         return _writer.ConvertAsync(step, progress, cancellationToken);
@@ -186,33 +187,6 @@ internal sealed class FakeCombiner : IFileCombiner
             throw new InvalidOperationException("boom");
         Inputs.AddRange(inputPaths);
         File.WriteAllText(outputPath, string.Join("|", inputPaths.Select(Path.GetFileName)));
-        return Task.CompletedTask;
-    }
-}
-
-/// <summary>Test double for the FFmpeg engine's joining: records what it was given and writes their names.</summary>
-internal sealed class FakeJoiner : IMediaJoiner
-{
-    public List<string> Inputs { get; } = [];
-
-    public bool Throw { get; set; }
-
-    /// <summary>Called when the join starts, before anything is written.</summary>
-    public Action? Joining { get; set; }
-
-    public int? OutputLength { get; set; }
-
-    public Task JoinAsync(IReadOnlyList<string> inputPaths, string outputPath, string format, TsuFiles.Core.Presets.Preset preset,
-        string workDirectory, IProgress<double>? progress, CancellationToken cancellationToken)
-    {
-        Joining?.Invoke();
-        if (Throw)
-            throw new InvalidOperationException("boom");
-        Inputs.AddRange(inputPaths);
-        if (OutputLength is { } length)
-            File.WriteAllBytes(outputPath, new byte[length]);
-        else
-            File.WriteAllText(outputPath, string.Join("|", inputPaths.Select(Path.GetFileName)));
         return Task.CompletedTask;
     }
 }

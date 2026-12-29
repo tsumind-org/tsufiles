@@ -137,81 +137,6 @@ public static class FormatRegistry
         new("prc", "PRC", FormatCategory.Ebook, ["prc"], Writable: false),
         new("fb2", "FB2", FormatCategory.Ebook, ["fb2"]),
 
-        // Video
-        new("mp4", "MP4", FormatCategory.Video, ["mp4"]),
-        new("m4v", "M4V", FormatCategory.Video, ["m4v"]),
-        new("mov", "MOV", FormatCategory.Video, ["mov", "qt"]),
-        new("mkv", "MKV", FormatCategory.Video, ["mkv"]),
-        new("webm", "WEBM", FormatCategory.Video, ["webm"]),
-        new("avi", "AVI", FormatCategory.Video, ["avi", "divx"]),
-        new("wmv", "WMV", FormatCategory.Video, ["wmv", "asf"]),
-        new("flv", "FLV", FormatCategory.Video, ["flv", "f4v"]),
-        // Video CD streams use .dat (issue #292). FFmpeg probes the contents; unrelated DAT data is rejected.
-        new("mpg", "MPEG", FormatCategory.Video, ["mpg", "mpeg", "mpe", "m1v", "m2v", "dat"]),
-        new("ts", "TS", FormatCategory.Video, ["ts"]),
-        new("m2ts", "M2TS", FormatCategory.Video, ["m2ts", "mts", "m2t"]),
-        new("3gp", "3GP", FormatCategory.Video, ["3gp", "3gpp"]),
-        new("3g2", "3G2", FormatCategory.Video, ["3g2"]),
-        new("ogv", "OGV", FormatCategory.Video, ["ogv"]),
-        new("vob", "VOB", FormatCategory.Video, ["vob"]),
-        new("mod", "MOD", FormatCategory.Video, ["mod", "tod"], Writable: false),
-        new("dv", "DV", FormatCategory.Video, ["dv", "dif"]),
-        new("mxf", "MXF", FormatCategory.Video, ["mxf"]),
-        new("rm", "RM", FormatCategory.Video, ["rm", "rmvb"], Writable: false),
-        new("swf", "SWF", FormatCategory.Video, ["swf"], Writable: false),
-        new("wtv", "WTV", FormatCategory.Video, ["wtv", "dvr-ms", "dvr"], Writable: false),
-        new("cavs", "CAVS", FormatCategory.Video, ["cavs"], Writable: false),
-        // CRI Middleware's video for game cutscenes (#485): FFmpeg's usm demuxer reads unencrypted ones.
-        new("usm", "USM", FormatCategory.Video, ["usm"], Writable: false),
-        // Fragmented MP4 (#354): an .m4s with its own moov (ftyp + moov, then styp / sidx / moof / mdat) is read by FFmpeg;
-        // a DASH media segment that needs a separate init segment is refused (DashSegment).
-        new("m4s", "M4S", FormatCategory.Video, ["m4s"], Writable: false),
-        // Dahua and similar DVR / NVR recordings (#594): FFmpeg's dhav demuxer reads them (H.264 / H.265 video, often
-        // with G.711 or AAC sound).
-        new("dav", "DAV", FormatCategory.Video, ["dav"], Writable: false),
-        // Bink Video, the game cutscene format of RAD Game Tools (#751): FFmpeg's bink demuxer reads it. Never a target.
-        new("bik", "BIK", FormatCategory.Video, ["bik"], Writable: false),
-        // FLIC, the animations of Autodesk Animator (.fli) and Animator Pro (.flc), also in DOS games and pixel-art tools
-        // (#940): FFmpeg's flic demuxer reads them. FFmpeg has no FLIC encoder, so never a target.
-        new("flc", "FLIC", FormatCategory.Video, ["flc", "fli"], Writable: false),
-        // Raw H.265 / H.264 streams with no container, as security cameras and VMS software export them (issue #301).
-        new("h265", "H.265", FormatCategory.Video, ["h265", "265", "hevc"], Writable: false),
-        new("h264", "H.264", FormatCategory.Video, ["h264", "264"], Writable: false),
-
-        // Audio
-        new("mp3", "MP3", FormatCategory.Audio, ["mp3"]),
-        new("m4a", "M4A", FormatCategory.Audio, ["m4a"]),
-        new("m4b", "M4B", FormatCategory.Audio, ["m4b"]),
-        new("aac", "AAC", FormatCategory.Audio, ["aac"]),
-        new("wav", "WAV", FormatCategory.Audio, ["wav", "wave"]),
-        new("flac", "FLAC", FormatCategory.Audio, ["flac"]),
-        new("ogg", "OGG", FormatCategory.Audio, ["ogg", "oga"]),
-        new("opus", "OPUS", FormatCategory.Audio, ["opus"]),
-        new("wma", "WMA", FormatCategory.Audio, ["wma"]),
-        new("aiff", "AIFF", FormatCategory.Audio, ["aiff", "aif", "aifc"]),
-        new("ac3", "AC3", FormatCategory.Audio, ["ac3"]),
-        new("amr", "AMR", FormatCategory.Audio, ["amr"]),
-        new("au", "AU", FormatCategory.Audio, ["au", "snd"]),
-        new("caf", "CAF", FormatCategory.Audio, ["caf"]),
-        new("weba", "WEBA", FormatCategory.Audio, ["weba"]),
-        new("mka", "MKA", FormatCategory.Audio, ["mka"]),
-        new("mp2", "MP2", FormatCategory.Audio, ["mp2", "mpa"]),
-        new("dss", "DSS", FormatCategory.Audio, ["dss"], Writable: false),
-        new("voc", "VOC", FormatCategory.Audio, ["voc"]),
-        new("wv", "WavPack", FormatCategory.Audio, ["wv"]),
-        new("tta", "TTA", FormatCategory.Audio, ["tta"]),
-        new("w64", "W64", FormatCategory.Audio, ["w64"]),
-        new("eac3", "E-AC3", FormatCategory.Audio, ["eac3", "ec3"]),
-        new("ape", "APE", FormatCategory.Audio, ["ape"], Writable: false),
-        new("mpc", "Musepack", FormatCategory.Audio, ["mpc", "mpp", "mp+"], Writable: false),
-        new("tak", "TAK", FormatCategory.Audio, ["tak"], Writable: false),
-        new("dsf", "DSF", FormatCategory.Audio, ["dsf"], Writable: false),
-        new("dff", "DFF", FormatCategory.Audio, ["dff"], Writable: false),
-        new("dts", "DTS", FormatCategory.Audio, ["dts"], Writable: false),
-        new("spx", "Speex", FormatCategory.Audio, ["spx"], Writable: false),
-        // Apple Voice Memos recordings (#646): QuickTime audio, read by FFmpeg's mov demuxer.
-        new("qta", "QTA", FormatCategory.Audio, ["qta"], Writable: false),
-
         // Archives
         // ANSYS Workbench project archives use the ZIP container (issue #294).
         new("zip", "ZIP", FormatCategory.Archive, ["zip"]),
@@ -246,17 +171,6 @@ public static class FormatRegistry
         // CAD
         new("dwg", "DWG", FormatCategory.Cad, ["dwg"]),
         new("dxf", "DXF", FormatCategory.Cad, ["dxf"]),
-
-        // Subtitles (text)
-        new("srt", "SRT", FormatCategory.Subtitle, ["srt"]),
-        new("ass", "ASS", FormatCategory.Subtitle, ["ass"]),
-        new("ssa", "SSA", FormatCategory.Subtitle, ["ssa"], Writable: false),
-        new("vtt", "WebVTT", FormatCategory.Subtitle, ["vtt"]),
-        new("smi", "SAMI", FormatCategory.Subtitle, ["smi", "sami"]),
-        new("lrc", "LRC", FormatCategory.Subtitle, ["lrc"]),
-        new("ttml", "TTML", FormatCategory.Subtitle, ["ttml", "dfxp"]),
-        new("sub", "MicroDVD", FormatCategory.Subtitle, ["sub"]),
-        new("scc", "SCC", FormatCategory.Subtitle, ["scc"], Writable: false),
     ];
 
     private static readonly Dictionary<string, FileFormat> ById =

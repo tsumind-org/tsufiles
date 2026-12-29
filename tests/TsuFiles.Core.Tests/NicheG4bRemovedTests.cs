@@ -20,7 +20,6 @@ public class NicheG4bRemovedTests
             Assert.Null(FormatRegistry.FindByExtension(extension));
         Assert.Null(FormatRegistry.Detect("sketch.kra~"));
         Assert.Null(FormatRegistry.Detect("scan.dicom"));
-        Assert.DoesNotContain("livp", MediaOptions.MotionPhotoSources);
         Assert.All(BuiltInData.CreateProfiles(), p => Assert.DoesNotContain(p.Extensions, Extensions.Contains));
     }
 

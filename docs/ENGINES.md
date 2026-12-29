@@ -5,8 +5,8 @@ TsuFiles chooses engines automatically. Settings → *Engines* shows their statu
 
 | Engine | How it gets there | Handles |
 |---|---|---|
-| ImageMagick (Magick.NET) | built in (library) | JPG, PNG, WEBP, TIFF, BMP, GIF, ICO, AVIF, JPEG XL, JPEG 2000, PSD/PSB, TGA, PPM, MNG, QOI, DDS, PCX, CUR, XPM, XBM, WBMP, PAM, PFM, SGI, Sun Raster, MIFF ↔ each other, and **APNG** (TsuFiles's own reader and writer); HEIC (written with FFmpeg), XCF, camera RAW (LibRaw), OpenEXR, Radiance HDR, EMF/WMF (Windows) read. FITS, DICOM, Krita KRA, iPhone LIVP and Photo CD were removed in schema 85 (plan TG4 G4b) |
-| Windows Imaging Component | part of Windows (Windows only) | **JPEG XR** (JXR, WDP, HDP; HDR screenshots of Windows) → the images ImageMagick writes, and PDF, HEIC and SVG through PNG; HDR tone-mapped to SDR |
+| ImageMagick (Magick.NET) | built in (library) | JPG, PNG, WEBP, TIFF, BMP, GIF, ICO, AVIF, JPEG XL, JPEG 2000, PSD/PSB, TGA, PPM, MNG, QOI, DDS, PCX, CUR, XPM, XBM, WBMP, PAM, PFM, SGI, Sun Raster, MIFF ↔ each other, and **APNG** (TsuFiles's own reader and writer); HEIC, XCF, camera RAW (LibRaw), OpenEXR, Radiance HDR, EMF/WMF (Windows) read. FITS, DICOM, Krita KRA, iPhone LIVP and Photo CD were removed in schema 85 (plan TG4 G4b) |
+| Windows Imaging Component | part of Windows (Windows only) | **JPEG XR** (JXR, WDP, HDP; HDR screenshots of Windows) → the images ImageMagick writes, and PDF and SVG through PNG; HDR tone-mapped to SDR |
 | Vector graphics | built in (Svg.Skia, SkiaSharp, ACadSharp) | **SVG/SVGZ → PDF (vector) and images**, SVG ↔ SVGZ, **SVG → DXF** (→ DWG with the CAD engine), **raster images → SVG (tracing)**, PDF-compatible AI → PDF, **HP-GL / HP-GL/2 plot files (PLT) → SVG**, PDF and images (pen moves, packed PE polylines, arcs and filled polygons; text labels are not drawn) |
 | PDFsharp | built in (library) | images → PDF (CMYK pictures stay CMYK), merge, split, page ranges, page organising, lossless rotate and crop-box edits, pages per sheet (N-up), spreadsheet print-studio assembly, **compression** (smaller PDFs, see below), PDFs without their metadata |
 | PDFium | built in (library) | PDF → images (multi-page TIFF/GIF supported) |
@@ -20,12 +20,9 @@ TsuFiles chooses engines automatically. Settings → *Engines* shows their statu
 | PDF tables | built in (PdfPig) | **PDF → XLSX, ODS, CSV** (#267): each table drawn with lines on its own sheet, numbers and dates as real values, merged cells and column widths kept |
 | **E-books** | built in | **EPUB, MOBI/AZW/AZW3/PRC, FB2 → EPUB, PDF, TXT, HTML, Markdown, FB2**; HTML, Markdown, TXT, DOCX → EPUB/FB2; HTML → TXT |
 | CAD (ACadSharp + built-in renderer) | built in (library) | **DWG ↔ DXF**; DWG/DXF → **PDF** (vector), **SVG**, PNG, JPG, WEBP, TIFF, BMP, GIF, ICO, AVIF |
-| **Subtitles** | built in | **SRT, ASS/SSA, WebVTT, SAMI (SMI), LRC, TTML, MicroDVD, SCC → SRT, ASS, WebVTT, SAMI, LRC, TTML, MicroDVD**, always UTF-8 (Korean CP949 / EUC-KR files read correctly) |
 | Archives (7-Zip) | bundled with the installer (`engines/7zip`, ~2.5 MB) + built-in readers | ZIP, 7Z, RAR, TAR (+ GZ/BZ2/XZ/Z/7Z/LZ), CAB, ISO, DMG, split (.001), … **→ folder, ZIP, 7Z, TAR, TAR.GZ/BZ2/XZ**; lzip read in-process; "Compress into one archive" for any files |
 | LibreOffice | **optional download** (~350 MB, 1.2 GB on disk) | older and rare formats only: DOC, XLS, PPT, RTF and OpenDocument → PDF and to each other, output as DOCX/ODT/ODS/ODP; read-only formats (see below) → PDF and their kind's editable formats; FODT, OpenDocument templates (OTT, OTS, OTP) and XLT out; SVG → EMF/WMF/ODG, a PDF page → SVG |
 | Tesseract | **optional download** (~50 MB, 160 MB on disk; each language 0.4–10 MB when first used) | **text recognition (OCR)**: scans and pictures → searchable PDF, and their text into DOCX, TXT and Markdown ("Recognize text" in the preset, see below) |
-| FFmpeg | **optional download** (~100 MB, 272 MB on disk) | **all video and audio**: video ↔ video (H.264, HEVC, AV1), video → animated GIF / APNG, a still frame or every frame, audio and subtitle extraction, audio ↔ audio (also APE, WavPack, TTA, DSD, DTS, ALAC, …), GIF, APNG and photos → MP4/WEBM/MOV, Live / Motion Photos → their video, images → HEIC, clips or audio files joined into one, pictures → a slideshow MP4, copies without metadata (see "Media tools") |
-| ExifTool | **optional download** (~11 MB on Windows, ~8 MB elsewhere; 30 MB on disk) | **the Metadata tool**: reads every metadata field of pictures, PDFs, video and sound, and writes changes into a copy in the file's own format without re-encoding it (JPG, PNG, TIFF, WEBP, HEIC, AVIF, JPEG XL, GIF, PSD, camera RAW, PDF, MP4, MOV, M4A, 3GP, …; not MP3, FLAC, WAV, MKV, AVI or BMP, which it shows read-only). Without it the Metadata tool shows nothing and offers it |
 
 DOCX, XLSX, XLS, ODS and PPTX → PDF need neither Microsoft Office nor LibreOffice: they are read in-process, written as HWPX
 and rendered by rhwp. On Windows with Microsoft Office installed, Word, Excel and PowerPoint files (also DOC, XLS, PPT, RTF)
@@ -69,8 +66,7 @@ the same on every PC. An external engine is looked for in this order:
    and Tesseract installers put it. Settings → *Engines* shows it as "Found on this PC", with a note when
    its version is older than the one TsuFiles downloads.
 
-Where TsuFiles has no download of an engine (FFmpeg and Tesseract on macOS, LibreOffice and
-Tesseract on Linux),
+Where TsuFiles has no download of an engine (Tesseract on macOS, LibreOffice and Tesseract on Linux),
 step 3 is how it is found. Hancom Office is never used; Microsoft Office only for Office files on Windows (above). Running from source, the repository's `engines/` folder
 (filled by `build/fetch-engines.ps1`) is used.
 
@@ -96,9 +92,6 @@ they can be installed or removed later in Settings → *Engines*. A conversion t
   installer files and bundled language data are removed (`TrimTesseract`, ~80 MB). The languages come from
   `tessdata_fast` 4.1.0, pinned like the engines in `Infrastructure/ocr-languages.json` (`traineddata` kind, one
   folder per language under `engines/ocr-languages`), and are downloaded the first time a preset uses one.
-- ExifTool is Phil Harvey's Windows build (a Perl bundled with it), whose `exiftool(-k).exe` is renamed `exiftool.exe`:
-  the "-k" makes it wait for a key before it exits. On macOS and Linux it is the Perl distribution
-  (`Image-ExifTool-*.tar.gz`), run by the Perl both come with.
 
 ### Microsoft C++ runtime (Windows)
 
@@ -111,12 +104,12 @@ the runtime next to every program that needs it and does not ship it (`Infrastru
 | `engines/rhwp/rhwp.exe` (bundled) | `vcruntime` component copied next to it by `fetch-engines.ps1` (#248) |
 | `unhwp.dll` (NuGet, loaded into TsuFiles.exe and tsufiles-cli.exe) | `vcruntime` component copied next to `TsuFiles.exe` (`build-installer.ps1` → `fetch-engines.ps1 -RuntimeTo`) |
 | LibreOffice (download) | its own copy, which the administrative install leaves in `System64`, copied into `program/` (`EngineInstaller`, `fetch-engines.ps1`; `LibreOfficeConverter` also repairs a copy installed by an earlier TsuFiles) |
-| 7-Zip, FFmpeg (GyanD), Tesseract (UB Mannheim, MinGW), PDFium, SkiaSharp / HarfBuzz, Magick.Native, the Explorer menu DLL, .NET | import neither (static runtime or MinGW builds) |
+| 7-Zip, Tesseract (UB Mannheim, MinGW), PDFium, SkiaSharp / HarfBuzz, Magick.Native, the Explorer menu DLL, .NET | import neither (static runtime or MinGW builds) |
 
 The installer and the portable zip are made from the same publish folder, so both have the DLLs. TsuFiles installed in
 Program Files cannot repair its own bundled files, so an older installation gets them by installing the new version.
 When a DLL is still missing, Windows does not start the program and reports `0xC0000135` (STATUS_DLL_NOT_FOUND;
-`0xC0000139` for an outdated one) as its exit code: `ProcessRunner` and `FfmpegRunner` turn that into
+`0xC0000139` for an outdated one) as its exit code: `ProcessRunner` turns that into
 `error.runtime_missing` ("A Microsoft Visual C++ runtime file this engine needs is missing or outdated …", with the
 program and the code in brackets) instead of the raw exit code, and `UnhwpConverter` does the same when `unhwp.dll`
 cannot be loaded. To check binaries after an engine update, list the DLLs each `.exe` / `.dll` imports (its PE import
@@ -190,25 +183,14 @@ Windows 11 ARM64 and, with both pins filled in, builds a trial package (artifact
   one of these (animated GIF ↔ animated WebP ↔ APNG ↔ MNG ↔ JPEG XL ↔ AVIF, WebP lossy or lossless as the preset says,
   #988) and becomes a multi-page TIFF;
   other targets get the first frame. Multi-page TIFFs and PDFs stay one image per page in WebP and AVIF.
-  - **Animated AVIF** (#1200) needs no FFmpeg, but goes much faster with it. ImageMagick reads the frames and applies
-    the preset either way. With FFmpeg and its libaom-av1 encoder (TsuFiles's FFmpeg download has it),
-    `Media/AvifSequenceWriter.cs` packs the frames into an APNG in the work folder (`Magick/Apng.cs`, exact delays) and
-    FFmpeg's avif muxer writes the image sequence (`avis`): FFmpeg encodes 60 busy 480 × 270 frames in about 3 s, where
-    ImageMagick's writer takes 50 s or more. Cancelling stops it, and the loop count stays (the muxer's `-loop`, the edit list's repeat). Only
-    libaom-av1 is used: the avif muxer takes the alpha track as one grey plane, which SVT-AV1 doesn't encode, and
-    FFmpeg's SVT-AV1 wrapper passes no packet durations, so the last frame's length would be a guess (a GIF's long
-    pause at the end cut short). Colour is full-range BT.709 4:2:0 tagged as sRGB, the preset's quality the quantizer
-    libheif would pick. An FFmpeg without libaom-av1, or one whose run fails (an old avif muxer), leaves the file to
-    ImageMagick, which writes the sequence through libheif. Its writer stores no loop count (an animation that plays a
-    set number of times loops for ever) and can't be interrupted. Both ways, the first frame is also stored as the
-    still picture for viewers that don't play sequences, and ImageMagick reads such a file back frame by frame, also
-    one FFmpeg wrote. Transparency stays (one alpha track, so `ImageEncoder.MatchAlpha` gives every frame an alpha
-    channel when any frame is transparent, and none when all are opaque, which leaves out the alpha track). An AVIF
-    source is an animation only when it is a sequence (`Magick/AvifSequence.cs`: major brand `avis` and a `moov` box).
-    The items of any other AVIF (a burst, a visible gain map, pictures of their own sizes) stay separate pictures, one
-    `_pN` file each. A still picture takes the same one-picture path as ever. On the way to video an AVIF counts as a
-    photo (`ImageEncoder.Edge`): nearly all of them are, so an animated one becomes a video of its first frame rather
-    than every AVIF going through a 256-colour GIF.
+  - **Animated AVIF** (#1200): ImageMagick reads the frames, applies the preset and writes the sequence through libheif.
+    That takes 50 s or more for 60 busy 480 × 270 frames, can't be interrupted and stores no loop count (an animation
+    that plays a set number of times loops for ever). The first frame is also stored as the still picture for viewers
+    that don't play sequences. Transparency stays (one alpha track, so `ImageEncoder.MatchAlpha` gives every frame an
+    alpha channel when any frame is transparent, and none when all are opaque, which leaves out the alpha track). An
+    AVIF source is an animation only when it is a sequence (`Magick/AvifSequence.cs`: major brand `avis` and a `moov`
+    box). The items of any other AVIF (a burst, a visible gain map, pictures of their own sizes) stay separate
+    pictures, one `_pN` file each. A still picture takes the same one-picture path as ever.
 - **Playback speed** (preset option *Playback speed*, `ImageOptions.AnimationSpeed`: 0.25×, 0.5×, 0.75×, 1×, 1.5×,
   2×, 4×; shown for GIF, WebP, APNG, MNG, JPEG XL, AVIF and "same as source") rewrites the frame delays of an animation that stays
   animated (`Magick/AnimationTiming.cs`). Delays are divided by the speed in the target's own units (hundredths of a
@@ -216,11 +198,10 @@ Windows 11 ARM64 and, with both pins filled in, builds a trial package (artifact
   keeps its new length. Players show a frame of 10 ms or less for 100 ms, so no delay goes below 20 ms (50 frames a
   second): a frame that would start sooner than that after the one before is dropped and its time goes to that one,
   which leaves frames out evenly. Source delays of 10 ms or less count as the 100 ms players show. Loop count and
-  disposal stay; 1× (also every preset saved before the option) leaves the timing untouched. Video → GIF / APNG
-  (FFmpeg) puts `setpts=PTS/<speed>` before the `fps` filter, so the frame rate limits stay. The speed changes only in
+  disposal stay; 1× (also every preset saved before the option) leaves the timing untouched. The speed changes only in
   the step that writes the output (`JobQueue`), never twice on a longer route.
 - **APNG** (`Magick/Apng.cs`) is TsuFiles's own code, written from the APNG specification: ImageMagick reads only an
-  APNG's default image and writes APNG through an external FFmpeg. Every frame is an ordinary PNG decoded or encoded by
+  APNG's default image and can't write APNG by itself. Every frame is an ordinary PNG decoded or encoded by
   ImageMagick; TsuFiles handles the chunks around them.
   - Reading composes each frame onto the canvas as a player shows it: `fcTL` regions and offsets, blend `SOURCE` / `OVER`,
     dispose `NONE` / `BACKGROUND` / `PREVIOUS`, delays (a denominator of 0 means hundredths) and the loop count. A
@@ -230,10 +211,7 @@ Windows 11 ARM64 and, with both pins filled in, builds a trial package (artifact
   - Writing gives every frame the same pixel format (8-bit RGB, or RGBA when any frame is transparent or smaller than
     the canvas): the first frame is the default image (`IDAT`, so viewers without APNG support show it), the others are
     `fdAT` chunks holding only the rectangle that changed (dispose `NONE`, blend `SOURCE`); a frame identical to the one
-    before lengthens its delay instead. Checked with FFmpeg's APNG demuxer.
-  - APNG ↔ video needs FFmpeg: video → APNG uses its `apng` encoder and muxer (24-bit RGB, looping, the GIF's frame rate
-    and width limits), APNG → MP4/WEBM/MOV its APNG demuxer. Animated WebP and GIF still reach video through GIF, a
-    still picture through PNG.
+    before lengthens its delay instead.
 - **More raster formats** through ImageMagick's own coders, each checked against `MagickNET.SupportedFormats` and
   converted there and back in `ImageFormatTests`: QOI, MNG (animated), DDS (DXT block compression, which is lossy; of
   a texture with mipmaps the largest image is read; uncompressed 32-bit pixels stored R, G, B, A, which ImageMagick
@@ -292,7 +270,7 @@ Windows 11 ARM64 and, with both pins filled in, builds a trial package (artifact
 Built in (`Vector/Tracing`), no Potrace or other program: TsuFiles's own code, written from published descriptions of the
 steps (no code of Potrace, AutoTrace or VTracer is used). Every raster format ImageMagick reads (PNG, JPG, BMP, GIF,
 WEBP, TIFF, HEIC, PSD, RAW, …) is traced, and other raster images through PNG (JPEG XR, APNG). Only raster images are traced:
-PDF, EPS, PS, AI, EMF/WMF, CDR, documents and videos are never redrawn from a rendering, so without a real vector
+PDF, EPS, PS, AI, EMF/WMF, CDR, and documents are never redrawn from a rendering, so without a real vector
 route they have no SVG target (PDF → SVG, for example, needs LibreOffice). The first frame or page is used, turned upright, in sRGB. The SVG has the picture's pixel size
 (`width`/`height`/`viewBox` in pixels), so it lines up with the original.
 
@@ -385,7 +363,7 @@ What the readers keep:
   slides.
 - **TXT** needs no reader (one paragraph per line; UTF-8, UTF-16, CP949 when the bytes look Korean or, on Korean
   Windows, are valid CP949, else the PC's code page: GBK on Chinese Windows, Shift-JIS on Japanese, Windows-1252 on
-  Western, as subtitles are read; a `charset=` in the text isn't followed).
+  Western; a `charset=` in the text isn't followed).
 - **Markdown** is parsed with Markdig (`MarkdownReader.cs`): headings, emphasis, code, lists (1. / a. / i. with
   start numbers), task lists, quotes, tables with spans, links, images, footnotes and math.
 - **PDF** is read with PdfPig (see *PDF reader* below); DOCM / DOTX / DOTM, XLSM / XLTX and PPTM / POTX / POTM / PPSX
@@ -666,35 +644,6 @@ PDFsharp and Magick.NET; nothing has to be installed.
 - **Not done**: object streams (PDFsharp writes none), font subsetting or removal of unused glyphs, converting
   colour to gray, flattening transparency or form fields, recompressing JBIG2/CCITT scans.
 
-## Media tools
-
-Everyday presets, on the back faces of the images, PDF, video and audio donuts where they fit ("Video from images" is
-in the preset library only). Video and audio need FFmpeg.
-
-- **Compress image / video / audio** re-encode smaller (quality 75, never above a JPEG's own and PNG at zlib level 9;
-  H.264 at the Small quality, at most 1080p; AAC at the Small quality). A copy in the same format that isn't smaller is
-  replaced by the source, with the same notice as Compress PDF (`OutputRule.OnlyIfSmaller`); under "Save as ZIP" the
-  source goes into the ZIP instead.
-- **Extract audio** copies AAC or ALAC into M4A without an encode (`MediaOptions.CopyAudioWhenPossible`); other sound
-  is encoded to AAC.
-- **Merge videos** copies the clips with the concat demuxer only when all share the codec setup (ffprobe's extradata
-  hash), size, pixel format, frame rate, turn and kind of sound; otherwise every clip is fitted into the first clip's
-  frame and encoded, a clip without sound silent for its length. Sound tracks FFmpeg can't decode are skipped: each
-  clip gives its first track FFmpeg can decode, and the clips are copied only when that track has the same number in
-  every clip. **Merge audio** always decodes and joins the sound
-  into one M4A, so no encoder padding or gap is left between files. Both are in `Media/MediaJoining.cs`.
-  As a special case, a pair of self-contained `.m4s` files, one with only video and one with only audio, is muxed
-  together into one MP4 without re-encoding (in either order). Both codecs and the preset's settings must allow copying.
-- **Video from images**: each picture is fitted into 1920 × 1080 as a JPEG, then shown for the preset's seconds with
-  crossfades (`xfade`) of 1 s, at most half a picture's time, or cuts. At most `MediaOptions.MaxSlides` (300)
-  pictures, not counting downloads that failed; the queue refuses more before any is converted. A filter graph too
-  long for a command line goes into a `-/filter_complex` file.
-- **Remove metadata** keeps the format. Images lose EXIF, XMP, IPTC, comments and the ICC profile, and a JPEG keeps
-  its own quality. Video and audio are copied without global and per-stream tags, chapters and data tracks; an MKV's
-  attachments (subtitle fonts) stay, with their file name and type. PDFs lose their document information and every
-  XMP packet (`PdfSharpConverter.StripMetadata`), and PDFsharp writes a new one holding only its own name and the save
-  date; pages, links, bookmarks and form fields stay.
-
 ## Pages per sheet (N-up)
 
 "Pages per sheet" (#737, `pdf-nup` group in the palette, `PdfOptions.PagesPerSheet` 2, 4, 6, 8 or 9;
@@ -946,32 +895,6 @@ bundled with the installer), never a 7-Zip installed on the PC. It runs as a sep
   ClarisWorks, MacWrite and Pocket Word are binary formats without sample files in the repository: only their
   filters (`ClarisWorks`, `MacWrite`, `PocketWord File`, all opening in Writer) were checked in the registry.
 
-## Subtitles
-
-`Subtitles/SubtitleConverter.cs` (engine id `subtitle`) converts text subtitles in managed code, no FFmpeg needed.
-Every reader produces one cue model (`SubtitleModel.cs`: start, end and text with line breaks and SRT's own tags
-`<i>`, `<b>`, `<u>`, `<font color>`), every writer takes it, so any format converts to any other and to itself (an
-SRT or SAMI file in CP949 comes out as UTF-8).
-
-| Format | Read | Written |
-|---|---|---|
-| SRT | numbers optional, blank lines inside cues and missing between them, `,` or `.` before the milliseconds, `{\an8}` codes dropped | UTF-8 with BOM, CRLF, tags kept |
-| ASS / SSA | `Dialogue:` lines in the order of the `Format:` line; `\i \b \u \c`, bold/italic/underline styles, `\N`; drawings (`\p1`) and comments left out, shadow layers merged | ASS v4.00+ for 1920 × 1080, one "Default" style, override codes (SSA is read only) |
-| WebVTT | NOTE / STYLE / REGION blocks skipped, cue settings ignored, `<i> <b> <u>`, the colour classes (`<c.yellow>`), entities; voices and timestamps dropped | UTF-8, the basic colour classes, text escaped |
-| SAMI (SMI) | hand-made HTML: unquoted attributes, unclosed `<SYNC>` / `<P>`, `&nbsp` with or without `;`; of several languages (KRCC, ENCC, …) the one with the most lines | one class from the text's language (KRCC for Korean), `&nbsp;` where the screen goes blank, UTF-8 with BOM |
-| LRC | `[mm:ss.xx]` (several per line), `[ti:]`, `[offset:]`, enhanced word times dropped; a line lasts until the next one | plain text, lines joined, an empty time line where the screen goes blank |
-| TTML / DFXP | TTML 1 and the 2006 DFXP namespace; times relative to their parents; clock, frames (`ttp:frameRate`), ticks and offset times; spans and referenced styles | TTML 1 with a bottom region and tts: spans |
-| MicroDVD (.sub) | `{frame}{frame}text` with the rate of a `{1}{1}25` first line (else 23.976), `\|` between lines, `{y:i}` / `{c:$BBGGRR}`; VobSub `.sub` (pictures) and SubViewer fail with a clear message | 23.976 fps, first line states it, plain text, `{Y:i}` for all-italic cues |
-| SCC | CEA-608 caption channel 1: pop-on, paint-on and roll-up captions, row preambles, italics, special and extended characters, doubled control codes, drop-frame time codes | — |
-
-- **Encodings**: a byte order mark (UTF-8, UTF-16) or valid UTF-8 decide first, then a `charset=` / `encoding=` the
-  file declares. Otherwise CP949 when the bytes are CP949 pairs, most of them Hangul syllables of KS X 1001 and hardly
-  any with a lead byte above C8 (Chinese GBK text uses those for many common characters), then the PC's code page on
-  Chinese or Japanese Windows, else the Western one (Windows-1252 on Korean Windows). Everything is written as UTF-8.
-- Cues without an end (LRC, the last SAMI line, an unterminated SCC caption) last 4 seconds; empty cues are dropped.
-- Not kept: positions and alignment, fonts and sizes, karaoke timing, ASS animations, WebVTT regions and voices.
-- Tests (`SubtitleTests.cs`) write every input in code, CP949 and GBK bytes included.
-
 ## DjVu
 
 Not supported: DjVuLibre (GPL) has no pinned, redistributable Windows build in an archive the installer can unpack.
@@ -979,221 +902,6 @@ The official Windows release is an NSIS installer (`DjVuLibre-3.5.29_DjView-4.12
 would have to be run (a system install) or unpacked with 7-Zip; MSYS2's packages are `.pkg.tar.zst` archives with
 five dependency packages. A DjVu engine needs a zip of `ddjvu.exe` / `djvutxt.exe` and their DLLs published for
 TsuFiles (with the GPL source offer), then an `engines.json` component and an optional package.
-
-## FFmpeg
-
-`Media/FfmpegConverter.cs` converts every video format to every video format, to animated GIF or APNG, to a still PNG
-frame or a folder of every frame, to every audio format (the sound track) and to SRT, ASS and WebVTT (the subtitles);
-every audio format to every audio format; and GIF, APNG and PNG to MP4, WEBM and MOV.
-Same-format edges exist too, so "MP4 720p" works on MP4 files and "MP3 128k" on MP3 files.
-Raw H.265 and H.264 camera streams (`.h265`, `.265`, `.hevc`, `.h264`, `.264`, read only, #301) are Annex B elementary
-streams without a container: FFmpeg reports them as format `hevc` / `h264` (`MediaInfo.RawStream`). They are always
-encoded, never copied, because their frames carry no timestamps (a copy into MP4 had non-monotonic DTS). A stream
-without timing information is read at FFmpeg's default 25 fps, so a camera that recorded at another rate plays faster
-or slower; its frames are all kept.
-CRI USM (`.usm`, read only, #485), the video of many games' cutscenes, is read by FFmpeg's `usm` demuxer and goes to
-every video and audio target like the other read-only containers. Encrypted USM files (common in recent games) can't
-be read and fail with FFmpeg's error.
-A self-contained `.m4s` (read only, #354), a fragmented MP4 that starts with `ftyp` + `moov` and then holds
-`styp` / `sidx` / `moof` / `mdat` fragments (GPAC and some downloaders save them), is read by FFmpeg's mp4 demuxer
-and goes to every video and audio target. A DASH media segment, whose top-level boxes reach a `moof` before any
-`moov`, plays only with a separate init segment; TsuFiles refuses it before FFmpeg runs, with its own message
-(`error.m4s_needs_init`), instead of FFmpeg's demuxer error.
-Dahua DVR / NVR recordings (`.dav`, read only, #594) are read by FFmpeg's `dhav` demuxer, which finds them by the
-`DHAV` chunks they are made of, and go to every video and audio target. Their H.264 / H.265 video is copied where
-the target and preset allow it (`CanCopyVideo`), like any other container's; G.711 sound is encoded for targets that
-can't hold it. The chunks carry the camera's wall-clock time, so FFmpeg reports the recording date as the start time;
-the output starts at zero.
-Bink videos (`.bik`, read only, #751), the cutscene format of many games, are read by FFmpeg's `bink` demuxer and
-decoder and go to every video and audio target. FFmpeg has no Bink encoder, so nothing writes `.bik`.
-FLIC animations (`.flc` and `.fli`, read only, #940), from Autodesk Animator and Animator Pro and the cutscenes of DOS
-games, are read by FFmpeg's `flic` demuxer and decoder (8-bit palette pictures, no sound) and go to GIF, every video
-target and PNG frames. FFmpeg has no FLIC encoder, so nothing writes them.
-A Video CD's `MPEGAV/AVSEQ01.DAT` (MPEG-1 in a RIFF/CDXA wrapper) counts as MPEG: `.dat` is an extension of that
-format, and FFmpeg reads what the file holds, so a `.dat` with no video in it fails instead of making a file.
-
-- The download is the gyan.dev **9.0.2 "full_build-shared"** Windows build (GPL-3.0, run as a separate program).
-  It is smaller than the "essentials" build (100 vs 115 MB download, 272 vs 329 MB on disk, because ffmpeg.exe and
-  ffprobe.exe share their libraries) and has a superset of its encoders. It links only Windows system DLLs; GPU
-  and Vulkan libraries are loaded only if present. Being over 60 MB, it is offered but not ticked on first run.
-- The Cut a clip window's preview plays its sound through `ffplay` when it sits next to TsuFiles's FFmpeg (the gyan.dev
-  build has it); without it, the preview plays silently. Nothing else uses ffplay.
-- Crop video (#830) cuts the frame with the `crop` filter, to a ratio or to the box `cropdetect` finds inside the black
-  bars (`Media/MediaEncoding.Crop.cs`); the video is encoded again in its own format and the sound copied.
-- Container and codecs per target (`Media/MediaEncoding.cs`, every encoder checked with `ffmpeg -encoders`):
-
-  | Target | Written as |
-  |---|---|
-  | MP4, M4V, MOV, MKV, FLV, TS, M2TS, 3GP, 3G2 | H.264 (x264, preset medium, yuv420p) + AAC; MP4/M4V/MOV/3GP/3G2 with the index at the front (`+faststart`) |
-  | WEBM | VP9 (constant quality, speed 4, row multithreading) + Opus |
-  | AVI | MPEG-4 part 2 tagged XVID + CBR MP3 |
-  | WMV | WMV 8 (wmv2) + WMA 2 |
-  | MPG | MPEG-2 program stream: MPEG-2 video + MP2 |
-  | VOB | DVD-Video: 720×480 at 29.97 fps (NTSC) or 720×576 at 25 fps (PAL, for 25/50 fps sources), letterboxed into 4:3 or 16:9, AC-3 at 48 kHz, DVD mux rate |
-  | OGV | Theora + Vorbis |
-  | DV | DV25 with the same NTSC/PAL frames as VOB, 48 kHz stereo PCM |
-  | MXF | OP1a with long-GOP MPEG-2 + 48 kHz PCM |
-  | GIF | two passes: palettegen over the whole clip, then paletteuse; 15/12/10 fps and at most 640/480/320 px wide (High/Balanced/Small); *Playback speed* adds `setpts=PTS/<speed>` before the frame rate |
-  | APNG | one pass with the `apng` encoder (24-bit RGB, mixed prediction) and muxer, looping; the same frame rates, widths and playback speed as GIF |
-  | MP4, M4V, MKV with *Video codec* HEVC · MOV with HEVC | x265 (preset medium, `hvc1` tag in MP4/M4V/MOV) + AAC |
-  | MP4, M4V, MKV, WEBM with *Video codec* AV1 | SVT-AV1 (preset 8), or libaom-av1 (cpu-used 6, row multithreading) with an FFmpeg that lacks SVT-AV1 |
-  | MP3 · M4A/M4B · AAC · OGG · OPUS · WEBA · MKA · WMA · MP2 · AC3 · E-AC3 · AMR | LAME VBR (V0/V2/V5) or CBR · AAC, or ALAC with *Audio codec* ALAC · AAC (ADTS) · Vorbis · Opus · Opus · Opus · WMA 2 · MP2 · AC-3 · E-AC-3 · AMR-NB 12.2k (8 kHz mono) |
-  | WAV · W64 · AIFF · AU · CAF · VOC · FLAC · WV · TTA | 16-bit PCM (WAV and W64: 8/16/24/32-bit or 32-bit float; WAV switches to RF64 over 4 GB, Sony Wave64 has no limit) · FLAC · WavPack (lossless) · TTA |
-  | SRT · ASS · VTT (from video) | the video's first text subtitle track, copied when it already is that format, else converted by FFmpeg |
-
-  Read only (FFmpeg's decoders): APE (Monkey's Audio), Musepack (MPC), TAK, DSF and DFF (DSD), DTS, Speex (SPX) and the
-  formats above. No encoder for them is in the build, or (DTS) only an experimental one.
-  Apple Voice Memos recordings (`.qta`, read only, #646) are QuickTime audio: FFmpeg's mov demuxer reads them and
-  they go to every audio target, from the first audio track FFmpeg can decode, like any other source
-  (iOS 26 memos also carry a spatial APAC track FFmpeg has no decoder for).
-
-- **Rewrapping instead of re-encoding.** When the target container takes the source's codecs as they are
-  (`MediaEncoding.Remuxable`: H.264/HEVC + AAC, ALAC, AC-3, E-AC-3 or MP3 for MP4/M4V/MOV, also ProRes and PCM for
-  MOV; H.264/HEVC/VP9/AV1 with most audio for MKV; VP8/VP9/AV1 + Opus/Vorbis for WebM; H.264/HEVC for TS/M2TS),
-  the streams are copied (`-c copy`). An iPhone MOV becomes an MP4 in seconds, frame for frame, with 10-bit HDR
-  (HLG, Dolby Vision's HLG base), rotation and colour tags kept. HEVC gets the `hvc1` tag Apple players need. Video
-  is copied only in a pixel format players decode (4:2:0, 8 or 10 bits; ProRes as it is) and when no scaling down
-  is needed; audio only when no bitrate or other channel count is set. Quality *Small* always re-encodes (the user
-  asked for a smaller file); *High* and *Balanced* only set how a stream that has to be encoded is encoded. A
-  stream that can't be copied is encoded as below, the other one is still copied.
-- Preset options (`MediaOptions`): *Quality* picks CRF 18/23/28 (x264), 22/26/30 (x265), 26/32/40 (SVT-AV1 and
-  libaom), 24/32/38 (VP9), quantizer 2/4/7 (MPEG-4, WMV, MPEG-2), Theora 8/6/4 and the audio bitrates (e.g. AAC and
-  E-AC-3 256/192/128 kbit/s per stereo pair); *MaxHeight* scales down only, keeps the aspect ratio and even sizes;
-  *MaxSizeMb* and *MaxSizePercent* (a size limit in MB or as 1–99% of the source file, #553, #680) cap the bitrate at
-  what the video's length allows, re-encoding once more if it missed;
-  *AudioBitrateKbps* overrides the audio bitrate (snapped to the MP3/MP2/AC-3 bitrate tables; the editor offers 32 to
-  320 kbit/s); *RemoveAudio* drops the sound; *AudioChannels* (0 source, 1 mono, 2 stereo) applies to every audio
-  target but AMR; *AudioSampleRate* (8 to 48 kHz) and *WavFormat* (bit depth) apply to WAV and W64.
-- *VideoCodec* (Default, HEVC, AV1) and *AudioCodec* (Default, ALAC) pick another codec where the target takes it
-  (`MediaCodecs` in TsuFiles.Core: HEVC for MP4/M4V/MKV/MOV, AV1 for MP4/M4V/MKV/WEBM, ALAC for M4A/M4B); for any other
-  target the usual codec is written. The presets "MP4 HEVC" (on the video donut), "MP4 AV1" and "ALAC" use them. A
-  video already in the chosen codec is copied (the rules above, with AV1 also into MP4); HEVC and AV1 keep 10 bits
-  (`yuv420p10le`, Main 10) for 10-bit and HDR sources and write their colour tags (BT.2020, PQ or HLG), 8-bit 4:2:0
-  for the rest. The encoders are looked up with `ffmpeg -encoders` once per FFmpeg, so a copy the user picked without
-  x265 or AV1 fails with a clear message instead of an FFmpeg error. x265 and SVT-AV1 log only errors
-  (`-x265-params log-level=error`, `SVT_LOG=1`).
-- **Hardware encoding** (*Hardware acceleration* in the video card, `MediaOptions.HardwareEncoding`; off by default and
-  for older presets, so nobody's results change without asking). H.264, HEVC and AV1 encodes (not VP9 and the
-  MPEG-style codecs, not stream copies, not pictures → video) go to the graphics chip (`Media/HardwareVideo.cs`,
-  `Media/HardwareProbe.cs`):
-
-  | System | Tried in this order |
-  |---|---|
-  | Windows | `*_nvenc` (NVIDIA), `*_qsv` (Intel Quick Sync), `*_amf` (AMD) |
-  | macOS | `*_videotoolbox` with constant quality (Apple Silicon), then with a bitrate (Intel Macs reject `-q:v`); none for AV1 (VideoToolbox has no AV1 encoder) |
-  | Linux | `*_nvenc`, then `*_vaapi` on `/dev/dri/renderD128` (`-vaapi_device`, frames uploaded with `format=nv12,hwupload`) |
-
-  AV1 encodes only on recent chips: NVIDIA RTX 40 and newer (`av1_nvenc`), Intel Arc and Core Ultra (Meteor Lake) and
-  newer (`av1_qsv`), AMD RDNA 3 and newer (`av1_amf`), and VA-API drivers that offer it; on older ones the test
-  encode fails and SVT-AV1 encodes as before. FFmpeg lists encoders the computer can't run (NVENC without an NVIDIA
-  card), so only the ones `ffmpeg -encoders` lists are tried, each first with a test encode with the real options
-  (0.1 s of `testsrc` at 256 × 144 to the null muxer, 15 s limit). The first that succeeds is used; results are kept
-  per FFmpeg executable, encoder, rate control and bit depth until TsuFiles restarts, and written to the log
-  ("Hardware encoder av1_qsv (Quality, 8-bit) works" / "is not usable: …"). Quality: *High/Balanced/Small* become
-  quantizer 19/24/29 for H.264 and 23/27/31 for HEVC (one above x264's and x265's CRF: hardware encoders spend bits
-  less wisely) as NVENC `-rc vbr -cq N -b:v 0 -preset p5`, Quick Sync `-global_quality N -preset medium` (ICQ), AMF
-  `-rc cqp -qp_p N -qp_i N−2` (`-quality balanced`) and VA-API `-rc_mode CQP -qp N`; VideoToolbox gets `-q:v`
-  70/60/50, or on Intel Macs `-b:v` from 0.14/0.09/0.05 bits per pixel per frame (× 0.65 for HEVC). AV1 has other
-  scales: NVENC's `-cq` is AV1's 0–63 quantizer and gets 28/34/42 (two above SVT-AV1's CRF 26/32/40); AMF and VA-API
-  take the 0–255 quantizer index, four times that (112/136/168: AMF `-qp_p`/`-qp_b` N, `-qp_i` N−8; VA-API
-  `-rc_mode CQP -global_quality N`, as `av1_vaapi` has no `-qp`); Quick Sync's ICQ is 1–51 for AV1 too and gets
-  HEVC's 23/27/31. 8-bit video is NV12 (H.264 High, HEVC Main, AV1 Main); 10-bit and HDR sources stay P010 (HEVC Main
-  10, 10-bit AV1 Main) with their colour tags when the encoder passes a 10-bit test encode, otherwise x265 / SVT-AV1
-  encode them. AV1 gets no `-profile:v` (every encoder picks Main; `av1_nvenc` has no such option) and no tag (`av01`
-  in MP4/M4V, as written to MKV and WebM). HEVC keeps the `hvc1` tag in MP4/M4V/MOV. GOP length and B-frames are
-  left to each encoder's defaults, as for H.264 and HEVC. When a hardware encode fails anyway (a picture too large for
-  the chip, a driver error), the partial output is deleted and the file is encoded again with x264/x265/SVT-AV1; that
-  is logged, not shown as a failure.
-- DSD (DSF, DFF) decodes at 2.8 MHz or more: lossless and PCM targets get 88.2 kHz, Vorbis and WMA 44.1 kHz, the
-  other lossy encoders their nearest supported rate.
-- Subtitle extraction takes the first text subtitle track (SubRip, ASS/SSA, WebVTT, MP4 timed text, CEA-608, …).
-  A video without subtitles fails with "The video has no subtitle track."; one with only picture subtitles (Blu-ray
-  PGS, DVD, DVB) says they can't be turned into text without OCR. Video → SAMI, LRC, TTML, … goes through SRT and the
-  subtitle engine (ASS and WebVTT extraction cost 11 so SRT is the hub).
-- The first video stream (cover pictures excluded) is converted. Video to video keeps every audio track (languages,
-  commentary), each copied where the target takes its codec or encoded on its own, with its language tag; FLV and DV
-  hold one and keep the first. Video to audio takes the first. Tracks FFmpeg can't decode (no decoder, like the spatial
-  APAC track of iPhone recordings, or a codec ffprobe can't name) are skipped, unless the file has no other sound; the
-  clip window's waveform, *Remove silence* and clip music take the same track. Files without sound still convert to video. Title, artist
-  and other tags and chapters are kept, album art too for MP3, M4A, M4B and FLAC. Portrait phone videos are turned
-  upright. Odd sizes are evened out, frame rates that MPEG-2/MXF/MPEG-4 part 2 cannot store are converted, and channels
-  WMA or AMR cannot hold are mixed down.
-- Progress comes from `-progress` (position ÷ duration from ffprobe); the GIF palette pass reports per-frame stats of
-  a discarded copy of its frames. Cancelling kills the process tree, waits (up to 10 seconds) until it has exited and
-  deletes the partial output. There is no time limit, but FFmpeg is stopped when it reports nothing for 10 minutes.
-  At most two conversions run at a time (FFmpeg's encoders use every core themselves).
-- Video → PNG writes one still frame (a tenth into the video, where the picture has usually faded in); the image
-  engines turn it into JPG, WEBP, PDF, …. The GIF edge costs more, so these routes never go through an animated GIF
-  of the whole video.
-- **Every frame** (*Save every frame of a video* on a PNG or JPG preset, `MediaOptions.SaveEveryFrame`; the presets
-  "Extract frames (PNG)" and "Extract frames (JPG)", on no donut): `Media/FrameSequenceWriter.cs` writes
-  `frame_000001.png`, `frame_000002.png`, … into one folder, named by the output rule with `_frames` added
-  (`clip_frames`, `clip_frames (2)`; skipped, or filled over like an extracted archive, by the conflict rule).
-  - Routes: the frame edges (`ConversionEdge.FrameSequence`, video → PNG and video → JPG) are taken only when
-    `Preset.SavesFramesOf` the file (the option is set, the target is PNG or JPG and the file is a video), and then as
-    the whole route (`RoutePlanner.Plan(from, to, frames: true)`). Without the option video → JPG stays the still frame
-    above, which the image engines turn, resize and so on; other files and targets ignore the option.
-  - *Every Nth frame* (1–1000) keeps frames 1, N + 1, 2N + 1, … (`select`, `-fps_mode vfr`). Otherwise every decoded
-    frame is written once (`-fps_mode passthrough`): a variable frame rate phone video gives as many pictures as it
-    has frames, not one per 1/30 s with the slow parts repeated. The pictures are numbered, not named by time.
-  - Only the first video stream is read (`-map 0:V:0`). Pixels are made square and portrait videos are turned
-    upright, as for the still frame; nothing else of the image options is applied (no resizing, rotating or
-    metadata). JPG uses the preset's quality (100 → `-q:v 2`, 90 → 5, 1 → 31). HDR video (PQ, HLG) is not
-    tone-mapped, so its frames look flat and grey; 10-bit video becomes 16-bit PNG.
-  - Before anything is written the pictures are estimated (duration × frame rate ÷ interval). More than 100,000
-    (`MediaOptions.MaxFrames`, about an hour at 30 fps), or more than the free space of the output drive (estimated at
-    1.5 bytes a pixel for PNG, 3 for 10-bit video, 0.25 for JPG), fails with a reason in the user's language
-    (`ConversionRefusedException`); a file that doesn't say its length or frame rate is not checked. The editor shows
-    how many pictures a minute of 30 fps video gives at the chosen interval.
-  - The frames go into a hidden folder next to the output and are moved into place when FFmpeg has finished, so a
-    cancelled or failed run leaves no half-filled folder.
-- **Live / Motion Photos** (*Extract Live/Motion Photo video* on an MP4 or MOV preset, `MediaOptions.ExtractMotionPhoto`;
-  the preset "Extract Live Photo video", on no donut): the video saved with a phone photo becomes the output, with its
-  sound, instead of a video of the still picture.
-  - Routes: the motion edges (`ConversionEdge.MotionPhoto`, JPG, HEIC and AVIF → MP4 and MOV,
-    `MediaOptions.MotionPhotoSources`) are taken only when `Preset.ExtractsMotionOf` the file, and then as the whole
-    route (`RoutePlanner.Plan(from, to, motionPhoto: true)`). GIF, PNG, WebP and other
-    pictures ignore the option and become a video of the picture as below.
-  - Where the video is (`Media/MotionPhoto.cs`, `Media/LivePhotoSource.cs`), always from the photo's own metadata,
-    never by searching its bytes for an MP4 signature: Motion Photo 1.0 JPEGs (Pixel, Samsung, …) give the length of
-    the appended video in the XMP container directory (`GCamera:MotionPhoto`, the last `Container:Item`, attributes or
-    elements); older Google "MicroVideo" JPEGs an offset back from the end (`GCamera:MicroVideoOffset`); HEIC and AVIF
-    hold the video in a top-level `mpvd` box. The video must start with `ftyp` and hold a `moov`, else the metadata is
-    stale (an editor rewrote the picture) and nothing is guessed; it ends with its last whole box, which leaves
-    Samsung's SEF trailer out. An iPhone photo (JPG or HEIC) takes the MOV next to it with the same name, only when
-    both carry the same content identifier (tag 17 of Apple's maker note, `com.apple.quicktime.content.identifier`).
-  - The video is copied into the work directory (at most 512 MB; JPEG metadata is read only from the first 8 MB, XMP
-    without DTDs), converted there
-    like any video (copied as it is into MP4/MOV when its codecs fit) and moved into place when finished: a failed or
-    cancelled run never touches a file "overwrite" would replace, and the output never replaces the iPhone MOV it was
-    read from (IMG_0001.HEIC → `IMG_0001 (2).mov`). A photo without a video fails with "This photo has no video
-    TsuFiles can read"; why goes to the log.
-  - Not read: vendor formats without this metadata (Huawei's "LIVE_" trailer, for one).
-- **Making Live / Motion Photos** of a video clip (the presets "Live Photo (iPhone)" and "Motion Photo (Android)",
-  `LivePhotoWriter`) was removed in settings schema 86 (phiếu TG4 G4c): not an office task. Their built-in presets
-  leave the library and the video donut; a user preset with the old `livePhoto` options still loads, as one still frame.
-- Pictures → MP4/WEBM/MOV go through a full-size PNG from the image engines (HEIC → PNG → MOV): a 5-second still at
-  30 fps, one quality step above the preset (identical frames cost almost nothing; x264 `-tune stillimage`). The
-  PNG's ICC profile is read (`-flags2 +icc_profiles`), so primaries and transfer are tagged as the photo's (Display
-  P3 stays P3); RGB → BT.709 YUV in TV range; transparency is premultiplied onto black. The size is kept (made even)
-  unless it exceeds H.264/VP9 level 6.2 (8192 × 4352 pixels, 16384 per side) or the preset's maximum height. The
-  image engines' still picture → GIF and → APNG edges cost 12 (`ImageEncoder.Edge`) and PNG → video 11, so a photo
-  takes the PNG route (21 < 22) while animated GIF/WebP/MNG, multi-page TIFF and PDF keep the GIF route (20): a moving
-  video or a slideshow of the pages. APNG → video costs 11, so an APNG goes straight to video and nothing else detours
-  through it.
-- **Images → HEIC** (`Heic/HeicWriter.cs`): ImageMagick has no HEVC encoder and FFmpeg no HEIF muxer, so the work is
-  split. ImageMagick reads any image it knows and applies the preset (orientation, resize, metadata; transparency is
-  flattened onto the background colour, HEIC alpha needs an auxiliary picture TsuFiles does not write) and writes an
-  8-bit PNG. FFmpeg pads it to whole 512 × 512 tiles with its own edge pixels (`fillborders`), converts to BT.601
-  full-range 4:2:0 like JPEG and cameras, cuts the tiles (`untile`) and has x265 encode each as an IDR picture of
-  the Main profile (`-force_key_frames expr:1 -forced-idr 1`, `open-gop=0`; with `keyint=1` x265 would signal the
-  "Main Intra" range extensions profile, which the `heic` brand does not allow and Windows decodes wrongly). Pictures
-  up to 512 × 512 are one coded picture. Quality 1–100 maps to CRF 50 − 0.4 × quality (90 → 14, 80 → 18).
-  `HevcStream` splits the Annex B output and builds the hvcC record; `HeifFile` writes ftyp `heic`/`mif1`, a grid
-  item cropping the tiles to the picture size, hidden tile items, `ispe`/`pixi`, the ICC profile as `colr prof` (or
-  `nclx` sRGB, BT.601 full range when there is none) and Exif (orientation reset to 1, thumbnail removed) as a `cdsc`
-  item. Checked with libheif (Magick.NET), FFmpeg's HEIF demuxer and Windows' HEIF/HEVC extensions; a smooth 2000 ×
-  1500 picture is a quarter the size of a JPG at the same PSNR.
 
 ## Text recognition (OCR)
 

@@ -28,7 +28,7 @@ internal static class ImageEncoder
 
     /// <summary>
     /// Image formats ImageMagick can write. HEIC is missing: the bundled build has no HEVC encoder (patent
-    /// licensing), so HEIC is written with the optional FFmpeg download instead (Heic/HeicWriter).
+    /// licensing), so HEIC is only read.
     /// </summary>
     public static readonly string[] Writable =
     [
@@ -49,9 +49,8 @@ internal static class ImageEncoder
 
     /// <summary>
     /// The edge an image engine offers from a picture in <paramref name="source"/> to <paramref name="target"/>. GIF
-    /// holds 256 colours, so a still picture costs more there: it reaches video through a full-colour PNG instead
-    /// (FFmpeg), while animations and multi-page files still go through GIF and keep their frames. Still picture → APNG
-    /// costs as much, so photos never reach video as a one-frame animation.
+    /// holds 256 colours, so a still picture costs more there and takes another way when there is one, while animations and
+    /// multi-page files still go through GIF and keep their frames. Still picture → APNG costs as much.
     /// </summary>
     public static ConversionEdge Edge(string source, string target) =>
         new(source, target, target is "gif" or "apng" && !MultiFrame.Contains(source) && !Animated.Contains(source) ? 12 : 10);
@@ -61,12 +60,11 @@ internal static class ImageEncoder
         Animated.Contains(sourceFormat) && (targetFormat == "avif" || Animated.Contains(targetFormat));
 
     /// <summary>
-    /// Formats written without an alpha channel: transparent pixels are flattened onto the background colour. HEIC
-    /// could carry alpha as an auxiliary picture; TsuFiles's writer (Heic/HeicWriter) does not. XBM and WBMP are 1-bit, PFM
+    /// Formats written without an alpha channel: transparent pixels are flattened onto the background colour. XBM and WBMP are 1-bit, PFM
     /// has no alpha, and the alpha planes of PCX and Sun Raster are an ImageMagick extension other programs ignore (its
     /// palette writers drop them altogether).
     /// </summary>
-    private static readonly HashSet<string> NoAlpha = ["jpg", "ppm", "heic", "xbm", "wbmp", "pfm", "pcx", "ras"];
+    private static readonly HashSet<string> NoAlpha = ["jpg", "ppm", "xbm", "wbmp", "pfm", "pcx", "ras"];
 
     /// <summary>False for formats TsuFiles writes without transparency (<see cref="NoAlpha"/>): nothing to trim there.</summary>
     public static bool HoldsAlpha(string format) => !NoAlpha.Contains(format);
@@ -118,7 +116,7 @@ internal static class ImageEncoder
         "miff" => MagickFormat.Miff,
         "exr" => MagickFormat.Exr,
         "hdr" => MagickFormat.Hdr,
-        // Every frame is a PNG; Apng assembles the animation (ImageMagick would need FFmpeg for it).
+        // Every frame is a PNG; Apng assembles the animation (ImageMagick would need another program for it).
         "apng" => MagickFormat.Png,
         _ => throw new NotSupportedException($"ImageMagick cannot handle '{formatId}'."),
     };
@@ -292,7 +290,7 @@ internal static class ImageEncoder
         // After AutoOrient, so a phone photo turns the way it looks, not the way its pixels are stored.
         Turn(image, options);
         // The small preview kept in the EXIF data still shows the picture as it was: Explorer and photo apps that
-        // use it would show it unturned. As HeicWriter does, drop it once the pixels turned.
+        // use it would show it unturned. Drop it once the pixels turned.
         if (turned && image.GetExifProfile() is { } exif && exif.ThumbnailLength > 0)
         {
             exif.RemoveThumbnail();

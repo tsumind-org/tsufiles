@@ -326,36 +326,36 @@ public class JobQueueTests
     [Fact]
     public async Task A_step_before_the_turning_one_gets_the_preset_without_rotation()
     {
-        // DWG → PNG (an engine that renders with the image options but doesn't say it turns) → HEIC (one that turns):
-        // only the HEIC step turns, or the picture would be turned twice.
+        // DWG → PNG (an engine that renders with the image options but doesn't say it turns) → WebP (one that turns):
+        // only the WebP step turns, or the picture would be turned twice.
         using var dir = new TempDir();
         var drawing = dir.File("plan.dwg");
         var renderer = new FakeRecorder("cad", new ConversionEdge("dwg", "png"));
-        var heic = new FakeTurner("ffmpeg", new ConversionEdge("png", "heic"));
-        await using var queue = new JobQueue(new ConverterCatalog([renderer, heic]));
+        var webp = new FakeTurner("magick", new ConversionEdge("png", "webp"));
+        await using var queue = new JobQueue(new ConverterCatalog([renderer, webp]));
 
-        var job = await Run(queue, [drawing], new Preset { TargetFormat = "heic", Image = { Rotation = ImageRotation.Left90 } });
+        var job = await Run(queue, [drawing], new Preset { TargetFormat = "webp", Image = { Rotation = ImageRotation.Left90 } });
 
         Assert.Equal(JobState.Completed, job.State);
         Assert.Equal([("png", ImageRotation.None)], renderer.Asked);
-        Assert.Equal([("heic", ImageRotation.Left90)], heic.Asked);
+        Assert.Equal([("webp", ImageRotation.Left90)], webp.Asked);
     }
 
     [Fact]
     public async Task Playback_speed_changes_only_in_the_step_that_writes_the_output()
     {
-        // MP4 → GIF → WebP: both engines keep the animation, only the last one may change its speed (not 2 × 2 = 4×).
+        // APNG → GIF → WebP: both engines keep the animation, only the last one may change its speed (not 2 × 2 = 4×).
         using var dir = new TempDir();
-        var video = dir.File("clip.mp4");
-        var ffmpeg = new FakeRecorder("ffmpeg", new ConversionEdge("mp4", "gif"));
+        var animation = dir.File("clip.apng");
+        var first = new FakeRecorder("first", new ConversionEdge("apng", "gif"));
         var magick = new FakeRecorder("magick", new ConversionEdge("gif", "webp"));
-        await using var queue = new JobQueue(new ConverterCatalog([ffmpeg, magick]));
+        await using var queue = new JobQueue(new ConverterCatalog([first, magick]));
         var preset = new Preset { TargetFormat = "webp", Image = { AnimationSpeed = 2 } };
 
-        var job = await Run(queue, [video], preset);
+        var job = await Run(queue, [animation], preset);
 
         Assert.Equal(JobState.Completed, job.State);
-        Assert.Equal([("gif", 1.0)], ffmpeg.Speeds);
+        Assert.Equal([("gif", 1.0)], first.Speeds);
         Assert.Equal([("webp", 2.0)], magick.Speeds);
         Assert.Equal(2, preset.Image.AnimationSpeed); // the job's preset itself is left alone
     }
@@ -389,47 +389,17 @@ public class JobQueueTests
     }
 
     [Fact]
-    public async Task Every_frame_is_saved_only_for_videos_and_the_frame_targets()
-    {
-        using var dir = new TempDir();
-        var video = dir.File("clip.mp4");
-        var photo = dir.File("photo.png");
-        var ffmpeg = new FakeRecorder("ffmpeg", new ConversionEdge("mp4", "png"),
-            new ConversionEdge("mp4", "png", FrameSequence: true), new ConversionEdge("mp4", "jpg", FrameSequence: true));
-        var magick = new FakeTurner("magick", new ConversionEdge("png", "jpg"), new ConversionEdge("png", "webp"));
-        await using var queue = new JobQueue(new ConverterCatalog([ffmpeg, magick]));
-
-        // Without "save every frame" a video → JPG is a still frame the image engine turns, as always.
-        var turned = await Run(queue, [video], new Preset { TargetFormat = "jpg", Image = { Rotation = ImageRotation.Left90 } });
-        Assert.Equal(JobState.Completed, turned.State);
-        Assert.Equal([("mp4", "png", false)], ffmpeg.Steps);
-        Assert.Equal([("jpg", ImageRotation.Left90)], magick.Asked);
-
-        // With it: one step that saves the frames.
-        ffmpeg.Steps.Clear();
-        var frames = await Run(queue, [video], new Preset { TargetFormat = "jpg", Media = { SaveEveryFrame = true } });
-        Assert.Equal(JobState.Completed, frames.State);
-        Assert.Equal([("mp4", "jpg", true)], ffmpeg.Steps);
-
-        // A target frames can't be (left over from an earlier PNG target) or a picture: converted as usual.
-        ffmpeg.Steps.Clear();
-        await Run(queue, [video], new Preset { TargetFormat = "webp", Media = { SaveEveryFrame = true } });
-        await Run(queue, [photo], new Preset { TargetFormat = "jpg", Media = { SaveEveryFrame = true } });
-        Assert.Equal([("mp4", "png", false)], ffmpeg.Steps);
-    }
-
-    [Fact]
     public async Task A_refused_conversion_says_why_in_the_users_language()
     {
         using var dir = new TempDir();
-        var video = dir.File("long.mp4");
-        var ffmpeg = new FakeConverter("ffmpeg", new ConversionEdge("mp4", "png", FrameSequence: true))
+        var document = dir.File("long.pdf");
+        var engine = new FakeConverter("pdfium", new ConversionEdge("pdf", "png"))
         {
             Failure = new ConversionRefusedException("error.too_many_frames", "216,000 > 100,000"),
         };
-        await using var queue = new JobQueue(new ConverterCatalog([ffmpeg]));
+        await using var queue = new JobQueue(new ConverterCatalog([engine]));
 
-        var job = await Run(queue, [video], new Preset { TargetFormat = "png", Media = { SaveEveryFrame = true } });
+        var job = await Run(queue, [document], new Preset { TargetFormat = "png" });
 
         var file = job.Files.Single();
         Assert.Equal(FileState.Failed, file.State);

@@ -66,8 +66,8 @@ local package without it needs the glibc of the machine that built it. Check a p
 - **macOS:** grant TsuFiles Accessibility permission for gestures and Finder Automation permission for selection.
   Keep the development `.app` at a stable path while testing these permissions. Finder integration is a Quick
   Action under Services; auto-start uses a per-user LaunchAgent.
-- **Engines:** packages are selected by OS and architecture. Linux LibreOffice/Ghostscript and macOS
-  FFmpeg currently use system or user-selected installations.
+- **Engines:** packages are selected by OS and architecture. LibreOffice and Tesseract on Linux and
+  Tesseract on macOS use system or user-selected installations.
   Use Settings > Engines to inspect actual availability before comparing formats.
 
 Linux and macOS packages are paused (ADR-0005, ADR-0008); their `portable.yml` workflow was removed and is restored from git history (ADR-0008 section 2.1).

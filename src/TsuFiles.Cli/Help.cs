@@ -78,7 +78,7 @@ internal static class Help
                    tsufiles engines install <engine> [--json] [--quiet]
                    tsufiles engines remove <engine> [--json] [--quiet]
 
-        Liệt kê các engine tùy chọn trong Cài đặt → Engine (LibreOffice, FFmpeg, Tesseract, …), hoặc cài/gỡ một engine
+        Liệt kê các engine tùy chọn trong Cài đặt → Engine (LibreOffice, Tesseract), hoặc cài/gỡ một engine
         với cùng nguồn tải và cùng bước kiểm tra (SHA-256) như ứng dụng. 'remove' chỉ gỡ những gì TsuFiles đã tải;
         bản riêng của bạn và bản tìm thấy trên máy được giữ nguyên.
 
@@ -180,7 +180,7 @@ internal static class Help
                tsufiles engines install <engine> [--json] [--quiet]
                tsufiles engines remove <engine> [--json] [--quiet]
 
-        Lists the optional engines of Settings → Engines (LibreOffice, FFmpeg, Tesseract, …), or installs or removes
+        Lists the optional engines of Settings → Engines (LibreOffice, Tesseract), or installs or removes
         one with the same download and checks as the app. 'remove' only removes what TsuFiles downloaded; your own copy
         and one found on this computer are left alone.
 

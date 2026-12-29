@@ -12,15 +12,15 @@ namespace TsuFiles.App.Tests;
 
 public class EngineUpdateTests
 {
-    private static EnginePackageState Ffmpeg() =>
-        new(EngineDownloads.Packages.Single(p => p.Id == "ffmpeg"), AppHost.Get<ILocalizer>());
+    private static EnginePackageState Tesseract() =>
+        new(EngineDownloads.Packages.Single(p => p.Id == "tesseract"), AppHost.Get<ILocalizer>());
 
     [AvaloniaFact]
     public void An_outdated_download_offers_the_new_version()
     {
         TestServices.EnsureInitialized("vi");
-        var state = Ffmpeg();
-        Assert.SkipUnless(EngineDownloads.CanDownload(state.Package), "FFmpeg is not downloaded on this platform");
+        var state = Tesseract();
+        Assert.SkipUnless(EngineDownloads.CanDownload(state.Package), "Tesseract is not downloaded on this platform");
 
         state.Status = EnginePackageStatus.Installed;
         Assert.False(state.CanUpdate);
@@ -36,7 +36,7 @@ public class EngineUpdateTests
     public void Copies_tsufiles_did_not_download_are_never_offered_an_update()
     {
         TestServices.EnsureInitialized("en");
-        var state = Ffmpeg();
+        var state = Tesseract();
         state.IsOutdated = true;
 
         state.Status = EnginePackageStatus.OwnCopy;
@@ -50,7 +50,7 @@ public class EngineUpdateTests
     {
         TestServices.EnsureInitialized("vi");
         var updated = 0;
-        var notice = new EngineUpdateNoticeWindow("FFmpeg 8.0 · LibreOffice 26.8", () => updated++);
+        var notice = new EngineUpdateNoticeWindow("Tesseract 5.5 · LibreOffice 26.8", () => updated++);
         notice.Show();
         for (var i = 0; i < 40; i++)
         {

@@ -381,9 +381,9 @@ public class InstallerTests
     public void What_setup_hands_to_tsufiles_is_what_tsufiles_reads(string language)
     {
         var fresh = new InstallChoices(@"C:\Program Files\Filee", InstallScope.Machine, SetupTasks.Defaults with { Startup = false },
-            ["pandoc", "ffmpeg"], language, LanguagePicked: true);
+            ["libreoffice", "tesseract"], language, LanguagePicked: true);
         var options = CommandLine.Parse(Installer.LaunchArguments(fresh, update: false).Split(' '));
-        Assert.Equal(["pandoc", "ffmpeg"], options.InstallEngines);
+        Assert.Equal(["libreoffice", "tesseract"], options.InstallEngines);
         Assert.False(options.StartWithWindows);
         Assert.True(options.ContextMenu);
         Assert.Equal(language, options.Language);

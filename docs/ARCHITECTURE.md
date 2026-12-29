@@ -22,10 +22,9 @@
             │ Built in: Magick (images, RAW) · PdfSharp · Pdfium · PdfPig · Svg.Skia             │
             │ DocxWriter + PDF renderer (HWPX + rhwp) over DocumentReaders (DOCX,                │
             │   XLSX, XLS, ODS, PPTX, PDF, HTML, EPUB, MOBI, FB2, Markdown) · Spreadsheets       │
-            │   · OOXML variants · E-mail · Signed files · Data · E-books · CAD · Subtitles      │
-            │   · Maps                                                                           │
+            │   · OOXML variants · E-books · CAD                                                 │
             │ Bundled: rhwp (draws the PDFs) · 7-Zip (archives) · Markdig                        │
-            │ Optional: FFmpeg · LibreOffice · Tesseract · ExifTool                              │
+            │ Optional: LibreOffice · Tesseract                                                  │
             └────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -64,11 +63,9 @@
    "Merge into one PDF" converts each file to PDF and merges with PDFsharp, preserving bookmarks, internal links,
    named destinations and page-backed AcroForm fields. Fields with colliding names get a file-position prefix.
    "Compress into one archive" packs the dropped files, unconverted, with the archive engine (`IFileCombiner`).
-   "Merge videos", "Merge audio" and "Video from images" join the files, in the order picked in the merge order
-   window, into one file with FFmpeg (`IMediaJoiner`); pictures become PNG through the image engines first. Like the
-   other one-file jobs, the output follows "subfolder only for several files", and a join that fails or is cancelled
-   is undone by the job's allocator, which deletes only paths that were the job's own.
-   "Merge images" puts the pictures, in the order picked in the same window (with their layout: one under another or
+   Like the other one-file jobs, its output follows "subfolder only for several files", and one that fails or is
+   cancelled is undone by the job's allocator, which deletes only paths that were the job's own.
+   "Merge images" puts the pictures, in the order picked in the merge order window (with their layout: one under another or
    side by side, the same width or their own sizes, a gap and a background), into one image with ImageMagick
    (`IImageJoiner`), in the first picture's format. Pictures ImageMagick doesn't read become PNG first; a merged image
    over 200 megapixels is refused with its size.
@@ -141,23 +138,6 @@ The donut has one face with the fixed presets of its `ToolbarProfile` (`BuiltInD
 files and says why. In click mode the arrows move, Enter or Space converts and Esc closes (`DonutMenu.Keyboard.cs`).
 During a drag the window has no keyboard focus and needs none.
 
-## Crop video
-
-"Crop video" (`crop-video`, after Cut a clip on the back of the video donut, #830) is a group of ordinary
-conversions, not a window: each preset keeps the video's own format (MP4 for VOB and DV, whose fixed frame sizes would
-stretch the crop back: `VideoCrop.TargetFor`) and sets `MediaOptions.CropFrame` to `auto` or a `width:height` ratio
-(`Core/Presets/VideoCrop`).
-
-- A ratio crops the largest centred box of the upright picture with square pixels (`MediaEncoding.RatioBox`); a video
-  already that shape is refused (`error.crop_same_frame`).
-- Auto runs `cropdetect` (limit as a part of the range, so 10-bit and HDR read alike) over a second at five points of
-  the video (the first five seconds of a short one), takes each stretch's final box and the largest of those
-  (`MediaEncoding.FinalCrop`, `LargestCrop`); no black bars, or a box under a quarter of the picture, refuses the file
-  (`error.no_black_bars`), and cropdetect failing everywhere is an error with FFmpeg's message.
-- The crop goes before the scale filter, so the video is always encoded: an HEVC or AV1 source stays in its codec where
-  the target and FFmpeg allow it (keeping 10 bits and HDR tags), the sound is copied where the container takes it, and an
-  MKV keeps its subtitles and attachments.
-
 ## Settings and data
 
 `UserDataStore` owns `settings.json` and `history.json`
@@ -226,7 +206,7 @@ so a file is handed to its app and never started itself; only formats TsuFiles k
 `SupportsOpenWith` (Windows), the shell's "Open with" dialog (`SHOpenWithDialog`, on a thread of its own because it
 blocks until closed). The cards' pictures come from `HistoryThumbnails`: Skia decodes them off the UI thread, scaled
 down while decoding where the format allows, from a copy read in one go so the file isn't held open, and a small cache
-keeps them while the files are unchanged. For video files, FFmpeg extracts and scales a representative frame off the UI thread without locking the file.
+keeps them while the files are unchanged.
 
 On macOS, files reach TsuFiles from file managers other than Finder too (issue #160). The "Convert with TsuFiles" service
 (`MacOSServicesProvider`) and the donut's drags (`DraggedFiles`) read file URLs first, then the older

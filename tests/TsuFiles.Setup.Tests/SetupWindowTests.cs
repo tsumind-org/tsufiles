@@ -64,7 +64,7 @@ public class SetupWindowTests
         new("libreoffice", ["libreoffice"], 520_000_000, 1_265_000_000, false),
         new("pandoc", ["pandoc"], 42_000_000, 236_000_000, true),
         new("ghostscript", ["ghostscript", "vcruntime"], 20_000_000, 31_000_000, false),
-        new("ffmpeg", ["ffmpeg"], 99_000_000, 272_000_000, false),
+        new("tesseract", ["tesseract"], 99_000_000, 272_000_000, false),
         new("calibre", ["calibre"], 226_000_000, 663_000_000, false),
     ];
 
@@ -77,7 +77,7 @@ public class SetupWindowTests
             ? new PreviousInstall(@"C:\Program Files\Filee", "1.12.0", InstallScope.Machine, true, SetupTasks.Defaults, "en", null)
             : null;
         var choices = new InstallChoices(@"C:\Program Files\Filee", InstallScope.Machine, SetupTasks.Defaults, ["pandoc"], texts.Language);
-        var engines = update || uninstall ? [] : Offers.Select(o => (o, o.Id == "ffmpeg")).ToList();
+        var engines = update || uninstall ? [] : Offers.Select(o => (o, o.Id == "tesseract")).ToList();
         var model = new SetupViewModel(texts, runner, "2.0.0", choices, previous, engines, modernMenuSupported: true,
             neededSpace: 420_000_000, uninstall: uninstall)
         {
@@ -99,8 +99,8 @@ public class SetupWindowTests
         model.ToggleOptionsCommand.Execute(null);
         Pump();
         Assert.True(model.OptionsOpen);
-        // FFmpeg is installed already: shown, not offered.
-        Assert.False(model.Engines.Single(e => e.Id == "ffmpeg").CanSelect);
+        // Tesseract is installed already: shown, not offered.
+        Assert.False(model.Engines.Single(e => e.Id == "tesseract").CanSelect);
         Check(window, $"setup-2-options-{language}.png", sheetMayScroll: true);
 
         runner.Hold = new TaskCompletionSource();

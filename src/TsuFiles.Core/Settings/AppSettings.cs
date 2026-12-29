@@ -91,7 +91,7 @@ public sealed class DonutSettings
 public sealed class AppSettings
 {
     /// <summary>Current schema version. Increase when the format changes and add a migration.</summary>
-    public const int CurrentSchemaVersion = 91;
+    public const int CurrentSchemaVersion = 92;
 
     public int SchemaVersion { get; set; } = CurrentSchemaVersion;
 
@@ -162,8 +162,8 @@ public sealed class AppSettings
     public List<string> EnginePriority { get; set; } =
     [
         "magick", "pdfium", "pdfsharp", "rhwp", "markdown", "spreadsheet", "ooxml", "docx-writer",
-        "pdf-text", "pdf-slides", "email", "data", "vector", "cad", "geo", "archive", "ebook",
-        "subtitle", "wic", "ffmpeg", "libreoffice",
+        "pdf-text", "pdf-slides", "vector", "cad", "archive", "ebook",
+        "wic", "libreoffice",
     ];
 
     /// <summary>Set once the first-run welcome has been shown.</summary>
@@ -182,7 +182,7 @@ public sealed class AppSettings
     public BrowserDropSettings BrowserDrops { get; set; } = new();
 
     /// <summary>
-    /// Optional engines the user already has: package id ("ffmpeg", "libreoffice", …) → the program they picked. Used
+    /// Optional engines the user already has: package id ("libreoffice", "tesseract") → the program they picked. Used
     /// instead of TsuFiles's download (Settings → Engines).
     /// </summary>
     public Dictionary<string, string> EngineOwnCopies { get; set; } = [];

@@ -1,8 +1,8 @@
 // Shared context for engines: where TsuFiles's own engine copies live and where engines keep their state.
 // Built-in engines never use software installed on the system (Microsoft Office, Hancom Office). The optional
-// engines (FFmpeg, LibreOffice, Tesseract) are looked up in this order: a copy the user chose in
+// engines (LibreOffice, Tesseract) are looked up in this order: a copy the user chose in
 // Settings → Engines (OwnCopies), TsuFiles's own copy (installer or download, the tested version), then one already on
-// the PC (on the PATH or where its installer puts it), so nobody has to download a second FFmpeg they already have.
+// the PC (on the PATH or where its installer puts it), so nobody has to download a second LibreOffice they already have.
 
 using System.Collections.Concurrent;
 using System.Runtime.Versioning;
@@ -80,11 +80,9 @@ public sealed class EngineEnvironment(string dataDirectory)
     private static IReadOnlyDictionary<string, string[]> Programs(bool windows) => new Dictionary<string, string[]>
     {
         ["libreoffice"] = [windows ? "soffice.exe" : "soffice"],
-        ["ffmpeg"] = windows ? ["ffmpeg.exe", "ffprobe.exe"] : ["ffmpeg", "ffprobe"],
         ["rhwp"] = [windows ? "rhwp.exe" : "rhwp"],
         ["7zip"] = [windows ? "7z.exe" : "7zz"],
         ["tesseract"] = [windows ? "tesseract.exe" : "tesseract"],
-        ["exiftool"] = [windows ? "exiftool.exe" : "exiftool"],
     };
 
     public static string ProgramName(string name) => OperatingSystem.IsWindows() ? name
@@ -104,7 +102,7 @@ public sealed class EngineEnvironment(string dataDirectory)
 
     /// <summary>
     /// The folder with all programs of package <paramref name="id"/>, given a program the user picked or a folder:
-    /// that folder itself, or its bin\ or program\ sub folder (FFmpeg builds, LibreOffice). Null when they are missing.
+    /// that folder itself, or its bin\ or program\ sub folder (LibreOffice). Null when they are missing.
     /// </summary>
     public static string? FolderWithPrograms(string id, string path) =>
         FolderWithPrograms(id, path, OperatingSystem.IsWindows());

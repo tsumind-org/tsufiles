@@ -29,6 +29,6 @@ sau khi bạn đồng ý.
 - Xử lý tệp không tin cậy (PDF, Office, ảnh, video, tệp nén, email) dẫn tới thực thi mã, đọc/ghi tệp ngoài ý muốn
   (path traversal, "zip slip"), tải tài nguyên mạng khi đang chuyển đổi, hoặc từ chối dịch vụ.
 - Chuỗi cập nhật: tải, kiểm SHA-256, chữ ký ECDSA của SHA256SUMS.
-- Tải engine tùy chọn (FFmpeg, LibreOffice, Pandoc, ...): kiểm SHA-256 ghim sẵn.
+- Tải engine tùy chọn (LibreOffice, Tesseract): kiểm SHA-256 ghim sẵn.
 
 Mô hình mối đe dọa và các lớp phòng thủ: [docs/vi/KIEN-TRUC-BAO-MAT.md](docs/vi/KIEN-TRUC-BAO-MAT.md).

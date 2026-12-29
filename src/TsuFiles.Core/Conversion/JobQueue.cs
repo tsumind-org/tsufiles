@@ -18,7 +18,6 @@ public sealed partial class JobQueue : IAsyncDisposable
     private readonly IPdfMerger? _pdfMerger;
     private readonly IFileCombiner? _combiner;
     private readonly ITiffMerger? _tiffMerger;
-    private readonly IMediaJoiner? _mediaJoiner;
     private readonly ILogger _log;
     private readonly Channel<ConversionJob> _channel = Channel.CreateUnbounded<ConversionJob>();
     private readonly ConcurrentDictionary<string, SemaphoreSlim> _engineGates = new();
@@ -38,20 +37,18 @@ public sealed partial class JobQueue : IAsyncDisposable
     /// <param name="log">Optional logger.</param>
     /// <param name="combiner">Used by "Compress into one archive" presets (<see cref="ArchiveOptions.CombineIntoOne"/>).</param>
     /// <param name="tiffMerger">Used by multi-page TIFF presets (<see cref="ImageOptions.MultiPageTiff"/>).</param>
-    /// <param name="mediaJoiner">Used by "Merge videos", "Merge audio" and "Video from images" (<see cref="Preset.JoinsIntoOneMedia"/>).</param>
     /// <param name="moveToTrash">
     /// Moves a file to the Recycle Bin / Trash for <see cref="OutputRule.ReplaceOriginal"/>: null when it worked, else
     /// why not. Without it originals are always kept.
     /// </param>
     public JobQueue(ConverterCatalog catalog, IPdfMerger? pdfMerger = null, ILogger<JobQueue>? log = null, IFileCombiner? combiner = null,
-        ITiffMerger? tiffMerger = null, IMediaJoiner? mediaJoiner = null, Func<string, Platform.TrashRefusal?>? moveToTrash = null)
+        ITiffMerger? tiffMerger = null, Func<string, Platform.TrashRefusal?>? moveToTrash = null)
     {
         _moveToTrash = moveToTrash;
         _catalog = catalog;
         _pdfMerger = pdfMerger;
         _combiner = combiner;
         _tiffMerger = tiffMerger;
-        _mediaJoiner = mediaJoiner;
         _log = log ?? (ILogger)NullLogger.Instance;
         _worker = Task.Run(WorkLoopAsync);
     }
@@ -113,14 +110,10 @@ public sealed partial class JobQueue : IAsyncDisposable
 
             // One file is enough: a 10-page PDF becomes one 10-page TIFF.
             var multiPageTiff = job.Preset.Image.MultiPageTiff && job.Preset.TargetFormat == "tiff" && _tiffMerger is not null;
-            // Clips back to back, or pictures one after the other, in the order they were dropped.
-            var join = job.Preset.JoinsIntoOneMedia && _mediaJoiner is not null;
             // Pictures one under another or side by side, in the order they were dropped.
             var imageJoiner = job.Preset.JoinsImages ? _catalog.All.OfType<IImageJoiner>().FirstOrDefault() : null;
 
-            if (join)
-                await RunJoinedMediaAsync(job, planner, workDir);
-            else if (imageJoiner is not null)
+            if (imageJoiner is not null)
                 await RunMergedImagesAsync(job, planner, workDir, imageJoiner);
             else if (merge)
                 await RunMergedAsync(job, planner, workDir);
@@ -371,79 +364,8 @@ public sealed partial class JobQueue : IAsyncDisposable
         Notify(job);
     }
 
-    /// <summary>
-    /// Share of a slideshow's (or a merge of pictures') progress that preparing its pictures takes; encoding the video
-    /// (or merging) fills the rest.
-    /// </summary>
+    /// <summary>Share of a picture merge's progress that preparing its pictures takes; merging fills the rest.</summary>
     private const double PicturesReadyShare = 0.3;
-
-    /// <summary>
-    /// "Merge videos" / "Merge audio": the videos or audio files go into one file as they are. "Video from images":
-    /// every picture becomes PNG in the work directory first (a PNG is taken as it is), with its orientation applied by
-    /// the image engines, then the pictures become one video. The output is named after the first file.
-    /// </summary>
-    private async Task RunJoinedMediaAsync(ConversionJob job, RoutePlanner planner, string workDir)
-    {
-        var slideshow = job.Preset.Media.Slideshow;
-        var target = FormatRegistry.Get(job.Preset.TargetFormat);
-        // Before any picture is converted: too many fail at once instead of after minutes of PNG steps. Files whose
-        // download already failed don't count.
-        var pictures = job.Files.Count(f => !Stopped(f));
-        if (slideshow && pictures > MediaOptions.MaxSlides)
-        {
-            foreach (var f in job.Files.Where(f => !Stopped(f)))
-                FailFile(job, f, "error.too_many_pictures", $"{pictures} > {MediaOptions.MaxSlides}");
-            return;
-        }
-        var parts = new IReadOnlyList<string>?[job.Files.Count];
-        await Parallel.ForEachAsync(Enumerable.Range(0, job.Files.Count),
-            new ParallelOptions { MaxDegreeOfParallelism = Environment.ProcessorCount },
-            async (i, _) =>
-            {
-                var file = job.Files[i];
-                if (Stopped(file))
-                    return;
-                var source = FormatRegistry.Detect(file.SourcePath);
-                if (source is null)
-                {
-                    FailFile(job, file, "error.unsupported_source", "." + FormatRegistry.ExtensionOf(file.SourcePath));
-                    return;
-                }
-                if (IsEmptyFile(file.SourcePath))
-                {
-                    FailFile(job, file, "error.empty_file", null);
-                    return;
-                }
-                if (slideshow)
-                {
-                    parts[i] = source.Id == "png" && !job.Preset.Image.ReworksPixels
-                        ? [file.SourcePath]
-                        : await RunFileAsync(job, file, i + 1, planner, workDir, finalOutput: false, intermediate: "png",
-                            ceiling: PicturesReadyShare);
-                    return;
-                }
-                // A video's sound can join an audio file; a picture or a document joins nothing.
-                var joins = source.Category == FormatCategory.Video
-                    || source.Category == FormatCategory.Audio && target.Category == FormatCategory.Audio;
-                if (!joins)
-                {
-                    FailFile(job, file, "error.no_route", $"{source.Id} → {target.Id}");
-                    return;
-                }
-                parts[i] = [file.SourcePath];
-            });
-
-        var joined = job.Files.Where((f, i) => parts[i] is { Count: > 0 } && f.State != FileState.Failed).ToList();
-        var inputs = parts.Where(p => p is not null).SelectMany(p => p!).ToList();
-        if (inputs.Count == 0 || job.CancellationToken.IsCancellationRequested)
-        {
-            Notify(job);
-            return;
-        }
-
-        await WriteJoinedAsync(job, joined, inputs.Count, target.PrimaryExtension,
-            (output, progress) => _mediaJoiner!.JoinAsync(inputs, output, target.Id, job.Preset, workDir, progress, job.CancellationToken));
-    }
 
     /// <summary>
     /// "Merge images": the pictures go, in order, into one image named after the first, in the first one's format for
@@ -498,7 +420,7 @@ public sealed partial class JobQueue : IAsyncDisposable
     }
 
     /// <summary>
-    /// Writes the one file several sources become (merged videos, merged pictures), named after the first of
+    /// Writes the one file several sources become (merged pictures), named after the first of
     /// <paramref name="joined"/>. Their progress moves together; a write that fails or is cancelled is undone.
     /// </summary>
     /// <param name="write">Writes the file at the path it is given.</param>
@@ -537,7 +459,7 @@ public sealed partial class JobQueue : IAsyncDisposable
         try
         {
             await write(output, progress);
-            SizeLimit.Check(job.Preset, [output], joined.Select(f => f.SourcePath)); // joined media aren't fitted: one over the limit is refused (#553)
+            SizeLimit.Check(job.Preset, [output]); // one over the limit is refused (#553)
             if (SizeLimit.IsUnderMinimum(job.Preset, [output]))
                 first.UnderMinimumSize = true;
             first.Outputs.Add(output);
@@ -649,7 +571,6 @@ public sealed partial class JobQueue : IAsyncDisposable
 
         try
         {
-            // A Shapefile goes into the archive with its companion files (.shx, .dbf, .prj, ...): the .shp alone is no map.
             var files = new List<string>();
             var packed = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (var source in inputs.Select(f => f.SourcePath))
@@ -751,7 +672,7 @@ public sealed partial class JobQueue : IAsyncDisposable
     /// Converts one source file along its planned route.
     /// With <paramref name="finalOutput"/> false, results stay in the work directory as <paramref name="intermediate"/>
     /// files (PDF for merging, TIFF pages for a multi-page TIFF). <paramref name="ceiling"/> is the file's progress once
-    /// the route is done (a slideshow's pictures leave the rest to the video). <paramref name="options"/> is the preset
+    /// the route is done (the pictures of a merge leave the rest to the merging). <paramref name="options"/> is the preset
     /// the route runs with, the job's unless given (the pictures of a merge become plain PNGs first).
     /// <paramref name="gaveWay"/> is the error of an engine that gave way (<see cref="IGivesWay"/>): with no other route,
     /// the file fails for that reason, reported once, not as "no route" first.
@@ -773,14 +694,9 @@ public sealed partial class JobQueue : IAsyncDisposable
             return Fail(file, "error.empty_file", null);
 
         var target = !finalOutput ? intermediate
-            : runWith.TargetFormat == BuiltInData.SameAsSource ? runWith.CropsVideo ? VideoCrop.TargetFor(source.Id) : source.Id
+            : runWith.TargetFormat == BuiltInData.SameAsSource ? source.Id
             : runWith.TargetFormat;
 
-        // "Save every frame": a video becomes a folder of pictures in one step of its own; "Extract Live/Motion Photo
-        // video" likewise takes a photo's video. Never for an intermediate file, and never on the way to another format
-        // (video → JPG is otherwise one still frame, photo → MP4 a video of the still picture).
-        var frames = finalOutput && runWith.SavesFramesOf(source.Id);
-        var motionPhoto = finalOutput && runWith.ExtractsMotionOf(source.Id);
         // "Recognize text": Tesseract writes a searchable PDF first, read on into DOCX, TXT, … from there. Also for the
         // PDFs that are merged into one.
         // A PDF with scanned pages going to Word or text recognizes them even when the preset didn't ask: the result is
@@ -811,14 +727,12 @@ public sealed partial class JobQueue : IAsyncDisposable
             runWith = runWith.Clone();
             runWith.Pdf.Ocr = true;
         }
-        // "Metadata": only an engine that writes the metadata and nothing else, never a route that re-encodes the file.
-        var metadata = finalOutput && runWith.EditsMetadata;
-        var route = planner.Plan(source.Id, target, frames, motionPhoto: motionPhoto, ocr: ocr, metadata: metadata);
+        var route = planner.Plan(source.Id, target, ocr: ocr);
         if (route is null && gaveWay is not null)
             return Fail(file, "error.conversion_failed", gaveWay.Message);
         if (route is null)
             return Fail(file, "error.no_route", $"{source.Id} → {target}",
-                new RouteRequest(source.Id, target, Frames: frames, MotionPhoto: motionPhoto, Ocr: ocr, Metadata: metadata));
+                new RouteRequest(source.Id, target, Ocr: ocr));
 
         // A step that draws text without shaping (rhwp) would break Arabic, Hebrew, Indic or Thai text: such a file
         // takes a route without it (LibreOffice), or is refused with the reason rather than written broken. One
@@ -830,7 +744,7 @@ public sealed partial class JobQueue : IAsyncDisposable
         {
             _log.LogInformation("{File} has {Script} text, which {Engine} can't draw: planning a route without it",
                 file.SourcePath, script, route.Steps.First(s => s.Unshaped).Converter.DisplayName);
-            route = planner.Plan(source.Id, target, frames, shaping: true, ocr: ocr);
+            route = planner.Plan(source.Id, target, shaping: true, ocr: ocr);
             if (route is null)
                 return Fail(file, "error.needs_shaping", script);
         }
@@ -842,11 +756,11 @@ public sealed partial class JobQueue : IAsyncDisposable
         {
             _log.LogInformation("{File} has {Script} text, which {Engine} can't measure: planning a route without it",
                 file.SourcePath, unmeasured, route.Steps.First(s => s.Unshaped).Converter.DisplayName);
-            route = planner.Plan(source.Id, target, frames, shaping: true) ?? route;
+            route = planner.Plan(source.Id, target, shaping: true) ?? route;
         }
 
         // Rotate / flip: only an engine that turns images does it. Without one the file would come out unturned
-        // (a PDF or a video re-encoded "as rotated"); with two in the route (EPS → PNG → JPG) it would turn twice.
+        // (a PDF rewritten "as rotated"); with two in the route (EPS → PNG → JPG) it would turn twice.
         // Parts of a picture to hide likewise, once: a route that can't cover them must not write the picture uncovered.
         var turnAt = runWith.Image.ReworksPixels ? route.FirstTransformStep() : -1;
         if (runWith.Image.ReworksPixels && turnAt < 0)
@@ -903,10 +817,10 @@ public sealed partial class JobQueue : IAsyncDisposable
                         if (preset.Image.ChangesSpeed && !(isLast && finalOutput))
                             preset = AtOriginalSpeed(preset);
                         // Likewise the size limit: only the result has to fit, not a picture passed to the next engine.
-                        if ((preset.Image.MaxSizeMb > 0 || preset.Image.MinSizeMb > 0 || preset.Media.MaxSizeMb > 0 || preset.Media.MaxSizePercent > 0) && !(isLast && finalOutput))
+                        if ((preset.Image.MaxSizeMb > 0 || preset.Image.MinSizeMb > 0) && !(isLast && finalOutput))
                             preset = WithoutSizeLimit(preset);
-                        var stepInfo = new ConversionStep(input, step.From, step.To, preset, allocator, workDir, step.FrameSequence,
-                            key => file.NoticeKey = key, step.MotionPhoto, fonts =>
+                        var stepInfo = new ConversionStep(input, step.From, step.To, preset, allocator, workDir,
+                            key => file.NoticeKey = key, fonts =>
                             {
                                 // Replace the collection as one value: the UI can enumerate its snapshot while this
                                 // worker reports another step without racing a mutable List.
@@ -935,7 +849,7 @@ public sealed partial class JobQueue : IAsyncDisposable
                 await FinishPdfsAsync(runWith, inputs, ct);
             // The size limit (#553): a result the engine couldn't fit (HEIC, a render, an animation) isn't handed over.
             if (finalOutput)
-                SizeLimit.Check(runWith, inputs, file.SourcePath);
+                SizeLimit.Check(runWith, inputs);
             // The minimum (#662), on the pictures themselves: after the source was copied over, before they go into a ZIP.
             if (finalOutput && SizeLimit.IsUnderMinimum(runWith, inputs))
                 file.UnderMinimumSize = true;
@@ -1021,8 +935,6 @@ public sealed partial class JobQueue : IAsyncDisposable
             var copy = preset.Clone();
             copy.Image.MaxSizeMb = 0;
             copy.Image.MinSizeMb = 0;
-            copy.Media.MaxSizeMb = 0;
-            copy.Media.MaxSizePercent = 0;
             return copy;
         }
 
@@ -1393,7 +1305,7 @@ public sealed partial class JobQueue : IAsyncDisposable
 
     /// <summary>
     /// Deletes the work folders of jobs a crash, a forced quit or a power cut kept from removing them: intermediate
-    /// PDFs, TIFF pages and video frames can take gigabytes, and the OS doesn't empty its temp folder by itself. Only a
+    /// PDFs and TIFF pages can take gigabytes, and the OS doesn't empty its temp folder by itself. Only a
     /// job's folder nothing was written in for <paramref name="age"/> goes, so a job still running in another TsuFiles (the
     /// command line) keeps its own; files from a browser have a sweep of their own (<c>WebDrop.DeleteStale</c>).
     /// </summary>

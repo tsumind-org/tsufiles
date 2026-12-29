@@ -15,18 +15,18 @@ public class FontGsIsoRemovedTests
         File.WriteAllText(Path.Combine(dir.Path, "settings.json"),
             """
             { "schemaVersion": 80,
-              "enginePriority": ["magick", "Font", "ffmpeg", "ghostscript", "iso", "libreoffice"],
-              "engineOwnCopies": { "ghostscript": "C:/gs", "ffmpeg": "/opt/ffmpeg" },
-              "notifiedEngineVersions": { "ghostscript": "10.08.0", "ffmpeg": "8.0" },
+              "enginePriority": ["magick", "Font", "tesseract", "ghostscript", "iso", "libreoffice"],
+              "engineOwnCopies": { "ghostscript": "C:/gs", "tesseract": "/opt/tesseract" },
+              "notifiedEngineVersions": { "ghostscript": "10.08.0", "tesseract": "5.5" },
               "turnedOffFields": ["cad", "Font", "legacy"] }
             """);
 
         var store = new UserDataStore(dir.Path);
         store.Load();
 
-        Assert.Equal(["magick", "ffmpeg", "libreoffice"], store.Settings.EnginePriority);
-        Assert.Equal(["ffmpeg"], store.Settings.EngineOwnCopies.Keys);
-        Assert.Equal(["ffmpeg"], store.Settings.NotifiedEngineVersions.Keys);
+        Assert.Equal(["magick", "tesseract", "libreoffice"], store.Settings.EnginePriority);
+        Assert.Equal(["tesseract"], store.Settings.EngineOwnCopies.Keys);
+        Assert.Equal(["tesseract"], store.Settings.NotifiedEngineVersions.Keys);
         Assert.Equal(AppSettings.CurrentSchemaVersion, store.Settings.SchemaVersion);
     }
 

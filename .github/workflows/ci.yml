@@ -92,8 +92,7 @@ jobs:
 
           echo "code=$code" >> "$GITHUB_OUTPUT"
 
-  # Linux tạm dừng (ADR-0008, bộ quy ước ADR-0009): không gọi portable.yml nữa. Job test chạy trên runner Linux
-  # (metadata-linux) giữ - đó là môi trường test, không phải nền tảng phát hành.
+  # Linux tạm dừng (ADR-0008, bộ quy ước ADR-0009): không gọi portable.yml nữa.
 
   # The required check: passes when the Windows build and every UI test shard passed. Skipped (as on a
   # docs-only change) like the jobs it waits for, so the changes job above never takes a docs-only run for a build.
@@ -196,16 +195,13 @@ jobs:
         shell: pwsh
         run: ./build/test-explorer-menu-asan.ps1
 
-      # rhwp, 7-Zip and ExifTool are small; with them the PDF renderer, archive and metadata engine tests run too
+      # rhwp and 7-Zip are small; with them the PDF renderer and archive engine tests run too
       # (LibreOffice is skipped to save time).
-      - name: Fetch rhwp, 7-Zip and ExifTool for engine tests
+      - name: Fetch rhwp and 7-Zip for engine tests
         shell: pwsh
-        run: ./build/fetch-engines.ps1 -Only rhwp,7zip,exiftool
+        run: ./build/fetch-engines.ps1 -Only rhwp,7zip
 
-      # TSUFILES_TEST_EXIFTOOL: the metadata tests write real files, and fail rather than skip if it isn't there.
       - name: Test
-        env:
-          TSUFILES_TEST_EXIFTOOL: ${{ github.workspace }}\engines\exiftool\exiftool.exe
         run: dotnet test TsuFiles.slnx --no-build -c Release --filter "FullyQualifiedName!~TsuFiles.App.Tests" --logger "trx" --results-directory TestResults
 
       # Builds Setup (src/TsuFiles.Setup) around a stub app and runs it in a sandbox: install, update and uninstall into a
@@ -288,10 +284,10 @@ jobs:
         shell: pwsh
         run: ./build/build-explorer-menu.ps1
 
-      - name: Fetch rhwp, 7-Zip and ExifTool
+      - name: Fetch rhwp and 7-Zip
         if: matrix.engines
         shell: pwsh
-        run: ./build/fetch-engines.ps1 -Only rhwp,7zip,exiftool
+        run: ./build/fetch-engines.ps1 -Only rhwp,7zip
 
       - name: Test UI
         env:
@@ -313,51 +309,6 @@ jobs:
           name: ui-screenshots-${{ matrix.shard }}
           path: tests/TsuFiles.App.Tests/bin/Release/net10.0/screenshots/
           if-no-files-found: ignore
-
-  # The metadata writer on Linux, with the Perl ExifTool pinned in engines.json (the build above is its Windows side).
-  metadata-linux:
-    name: metadata (linux-x64)
-    needs: changes
-    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
-        with:
-          global-json-file: global.json
-
-      # FFmpeg ghim trong engines.json (cùng bản sản phẩm tải, SHA-256) từ GitHub Releases - không qua apt: 08/12/2026 kho Ubuntu của
-      # runner chậm tới mức `apt-get update` quá 150 s ba lần liền và hai lượt treo trọn 30 phút.
-      - name: FFmpeg for the video test
-        timeout-minutes: 10
-        run: |
-          set -euo pipefail
-          read -r url sha256 < <(jq -r '.platforms."linux-x64".components.ffmpeg | "\(.url) \(.sha256)"' src/TsuFiles.Engines/Infrastructure/engines.json)
-          curl -fsSL --retry 3 --max-time 300 -o "$RUNNER_TEMP/ffmpeg.tar.xz" "$url"
-          echo "$sha256  $RUNNER_TEMP/ffmpeg.tar.xz" | sha256sum --check
-          mkdir "$RUNNER_TEMP/ffmpeg"
-          tar -xJf "$RUNNER_TEMP/ffmpeg.tar.xz" -C "$RUNNER_TEMP/ffmpeg" --strip-components=1
-          ban=$("$RUNNER_TEMP/ffmpeg/bin/ffmpeg" -hide_banner -version); echo "${ban%%$'\n'*}"
-          echo "$RUNNER_TEMP/ffmpeg/bin" >> "$GITHUB_PATH"
-
-      - name: Fetch ExifTool
-        run: |
-          set -euo pipefail
-          read -r url sha256 < <(jq -r '.platforms."linux-x64".components.exiftool | "\(.url) \(.sha256)"' src/TsuFiles.Engines/Infrastructure/engines.json)
-          curl -fsSL --retry 3 -o "$RUNNER_TEMP/exiftool.tar.gz" "$url"
-          echo "$sha256  $RUNNER_TEMP/exiftool.tar.gz" | sha256sum --check
-          mkdir "$RUNNER_TEMP/exiftool"
-          tar -xzf "$RUNNER_TEMP/exiftool.tar.gz" -C "$RUNNER_TEMP/exiftool" --strip-components=1
-          echo "TSUFILES_TEST_EXIFTOOL=$RUNNER_TEMP/exiftool/exiftool" >> "$GITHUB_ENV"
-          # On the PATH too: the conversion test goes through TsuFiles's own search and the Perl check.
-          echo "$RUNNER_TEMP/exiftool" >> "$GITHUB_PATH"
-
-      - name: Test
-        run: dotnet test tests/TsuFiles.Engines.Tests -c Release --filter "FullyQualifiedName~MetadataTests"
 
   # Windows on ARM64 (#236), built and tested natively: the Explorer menu DLL, Setup, 7-Zip and rhwp are ARM64
   # builds. rhwp comes from a pinned build of .github/workflows/windows-arm64-native.yml (build/fetch-engines.ps1).

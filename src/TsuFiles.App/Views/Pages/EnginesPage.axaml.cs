@@ -137,7 +137,7 @@ public partial class EnginesPage : UserControl
             await new LibreOfficeOptionsWindow { DataContext = vm }.ShowDialog(window);
     }
 
-    /// <summary>Picks the program of a copy the user already has (ffmpeg.exe, ebook-convert.exe, …) and uses it.</summary>
+    /// <summary>Picks the program of a copy the user already has (soffice.exe, tesseract.exe) and uses it.</summary>
     private async void OnUseOwnCopy(object? sender, RoutedEventArgs e)
     {
         if (sender is not Button { DataContext: EnginePackageState package } || DataContext is not EnginesPageViewModel vm ||

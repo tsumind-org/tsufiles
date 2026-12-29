@@ -6,7 +6,6 @@ using System.Text;
 using ImageMagick;
 using TsuFiles.Engines.Archives;
 using TsuFiles.Engines.Magick;
-using TsuFiles.Engines.Media;
 
 namespace TsuFiles.Engines.Tests;
 
@@ -25,23 +24,6 @@ public sealed partial class ForkFuzzTests
         FuzzFile("apng", seed, path =>
         {
             if (Apng.IsAnimated(path)) Apng.Read(path).Dispose();
-        });
-    }
-
-    [Fact]
-    public void Movie_boxes_survive_mutations()
-    {
-        var hdlr = MovieBoxes.FullBox("hdlr", 0, 0, new byte[4], "vide"u8.ToArray(), new byte[12], "Video\0"u8.ToArray());
-        var stsz = MovieBoxes.FullBox("stsz", 0, 0, new byte[4], [0, 0, 0, 3], new byte[12]);
-        var trak = MovieBoxes.Box("trak", MovieBoxes.Box("mdia", hdlr, MovieBoxes.Box("minf", MovieBoxes.Box("stbl", stsz))));
-        var moov = MovieBoxes.Box("moov", MovieBoxes.FullBox("mvhd", 0, 0, new byte[96]), trak);
-        Fuzz(nameof(MovieBoxes), moov, data =>
-        {
-            using var stream = new MemoryStream(data);
-            var (_, payload) = MovieBoxes.ReadMovieHeader(stream);
-            _ = MovieBoxes.VideoSampleCount(payload);
-            foreach (var (type, child) in MovieBoxes.Children(payload))
-                if (type == "trak") _ = MovieBoxes.HandlerOf(child);
         });
     }
 

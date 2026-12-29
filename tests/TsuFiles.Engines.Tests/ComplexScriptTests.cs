@@ -54,7 +54,6 @@ public class ComplexScriptTests(EngineFixture fx) : IClassFixture<EngineFixture>
         Assert.Equal("Thai", ComplexScripts.FindInFile(Text("thai.rtf", @"{\rtf1 \u3585?\u3634?}"), "rtf"));
         Assert.Null(ComplexScripts.FindInFile(Text("plain.md", "# Title\n\nC:\\users\\me and &#169; 2026"), "md"));
 
-        // Web archives: the HTML part, quoted-printable here, as Chrome saves it.
         // Presentations: the slides, in every PowerPoint variant (a macro-enabled template too).
         string Slides(string name, string text)
         {

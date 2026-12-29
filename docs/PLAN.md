@@ -1139,6 +1139,8 @@ Nghiệm thu: build 0 cảnh báo; test Core, App, Cli xanh; `dotnet format`, i1
 - [ ] `FormatRegistry` chỉ còn định dạng ở ADR-0014 mục 2.1 và 2.2; định dạng trung gian dùng nội bộ không hiện cho người dùng
 - [x] (29/12) Phần 1: xoá email (EML, MSG, MHTML), chữ ký P7M, dữ liệu (JSON, YAML, TOML, XML, vCard, HAR, ICS), bản đồ và danh sách lĩnh vực;
       bỏ gói MimeKitLite, MsgReader, YamlDotNet, Tomlyn
+- [x] (29/12) Phần 2: xoá video, âm thanh, phụ đề, công cụ Siêu dữ liệu, ghi HEIC; bỏ FFmpeg, ExifTool và job CI `metadata (linux-x64)`. Đọc HEIC giữ nguyên, có test mẫu.
+      Cài đặt cũ có các engine này được dọn ở schema 92
 - [ ] Xoá engine CAD, bản đồ, sách, phụ đề, media, nén, email, chữ ký P7M, dữ liệu, metadata, vector cùng test, gói NuGet, FFmpeg và ExifTool
 - [ ] Trang Công cụ chuyển đổi chỉ còn LibreOffice và Tesseract, bỏ danh sách xếp thứ tự bộ xử lý
 - [ ] Đo trước và sau: dòng mã, kích thước gói, thời gian CI; bộ mẫu PDF, scan, Word, Excel cho kết quả không đổi

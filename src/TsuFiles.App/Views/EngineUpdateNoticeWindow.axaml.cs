@@ -16,7 +16,7 @@ public partial class EngineUpdateNoticeWindow : Window
 
     public EngineUpdateNoticeWindow() => InitializeComponent();
 
-    /// <param name="caption">The engines and their new versions, e.g. "FFmpeg 8.0 · LibreOffice 26.8".</param>
+    /// <param name="caption">The engines and their new versions, e.g. "Tesseract 5.4 · LibreOffice 26.8".</param>
     /// <param name="update">Starts the updates.</param>
     public EngineUpdateNoticeWindow(string caption, Action update) : this()
     {
