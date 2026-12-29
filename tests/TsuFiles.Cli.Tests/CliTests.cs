@@ -758,7 +758,7 @@ public sealed class CliTests : IDisposable
         (_, output, _) = await RunWith(new([tesseract, office]), "convert", source, "--to", "docx", "--json");
         Hints(FileResultOf(output), "tesseract");
 
-        var middle = Package("magick", true, new ConversionEdge("pdf", "odt"));
+        var middle = new ControlledConverter("magick", true, [new("pdf", "odt")]);
         var direct = Package("libreoffice", false, new ConversionEdge("md", "docx", 40));
         var catalog = new ConverterCatalog([tesseract, middle, direct]) { Priority = ["tesseract", "magick", "libreoffice"] };
         (_, output, _) = await RunWith(catalog, "convert", source, "--to", "docx", "--json");
