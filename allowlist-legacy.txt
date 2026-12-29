@@ -41,6 +41,8 @@
 ^installer/\(linux\|macos\)/
 ^tests/gnome/
 # Vân tay gitleaks chứa đường dẫn commit lịch sử; khai upstream; lịch sử ADR
+# Ngoại lệ của máy quét trỏ tới tệp chỉ còn trong lịch sử, đường dẫn phải đúng tên lúc đó
+^\.tsuguard\.toml:
 ^\.gitleaksignore:
 ^\.standards-upstream:
 ^docs/adr/
