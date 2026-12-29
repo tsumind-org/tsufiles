@@ -83,8 +83,8 @@ license; its `LICENSE` is next to them (`engines/rhwp`). Windows x64 and macOS u
 
 7-Zip is Copyright (C) 1999-2026 Igor Pavlov; its `License.txt` is installed next to it (`engines/7zip`). The RAR
 decompression code in `7z.dll` is under the unRAR license restriction: it may be used to unpack RAR archives, but not
-to develop a RAR (WinRAR) compatible archiver or to re-create the RAR compression algorithm. TsuFiles only reads RAR
-files. Source code: https://github.com/ip7z/7zip.
+to develop a RAR (WinRAR) compatible archiver or to re-create the RAR compression algorithm. TsuFiles uses 7-Zip
+only to open the Tesseract installer. Source code: https://github.com/ip7z/7zip.
 
 Downloaded from their official release pages when the user chooses to install them
 (pinned in `src/TsuFiles.Engines/Infrastructure/engines.json`):

@@ -105,9 +105,11 @@ public class NestingLimitTests(EngineFixture fx) : IClassFixture<EngineFixture>
         Assert.Contains("word/document.xml", error.Detail);
         Assert.Contains("1000 levels", error.Detail);
 
-        var (key, detail) = await fx.ConvertFailsAsync(path, "hwpx");
-        Assert.Equal(TooLarge, key);
-        Assert.Contains("levels", detail);
+        // The way the converters read it refuses it as well.
+        var refused = await Assert.ThrowsAsync<ConversionRefusedException>(() =>
+            DocumentReaders.ReadAsync(path, "docx", fx.NewFolder(), TestContext.Current.CancellationToken));
+        Assert.Equal(TooLarge, refused.ErrorKey);
+        Assert.Contains("levels", refused.Detail);
     }
 
     [Fact]
