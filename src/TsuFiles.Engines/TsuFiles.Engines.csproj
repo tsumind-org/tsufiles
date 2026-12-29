@@ -19,13 +19,13 @@
     <PackageReference Include="PDFtoImage" />
     <PackageReference Include="Markdig" />
     <PackageReference Include="ExcelNumberFormat" />
-    <PackageReference Include="Svg.Skia" />
+    <PackageReference Include="HarfBuzzSharp" />
+    <PackageReference Include="HarfBuzzSharp.NativeAssets.Linux" />
     <PackageReference Include="SkiaSharp" />
     <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" />
     <PackageReference Include="SharpCompress" />
     <PackageReference Include="ExcelDataReader" />
     <PackageReference Include="PdfPig" />
-    <PackageReference Include="ACadSharp" />
     <PackageReference Include="AngleSharp" />
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
   </ItemGroup>

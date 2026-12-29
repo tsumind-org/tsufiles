@@ -29,8 +29,8 @@ public class DocumentPicturePathTests(EngineFixture fx) : IClassFixture<EngineFi
         var secret = Path.Combine(root, "private", "secret.png");
         Directory.CreateDirectory(Path.GetDirectoryName(inside)!);
         Directory.CreateDirectory(Path.GetDirectoryName(secret)!);
-        File.WriteAllBytes(inside, EbookBuilders.Png(4, 4, MagickColors.Teal));
-        File.WriteAllBytes(secret, EbookBuilders.Png(6, 6, MagickColors.Red));
+        File.WriteAllBytes(inside, TestFiles.Png(4, 4, MagickColors.Teal));
+        File.WriteAllBytes(secret, TestFiles.Png(6, 6, MagickColors.Red));
         var note = Path.Combine(root, "private", "note.txt");
         File.WriteAllText(note, "SECRETTEXT");
         return new Folders(inbox, inside, secret, note);
@@ -125,16 +125,6 @@ public class DocumentPicturePathTests(EngineFixture fx) : IClassFixture<EngineFi
         await File.WriteAllTextAsync(md, Markdown(folders), TestContext.Current.CancellationToken);
 
         AssertOnlyTheInsidePicture(await ConvertAsync(md, "hwpx"), "BinData/");
-    }
-
-    [Fact]
-    public async Task Markdown_to_epub_embeds_only_pictures_from_its_folder()
-    {
-        var folders = Make();
-        var md = Path.Combine(folders.Inbox, "book.md");
-        await File.WriteAllTextAsync(md, Markdown(folders), TestContext.Current.CancellationToken);
-
-        AssertOnlyTheInsidePicture(await ConvertAsync(md, "epub"), "OEBPS/images/");
     }
 
     [Fact]

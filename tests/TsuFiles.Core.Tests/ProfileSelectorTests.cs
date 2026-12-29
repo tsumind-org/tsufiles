@@ -90,15 +90,6 @@ public class ProfileSelectorTests
     }
 
     [Fact]
-    public void Two_part_extensions_are_matched_as_a_whole()
-    {
-        List<ToolbarProfile> profiles = [Normal("archives", "zip", "tar.gz"), Normal("images", "png"), Mixed("mixed"), Mixed("backup", "tar.gz", "png")];
-
-        Assert.Equal("backup", Pick(profiles, "site.tar.gz", "logo.png"));
-        Assert.Equal("mixed", Pick(profiles, "site.gz", "logo.png")); // plain .gz is not .tar.gz
-    }
-
-    [Fact]
     public void Unknown_extensions_can_be_checked_on_a_mixed_profile()
     {
         List<ToolbarProfile> profiles = [Normal("images", "jpg"), Mixed("mixed"), Mixed("raw-and-sidecar", "jpg", "xmp")];

@@ -1,6 +1,6 @@
 // Mark of the Web: the "Zone.Identifier" stream Windows browsers attach to the files they download. SmartScreen,
 // Office's block on macros from the internet and Protected View go by it, so files TsuFiles saves from the web get it,
-// and files made from a marked file (unpacked from an archive, converted) keep it. Windows only. A drive without
+// and files made from a marked file (converted) keep it. Windows only. A drive without
 // streams (FAT32, exFAT, many network shares) can't hold it: nothing is written there, and nothing fails.
 
 using System.Text;
@@ -47,34 +47,6 @@ public static class MarkOfTheWeb
         {
             return null; // FileNotFoundException: not marked
         }
-    }
-
-    /// <summary>
-    /// The first mark among the files <paramref name="paths"/> and the files in the folders among them, or null: for a
-    /// result made of all of them. Links inside a folder aren't followed, and a folder that can't be read counts as unmarked.
-    /// </summary>
-    public static string? ReadFirst(IEnumerable<string> paths, ILogger? log = null, CancellationToken cancellationToken = default)
-    {
-        if (!OperatingSystem.IsWindows())
-            return null;
-        var inFolder = new EnumerationOptions { RecurseSubdirectories = true, AttributesToSkip = FileAttributes.ReparsePoint };
-        foreach (var path in paths)
-        {
-            try
-            {
-                foreach (var file in Directory.Exists(path) ? Directory.EnumerateFiles(path, "*", inFolder) : [path])
-                {
-                    cancellationToken.ThrowIfCancellationRequested();
-                    if (Read(file) is { } mark)
-                        return mark;
-                }
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-            {
-                log?.LogInformation("Could not look for marks in {Folder}: {Reason}", path, ex.Message);
-            }
-        }
-        return null;
     }
 
     /// <summary>

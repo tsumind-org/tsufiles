@@ -359,9 +359,9 @@ internal static partial class ComplexScripts
             // Excel 97–2003 is binary: its cells, as the built-in reader reads them (issue #345).
             if (format is "xls" or "xlt")
                 return FindInCells(XlsReader.Read(path), classifier, skipBelow);
-            return format is "txt" or "md" or "html" or "csv" or "tsv" or "fb2" or "rtf"
+            return format is "txt" or "md" or "html" or "csv" or "tsv" or "rtf"
                 ? FindInText(path, classifier, skipBelow)
-                : null; // binary formats (HWP, DOC, MOBI, ...): left to the engines
+                : null; // binary formats (HWP, DOC, ...): left to the engines
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or FormatException or XmlException
                                        or ConversionRefusedException)

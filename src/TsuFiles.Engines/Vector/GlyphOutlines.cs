@@ -1,7 +1,6 @@
 // Text as glyph outlines: shaped with HarfBuzz the way Svg.Skia does it (adapted from SkiaModel.TextShaping.cs,
 // Svg.Skia, MIT), so Arabic joins and Indic syllables come out right, and drawn as paths, so no font is embedded. Used
-// for SVG text in PDFs (OutlinedTextPlayback), for PDF watermarks and page numbers (PdfFinishing) and for Annotate's
-// labels (AnnotationPainter).
+// for PDF watermarks and page numbers (PdfFinishing).
 
 using System.Runtime.InteropServices;
 using HarfBuzzSharp;

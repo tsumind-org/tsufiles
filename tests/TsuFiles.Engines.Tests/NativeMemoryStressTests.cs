@@ -26,9 +26,6 @@ public class NativeMemoryStressTests(EngineFixture fx) : IClassFixture<EngineFix
         var routes = new List<(string Source, string Target)>
         {
             (Pdf(dir), "png"),                                  // PDFium into SKBitmap, Skia PNG encoder, ImageMagick
-            (Write(dir, "drawing.svg", GraphicsBuilders.Svg), "pdf"), // Svg.Skia, HarfBuzz outlines, Skia PDF
-            (Write(dir, "drawing2.svg", GraphicsBuilders.Svg), "png"),
-            (CadBuilder.SaveDxf(CadBuilder.Sample(), dir, "도면.dxf"), "png"), // CAD typefaces (released by the trim)
             (EngineFixture.MakeImage(dir, "photo.png", MagickFormat.Png), "webp"),
         };
 

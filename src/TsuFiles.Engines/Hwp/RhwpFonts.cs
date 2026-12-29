@@ -236,7 +236,7 @@ internal static class RhwpFonts
                     (codePoint, bold, italic) => Advance(bold || italic ? Styled(bold, italic) : typeface, codePoint), typeface.FamilyName);
             }
             // Not disposed: SkiaSharp hands out one wrapper per native typeface, so this may be the very object the
-            // CAD font cache, Svg.Skia or the UI's font manager still draws with. Disposing it would leave them a
+            // UI's font manager still draws with. Disposing it would leave them a
             // null handle (a native crash on their next call); the finalizer releases it once nobody uses it.
         }
         return null;

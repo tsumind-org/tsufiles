@@ -1,9 +1,10 @@
-// The pictures of a Markdown file TsuFiles writes (e-books, PDF, HWP → Markdown): a Markdown file can't hold pictures,
+// The pictures of a Markdown file TsuFiles writes (PDF, HWP → Markdown): a Markdown file can't hold pictures,
 // so they go into a folder next to it ("report.md" → "report_files/img0001.jpg") and are linked relatively, which
 // every Markdown editor shows and which keeps working when both are moved together.
 
+using ImageMagick;
 using TsuFiles.Core.Conversion;
-using TsuFiles.Engines.Ebooks;
+using TsuFiles.Engines.Magick;
 
 namespace TsuFiles.Engines.Text;
 
@@ -39,7 +40,7 @@ internal sealed class MarkdownPictures
     {
         if (_links.TryGetValue(path, out var known))
             return known;
-        if (EbookFiles.CommonImage(path, _convertFolder, gifAndSvg: true) is not ({ } file, _) || Folder() is not { } folder)
+        if (CommonImage(path, _convertFolder, gifAndSvg: true) is not ({ } file, _) || Folder() is not { } folder)
             return null;
         var name = $"img{_links.Count + 1:0000}{Path.GetExtension(file).ToLowerInvariant()}";
         File.Copy(file, Path.Combine(folder, name), overwrite: true);
@@ -67,4 +68,46 @@ internal sealed class MarkdownPictures
         Directory.CreateDirectory(folder);
         return _folder = folder;
     }
+
+    /// <summary>
+    /// A picture in a format every editor shows: JPEG and PNG (plus GIF and SVG when
+    /// <paramref name="gifAndSvg"/>) are kept, others are converted into <paramref name="folder"/> — to JPEG for
+    /// opaque photos (WEBP, AVIF, ... would grow a lot as PNG), else PNG. Null when the file cannot be read.
+    /// </summary>
+    private static (string File, string MediaType)? CommonImage(string path, string folder, bool gifAndSvg)
+    {
+        var mediaType = ImageMediaType(path);
+        if (mediaType is "image/jpeg" or "image/png" || gifAndSvg && mediaType is "image/gif" or "image/svg+xml")
+            return (path, mediaType);
+        try
+        {
+            using var image = new MagickImage(path);
+            DdsChannelOrder.Correct(path, image);
+            var jpeg = !image.HasAlpha && mediaType is "image/webp" or "image/avif" or "image/jxl" or "image/tiff";
+            Directory.CreateDirectory(folder);
+            var file = Path.Combine(folder, $"{Guid.NewGuid():N}.{(jpeg ? "jpg" : "png")}");
+            image.Quality = 90;
+            image.Write(file, jpeg ? MagickFormat.Jpeg : MagickFormat.Png);
+            return (file, jpeg ? "image/jpeg" : "image/png");
+        }
+        catch (MagickException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>The media type of a picture file by extension, or null for files that are not pictures.</summary>
+    private static string? ImageMediaType(string path) => Path.GetExtension(path).ToLowerInvariant() switch
+    {
+        ".jpg" or ".jpeg" or ".jpe" or ".jfif" => "image/jpeg",
+        ".png" => "image/png",
+        ".gif" => "image/gif",
+        ".svg" => "image/svg+xml",
+        ".webp" => "image/webp",
+        ".bmp" => "image/bmp",
+        ".tif" or ".tiff" => "image/tiff",
+        ".avif" => "image/avif",
+        ".jxl" => "image/jxl",
+        _ => null,
+    };
 }

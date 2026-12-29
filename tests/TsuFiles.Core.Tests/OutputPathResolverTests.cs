@@ -32,50 +32,15 @@ public class OutputPathResolverTests
     }
 
     [Fact]
-    public void Two_part_extensions_are_one_extension()
+    public void Formats_are_told_by_the_last_extension()
     {
-        using var dir = new TempDir();
-        var source = dir.File("backup.tar.gz");
-
-        var path = OutputPathResolver.Resolve(new OutputRule(), Tokens(source), "zip", File.Exists);
-
-        Assert.Equal(Path.Combine(dir.Path, "backup.zip"), path);
-        Assert.Equal("tgz", FormatRegistry.Detect(source)!.Id);
-        Assert.Equal("tar.gz", FormatRegistry.ExtensionOf(source));
         Assert.Equal("gz", FormatRegistry.ExtensionOf("notes.txt.gz"));
         Assert.Equal("notes.txt", FormatRegistry.NameWithoutExtension("notes.txt.gz"));
-        Assert.Equal("split", FormatRegistry.Detect("archive.7z.001")!.Id);
-        Assert.Equal("7z.001", FormatRegistry.ExtensionOf("archive.7z.001"));
-        Assert.Equal("archive", FormatRegistry.NameWithoutExtension("archive.7z.001"));
-        Assert.Equal("split", FormatRegistry.Detect("archive.001")!.Id);
-        Assert.Equal("001", FormatRegistry.ExtensionOf("archive.001"));
-        Assert.Equal("archive", FormatRegistry.NameWithoutExtension("archive.001"));
         Assert.Equal("png", FormatRegistry.Detect("scan.PNG")!.Id);
-        Assert.Null(FormatRegistry.Detect("clip.mp4")); // video and sound are gone (ADR-0014)
+        // Video, sound, archives, books and drawings are gone (ADR-0014).
+        foreach (var name in new[] { "clip.mp4", "backup.tar.gz", "photos.zip", "novel.epub", "plan.dwg", "logo.svg" })
+            Assert.Null(FormatRegistry.Detect(name));
         Assert.Null(FormatRegistry.Detect("README"));
-    }
-
-    [Fact]
-    public void An_empty_extension_asks_for_a_folder()
-    {
-        using var dir = new TempDir();
-        var source = dir.File("photos.zip");
-        Directory.CreateDirectory(Path.Combine(dir.Path, "photos"));
-
-        var path = OutputPathResolver.Resolve(new OutputRule(), Tokens(source), "", p => File.Exists(p) || Directory.Exists(p));
-
-        Assert.Equal(Path.Combine(dir.Path, "photos (2)"), path);
-    }
-
-    [Fact]
-    public void A_folder_ending_in_a_separator_is_named_and_placed_like_the_folder()
-    {
-        using var dir = new TempDir();
-        var folder = Directory.CreateDirectory(Path.Combine(dir.Path, "Photos")).FullName;
-
-        var path = OutputPathResolver.Resolve(new OutputRule(), Tokens(folder + Path.DirectorySeparatorChar), "zip", File.Exists);
-
-        Assert.Equal(Path.Combine(dir.Path, "Photos.zip"), path);
     }
 
     [Fact]

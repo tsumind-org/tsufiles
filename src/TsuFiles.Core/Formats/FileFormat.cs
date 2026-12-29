@@ -11,10 +11,6 @@ public enum FormatCategory
     Spreadsheet,
     Presentation,
     Text,
-    Ebook,
-    Archive,
-    Vector,
-    Cad,
 }
 
 /// <summary>
@@ -23,10 +19,7 @@ public enum FormatCategory
 /// <param name="Id">Stable lower-case identifier used in presets and converter edges (e.g. <c>"jpg"</c>).</param>
 /// <param name="DisplayName">Short label shown in the UI (e.g. <c>"JPG"</c>).</param>
 /// <param name="Category">Format family.</param>
-/// <param name="Extensions">
-/// File extensions without the dot; the first one is used for output files. Compound extensions such as
-/// <c>"tar.gz"</c> are allowed.
-/// </param>
+/// <param name="Extensions">File extensions without the dot; the first one is used for output files.</param>
 /// <param name="Writable">False for formats TsuFiles only reads (camera RAW, Apple Pages, ...): not offered as a target.</param>
 public sealed record FileFormat(string Id, string DisplayName, FormatCategory Category, IReadOnlyList<string> Extensions, bool Writable = true)
 {

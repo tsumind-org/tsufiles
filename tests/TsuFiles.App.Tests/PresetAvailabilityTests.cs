@@ -61,7 +61,7 @@ public class PresetAvailabilityTests
     }
 
     [AvaloniaFact]
-    public void A_pdf_merges_as_it_is_and_folders_or_unknown_files_never_convert()
+    public void A_pdf_merges_as_it_is_and_unknown_files_never_convert()
     {
         TestServices.EnsureInitialized("vi");
         var loc = AppHost.Get<ILocalizer>();
@@ -71,7 +71,6 @@ public class PresetAvailabilityTests
         Assert.Null(availability.Check(BuiltIn("merge-pdf"), [Format("pdf")]));
         var calls = converter.StatusCalls;
         Assert.Equal(loc["error.unsupported_source"], availability.Check(BuiltIn("to-pdf"), []));
-        Assert.Equal(loc["error.no_route"], availability.Check(BuiltIn("to-pdf"), [Format(FormatRegistry.Folder)]));
         Assert.Equal(calls, converter.StatusCalls); // answered without planning a route
     }
 

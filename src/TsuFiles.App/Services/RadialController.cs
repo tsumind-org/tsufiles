@@ -351,7 +351,7 @@ public sealed class RadialController(
     {
         // Placeholders whose drop is gone (the drag listed files it didn't hand over in the end) can't be converted.
         var orphaned = web is null && files.Any(WebDrop.IsPlaceholder);
-        if (viewModel.PresetAt(index) is not { } preset || SourcesFor(preset, files) is not { Count: > 0 } sources || orphaned)
+        if (viewModel.PresetAt(index) is not { } preset || SourcesFor(files) is not { Count: > 0 } sources || orphaned)
         {
             // Said in the log, as a drop that closes the donut looks the same as one the system never delivered (#784).
             log.LogInformation("The donut closed without converting: {Reason}",
@@ -413,12 +413,9 @@ public sealed class RadialController(
         }
     }
 
-    /// <summary>
-    /// What <paramref name="preset"/> converts of <paramref name="files"/>: folders only go into "Compress into one
-    /// archive"; any other preset converts the files beside them (issue #186).
-    /// </summary>
-    internal static IReadOnlyList<string> SourcesFor(Preset preset, IReadOnlyList<string> files) =>
-        preset.PacksIntoOneArchive ? files : [.. files.Where(path => !Directory.Exists(path))];
+    /// <summary>What is converted of <paramref name="files"/>: the files, not the folders beside them (issue #186).</summary>
+    internal static IReadOnlyList<string> SourcesFor(IReadOnlyList<string> files) =>
+        [.. files.Where(path => !Directory.Exists(path))];
 
     // ───────── Progress ring ─────────
 

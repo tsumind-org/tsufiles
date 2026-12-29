@@ -46,7 +46,7 @@ internal sealed class CliHost : IAsyncDisposable
         EngineEnvironment.LibreOfficeForSheets = store.Settings.LibreOfficeForSheets;
         var converters = EngineRegistry.CreateAll(new EngineEnvironment(store.Directory));
         var catalog = new ConverterCatalog(converters) { Priority = store.Settings.EnginePriority };
-        var queue = new JobQueue(catalog, EngineRegistry.FindPdfMerger(converters), combiner: EngineRegistry.FindFileCombiner(converters),
+        var queue = new JobQueue(catalog, EngineRegistry.FindPdfMerger(converters),
             tiffMerger: EngineRegistry.FindTiffMerger(converters),
             moveToTrash: Trash());
         return new CliHost(store, catalog, queue, engines);

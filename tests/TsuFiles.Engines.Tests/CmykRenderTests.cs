@@ -82,8 +82,6 @@ public class CmykRenderTests(EngineFixture fx) : IClassFixture<EngineFixture>
     }
 
     [Theory]
-    [InlineData("ai", "jpg", "vector,pdfium")]
-    [InlineData("ai", "tiff", "vector,pdfium")]
     [InlineData("pdf", "jpg", "pdfium")]
     public void Print_files_are_drawn_by_pdfium(string from, string to, string engines)
     {

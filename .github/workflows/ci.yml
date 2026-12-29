@@ -243,7 +243,7 @@ jobs:
             filter: FullyQualifiedName~TsuFiles.App.Tests.R|FullyQualifiedName~TsuFiles.App.Tests.W
           - shard: a-d
             filter: FullyQualifiedName~TsuFiles.App.Tests.A|FullyQualifiedName~TsuFiles.App.Tests.B|FullyQualifiedName~TsuFiles.App.Tests.C|FullyQualifiedName~TsuFiles.App.Tests.D
-          # Explorer menu (E), metadata window (M) and toolbar editor (T) tests need the menu DLL and the engines.
+          # Explorer menu (E) tests need the menu DLL and the engines.
           - shard: rest
             filter: FullyQualifiedName!~TsuFiles.App.Tests.R&FullyQualifiedName!~TsuFiles.App.Tests.W&FullyQualifiedName!~TsuFiles.App.Tests.A&FullyQualifiedName!~TsuFiles.App.Tests.B&FullyQualifiedName!~TsuFiles.App.Tests.C&FullyQualifiedName!~TsuFiles.App.Tests.D
             engines: true

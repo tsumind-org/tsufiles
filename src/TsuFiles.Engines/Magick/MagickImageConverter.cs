@@ -20,7 +20,7 @@ public sealed class MagickImageConverter : IConverter, ITiffMerger, IImageTransf
     public bool Transforms(string from, string to) => true;
 
     public IReadOnlyList<ConversionEdge> Edges { get; } =
-        (from source in ImageEncoder.Sources
+        (from source in ImageEncoder.Readable
          from target in ImageEncoder.Writable
          select ImageEncoder.Edge(source, target)).ToList();
 
@@ -66,7 +66,7 @@ public sealed class MagickImageConverter : IConverter, ITiffMerger, IImageTransf
             pages.Write(outputPath, MagickFormat.Tiff);
         }, cancellationToken);
 
-    public bool CanRead(string format) => ImageEncoder.Sources.Contains(format);
+    public bool CanRead(string format) => ImageEncoder.Readable.Contains(format);
 
     public bool CanWrite(string format) => ImageEncoder.Writable.Contains(format);
 

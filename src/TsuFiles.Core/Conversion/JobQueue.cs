@@ -16,7 +16,6 @@ public sealed partial class JobQueue : IAsyncDisposable
 {
     private readonly ConverterCatalog _catalog;
     private readonly IPdfMerger? _pdfMerger;
-    private readonly IFileCombiner? _combiner;
     private readonly ITiffMerger? _tiffMerger;
     private readonly ILogger _log;
     private readonly Channel<ConversionJob> _channel = Channel.CreateUnbounded<ConversionJob>();
@@ -35,19 +34,17 @@ public sealed partial class JobQueue : IAsyncDisposable
     /// <param name="catalog">Converters and their priority.</param>
     /// <param name="pdfMerger">Used by "Merge into one PDF" presets.</param>
     /// <param name="log">Optional logger.</param>
-    /// <param name="combiner">Used by "Compress into one archive" presets (<see cref="ArchiveOptions.CombineIntoOne"/>).</param>
     /// <param name="tiffMerger">Used by multi-page TIFF presets (<see cref="ImageOptions.MultiPageTiff"/>).</param>
     /// <param name="moveToTrash">
     /// Moves a file to the Recycle Bin / Trash for <see cref="OutputRule.ReplaceOriginal"/>: null when it worked, else
     /// why not. Without it originals are always kept.
     /// </param>
-    public JobQueue(ConverterCatalog catalog, IPdfMerger? pdfMerger = null, ILogger<JobQueue>? log = null, IFileCombiner? combiner = null,
+    public JobQueue(ConverterCatalog catalog, IPdfMerger? pdfMerger = null, ILogger<JobQueue>? log = null,
         ITiffMerger? tiffMerger = null, Func<string, Platform.TrashRefusal?>? moveToTrash = null)
     {
         _moveToTrash = moveToTrash;
         _catalog = catalog;
         _pdfMerger = pdfMerger;
-        _combiner = combiner;
         _tiffMerger = tiffMerger;
         _log = log ?? (ILogger)NullLogger.Instance;
         _worker = Task.Run(WorkLoopAsync);
@@ -64,10 +61,9 @@ public sealed partial class JobQueue : IAsyncDisposable
 
     /// <summary>Adds a job to the queue and returns it immediately.</summary>
     /// <param name="fetcher">Saves sources that aren't files yet (files from a browser) when the job runs.</param>
-    public ConversionJob Enqueue(IReadOnlyList<string> sources, Preset preset, string presetDisplayName, ISourceFetcher? fetcher = null,
-        IReadOnlySet<string>? folderSources = null)
+    public ConversionJob Enqueue(IReadOnlyList<string> sources, Preset preset, string presetDisplayName, ISourceFetcher? fetcher = null)
     {
-        var job = new ConversionJob(sources, preset, presetDisplayName, fetcher, folderSources);
+        var job = new ConversionJob(sources, preset, presetDisplayName, fetcher);
         Interlocked.Increment(ref _busy); // until the worker is done with it
         _channel.Writer.TryWrite(job);
         JobUpdated?.Invoke(this, job);
@@ -105,9 +101,6 @@ public sealed partial class JobQueue : IAsyncDisposable
                         && job.Preset.TargetFormat == "pdf"
                         && job.Files.Count > 1
                         && _pdfMerger is not null;
-            // Any files, one of them or many, archives or not: they go into the archive as they are.
-            var combine = job.Preset.PacksIntoOneArchive && _combiner is not null;
-
             // One file is enough: a 10-page PDF becomes one 10-page TIFF.
             var multiPageTiff = job.Preset.Image.MultiPageTiff && job.Preset.TargetFormat == "tiff" && _tiffMerger is not null;
             // Pictures one under another or side by side, in the order they were dropped.
@@ -119,8 +112,6 @@ public sealed partial class JobQueue : IAsyncDisposable
                 await RunMergedAsync(job, planner, workDir);
             else if (multiPageTiff)
                 await RunMultiPageTiffAsync(job, planner, workDir);
-            else if (combine)
-                await RunCombinedAsync(job, workDir);
             else
                 await Parallel.ForEachAsync(
                     job.Files.Select((f, i) => (File: f, Index: i + 1)),
@@ -388,7 +379,7 @@ public sealed partial class JobQueue : IAsyncDisposable
                     FailFile(job, file, "error.unsupported_source", "." + FormatRegistry.ExtensionOf(file.SourcePath));
                 else if (IsEmptyFile(file.SourcePath))
                     FailFile(job, file, "error.empty_file", null);
-                else if (source.Category is not (FormatCategory.Image or FormatCategory.Vector))
+                else if (source.Category != FormatCategory.Image)
                     FailFile(job, file, "error.images_only", null);
                 else if (joiner.CanRead(source.Id))
                     parts[i] = (file.SourcePath, source.Id);
@@ -502,16 +493,16 @@ public sealed partial class JobQueue : IAsyncDisposable
     }
 
     /// <summary>
-    /// Why a file the preset turns, mirrors, covers parts of, draws on or sets on a background can't be: no step of its
+    /// Why a file the preset turns, mirrors, covers parts of or sets on a background can't be: no step of its
     /// route changes images.
     /// </summary>
     private static string CannotReworkKey(ImageOptions image) =>
         image.HidesAreas ? "error.cannot_hide"
-        : image.HasAnnotations || image.AddsBackdrop ? "error.images_only"
+        : image.AddsBackdrop ? "error.images_only"
         : "error.cannot_turn";
 
     /// <summary>
-    /// A file that would be used as it is although the preset turns, mirrors, covers parts of, draws on or sets it on a
+    /// A file that would be used as it is although the preset turns, mirrors, covers parts of or sets it on a
     /// background.
     /// </summary>
     private void FailUnturned(ConversionJob job, FileResult file, string detail)
@@ -523,98 +514,7 @@ public sealed partial class JobQueue : IAsyncDisposable
         Notify(job);
     }
 
-    /// <summary>Packs every source file, unchanged, into one archive named after the first file.</summary>
-    private async Task RunCombinedAsync(ConversionJob job, string workDir)
-    {
-        var format = FormatRegistry.Get(job.Preset.TargetFormat);
-        var inputs = new List<FileResult>();
-        foreach (var file in job.Files.Where(f => !Stopped(f)))
-        {
-            // Folders are packed with their content.
-            if (File.Exists(file.SourcePath) || Directory.Exists(file.SourcePath))
-                inputs.Add(file);
-            else
-                MarkFailed(file, "The file no longer exists.");
-        }
-        if (inputs.Count == 0)
-        {
-            Notify(job);
-            return;
-        }
-
-        var allocator = CreateFinalAllocator(job, inputs[0].SourcePath, 1, oneFile: true);
-        var output = allocator.Allocate(format.PrimaryExtension);
-        if (output is null)
-        {
-            foreach (var f in inputs)
-            {
-                f.State = FileState.Skipped;
-                f.Progress = 1;
-            }
-            Notify(job);
-            return;
-        }
-
-        foreach (var f in inputs)
-            f.State = FileState.Running;
-        Notify(job);
-        var progress = new Progress<double>(p =>
-        {
-            // Reports arrive on the thread pool, possibly out of order: progress only moves forward.
-            var value = Math.Clamp(p, 0, 1);
-            if (value <= inputs[0].Progress)
-                return;
-            foreach (var f in inputs)
-                f.Progress = value;
-            Notify(job);
-        });
-
-        try
-        {
-            var files = new List<string>();
-            var packed = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            foreach (var source in inputs.Select(f => f.SourcePath))
-            {
-                if (packed.Add(Path.GetFullPath(source)))
-                    files.Add(source);
-            }
-            // An archive with a file from the internet in it still came from there, whichever file that was.
-            var mark = Platform.MarkOfTheWeb.ReadFirst(files, _log, job.CancellationToken);
-            await _combiner!.CombineAsync(files, output, format.Id, job.Preset, workDir, progress, job.CancellationToken);
-            if (mark is not null && File.Exists(output))
-                Platform.MarkOfTheWeb.TryWrite(output, mark, _log);
-            inputs[0].Outputs.Add(output);
-            foreach (var f in inputs)
-            {
-                f.State = FileState.Done;
-                f.Progress = 1;
-            }
-        }
-        catch (OperationCanceledException)
-        {
-            allocator.Discard();
-            foreach (var f in inputs)
-                f.State = FileState.Cancelled;
-        }
-        catch (Exception ex)
-        {
-            allocator.Discard();
-            _log.LogWarning(ex, "Packing {Count} file(s) into {Output} failed", inputs.Count, output);
-            foreach (var f in inputs)
-                MarkFailed(f, ex.Message);
-        }
-        Notify(job);
-
-        static void MarkFailed(FileResult f, string detail)
-        {
-            f.State = FileState.Failed;
-            f.ErrorKey = "error.conversion_failed";
-            f.ErrorDetail = detail;
-            f.Progress = 1;
-        }
-    }
-
-    /// <summary>A file (not a folder) with nothing in it. Combining still packs such a file as it is.</summary>
+    /// <summary>A file (not a folder) with nothing in it.</summary>
     private static bool IsEmptyFile(string path)
     {
         try
@@ -685,7 +585,7 @@ public sealed partial class JobQueue : IAsyncDisposable
         var runWith = options ?? job.Preset;
         if (Stopped(file))
             return [];
-        var source = file.IsFolder ? FormatRegistry.FindById(FormatRegistry.Folder) : FormatRegistry.Detect(file.SourcePath);
+        var source = FormatRegistry.Detect(file.SourcePath);
         if (source is null)
             return Fail(file, "error.unsupported_source", "." + FormatRegistry.ExtensionOf(file.SourcePath));
         // A file just made with "New" in the file manager stays 0 bytes until its app saves it: no engine can read it,
@@ -779,15 +679,13 @@ public sealed partial class JobQueue : IAsyncDisposable
         try
         {
             IReadOnlyList<string> inputs = [file.SourcePath];
-            // "Save as ZIP": the last step writes into the work folder and the files are packed into one ZIP afterwards.
-            var zipResult = finalOutput && runWith.Output.ZipResult;
             for (var s = 0; s < route.Steps.Count; s++)
             {
                 var step = route.Steps[s];
                 var isLast = s == route.Steps.Count - 1;
-                IOutputAllocator allocator = isLast && finalOutput && !zipResult
+                IOutputAllocator allocator = isLast && finalOutput
                     ? final = CreateFinalAllocator(job, file.SourcePath, index)
-                    : new TempAllocator(workDir, file.IsFolder ? Path.GetFileName(Path.TrimEndingDirectorySeparator(file.SourcePath)) : FormatRegistry.NameWithoutExtension(file.SourcePath));
+                    : new TempAllocator(workDir, FormatRegistry.NameWithoutExtension(file.SourcePath));
 
                 var outputs = new List<string>();
                 foreach (var input in inputs)
@@ -838,7 +736,6 @@ public sealed partial class JobQueue : IAsyncDisposable
                 inputs = outputs;
             }
 
-            // Under "Save as ZIP" the output is still in the work folder: the source copied over it goes into the ZIP.
             // Never with hidden parts: the source copied over the result would show them again.
             var copiedSource = finalOutput && runWith.Output.OnlyIfSmaller && !runWith.Image.HidesAreas && inputs.Count == 1
                 && CopyIfNotSmaller(file.SourcePath, inputs[0]);
@@ -850,21 +747,19 @@ public sealed partial class JobQueue : IAsyncDisposable
             // The size limit (#553): a result the engine couldn't fit (HEIC, a render, an animation) isn't handed over.
             if (finalOutput)
                 SizeLimit.Check(runWith, inputs);
-            // The minimum (#662), on the pictures themselves: after the source was copied over, before they go into a ZIP.
+            // The minimum (#662), on the pictures themselves: after the source was copied over.
             if (finalOutput && SizeLimit.IsUnderMinimum(runWith, inputs))
                 file.UnderMinimumSize = true;
 
-            if (zipResult && inputs.Count > 0)
-                inputs = PackZip(job, file, index, inputs, ct);
             // One output, and nothing else handed out for it (a Markdown file's picture folder goes with it).
-            else if (finalOutput && inputs.Count == 1 && final is { Handed: 1 })
+            if (finalOutput && inputs.Count == 1 && final is { Handed: 1 })
                 inputs = [NextToSource(job, file, index, inputs[0], final)];
 
             // The source's dates and Mark of the Web are read now: "Replace the original" may send it to the Trash below.
             var dates = finalOutput && runWith.Output.KeepDates ? DatesOf(file.SourcePath) : null;
             // A file converted from one that came from the internet still did (Office's macro block, SmartScreen).
             var mark = finalOutput ? Platform.MarkOfTheWeb.Read(file.SourcePath) : null;
-            if (finalOutput && !zipResult && inputs.Count == 1)
+            if (finalOutput && inputs.Count == 1)
                 inputs = [ReplaceOriginal(job, file, source.Id, inputs[0], copiedSource)];
 
             // A name the engine took but wrote nothing to is free again.
@@ -918,7 +813,6 @@ public sealed partial class JobQueue : IAsyncDisposable
             copy.Image.Rotation = ImageRotation.None;
             copy.Image.Flip = ImageFlip.None;
             copy.Image.HiddenAreas = null;
-            copy.Image.Annotations = null;
             copy.Image.Backdrop = null;
             return copy;
         }
@@ -948,45 +842,6 @@ public sealed partial class JobQueue : IAsyncDisposable
             Notify(job);
             return [];
         }
-    }
-
-    /// <summary>
-    /// Packs the files one source was converted to into one ZIP (named by the preset's output rule, so the conflict
-    /// policy applies to it) and returns it; empty when the rule says to skip an existing ZIP. Files keep their names
-    /// inside, a clash gets "name (2).ext", and a ZIP that can't be completed is deleted.
-    /// </summary>
-    private IReadOnlyList<string> PackZip(ConversionJob job, FileResult file, int index, IReadOnlyList<string> files, CancellationToken ct)
-    {
-        var allocator = CreateFinalAllocator(job, file.SourcePath, index, oneFile: true);
-        if (allocator.Allocate("zip") is not { } zipPath)
-            return [];
-        try
-        {
-            using (var stream = new FileStream(zipPath, FileMode.Create, FileAccess.Write, FileShare.None, 1 << 16))
-            using (var archive = new System.IO.Compression.ZipArchive(stream, System.IO.Compression.ZipArchiveMode.Create))
-            {
-                var used = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-                foreach (var path in files)
-                {
-                    ct.ThrowIfCancellationRequested();
-                    var name = Path.GetFileName(path);
-                    for (var n = 2; !used.Add(name); n++)
-                        name = $"{Path.GetFileNameWithoutExtension(path)} ({n}){Path.GetExtension(path)}";
-                    System.IO.Compression.ZipFileExtensions.CreateEntryFromFile(archive, path, name, System.IO.Compression.CompressionLevel.Optimal);
-                }
-            }
-        }
-        catch
-        {
-            try
-            {
-                File.Delete(zipPath);
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
-            allocator.Discard();
-            throw;
-        }
-        return [zipPath];
     }
 
     /// <summary>
@@ -1036,11 +891,10 @@ public sealed partial class JobQueue : IAsyncDisposable
             return new SemaphoreSlim(max, max);
         });
 
-    /// <param name="oneFile">The output is one file whatever happens (a merged PDF, a multi-page TIFF, an archive).</param>
+    /// <param name="oneFile">The output is one file whatever happens (a merged PDF, a multi-page TIFF).</param>
     private FinalAllocator CreateFinalAllocator(ConversionJob job, string sourcePath, int index, bool oneFile = false) =>
         new(this, oneFile ? ForOneFile(job.Preset.Output) : job.Preset.Output,
-            new OutputPathResolver.Tokens(sourcePath, job.PresetDisplayName, index, job.CreatedAt,
-                job.Files.Any(f => f.IsFolder && FileSystemPaths.Comparer.Equals(f.SourcePath, sourcePath))));
+            new OutputPathResolver.Tokens(sourcePath, job.PresetDisplayName, index, job.CreatedAt));
 
     /// <summary>
     /// The rule for a single output file: with <see cref="OutputRule.SubfolderOnlyForSeveralFiles"/> it is saved next to
@@ -1074,7 +928,7 @@ public sealed partial class JobQueue : IAsyncDisposable
 
         lock (_reservedOutputs)
         {
-            var tokens = new OutputPathResolver.Tokens(file.SourcePath, job.PresetDisplayName, index, job.CreatedAt, file.IsFolder);
+            var tokens = new OutputPathResolver.Tokens(file.SourcePath, job.PresetDisplayName, index, job.CreatedAt);
             var target = OutputPathResolver.Resolve(rule, tokens, Path.GetExtension(output),
                 p => !PathsEqual(p, output) && (File.Exists(p) || Directory.Exists(p) || _reservedOutputs.ContainsKey(p)));
             if (target is null || PathsEqual(target, output))

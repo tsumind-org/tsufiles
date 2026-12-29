@@ -14,14 +14,6 @@ namespace TsuFiles.Core.Conversion;
 /// Relative cost used by <see cref="RoutePlanner"/>. Use 10 for a normal direct conversion,
 /// higher for lossy or slow paths. Multi-step routes add up their costs.
 /// </param>
-/// <param name="ImageSourcesOnly">
-/// The edge is used only in routes that start from a raster image (<see cref="Formats.FormatCategory.Image"/>): image
-/// tracing may follow JPEG XR → PNG, but must never redraw a PDF, a vector drawing that became a PNG.
-/// </param>
-/// <param name="NotForImageSources">
-/// The opposite: never used in routes that start from a raster image. PDF → SVG through LibreOffice keeps a PDF's
-/// vectors, but a photo that became a PDF would only come back as a picture inside an SVG, so images are traced.
-/// </param>
 /// <param name="DirectOnly">
 /// The edge is a route of its own only: the file being converted is a <paramref name="From"/> file and
 /// <paramref name="To"/> is what the user asked for. PDF → PPTX puts pictures of the pages on slides; a Word document
@@ -41,8 +33,7 @@ namespace TsuFiles.Core.Conversion;
 /// asking for it the route starts with it.
 /// </param>
 public readonly record struct ConversionEdge(
-    string From, string To, int Cost = 10, bool ImageSourcesOnly = false, bool NotForImageSources = false,
-    bool DirectOnly = false, bool Unshaped = false, bool Ocr = false);
+    string From, string To, int Cost = 10, bool DirectOnly = false, bool Unshaped = false, bool Ocr = false);
 
 /// <summary>
 /// A conversion an engine refuses with a reason the user can act on, shown in their language (the file's
@@ -241,25 +232,6 @@ public interface IImageJoiner
     /// <param name="format">Target format id, one <see cref="CanWrite"/> takes.</param>
     Task JoinAsync(IReadOnlyList<(string Path, string Format)> inputs, string outputPath, string format, ImageOptions options,
         IProgress<double>? progress, CancellationToken cancellationToken);
-}
-
-/// <summary>
-/// Packs several files, unchanged, into one archive ("Compress into one archive"). Implemented by the archive engine;
-/// <see cref="JobQueue"/> uses it when a preset sets <see cref="ArchiveOptions.CombineIntoOne"/>.
-/// </summary>
-public interface IFileCombiner
-{
-    /// <summary>True if files can be packed into <paramref name="format"/> now (e.g. the tool it needs is installed).</summary>
-    bool CanCombineInto(string format);
-
-    /// <summary>Writes every file of <paramref name="inputPaths"/> into one archive of <paramref name="format"/>.</summary>
-    /// <param name="inputPaths">Files to pack, stored under their own names (renamed "name (2)" on clashes).</param>
-    /// <param name="outputPath">Archive to create; written only when complete.</param>
-    /// <param name="format">Archive format id, e.g. <c>"zip"</c>.</param>
-    /// <param name="preset">Options, e.g. <see cref="ArchiveOptions.Level"/>.</param>
-    /// <param name="workDirectory">Scratch directory for intermediate files; deleted after the job.</param>
-    Task CombineAsync(IReadOnlyList<string> inputPaths, string outputPath, string format, Preset preset,
-        string workDirectory, IProgress<double>? progress, CancellationToken cancellationToken);
 }
 
 /// <summary>

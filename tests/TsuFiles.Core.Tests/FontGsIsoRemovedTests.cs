@@ -31,13 +31,11 @@ public class FontGsIsoRemovedTests
     }
 
     [Fact]
-    public void Iso_images_are_read_but_not_written_and_fonts_eps_and_postscript_are_unknown()
+    public void Iso_images_fonts_eps_and_postscript_are_unknown()
     {
-        Assert.False(FormatRegistry.Get("iso").Writable);
+        Assert.Null(FormatRegistry.FindById("iso"));
         Assert.Null(FormatRegistry.FindById("ttf"));
         Assert.Null(FormatRegistry.FindById("eps"));
         Assert.Null(FormatRegistry.FindByExtension("ps"));
-        Assert.False(BuiltInData.AcceptsFolders(new Preset { TargetFormat = "iso", Archive = { CombineIntoOne = true } }));
-        Assert.True(BuiltInData.AcceptsFolders(new Preset { TargetFormat = "zip", Archive = { CombineIntoOne = true } }));
     }
 }

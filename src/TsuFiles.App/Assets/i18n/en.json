@@ -238,17 +238,12 @@
   "merge.transparent_tip": "For PNG, WEBP and other formats that keep transparency. A JPG gets white there.",
   "preset.searchable_pdf": "Searchable PDF",
 
-  "format.folder": "Folder",
   "format.category.Image": "Image",
   "format.category.Pdf": "PDF",
   "format.category.Document": "Document",
   "format.category.Spreadsheet": "Spreadsheet",
   "format.category.Presentation": "Presentation",
   "format.category.Text": "Text",
-  "format.category.Ebook": "E-book",
-  "format.category.Archive": "Archive",
-  "format.category.Vector": "Vector",
-  "format.category.Cad": "CAD",
 
   "general.title": "Settings",
   "general.start_with_system": "Start TsuFiles when I sign in",

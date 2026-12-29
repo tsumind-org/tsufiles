@@ -75,13 +75,9 @@ public sealed partial class RadialViewModel(UserDataStore store, ILocalizer loc,
         HitBackground = "Transparent";
         ApplyAppearance();
 
-        var folders = files.Where(Directory.Exists).ToHashSet(TsuFiles.Core.Platform.FileSystemPaths.Comparer);
-        var foldersOnly = files.Count > 0 && files.All(folders.Contains);
-        var profile = (foldersOnly ? store.Profiles.FirstOrDefault(p => p.Id == "folders") : null)
-            ?? ProfileSelector.Select(store.Profiles, files);
-        var formats = ProfileSelector.DetectFormats(files.Where(p => !folders.Contains(p))).ToList();
-        if (folders.Count > 0)
-            formats.Add(FormatRegistry.FindById(FormatRegistry.Folder)!);
+        // Folders dropped along with files aren't converted: only the files count.
+        var profile = ProfileSelector.Select(store.Profiles, files);
+        var formats = ProfileSelector.DetectFormats(files.Where(p => !Directory.Exists(p))).ToList();
         // A slice that can't convert these files is greyed out and says why.
         Presets = (profile?.PresetIds ?? []).Select(store.FindPreset).OfType<Preset>().ToList();
         Items = Presets.Select(p => ItemOf(p, formats)).ToList();
@@ -99,7 +95,7 @@ public sealed partial class RadialViewModel(UserDataStore store, ILocalizer loc,
         {
             Id = p.Id,
             Label = loc.DonutName(p),
-            Caption = FormatLabels.NameOf(loc, p.TargetFormat),
+            Caption = FormatLabels.NameOf(p.TargetFormat),
             IsEnabled = reason is null,
             DisabledReason = reason,
         };

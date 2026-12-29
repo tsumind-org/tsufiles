@@ -6,9 +6,6 @@ namespace TsuFiles.Core.Formats;
 /// <summary>Lookup table of every format TsuFiles knows about.</summary>
 public static class FormatRegistry
 {
-    /// <summary>Pseudo format for archive extraction outputs and folders explicitly classified at input handling.</summary>
-    public const string Folder = "folder";
-
     /// <summary>All known formats. Order is the order shown in format pickers.</summary>
     public static IReadOnlyList<FileFormat> Known { get; } =
     [
@@ -51,19 +48,6 @@ public static class FormatRegistry
             ["dng", "cr2", "cr3", "crw", "nef", "nrw", "arw", "srf", "sr2", "orf", "rw2", "raf", "pef", "dcr", "kdc",
              "erf", "mos", "mrw", "x3f", "3fr", "fff", "iiq", "mef", "rwl", "srw", "raw"], Writable: false),
 
-        // Vector graphics
-        new("svg", "SVG", FormatCategory.Vector, ["svg"]),
-        new("svgz", "SVGZ", FormatCategory.Vector, ["svgz"]),
-        new("ai", "AI", FormatCategory.Vector, ["ai"], Writable: false),
-        new("emf", "EMF", FormatCategory.Vector, ["emf"]),
-        new("wmf", "WMF", FormatCategory.Vector, ["wmf"]),
-        new("cdr", "CDR", FormatCategory.Vector, ["cdr"], Writable: false),
-        new("cgm", "CGM", FormatCategory.Vector, ["cgm"], Writable: false),
-        new("plt", "PLT", FormatCategory.Vector, ["plt", "hpgl", "hpg", "hgl"], Writable: false),
-        new("vsd", "VSD", FormatCategory.Vector, ["vsd", "vsdx"], Writable: false),
-        new("odg", "ODG", FormatCategory.Vector, ["odg"]),
-        new("fodg", "FODG", FormatCategory.Vector, ["fodg"], Writable: false),
-
         // PDF
         new("pdf", "PDF", FormatCategory.Pdf, ["pdf"]),
 
@@ -88,7 +72,6 @@ public static class FormatRegistry
         new("mcw", "MacWrite", FormatCategory.Document, ["mcw"], Writable: false),
         new("602", "T602", FormatCategory.Document, ["602"], Writable: false),
         new("psw", "Pocket Word", FormatCategory.Document, ["psw"], Writable: false),
-        new("pub", "PUB", FormatCategory.Document, ["pub"], Writable: false),
 
         // Spreadsheets
         new("xlsx", "XLSX", FormatCategory.Spreadsheet, ["xlsx"]),
@@ -117,7 +100,6 @@ public static class FormatRegistry
         new("fodp", "FODP", FormatCategory.Presentation, ["fodp"], Writable: false),
         new("key", "Keynote", FormatCategory.Presentation, ["key"], Writable: false),
         new("dps", "DPS", FormatCategory.Presentation, ["dps"], Writable: false),
-        new("sda", "SDA", FormatCategory.Presentation, ["sda", "sdd"], Writable: false),
 
         // Plain text / markup
         // Text logs, source code, database schemas (DBML), proxy scripts, style sheets and settings files are read as plain
@@ -128,61 +110,14 @@ public static class FormatRegistry
              "c", "h", "cpp", "cc", "cxx", "hpp", "hh", "hxx", "cs", "dart", "hql", "dbml", "java"]),
         new("md", "Markdown", FormatCategory.Text, ["md", "markdown"]),
         new("html", "HTML", FormatCategory.Text, ["html", "htm", "xhtml"]),
-
-        // E-books
-        new("epub", "EPUB", FormatCategory.Ebook, ["epub"]),
-        new("mobi", "MOBI", FormatCategory.Ebook, ["mobi"], Writable: false),
-        new("azw3", "AZW3", FormatCategory.Ebook, ["azw3"], Writable: false),
-        new("azw", "AZW", FormatCategory.Ebook, ["azw"], Writable: false),
-        new("prc", "PRC", FormatCategory.Ebook, ["prc"], Writable: false),
-        new("fb2", "FB2", FormatCategory.Ebook, ["fb2"]),
-
-        // Archives
-        // ANSYS Workbench project archives use the ZIP container (issue #294).
-        new("zip", "ZIP", FormatCategory.Archive, ["zip"]),
-        new("7z", "7Z", FormatCategory.Archive, ["7z"]),
-        new("rar", "RAR", FormatCategory.Archive, ["rar"], Writable: false),
-        new("tar", "TAR", FormatCategory.Archive, ["tar"]),
-        new("tgz", "TAR.GZ", FormatCategory.Archive, ["tar.gz", "tgz", "taz"]),
-        new("tbz2", "TAR.BZ2", FormatCategory.Archive, ["tar.bz2", "tbz2", "tar.bz", "tbz"]),
-        new("txz", "TAR.XZ", FormatCategory.Archive, ["tar.xz", "txz"]),
-        new("tar7z", "TAR.7Z", FormatCategory.Archive, ["tar.7z"], Writable: false),
-        new("tlz", "TAR.LZ", FormatCategory.Archive, ["tar.lz", "tlz"], Writable: false),
-        new("tz", "TAR.Z", FormatCategory.Archive, ["tar.z", "tz"], Writable: false),
-        new("gz", "GZ", FormatCategory.Archive, ["gz"]),
-        new("bz2", "BZ2", FormatCategory.Archive, ["bz2", "bz"]),
-        new("xz", "XZ", FormatCategory.Archive, ["xz"]),
-        new("lz", "LZ", FormatCategory.Archive, ["lz"], Writable: false),
-        new("lzma", "LZMA", FormatCategory.Archive, ["lzma"], Writable: false),
-        new("z", "Z", FormatCategory.Archive, ["z"], Writable: false),
-        new("jar", "JAR", FormatCategory.Archive, ["jar"], Writable: false),
-        new("cab", "CAB", FormatCategory.Archive, ["cab"], Writable: false),
-        new("cpio", "CPIO", FormatCategory.Archive, ["cpio"], Writable: false),
-        new("deb", "DEB", FormatCategory.Archive, ["deb"], Writable: false),
-        new("rpm", "RPM", FormatCategory.Archive, ["rpm"], Writable: false),
-        new("dmg", "DMG", FormatCategory.Archive, ["dmg"], Writable: false),
-        new("iso", "ISO", FormatCategory.Archive, ["iso"], Writable: false),
-        new("img", "IMG", FormatCategory.Archive, ["img"], Writable: false),
-        new("lha", "LHA", FormatCategory.Archive, ["lha", "lzh"], Writable: false),
-        new("arj", "ARJ", FormatCategory.Archive, ["arj"], Writable: false),
-        new("split", "Split Archive", FormatCategory.Archive, ["001", "7z.001", "zip.001", "tar.001"], Writable: false),
-        new(Folder, "Folder", FormatCategory.Archive, [""]),
-
-        // CAD
-        new("dwg", "DWG", FormatCategory.Cad, ["dwg"]),
-        new("dxf", "DXF", FormatCategory.Cad, ["dxf"]),
     ];
 
     private static readonly Dictionary<string, FileFormat> ById =
         Known.ToDictionary(f => f.Id, StringComparer.OrdinalIgnoreCase);
 
     private static readonly Dictionary<string, FileFormat> ByExtension =
-        Known.SelectMany(f => f.Extensions.Where(e => e.Length > 0).Select(e => (e, f)))
+        Known.SelectMany(f => f.Extensions.Select(e => (e, f)))
              .ToDictionary(x => x.e, x => x.f, StringComparer.OrdinalIgnoreCase);
-
-    /// <summary>Extensions made of two parts ("tar.gz"), checked before the last part alone.</summary>
-    private static readonly string[] CompoundExtensions =
-        ByExtension.Keys.Where(e => e.Contains('.')).OrderByDescending(e => e.Length).ToArray();
 
     /// <summary>Returns the format with the given id, or <c>null</c>.</summary>
     public static FileFormat? FindById(string id) => ById.GetValueOrDefault(id);
@@ -198,25 +133,10 @@ public static class FormatRegistry
     /// <summary>Detects the format of a file from its extension, or <c>null</c> if it is not supported.</summary>
     public static FileFormat? Detect(string path) => FindByExtension(ExtensionOf(path));
 
-    /// <summary>
-    /// The extension of <paramref name="path"/> without the dot, including known two-part extensions
-    /// ("archive.tar.gz" → "tar.gz", "photo.jpg" → "jpg").
-    /// </summary>
-    public static string ExtensionOf(string path)
-    {
-        var name = Path.GetFileName(path);
-        foreach (var compound in CompoundExtensions)
-        {
-            if (name.Length > compound.Length + 1
-                && name.EndsWith("." + compound, StringComparison.OrdinalIgnoreCase))
-                return name[^compound.Length..];
-        }
-        return Path.GetExtension(name).TrimStart('.');
-    }
+    /// <summary>The extension of <paramref name="path"/> without the dot ("photo.jpg" → "jpg").</summary>
+    public static string ExtensionOf(string path) => Path.GetExtension(path).TrimStart('.');
 
-    /// <summary>
-    /// The file name without its (possibly two-part) extension: "backup.tar.gz" → "backup".
-    /// </summary>
+    /// <summary>The file name without its extension: "report.docx" → "report".</summary>
     public static string NameWithoutExtension(string path)
     {
         var name = Path.GetFileName(path);

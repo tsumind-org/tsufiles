@@ -18,6 +18,21 @@ public sealed class ProcessRunnerOutputTests : IDisposable
     public void Dispose() => Directory.Delete(_root, recursive: true);
 
     [Fact]
+    public async Task A_program_that_never_exits_is_given_up_on_and_killed()
+    {
+        // Both run for about half a minute (ping waits a second between replies).
+        var (program, arguments) = OperatingSystem.IsWindows()
+            ? ("ping.exe", new[] { "-n", "30", "127.0.0.1" })
+            : ("/bin/sleep", ["30"]);
+        var clock = Stopwatch.StartNew();
+
+        await Assert.ThrowsAsync<TimeoutException>(() => ProcessRunner.RunAsync(program, arguments, TimeSpan.FromSeconds(1),
+            TestContext.Current.CancellationToken));
+
+        Assert.True(clock.Elapsed < TimeSpan.FromSeconds(15), clock.Elapsed.ToString());
+    }
+
+    [Fact]
     public async Task A_program_over_its_memory_limit_doesnt_get_to_finish()
     {
         // 1.5 GB, a little at a time, as a program that fills its memory does. On Windows it can't allocate the rest,

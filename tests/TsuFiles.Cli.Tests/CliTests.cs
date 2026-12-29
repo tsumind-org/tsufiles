@@ -18,8 +18,7 @@ public sealed class CliTests : IDisposable
 {
     [Theory]
     [InlineData("jpg")] // written up to 26.12.2602
-    [InlineData("zip")]
-    [InlineData("iso")]
+    [InlineData("pptx")]
     public async Task Only_word_excel_and_pdf_are_targets(string target)
     {
         var (code, output, errors) = await Run("convert", Png("a.png"), "--to", target);
@@ -344,7 +343,6 @@ public sealed class CliTests : IDisposable
         Assert.Equal("image", png.GetProperty("category").GetString());
         Assert.Contains("png", png.GetProperty("extensions").EnumerateArray().Select(e => e.GetString()));
         Assert.True(png.GetProperty("writable").GetBoolean());
-        Assert.DoesNotContain(formats, f => f.GetProperty("id").GetString() == "folder");
     }
 
     [Fact]
@@ -758,7 +756,7 @@ public sealed class CliTests : IDisposable
         (_, output, _) = await RunWith(new([tesseract, office]), "convert", source, "--to", "docx", "--json");
         Hints(FileResultOf(output), "tesseract");
 
-        var middle = new ControlledConverter("magick", true, [new("pdf", "odt")]);
+        var middle = new ControlledConverter("magick", true, [new ConversionEdge("pdf", "odt")]);
         var direct = Package("libreoffice", false, new ConversionEdge("md", "docx", 40));
         var catalog = new ConverterCatalog([tesseract, middle, direct]) { Priority = ["tesseract", "magick", "libreoffice"] };
         (_, output, _) = await RunWith(catalog, "convert", source, "--to", "docx", "--json");
@@ -781,7 +779,7 @@ public sealed class CliTests : IDisposable
     public async Task Engine_hints_exclude_unsupported_and_nonpackage_converters()
     {
         var source = Input("md");
-        foreach (var id in new[] { "archive", "rhwp", "wic", "7zip", "vcruntime" })
+        foreach (var id in new[] { "rhwp", "wic", "7zip", "vcruntime" })
         {
             var catalog = new ConverterCatalog([new ControlledConverter(id, false, [new("md", "docx")])]);
             var (_, formats, _) = await RunWith(catalog, "formats", "md", "--json");
