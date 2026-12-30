@@ -1147,6 +1147,9 @@ Nghiệm thu: build 0 cảnh báo; test Core, App, Cli xanh; `dotnet format`, i1
 - [ ] Xoá engine CAD, bản đồ, sách, phụ đề, media, nén, email, chữ ký P7M, dữ liệu, metadata, vector cùng test, gói NuGet, FFmpeg và ExifTool
 - [x] (30/12) Phần 4a: xoá định dạng tài liệu ngoài phạm vi (văn bản thuần, Markdown, HTML, PowerPoint, OpenDocument, CSV, biến thể Office có macro và mẫu)
       cùng trình đọc, trình ghi và test; bỏ gói AngleSharp
+- [x] (30/12) Phần 4b: xoá chuyển ảnh sang ảnh, PDF sang ảnh, ghép ảnh và mọi định dạng ảnh ngoài JPG, PNG, TIFF, BMP, WEBP, HEIC, GIF
+      (ICO, AVIF, JPEG XL, JPEG 2000, PSD, RAW, JPEG XR...) cùng tuỳ chọn, trình đọc, trình ghi và test
+- [ ] Phần 4c: xoá tuỳ chọn PDF không vòng chọn nào dùng (nén, xoay, nhiều trang một tờ, chữ mờ, số trang, mật khẩu, tách trang) cùng engine và test
 - [x] Trang Công cụ chuyển đổi chỉ còn LibreOffice và Tesseract, bỏ danh sách xếp thứ tự bộ xử lý
 - [ ] Đo trước và sau: dòng mã, kích thước gói, thời gian CI; bộ mẫu PDF, scan, Word, Excel cho kết quả không đổi
       Trước (main `ffeddcbf`): 190.273 dòng C# (Engines 70.005, test Engines 45.602); bản 26.12.2602 Setup 107,8 MB, Portable 119,2 MB;

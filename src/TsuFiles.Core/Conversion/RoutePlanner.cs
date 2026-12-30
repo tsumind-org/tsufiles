@@ -21,17 +21,17 @@ public sealed class RoutePlanner
     /// <summary>Maximum number of hops. Longer chains are almost always lossy and slow.</summary>
     public const int MaxSteps = 3;
 
-    /// <summary>Every edge with its cost (priority penalty included), by source format.</summary>
+    /// <summary>Every edge with its cost (rank included), by source format.</summary>
     private readonly Dictionary<string, List<(IConverter Converter, ConversionEdge Edge, int Cost)>> _edgesFrom;
 
     /// <param name="converters">Converters that are currently available.</param>
-    /// <param name="priorityPenalty">
-    /// Extra cost per step for a converter, derived from the user's engine priority order.
-    /// Keep it small (0..9) so priority breaks ties between engines without making routes longer.
+    /// <param name="rank">
+    /// Extra cost per step for a converter, its place in the engine order.
+    /// Keep it small (0..9) so the order breaks ties between engines without making routes longer.
     /// </param>
-    public RoutePlanner(IEnumerable<IConverter> converters, Func<IConverter, int>? priorityPenalty = null)
+    public RoutePlanner(IEnumerable<IConverter> converters, Func<IConverter, int>? rank = null)
     {
-        var penalty = priorityPenalty ?? (_ => 0);
+        var penalty = rank ?? (_ => 0);
         _edgesFrom = converters
             .SelectMany(c => c.Edges.Select(e =>
                 (c, e with { From = e.From.ToLowerInvariant(), To = e.To.ToLowerInvariant() }, e.Cost + penalty(c))))

@@ -126,7 +126,6 @@ public static class WebFormats
         if (sniffed is not null)
         {
             var real = FormatRegistry.FindByExtension(sniffed);
-            // "a.apng" sniffs as PNG: keep a name whose format is a kind of what was sniffed.
             if (current is null || (current != real && IsSniffable(current)))
                 return WebFileNames.WithExtension(name, sniffed);
             return name;
@@ -136,7 +135,7 @@ public static class WebFormats
         return name;
     }
 
-    private static readonly HashSet<string> SniffableIds = ["png", "jpg", "gif", "webp", "pdf", "bmp", "tiff", "ico", "psd", "jxl", "avif", "heic"];
+    private static readonly HashSet<string> SniffableIds = ["png", "jpg", "gif", "webp", "pdf", "bmp", "tiff", "heic"];
 
     private static bool IsSniffable(FileFormat format) => SniffableIds.Contains(format.Id);
 }

@@ -111,7 +111,7 @@ public sealed record ConversionStep(
 /// </remarks>
 public interface IConverter
 {
-    /// <summary>Stable id used in settings (engine priority, custom paths). Lower-case, no spaces.</summary>
+    /// <summary>Stable id used in settings (custom paths). Lower-case, no spaces.</summary>
     string Id { get; }
 
     /// <summary>Human readable engine name (not localized, e.g. "LibreOffice").</summary>

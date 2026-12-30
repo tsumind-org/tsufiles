@@ -19,7 +19,7 @@
             └──────────────────────────────────────────────┬──────────────────────────────────────┘
                                                            ▼
             ┌──────────────────────────── TsuFiles.Engines ────────────────────────────────────────┐
-            │ Built in: Magick (images, RAW) · PdfSharp · Pdfium · PdfPig                        │
+            │ Built in: Magick (images) · PdfSharp · Pdfium · PdfPig                              │
             │ DocxWriter + PDF renderer (HWPX + rhwp) over DocumentReaders (DOCX,                │
             │   XLSX, XLS, PDF) · Spreadsheets (XLS to XLSX)                                     │
             │ Bundled: rhwp (draws the PDFs) · 7-Zip (unpacks Tesseract)                         │
@@ -59,10 +59,6 @@
    Watch folders and files from a browser never replace.
    "Merge into one PDF" converts each file to PDF and merges with PDFsharp, preserving bookmarks, internal links,
    named destinations and page-backed AcroForm fields. Fields with colliding names get a file-position prefix.
-   "Merge images" puts the pictures, in the order picked in the merge order window (with their layout: one under another or
-   side by side, the same width or their own sizes, a gap and a background), into one image with ImageMagick
-   (`IImageJoiner`), in the first picture's format. Pictures ImageMagick doesn't read become PNG first; a merged image
-   over 200 megapixels is refused with its size.
 6. **Report** – progress and results appear in the toast window and in Home → Recent conversions.
    Renderers check only the original source for referenced fonts. `ConversionStep.MissingFonts` reports any missing
    families to `FileResult.MissingFonts`; the toast card can offer one trusted source, while the CLI and watch jobs
@@ -171,7 +167,7 @@ Bump `AppSettings.CurrentSchemaVersion` and add a step to `SettingsMigrations` w
 
 - `TsuFiles.Cli` (`tsufiles-cli.exe`, run as `tsufiles` through `cli\tsufiles.cmd`, which Setup can put on PATH) composes the same
   pipeline as the app without any UI (`CliHost`: `UserDataStore`, `EngineRegistry`, `ConverterCatalog`, `JobQueue`)
-  and reads the app's presets and engine order. It is published into the app folder, so both share one runtime and
+  and reads the app's presets. It is published into the app folder, so both share one runtime and
   the bundled engines; its name is `tsufiles-cli` because `tsufiles.exe` can't sit next to `TsuFiles.exe` on a case-insensitive file system.
 - `TsuFiles.Core/Watching/FolderWatcher` watches one `WatchRule` with a `FileSystemWatcher` and converts a file once it
   has kept its size and time for a moment, opens without sharing and has data at its start (downloads and copies in

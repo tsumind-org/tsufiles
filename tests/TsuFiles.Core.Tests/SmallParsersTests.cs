@@ -27,8 +27,6 @@ public class FormatRegistryTests
     [InlineData("b.tif", "tiff")]
     [InlineData(".DOCX", "docx")]
     [InlineData("DSCF0001.HIF", "heic")] // Fujifilm's HEIF
-    [InlineData("anim.apng", "apng")]
-    [InlineData("texture.rgb", "sgi")]
     public void Detects_formats(string path, string id) => Assert.Equal(id, FormatRegistry.Detect(path)?.Id);
 
     [Theory] // converted up to 26.12.2602
@@ -38,6 +36,10 @@ public class FormatRegistryTests
     [InlineData("slides.pptx")]
     [InlineData("letter.odt")]
     [InlineData("data.csv")]
+    [InlineData("anim.apng")]
+    [InlineData("photo.avif")]
+    [InlineData("design.psd")]
+    [InlineData("IMG_0001.CR2")]
     public void Formats_out_of_scope_are_not_known(string path) => Assert.Null(FormatRegistry.Detect(path));
 
     [Fact]
@@ -60,18 +62,21 @@ public class BuiltInDataTests
             Assert.All(profile.PresetIds, id => Assert.Contains(id, ids));
     }
 
+    /// <summary>Stands for any enum saved in the settings.</summary>
+    public enum Side { None, Left90, Right90, Rotate180 }
+
     [Theory]
-    [InlineData("\"left90\"", ImageRotation.Left90)]
-    [InlineData("\"Rotate180\"", ImageRotation.Rotate180)]
-    [InlineData("3", ImageRotation.Rotate180)]
-    [InlineData("\"Left90, Rotate180\"", ImageRotation.None)] // flags OR'd into another value
-    [InlineData("\"2\"", ImageRotation.None)] // a number in a string isn't a name
-    [InlineData("\"Sideways\"", ImageRotation.None)]
-    [InlineData("null", ImageRotation.None)]
-    public void Saved_enum_values_are_read_by_name_and_anything_else_is_the_default(string json, ImageRotation expected)
+    [InlineData("\"left90\"", Side.Left90)]
+    [InlineData("\"Rotate180\"", Side.Rotate180)]
+    [InlineData("3", Side.Rotate180)]
+    [InlineData("\"Left90, Rotate180\"", Side.None)] // flags OR'd into another value
+    [InlineData("\"2\"", Side.None)] // a number in a string isn't a name
+    [InlineData("\"Sideways\"", Side.None)]
+    [InlineData("null", Side.None)]
+    public void Saved_enum_values_are_read_by_name_and_anything_else_is_the_default(string json, Side expected)
     {
-        var options = new System.Text.Json.JsonSerializerOptions { Converters = { new LenientEnumJsonConverter<ImageRotation>() } };
-        Assert.Equal(expected, System.Text.Json.JsonSerializer.Deserialize<ImageRotation>(json, options));
+        var options = new System.Text.Json.JsonSerializerOptions { Converters = { new LenientEnumJsonConverter<Side>() } };
+        Assert.Equal(expected, System.Text.Json.JsonSerializer.Deserialize<Side>(json, options));
     }
 
     [Theory]

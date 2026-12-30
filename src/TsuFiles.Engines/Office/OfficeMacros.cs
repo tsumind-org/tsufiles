@@ -1,9 +1,7 @@
 // Whether an Office document carries macros, so the result can say they were not run (LibreOffice's worker profiles
 // never run them, see LibreOfficeProfile). Looks only at where the formats keep them:
-//  * Office Open XML (.docm, .xlsm, .pptm …): a vbaProject.bin part;
-//  * OpenDocument: Basic modules (Basic/<library>/<module>.xml) or scripts (Scripts/…);
+//  * Office Open XML: a vbaProject.bin part;
 //  * Word 97 and Excel 97 files: a VBA project storage, whose directory entry names _VBA_PROJECT in UTF-16.
-// PowerPoint 97 keeps its VBA compressed inside the document stream and is not detected.
 
 using System.IO.Compression;
 using System.Text;
@@ -38,11 +36,7 @@ internal static class OfficeMacros
     private static bool InPackage(Stream stream)
     {
         using var zip = new ZipArchive(stream, ZipArchiveMode.Read);
-        return zip.Entries.Any(entry =>
-            entry.Name.Equals("vbaProject.bin", StringComparison.OrdinalIgnoreCase)
-            || entry.FullName.StartsWith("Scripts/", StringComparison.Ordinal) && entry.Length > 0
-            || entry.FullName.StartsWith("Basic/", StringComparison.Ordinal) && entry.FullName.EndsWith(".xml", StringComparison.Ordinal)
-               && entry.Name is not ("script-lc.xml" or "script-lb.xml" or "dialog-lc.xml" or "dialog-lb.xml"));
+        return zip.Entries.Any(entry => entry.Name.Equals("vbaProject.bin", StringComparison.OrdinalIgnoreCase));
     }
 
     /// <summary>Searches the whole stream for <paramref name="pattern"/>, in pieces that overlap by its length.</summary>

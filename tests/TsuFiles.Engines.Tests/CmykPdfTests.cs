@@ -76,7 +76,6 @@ public class CmykPdfTests(EngineFixture fx) : IClassFixture<EngineFixture>
     [Theory]
     [InlineData("jpg", "/DCTDecode")]
     [InlineData("tiff", "/FlateDecode")]
-    [InlineData("psd", "/FlateDecode")]
     public async Task A_cmyk_picture_stays_cmyk_with_its_profile_in_the_pdf(string format, string filter)
     {
         var pdf = await ToPdfAsync(Cmyk(format));

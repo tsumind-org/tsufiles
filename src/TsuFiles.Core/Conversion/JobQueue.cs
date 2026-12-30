@@ -30,7 +30,7 @@ public sealed partial class JobQueue : IAsyncDisposable
     private readonly Func<string, Platform.TrashRefusal?>? _moveToTrash;
     private int _busy;
 
-    /// <param name="catalog">Converters and their priority.</param>
+    /// <param name="catalog">Converters and their rank.</param>
     /// <param name="pdfMerger">Used by "Merge into one PDF" presets.</param>
     /// <param name="log">Optional logger.</param>
     /// <param name="moveToTrash">
