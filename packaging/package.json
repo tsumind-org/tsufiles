@@ -5,8 +5,8 @@
   "homepage": "https://files.tsumind.com",
   "license": "MIT",
   "description": {
-    "vi": "Chuyển đổi tệp ngoại tuyến 260+ định dạng - bản Việt hóa, gia cố bảo mật của TsuFiles",
-    "en": "Offline file converter for 260+ formats - Vietnamese, security-hardened TsuFiles"
+    "vi": "Chuyển đổi Word, Excel, PDF, PDF scan và ảnh ngoại tuyến trên máy của bạn",
+    "en": "Offline converter for Word, Excel, PDF, scanned PDF and images"
   },
   "release": {
     "repo": "tsumind-org/tsufiles",
@@ -64,8 +64,9 @@
         "TsuFiles",
         "convert",
         "PDF",
+        "Word",
+        "Excel",
         "image",
-        "video",
         "chuyển đổi"
       ],
       "wmClass": "TsuFiles"
