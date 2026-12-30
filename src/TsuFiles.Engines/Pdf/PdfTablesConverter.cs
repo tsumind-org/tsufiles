@@ -40,9 +40,9 @@ public sealed partial class PdfTablesConverter : IConverter
     /// jpg → pdf → xlsx would always fail (and show spreadsheet presets on pictures).
     /// </summary>
     public IReadOnlyList<ConversionEdge> Edges { get; } =
-        [new("pdf", "xlsx", DirectOnly: true), new("pdf", "ods", DirectOnly: true), new("pdf", "csv", DirectOnly: true)];
+        [new("pdf", "xlsx", DirectOnly: true)];
 
-    public EngineStatus GetStatus() => EngineStatus.Available("PDF → XLSX, ODS, CSV", EngineVersions.BuiltIn);
+    public EngineStatus GetStatus() => EngineStatus.Available("PDF → XLSX", EngineVersions.BuiltIn);
 
     public Task<IReadOnlyList<string>> ConvertAsync(ConversionStep step, IProgress<double>? progress, CancellationToken cancellationToken) =>
         Task.Run<IReadOnlyList<string>>(() =>
@@ -57,7 +57,6 @@ public sealed partial class PdfTablesConverter : IConverter
             var book = Build(document);
             if (book.Sheets.Count == 0)
                 throw new ConversionRefusedException("error.pdf_no_tables");
-            // As the spreadsheet engine writes: CSV gets one file per sheet.
             var outputs = SpreadsheetConverter.Write(book, step);
             progress?.Report(1);
             return outputs;

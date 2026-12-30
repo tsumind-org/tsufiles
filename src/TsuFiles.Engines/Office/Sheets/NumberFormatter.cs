@@ -1,7 +1,7 @@
-// Excel number formats → the text a cell shows, shared by the XLSX, XLS and ODS readers so a value looks the same
+// Excel number formats → the text a cell shows, shared by the XLSX and XLS readers so a value looks the same
 // whichever file it came from. Formatting is done by ExcelNumberFormat (MIT); dates are Excel serial days.
 //
-// Cell text is kept with the invariant separators ("2,370.5"), as CSV and other machine-read outputs need; what a
+// Cell text is kept with the invariant separators ("2,370.5"); what a
 // person reads (a sheet on a PDF page) goes through Vietnamese separators ("2.370,5"), as Excel prints on a vi-VN
 // Windows: in a format code "," and "." stand for the regional separators (ADR-0013).
 

@@ -1,5 +1,5 @@
-// Builds small .xlsx and .pptx files for tests, so the built-in spreadsheet and presentation readers can be tested
-// without sample documents (see DocxBuilder for .docx).
+// Builds small .xlsx files for tests, so the built-in spreadsheet reader can be tested without sample documents (see
+// DocxBuilder for .docx).
 
 using System.Globalization;
 using System.IO.Compression;
@@ -8,7 +8,7 @@ using System.Text;
 
 namespace TsuFiles.Engines.Tests;
 
-/// <summary>Writes the parts of an OPC package (the zip format of DOCX, XLSX and PPTX).</summary>
+/// <summary>Writes the parts of an OPC package (the zip format of DOCX and XLSX).</summary>
 internal static class OpcWriter
 {
     public const string Declaration = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>";
@@ -130,166 +130,6 @@ internal sealed class XlsxBuilder
                 .Append(("xl/sharedStrings.xml", "spreadsheetml.sharedStrings"))
                 .Append(("xl/styles.xml", "spreadsheetml.styles")));
         OpcWriter.Save(path, parts, new Dictionary<string, byte[]>());
-        return path;
-    }
-}
-
-/// <summary>
-/// A 16:9 presentation with one master (title / body placeholders, centred title style, bullet body style and a
-/// decorative bar), one layout and a theme; slides are added as p:spTree content.
-/// </summary>
-internal sealed class PptxBuilder
-{
-    public const string Namespaces =
-        "xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" " +
-        "xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" " +
-        "xmlns:p=\"http://schemas.openxmlformats.org/presentationml/2006/main\"";
-
-    public const long Width = 12192000;
-    public const long Height = 6858000;
-
-    /// <summary>Colour of the master's decorative bar (theme accent2).</summary>
-    public const string BarColor = "#ED7D31";
-
-    private const string TreeStart = "<p:nvGrpSpPr><p:cNvPr id=\"1\" name=\"\"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/>";
-
-    private const string Master =
-        "<p:cSld><p:spTree>" + TreeStart +
-        "<p:sp><p:nvSpPr><p:cNvPr id=\"2\" name=\"Title\"/><p:cNvSpPr/><p:nvPr><p:ph type=\"title\"/></p:nvPr></p:nvSpPr>" +
-        "<p:spPr><a:xfrm><a:off x=\"838200\" y=\"365125\"/><a:ext cx=\"10515600\" cy=\"1325563\"/></a:xfrm></p:spPr><p:txBody><a:bodyPr anchor=\"ctr\"/><a:lstStyle/><a:p/></p:txBody></p:sp>" +
-        "<p:sp><p:nvSpPr><p:cNvPr id=\"3\" name=\"Body\"/><p:cNvSpPr/><p:nvPr><p:ph type=\"body\" idx=\"1\"/></p:nvPr></p:nvSpPr>" +
-        "<p:spPr><a:xfrm><a:off x=\"838200\" y=\"1825625\"/><a:ext cx=\"10515600\" cy=\"4351338\"/></a:xfrm></p:spPr><p:txBody><a:bodyPr/><a:lstStyle/><a:p/></p:txBody></p:sp>" +
-        "<p:sp><p:nvSpPr><p:cNvPr id=\"4\" name=\"Bar\"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>" +
-        "<p:spPr><a:xfrm><a:off x=\"0\" y=\"6705600\"/><a:ext cx=\"12192000\" cy=\"152400\"/></a:xfrm><a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom>" +
-        "<a:solidFill><a:schemeClr val=\"accent2\"/></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr></p:sp>" +
-        "</p:spTree></p:cSld>" +
-        "<p:clrMap bg1=\"lt1\" tx1=\"dk1\" bg2=\"lt2\" tx2=\"dk2\" accent1=\"accent1\" accent2=\"accent2\" accent3=\"accent3\" accent4=\"accent4\" accent5=\"accent5\" accent6=\"accent6\" hlink=\"hlink\" folHlink=\"folHlink\"/>" +
-        "<p:sldLayoutIdLst><p:sldLayoutId id=\"2147483649\" r:id=\"rId1\"/></p:sldLayoutIdLst>" +
-        "<p:txStyles>" +
-        "<p:titleStyle><a:lvl1pPr algn=\"ctr\"><a:buNone/><a:defRPr sz=\"4400\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mj-lt\"/><a:ea typeface=\"+mj-ea\"/></a:defRPr></a:lvl1pPr></p:titleStyle>" +
-        "<p:bodyStyle><a:lvl1pPr marL=\"228600\" indent=\"-228600\"><a:buChar char=\"•\"/><a:defRPr sz=\"2800\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill></a:defRPr></a:lvl1pPr>" +
-        "<a:lvl2pPr marL=\"685800\" indent=\"-228600\"><a:buChar char=\"–\"/><a:defRPr sz=\"2400\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill></a:defRPr></a:lvl2pPr></p:bodyStyle>" +
-        "<p:otherStyle><a:lvl1pPr><a:defRPr sz=\"1800\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill></a:defRPr></a:lvl1pPr></p:otherStyle>" +
-        "</p:txStyles>";
-
-    private const string Layout =
-        "<p:cSld name=\"Title and Content\"><p:spTree>" + TreeStart +
-        "<p:sp><p:nvSpPr><p:cNvPr id=\"2\" name=\"Title\"/><p:cNvSpPr/><p:nvPr><p:ph type=\"title\"/></p:nvPr></p:nvSpPr><p:spPr/><p:txBody><a:bodyPr/><a:lstStyle/><a:p/></p:txBody></p:sp>" +
-        "<p:sp><p:nvSpPr><p:cNvPr id=\"3\" name=\"Content\"/><p:cNvSpPr/><p:nvPr><p:ph idx=\"1\"/></p:nvPr></p:nvSpPr><p:spPr/><p:txBody><a:bodyPr/><a:lstStyle/><a:p/></p:txBody></p:sp>" +
-        "</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr>";
-
-    private const string Theme =
-        "<a:themeElements><a:clrScheme name=\"Office\">" +
-        "<a:dk1><a:sysClr val=\"windowText\" lastClr=\"000000\"/></a:dk1><a:lt1><a:sysClr val=\"window\" lastClr=\"FFFFFF\"/></a:lt1>" +
-        "<a:dk2><a:srgbClr val=\"44546A\"/></a:dk2><a:lt2><a:srgbClr val=\"E7E6E6\"/></a:lt2>" +
-        "<a:accent1><a:srgbClr val=\"4472C4\"/></a:accent1><a:accent2><a:srgbClr val=\"ED7D31\"/></a:accent2><a:accent3><a:srgbClr val=\"A5A5A5\"/></a:accent3>" +
-        "<a:accent4><a:srgbClr val=\"FFC000\"/></a:accent4><a:accent5><a:srgbClr val=\"5B9BD5\"/></a:accent5><a:accent6><a:srgbClr val=\"70AD47\"/></a:accent6>" +
-        "<a:hlink><a:srgbClr val=\"0563C1\"/></a:hlink><a:folHlink><a:srgbClr val=\"954F72\"/></a:folHlink></a:clrScheme>" +
-        "<a:fontScheme name=\"Office\"><a:majorFont><a:latin typeface=\"Calibri Light\"/><a:ea typeface=\"\"/><a:cs typeface=\"\"/><a:font script=\"Hang\" typeface=\"맑은 고딕\"/></a:majorFont>" +
-        "<a:minorFont><a:latin typeface=\"Calibri\"/><a:ea typeface=\"\"/><a:cs typeface=\"\"/><a:font script=\"Hang\" typeface=\"맑은 고딕\"/></a:minorFont></a:fontScheme>" +
-        "<a:fmtScheme name=\"Office\"><a:fillStyleLst/><a:lnStyleLst/><a:effectStyleLst/><a:bgFillStyleLst/></a:fmtScheme></a:themeElements>";
-
-    private readonly List<string> _slides = [];
-    private readonly List<byte[]> _images = [];
-    private int _nextId = 10;
-
-    /// <summary>Adds a PNG; every slide can refer to it by the returned relationship id.</summary>
-    public string Image(byte[] png)
-    {
-        _images.Add(png);
-        return $"rIdImg{_images.Count}";
-    }
-
-    /// <summary>
-    /// Adds a slide from p:spTree children; <paramref name="background"/> is an optional hex colour,
-    /// <paramref name="backgroundImage"/> an optional picture (relationship id from <see cref="Image"/>) as the background.
-    /// </summary>
-    public PptxBuilder Slide(string shapes, string? background = null, string? backgroundImage = null)
-    {
-        var bg = backgroundImage is not null
-            ? $"<p:bg><p:bgPr><a:blipFill dpi=\"0\" rotWithShape=\"1\"><a:blip r:embed=\"{backgroundImage}\"/><a:stretch><a:fillRect/></a:stretch></a:blipFill><a:effectLst/></p:bgPr></p:bg>"
-            : background is null ? "" : $"<p:bg><p:bgPr><a:solidFill><a:srgbClr val=\"{background.TrimStart('#')}\"/></a:solidFill><a:effectLst/></p:bgPr></p:bg>";
-        _slides.Add($"<p:sld {Namespaces}><p:cSld>{bg}<p:spTree>{TreeStart}{shapes}</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sld>");
-        return this;
-    }
-
-    /// <summary>The title placeholder (position and style come from the layout and master).</summary>
-    public string Title(string text) =>
-        $"<p:sp><p:nvSpPr><p:cNvPr id=\"{_nextId++}\" name=\"Title\"/><p:cNvSpPr/><p:nvPr><p:ph type=\"title\"/></p:nvPr></p:nvSpPr><p:spPr/>" +
-        $"<p:txBody><a:bodyPr/><a:lstStyle/>{Paragraph(text)}</p:txBody></p:sp>";
-
-    /// <summary>The content placeholder with one paragraph per item (level 0 or 1).</summary>
-    public string Body(params (string Text, int Level)[] items) =>
-        $"<p:sp><p:nvSpPr><p:cNvPr id=\"{_nextId++}\" name=\"Content\"/><p:cNvSpPr/><p:nvPr><p:ph idx=\"1\"/></p:nvPr></p:nvSpPr><p:spPr/>" +
-        $"<p:txBody><a:bodyPr/><a:lstStyle/>{string.Concat(items.Select(i => Paragraph(i.Text, i.Level > 0 ? $"<a:pPr lvl=\"{i.Level}\"/>" : "")))}</p:txBody></p:sp>";
-
-    /// <summary>An auto shape (rect, roundRect, ellipse, ...) with a solid fill and optional centred white text.</summary>
-    public string Shape(string geometry, long x, long y, long cx, long cy, string fill, string? text = null) =>
-        $"<p:sp><p:nvSpPr><p:cNvPr id=\"{_nextId++}\" name=\"Shape\"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>" +
-        $"<p:spPr>{Xfrm(x, y, cx, cy)}<a:prstGeom prst=\"{geometry}\"><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val=\"{fill.TrimStart('#')}\"/></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr>" +
-        (text is null ? "" : $"<p:txBody><a:bodyPr anchor=\"ctr\"/><a:lstStyle/>{Paragraph(text, "<a:pPr algn=\"ctr\"/>", "<a:rPr lang=\"ko-KR\" sz=\"2000\" b=\"1\"><a:solidFill><a:srgbClr val=\"FFFFFF\"/></a:solidFill></a:rPr>")}</p:txBody>") +
-        "</p:sp>";
-
-    public string Picture(string relationshipId, long x, long y, long cx, long cy) =>
-        $"<p:pic><p:nvPicPr><p:cNvPr id=\"{_nextId++}\" name=\"Picture\"/><p:cNvPicPr/><p:nvPr/></p:nvPicPr>" +
-        $"<p:blipFill><a:blip r:embed=\"{relationshipId}\"/><a:stretch><a:fillRect/></a:stretch></p:blipFill>" +
-        $"<p:spPr>{Xfrm(x, y, cx, cy)}<a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom></p:spPr></p:pic>";
-
-    /// <summary>A table with PowerPoint's default style: header row and banded rows.</summary>
-    public string Table(long x, long y, long columnWidth, long rowHeight, params string[][] rows) =>
-        $"<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id=\"{_nextId++}\" name=\"Table\"/><p:cNvGraphicFramePr/><p:nvPr/></p:nvGraphicFramePr>" +
-        $"<p:xfrm><a:off x=\"{x}\" y=\"{y}\"/><a:ext cx=\"{columnWidth * rows[0].Length}\" cy=\"{rowHeight * rows.Length}\"/></p:xfrm>" +
-        "<a:graphic><a:graphicData uri=\"http://schemas.openxmlformats.org/drawingml/2006/table\"><a:tbl>" +
-        "<a:tblPr firstRow=\"1\" bandRow=\"1\"><a:tableStyleId>{5C22544A-7EE6-4342-B048-85BDC9FD1C3A}</a:tableStyleId></a:tblPr>" +
-        $"<a:tblGrid>{string.Concat(rows[0].Select(_ => $"<a:gridCol w=\"{columnWidth}\"/>"))}</a:tblGrid>" +
-        string.Concat(rows.Select(row => $"<a:tr h=\"{rowHeight}\">" +
-            string.Concat(row.Select(cell => $"<a:tc><a:txBody><a:bodyPr/><a:lstStyle/>{Paragraph(cell)}</a:txBody><a:tcPr/></a:tc>")) + "</a:tr>")) +
-        "</a:tbl></a:graphicData></a:graphic></p:graphicFrame>";
-
-    /// <summary>A group whose child coordinates are scaled by <paramref name="scale"/> into the slide.</summary>
-    public string Group(long x, long y, long cx, long cy, double scale, string children) =>
-        $"<p:grpSp><p:nvGrpSpPr><p:cNvPr id=\"{_nextId++}\" name=\"Group\"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>" +
-        $"<p:grpSpPr><a:xfrm><a:off x=\"{x}\" y=\"{y}\"/><a:ext cx=\"{cx}\" cy=\"{cy}\"/><a:chOff x=\"0\" y=\"0\"/><a:chExt cx=\"{(long)(cx / scale)}\" cy=\"{(long)(cy / scale)}\"/></a:xfrm></p:grpSpPr>" +
-        children + "</p:grpSp>";
-
-    private static string Xfrm(long x, long y, long cx, long cy) => $"<a:xfrm><a:off x=\"{x}\" y=\"{y}\"/><a:ext cx=\"{cx}\" cy=\"{cy}\"/></a:xfrm>";
-
-    private static string Paragraph(string text, string pPr = "", string rPr = "<a:rPr lang=\"ko-KR\"/>") =>
-        $"<a:p>{pPr}<a:r>{rPr}<a:t>{OpcWriter.Escape(text)}</a:t></a:r></a:p>";
-
-    public string Save(string path)
-    {
-        var presentationRels = new List<(string, string, string)> { ("rId1", "slideMaster", "slideMasters/slideMaster1.xml"), ("rId2", "theme", "theme/theme1.xml") };
-        presentationRels.AddRange(_slides.Select((_, i) => ($"rId{i + 10}", "slide", $"slides/slide{i + 1}.xml")));
-        var slideRels = new List<(string, string, string)> { ("rId1", "slideLayout", "../slideLayouts/slideLayout1.xml") };
-        slideRels.AddRange(_images.Select((_, i) => ($"rIdImg{i + 1}", "image", $"../media/image{i + 1}.png")));
-
-        var parts = new Dictionary<string, string>
-        {
-            ["_rels/.rels"] = OpcWriter.Relationships([("rId1", "officeDocument", "ppt/presentation.xml")]),
-            ["ppt/presentation.xml"] = $"<p:presentation {Namespaces}>" +
-                                       "<p:sldMasterIdLst><p:sldMasterId id=\"2147483648\" r:id=\"rId1\"/></p:sldMasterIdLst>" +
-                                       $"<p:sldIdLst>{string.Concat(_slides.Select((_, i) => $"<p:sldId id=\"{256 + i}\" r:id=\"rId{i + 10}\"/>"))}</p:sldIdLst>" +
-                                       $"<p:sldSz cx=\"{Width}\" cy=\"{Height}\"/><p:notesSz cx=\"6858000\" cy=\"9144000\"/></p:presentation>",
-            ["ppt/_rels/presentation.xml.rels"] = OpcWriter.Relationships(presentationRels),
-            ["ppt/slideMasters/slideMaster1.xml"] = $"<p:sldMaster {Namespaces}>{Master}</p:sldMaster>",
-            ["ppt/slideMasters/_rels/slideMaster1.xml.rels"] = OpcWriter.Relationships([("rId1", "slideLayout", "../slideLayouts/slideLayout1.xml"), ("rId2", "theme", "../theme/theme1.xml")]),
-            ["ppt/slideLayouts/slideLayout1.xml"] = $"<p:sldLayout {Namespaces}>{Layout}</p:sldLayout>",
-            ["ppt/slideLayouts/_rels/slideLayout1.xml.rels"] = OpcWriter.Relationships([("rId1", "slideMaster", "../slideMasters/slideMaster1.xml")]),
-            ["ppt/theme/theme1.xml"] = $"<a:theme {Namespaces} name=\"Office\">{Theme}</a:theme>",
-        };
-        for (var i = 0; i < _slides.Count; i++)
-        {
-            parts[$"ppt/slides/slide{i + 1}.xml"] = _slides[i];
-            parts[$"ppt/slides/_rels/slide{i + 1}.xml.rels"] = OpcWriter.Relationships(slideRels);
-        }
-        parts["[Content_Types].xml"] = OpcWriter.ContentTypes(
-            _slides.Select((_, i) => ($"ppt/slides/slide{i + 1}.xml", "presentationml.slide"))
-                .Append(("ppt/presentation.xml", "presentationml.presentation.main"))
-                .Append(("ppt/slideMasters/slideMaster1.xml", "presentationml.slideMaster"))
-                .Append(("ppt/slideLayouts/slideLayout1.xml", "presentationml.slideLayout"))
-                .Append(("ppt/theme/theme1.xml", "theme")));
-        OpcWriter.Save(path, parts, _images.Select((png, i) => ($"ppt/media/image{i + 1}.png", png)).ToDictionary(p => p.Item1, p => p.png));
         return path;
     }
 }

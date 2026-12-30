@@ -225,8 +225,7 @@ internal class HText(string text, HCharFormat format) : HInline
 }
 
 /// <summary>
-/// An equation (from Word math): a 한글 equation object in HWPX. It is text too, its linear form ("(a)/(b)", "x^2"),
-/// which the writers without equations (HTML, EPUB, Markdown, plain text) write instead.
+/// An equation (from Word math): a 한글 equation object in HWPX. It is text too, its linear form ("(a)/(b)", "x^2").
 /// </summary>
 internal sealed class HEquation(MathNode math, HCharFormat format) : HText(EquationScript.Linear(math), format)
 {

@@ -1,5 +1,4 @@
-// In-memory spreadsheet between the readers (XLSX, XLS, ODS, CSV/TSV) and the writers (XLSX, ODS, CSV/TSV, HWPX
-// tables). Cells hold the text as the spreadsheet shows it (numbers and dates already formatted) plus, for numbers,
+// In-memory spreadsheet between the readers (XLSX, XLS) and the writers (XLSX, HWPX tables). Cells hold the text as the spreadsheet shows it (numbers and dates already formatted) plus, for numbers,
 // the value and its number format, so spreadsheet → spreadsheet conversions keep real numbers.
 
 namespace TsuFiles.Engines.Office.Sheets;
@@ -64,7 +63,7 @@ internal sealed class Worksheet(string name)
 
     /// <summary>
     /// Page Setup → Sheet → Gridlines: whether the grid prints where cells have no border; null when the file has no
-    /// print settings (CSV, TSV), whose tables then get a light grid to be readable.
+    /// print settings, whose tables then get a light grid to be readable.
     /// </summary>
     public bool? PrintGridLines { get; set; }
 

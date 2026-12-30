@@ -5,11 +5,9 @@
 // characters of such text back in their logical order (PdfDocumentReader.ComplexText).
 //
 // FindInFile scans a document's text cheaply, without reading it into the document model: the content parts of an
-// Office Open XML / OWPML / OpenDocument / EPUB package as they are (markup is ASCII, so any match is text), a text
-// file decoded like the plain text reader does (character references of HTML and RTF included). Two kinds of text show
-// outside those parts, and looking for them costs little because few files have them: the text of an Excel number format
-// (#,##0 "ریال", read from the cells that use it, since Excel also keeps formats nobody uses) and the text boxes of a
-// PowerPoint master or layout (placeholders there are prompts, which are never drawn).
+// Office Open XML package as they are (markup is ASCII, so any match is text). The text of an Excel number format
+// (#,##0 "ریال") shows outside those parts; it is read from the cells that use it, since Excel also keeps formats
+// nobody uses.
 //
 // The same scan also finds text rhwp has no widths for: its width tables cover only ASCII and Latin-1, general
 // punctuation, math, the CJK forms and Hangul (rhwp#8143), so a letter of any other script — Polish, Turkish,
@@ -305,13 +303,13 @@ internal static partial class ComplexScripts
     /// The first script that needs shaping in the text of a document, or null (also for files that can't be read
     /// here: the conversion then reports what is wrong with them).
     /// </summary>
-    /// <param name="format">Format id of the file (docx, txt, hwpx, ...).</param>
+    /// <param name="format">Format id of the file (docx, xlsx, xls).</param>
     public static string? FindInFile(string path, string format) => FindInFile(path, format, Shaping, Blocks[0].Start);
 
     /// <summary>
     /// The first script in the text of a document that rhwp draws but cannot measure (rhwp#8143), or null.
     /// </summary>
-    /// <param name="format">Format id of the file (docx, txt, hwpx, ...).</param>
+    /// <param name="format">Format id of the file (docx, xlsx, xls).</param>
     public static string? FindUnmeasuredInFile(string path, string format) => FindBothInFile(path, format).Unmeasured;
 
     /// <summary>
@@ -321,7 +319,7 @@ internal static partial class ComplexScripts
     /// renderer for Korean documents, keeps them. An extended Latin letter or combining mark counts next to any letter
     /// (Polish, Vietnamese words); a letter of another script only next to one of the same script (Отчёт, Αναφορά).
     /// </summary>
-    /// <param name="format">Format id of the file (docx, txt, hwpx, ...).</param>
+    /// <param name="format">Format id of the file (docx, xlsx, xls).</param>
     public static (string? Shaping, string? Unmeasured) FindBothInFile(string path, string format)
     {
         string? unmeasured = null;
@@ -357,11 +355,9 @@ internal static partial class ComplexScripts
             if (IsZip(path))
                 return FindInPackage(path, format, classifier, skipBelow);
             // Excel 97–2003 is binary: its cells, as the built-in reader reads them (issue #345).
-            if (format is "xls" or "xlt")
+            if (format is "xls")
                 return FindInCells(XlsReader.Read(path), classifier, skipBelow);
-            return format is "txt" or "md" or "html" or "csv" or "tsv" or "rtf"
-                ? FindInText(path, classifier, skipBelow)
-                : null; // binary formats (HWP, DOC, ...): left to the engines
+            return null; // DOC: left to the engines
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or FormatException or XmlException
                                        or ConversionRefusedException)
@@ -382,28 +378,6 @@ internal static partial class ComplexScripts
         return stream.ReadAtLeast(head, 4, throwOnEndOfStream: false) == 4 && head is [0x50, 0x4B, 0x03, 0x04];
     }
 
-    /// <summary>Text files are read whole (as the readers do), up to this size; a larger one is scanned in its first part.</summary>
-    private const int MaxTextBytes = 64 * 1024 * 1024;
-
-    private static string? FindInText(string path, Classifier classifier, int skipBelow)
-    {
-        byte[] bytes;
-        using (var stream = File.OpenRead(path))
-        {
-            bytes = new byte[(int)Math.Min(stream.Length, MaxTextBytes)];
-            stream.ReadExactly(bytes);
-        }
-        return FindInString(DocumentReaders.DecodeText(bytes), classifier, skipBelow);
-    }
-
-    private static string? FindInString(string text, Classifier classifier, int skipBelow)
-    {
-        if (Find(text, classifier, skipBelow) is { } script)
-            return script;
-        // &#2693; / &#x0A85; in HTML and XML, ⚓? in RTF.
-        return FindReferences(text, CharacterReference(), classifier);
-    }
-
     private static string? FindReferences(string text, Regex references, Classifier classifier)
     {
         foreach (Match match in references.Matches(text))
@@ -411,18 +385,13 @@ internal static partial class ComplexScripts
             var value = match.Groups["hex"].Success
                 ? int.Parse(match.Groups["hex"].ValueSpan, System.Globalization.NumberStyles.HexNumber, null)
                 : int.Parse(match.Groups["dec"].ValueSpan, System.Globalization.CultureInfo.InvariantCulture);
-            if (value < 0)
-                value += 0x10000; // RTF writes code points above 32767 as negative numbers
             if (value is < 0 or > 0x10FFFF)
-                continue; // a reference can name a value outside Unicode (&#1114112;, \u-99999): it is no script
+                continue; // a reference can name a value outside Unicode (&#1114112;): it is no script
             if (classifier(value, Unknown, Unknown) is { } referenced)
                 return referenced;
         }
         return null;
     }
-
-    [GeneratedRegex(@"&#(?:[xX](?<hex>[0-9a-fA-F]{1,6})|(?<dec>[0-9]{1,7}));|\\u(?<dec>-?[0-9]{1,5})", RegexOptions.CultureInvariant)]
-    private static partial Regex CharacterReference();
 
     [GeneratedRegex(@"&#(?:[xX](?<hex>[0-9a-fA-F]{1,6})|(?<dec>[0-9]{1,7}));", RegexOptions.CultureInvariant)]
     private static partial Regex XmlCharacterReference();
@@ -435,16 +404,11 @@ internal static partial class ComplexScripts
             && name.IndexOf('/', folder.Length) < 0;
         return format switch
         {
-            "docx" or "docm" or "dotx" or "dotm" => Xml("word/", "document") || Xml("word/", "header") || Xml("word/", "footer")
+            "docx" => Xml("word/", "document") || Xml("word/", "header") || Xml("word/", "footer")
                                                      || Xml("word/", "footnotes") || Xml("word/", "endnotes"),
-            "pptx" or "pptm" or "potx" or "potm" or "ppsx" => Xml("ppt/slides/", "slide"),
-            "xlsx" or "xlsm" or "xltx" => Xml("xl/", "sharedStrings") || Xml("xl/worksheets/", "sheet"),
+            "xlsx" => Xml("xl/", "sharedStrings") || Xml("xl/worksheets/", "sheet"),
             "hwpx" => Xml("Contents/", "section"),
-            "odt" or "ods" or "odp" => name.Equals("content.xml", StringComparison.OrdinalIgnoreCase),
-            // EPUB, ...: the chapters.
-            _ => !name.StartsWith("META-INF/", StringComparison.OrdinalIgnoreCase)
-                 && (name.EndsWith(".xhtml", StringComparison.OrdinalIgnoreCase) || name.EndsWith(".html", StringComparison.OrdinalIgnoreCase)
-                     || name.EndsWith(".htm", StringComparison.OrdinalIgnoreCase) || name.EndsWith(".txt", StringComparison.OrdinalIgnoreCase)),
+            _ => false,
         };
     }
 
@@ -476,12 +440,7 @@ internal static partial class ComplexScripts
                     return referenced;
             }
         }
-        return format switch
-        {
-            "xlsx" or "xlsm" or "xltx" when NumberFormatsHaveLetters(zip) => FindInCells(XlsxReader.Read(path), classifier, skipBelow),
-            "pptx" or "pptm" or "potx" or "potm" or "ppsx" => FindInDecorations(zip, classifier, skipBelow),
-            _ => null,
-        };
+        return format == "xlsx" && NumberFormatsHaveLetters(zip) ? FindInCells(XlsxReader.Read(path), classifier, skipBelow) : null;
     }
 
     /// <summary>Whether a number format of the workbook has letters that need shaping or that rhwp has no widths for.</summary>
@@ -491,25 +450,5 @@ internal static partial class ComplexScripts
             return false;
         return BoundedXml.Part(styles).Descendants().Attributes("formatCode")
             .Any(code => Find(code.Value, (codePoint, _, _) => ScriptOf(codePoint) ?? UnmeasuredScriptOf(codePoint), 0x0100) is not null);
-    }
-
-    /// <summary>The first answer of <paramref name="classifier"/> in the text boxes of a presentation's masters and layouts.</summary>
-    private static string? FindInDecorations(ZipArchive zip, Classifier classifier, int skipBelow)
-    {
-        var parts = new BoundedXml();
-        foreach (var entry in zip.Entries)
-        {
-            if (!(entry.FullName.StartsWith("ppt/slideMasters/", StringComparison.OrdinalIgnoreCase) || entry.FullName.StartsWith("ppt/slideLayouts/", StringComparison.OrdinalIgnoreCase))
-                || !entry.FullName.EndsWith(".xml", StringComparison.OrdinalIgnoreCase))
-                continue;
-            var boxes = parts.Load(entry).Descendants().Where(e => e.Name.LocalName == "sp")
-                .Where(shape => !shape.Descendants().Any(e => e.Name.LocalName == "ph"));
-            foreach (var text in boxes.SelectMany(shape => shape.Descendants()).Where(e => e.Name.LocalName == "t"))
-            {
-                if (Find(text.Value, classifier, skipBelow) is { } script)
-                    return script;
-            }
-        }
-        return null;
     }
 }

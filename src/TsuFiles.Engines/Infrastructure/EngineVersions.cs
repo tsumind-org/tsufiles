@@ -8,7 +8,7 @@ namespace TsuFiles.Engines.Infrastructure;
 /// <summary>Builds the version text an engine reports in its <see cref="TsuFiles.Core.Conversion.EngineStatus"/>.</summary>
 public static class EngineVersions
 {
-    /// <summary>"Markdig 1.4.0": the product name and version of the library that contains <paramref name="type"/>.</summary>
+    /// <summary>"PdfPig 0.1.16": the product name and version of the library that contains <paramref name="type"/>.</summary>
     public static string Library(string name, Type type) => $"{name} {Of(type.Assembly)}";
 
     /// <summary>"TsuFiles 1.1.0" - for engines written as part of TsuFiles.</summary>

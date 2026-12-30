@@ -95,10 +95,8 @@ public sealed class HistoryEntry
                 // A source left as it was ("Only if smaller" with "Replace the original") is the user's file, not a result.
                 if (!file.OriginalInTrash && string.Equals(Path.GetFullPath(output), Path.GetFullPath(file.SourcePath), Platform.FileSystemPaths.Comparison))
                     continue;
-                // An output folder, or a document whose pictures Pandoc wrote into "<name>_files" beside it
-                // (not one of the outputs): Undo only moves files, so the whole job gets none rather than half of it.
-                if (!File.Exists(output)
-                    || Directory.Exists(Path.Combine(Path.GetDirectoryName(output)!, Path.GetFileNameWithoutExtension(output) + "_files")))
+                // An output folder: Undo only moves files, so the whole job gets none rather than half of it.
+                if (!File.Exists(output))
                     return [];
                 if (!seen.Add(output))
                     continue;

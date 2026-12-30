@@ -740,8 +740,7 @@ public class PdfSignedLetterTests(EngineFixture fx) : IClassFixture<EngineFixtur
         }
 
         var before = GC.GetAllocatedBytesForCurrentThread();
-        Read(path);
-        Assert.Contains("officers", PdfDocumentReader.PlainText(PdfDocumentReader.ReadText(path)), StringComparison.Ordinal);
+        Assert.Contains("officers", HDocumentWalker.AllText(Read(path)), StringComparison.Ordinal);
         Assert.InRange(GC.GetAllocatedBytesForCurrentThread() - before, 0, 200L << 20);
     }
 

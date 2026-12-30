@@ -143,7 +143,7 @@ public class LibreOfficeProfileTests(EngineFixture fx) : IClassFixture<EngineFix
         var folder = fx.NewFolder();
         // A Basic module bound to the document's open event: it would write a file if it ran.
         var marker = Path.Combine(folder, "ran.txt");
-        var odt = Path.Combine(folder, "macro.odt");
+        var odt = Path.Combine(folder, "macro.docx"); // An OpenDocument text renamed: LibreOffice goes by the content.
         using (var zip = ZipFile.Open(odt, ZipArchiveMode.Create))
         {
             Entry(zip, "mimetype", "application/vnd.oasis.opendocument.text", CompressionLevel.NoCompression);
@@ -186,7 +186,7 @@ public class LibreOfficeProfileTests(EngineFixture fx) : IClassFixture<EngineFix
                 """);
         }
 
-        var (pdf, notice) = await ConvertAsync(odt, "odt", "pdf");
+        var (pdf, notice) = await ConvertAsync(odt, "docx", "pdf");
 
         using (var document = PdfDocument.Open(pdf))
             Assert.Contains("Hello macro", document.GetPage(1).Text);
@@ -266,37 +266,6 @@ public class LibreOfficeProfileTests(EngineFixture fx) : IClassFixture<EngineFix
     }
 
     [Fact]
-    public async Task OpenDocument_with_a_dde_link_and_linked_picture_converts_without_connecting()
-    {
-        SkipUnlessInstalled();
-        using var listener = new Listener();
-        var url = $"http://127.0.0.1:{listener.Port}";
-        var fodt = Path.Combine(fx.NewFolder(), "links.fodt");
-        await File.WriteAllTextAsync(fodt, $"""
-            <?xml version="1.0" encoding="UTF-8"?>
-            <office:document xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0"
-              xmlns:draw="urn:oasis:names:tc:opendocument:xmlns:drawing:1.0" xmlns:svg="urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0"
-              xmlns:xlink="http://www.w3.org/1999/xlink" office:version="1.3" office:mimetype="application/vnd.oasis.opendocument.text">
-            <office:body><office:text>
-            <text:dde-connection-decls>
-            <text:dde-connection-decl office:name="Data" office:dde-application="soffice" office:dde-topic="{url}/data.ods" office:dde-item="Sheet1.A1" office:automatic-update="true"/>
-            </text:dde-connection-decls>
-            <text:p>Hello DDE</text:p>
-            <text:p><text:dde-connection text:connection-name="Data">cached value</text:dde-connection></text:p>
-            <text:p><draw:frame draw:name="Picture" text:anchor-type="as-char" svg:width="2cm" svg:height="2cm">
-            <draw:image xlink:href="{url}/picture.png" xlink:type="simple" xlink:show="embed" xlink:actuate="onLoad"/></draw:frame></text:p>
-            <text:section text:name="Included"><text:section-source xlink:href="{url}/section.odt" xlink:type="simple"/><text:p>cached section</text:p></text:section>
-            </office:text></office:body></office:document>
-            """, TestContext.Current.CancellationToken);
-
-        var (pdf, _) = await ConvertAsync(fodt, "fodt", "pdf");
-
-        using (var document = PdfDocument.Open(pdf))
-            Assert.Contains("Hello DDE", document.GetPage(1).Text);
-        Assert.Equal(0, listener.Connections());
-    }
-
-    [Fact]
     public async Task Linked_pictures_outside_the_document_stay_out_of_the_result()
     {
         SkipUnlessInstalled();
@@ -342,7 +311,7 @@ public class LibreOfficeProfileTests(EngineFixture fx) : IClassFixture<EngineFix
         }
 
         // OpenDocument: a package whose pictures lie outside it.
-        var odt = Path.Combine(folder, "pictures.odt");
+        var odt = Path.Combine(folder, "pictures-odt.docx");
         using (var zip = ZipFile.Open(odt, ZipArchiveMode.Create))
         {
             Entry(zip, "mimetype", "application/vnd.oasis.opendocument.text", CompressionLevel.NoCompression);
@@ -366,45 +335,18 @@ public class LibreOfficeProfileTests(EngineFixture fx) : IClassFixture<EngineFix
         }
 
         // RTF: LibreOffice's RTF reader loads an INCLUDEPICTURE field's file by itself, whatever the profile says.
-        var rtf = Path.Combine(folder, "pictures.rtf");
+        var rtf = Path.Combine(folder, "pictures-rtf.doc");
         var escaped = secret.Replace(@"\", @"\\");
         await File.WriteAllTextAsync(rtf, @"{\rtf1\ansi Hello pictures\par {\field{\*\fldinst INCLUDEPICTURE """ + escaped + @""" \\d}{\fldrslt }}\par}",
             Encoding.ASCII, TestContext.Current.CancellationToken);
 
-        // HTML: pictures beside the page's folder.
-        var html = Path.Combine(folder, "pictures.html");
-        await File.WriteAllTextAsync(html, $"""<html><body><p>Hello pictures</p><img src="../outside/secret.png" width="64" height="64"><img src="{secretUrl}"></body></html>""",
-            TestContext.Current.CancellationToken);
-
-        foreach (var (input, from) in new[] { (docx, "docx"), (odt, "odt"), (rtf, "rtf"), (html, "html") })
+        foreach (var (input, from) in new[] { (docx, "docx"), (odt, "docx"), (rtf, "doc") })
         {
             var (pdf, _) = await ConvertAsync(input, from, "pdf");
             using var document = PdfDocument.Open(pdf);
             Assert.Contains("Hello pictures", document.GetPage(1).Text);
             Assert.True(document.GetPages().All(p => !p.GetImages().Any()), $"{from}: the picture outside the document is in the result");
         }
-    }
-
-    [Fact]
-    public async Task A_picture_inside_the_page_folder_is_in_the_result_and_one_outside_is_not()
-    {
-        SkipUnlessInstalled();
-        var root = fx.NewFolder();
-        var folder = Directory.CreateDirectory(Path.Combine(root, "page")).FullName;
-        var outside = Directory.CreateDirectory(Path.Combine(root, "outside")).FullName;
-        using (var image = new MagickImage(MagickColors.Red, 64, 64))
-        {
-            image.Write(Path.Combine(folder, "beside.png"));
-            image.Write(Path.Combine(outside, "secret.png"));
-        }
-        var html = Path.Combine(folder, "pictures.html");
-        await File.WriteAllTextAsync(html, """<html><body><p>Hello pictures</p><img src="beside.png" width="64" height="64"><img src="../outside/secret.png" width="64" height="64"></body></html>""",
-            TestContext.Current.CancellationToken);
-
-        var (pdf, _) = await ConvertAsync(html, "html", "pdf");
-
-        using var document = PdfDocument.Open(pdf);
-        Assert.Single(document.GetPages().SelectMany(p => p.GetImages()));
     }
 
     private static string LinkedPicture(string relationship, int id) => $"""

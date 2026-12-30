@@ -1,6 +1,5 @@
 // General punctuation in the copy rhwp renders: drawn with the Latin font as Word does, "…" at its real width.
 
-using System.Text;
 using System.Xml.Linq;
 using TsuFiles.Engines.Hwp;
 using TsuFiles.Engines.Hwp.Hwpx;
@@ -16,7 +15,7 @@ public class RhwpLatinPunctuationTests(EngineFixture fx) : IClassFixture<EngineF
     private (XDocument Header, XDocument Section) Document(string text, string latin)
     {
         var hwpx = Path.Combine(fx.NewFolder(), "out.hwpx");
-        HwpxWriter.Write(DocumentReaders.TextDocument(Encoding.UTF8.GetBytes(text)), hwpx);
+        HwpxWriter.Write(HDocumentWalker.FromLines(text), hwpx);
         var header = Xml(hwpx, "Contents/header.xml").Document!;
         foreach (var fontface in header.Descendants(Hh + "fontface"))
             foreach (var font in fontface.Elements(Hh + "font"))

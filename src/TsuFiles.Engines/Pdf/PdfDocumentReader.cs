@@ -16,7 +16,7 @@
 // positions, and a line that ends early although the next line's first word would have fitted (an address) keeps its
 // line break.
 //
-// Tables drawn with lines become tables (PdfDocumentReader.Tables). For documents (ReadLayout: DOCX, HWPX, ODT),
+// Tables drawn with lines become tables (PdfDocumentReader.Tables). With the layout (ReadLayout),
 // blocks of text side by side without rules become tables without borders (PdfDocumentReader.LayoutTables: the heading
 // and signature block of administrative documents) and the annotation layer (digital signatures, seals, filled form
 // fields) floats in front of the text as pictures with transparency (PdfDocumentReader.Annotations). Not converted:
@@ -113,46 +113,39 @@ internal sealed partial class PdfDocumentReader
 
     private readonly string _path;
     private readonly string _mediaFolder;
-    private readonly bool _textOnly;
     private readonly bool _ocrLayer;
     private readonly bool _layout;
     private byte[]? _pdfBytes;
     private int _pictures;
 
-    private PdfDocumentReader(string path, string mediaFolder, bool textOnly, bool ocrLayer = false, bool layout = false)
+    private PdfDocumentReader(string path, string mediaFolder, bool ocrLayer = false, bool layout = false)
     {
-        _layout = layout && !textOnly;
+        _layout = layout;
         _path = path;
         _mediaFolder = mediaFolder;
-        _textOnly = textOnly;
         _ocrLayer = ocrLayer;
     }
 
     /// <summary>Reads <paramref name="path"/> with pictures (extracted into <paramref name="mediaFolder"/>) and scans.</summary>
-    public static HDocument Read(string path, string mediaFolder) => new PdfDocumentReader(path, mediaFolder, textOnly: false).ReadDocument();
+    public static HDocument Read(string path, string mediaFolder) => new PdfDocumentReader(path, mediaFolder).ReadDocument();
 
     /// <summary>
-    /// Like <see cref="Read"/>, for documents laid out like the PDF (DOCX, HWPX, ODT): blocks of text side by side
+    /// Like <see cref="Read"/>, for documents laid out like the PDF (DOCX, HWPX): blocks of text side by side
     /// become tables without borders, and the annotation layer (digital signatures, seals) floats in front of the text.
     /// </summary>
     public static HDocument ReadLayout(string path, string mediaFolder) =>
-        new PdfDocumentReader(path, mediaFolder, textOnly: false, layout: true).ReadDocument();
+        new PdfDocumentReader(path, mediaFolder, layout: true).ReadDocument();
 
     /// <summary>
     /// Like <see cref="Read"/>, but the invisible text of a scan (its OCR layer, PdfOptions.Ocr) is the page's text:
     /// the words become paragraphs and the scan under them is left out.
     /// </summary>
     /// <remarks>
-    /// With <paramref name="layout"/> (documents: DOCX, ODT, HWPX) a recognized scan's tables, seals and signatures and its
+    /// With <paramref name="layout"/> (documents: DOCX, HWPX) a recognized scan's tables, seals and signatures and its
     /// words' size and weight are read from its pixels as well (PdfDocumentReader.ScanLayout).
     /// </remarks>
     public static HDocument ReadWithOcrLayer(string path, string mediaFolder, bool layout = false) =>
-        new PdfDocumentReader(path, mediaFolder, textOnly: false, ocrLayer: true, layout: layout).ReadDocument();
-
-    /// <summary>
-    /// Reads only the text, including invisible text (the OCR layer of scanned PDFs); pictures and scans are left out.
-    /// </summary>
-    public static HDocument ReadText(string path) => new PdfDocumentReader(path, "", textOnly: true).ReadDocument();
+        new PdfDocumentReader(path, mediaFolder, ocrLayer: true, layout: layout).ReadDocument();
 
     // ───────────────────────── Model of a page ─────────────────────────
 
@@ -316,7 +309,7 @@ internal sealed partial class PdfDocumentReader
             {
                 // Recognized words (an OCR layer) get their marks put right from the whole document first.
                 IEnumerable<Page> all = pdf.GetPages();
-                if (_ocrLayer || _textOnly)
+                if (_ocrLayer)
                 {
                     all = all.ToList();
                     ReadRecognizedWords((List<Page>)all);
@@ -352,38 +345,6 @@ internal sealed partial class PdfDocumentReader
     internal static InvalidOperationException PasswordProtected() =>
         new("The PDF is password-protected. Open it with its password and save a copy without one, then convert that copy.");
 
-    /// <summary>
-    /// The text of each page in <paramref name="pages"/> (zero-based), read like <see cref="ReadText"/> (reading order,
-    /// invisible OCR text included) but page by page, with running heads and page numbers kept: "" for a page without
-    /// text. Paragraphs are separated by an empty line, lines end with CR LF.
-    /// </summary>
-    public static IReadOnlyList<string> PageTexts(string path, IReadOnlyList<int> pages, CancellationToken cancellationToken = default)
-    {
-        var reader = new PdfDocumentReader(path, "", textOnly: true);
-        try
-        {
-            using var pdf = PdfDocument.Open(path, new ParsingOptions { UseLenientParsing = true, SkipMissingFonts = true });
-            var texts = new List<string>(pages.Count);
-            foreach (var index in pages)
-            {
-                cancellationToken.ThrowIfCancellationRequested();
-                var page = reader.ReadPage(pdf.GetPage(index + 1));
-                if (page.Scanned)
-                {
-                    texts.Add("");
-                    continue;
-                }
-                page.Items = MarkIndents(MarkJustifyEdge(ReadingOrder(page.Items)));
-                texts.Add(PlainText(reader.Build([page], null)).TrimEnd());
-            }
-            return texts;
-        }
-        catch (PdfDocumentEncryptedException)
-        {
-            throw PasswordProtected();
-        }
-    }
-
     private PageContent ReadPage(Page page)
     {
         // PdfPig gives every position (letters, lines, pictures, links) on the page as it is shown: turned by its
@@ -399,9 +360,9 @@ internal sealed partial class PdfDocumentReader
             // /Rotate): the rendered page keeps everything.
             content.Scanned = true;
             // An editable document made from a scan leaves out the blank back of a sheet (only print showing through).
-            if (_layout && _ocrLayer && !_textOnly && IsBlankScan(page.Number - 1))
+            if (_layout && _ocrLayer && IsBlankScan(page.Number - 1))
                 content.Blank = true;
-            else if (!_textOnly)
+            else
                 content.ScanPath = RenderScan(page.Number - 1);
             return content;
         }
@@ -421,10 +382,9 @@ internal sealed partial class PdfDocumentReader
         if (_layout && _ocrLayer && words.Any(w => w.Recognized))
             (scanRules, marks, diagrams) = ReadScan(content, words);
 
-        // Plain text (TXT, page texts for slides) keeps table cells as paragraphs in reading order.
-        var tables = _textOnly ? [] : RuledTables(page.Paths, words, scanRules);
-        var pictures = _textOnly ? [] : Pictures(page, content).Concat(marks).Concat(diagrams).ToList();
-        // Documents (DOCX, HWPX, ODT): blocks of text side by side become tables without borders (found before tabbed
+        var tables = RuledTables(page.Paths, words, scanRules);
+        var pictures = Pictures(page, content).Concat(marks).Concat(diagrams).ToList();
+        // With the layout, blocks of text side by side become tables without borders (found before tabbed
         // rows are joined: "Nơi nhận:" and the signer's title are two blocks, not a row with a tab), and the annotation
         // layer (signatures, seals, the stamped number of a signed document) floats in front of the text.
         // Short rules standing alone: under a motto, a body's name or a title (a paragraph's rule), or under words (underlined).
@@ -449,8 +409,7 @@ internal sealed partial class PdfDocumentReader
         }
         content.Items.AddRange(tables.Select(t => new Item { Table = t }));
         // A picture in a table cell goes into that cell, the others stay pictures of the page.
-        if (!_textOnly)
-            content.Items.AddRange(PlacePictures(tables, pictures));
+        content.Items.AddRange(PlacePictures(tables, pictures));
         FloatMarks(content, tables, marks);
         return content;
     }
@@ -573,7 +532,7 @@ internal sealed partial class PdfDocumentReader
                 continue;
             // Invisible text is the OCR layer of a scan: part of the text, not of the page's look (unless OCR was asked for).
             var invisible = letters.All(l => l.RenderingMode == TextRenderingMode.Neither);
-            if (!_textOnly && !_ocrLayer && invisible)
+            if (!_ocrLayer && invisible)
                 continue;
             var lead = string.IsNullOrWhiteSpace(word.Lead.Value) ? letters[0] : word.Lead;
             var box = word.Box;
@@ -1706,26 +1665,4 @@ internal sealed partial class PdfDocumentReader
     }
 
     private static string? NullIfBlank(string? text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim();
-
-    /// <summary>Plain text of a document read by <see cref="ReadText"/>: paragraphs separated by an empty line.</summary>
-    public static string PlainText(HDocument document)
-    {
-        var sb = new StringBuilder();
-        foreach (var paragraph in document.Sections.SelectMany(s => s.Blocks).OfType<HParagraph>())
-        {
-            var text = string.Concat(paragraph.Inlines.SelectMany(i => i is HLink link ? link.Content : [i]).Select(i => i switch
-            {
-                HText t => t.Text,
-                HTab => "\t",
-                HLineBreak => "\r\n",
-                _ => "",
-            })).Trim();
-            if (text.Length == 0)
-                continue;
-            if (sb.Length > 0)
-                sb.Append("\r\n\r\n");
-            sb.Append(text);
-        }
-        return sb.Length == 0 ? "" : sb.Append("\r\n").ToString();
-    }
 }

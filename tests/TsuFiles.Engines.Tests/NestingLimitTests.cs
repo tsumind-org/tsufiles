@@ -9,7 +9,6 @@ using System.Text;
 using TsuFiles.Core.Conversion;
 using TsuFiles.Engines.Hwp.Hwpx;
 using TsuFiles.Engines.Hwp.Hwpx.Docx;
-using TsuFiles.Engines.Hwp.Hwpx.Pptx;
 using TsuFiles.Engines.Infrastructure;
 using static TsuFiles.Engines.Tests.DocxBuilder;
 
@@ -70,9 +69,6 @@ public class NestingLimitTests(EngineFixture fx) : IClassFixture<EngineFixture>
         var folder = fx.NewFolder();
         HwpxWriter.Write(document, Path.Combine(folder, "out.hwpx"));
         DocxWriter.Write(document, Path.Combine(folder, "out.docx"));
-        Assert.NotEmpty(XhtmlWriter.Write(document, new XhtmlOptions { ImageSource = _ => null }));
-        Assert.NotEmpty(MarkdownWriter.Write(document, _ => null));
-        Assert.NotEmpty(PlainTextWriter.Write(document));
         Assert.True(new FileInfo(Path.Combine(folder, "out.hwpx")).Length > 0);
         Assert.True(new FileInfo(Path.Combine(folder, "out.docx")).Length > 0);
     }
@@ -195,46 +191,6 @@ public class NestingLimitTests(EngineFixture fx) : IClassFixture<EngineFixture>
         WriteAll(document);
     }
 
-    // ───────────────────────── PPTX ─────────────────────────
-
-    /// <summary>Groups in groups, each holding a text box "level n" next to the group it contains.</summary>
-    private static string NestedGroups(PptxBuilder pptx, int levels)
-    {
-        var sb = new StringBuilder();
-        for (var i = 1; i <= levels; i++)
-        {
-            sb.Append($"<p:grpSp><p:nvGrpSpPr><p:cNvPr id=\"{100_000 + i}\" name=\"g\"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/>");
-            if (i % 100 == 1 || i == levels)
-                sb.Append(pptx.Shape("rect", 0, 0, 914400, 457200, "#336699", $"level {i}"));
-        }
-        return sb.Append(Repeat("</p:grpSp>", levels)).ToString();
-    }
-
-    [Fact]
-    public void Groups_nested_hundreds_deep_are_all_read()
-    {
-        var pptx = new PptxBuilder();
-        pptx.Slide(NestedGroups(pptx, 900));
-        var document = PptxReader.Read(pptx.Save(Path.Combine(fx.NewFolder(), "groups.pptx")), Path.Combine(fx.NewFolder(), "media"));
-
-        var texts = Texts(document);
-        foreach (var expected in new[] { "level 1", "level 101", "level 801", "level 900" })
-            Assert.Contains(expected, texts);
-        WriteAll(document);
-    }
-
-    [Fact]
-    public void Five_thousand_nested_groups_are_refused_not_a_stack_overflow()
-    {
-        var pptx = new PptxBuilder();
-        pptx.Slide(NestedGroups(pptx, 5_000));
-        var path = pptx.Save(Path.Combine(fx.NewFolder(), "groups.pptx"));
-
-        var error = Assert.Throws<ConversionRefusedException>(() => PptxReader.Read(path, Path.Combine(fx.NewFolder(), "media")));
-        Assert.Equal(TooLarge, error.ErrorKey);
-        Assert.Contains("ppt/slides/slide1.xml", error.Detail);
-    }
-
     // ───────────────────────── Writers ─────────────────────────
 
     [Fact]
@@ -347,21 +303,5 @@ public class NestingLimitTests(EngineFixture fx) : IClassFixture<EngineFixture>
         Assert.Throws<System.Xml.XmlException>(() => BoundedXml.Part(read.GetEntry("dtd.xml")!));
         Assert.Empty(BoundedXml.Part(read.GetEntry("space.xml")!).Root!.Nodes().OfType<System.Xml.Linq.XText>());
         Assert.Equal(2, BoundedXml.Part(read.GetEntry("space.xml")!, System.Xml.Linq.LoadOptions.PreserveWhitespace).Root!.Nodes().OfType<System.Xml.Linq.XText>().Count());
-    }
-
-    // ───────────────────────── Markdown ─────────────────────────
-
-    [Theory]
-    [InlineData(">")]
-    [InlineData("- ")]
-    public void Markdown_nested_thousands_deep_is_refused_by_markdig_itself(string marker)
-    {
-        // Markdig has a depth limit of its own; the reader relies on it.
-        var deep = Assert.Throws<ArgumentException>(() => MarkdownReader.Read(Repeat(marker, 20_000) + "deep\n", fx.NewFolder()));
-        Assert.Contains("too deeply nested", deep.Message);
-
-        var document = MarkdownReader.Read(Repeat(marker, 40) + "deep\n", fx.NewFolder());
-        Assert.Contains(Texts(document), t => t.Contains("deep", StringComparison.Ordinal));
-        WriteAll(document);
     }
 }

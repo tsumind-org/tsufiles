@@ -161,9 +161,7 @@ public sealed class AppSettings
     /// <summary>Engine ids in preferred order (see <see cref="Conversion.ConverterCatalog.Priority"/>).</summary>
     public List<string> EnginePriority { get; set; } =
     [
-        "magick", "pdfium", "pdfsharp", "rhwp", "markdown", "spreadsheet", "ooxml", "docx-writer",
-        "pdf-text", "pdf-slides",
-        "wic", "libreoffice",
+        "magick", "pdfium", "pdfsharp", "rhwp", "spreadsheet", "docx-writer", "wic", "libreoffice",
     ];
 
     /// <summary>Set once the first-run welcome has been shown.</summary>
@@ -188,19 +186,13 @@ public sealed class AppSettings
     public Dictionary<string, string> EngineOwnCopies { get; set; } = [];
 
     /// <summary>
-    /// With LibreOffice installed, presentations (PPTX, PPT, ODP) → PDF go through it instead of the built-in route
-    /// (rhwp): slide backgrounds and shape positions come out as in PowerPoint.
-    /// </summary>
-    public bool LibreOfficeForSlides { get; set; } = true;
-
-    /// <summary>
-    /// With LibreOffice installed, Word documents (DOCX, DOC, ODT, RTF) → PDF go through it instead of the built-in
+    /// With LibreOffice installed, Word documents (DOCX, DOC) → PDF go through it instead of the built-in
     /// route: Chinese punctuation and line-start rules, fonts the built-in route lacks.
     /// </summary>
     public bool LibreOfficeForDocuments { get; set; }
 
     /// <summary>
-    /// With LibreOffice installed, spreadsheets (XLSX, XLS, ODS, CSV) → PDF go through it: print areas, page setup and
+    /// With LibreOffice installed, spreadsheets (XLSX, XLS) → PDF go through it: print areas, page setup and
     /// page breaks as Excel prints them.
     /// </summary>
     public bool LibreOfficeForSheets { get; set; }

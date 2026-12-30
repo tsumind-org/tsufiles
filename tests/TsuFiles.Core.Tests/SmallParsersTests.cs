@@ -25,11 +25,20 @@ public class FormatRegistryTests
     [Theory]
     [InlineData("a.JPEG", "jpg")]
     [InlineData("b.tif", "tiff")]
-    [InlineData(".md", "md")]
+    [InlineData(".DOCX", "docx")]
     [InlineData("DSCF0001.HIF", "heic")] // Fujifilm's HEIF
     [InlineData("anim.apng", "apng")]
     [InlineData("texture.rgb", "sgi")]
     public void Detects_formats(string path, string id) => Assert.Equal(id, FormatRegistry.Detect(path)?.Id);
+
+    [Theory] // converted up to 26.12.2602
+    [InlineData("notes.txt")]
+    [InlineData("readme.md")]
+    [InlineData("page.html")]
+    [InlineData("slides.pptx")]
+    [InlineData("letter.odt")]
+    [InlineData("data.csv")]
+    public void Formats_out_of_scope_are_not_known(string path) => Assert.Null(FormatRegistry.Detect(path));
 
     [Fact]
     public void Unknown_extension_is_null() => Assert.Null(FormatRegistry.Detect("x.xyz"));

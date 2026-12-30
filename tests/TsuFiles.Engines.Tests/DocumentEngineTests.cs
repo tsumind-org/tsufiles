@@ -30,35 +30,17 @@ public class DocumentEngineTests(EngineFixture fx) : IClassFixture<EngineFixture
     [InlineData("docx", "pdf", false, "pdf:writer_pdf_Export")]
     [InlineData("xlsx", "pdf", false, "pdf:calc_pdf_Export")]
     [InlineData("docx", "pdf", true, "pdf:writer_pdf_Export:{\"SelectPdfVersion\":{\"type\":\"long\",\"value\":\"2\"}}")]
-    [InlineData("odt", "docx", false, "docx:MS Word 2007 XML")]
-    [InlineData("xlsx", "html", false, "html:HTML (StarCalc)")]
+    [InlineData("doc", "docx", false, "docx:MS Word 2007 XML")]
     public void LibreOffice_filter_names(string from, string to, bool pdfA, string expected) =>
         Assert.Equal(expected, LibreOfficeConverter.FilterFor(from, to, pdfA));
 
     [Fact]
-    public async Task LibreOffice_txt_to_docx_and_pdf()
-    {
-        SkipUnlessAvailable("libreoffice");
-        var dir = fx.NewFolder();
-        var txt = Path.Combine(dir, "note.txt");
-        await File.WriteAllTextAsync(txt, "TsuFiles 변환 테스트\n文件转换测试\nHello", TestContext.Current.CancellationToken);
-
-        var docx = await fx.ConvertAsync([txt], new Preset { TargetFormat = "docx" });
-        Assert.Equal(JobState.Completed, docx.State);
-
-        var pdf = await fx.ConvertAsync([docx.Outputs.Single()], new Preset { TargetFormat = "pdf" });
-        Assert.Equal(JobState.Completed, pdf.State);
-        Assert.True(new FileInfo(pdf.Outputs.Single()).Length > 1000);
-    }
-
-    [Fact]
-    public async Task Text_to_pdf()
+    public async Task Word_to_pdf()
     {
         Assert.SkipUnless(fx.Converters.Any(c => c.Id is "rhwp" or "libreoffice" && fx.Catalog.StatusOf(c).IsAvailable), "no PDF renderer");
-        var txt = Path.Combine(fx.NewFolder(), "sample.txt");
-        await File.WriteAllTextAsync(txt, "TsuFiles 한글 문서 테스트\n\n두 번째 문단입니다. 文件转换 Hello", TestContext.Current.CancellationToken);
+        var docx = EngineFixture.MakeDocx(fx.NewFolder(), "sample.docx", "TsuFiles 한글 문서 테스트", "두 번째 문단입니다. 文件转换 Hello");
 
-        var job = await fx.ConvertAsync([txt], new Preset { TargetFormat = "pdf" });
+        var job = await fx.ConvertAsync([docx], new Preset { TargetFormat = "pdf" });
 
         Assert.True(job.State == JobState.Completed, string.Join("; ", job.Files.Select(f => $"{f.ErrorKey} {f.ErrorDetail}")));
         Assert.True(new FileInfo(job.Outputs.Single()).Length > 1000);
@@ -102,9 +84,12 @@ public class DocumentEngineTests(EngineFixture fx) : IClassFixture<EngineFixture
         // A table cell takes hundreds of bytes of XML for a few characters, and rhwp's time goes by characters: a
         // 65-page workbook (12.8 MB of XML, 180 000 characters) was estimated at over three hours.
         var dir = fx.NewFolder();
-        var csv = Path.Combine(dir, "명단.csv");
-        await File.WriteAllTextAsync(csv, "이름,금액\n홍길동,\"1,000\"\nKim Lee,  7 \n", TestContext.Current.CancellationToken);
-        var hwpx = await fx.WriteHwpxAsync(csv);
+        var xlsx = new XlsxBuilder();
+        xlsx.Sheet("명단",
+            XlsxBuilder.Row(1, xlsx.Text("A1", "이름"), xlsx.Text("B1", "금액")) +
+            XlsxBuilder.Row(2, xlsx.Text("A2", "홍길동"), xlsx.Text("B2", "1,000")) +
+            XlsxBuilder.Row(3, xlsx.Text("A3", "Kim Lee"), xlsx.Text("B3", "  7 ")));
+        var hwpx = await fx.WriteHwpxAsync(xlsx.Save(Path.Combine(dir, "명단.xlsx")));
 
         Assert.Equal(2 + 2 + 3 + 5 + 6 + 1, RhwpConverter.Characters(hwpx)); // spaces aren't drawn
         var hwp = Path.Combine(dir, "deflated.hwp");
@@ -119,9 +104,7 @@ public class DocumentEngineTests(EngineFixture fx) : IClassFixture<EngineFixture
 
     [Theory]
     [InlineData("매출.xlsx", true)]
-    [InlineData("data.CSV", true)]
-    [InlineData("old.xls", true)]
-    [InlineData("calc.ods", true)]
+    [InlineData("old.XLS", true)]
     [InlineData("report.docx", false)]
     public void Rhwp_draws_documents_written_from_spreadsheets_with_its_direct_backend(string source, bool direct)
     {
@@ -130,23 +113,21 @@ public class DocumentEngineTests(EngineFixture fx) : IClassFixture<EngineFixture
     }
 
     [Fact]
-    public async Task Csv_to_pdf_with_rhwp()
+    public async Task A_long_sheet_to_pdf_with_rhwp()
     {
         SkipUnlessAvailable("rhwp");
         var dir = fx.NewFolder();
-        var csv = Path.Combine(dir, "재고.csv");
-        await File.WriteAllLinesAsync(csv, ["품명,수량,단가", .. Enumerable.Range(1, 120).Select(i => $"부품 {i},{i},\"{i * 1000:N0}\"")], TestContext.Current.CancellationToken);
-        Assert.Equal(["rhwp"], fx.Catalog.CreatePlanner(["rhwp"]).Plan("csv", "pdf")!.Steps.Select(s => s.Converter.Id));
+        var xlsx = new XlsxBuilder();
+        xlsx.Sheet("재고", XlsxBuilder.Row(1, xlsx.Text("A1", "품명"), xlsx.Text("B1", "수량"), xlsx.Text("C1", "단가")) +
+            string.Concat(Enumerable.Range(1, 120).Select(i =>
+                XlsxBuilder.Row(i + 1, xlsx.Text($"A{i + 1}", $"부품 {i}"), XlsxBuilder.Number($"B{i + 1}", i), XlsxBuilder.Number($"C{i + 1}", i * 1000)))));
+        var path = xlsx.Save(Path.Combine(dir, "재고.xlsx"));
+        Assert.Equal(["rhwp"], fx.Catalog.CreatePlanner(["rhwp"]).Plan("xlsx", "pdf")!.Steps.Select(s => s.Converter.Id));
 
-        var job = await fx.ConvertAsync([csv], new Preset { TargetFormat = "pdf" });
+        var job = await fx.ConvertAsync([path], new Preset { TargetFormat = "pdf" });
 
         Assert.True(job.State == JobState.Completed, string.Join("; ", job.Files.Select(f => $"{f.ErrorKey} {f.ErrorDetail}")));
         if (OperatingSystem.IsWindows() || OperatingSystem.IsMacOS() || OperatingSystem.IsLinux())
             Assert.True(PDFtoImage.Conversion.GetPageCount(await File.ReadAllBytesAsync(job.Outputs.Single(), TestContext.Current.CancellationToken)) >= 2);
-    }
-
-    private sealed class SinglePath(string path) : IOutputAllocator
-    {
-        public string? Allocate(string extension, string? suffix = null) => path;
     }
 }

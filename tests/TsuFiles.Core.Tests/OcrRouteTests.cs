@@ -18,7 +18,7 @@ public class OcrRouteTests
         new FakeConverter("tesseract", OcrEdges),
         new FakeConverter("magick", new ConversionEdge("heic", "png"), new ConversionEdge("png", "pdf"), new ConversionEdge("jpg", "pdf")),
         new FakeConverter("docx", new ConversionEdge("pdf", "docx")),
-        new FakeConverter("text", new ConversionEdge("pdf", "txt")),
+        new FakeConverter("tables", new ConversionEdge("pdf", "xlsx")),
     ]);
 
     [Fact]
@@ -37,7 +37,7 @@ public class OcrRouteTests
 
         Assert.Equal("tesseract:jpg→pdf", Steps(planner.Plan("jpg", "pdf", ocr: true)));
         Assert.Equal("tesseract:pdf→pdf, docx:pdf→docx", Steps(planner.Plan("pdf", "docx", ocr: true)));
-        Assert.Equal("tesseract:png→pdf, text:pdf→txt", Steps(planner.Plan("png", "txt", ocr: true)));
+        Assert.Equal("tesseract:png→pdf, tables:pdf→xlsx", Steps(planner.Plan("png", "xlsx", ocr: true)));
         // A picture Tesseract can't open becomes a PNG first.
         Assert.Equal("magick:heic→png, tesseract:png→pdf, docx:pdf→docx", Steps(planner.Plan("heic", "docx", ocr: true)));
     }
@@ -84,8 +84,7 @@ public class OcrRouteTests
 
     [Theory]
     [InlineData("docx", true, true)]
-    [InlineData("doc", true, true)]
-    [InlineData("txt", true, true)]
+    [InlineData("xlsx", true, true)]
     [InlineData("docx", false, false)] // the PDF has text: nothing to recognize
     [InlineData("pdf", true, false)] // a PDF stays as it is unless recognition is asked for
     public async Task A_pdf_with_scanned_pages_is_recognized_on_its_own_for_document_targets(string target, bool scans, bool recognized)
@@ -93,8 +92,8 @@ public class OcrRouteTests
         using var dir = new TempDir();
         var pdf = dir.File("scan.pdf");
         var tesseract = new FakeRecorder("tesseract", OcrEdges) { HasScans = scans };
-        var writer = new FakeRecorder("docx", new ConversionEdge("pdf", "docx"), new ConversionEdge("pdf", "doc"),
-            new ConversionEdge("pdf", "txt"), new ConversionEdge("pdf", "pdf"));
+        var writer = new FakeRecorder("docx", new ConversionEdge("pdf", "docx"),
+            new ConversionEdge("pdf", "xlsx"), new ConversionEdge("pdf", "pdf"));
         await using var queue = new JobQueue(new ConverterCatalog([tesseract, writer]));
 
         var job = new ConversionJob([pdf], new Preset { TargetFormat = target }, "Test");

@@ -222,13 +222,11 @@
       "tsufiles.engines": {
         "type": "Project",
         "dependencies": {
-          "AngleSharp": "[1.11.0, )",
           "ExcelDataReader": "[3.9.0, )",
           "ExcelNumberFormat": "[1.2.0, )",
           "HarfBuzzSharp": "[8.3.1.3, )",
           "HarfBuzzSharp.NativeAssets.Linux": "[8.3.1.3, )",
           "Magick.NET-Q8-AnyCPU": "[15.1.1, )",
-          "Markdig": "[1.6.0, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.15, )",
           "PDFsharp": "[6.2.4, )",
           "PDFtoImage": "[5.2.1, )",
@@ -257,12 +255,6 @@
         "dependencies": {
           "TsuFiles.Core": "[26.12.2602, )"
         }
-      },
-      "AngleSharp": {
-        "type": "CentralTransitive",
-        "requested": "[1.11.0, )",
-        "resolved": "1.11.0",
-        "contentHash": "1wEWfvt74q9RNAgWYLC9lfS1rT/CNfFw2rvjLJTaZEKRJ3qf35iTbwjH15VTQDwv48CjekHQIcVbxuD/GSiWcQ=="
       },
       "BouncyCastle.Cryptography": {
         "type": "CentralTransitive",
@@ -306,12 +298,6 @@
         "dependencies": {
           "Magick.NET.Core": "15.1.1"
         }
-      },
-      "Markdig": {
-        "type": "CentralTransitive",
-        "requested": "[1.6.0, )",
-        "resolved": "1.6.0",
-        "contentHash": "rJEpDfPM8wrfXUgkNejjg2bJN9bciy44uVyRwKUI+92CnSmbaLeJTLPYcCdvgM4RFsKrhs8d2H2hO78yZpMl3g=="
       },
       "Microsoft.Extensions.Logging.Abstractions": {
         "type": "CentralTransitive",

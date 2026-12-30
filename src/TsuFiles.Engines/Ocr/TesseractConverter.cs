@@ -1,7 +1,7 @@
 // Text recognition (OCR) with Tesseract (Apache-2.0, a separate program downloaded on demand into engines/tesseract;
 // on Linux and macOS the one installed with the system's packages). "Recognize text" (PdfOptions.Ocr) turns a scan or
 // a picture into a searchable PDF: the page as it looks, with the recognized words as an invisible text layer on top.
-// The route planner puts this step first and goes on from the PDF, so DOCX, TXT, Markdown and HWPX get the text
+// The route planner puts this step first and goes on from the PDF, so DOCX gets the text
 // (PdfDocumentReader reads the layer when the preset asks for OCR).
 //
 // A PDF keeps its pages that already have text (born-digital pages are never turned into pictures); only pages

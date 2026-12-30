@@ -1,4 +1,4 @@
-// Minimal reader for Office Open XML packages (.xlsx, .pptx): parts as XML, relationships resolved to zip paths.
+// Minimal reader for Office Open XML packages (.xlsx, .docx): parts as XML, relationships resolved to zip paths.
 
 using System.IO.Compression;
 using System.Xml.Linq;

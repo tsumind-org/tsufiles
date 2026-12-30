@@ -33,7 +33,7 @@ public class HwpRemovedTests
         File.WriteAllText(Path.Combine(dir.Path, "settings.json"),
             """
             { "schemaVersion": 81,
-              "enginePriority": ["magick", "markdown", "hwpx-writer", "rhwp", "H2Orestart", "jre", "libreoffice"],
+              "enginePriority": ["magick", "docx-writer", "hwpx-writer", "rhwp", "H2Orestart", "jre", "libreoffice"],
               "engineOwnCopies": { "jre": "C:/java", "rhwp": "/opt/rhwp" },
               "notifiedEngineVersions": { "h2orestart": "0.7.1", "libreoffice": "25.8" },
               "turnedOffFields": ["cad", "HWP", "legacy"] }
@@ -42,7 +42,7 @@ public class HwpRemovedTests
         var store = new UserDataStore(dir.Path);
         store.Load();
 
-        Assert.Equal(["magick", "markdown", "rhwp", "libreoffice"], store.Settings.EnginePriority);
+        Assert.Equal(["magick", "docx-writer", "rhwp", "libreoffice"], store.Settings.EnginePriority);
         Assert.Equal(["rhwp"], store.Settings.EngineOwnCopies.Keys);
         Assert.Equal(["libreoffice"], store.Settings.NotifiedEngineVersions.Keys);
         Assert.Equal(AppSettings.CurrentSchemaVersion, store.Settings.SchemaVersion);

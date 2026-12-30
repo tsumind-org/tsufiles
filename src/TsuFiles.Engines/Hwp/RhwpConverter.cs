@@ -1,6 +1,5 @@
-// The built-in document → PDF renderer: a file of any format DocumentReaders reads (DOCX, XLSX, PPTX, TXT, Markdown,
-// HTML, EPUB, ...) is read into the document model, written as a temporary HWPX package (HwpxWriter) and drawn to PDF
-// by the rhwp command line tool (MIT, https://github.com/edwardkim/rhwp), bundled under engines/rhwp. HWP and HWPX are
+// The built-in document → PDF renderer: a file of any format DocumentReaders reads (DOCX, XLSX, XLS) is
+// read into the document model, written as a temporary HWPX package (HwpxWriter) and drawn to PDF by the rhwp command line tool (MIT, https://github.com/edwardkim/rhwp), bundled under engines/rhwp. HWP and HWPX are
 // no formats of TsuFiles any more (phiếu TG1 G3a): the HWPX file never leaves the job's work folder.
 //
 // rhwp draws text one character after the other, left to right, without OpenType shaping: Arabic letters don't join
@@ -76,7 +75,7 @@ public sealed class RhwpConverter : IConverter, ITextShapingCheck
     /// <summary>
     /// The scripts in the source's text that rhwp can't draw: one that needs shaping, and one it draws but has no
     /// widths for — letters outside ASCII and Latin-1 other than the full-width CJK it estimates at an em
-    /// (rhwp#8143). Both answers come from one pass over the source (DOCX, TXT, Markdown, HTML, PPTX, XLSX, EPUB, ...).
+    /// (rhwp#8143). Both answers come from one pass over the source.
     /// </summary>
     public TextScripts ScanScripts(string sourcePath, string sourceFormat)
     {

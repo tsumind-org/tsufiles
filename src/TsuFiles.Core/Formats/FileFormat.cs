@@ -9,8 +9,6 @@ public enum FormatCategory
     Pdf,
     Document,
     Spreadsheet,
-    Presentation,
-    Text,
 }
 
 /// <summary>

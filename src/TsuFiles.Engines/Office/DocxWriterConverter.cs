@@ -13,22 +13,19 @@ namespace TsuFiles.Engines.Office;
 /// <summary>Writes DOCX files with the built-in WordprocessingML writer.</summary>
 public sealed class DocxWriterConverter : IConverter
 {
-    /// <summary>Below Pandoc's and LibreOffice's direct edges (10 and more), so the built-in writer wins.</summary>
-    private const int Cost = 8;
-
-    /// <summary>Word files themselves: DOCX → DOCX is no conversion, the variants are the OOXML engine's job.</summary>
-    private static readonly HashSet<string> WordFormats = new(StringComparer.OrdinalIgnoreCase) { "docx", "docm", "dotx", "dotm" };
+    /// <summary>
+    /// High enough that DOC → DOCX stays one LibreOffice step (25) also when LibreOffice is chosen for Word files:
+    /// DOC → PDF (10) → DOCX would rebuild the document from its printed pages and lose styles, fields and comments.
+    /// </summary>
+    private const int Cost = 14;
 
     public string Id => "docx-writer";
     public string DisplayName => "DOCX writer (built-in)";
     public int MaxParallelism => 0;
 
-    public IReadOnlyList<ConversionEdge> Edges { get; } =
-        DocumentReaders.BuiltInFormats.Where(f => !WordFormats.Contains(f))
-            .Select(f => new ConversionEdge(f, "docx", f == "pdf" ? Cost + DocumentReaders.PdfPenalty : Cost)).ToList();
+    public IReadOnlyList<ConversionEdge> Edges { get; } = [new("pdf", "docx", Cost)];
 
-    public EngineStatus GetStatus() =>
-        EngineStatus.Available(string.Join(", ", Edges.Select(e => e.From.ToUpperInvariant())) + " → DOCX", EngineVersions.BuiltIn);
+    public EngineStatus GetStatus() => EngineStatus.Available("PDF → DOCX", EngineVersions.BuiltIn);
 
     public async Task<IReadOnlyList<string>> ConvertAsync(ConversionStep step, IProgress<double>? progress, CancellationToken cancellationToken)
     {

@@ -1,6 +1,5 @@
-// HWPX from Markdown (Markdig), HTML (AngleSharp) and plain text, all built in, plus the writer's small helpers.
-// Output is checked structurally, read back from its section XML and rendered with rhwp. DOCX has its own tests
-// (DocxToHwpxTests).
+// The HWPX the built-in PDF renderer draws: output is checked structurally, read back from its section XML and rendered
+// with rhwp, plus the writer's small helpers. DOCX has its own tests (DocxToHwpxTests).
 
 using System.IO.Compression;
 using System.Text;
@@ -16,40 +15,6 @@ namespace TsuFiles.Engines.Tests;
 
 public class HwpxWriterTests(EngineFixture fx) : IClassFixture<EngineFixture>
 {
-    private const string Markdown = """
-        ---
-        title: TsuFiles 변환 테스트
-        ---
-
-        # 첫 번째 제목
-
-        일반 문단에 **굵게**, *기울임*, ~~취소선~~, H~2~O, x^2^ 그리고 [링크](https://example.com) 가 있습니다.[^1]
-
-        ## 두 번째 제목
-
-        > 인용문도 사라지면 안 됩니다.
-
-        3. 셋째부터 시작
-        4. 다음 항목
-           - 중첩 글머리
-           - 두 번째 글머리
-
-        a. 알파벳 목록
-        b. 둘째
-
-        | 이름 | 값 |
-        |------|----|
-        | 표 셀 | 42 |
-
-        ![로고](logo.png)
-
-        ```
-        코드 블록
-        ```
-
-        [^1]: 각주 내용입니다.
-        """;
-
     private async Task<string> ConvertAsync(string input, string target = "hwpx")
     {
         if (target == "hwpx")
@@ -60,80 +25,30 @@ public class HwpxWriterTests(EngineFixture fx) : IClassFixture<EngineFixture>
         return job.Outputs.Single();
     }
 
-    [Theory]
-    [InlineData(0x41u)]
-    [InlineData(0x40u)]
-    public async Task Markdown_dds_picture_keeps_its_colours_in_hwpx(uint flags)
-    {
-        var dir = fx.NewFolder();
-        byte[] pixels = [.. Enumerable.Repeat<byte[]>([255, 0, 0, 255], 16).SelectMany(p => p)];
-        File.WriteAllBytes(Path.Combine(dir, "red.dds"), ImageFormatTests.Dds(flags, 0xFF, 0xFF00, 0xFF0000, 0xFF000000, pixels));
-        var md = Path.Combine(dir, "document.md");
-        await File.WriteAllTextAsync(md, "![red](red.dds)", TestContext.Current.CancellationToken);
-
-        var hwpx = await ConvertAsync(md);
-
-        using var zip = ZipFile.OpenRead(hwpx);
-        using var stream = Assert.Single(zip.Entries, e => e.FullName.StartsWith("BinData/", StringComparison.Ordinal)
-            && e.FullName.EndsWith(".png", StringComparison.Ordinal)).Open();
-        using var image = new MagickImage(stream);
-        Assert.Equal(MagickFormat.Png, image.Format);
-        Assert.Equal((4u, 4u), (image.Width, image.Height));
-        Assert.Equal(pixels.Where((_, i) => i % 4 != 3).ToArray(), image.GetPixels().ToByteArray(PixelMapping.RGB));
-    }
-
-    [Fact]
-    public async Task Markdown_becomes_a_valid_hwpx_that_other_readers_understand()
-    {
-        // No Pandoc needed: Markdown is read with Markdig.
-        var dir = fx.NewFolder();
-        using (var logo = new MagickImage(MagickColors.MediumPurple, 240, 120))
-            logo.Write(Path.Combine(dir, "logo.png"));
-        var md = Path.Combine(dir, "문서.md");
-        await File.WriteAllTextAsync(md, Markdown, TestContext.Current.CancellationToken);
-
-        var hwpx = await ConvertAsync(md);
-
-        ValidPackage(hwpx, expectImages: 1);
-        var text = HwpxAssert.ReadBackText(hwpx);
-        foreach (var expected in new[] { "첫 번째 제목", "굵게", "취소선", "인용문도 사라지면 안 됩니다", "셋째부터 시작", "중첩 글머리", "표 셀", "42", "코드 블록" })
-            Assert.Contains(expected, text);
-
-        // Check the footnote in the section XML.
-        var footnote = Xml(hwpx).Descendants(Hp + "footNote").Single();
-        Assert.Contains("각주 내용입니다", footnote.Value);
-        RenderWithRhwp(fx, hwpx, "hwpx-from-markdown");
-    }
-
     [Fact]
     public async Task Spaces_are_as_wide_as_the_font_makes_them()
     {
         // 한글's default (and rhwp's) is half a character, twice Calibri's space: lines wrapped early (issue #510).
-        var dir = fx.NewFolder();
-        var txt = Path.Combine(dir, "spaces.txt");
-        await File.WriteAllTextAsync(txt, "two words", TestContext.Current.CancellationToken);
+        var docx = EngineFixture.MakeDocx(fx.NewFolder(), "spaces.docx", "two words");
 
-        var shapes = Xml(await ConvertAsync(txt), "Contents/header.xml").Descendants(Hh + "charPr").ToList();
+        var shapes = Xml(await ConvertAsync(docx), "Contents/header.xml").Descendants(Hh + "charPr").ToList();
 
         Assert.NotEmpty(shapes);
         Assert.All(shapes, shape => Assert.Equal("1", (string?)shape.Attribute("useFontSpace")));
     }
 
     [Fact]
-    public async Task Html_tables_with_merged_cells_keep_a_consistent_grid()
+    public async Task Tables_with_merged_cells_keep_a_consistent_grid()
     {
-        var dir = fx.NewFolder();
-        var html = Path.Combine(dir, "table.html");
         // Row and column spans inside the body: every grid position must be covered exactly once.
-        await File.WriteAllTextAsync(html, """
-            <table>
-              <tr><td rowspan="2">세로 병합</td><td colspan="2">가로 병합</td></tr>
-              <tr><td>B</td><td>C</td></tr>
-              <tr><td>D</td><td>E</td><td>F</td></tr>
-            </table>
-            """, TestContext.Current.CancellationToken);
+        static string Cell(string text, string properties = "") => $"<w:tc><w:tcPr>{properties}</w:tcPr>{DocxBuilder.P(DocxBuilder.R(text))}</w:tc>";
+        var docx = new DocxBuilder().Paragraph(
+            "<w:tbl><w:tblPr/><w:tblGrid><w:gridCol w:w=\"2000\"/><w:gridCol w:w=\"2000\"/><w:gridCol w:w=\"2000\"/></w:tblGrid>" +
+            "<w:tr>" + Cell("세로 병합", "<w:vMerge w:val=\"restart\"/>") + Cell("가로 병합", "<w:gridSpan w:val=\"2\"/>") + "</w:tr>" +
+            "<w:tr>" + Cell("", "<w:vMerge/>") + Cell("B") + Cell("C") + "</w:tr>" +
+            "<w:tr>" + Cell("D") + Cell("E") + Cell("F") + "</w:tr></w:tbl>").Save(Path.Combine(fx.NewFolder(), "table.docx"));
 
-        var hwpx = await ConvertAsync(html);
+        var hwpx = await ConvertAsync(docx);
 
         ValidPackage(hwpx, expectImages: 0);
         var cells = Xml(hwpx).Descendants(Hp + "tc").Select(tc => (
@@ -148,59 +63,6 @@ public class HwpxWriterTests(EngineFixture fx) : IClassFixture<EngineFixture>
         var rowHeight = (int row) => cells.First(c => c.Row == row && c.RowSpan == 1).Height;
         Assert.Equal(rowHeight(0) + rowHeight(1), cells.Single(c => c.RowSpan == 2).Height);
         RenderWithRhwp(fx, hwpx, "hwpx-merged-table");
-    }
-
-    [Fact]
-    public async Task Plain_text_needs_no_pandoc()
-    {
-        var dir = fx.NewFolder();
-        var txt = Path.Combine(dir, "메모.txt");
-        await File.WriteAllTextAsync(txt, "첫 줄\n\n세 번째 줄 <태그> & 기호\u000B", TestContext.Current.CancellationToken);
-
-        var hwpx = await ConvertAsync(txt);
-
-        ValidPackage(hwpx, expectImages: 0);
-        Assert.Contains("세 번째 줄 <태그> & 기호", HwpxAssert.ReadBackText(hwpx));
-    }
-
-    [Fact]
-    public void Korean_text_files_in_the_legacy_code_page_are_decoded()
-    {
-        Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
-        const string Text = "한글 텍스트 파일";
-        Assert.Equal(Text, DocumentReaders.DecodeText(Encoding.GetEncoding(949).GetBytes(Text)));
-        Assert.Equal(Text, DocumentReaders.DecodeText([0xEF, 0xBB, 0xBF, .. Encoding.UTF8.GetBytes(Text)]));
-        Assert.Equal(Text, DocumentReaders.DecodeText(Encoding.Unicode.GetPreamble().Concat(Encoding.Unicode.GetBytes(Text)).ToArray()));
-    }
-
-    [Theory]
-    [InlineData(936, "我是一个学生，这是我的文件。")] // #491: GBK, "ANSI" on Chinese Windows
-    [InlineData(950, "這是繁體中文的檔案。")]
-    [InlineData(932, "これは日本語のファイルです。")]
-    [InlineData(1252, "Café, déjà vu à l'été")]
-    public void Text_files_are_read_in_the_pcs_own_code_page(int codePage, string text)
-    {
-        Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
-        Assert.Equal(text, DocumentReaders.DecodeText(Encoding.GetEncoding(codePage).GetBytes(text), codePage));
-    }
-
-    [Theory]
-    [InlineData("■ Item one\n※ Note\n● Point ①")]
-    [InlineData("大韓民國 憲法 第一條")]
-    [InlineData("한글 메모 <meta charset=\"iso-8859-1\"> encoding=\"cp1252\"")]
-    public void Korean_windows_reads_any_valid_cp949_text_as_cp949(string text)
-    {
-        // Symbols and Hanja aren't "mostly Hangul", and a charset= in the text is content, not the file's encoding.
-        Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
-        Assert.Equal(text, DocumentReaders.DecodeText(Encoding.GetEncoding(949).GetBytes(text), 949));
-    }
-
-    [Fact]
-    public void Korean_windows_still_reads_a_western_file_as_windows_1252()
-    {
-        Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
-        const string Text = "Café, déjà vu à l'été. Señor Müller";
-        Assert.Equal(Text, DocumentReaders.DecodeText(Encoding.GetEncoding(1252).GetBytes(Text), 949));
     }
 
     [Fact]

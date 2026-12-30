@@ -15,7 +15,7 @@
   </PropertyGroup>
 
   <!-- ReadyToRun chỉ cho assembly chạy lúc mở cửa sổ (App, CLI, Core, Engines, Avalonia trên Windows): ReadyToRun làm mỗi DLL to
-       gấp ~2,5 lần, còn thư viện chuyển đổi (PdfPig, AngleSharp, ACadSharp...) chỉ nạp khi chuyển tệp, lúc đó
+       gấp ~2,5 lần, còn thư viện chuyển đổi (PdfPig, Magick.NET...) chỉ nạp khi chuyển tệp, lúc đó
        thời gian JIT nhỏ so với thời gian xử lý. Thư viện runtime .NET đã ReadyToRun sẵn trong runtime pack. Thêm assembly
        vào TsuFilesReadyToRunKhoiDong khi đo thấy nó nằm trên đường khởi động; -p:TsuFilesReadyToRunAll=true để đo so sánh. -->
   <ItemGroup>

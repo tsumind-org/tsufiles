@@ -9,34 +9,30 @@ TsuFiles chooses engines automatically. Settings → *Engines* shows their statu
 | Windows Imaging Component | part of Windows (Windows only) | **JPEG XR** (JXR, WDP, HDP; HDR screenshots of Windows) → the images ImageMagick writes, and PDF through PNG; HDR tone-mapped to SDR |
 | PDFsharp | built in (library) | images → PDF (CMYK pictures stay CMYK), merge, split, page ranges, page organising, lossless rotate and crop-box edits, pages per sheet (N-up), spreadsheet print-studio assembly, **compression** (smaller PDFs, see below), PDFs without their metadata |
 | PDFium | built in (library) | PDF → images (multi-page TIFF/GIF supported) |
-| Text & Markdown (Markdig) | built in (library) | **Markdown → HTML, TXT**; **TXT, LOG, PY, PAC, BAT, CMD, COMMAND, LUA, CSS, PS1, SQL, AHK, INI, RSC, C, H, CPP, CC, CXX, HPP, HH, HXX, CS, DART, HQL, DBML, JAVA → UTF-8 TXT**, preserving source text without running scripts (and → PDF / DOCX through the built-in PDF renderer or LibreOffice) |
-| Spreadsheets (ExcelDataReader for XLS) | built in (library) | **XLSX, XLS, ODS, CSV, TSV → XLSX, ODS, CSV, TSV** (one CSV / TSV per sheet) |
-| Office Open XML | built in | **DOCM / DOTX / DOTM ↔ DOCX, XLSM / XLTX ↔ XLSX, PPTM / POTX / POTM / PPSX ↔ PPTX** (macros removed for macro-free types) |
-| **Built-in PDF renderer** (engine id `rhwp`: HWPX writer + rhwp) | built in + rhwp bundled with the installer (`engines/rhwp`, with the Microsoft C++ runtime, see below) | **DOCX (+ DOCM/DOTX/DOTM), XLSX (+ XLSM/XLTX), XLS, ODS, CSV, TSV, PPTX (+ PPTM/POTX/POTM/PPSX), PDF, HTML, TXT, Markdown → PDF** (and through PDF → images); the HWPX it draws from stays in the job folder |
-| **DOCX writer** | built in | **PDF, HTML, Markdown, TXT, XLSX, XLS, ODS, CSV, PPTX (+ variants) → DOCX** |
-| PDF text | built in (PdfPig) | **PDF → TXT, Markdown** (reading order, also two columns; Markdown keeps headings, emphasis, links and the pictures; no OCR) |
-| PDF slides | built in (PDFium, PdfPig) | **PDF → PPTX**: a picture of each page on its own slide (looks like the PDF, not editable), the page's text in the speaker notes |
-| PDF tables | built in (PdfPig) | **PDF → XLSX, ODS, CSV** (#267): each table drawn with lines on its own sheet, numbers and dates as real values, merged cells and column widths kept |
-| LibreOffice | **optional download** (~350 MB, 1.2 GB on disk) | older and rare formats only: DOC, XLS, PPT, RTF and OpenDocument → PDF and to each other, output as DOCX/ODT/ODS/ODP; read-only formats (see below) → PDF and their kind's editable formats; FODT, OpenDocument templates (OTT, OTS, OTP) and XLT out |
-| Tesseract | **optional download** (~50 MB, 160 MB on disk; each language 0.4–10 MB when first used) | **text recognition (OCR)**: scans and pictures → searchable PDF, and their text into DOCX, TXT and Markdown ("Recognize text" in the preset, see below) |
+| Spreadsheets (ExcelDataReader for XLS) | built in (library) | **XLS → XLSX** |
+| **Built-in PDF renderer** (engine id `rhwp`: HWPX writer + rhwp) | built in + rhwp bundled with the installer (`engines/rhwp`, with the Microsoft C++ runtime, see below) | **DOCX, XLSX, XLS → PDF**; the HWPX it draws from stays in the job folder |
+| **DOCX writer** | built in | **PDF → DOCX** |
+| PDF tables | built in (PdfPig) | **PDF → XLSX** (#267): each table drawn with lines on its own sheet, numbers and dates as real values, merged cells and column widths kept |
+| Microsoft Office | on Windows PCs that have it | **DOCX, DOC, XLSX, XLS → PDF**, DOC → DOCX, XLS → XLSX |
+| LibreOffice | **optional download** (~350 MB, 1.2 GB on disk) | **DOC → PDF, DOCX**; DOCX, XLSX, XLS → PDF and XLS → XLSX as a fallback, or first when chosen in its options |
+| Tesseract | **optional download** (~50 MB, 160 MB on disk; each language 0.4–10 MB when first used) | **text recognition (OCR)**: scans and pictures → searchable PDF, and their text into DOCX and XLSX ("Recognize text" in the preset, see below) |
 
-DOCX, XLSX, XLS, ODS and PPTX → PDF need neither Microsoft Office nor LibreOffice: they are read in-process, written as HWPX
-and rendered by rhwp. On Windows with Microsoft Office installed, Word, Excel and PowerPoint files (also DOC, XLS, PPT, RTF)
+DOCX, XLSX and XLS → PDF need neither Microsoft Office nor LibreOffice: they are read in-process, written as HWPX
+and rendered by rhwp. On Windows with Microsoft Office installed, Word and Excel files (also DOC, XLS)
 go through Office itself first, so the PDF lays out exactly as Office prints it (`Office/MicrosoftOfficeConverter.cs`, owner's
 decision 26/11/2026, phiếu TG1): macros never run, links are not updated, files open read-only, a password-protected file
 fails at once, and each conversion runs its own Office process that a timeout ends. What Office can't do goes on through
-LibreOffice or the built-in route. Anything the built-in readers understand (including PDF) is written as DOCX by the DOCX writer.
-LibreOffice's costs are set so the built-in route always wins where one exists.
+LibreOffice or the built-in route. LibreOffice's costs are set so the built-in route always wins where one exists.
+The formats TsuFiles takes and writes are fixed by ADR-0014; the others left in phase TG8c.
 
 Except for text that needs shaping. rhwp draws one glyph per character from left to right without OpenType shaping,
 so Arabic and Hebrew come out unjoined and in the wrong order, and Indic vowel signs and conjuncts as separate glyphs
 with dotted circles (#185 Gujarati, #202 Arabic). Its PDF edges are marked `Unshaped`, and rhwp tells
 (`ITextShapingCheck`) whether a source has such text: `Infrastructure/ComplexScripts.cs` scans the text parts of the
-file without reading it into the document model (DOCX `word/document.xml`, headers, footers and notes, PPTX slides,
-XLSX shared strings and sheets, HWPX sections, or a text file with its HTML /
-RTF character references) for the Hebrew, Arabic, Syriac, Thaana, N'Ko, Indic, Sinhala, Thai, Lao, Tibetan, Myanmar,
+file without reading it into the document model (DOCX `word/document.xml`, headers, footers and notes,
+XLSX shared strings and sheets) for the Hebrew, Arabic, Syriac, Thaana, N'Ko, Indic, Sinhala, Thai, Lao, Tibetan, Myanmar,
 Khmer, Mongolian and other South / Southeast Asian blocks. For such a file `JobQueue` plans again without unshaped
-edges: DOCX, TXT, Markdown, HTML, XLSX, PPTX and HWPX → PDF (and → images through PDF) go through LibreOffice even
+edges: DOCX and XLSX → PDF (and → images through PDF) go through LibreOffice even
 when Settings → *Engines* doesn't choose it for documents. Without LibreOffice the file fails with "This script needs
 LibreOffice to convert correctly" and the script's name instead of becoming a broken PDF. The same scan also finds
 text rhwp has no widths for: its width tables cover only ASCII and Latin-1, general punctuation, math, the CJK forms
@@ -46,12 +42,11 @@ and is never refused when none does: TsuFiles then gives those letters a letter 
 real width in the font rhwp draws them with (LATIN for Latin Extended, HANGUL for other scripts; issue #1262), so
 they don't overlap. Combining marks keep the half-em. Only letters inside words
 count (an extended Latin letter next to any letter, a letter of another script next to one of its own script), so a
-symbol or unit on its own (α, Ω, μm in a Korean report) keeps rhwp, and an HWPX stays with rhwp for this (only text
-that needs shaping sends it elsewhere). Documents in French, German or Spanish (Latin-1 letters only), Chinese,
+symbol or unit on its own (α, Ω, μm in a Korean report) keeps rhwp. Documents in French, German or Spanish (Latin-1 letters only), Chinese,
 Japanese and Korean keep the built-in route.
 
-All built-in document readers are registered in one place, `Hwp/Hwpx/DocumentReaders.cs` (format id → reader). The HWPX writer and the DOCX writer take their input formats from it: adding a reader
-there is one line and makes both writers (and every route through them) accept the format.
+All built-in document readers are registered in one place, `Hwp/Hwpx/DocumentReaders.cs` (format id → reader). The
+HWPX writer takes its input formats from it.
 
 Every engine is built in, bundled with the installer or downloaded into TsuFiles's own folder, so a conversion behaves
 the same on every PC. An external engine is looked for in this order:
@@ -268,53 +263,26 @@ What the readers keep:
   - lists with Word's numbering formats (1., 가., ①, i., bullets);
   - symbols of Wingdings, Wingdings 2, Wingdings 3, Webdings and Symbol (Insert → Symbol, bullets, text typed in
     those fonts) as the Unicode characters they show: check boxes ☐ ☑ ☒, check marks and crosses, arrows, stars,
-    hands, phone and mail signs, Greek letters and math signs (`Hwp/Hwpx/SymbolFonts.cs`, #350; PPTX bullets and
-    text too). Codes without a table entry stay as before (an unknown bullet is "●");
+    hands, phone and mail signs, Greek letters and math signs (`Hwp/Hwpx/SymbolFonts.cs`, #350). Codes without a table entry stay as before (an unknown bullet is "●");
   - tables with merged cells, column widths, borders and shading from the table style and cells, repeated header rows;
   - pictures inline and floating, text boxes, rectangles/ellipses/lines with solid or gradient fills, groups;
   - footnotes, endnotes, bookmarks, hyperlinks (web and within the document, e.g. a table of contents);
   - equations (Word's equation editor, Office Math) as 한글 equations, see *Equations* below;
   - Word's document grid ("lines"), which 한글 does not have, as an "at least" line spacing.
-- **XLSX, XLS, ODS, CSV and TSV** (`Office/Sheets`, see [Spreadsheets](#spreadsheets)): every visible sheet becomes a section with one table. Cells show what Excel
+- **XLSX and XLS** (`Office/Sheets`, see [Spreadsheets](#spreadsheets)): every visible sheet becomes a section with one table. Cells show what Excel
   shows (number formats via ExcelNumberFormat, dates, percentages, cached formula results), with fonts, fills,
   borders, alignment and merged cells; an XLSX's rows to repeat at the top (Print Titles, #407), else frozen top
   rows, repeat on every page, and rows above the print titles come once before them. The page is A4 with narrow margins,
   landscape when the columns are much wider than portrait, and the table is scaled to the page width like
-  Excel's "Fit all columns on one page". CSV is read with its delimiter (comma, semicolon, tab) and encoding
-  (UTF-8 / UTF-16 with BOM; else CP949 when it looks Korean or on Korean Windows, as Korean Excel saves it; else the PC's code page). Not converted: charts, pictures, conditional
+  Excel's "Fit all columns on one page". Not converted: charts, pictures, conditional
   formatting, print areas and page breaks.
-- **PPTX** (`Hwp/Hwpx/Pptx`): one page per slide, sized like the slide, with every object floating at its place:
-  placeholders inherit position and text style from the layout and master, text with bullets and numbering,
-  shapes (rectangles, rounded rectangles, ellipses, lines) with solid or gradient fills and outlines, pictures,
-  tables with PowerPoint's default table style, groups, master decorations and the slide background. Not
-  converted: charts, SmartArt, rotation, effects (shadows, glow), picture cropping, animations, notes and hidden
-  slides.
-- **TXT** needs no reader (one paragraph per line; UTF-8, UTF-16, CP949 when the bytes look Korean or, on Korean
-  Windows, are valid CP949, else the PC's code page: GBK on Chinese Windows, Shift-JIS on Japanese, Windows-1252 on
-  Western; a `charset=` in the text isn't followed).
-- **Markdown** is parsed with Markdig (`MarkdownReader.cs`): headings, emphasis, code, lists (1. / a. / i. with
-  start numbers), task lists, quotes, tables with spans, links, images, footnotes and math.
-- **PDF** is read with PdfPig (see *PDF reader* below); DOCM / DOTX / DOTM, XLSM / XLTX and PPTM / POTX / POTM / PPSX
-  are read like DOCX, XLSX and PPTX.
-- **HTML** is parsed with AngleSharp (`HtmlReader.cs`, `HtmlCss.cs`): headings, paragraphs, bold / italic /
-  underline / strike / sub / sup / code / mark, the basic inline CSS (colour, background, font weight, style and
-  size, text-align, text-indent, page breaks) and simple `tag` / `.class` rules of style sheets, nested lists with
-  start numbers and types, tables with spans / header rows / borders, pictures (local files and data: URIs; remote
-  pictures are skipped), links and anchors, quotes, `pre`, `hr` and figures. Scripts, styles, forms and `nav` are
-  skipped. The encoding comes from the BOM, the XML declaration or `<meta charset>`, else UTF-8 or the system
-  code page.
-- **ODT, RTF** have no built-in reader (Pandoc left in phiếu TG1 G2): they reach PDF and DOCX through LibreOffice.
-- Markdown and HTML keep structure only, so page setup comes from the built-in template (A4).
-- Pictures (and HTML style sheets) a Markdown or HTML document links to are read only from the document's
-  own folder and its subfolders (`DocumentFiles.cs`): `../`, absolute paths
-  and `file:` URLs outside are left out like missing pictures. A path or `file:` URL naming another computer
-  (`\\host\share`, `file://host/`, `//host/`) is refused by its text alone, so no network connection is made.
-- **Limits** (`Hwp/Hwpx/Nesting.cs`, `Infrastructure/BoundedXml.cs`): the XML parts of DOCX, PPTX, XLSX, HWPX and
-  ODS packages are read without DTDs, each up to 256 MB unpacked, 1 GB per package, with
+- **PDF** is read with PdfPig (see *PDF reader* below).
+- **Limits** (`Hwp/Hwpx/Nesting.cs`, `Infrastructure/BoundedXml.cs`): the XML parts of DOCX, XLSX and HWPX
+  packages are read without DTDs, each up to 256 MB unpacked, 1 GB per package, with
   elements nested at most 1,000 levels; larger or deeper files are refused (`error.document_too_large`). Tables in
   table cells, text boxes, notes and links nested more than 32 deep become plain paragraphs of their text, in the
   DOCX and HWPX readers and again in every writer (whatever reader made the model); an equation deeper than 200
-  levels becomes its text, notes inside notes are not followed, and PPTX groups are opened without recursion. The
+  levels becomes its text, and notes inside notes are not followed. The
   readers run on a thread with a 16 MB stack. The scan for text rhwp can't draw (`ComplexScripts.cs`) stops at the
   same sizes: it runs before any reader, finds nothing in a file over them, and the reader then refuses that file.
 
@@ -350,45 +318,29 @@ so DOCX → PDF draws them with rhwp (#143):
 The box an equation is stored with (`hp:sz`) is measured like rhwp lays the script out (estimated character
 widths, script scale 0.7, fraction and root spacing, from rhwp's `equation/layout.rs`): rhwp stretches an equation to
 its stored width, so a wrong box would distort it. 한글 lays the script out again when the equation is edited.
-The model's other writers (HTML, Markdown, TXT …) write a linear form instead, `(a+b)/(2c)`, `x_i^2`, `√(x)`,
-which is also the equation's alternative text in HWPX.
+The equation's alternative text in HWPX is its linear form, `(a+b)/(2c)`, `x_i^2`, `√(x)`.
 
 ## Spreadsheets
 
-`SpreadsheetConverter` (engine id `spreadsheet`) converts between XLSX, XLS (and XLT templates, read only), ODS, CSV and TSV (also
-`.tab`) in-process; every format goes through one in-memory workbook (`Office/Sheets/Workbook.cs`) whose cells keep
-the text the spreadsheet shows, the value behind it and its Excel number format.
+`SpreadsheetConverter` (engine id `spreadsheet`) converts XLS to XLSX in-process through one in-memory workbook
+(`Office/Sheets/Workbook.cs`) whose cells keep the text the spreadsheet shows, the value behind it and its Excel number
+format. The PDF renderer reads XLSX and XLS through the same workbook, and PDF → XLSX writes one.
 
 | Format | Read | Written |
 |---|---|---|
-| XLSX | own reader: values, number formats, fonts, fills, borders, alignment, merges, widths, heights, hidden rows / columns / sheets, frozen rows, print titles (rows) | every sheet, numbers and dates as numbers with their formats, booleans, styles, merges, widths, heights, hidden rows / columns, frozen rows |
-| XLS (Excel 97–2003, also Excel 5/95) | ExcelDataReader (MIT): values, number formats, merges, horizontal / vertical alignment; widths, heights and hidden rows / columns from the BIFF records (`XlsLayout.cs`) | no (LibreOffice) |
-| ODS | own reader (`content.xml`, `styles.xml`, `settings.xml`): repeated rows / columns (the empty repeats up to the end of the sheet are skipped), spans, every value type, the text Calc shows (`text:p`), data styles as Excel codes, cell styles, widths, heights, hidden rows / columns / sheets, frozen and header rows | every sheet, typed cells (float, percentage, currency, date, time, boolean) with data styles and the shown text, styles, merges, widths, heights, hidden rows / columns, frozen rows |
-| CSV / TSV | delimiter (CSV: comma, semicolon or tab; TSV: tab) and encoding (UTF-8 / UTF-16 with BOM, CP949 when it looks Korean or on Korean Windows, else the PC's code page) | UTF-8 with BOM, CRLF, one file per sheet |
+| XLSX | own reader: values, number formats, fonts, fills, borders, alignment, merges, widths, heights, hidden rows / columns / sheets, frozen rows, print titles (rows) | every sheet, numbers and dates as numbers with their formats, booleans, styles, merges, widths, heights, frozen rows |
+| XLS (Excel 97–2003, also Excel 5/95) | ExcelDataReader (MIT): values, number formats, merges, horizontal / vertical alignment; widths, heights and hidden rows / columns from the BIFF records (`XlsLayout.cs`) | no |
 
-- Number formats: Excel codes and OpenDocument data styles are converted both ways (`OdsNumberStyles.cs`) for
-  digits, decimals, grouping, thousands scaling, percent, scientific, currency symbols, literal text, colours,
-  positive / negative / zero sections, dates, times and durations. Codes with conditions (`[>100]`), fractions or
-  text between digits are written as plain numbers (General).
-- Column widths use Excel's unit (a digit of Calibri 11 = 7 px); in ODS a character is 5.25 pt. LibreOffice
-  measures with its own fonts, so a width can differ by up to a fifth after LibreOffice opens the file.
-- XLS cells keep the default font, fill and borders (ExcelDataReader does not expose them); XLS output still
-  needs LibreOffice. Password-protected XLS and ODS files stop with a clear message.
+- Column widths use Excel's unit (a digit of Calibri 11 = 7 px).
+- XLS cells keep the default font, fill and borders (ExcelDataReader does not expose them). Password-protected XLS
+  files stop with a clear message.
 - Not converted: formulas (their cached results are kept), charts, pictures, comments, conditional formatting,
   data validation, print areas and page breaks.
-
-The XLSX donut also offers **PDF + Edit** (`tool-sheet-studio`). Unlike an ordinary routed XLSX → PDF conversion,
-this interactive tool always requires LibreOffice regardless of engine priority: it preserves the original workbook,
-makes one disposable copy per selected sheet region, applies that region's print settings, and asks LibreOffice to
-render it. PDFsharp combines the resulting PDFs. The live preview follows this exact studio export path and uses
-PDFium/PDFtoImage for lazy thumbnails and the selected large page; the ordinary donut's PDF can differ because its
-built-in XLSX route reads the workbook into TsuFiles's document model.
 
 ## DOCX writer
 
 The counterpart of the HWPX writer: `Hwp/Hwpx/Docx/DocxWriter*.cs` writes WordprocessingML by hand from the same
-document model, so every reader in `DocumentReaders` can produce an editable Word file without Word or LibreOffice. It
-writes:
+document model, so a PDF becomes an editable Word file without Word or LibreOffice. It writes:
 
 - sections with page size, orientation, margins (header and footer distances), columns, page number restarts;
   columns that change mid-page become continuous section breaks, as Word does it;
@@ -412,13 +364,9 @@ from their own part), children in schema order. The tests validate every file wi
 validator, read it back with DocxReader (DOCX → model → DOCX → model keeps the layout) and convert it with
 LibreOffice as an independent reader, see `tests/TsuFiles.Engines.Tests/DocxWriterTests.cs`.
 
-Its edges cost 8, less than LibreOffice's direct conversions, so Markdown → DOCX, PDF → DOCX, ... use
-it. DOCX → DOCX is no edge; the Word variants are the Office Open XML engine's job.
-
 ## PDF reader
 
-`Pdf/PdfDocumentReader*.cs` reads PDFs with PdfPig (Apache-2.0) into the document model, for PDF → DOCX, HWPX and
-(with `PdfTextConverter`) TXT and Markdown:
+`Pdf/PdfDocumentReader*.cs` reads PDFs with PdfPig (Apache-2.0) into the document model, for PDF → DOCX:
 
 - words with their positions, fonts, sizes and colours → lines → paragraphs: a line continues the paragraph above
   when it follows at about one line pitch, unless it starts with a bullet or number, is indented as a first line,
@@ -462,30 +410,18 @@ it. DOCX → DOCX is no edge; the Word variants are the Office Open XML engine's
   every merged cell a rectangle, no rule through the middle of a word, and text in at least two cells. A box around
   a note, underlines, separators and empty grids (a chart's frame) stay as they were. Not rebuilt: tables without
   rules (aligned by white space only, or with only horizontal rules), nested tables (their text stays in the outer
-  cell), rotated pages; a table running over several pages becomes one table per page. PDF → TXT keeps the cell
-  text in reading order;
+  cell), rotated pages; a table running over several pages becomes one table per page;
 - page size per page and margins shared by the document; what sits at the top or bottom edge only because it is a
   page is left out: running headers and footers that repeat on most pages (digits ignored, so "Page 3" matches
   "Page 4"), running heads that change with the chapter (the same text at the same height on three pages or more,
   no larger than the body text, so a heading that starts several pages stays), bare page numbers ("12", "- 12 -",
   "Page 3 of 10", "第 3 页", roman "iv") and the same picture (a logo) at the same place on most pages;
 - a page without text (a scan, a page of drawings, a turned page) becomes the rendered page (PDFium, 150 dpi JPEG)
-  as a picture behind the text of an empty page, so nothing is lost; there is no OCR. PDF → TXT includes the
-  invisible OCR text layer of scanned PDFs that have one.
+  as a picture behind the text of an empty page, so nothing is lost, unless the preset recognizes text
+  (see *Text recognition* below).
 
 Password-protected PDFs fail with a clear message. Not converted: tables without rules (their cells come out as
 paragraphs in reading order), other vector drawings on text pages, form fields and annotations other than links.
-
-**PDF → Markdown** is one step (`PdfTextConverter`, a `DirectOnly` edge, so PDF → HTML, ... never start going
-through a Markdown file): the document is written by `MarkdownWriter`, with headings (`#`, not bold
-inside), bold / italic and links. Indents are the PDF's layout, not block quotes, and the PDF's information title
-(often a file name) gives no front matter. A Markdown file can't hold pictures, so `Text/MarkdownPictures.cs` writes
-them into a folder next to it, reserved through the output allocator like any output (`report.md` →
-`report_files/img0001.jpg`, `report_files (2)` when that folder is taken), and links them relatively, so editors
-show them and the pair can be moved together; JPEGs are the PDF's own, a scanned page is the picture of the page.
-The preset option *Leave out pictures* (`DocumentOptions.LeaveOutPictures`, Documents card, shown for Markdown)
-writes the text only, read like PDF → TXT (the invisible OCR layer of scans included) and without a folder. The same
-option applies to the built-in Markdown writer.
 
 ## PDF → XLSX
 
@@ -505,35 +441,8 @@ not found.
 - Every cell gets thin borders (the table was drawn with lines), its shading, vertical alignment and bold when all
   its text is bold; text wraps. Merged areas keep their borders on every covered cell.
 - A PDF with no such table, or a scan (no text), fails with `error.pdf_no_tables` instead of writing an empty
-  workbook. The same tables can be written as ODS, or as CSV (one file per sheet). These edges are direct only: an image
-  made into a PDF has no ruled tables, so no picture reaches a spreadsheet through PDF.
-
-## PDF → PPTX
-
-`Pdf/PdfSlidesConverter.cs` turns a PDF into a PowerPoint deck of pictures: every page is rendered (PDFium, as for
-PDF → images) and becomes one picture on its own slide. The slides look exactly like the PDF but are **not
-editable**: there are no text boxes to change, the PDF's layout is not rebuilt. PDF → DOCX is the editable route.
-
-- **Slide size** is the first page's own size (an A4 portrait PDF gives A4 portrait slides, a PDF exported from a
-  16:9 deck gives 16:9 slides), within PowerPoint's limits of 1 to 56 inches a side. Every page, also one of another
-  size or orientation (pages turned in the PDF are shown turned), is fitted onto the slide without cropping and
-  centred on white.
-- **Resolution** is the preset's render DPI, at least 150 and at most 600; a page larger than 25 megapixels at that
-  resolution (a poster) is rendered at a lower one. The preset's page range picks the pages.
-- **Pictures** are JPEG at the preset's quality (90 by default, as the "PPTX (slides)" preset sets it). Pages are
-  rendered on white, as PDF viewers show them, so they have no transparency that would need PNG, and JPEG keeps a
-  long deck at a size that is easy to send (an A4 text page at 150 dpi is a few hundred KB).
-- **Speaker notes** hold the page's text, read like PDF → TXT (reading order, the invisible OCR layer of scans
-  included), so it can still be searched and copied. Pages without text get no notes; when PdfPig cannot read a PDF
-  that PDFium renders, the deck is written without notes.
-- The package (`Pdf/PictureDeckWriter.cs`) is written by hand: presentation, one slide master with a blank layout,
-  a theme, the slides with their pictures, a notes master and notes slides, and the document properties. The tests
-  validate it with the Open XML SDK and read it back with TsuFiles's own PPTX reader.
-- The edge is `DirectOnly`: the route planner uses it only for a PDF converted to PPTX. A Word document or an image is
-  never turned into picture slides through PDF, and a picture deck is never a step towards ODP, PPSX or another
-  format (a test checks that every other pair of formats keeps its route).
-
-Password-protected PDFs fail with the same message as PDF → DOCX.
+  workbook. The edge is `DirectOnly`: the route planner uses it only for a PDF converted to XLSX, so a Word document never
+  loses its text on the way through PDF to a spreadsheet.
 
 ## PDF compression
 
@@ -607,14 +516,6 @@ wrote it (PDFsharp, rhwp, LibreOffice …), and once on a merged PDF, so its pag
   longer has one. The editor takes at most 127 UTF-8 bytes, all that AES-256 readers use, and turns the box off while
   PDF/A is ticked, since PDF/A forbids encryption.
 
-## Office Open XML variants
-
-`Office/OoxmlConverter.cs` converts between the variants of a family (Word, Excel, PowerPoint) by copying the
-package with the main part's content type rewritten. Going to a macro-free type also removes the VBA project, its
-signatures and data, Word's key map customisations and Excel 4.0 macro sheets (with their sheet entries), and every
-relationship and content type entry pointing to them. The built-in readers take the variants directly (DOCM → HWPX,
-XLSM → CSV, PPSX → DOCX ...).
-
 ## rhwp (drawing the PDF)
 
 rhwp draws a copy of the written HWPX when TsuFiles has to change something for it (`Hwp/RhwpInput.cs`): fonts that
@@ -642,43 +543,20 @@ LibreOffice 3 minutes.
   anything a document links to: linked pictures, files and addresses, in every application. A document with macros
   converts with the notice that they weren't run (`OfficeMacros`).
 - LibreOffice gets a copy without links to content outside the document (`LinkedContent`): external relationships
-  (not hyperlinks) of Office Open XML, `xlink:href` outside an OpenDocument package, picture and style sheet addresses
-  of HTML other than `data:`, and RTF `INCLUDEPICTURE` fields, whose file the RTF reader loads whatever the profile
-  says. A local picture outside the document never ends up in the result, and no share or address is contacted.
-  An HTML page's pictures inside its own folder (the rule of `DocumentFiles.cs`) go into the copy as `data:` URIs,
-  except SVG, which can link to further files. XML parts are read with the limits of `BoundedXml.cs`. Binary Office
-  files (DOC, XLS, PPT) are left to the profile. Later changes to the copy (`DocxNoteMarks`) start from this copy.
+  (not hyperlinks) of Office Open XML, and, for files whose name hides their real type, `xlink:href` outside an
+  OpenDocument package and RTF `INCLUDEPICTURE` fields, whose file the RTF reader loads whatever the profile says. A
+  local picture outside the document never ends up in the result, and no share or address is contacted. XML parts are
+  read with the limits of `BoundedXml.cs`. Binary Office files (DOC, XLS) are left to the profile. Later changes to the
+  copy (`DocxNoteMarks`) start from this copy.
   Every copy of a package is written by `PackageRepacker`, which refuses one that unpacks to over 2 GB, or to over
   twice its own size when that is more (`error.document_too_large`).
 - When LibreOffice can't load an Office Open XML or OpenDocument file ("source file could not be loaded"), TsuFiles
   converts once more from a copy in the job folder with the same parts in a plainly written ZIP (`PackageRepacker`):
   LibreOffice 26.2 refuses some valid containers, e.g. uncompressed entries with data descriptors (Tencent Docs, #141).
-- It is the only reader of rarer formats, converted to PDF and to the editable formats of their kind: DOT, Works /
-  WPS Writer, WordPerfect, Lotus Word Pro, AbiWord, Apple Pages, StarWriter, ClarisWorks / AppleWorks (`.cwk`),
-  MacWrite (`.mcw`), T602 (`.602`) and Pocket Word (`.psw`) (→ DOCX, ODT, FODT, OTT, DOC, RTF, TXT, HTML); WPS
-  Spreadsheets (ET), Apple Numbers, StarCalc and flat ODS (`.fods`) (→ XLSX, ODS, OTS, XLS, XLT, CSV, HTML); Apple
-  Keynote, WPS Presentation (DPS), StarImpress / StarDraw and flat ODP (`.fodp`) (→ PPTX, ODP, OTP, PPT). The `--convert-to`
-  filter follows the application that opens the file (checked against LibreOffice's filter registry). ClarisWorks
-  files can also be spreadsheets or drawings; TsuFiles treats them as text documents, the common case.
-- Written only by LibreOffice: FODT (`OpenDocument Text Flat XML`), the OpenDocument templates OTT / OTS / OTP
-  (`writer8_template`, `calc8_template`, `impress8_template`) and XLT (`MS Excel 97 Vorlage/Template`). XLT is read
-  by the built-in spreadsheet engine like XLS.
-- Checked with LibreOffice 26.2.6 (`LibreOfficeFormatTests`): FODT, FODS, FODP and T602 inputs, the
-  template and FODT outputs, XLT read back by the spreadsheet engine.
-  ClarisWorks, MacWrite and Pocket Word are binary formats without sample files in the repository: only their
-  filters (`ClarisWorks`, `MacWrite`, `PocketWord File`, all opening in Writer) were checked in the registry.
-
-## DjVu
-
-Not supported: DjVuLibre (GPL) has no pinned, redistributable Windows build in an archive the installer can unpack.
-The official Windows release is an NSIS installer (`DjVuLibre-3.5.29_DjView-4.12_Setup.exe` on SourceForge), which
-would have to be run (a system install) or unpacked with 7-Zip; MSYS2's packages are `.pkg.tar.zst` archives with
-five dependency packages. A DjVu engine needs a zip of `ddjvu.exe` / `djvutxt.exe` and their DLLs published for
-TsuFiles (with the GPL source offer), then an `engines.json` component and an optional package.
 
 ## Text recognition (OCR)
 
-"Recognize text" (`PdfOptions.Ocr`, issue #288) in a preset for PDF, DOCX, TXT, Markdown or HWPX reads the text of
+"Recognize text" (`PdfOptions.Ocr`, issue #288) in a preset for PDF, DOCX or XLSX reads the text of
 scans and pictures with Tesseract (`Ocr/TesseractConverter.cs`), in the language the preset names
 (`PdfOptions.OcrLanguage`, a Tesseract code; Vietnamese by default). The built-in "Searchable PDF" preset turns it on.
 
@@ -702,9 +580,9 @@ languages in the text" says to add only what the text has.
   so a long scan never has more than four pictures in the work folder. A PDF whose
   pages all have text is copied with a note. The new document keeps the pages and the document information, not
   bookmarks or form fields.
-- DOCX, Markdown and HWPX read the OCR layer as the page's text (`PdfDocumentReader.ReadWithOcrLayer`): the words
+- DOCX reads the OCR layer as the page's text (`PdfDocumentReader.ReadWithOcrLayer`): the words
   become paragraphs, the scan behind them is left out, and Tesseract's placeholder font is dropped. Without OCR an
-  OCR layer stays invisible there and the page stays a picture, as before. TXT always reads it.
+  OCR layer stays invisible there and the page stays a picture, as before.
 - PDFs merged into one ("Merge PDF" with OCR) are recognized before they are merged.
 - Pictures without a resolution are read at 300 dpi; Tesseract would otherwise assume 70 dpi and make a huge page.
 - The language data is copied into the job's folder and passed with `--tessdata-dir`, so a system Tesseract reads

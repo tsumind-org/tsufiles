@@ -260,11 +260,11 @@ public class JobQueueTests
     [Fact]
     public async Task A_step_before_the_turning_one_gets_the_preset_without_rotation()
     {
-        // PPT → PNG (an engine that renders with the image options but doesn't say it turns) → WebP (one that turns):
+        // PDF → PNG (an engine that renders with the image options but doesn't say it turns) → WebP (one that turns):
         // only the WebP step turns, or the picture would be turned twice.
         using var dir = new TempDir();
-        var drawing = dir.File("plan.ppt");
-        var renderer = new FakeRecorder("slides", new ConversionEdge("ppt", "png"));
+        var drawing = dir.File("plan.pdf");
+        var renderer = new FakeRecorder("pdfium", new ConversionEdge("pdf", "png"));
         var webp = new FakeTurner("magick", new ConversionEdge("png", "webp"));
         await using var queue = new JobQueue(new ConverterCatalog([renderer, webp]));
 
@@ -753,27 +753,6 @@ public class JobQueueTests
 
         Assert.Equal([Path.Combine(dir.Path, "a.pdf")], job.Outputs);
         Assert.False(Directory.Exists(Path.Combine(dir.Path, "a")));
-    }
-
-    [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public async Task Subfolder_only_for_several_files_keeps_a_markdown_file_with_its_picture_folder(bool reserved)
-    {
-        using var dir = new TempDir();
-        var converter = new FakeConverter("pandoc", new ConversionEdge("docx", "md")) { PictureFolder = true, ReservesPictureFolder = reserved };
-        await using var queue = new JobQueue(new ConverterCatalog([converter]));
-        var preset = new Preset
-        {
-            TargetFormat = "md",
-            Output = { Location = OutputLocation.Subfolder, SubfolderName = "{name}", SubfolderOnlyForSeveralFiles = true },
-        };
-
-        var job = await Run(queue, [dir.File("report.docx")], preset);
-
-        // Its links point into the folder beside it: the two stay together in the subfolder.
-        Assert.Equal([Path.Combine(dir.Path, "report", "report.md")], job.Outputs);
-        Assert.True(File.Exists(Path.Combine(dir.Path, "report", "report_files", "img0001.png")));
     }
 
     [Fact]

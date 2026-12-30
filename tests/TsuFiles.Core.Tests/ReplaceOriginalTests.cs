@@ -209,37 +209,20 @@ public class ReplaceOriginalTests
     }
 
     [Fact]
-    public async Task A_script_is_not_replaced_by_text_of_another_kind()
+    public async Task Another_extension_of_the_format_is_not_replaced_but_another_spelling_is()
     {
         using var dir = new TempDir();
         using var bin = new TempDir();
-        var script = dir.File("run.bat");
+        var picture = dir.File("scan.dib");
         var trash = new FakeTrash(bin.Path);
-        await using var queue = new JobQueue(new ConverterCatalog([new FakeConverter("text", new ConversionEdge("txt", "txt"))]), moveToTrash: trash.Move);
-        var job = new ConversionJob([script], new Preset { TargetFormat = "txt", Output = { ReplaceOriginal = true } }, "Test");
-
-        await queue.RunAsync(job);
-
-        Assert.Empty(trash.Moved);
-        Assert.Equal("x", File.ReadAllText(script));
-        Assert.Equal([Path.Combine(dir.Path, "run.txt")], job.Outputs);
-    }
-
-    [Fact]
-    public async Task Another_kind_of_file_in_the_same_format_is_not_replaced_but_another_spelling_is()
-    {
-        using var dir = new TempDir();
-        using var bin = new TempDir();
-        var show = dir.File("talk.pps");
-        var trash = new FakeTrash(bin.Path);
-        await using (var queue = new JobQueue(new ConverterCatalog([new FakeConverter("office", new ConversionEdge("ppt", "ppt"))]), moveToTrash: trash.Move))
+        await using (var queue = new JobQueue(new ConverterCatalog([new FakeConverter("magick", new ConversionEdge("bmp", "bmp"))]), moveToTrash: trash.Move))
         {
-            var job = new ConversionJob([show], new Preset { TargetFormat = "ppt", Output = { ReplaceOriginal = true } }, "Test");
+            var job = new ConversionJob([picture], new Preset { TargetFormat = "bmp", Output = { ReplaceOriginal = true } }, "Test");
             await queue.RunAsync(job);
-            Assert.Equal([Path.Combine(dir.Path, "talk.ppt")], job.Outputs);
+            Assert.Equal([Path.Combine(dir.Path, "scan.bmp")], job.Outputs);
         }
         Assert.Empty(trash.Moved);
-        Assert.Equal("x", File.ReadAllText(show));
+        Assert.Equal("x", File.ReadAllText(picture));
 
         var photo = dir.File("photo.jpeg");
         var replaced = await Run(trash, photo, new Preset { TargetFormat = "jpg", Output = { ReplaceOriginal = true } });

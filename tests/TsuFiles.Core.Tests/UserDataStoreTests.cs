@@ -248,12 +248,12 @@ public partial class UserDataStoreTests
         var store = new UserDataStore(dir.Path);
         store.Load();
 
-        Assert.Equal(["magick", "markdown", "spreadsheet", "ooxml", "docx-writer", "pdf-text", "pdf-slides", "wic", "libreoffice"], store.Settings.EnginePriority);
+        Assert.Equal(["magick", "spreadsheet", "docx-writer", "wic", "libreoffice"], store.Settings.EnginePriority);
         Assert.Equal(AppSettings.CurrentSchemaVersion, store.Settings.SchemaVersion);
     }
 
     [Fact]
-    public void Version_17_settings_get_the_pdf_slides_engine_after_pdf_text()
+    public void Version_17_settings_lose_the_text_and_slides_engines_added_since()
     {
         using var dir = new TempDir();
         File.WriteAllText(Path.Combine(dir.Path, "settings.json"),
@@ -262,7 +262,7 @@ public partial class UserDataStoreTests
         var store = new UserDataStore(dir.Path);
         store.Load();
 
-        Assert.Equal(["magick", "pdfium", "docx-writer", "pdf-text", "pdf-slides", "wic", "libreoffice"], store.Settings.EnginePriority);
+        Assert.Equal(["magick", "pdfium", "docx-writer", "wic", "libreoffice"], store.Settings.EnginePriority);
         Assert.Equal(AppSettings.CurrentSchemaVersion, store.Settings.SchemaVersion);
     }
 
@@ -276,7 +276,7 @@ public partial class UserDataStoreTests
         var store = new UserDataStore(dir.Path);
         store.Load();
 
-        // Not near the top: the HWPX writer stays among the ranks that win ties (see EbookTests).
+        // Not near the top: the HWPX writer stays among the ranks that win ties.
         Assert.Equal(["magick", "pdfium", "wic", "libreoffice"], store.Settings.EnginePriority);
         Assert.Equal(AppSettings.CurrentSchemaVersion, store.Settings.SchemaVersion);
     }
@@ -288,7 +288,7 @@ public partial class UserDataStoreTests
         File.WriteAllText(Path.Combine(dir.Path, "settings.json"),
             """
             { "schemaVersion": 76,
-              "enginePriority": ["magick", "rhwp", "unhwp", "markdown", "wic", "pandoc", "Calibre", "libreoffice"],
+              "enginePriority": ["magick", "rhwp", "unhwp", "docx-writer", "wic", "pandoc", "Calibre", "libreoffice"],
               "engineOwnCopies": { "pandoc": "/opt/pandoc", "tesseract": "/opt/tesseract" },
               "notifiedEngineVersions": { "calibre": "9.17", "tesseract": "5.5" } }
             """);
@@ -296,7 +296,7 @@ public partial class UserDataStoreTests
         var store = new UserDataStore(dir.Path);
         store.Load();
 
-        Assert.Equal(["magick", "rhwp", "markdown", "wic", "libreoffice"], store.Settings.EnginePriority);
+        Assert.Equal(["magick", "rhwp", "docx-writer", "wic", "libreoffice"], store.Settings.EnginePriority);
         Assert.Equal(["tesseract"], store.Settings.EngineOwnCopies.Keys);
         Assert.Equal(["tesseract"], store.Settings.NotifiedEngineVersions.Keys);
         Assert.Equal(AppSettings.CurrentSchemaVersion, store.Settings.SchemaVersion);
@@ -309,7 +309,8 @@ public partial class UserDataStoreTests
         File.WriteAllText(Path.Combine(dir.Path, "settings.json"),
             """
             { "schemaVersion": 91,
-              "enginePriority": ["magick", "email", "data", "Geo", "subtitle", "FFmpeg", "exiftool", "libreoffice"],
+              "enginePriority": ["magick", "email", "data", "Geo", "subtitle", "FFmpeg", "exiftool",
+                                 "CAD", "archive", "ebook", "vector", "Markdown", "ooxml", "pdf-text", "pdf-slides", "libreoffice"],
               "engineOwnCopies": { "ffmpeg": "/opt/ffmpeg", "exiftool": "/opt/exiftool", "libreoffice": "/opt/lo" },
               "notifiedEngineVersions": { "ffmpeg": "8.0", "libreoffice": "25.8" } }
             """);
@@ -324,7 +325,8 @@ public partial class UserDataStoreTests
         Assert.DoesNotContain(new AppSettings().EnginePriority, OutOfScope.Contains);
     }
 
-    private static readonly string[] OutOfScope = ["email", "data", "geo", "subtitle", "ffmpeg", "exiftool"];
+    private static readonly string[] OutOfScope =
+        ["email", "data", "geo", "subtitle", "ffmpeg", "exiftool", "cad", "archive", "ebook", "vector", "markdown", "ooxml", "pdf-text", "pdf-slides"];
 
     [Fact]
     public void The_close_action_is_saved_and_one_from_a_newer_TsuFiles_reads_as_ask()

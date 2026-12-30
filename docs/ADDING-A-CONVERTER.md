@@ -2,14 +2,14 @@
 
 A converter is one class implementing `IConverter` (`src/TsuFiles.Core/Conversion/IConverter.cs`).
 The route planner combines converters automatically, so a new edge can unlock many conversions at once
-(for example, adding `epub → pdf` also gives `epub → png` through PDFium).
+(for example, adding `xyz → pdf` also gives `xyz → docx` through the DOCX writer).
 
 ## 1. New format? Register it
 
 If the format is new, add one line to `FormatRegistry.Known` (`src/TsuFiles.Core/Formats/FormatRegistry.cs`):
 
 ```csharp
-new("epub", "EPUB", FormatCategory.Document, ["epub"]),
+new("xyz", "XYZ", FormatCategory.Document, ["xyz"]),
 ```
 
 TsuFiles converts Word, Excel, PDF and pictures only: a format outside that needs a decision that changes

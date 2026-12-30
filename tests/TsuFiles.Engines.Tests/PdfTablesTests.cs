@@ -110,27 +110,9 @@ public class PdfTablesTests(EngineFixture fx) : IClassFixture<EngineFixture>
         // A picture made into a PDF has no ruled tables: no image → spreadsheet route through PDF, even with every
         // optional engine installed.
         var everything = fx.Catalog.CreatePlanner([.. fx.Catalog.All.Select(c => c.Id)]);
-        foreach (var image in new[] { "jpg", "png", "webp", "heic", "psd", "tiff" })
-            foreach (var target in new[] { "xlsx", "ods", "csv" })
-                Assert.Null(everything.Plan(image, target));
-        foreach (var target in new[] { "xlsx", "ods", "csv" })
-            Assert.Equal("pdf-tables", Assert.Single(planner.Plan("pdf", target)!.Steps).Converter.Id);
-    }
-
-    [Fact]
-    public async Task Csv_and_ods_are_written_from_the_same_tables()
-    {
-        var pdf = new PdfBuilder().NewPage();
-        Table(pdf, 60, [50, 250, 545], [["Name", "Size"], ["a.pdf", "1,234"]]);
-        var path = pdf.Save(Path.Combine(fx.NewFolder(), "one.pdf"));
-
-        var csv = await fx.ConvertAsync([path], new Preset { TargetFormat = "csv" });
-        var ods = await fx.ConvertAsync([path], new Preset { TargetFormat = "ods" });
-
-        Assert.Equal(JobState.Completed, csv.State);
-        Assert.Contains("a.pdf", await File.ReadAllTextAsync(csv.Outputs.Single(), TestContext.Current.CancellationToken));
-        Assert.Equal(JobState.Completed, ods.State);
-        Assert.EndsWith(".ods", ods.Outputs.Single());
+        foreach (var image in new[] { "jpg", "png", "webp", "heic", "tiff" })
+            Assert.Null(everything.Plan(image, "xlsx"));
+        Assert.Equal("pdf-tables", Assert.Single(planner.Plan("pdf", "xlsx")!.Steps).Converter.Id);
     }
 
     [Fact]
@@ -195,10 +177,8 @@ public class PdfTablesTests(EngineFixture fx) : IClassFixture<EngineFixture>
         Assert.Equal(1234.5, sheet.Get(3, 2)!.Value);
     }
 
-    [Theory]
-    [InlineData("xlsx")]
-    [InlineData("ods")]
-    public async Task A_workbook_written_before_is_replaced(string target)
+    [Fact]
+    public async Task A_workbook_written_before_is_replaced()
     {
         var folder = fx.NewFolder();
         var path = Path.Combine(folder, "list.pdf");
@@ -207,7 +187,7 @@ public class PdfTablesTests(EngineFixture fx) : IClassFixture<EngineFixture>
             var pdf = new PdfBuilder().NewPage();
             Table(pdf, 60, [50, 250, 545], [["Name", "Size"], [name, "1,234"]]);
             pdf.Save(path);
-            var preset = new Preset { TargetFormat = target };
+            var preset = new Preset { TargetFormat = "xlsx" };
             preset.Output.Conflict = ConflictPolicy.Overwrite;
             var job = await fx.ConvertAsync([path], preset);
             Assert.True(job.State == JobState.Completed, string.Join("; ", job.Files.Select(f => $"{f.ErrorKey} {f.ErrorDetail}")));

@@ -1,6 +1,6 @@
-// PDF → DOCX / HWPX / TXT / Markdown with the built-in PDF reader (PdfPig): paragraphs in reading order (two-column
-// pages too), headings from font sizes, bold / italic / colour, links, pictures (JPEG kept as it is; next to a
-// Markdown file in "<name>_files"), repeated headers, footers, page numbers and logos left out, scanned pages as page
+// PDF → DOCX (and the HWPX the PDF renderer draws) with the built-in PDF reader (PdfPig): paragraphs in reading order (two-column
+// pages too), headings from font sizes, bold / italic / colour, links, pictures (JPEG kept as it is),
+// repeated headers, footers, page numbers and logos left out, scanned pages as page
 // pictures, turned (/Rotate) and cropped pages read as they are shown, and a clear error for password-protected files.
 // The test PDFs use the standard 14 fonts, so no installed font is needed (only the Korean test embeds one, if any).
 
@@ -123,9 +123,7 @@ public class PdfReaderTests(EngineFixture fx) : IClassFixture<EngineFixture>
         pdf.Paragraph("A closing paragraph spans both columns again at the end of the page, below everything else.", 10, body, 50, right + 40, 495, 13);
         var path = pdf.Save(Path.Combine(dir, "columns.pdf"));
 
-        var txt = await ConvertAsync(path, "txt");
-
-        var text = await File.ReadAllTextAsync(txt, TestContext.Current.CancellationToken);
+        var text = PdfPlainText.Of(path, fx.NewFolder());
         var order = new[] { "Two Column Layout", "Left first", "Left second", "Right first", "Right second", "A closing paragraph" }
             .Select(s => text.IndexOf(s, StringComparison.Ordinal)).ToList();
         Assert.All(order, index => Assert.True(index >= 0, text));
@@ -190,7 +188,7 @@ public class PdfReaderTests(EngineFixture fx) : IClassFixture<EngineFixture>
         Assert.Contains(paragraphs, p => Shown(p) == "WESTAR");
         Assert.Contains(paragraphs, p => Shown(p) == "Attn: Jeffrey P. Gabler");
 
-        var text = await File.ReadAllTextAsync(await ConvertAsync(path, "txt"), TestContext.Current.CancellationToken);
+        var text = PdfPlainText.Of(path, fx.NewFolder());
         Assert.Contains("1.\tRFP Published\t08/14/2026\r\n\r\n2.\tProposal Submission", text);
         Assert.Contains("Ste. 200E\r\nWest Linn", text);
     }
@@ -332,7 +330,7 @@ public class PdfReaderTests(EngineFixture fx) : IClassFixture<EngineFixture>
         Assert.True(text.PageBreakBefore);
 
         // Nothing to extract as text from the scan, but the text page still is.
-        Assert.Equal("Text after the scan\r\n", await File.ReadAllTextAsync(await ConvertAsync(path, "txt"), TestContext.Current.CancellationToken));
+        Assert.Equal("Text after the scan", PdfPlainText.Of(path, fx.NewFolder()));
     }
 
     /// <summary>
@@ -398,7 +396,7 @@ public class PdfReaderTests(EngineFixture fx) : IClassFixture<EngineFixture>
         HwpxAssert.ValidPackage(hwpx, expectImages: 1);
         Assert.Contains("Supplier comparison", HwpxAssert.Xml(hwpx).Value);
 
-        var text = await File.ReadAllTextAsync(await ConvertAsync(path, "txt"), TestContext.Current.CancellationToken);
+        var text = PdfPlainText.Of(path, fx.NewFolder());
         Assert.Contains("Supplier comparison", text);
         Assert.Contains("Prices include delivery.", text);
     }
@@ -419,68 +417,11 @@ public class PdfReaderTests(EngineFixture fx) : IClassFixture<EngineFixture>
     [Fact]
     public async Task Pdf_is_read_into_the_document_model()
     {
-        Assert.Equal("pdf-text", Assert.Single(fx.Catalog.CreatePlanner().Plan("pdf", "txt")!.Steps).Converter.Id);
-
         var hwpx = await ConvertAsync(Report(fx.NewFolder()), "hwpx");
 
         HwpxAssert.ValidPackage(hwpx, expectImages: 2);
         Assert.Contains("Annual Report 2026", HwpxAssert.Xml(hwpx).Value);
         HwpxAssert.RenderWithRhwp(fx, hwpx, "pdf-report");
-    }
-
-    /// <summary>Picture links of a Markdown file, as written by MarkdownWriter: <c>![](&lt;report_files/img0001.jpg&gt;)</c>.</summary>
-    private static List<string> PictureLinks(string markdown) =>
-        [.. Regex.Matches(markdown, @"!\[\]\(<([^>]+)>\)").Select(m => m.Groups[1].Value)];
-
-    [Fact]
-    public async Task Pdf_to_markdown_saves_the_pictures_next_to_it()
-    {
-        Assert.Equal("pdf-text", Assert.Single(fx.Catalog.CreatePlanner().Plan("pdf", "md")!.Steps).Converter.Id);
-        var dir = fx.NewFolder();
-        var path = Report(dir);
-
-        var md = await ConvertAsync(path, "md");
-
-        Assert.Equal(Path.Combine(dir, "report.md"), md);
-        var markdown = await File.ReadAllTextAsync(md, TestContext.Current.CancellationToken);
-        Assert.StartsWith("# Annual Report 2026\n\n## 1. Introduction\n\n" + First + "\n\n", markdown, StringComparison.Ordinal);
-        Assert.Contains("## 2. Details\n\n" + Second, markdown);
-        Assert.Contains("**Warning**", markdown);
-        Assert.Contains("(<https://example.com/>)", markdown);
-        // No running header, footer or page number; no quote marks from the PDF's indents.
-        Assert.DoesNotContain("Quarterly", markdown);
-        Assert.DoesNotContain("Page", markdown);
-        Assert.DoesNotContain("> ", markdown);
-
-        // The pictures are files in "report_files", linked relatively; the JPEG is the PDF's own.
-        var links = PictureLinks(markdown);
-        Assert.Equal(["report_files/img0001.jpg", "report_files/img0002.png"], links);
-        Assert.Equal(await File.ReadAllBytesAsync(Path.Combine(dir, "photo.jpg"), TestContext.Current.CancellationToken),
-            await File.ReadAllBytesAsync(Path.Combine(dir, "report_files", "img0001.jpg"), TestContext.Current.CancellationToken));
-        Assert.True(File.Exists(Path.Combine(dir, "report_files", "img0002.png")));
-
-        // Converted again: a new Markdown file gets a new folder instead of writing into the first one.
-        var again = await ConvertAsync(path, "md");
-        Assert.Equal(Path.Combine(dir, "report (2).md"), again);
-        var second = PictureLinks(await File.ReadAllTextAsync(again, TestContext.Current.CancellationToken));
-        Assert.Equal(["report_files%20%282%29/img0001.jpg", "report_files%20%282%29/img0002.png"], second);
-        Assert.All(second, link => Assert.True(File.Exists(Path.Combine(dir, Uri.UnescapeDataString(link)))));
-    }
-
-    [Fact]
-    public async Task Pdf_to_markdown_can_leave_out_the_pictures()
-    {
-        var dir = fx.NewFolder();
-        var path = Report(dir);
-
-        var job = await fx.ConvertAsync([path], new Preset { TargetFormat = "md", Document = { LeaveOutPictures = true } });
-
-        Assert.Equal(JobState.Completed, job.State);
-        var markdown = await File.ReadAllTextAsync(job.Outputs.Single(), TestContext.Current.CancellationToken);
-        Assert.Contains("# Annual Report 2026", markdown);
-        Assert.Contains(Second, markdown);
-        Assert.DoesNotContain("![", markdown);
-        Assert.Empty(Directory.GetDirectories(dir));
     }
 
     /// <summary>
@@ -511,23 +452,18 @@ public class PdfReaderTests(EngineFixture fx) : IClassFixture<EngineFixture>
     [Fact]
     public async Task Running_heads_per_chapter_roman_page_numbers_and_logos_are_left_out()
     {
-        var dir = fx.NewFolder();
+        var document = PdfDocumentReader.Read(Book(fx.NewFolder()), fx.NewFolder());
+        var paragraphs = document.Sections.SelectMany(s => s.Blocks).OfType<HParagraph>().ToList();
+        var text = paragraphs.Select(p => TextOf(p).Trim()).Where(t => t.Length > 0).ToList();
 
-        var markdown = await File.ReadAllTextAsync(await ConvertAsync(Book(dir), "md"), TestContext.Current.CancellationToken);
-
-        Assert.DoesNotContain("Chapter", markdown);
-        Assert.DoesNotMatch(new Regex("^(i|ii|iii|iv|v|vi|vii|viii)$", RegexOptions.Multiline), markdown);
-        // The heading at the top of three pages is larger than the body text: content, not a running head.
-        Assert.Equal(3, Regex.Matches(markdown, "^# Overview$", RegexOptions.Multiline).Count);
+        Assert.DoesNotContain(text, t => t.Contains("Chapter", StringComparison.Ordinal));
+        // The heading at the top of three pages is larger than the body text: content, not a running head. No page numbers.
+        Assert.Equal(3, text.Count(t => t == "Overview"));
+        Assert.Equal(11, text.Count);
         for (var page = 1; page <= 8; page++)
-            Assert.Contains($"Body text of page {page} ", markdown);
+            Assert.Single(text, t => t.StartsWith($"Body text of page {page} ", StringComparison.Ordinal));
         // Only the photo: the logo repeats in the corner of every page.
-        Assert.Equal(["book_files/img0001.jpg"], PictureLinks(markdown));
-
-        // The same for plain text (no pictures there anyway).
-        var text = await File.ReadAllTextAsync(await ConvertAsync(Path.Combine(dir, "book.pdf"), "txt"), TestContext.Current.CancellationToken);
-        Assert.DoesNotContain("Chapter", text);
-        Assert.StartsWith("Overview\r\n\r\nBody text of page 1 ", text.TrimStart('﻿'), StringComparison.Ordinal);
+        Assert.Single(paragraphs.SelectMany(p => p.Inlines).OfType<HImage>());
     }
 
     /// <summary>Hangul needs an embedded font; the test uses Malgun Gothic when the system has it.</summary>
@@ -544,9 +480,9 @@ public class PdfReaderTests(EngineFixture fx) : IClassFixture<EngineFixture>
         pdf.Paragraph(Korean, 11, hangul, 50, 110, 200, 16);
         var path = pdf.Save(Path.Combine(dir, "korean.pdf"));
 
-        var text = await File.ReadAllTextAsync(await ConvertAsync(path, "txt"), TestContext.Current.CancellationToken);
+        var text = PdfPlainText.Of(path, fx.NewFolder());
 
-        Assert.Equal("Korean\r\n\r\n" + Korean + "\r\n", text.TrimStart('﻿'));
+        Assert.Equal("Korean\r\n\r\n" + Korean, text);
     }
 
     [Fact]

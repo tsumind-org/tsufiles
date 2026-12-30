@@ -155,7 +155,7 @@ public class EnginesPageTests
             var options = new LibreOfficeOptionsWindow { DataContext = vm };
             options.Show();
             Pump();
-            var sheets = options.GetVisualDescendants().OfType<ToggleSwitch>().ElementAt(2);
+            var sheets = options.GetVisualDescendants().OfType<ToggleSwitch>().ElementAt(1);
             sheets.IsChecked = !before;
             Assert.Equal(!before, store.Settings.LibreOfficeForSheets);
             options.Close();
