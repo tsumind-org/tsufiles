@@ -11,6 +11,7 @@ using ImageMagick;
 using TsuFiles.Core.Conversion;
 using TsuFiles.Engines.Archives;
 using TsuFiles.Engines.Hwp.Hwpx;
+using TsuFiles.Engines.Hwp.Hwpx.Docx;
 using TsuFiles.Engines.Infrastructure;
 using TsuFiles.Engines.Magick;
 using TsuFiles.Engines.Office.Sheets;
@@ -21,79 +22,7 @@ public class ConversionBudgetTests(EngineFixture fx) : IClassFixture<EngineFixtu
 {
     private const string TooLarge = "error.document_too_large";
 
-    // ───────────────────────── ODS ─────────────────────────
-
-    private string Ods(string rows)
-    {
-        var path = Path.Combine(fx.NewFolder(), "a.ods");
-        using var zip = ZipFile.Open(path, ZipArchiveMode.Create);
-        using (var writer = new StreamWriter(zip.CreateEntry("mimetype", CompressionLevel.NoCompression).Open()))
-            writer.Write("application/vnd.oasis.opendocument.spreadsheet");
-        using (var writer = new StreamWriter(zip.CreateEntry("content.xml").Open()))
-        {
-            writer.Write("<office:document-content xmlns:office=\"urn:oasis:names:tc:opendocument:xmlns:office:1.0\" " +
-                         "xmlns:table=\"urn:oasis:names:tc:opendocument:xmlns:table:1.0\" xmlns:text=\"urn:oasis:names:tc:opendocument:xmlns:text:1.0\">" +
-                         "<office:body><office:spreadsheet><table:table table:name=\"S\">" + rows +
-                         "</table:table></office:spreadsheet></office:body></office:document-content>");
-        }
-        return path;
-    }
-
-    [Fact]
-    public void Ods_repeated_spaces_are_cut_at_a_thousand()
-    {
-        var book = OdsReader.Read(Ods("<table:table-row><table:table-cell office:value-type=\"string\">" +
-                                      "<text:p>a<text:s text:c=\"1000000000\"/>b<text:s text:c=\"3\"/>c</text:p></table:table-cell></table:table-row>"));
-
-        Assert.Equal("a" + new string(' ', 1024) + "b   c", book.Sheets[0].Get(0, 0)!.Text);
-    }
-
-    [Fact]
-    public void An_ods_cell_repeated_over_the_whole_sheet_is_refused()
-    {
-        var path = Ods("<table:table-row table:number-rows-repeated=\"1048576\"><table:table-cell table:number-columns-repeated=\"16384\" " +
-                       "office:value-type=\"string\"><text:p>x</text:p></table:table-cell></table:table-row>");
-
-        Assert.Equal(TooLarge, Assert.Throws<ConversionRefusedException>(() => OdsReader.Read(path)).ErrorKey);
-    }
-
-    // TsuFiles (SEC-UP): a merge read from XLSX/XLS covering the whole sheet is refused by the ODS writer.
-    [Fact]
-    public void A_merge_over_the_whole_sheet_is_refused_by_the_ods_writer()
-    {
-        var book = new Workbook();
-        book.Sheets.Add(new Worksheet("Data"));
-        book.Sheets[0].Set(0, 0, new SheetCell("x", CellStyle.Default));
-        book.Sheets[0].Merges.Add(new CellRange(0, 0, 1_048_575, 16_383));
-
-        var path = Path.Combine(fx.NewFolder(), "a.ods");
-        Assert.Equal(TooLarge, Assert.Throws<ConversionRefusedException>(() => OdsWriter.Write(book, path)).ErrorKey);
-    }
-
-    // TsuFiles (SEC-UP): a reversed merge does not lower the total of merged cells.
-    [Fact]
-    public void A_reversed_merge_does_not_hide_a_huge_one_from_the_ods_writer()
-    {
-        var book = new Workbook();
-        book.Sheets.Add(new Worksheet("Data"));
-        book.Sheets[0].Set(0, 0, new SheetCell("x", CellStyle.Default));
-        book.Sheets[0].Merges.Add(new CellRange(1_048_575, 0, 0, 16_383));
-        book.Sheets[0].Merges.Add(new CellRange(0, 0, 9_999, 9_999));
-
-        var path = Path.Combine(fx.NewFolder(), "a.ods");
-        Assert.Equal(TooLarge, Assert.Throws<ConversionRefusedException>(() => OdsWriter.Write(book, path)).ErrorKey);
-    }
-
-    // TsuFiles (SEC-UP): one cell in the far corner is refused by the CSV writer.
-    [Fact]
-    public void A_cell_in_the_far_corner_is_refused_by_the_csv_writer()
-    {
-        var sheet = new Worksheet("Data");
-        sheet.Set(1_048_575, 16_383, new SheetCell("x", CellStyle.Default));
-
-        var path = Path.Combine(fx.NewFolder(), "a.csv");
-        Assert.Equal(TooLarge, Assert.Throws<ConversionRefusedException>(() => CsvFormat.Write(sheet, path)).ErrorKey);
-    }
+    // ───────────────────────── Spreadsheet references ─────────────────────────
 
     // TsuFiles (SEC-UP): references past Excel's sheet are not read.
     [Theory]
@@ -103,39 +32,6 @@ public class ConversionBudgetTests(EngineFixture fx) : IClassFixture<EngineFixtu
     [InlineData("ZZZZZZZZZZZZ1", false)]
     public void References_past_the_sheet_are_not_cells(string reference, bool accepted) =>
         Assert.Equal(accepted, CellRange.TryParseCell(reference, out _, out _));
-
-    // TsuFiles (SEC-UP): a cell in the last column of many rows is refused before billions of positions are walked.
-    [Fact]
-    public void Far_cells_in_many_rows_are_refused_by_the_ods_writer()
-    {
-        var book = new Workbook();
-        var sheet = new Worksheet("Data");
-        book.Sheets.Add(sheet);
-        for (var r = 0; r < 20_000; r++)
-            sheet.Set(r, 16_383, new SheetCell("x", CellStyle.Default));
-
-        var path = Path.Combine(fx.NewFolder(), "a.ods");
-        Assert.Equal(TooLarge, Assert.Throws<ConversionRefusedException>(() => OdsWriter.Write(book, path)).ErrorKey);
-    }
-
-    // TsuFiles (SEC-UP): ordinary merges still write and read back.
-    [Fact]
-    public void Ordinary_merges_write_to_ods_as_before()
-    {
-        var book = new Workbook();
-        book.Sheets.Add(new Worksheet("Data"));
-        book.Sheets[0].Set(0, 0, new SheetCell("title", CellStyle.Default));
-        book.Sheets[0].Set(5, 2, new SheetCell("end", CellStyle.Default));
-        book.Sheets[0].Merges.Add(new CellRange(0, 0, 1, 3));
-
-        var path = Path.Combine(fx.NewFolder(), "a.ods");
-        OdsWriter.Write(book, path);
-
-        var read = OdsReader.Read(path).Sheets[0];
-        Assert.Equal("title", read.Get(0, 0)?.Text);
-        Assert.Equal("end", read.Get(5, 2)?.Text);
-        Assert.Contains(new CellRange(0, 0, 1, 3), read.Merges);
-    }
 
     // ───────────────────────── Tables ─────────────────────────
 
@@ -198,7 +94,7 @@ public class ConversionBudgetTests(EngineFixture fx) : IClassFixture<EngineFixtu
         var folder = fx.NewFolder();
 
         Assert.Equal(TooLarge, Assert.Throws<ConversionRefusedException>(() => HwpxWriter.Write(document, Path.Combine(folder, "a.hwpx"))).ErrorKey);
-        Assert.Equal(TooLarge, Assert.Throws<ConversionRefusedException>(() => MarkdownWriter.Write(document, _ => null)).ErrorKey);
+        Assert.Equal(TooLarge, Assert.Throws<ConversionRefusedException>(() => DocxWriter.Write(document, Path.Combine(folder, "a.docx"))).ErrorKey);
     }
 
     [Fact]
@@ -219,7 +115,6 @@ public class ConversionBudgetTests(EngineFixture fx) : IClassFixture<EngineFixtu
         Assert.Equal(3, columns);
         Assert.Equal(new[] { 0, 1 }, placed[0].Select(p => p.Column));
         Assert.Equal(new[] { 1, 2 }, placed[1].Select(p => p.Column));
-        Assert.Contains("| a | b |", MarkdownWriter.Write(WithTable(table), _ => null));
     }
 
     // ───────────────────────── Copies of packages ─────────────────────────
@@ -308,15 +203,6 @@ public class ConversionBudgetTests(EngineFixture fx) : IClassFixture<EngineFixtu
             Assert.Throws<MagickPolicyErrorException>(() => new MagickImage(pdf));
         }
         Assert.ThrowsAny<MagickException>(() => new MagickImage(MagickColors.Red, MagickSecurity.MaxSide + 1, 1));
-
-        // SVG pictures of HTML documents are still rasterized (by librsvg).
-        var folder = fx.NewFolder();
-        var path = Path.Combine(folder, "a.svg");
-        File.WriteAllBytes(path, svg);
-        var png = HtmlReader.UsableImage(path, Path.Combine(folder, "media"));
-        Assert.NotNull(png);
-        using var image = new MagickImage(png);
-        Assert.Equal(MagickFormat.Png, image.Format);
     }
 }
 

@@ -7,16 +7,13 @@
 // not everything: the RTF reader loads an INCLUDEPICTURE field's file by itself, whatever the profile says. And a
 // LibreOffice the user picked may be older or set up differently. So the copy LibreOffice gets has no such links:
 //  * Office Open XML: relationships with TargetMode="External", except hyperlinks;
-//  * OpenDocument (packages and flat XML): xlink:href outside the package on anything but hyperlinks and event
+//  * OpenDocument packages: xlink:href outside the package on anything but hyperlinks and event
 //    listeners (pictures, objects, section and table sources, sounds, fill images);
-//  * HTML: picture, frame, object and style sheet addresses and CSS url() other than data: URIs (hyperlinks stay).
-//    Pictures the page may use by the rule every reader follows (DocumentFiles: inside the document's own folder) are
-//    put into the copy as data: URIs, because the profile keeps LibreOffice from loading even those;
 //  * RTF: INCLUDEPICTURE fields (their last result stays, as for any field LibreOffice doesn't know).
+// What a file is goes by its content, as LibreOffice opens it: a .doc is often RTF, a .docx can be a renamed ODT.
 // The user's own file is never changed: the result is a copy under the same name in a folder of its own.
 
 using System.IO.Compression;
-using System.Net;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Xml;
@@ -39,20 +36,13 @@ internal static partial class LinkedContent
         XName.Get("event-listener", "urn:oasis:names:tc:opendocument:xmlns:presentation:1.0"),
     ];
 
-    /// <summary>Most bytes of pictures put into one page, so that many references to a large file can't fill the memory.</summary>
-    private const long MaxEmbeddedBytes = 256L * 1024 * 1024;
-
     /// <summary>
-    /// A copy of <paramref name="input"/> (format <paramref name="from"/>) without links to content outside it, in a new
+    /// A copy of <paramref name="input"/> without links to content outside it, in a new
     /// folder under <paramref name="workDirectory"/>; null when it has none, or is a format this doesn't look into
     /// (binary Office files are left to the profile).
     /// </summary>
-    /// <param name="originalSource">
-    /// The user's file when <paramref name="input"/> is a step made from it: a page made from Markdown names the pictures
-    /// beside the Markdown file.
-    /// </param>
     /// <exception cref="Core.Conversion.ConversionRefusedException">An XML part over the limits of <see cref="BoundedXml"/>.</exception>
-    public static string? Strip(string input, string from, string workDirectory, string? originalSource = null)
+    public static string? Strip(string input, string workDirectory)
     {
         byte[] head = new byte[8];
         using (var stream = File.OpenRead(input))
@@ -61,10 +51,6 @@ internal static partial class LinkedContent
             return StripPackage(input, workDirectory);
         if (Encoding.ASCII.GetString(head).StartsWith(@"{\rtf", StringComparison.Ordinal))
             return Write(input, workDirectory, StripRtf(File.ReadAllBytes(input)));
-        if (from is "fodt" or "fods" or "fodp")
-            return Write(input, workDirectory, StripOpenDocument(File.ReadAllBytes(input), entries: null));
-        if (from == "html")
-            return Write(input, workDirectory, StripHtml(File.ReadAllBytes(input), PagePictures(input, originalSource)));
         return null;
     }
 
@@ -167,70 +153,6 @@ internal static partial class LinkedContent
         return !entries.Contains(path) && !entries.Any(e => e.StartsWith(path + "/", StringComparison.Ordinal));
     }
 
-    /// <summary>
-    /// HTML without addresses of pictures, frames, objects and style sheets other than data: URIs, or null when nothing
-    /// changed. <paramref name="picture"/> gives the data: URI of an &lt;img&gt; address the page may keep, or null.
-    /// </summary>
-    internal static byte[]? StripHtml(byte[] html, Func<string, string?>? picture = null)
-    {
-        // Latin-1 keeps every byte as it is, whatever the page's encoding: only ASCII markup is changed.
-        var text = Encoding.Latin1.GetString(html);
-        var stripped = Tag().Replace(text, tag =>
-        {
-            var name = tag.Groups["name"].Value.ToLowerInvariant();
-            var attributes = Attribute().Replace(tag.Groups["attributes"].Value, attribute =>
-            {
-                var key = attribute.Groups["key"].Value.ToLowerInvariant();
-                var value = WebUtility.HtmlDecode(attribute.Groups["value"].Value.Trim('"', '\''));
-                if (key == "style")
-                    return CssUrls(value) is var css && css == value ? attribute.Value : $"{attribute.Groups["space"].Value}style=\"{WebUtility.HtmlEncode(css)}\"";
-                var resource = key is "src" or "srcset" or "lowsrc" or "dynsrc" or "data" or "poster" or "background" or "codebase"
-                                   or "xlink:href" or "longdesc"
-                               || key == "href" && name is "link" or "base" or "image" or "use";
-                if (!resource || value.TrimStart().StartsWith("data:", StringComparison.OrdinalIgnoreCase))
-                    return attribute.Value;
-                return name == "img" && key == "src" && picture?.Invoke(Utf8(attribute.Groups["value"].Value)) is { } uri
-                    ? $"{attribute.Groups["space"].Value}src=\"{uri}\""
-                    : "";
-            });
-            return $"<{tag.Groups["name"].Value}{attributes}{tag.Groups["end"].Value}>";
-        });
-        stripped = StyleBlock().Replace(stripped, block => block.Groups["open"].Value + CssUrls(block.Groups["css"].Value) + block.Groups["close"].Value);
-        return stripped == text ? null : Encoding.Latin1.GetBytes(stripped);
-    }
-
-    /// <summary>An attribute of the Latin-1 text as the UTF-8 it usually is, for files with other letters in their names.</summary>
-    private static string Utf8(string attribute) =>
-        WebUtility.HtmlDecode(Encoding.UTF8.GetString(Encoding.Latin1.GetBytes(attribute.Trim('"', '\''))));
-
-    /// <summary>
-    /// The data: URI of a picture inside the page's folder (or the original document's, for a page made from it), by
-    /// <see cref="DocumentFiles"/>. SVG stays out: a drawing can link to further files, and LibreOffice would load them.
-    /// </summary>
-    private static Func<string, string?> PagePictures(string page, string? originalSource)
-    {
-        var folder = Path.GetDirectoryName(Path.GetFullPath(page))!;
-        string[] roots = originalSource is null ? [folder] : [folder, Path.GetDirectoryName(Path.GetFullPath(originalSource))!];
-        var left = MaxEmbeddedBytes;
-        return address =>
-        {
-            if (DocumentFiles.Find(address, folder, roots) is not { } file
-                || Path.GetExtension(file).TrimStart('.').ToLowerInvariant() is var extension
-                && extension is not ("png" or "jpg" or "jpeg" or "gif" or "bmp" or "webp" or "tif" or "tiff"))
-                return null;
-            var length = new FileInfo(file).Length;
-            if (length > left)
-                return null;
-            left -= length;
-            return $"data:image/{extension};base64,{Convert.ToBase64String(File.ReadAllBytes(file))}";
-        };
-    }
-
-    /// <summary>CSS with url() other than data: emptied and @import rules taken out.</summary>
-    private static string CssUrls(string css) =>
-        Import().Replace(CssUrl().Replace(css, url =>
-            url.Groups["address"].Value.TrimStart().StartsWith("data:", StringComparison.OrdinalIgnoreCase) ? url.Value : "url()"), "");
-
     /// <summary>RTF whose INCLUDEPICTURE fields are renamed to a field LibreOffice doesn't know, or null without any.</summary>
     internal static byte[]? StripRtf(byte[] rtf)
     {
@@ -293,21 +215,6 @@ internal static partial class LinkedContent
 
     [GeneratedRegex(@"^[A-Za-z][A-Za-z0-9+.\-]*:")]
     private static partial Regex Scheme();
-
-    [GeneratedRegex("""<(?<name>[A-Za-z][\w:.\-]*)(?<attributes>(?:\s+[^\s=>/]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+))?)*)(?<end>\s*/?)>""")]
-    private static partial Regex Tag();
-
-    [GeneratedRegex("""(?<space>\s+)(?<key>[^\s=>/]+)(?:\s*=\s*(?<value>"[^"]*"|'[^']*'|[^\s>]+))?""")]
-    private static partial Regex Attribute();
-
-    [GeneratedRegex(@"(?<open><style\b[^>]*>)(?<css>.*?)(?<close></style\s*>)", RegexOptions.IgnoreCase | RegexOptions.Singleline)]
-    private static partial Regex StyleBlock();
-
-    [GeneratedRegex("""url\(\s*(?<quote>["']?)(?<address>.*?)\k<quote>\s*\)""", RegexOptions.IgnoreCase | RegexOptions.Singleline)]
-    private static partial Regex CssUrl();
-
-    [GeneratedRegex("""@import\s+(?:url\(\))?\s*(?:"[^"]*"|'[^']*')?[^;]*;?""", RegexOptions.IgnoreCase)]
-    private static partial Regex Import();
 
     [GeneratedRegex("INCLUDEPICTURE", RegexOptions.IgnoreCase)]
     private static partial Regex IncludePicture();

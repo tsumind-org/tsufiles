@@ -9,7 +9,6 @@ using TsuFiles.Core.Conversion;
 using TsuFiles.Core.Presets;
 using TsuFiles.Engines.Hwp.Hwpx;
 using TsuFiles.Engines.Hwp.Hwpx.Docx;
-using TsuFiles.Engines.Hwp.Hwpx.Pptx;
 using TsuFiles.Engines.Office;
 using TsuFiles.Engines.Office.Sheets;
 using static TsuFiles.Engines.Tests.QuirkyZip.Quirks;
@@ -126,33 +125,18 @@ public class PackageRepackerTests(EngineFixture fx) : IClassFixture<EngineFixtur
     [Fact]
     public void Built_in_readers_take_quirky_containers()
     {
-        // DOCX / XLSX / PPTX / ODS → PDF, HWPX, CSV ... read the parts through System.IO.Compression, which goes by the
+        // DOCX and XLSX are read the parts through System.IO.Compression, which goes by the
         // central directory: folders, data descriptors and gaps don't matter.
         const QuirkyZip.Quirks quirks = DirectoryEntries | DataDescriptors | Stored | Gaps | Reversed;
         var folder = fx.NewFolder();
 
         var docx = QuirkyZip.Rewrite(Docx(folder, "Hello Tencent"), Path.Combine(folder, "quirky.docx"), quirks);
         Assert.Contains("Hello Tencent", Text(DocxReader.Read(docx, Path.Combine(folder, "docx-media"))));
-        var dotx = Path.Combine(folder, "quirky.dotx");
-        OoxmlConverter.Rewrite(docx, dotx, "dotx");
-        Assert.Contains("Hello Tencent", Text(DocxReader.Read(dotx, Path.Combine(folder, "dotx-media"))));
 
         var xlsx = new XlsxBuilder();
         xlsx.Sheet("Data", XlsxBuilder.Row(1, xlsx.Text("A1", "Tencent cell"), XlsxBuilder.Number("B1", 42)));
         var quirkyXlsx = QuirkyZip.Rewrite(xlsx.Save(Path.Combine(folder, "plain.xlsx")), Path.Combine(folder, "quirky.xlsx"), quirks);
         Assert.Equal("Tencent cell", XlsxReader.Read(quirkyXlsx).Sheets[0].Get(0, 0)?.Text);
-
-        var pptx = new PptxBuilder();
-        pptx.Slide(pptx.Title("Tencent slide"));
-        var quirkyPptx = QuirkyZip.Rewrite(pptx.Save(Path.Combine(folder, "plain.pptx")), Path.Combine(folder, "quirky.pptx"), quirks);
-        Assert.Contains("Tencent slide", Text(PptxReader.Read(quirkyPptx, Path.Combine(folder, "pptx-media"))));
-
-        var book = new Workbook();
-        book.Sheets.Add(new Worksheet("Data"));
-        book.Sheets[0].Set(0, 0, new SheetCell("Tencent ods", CellStyle.Default));
-        OdsWriter.Write(book, Path.Combine(folder, "plain.ods"));
-        var ods = QuirkyZip.Rewrite(Path.Combine(folder, "plain.ods"), Path.Combine(folder, "quirky.ods"), quirks);
-        Assert.Equal("Tencent ods", OdsReader.Read(ods).Sheets[0].Get(0, 0)?.Text);
     }
 
     [Theory]
@@ -169,29 +153,12 @@ public class PackageRepackerTests(EngineFixture fx) : IClassFixture<EngineFixtur
         var docx = QuirkyZip.Rewrite(Docx(folder, "Hello Tencent", "plain.docx"), Path.Combine(folder, "腾讯文档.docx"), quirks);
         var before = SHA256.HashData(File.ReadAllBytes(docx));
 
-        var (odt, repacked) = await ConvertAsync(libreOffice, docx, "docx", "odt");
+        var (pdf, repacked) = await ConvertAsync(libreOffice, docx, "docx", "pdf");
 
         Assert.True(repacked, "LibreOffice loaded the file the first time");
-        using (var zip = ZipFile.OpenRead(odt))
-            Assert.Contains("Hello Tencent", new StreamReader(zip.GetEntry("content.xml")!.Open()).ReadToEnd());
+        using (var written = UglyToad.PdfPig.PdfDocument.Open(pdf))
+            Assert.Contains("HelloTencent", string.Concat(written.GetPages().SelectMany(p => p.Letters).Select(l => l.Value)).Replace(" ", "", StringComparison.Ordinal));
         Assert.Equal(before, SHA256.HashData(File.ReadAllBytes(docx)));
-    }
-
-    [Fact]
-    public async Task LibreOffice_converts_a_refused_opendocument_file_from_a_repacked_copy()
-    {
-        var libreOffice = fx.Converters.Single(c => c.Id == "libreoffice");
-        Assert.SkipUnless(fx.Catalog.StatusOf(libreOffice).IsAvailable, "LibreOffice not installed");
-        var folder = fx.NewFolder();
-        var plain = Odt(Path.Combine(folder, "plain.odt"), "Hello OpenDocument");
-        var odt = QuirkyZip.Rewrite(plain, Path.Combine(folder, "letter.odt"), Stored | DataDescriptors);
-
-        var (docx, repacked) = await ConvertAsync(libreOffice, odt, "odt", "docx");
-
-        Assert.True(repacked, "LibreOffice loaded the file the first time");
-        Assert.Contains("Hello OpenDocument", Text(DocxAssert.ReadBack(docx)));
-        // A file LibreOffice loads is converted as it is.
-        Assert.False((await ConvertAsync(libreOffice, plain, "odt", "docx")).Repacked);
     }
 
     /// <returns>The output, and whether a repacked copy was needed (the work folder holds one).</returns>

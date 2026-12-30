@@ -65,9 +65,6 @@ public sealed class EngineEnvironment(string dataDirectory)
     /// </summary>
     public static IReadOnlyDictionary<string, string> OwnCopies { get; set; } = new Dictionary<string, string>();
 
-    /// <summary>LibreOffice converts presentations to PDF (Settings → Engines). Re-check the engines after a change.</summary>
-    public static bool LibreOfficeForSlides { get; set; } = true;
-
     /// <summary>LibreOffice converts Word documents to PDF (Settings → Engines). Re-check after a change.</summary>
     public static bool LibreOfficeForDocuments { get; set; }
 

@@ -751,7 +751,7 @@ public sealed partial class JobQueue : IAsyncDisposable
             if (finalOutput && SizeLimit.IsUnderMinimum(runWith, inputs))
                 file.UnderMinimumSize = true;
 
-            // One output, and nothing else handed out for it (a Markdown file's picture folder goes with it).
+            // One output, and nothing else handed out for it.
             if (finalOutput && inputs.Count == 1 && final is { Handed: 1 })
                 inputs = [NextToSource(job, file, index, inputs[0], final)];
 
@@ -918,9 +918,7 @@ public sealed partial class JobQueue : IAsyncDisposable
     private string NextToSource(ConversionJob job, FileResult file, int index, string output, FinalAllocator allocator)
     {
         var rule = ForOneFile(job.Preset.Output);
-        if (ReferenceEquals(rule, job.Preset.Output) || !File.Exists(output)
-            // Pandoc writes a document's pictures into "<name>_files" beside it, outside the allocator: they stay together.
-            || Directory.Exists(Path.Combine(Path.GetDirectoryName(output)!, Path.GetFileNameWithoutExtension(output) + "_files")))
+        if (ReferenceEquals(rule, job.Preset.Output) || !File.Exists(output))
             return output;
         // The name was already made from the pattern and renames: it is kept as it is.
         rule.FileNamePattern = Path.GetFileNameWithoutExtension(output);
@@ -994,8 +992,7 @@ public sealed partial class JobQueue : IAsyncDisposable
             || FormatRegistry.Detect(output) is not { } format || format.Id != sourceFormat
             || string.Equals(Path.GetFullPath(output), Path.GetFullPath(source), Platform.FileSystemPaths.Comparison))
             return output;
-        // One format can cover different kinds of file (TXT: .bat, .py, .log; PPT: .pot; AIFF: .aifc), and the result
-        // takes the original's name: only the same extension, or another spelling of it (.jpeg / .jpg), replaces.
+        // The result takes the original's name: only the same extension, or another spelling of it (.jpeg / .jpg), replaces.
         if (!SameKindOfFile(Path.GetExtension(output), Path.GetExtension(source)))
             return output;
         if (copiedSource)
@@ -1079,9 +1076,7 @@ public sealed partial class JobQueue : IAsyncDisposable
     /// <summary>Extensions that only spell the same kind of file differently ("Replace the original" may swap them).</summary>
     private static readonly string[][] Spellings =
     [
-        [".jpg", ".jpeg", ".jpe", ".jfif"], [".tiff", ".tif"], [".html", ".htm"], [".md", ".markdown"], [".yaml", ".yml"],
-        [".mpg", ".mpeg"], [".wav", ".wave"], [".aiff", ".aif"], [".ogg", ".oga"], [".3gp", ".3gpp"], [".m2ts", ".mts"],
-        [".mov", ".qt"],
+        [".jpg", ".jpeg", ".jpe", ".jfif"], [".tiff", ".tif"],
     ];
 
     private static bool SameKindOfFile(string a, string b) =>

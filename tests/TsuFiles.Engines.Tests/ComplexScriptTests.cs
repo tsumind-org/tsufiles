@@ -1,7 +1,7 @@
 // Text that needs shaping: Arabic, Hebrew, the Indic scripts, Thai, ... (issues #185 Gujarati and #202 Arabic).
 //  * Documents → PDF: rhwp draws such text unshaped, so a document with it goes to LibreOffice, or is refused with that
 //    reason when LibreOffice is missing (ComplexScripts finds the text, RhwpConverter's PDF edges are Unshaped).
-//  * PDF → DOCX / TXT: the reader takes ActualText, keeps marks with their letters in content-stream order, reads
+//  * PDF → DOCX: the reader takes ActualText, keeps marks with their letters in content-stream order, reads
 //    right-to-left words and lines from the right and marks such paragraphs right to left.
 // The PDFs are written glyph by glyph (GlyphPdfBuilder) the way the shaping engines leave them.
 
@@ -19,7 +19,7 @@ namespace TsuFiles.Engines.Tests;
 
 public class ComplexScriptTests(EngineFixture fx) : IClassFixture<EngineFixture>
 {
-    private static string PlainText(string pdf) => PdfDocumentReader.PlainText(PdfDocumentReader.ReadText(pdf)).Trim();
+    private string PlainText(string pdf) => PdfPlainText.Of(pdf, fx.NewFolder()).Trim();
 
     // ───────────────────────── Finding the text ─────────────────────────
 
@@ -35,12 +35,6 @@ public class ComplexScriptTests(EngineFixture fx) : IClassFixture<EngineFixture>
             builder.Paragraph(DocxBuilder.P(DocxBuilder.R(text)));
             return builder.Save(Path.Combine(folder, name));
         }
-        string Text(string name, string text)
-        {
-            var path = Path.Combine(folder, name);
-            File.WriteAllText(path, text, new UTF8Encoding(false));
-            return path;
-        }
 
         Assert.Equal("Gujarati", ComplexScripts.FindInFile(Docx("gujarati.docx", "સૌરાષ્ટ્ર ઘરખેડ"), "docx"));
         Assert.Equal("Arabic", ComplexScripts.FindInFile(Docx("arabic.docx", "Report: مرحبا بالعالم"), "docx"));
@@ -49,22 +43,9 @@ public class ComplexScriptTests(EngineFixture fx) : IClassFixture<EngineFixture>
         Assert.Null(ComplexScripts.FindInFile(Docx("styles.docx", "English only",
             $"<w:styles {DocxBuilder.Namespaces}><w:style w:type=\"paragraph\" w:styleId=\"Title\"><w:name w:val=\"عنوان\"/></w:style></w:styles>"), "docx"));
 
-        Assert.Equal("Devanagari", ComplexScripts.FindInFile(Text("hindi.txt", "Title\nहिन्दी भाषा"), "txt"));
-        Assert.Equal("Hebrew", ComplexScripts.FindInFile(Text("hebrew.html", "<p>&#x5E9;&#x5DC;&#x5D5;&#x5DD;</p>"), "html"));
-        Assert.Equal("Thai", ComplexScripts.FindInFile(Text("thai.rtf", @"{\rtf1 \u3585?\u3634?}"), "rtf"));
-        Assert.Null(ComplexScripts.FindInFile(Text("plain.md", "# Title\n\nC:\\users\\me and &#169; 2026"), "md"));
-
-        // Presentations: the slides, in every PowerPoint variant (a macro-enabled template too).
-        string Slides(string name, string text)
-        {
-            var path = Path.Combine(folder, name);
-            using var zip = ZipFile.Open(path, ZipArchiveMode.Create);
-            using (var writer = new StreamWriter(zip.CreateEntry("ppt/slides/slide1.xml").Open()))
-                writer.Write($"<p:sld xmlns:p=\"http://schemas.openxmlformats.org/presentationml/2006/main\" xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\"><a:t>{text}</a:t></p:sld>");
-            return path;
-        }
-        foreach (var format in new[] { "pptx", "pptm", "potx", "potm", "ppsx" })
-            Assert.Equal("Arabic", ComplexScripts.FindInFile(Slides($"arabic.{format}", "تقرير الربع الأول"), format));
+        Assert.Equal("Devanagari", ComplexScripts.FindInFile(EngineFixture.MakeDocx(folder, "hindi.docx", "Title\nहिन्दी भाषा"), "docx"));
+        Assert.Equal("Hebrew", ComplexScripts.FindInFile(Docx("hebrew.docx", "שלום"), "docx"));
+        Assert.Equal("Thai", ComplexScripts.FindInFile(Docx("thai.docx", "ภาษาไทย"), "docx"));
     }
 
     [Fact]
@@ -80,23 +61,17 @@ public class ComplexScriptTests(EngineFixture fx) : IClassFixture<EngineFixture>
             builder.Paragraph(DocxBuilder.P(DocxBuilder.R(text)));
             return builder.Save(Path.Combine(folder, name));
         }
-        string Text(string name, string text)
-        {
-            var path = Path.Combine(folder, name);
-            File.WriteAllText(path, text, new UTF8Encoding(false));
-            return path;
-        }
 
         Assert.Equal("Latin Extended", ComplexScripts.FindUnmeasuredInFile(Docx("polish.docx", "Zażółć gęślą jaźń"), "docx"));
-        Assert.Equal("Latin Extended", ComplexScripts.FindUnmeasuredInFile(Text("vietnamese.md", "Tiếng Việt"), "md"));
+        Assert.Equal("Latin Extended", ComplexScripts.FindUnmeasuredInFile(EngineFixture.MakeDocx(folder, "vietnamese.docx", "Tiếng Việt"), "docx"));
         Assert.Equal("Greek", ComplexScripts.FindUnmeasuredInFile(Docx("greek.docx", "Αναφορά Report"), "docx"));
         Assert.Equal("Cyrillic", ComplexScripts.FindUnmeasuredInFile(Docx("russian.docx", "Отчёт за месяц"), "docx"));
-        Assert.Equal("Cyrillic", ComplexScripts.FindUnmeasuredInFile(Text("russian.txt", "Заголовок\nтекст"), "txt"));
-        Assert.Equal("Cyrillic", ComplexScripts.FindUnmeasuredInFile(Text("russian.md", "# Отчёт\n\ntext"), "md"));
-        Assert.Equal("Armenian", ComplexScripts.FindUnmeasuredInFile(Text("armenian.txt", "Հայերեն տեքստ"), "txt"));
-        Assert.Equal("Georgian", ComplexScripts.FindUnmeasuredInFile(Text("georgian.txt", "ქართული ტექსტი"), "txt"));
+        Assert.Equal("Cyrillic", ComplexScripts.FindUnmeasuredInFile(EngineFixture.MakeDocx(folder, "russian.docx", "Заголовок\nтекст"), "docx"));
+        Assert.Equal("Cyrillic", ComplexScripts.FindUnmeasuredInFile(EngineFixture.MakeDocx(folder, "russian.docx", "# Отчёт\n\ntext"), "docx"));
+        Assert.Equal("Armenian", ComplexScripts.FindUnmeasuredInFile(EngineFixture.MakeDocx(folder, "armenian.docx", "Հայերեն տեքստ"), "docx"));
+        Assert.Equal("Georgian", ComplexScripts.FindUnmeasuredInFile(EngineFixture.MakeDocx(folder, "georgian.docx", "ქართული ტექსტი"), "docx"));
         // A precomposed é is Latin-1 and measured; e + ´ decomposed is not.
-        Assert.Equal("combining marks", ComplexScripts.FindUnmeasuredInFile(Text("decomposed.md", "cafe\u0301"), "md"));
+        Assert.Equal("combining marks", ComplexScripts.FindUnmeasuredInFile(EngineFixture.MakeDocx(folder, "decomposed.docx", "cafe\u0301"), "docx"));
 
         // Latin-1 letters are measured, Hangul, CJK and the full-width forms are estimated right at a full em,
         // and text that needs shaping is the other scan's job.
@@ -115,36 +90,10 @@ public class ComplexScriptTests(EngineFixture fx) : IClassFixture<EngineFixture>
         // A Greek letter or a unit between spaces (α, Ω, μ in a Korean report) draws fine on its own: only letters
         // inside a word overlap, so only they send a document away from rhwp.
         var folder = fx.NewFolder();
-        string Text(string name, string text)
-        {
-            var path = Path.Combine(folder, name);
-            File.WriteAllText(path, text, new UTF8Encoding(false));
-            return path;
-        }
 
-        Assert.Null(ComplexScripts.FindUnmeasuredInFile(Text("symbols.md", "각도 α = 30°, 저항 10 Ω, 두께 5 μm"), "md"));
-        Assert.Equal("Greek", ComplexScripts.FindUnmeasuredInFile(Text("word.md", "결과: Αναφορά"), "md"));
-        Assert.Equal("Cyrillic", ComplexScripts.FindUnmeasuredInFile(Text("short.md", "Да"), "md"));
-    }
-
-    [Fact]
-    public void A_character_reference_outside_unicode_is_skipped()
-    {
-        // &#1114112; (0x110000) and RTF \u-99999 (still negative past +0x10000) name no code point: a malformed
-        // reference before a document's letters must not lose both answers of the scan to an exception.
-        var folder = fx.NewFolder();
-        string Text(string name, string text)
-        {
-            var path = Path.Combine(folder, name);
-            File.WriteAllText(path, text, new UTF8Encoding(false));
-            return path;
-        }
-
-        var html = ComplexScripts.FindBothInFile(Text("bad-ref.html", "<p>&#1114112; &#x5E9;&#x5DC;</p>"), "html");
-        Assert.Equal("Hebrew", html.Shaping);
-
-        var rtf = ComplexScripts.FindBothInFile(Text("bad-ref.rtf", @"{\rtf1 \u-99999? ᒈ\u1513?\u1500?}"), "rtf");
-        Assert.Equal("Hebrew", rtf.Shaping);
+        Assert.Null(ComplexScripts.FindUnmeasuredInFile(EngineFixture.MakeDocx(folder, "symbols.docx", "각도 α = 30°, 저항 10 Ω, 두께 5 μm"), "docx"));
+        Assert.Equal("Greek", ComplexScripts.FindUnmeasuredInFile(EngineFixture.MakeDocx(folder, "word.docx", "결과: Αναφορά"), "docx"));
+        Assert.Equal("Cyrillic", ComplexScripts.FindUnmeasuredInFile(EngineFixture.MakeDocx(folder, "short.docx", "Да"), "docx"));
     }
 
     [Fact]
@@ -156,11 +105,10 @@ public class ComplexScriptTests(EngineFixture fx) : IClassFixture<EngineFixture>
         var builder = new DocxBuilder();
         builder.Paragraph(DocxBuilder.P(DocxBuilder.R("Déjà vu ❤️ ✔️")));
         var docx = builder.Save(Path.Combine(folder, "emoji.docx"));
-        var txt = Path.Combine(folder, "ivs.txt");
-        File.WriteAllText(txt, "葛\U000E0100の本文", new UTF8Encoding(false));
+        var ivs = EngineFixture.MakeDocx(folder, "ivs.docx", "葛\U000E0100の本文");
 
         Assert.Null(ComplexScripts.FindBothInFile(docx, "docx").Unmeasured);
-        Assert.Null(ComplexScripts.FindBothInFile(txt, "txt").Unmeasured);
+        Assert.Null(ComplexScripts.FindBothInFile(ivs, "docx").Unmeasured);
     }
 
     [Fact]
@@ -168,10 +116,9 @@ public class ComplexScriptTests(EngineFixture fx) : IClassFixture<EngineFixture>
     {
         // Cyrillic before Arabic: the scan remembers the first unmeasured script while it looks on for shaping
         // text, so the file keeps both answers.
-        var path = Path.Combine(fx.NewFolder(), "mixed.txt");
-        File.WriteAllText(path, "Отчёт مرحبا", new UTF8Encoding(false));
+        var path = EngineFixture.MakeDocx(fx.NewFolder(), "mixed.docx", "Отчёт مرحبا");
 
-        var (shaping, unmeasured) = ComplexScripts.FindBothInFile(path, "txt");
+        var (shaping, unmeasured) = ComplexScripts.FindBothInFile(path, "docx");
         Assert.Equal("Arabic", shaping);
         Assert.Equal("Cyrillic", unmeasured);
     }
@@ -179,10 +126,7 @@ public class ComplexScriptTests(EngineFixture fx) : IClassFixture<EngineFixture>
     [Fact]
     public async Task Scripts_are_found_in_hwpx_sections()
     {
-        var folder = fx.NewFolder();
-        var txt = Path.Combine(folder, "tamil.txt");
-        await File.WriteAllTextAsync(txt, "தமிழ் மொழி\n한글 문단", TestContext.Current.CancellationToken);
-        var hwpx = await fx.WriteHwpxAsync(txt);
+        var hwpx = await fx.WriteHwpxAsync(EngineFixture.MakeDocx(fx.NewFolder(), "tamil.docx", "தமிழ் மொழி", "한글 문단"));
 
         Assert.Equal("Tamil", ComplexScripts.FindInFile(hwpx, "hwpx"));
         Assert.Null(ComplexScripts.FindInFile(await fx.MakeHwpxAsync(fx.NewFolder()), "hwpx"));
@@ -202,16 +146,17 @@ public class ComplexScriptTests(EngineFixture fx) : IClassFixture<EngineFixture>
     {
         // A file converted twice in a session — a watch folder, a document saved again — is scanned again:
         // an answer cached on the path would route its new text the old way.
-        var path = Path.Combine(fx.NewFolder(), "report.md");
-        File.WriteAllText(path, "A plain English report.", new UTF8Encoding(false));
+        var folder = fx.NewFolder();
+        var path = EngineFixture.MakeDocx(folder, "report.docx", "A plain English report.");
         var rhwp = new RhwpConverter();
 
-        var clean = rhwp.ScanScripts(path, "md");
+        var clean = rhwp.ScanScripts(path, "docx");
         Assert.Null(clean.NeedsShaping);
         Assert.Null(clean.WithoutWidths);
 
-        File.WriteAllText(path, "مرحبا بالعالم", new UTF8Encoding(false));
-        Assert.Equal("Arabic", rhwp.ScanScripts(path, "md").NeedsShaping);
+        File.Delete(path);
+        EngineFixture.MakeDocx(folder, "report.docx", "مرحبا بالعالم");
+        Assert.Equal("Arabic", rhwp.ScanScripts(path, "docx").NeedsShaping);
     }
 
     [Fact]
@@ -503,17 +448,15 @@ public class ComplexScriptTests(EngineFixture fx) : IClassFixture<EngineFixture>
         string.Concat(Enumerable.Repeat("<a>", levels)) + inner + string.Concat(Enumerable.Repeat("</a>", levels));
 
     [Fact]
-    public void The_scan_of_masters_and_number_formats_keeps_the_xml_limits()
+    public void The_scan_of_number_formats_keeps_the_xml_limits()
     {
-        const string Box = "<sp><t>تقرير</t></sp>";
+        const string Format = "<numFmt formatCode=\"0 &quot;ریال&quot;\"/>";
         var levels = BoundedXml.MaxElementDepth + 1;
 
         // Within the limits the text is found, so the ones below find nothing because of the limits.
-        Assert.Equal("Arabic", ComplexScripts.FindInFile(Package("fine.pptx", ("ppt/slideMasters/slideMaster1.xml", Nested(10, Box))), "pptx"));
-        Assert.Null(ComplexScripts.FindInFile(Package("deep.pptx", ("ppt/slideMasters/slideMaster1.xml", Nested(levels, Box))), "pptx"));
-        Assert.Null(ComplexScripts.FindInFile(Package("deep.potx", ("ppt/slideLayouts/slideLayout1.xml", Nested(levels, Box))), "potx"));
-        Assert.Null(ComplexScripts.FindInFile(Package("dtd.pptx", ("ppt/slideMasters/slideMaster1.xml", "<!DOCTYPE a [<!ENTITY e \"x\">]><a>" + Box + "</a>")), "pptx"));
-        Assert.Null(ComplexScripts.FindInFile(Package("deep.xlsx", ("xl/styles.xml", Nested(levels, "<numFmt formatCode=\"0 &quot;ریال&quot;\"/>"))), "xlsx"));
+        Assert.Equal("Arabic", ComplexScripts.FindInFile(Package("fine.xlsx", ("xl/styles.xml", Nested(10, Format))), "xlsx"));
+        Assert.Null(ComplexScripts.FindInFile(Package("deep.xlsx", ("xl/styles.xml", Nested(levels, Format))), "xlsx"));
+        Assert.Null(ComplexScripts.FindInFile(Package("dtd.xlsx", ("xl/styles.xml", "<!DOCTYPE a [<!ENTITY e \"x\">]><a>" + Format + "</a>")), "xlsx"));
     }
 
     [Fact]

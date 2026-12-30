@@ -139,18 +139,6 @@ public class SheetPrintSetupTests(EngineFixture fx) : IClassFixture<EngineFixtur
     }
 
     [Fact]
-    public void Csv_keeps_the_light_grid()
-    {
-        var path = Path.Combine(fx.NewFolder(), "so-lieu.csv");
-        File.WriteAllText(path, "Nội dung,Số\nA,1\n");
-        var book = CsvFormat.Read(path);
-
-        Assert.Null(book.Sheets.Single().PrintGridLines);
-        Assert.Equal(HBorderStyle.Solid, Table(book).Rows[0].Cells[0].Borders!.Value.Left.Style);
-        Assert.Equal(2268, SheetDocument.Build(book).Sections.Single().Page!.Left); // 8 mm without margins of its own
-    }
-
-    [Fact]
     public void Xlsx_margins_set_the_page()
     {
         var path = Xlsx("", "<pageMargins left=\"1\" right=\"0.5\" top=\"1\" bottom=\"0.8\" header=\"0.4\" footer=\"0.3\"/>");
@@ -218,41 +206,5 @@ public class SheetPrintSetupTests(EngineFixture fx) : IClassFixture<EngineFixtur
         Assert.Null(sheet.PrintScale);
         Assert.False(sheet.Landscape);
         Assert.False(sheet.PrintGridLines);
-    }
-
-    [Fact]
-    public void Ods_page_style_sets_grid_orientation_scale_and_margins()
-    {
-        const string table = "<style:style style:name=\"ta1\" style:family=\"table\" style:master-page-name=\"In\"><style:table-properties table:display=\"true\"/></style:style>";
-        const string layout = "<style:page-layout style:name=\"pm1\"><style:page-layout-properties fo:margin-left=\"2.54cm\" fo:margin-right=\"1in\" " +
-                              "fo:margin-top=\"0.5in\" fo:margin-bottom=\"0.5in\" style:print-orientation=\"landscape\" style:scale-to=\"75%\" " +
-                              "style:print=\"grid objects charts\"/><style:header-style><style:header-footer-properties fo:min-height=\"0.25in\" " +
-                              "fo:margin-bottom=\"0.25in\"/></style:header-style></style:page-layout>";
-        const string master = "<style:master-page style:name=\"In\" style:page-layout-name=\"pm1\"><style:header><text:p>x</text:p></style:header></style:master-page>";
-        var path = OdsBuilder.Save(Path.Combine(fx.NewFolder(), "in.ods"), table,
-            "<table:table table:name=\"In\" table:style-name=\"ta1\"><table:table-row><table:table-cell office:value-type=\"string\"><text:p>A</text:p></table:table-cell></table:table-row></table:table>",
-            pageStyles: layout, masterStyles: master);
-
-        var sheet = SpreadsheetConverter.Read(path, "ods").Sheets.Single();
-
-        Assert.True(sheet.PrintGridLines);
-        Assert.True(sheet.Landscape);
-        Assert.Equal(75, sheet.PrintScale);
-        var margins = sheet.Margins!.Value;
-        Assert.Equal(1, margins.Left, 3);
-        Assert.Equal(1, margins.Right, 3);
-        Assert.Equal(0.5, margins.Header, 3);
-        Assert.Equal(1, margins.Top, 3); // 0.5 in to the header, its 0.25 in and the 0.25 in below it
-        Assert.Equal(0.5, margins.Bottom, 3); // no footer shown
-    }
-
-    [Fact]
-    public void Ods_without_a_page_style_prints_no_grid()
-    {
-        var path = OdsBuilder.Save(Path.Combine(fx.NewFolder(), "tron.ods"), "",
-            "<table:table table:name=\"A\"><table:table-row><table:table-cell office:value-type=\"string\"><text:p>A</text:p></table:table-cell></table:table-row></table:table>");
-        var sheet = SpreadsheetConverter.Read(path, "ods").Sheets.Single();
-        Assert.False(sheet.PrintGridLines);
-        Assert.Null(sheet.Margins);
     }
 }

@@ -40,7 +40,7 @@ public class LibreOfficeLinkedContentTests(EngineFixture fx) : IClassFixture<Eng
         });
         var original = Hash(docx);
 
-        var copy = LinkedContent.Strip(docx, "docx", folder);
+        var copy = LinkedContent.Strip(docx, folder);
 
         Assert.NotNull(copy);
         Assert.Equal("links.docx", Path.GetFileName(copy));
@@ -76,9 +76,9 @@ public class LibreOfficeLinkedContentTests(EngineFixture fx) : IClassFixture<Eng
         var doc = Path.Combine(folder, "old.doc");
         File.WriteAllBytes(doc, [0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1, 0, 0]);
 
-        Assert.Null(LinkedContent.Strip(docx, "docx", folder));
-        Assert.Null(LinkedContent.Strip(rtf, "rtf", folder));
-        Assert.Null(LinkedContent.Strip(doc, "doc", folder));
+        Assert.Null(LinkedContent.Strip(docx, folder));
+        Assert.Null(LinkedContent.Strip(rtf, folder));
+        Assert.Null(LinkedContent.Strip(doc, folder));
     }
 
     private const string OdfNamespaces =
@@ -113,7 +113,7 @@ public class LibreOfficeLinkedContentTests(EngineFixture fx) : IClassFixture<Eng
             ["Object 1/content.xml"] = $"<office:document-content {OdfNamespaces}/>",
         });
 
-        var copy = LinkedContent.Strip(odt, "odt", folder);
+        var copy = LinkedContent.Strip(odt, folder);
 
         Assert.NotNull(copy);
         var parts = Read(copy);
@@ -132,96 +132,6 @@ public class LibreOfficeLinkedContentTests(EngineFixture fx) : IClassFixture<Eng
     }
 
     [Fact]
-    public void Flat_opendocument_has_no_package_so_every_address_is_outside()
-    {
-        var folder = fx.NewFolder();
-        var fodt = Path.Combine(folder, "links.fodt");
-        File.WriteAllText(fodt, $"""
-            <office:document {OdfNamespaces} office:mimetype="application/vnd.oasis.opendocument.text"><office:body><office:text>
-            <text:p><draw:frame><draw:image xlink:href="Pictures/x.png"/></draw:frame><draw:frame><draw:image><office:binary-data>AAAA</office:binary-data></draw:image></draw:frame></text:p>
-            </office:text></office:body></office:document>
-            """);
-
-        var copy = LinkedContent.Strip(fodt, "fodt", folder);
-
-        Assert.NotNull(copy);
-        var text = File.ReadAllText(copy);
-        Assert.DoesNotContain("Pictures/x.png", text);
-        Assert.Contains("<office:binary-data>AAAA</office:binary-data>", text);
-    }
-
-    [Fact]
-    public void Html_keeps_only_data_pictures_and_hyperlinks()
-    {
-        var folder = fx.NewFolder();
-        var html = Path.Combine(folder, "page.html");
-        File.WriteAllText(html, """
-            <html><head><base href="file://127.0.0.1/share/"><link rel="stylesheet" href="../outside/site.css">
-            <style>@import "http://127.0.0.1:9/a.css"; body { background: url('file:///C:/secret.png') } p { background: url(data:image/png;base64,AAAA) }</style></head>
-            <body background="\\127.0.0.1\share\b.png">
-            <img src="../outside/secret.png" alt="a"><img SRC='http://127.0.0.1:9/x.png'><img src=&#x66;ile:///C:/x.png>
-            <img src="data:image/png;base64,AAAA" srcset="big.png 2x"><iframe src="other.html"></iframe>
-            <p style="background-image: url(&quot;http://127.0.0.1:9/p.png&quot;)">text</p>
-            <a href="https://example.com/">site</a></body></html>
-            """);
-
-        var copy = LinkedContent.Strip(html, "html", folder);
-
-        Assert.NotNull(copy);
-        var text = File.ReadAllText(copy);
-        foreach (var gone in new[] { "127.0.0.1", "outside", "secret", "x.png", "big.png", "other.html", "<base href" })
-            Assert.DoesNotContain(gone, text);
-        Assert.Contains("src=\"data:image/png;base64,AAAA\"", text);
-        Assert.Contains("url(data:image/png;base64,AAAA)", text);
-        Assert.Contains("<a href=\"https://example.com/\">site</a>", text);
-        Assert.Contains("alt=\"a\"", text);
-    }
-
-    [Fact]
-    public void Html_pictures_inside_the_page_folder_go_into_the_copy()
-    {
-        var folder = fx.NewFolder();
-        var outside = fx.NewFolder();
-        Directory.CreateDirectory(Path.Combine(folder, "img"));
-        File.WriteAllBytes(Path.Combine(folder, "img", "beside.png"), [1, 2, 3]);
-        File.WriteAllBytes(Path.Combine(folder, "그림.png"), [4, 5, 6]);
-        File.WriteAllBytes(Path.Combine(folder, "drawing.svg"), [7]);
-        File.WriteAllBytes(Path.Combine(outside, "secret.png"), [8, 9]);
-        var secretUrl = new Uri(Path.Combine(outside, "secret.png")).AbsoluteUri;
-        var html = Path.Combine(folder, "page.html");
-        File.WriteAllText(html, $"""
-            <html><body><img src="img/beside.png" alt="a"><img src="그림.png"><img src="drawing.svg">
-            <img src="../{Path.GetFileName(outside)}/secret.png"><img src="{secretUrl}"><img src="\\127.0.0.1\share\x.png"></body></html>
-            """, new UTF8Encoding(false));
-
-        var text = File.ReadAllText(LinkedContent.Strip(html, "html", folder)!);
-
-        Assert.Contains($"src=\"data:image/png;base64,{Convert.ToBase64String([1, 2, 3])}\" alt=\"a\"", text);
-        Assert.Contains($"src=\"data:image/png;base64,{Convert.ToBase64String([4, 5, 6])}\"", text);
-        Assert.Equal(2, Regex.Matches(text, "data:").Count); // not the drawing, the picture outside or the share
-        Assert.Equal(6, Regex.Matches(text, "<img").Count);
-        foreach (var gone in new[] { "drawing", "secret", "127.0.0.1" })
-            Assert.DoesNotContain(gone, text);
-    }
-
-    [Fact]
-    public void A_page_made_from_a_document_may_use_the_pictures_beside_that_document()
-    {
-        var folder = fx.NewFolder();
-        var work = fx.NewFolder();
-        var picture = Path.Combine(folder, "beside.png");
-        File.WriteAllBytes(picture, [1, 2, 3]);
-        var page = Path.Combine(work, "notes.html");
-        File.WriteAllText(page, $"""<html><body><img src="{new Uri(picture).AbsoluteUri}"></body></html>""");
-
-        var alone = File.ReadAllText(LinkedContent.Strip(page, "html", work)!);
-        var fromMarkdown = File.ReadAllText(LinkedContent.Strip(page, "html", work, Path.Combine(folder, "notes.md"))!);
-
-        Assert.DoesNotContain("src=", alone);
-        Assert.Contains($"src=\"data:image/png;base64,{Convert.ToBase64String([1, 2, 3])}\"", fromMarkdown);
-    }
-
-    [Fact]
     public void Parts_over_the_xml_limits_are_refused_before_they_are_loaded()
     {
         var folder = fx.NewFolder();
@@ -230,12 +140,10 @@ public class LibreOfficeLinkedContentTests(EngineFixture fx) : IClassFixture<Eng
         Package(docx, new() { ["_rels/.rels"] = deep });
         var odt = Path.Combine(folder, "deep.odt");
         Package(odt, new() { ["mimetype"] = "application/vnd.oasis.opendocument.text", ["content.xml"] = deep });
-        var flat = Path.Combine(folder, "deep.fodt");
-        File.WriteAllText(flat, deep);
 
-        foreach (var (input, from) in new[] { (docx, "docx"), (odt, "odt"), (flat, "fodt") })
+        foreach (var input in new[] { docx, odt })
         {
-            var refused = Assert.Throws<ConversionRefusedException>(() => LinkedContent.Strip(input, from, folder));
+            var refused = Assert.Throws<ConversionRefusedException>(() => LinkedContent.Strip(input, folder));
             Assert.Equal("error.document_too_large", refused.ErrorKey);
         }
     }
@@ -251,7 +159,7 @@ public class LibreOfficeLinkedContentTests(EngineFixture fx) : IClassFixture<Eng
             {\field{\*\fldinst includepicture "../outside/secret.png"}{\fldrslt}}\par}
             """, Encoding.Latin1);
 
-        var copy = LinkedContent.Strip(rtf, "rtf", folder);
+        var copy = LinkedContent.Strip(rtf, folder);
 
         Assert.NotNull(copy);
         var text = File.ReadAllText(copy, Encoding.Latin1);

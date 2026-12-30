@@ -1,5 +1,5 @@
-// Builds small .xls (Excel 97–2003, BIFF8 inside a compound file) and .ods files for tests, so the built-in XLS and
-// ODS readers can be tested without sample documents or LibreOffice (see OfficeBuilders.cs for .xlsx).
+// Builds small .xls files (Excel 97–2003, BIFF8 inside a compound file) for tests, so the built-in XLS reader can be
+// tested without sample documents or LibreOffice (see OfficeBuilders.cs for .xlsx).
 
 using System.Buffers.Binary;
 using System.IO.Compression;
@@ -310,53 +310,5 @@ internal static class CompoundFile
         BinaryPrimitives.WriteUInt32LittleEndian(entry[76..], child);
         BinaryPrimitives.WriteUInt32LittleEndian(entry[116..], start);
         BinaryPrimitives.WriteUInt32LittleEndian(entry[120..], (uint)size);
-    }
-}
-
-/// <summary>Writes an .ods package from hand-written content.xml (and optionally styles.xml / settings.xml).</summary>
-internal static class OdsBuilder
-{
-    public const string Namespaces =
-        "xmlns:office=\"urn:oasis:names:tc:opendocument:xmlns:office:1.0\" " +
-        "xmlns:style=\"urn:oasis:names:tc:opendocument:xmlns:style:1.0\" " +
-        "xmlns:text=\"urn:oasis:names:tc:opendocument:xmlns:text:1.0\" " +
-        "xmlns:table=\"urn:oasis:names:tc:opendocument:xmlns:table:1.0\" " +
-        "xmlns:fo=\"urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0\" " +
-        "xmlns:number=\"urn:oasis:names:tc:opendocument:xmlns:datastyle:1.0\" " +
-        "xmlns:config=\"urn:oasis:names:tc:opendocument:xmlns:config:1.0\" " +
-        "xmlns:calcext=\"urn:org:documentfoundation:names:experimental:calc:xmlns:calcext:1.0\"";
-
-    /// <param name="automaticStyles">Children of office:automatic-styles in content.xml.</param>
-    /// <param name="tables">table:table elements.</param>
-    /// <param name="styles">Children of office:styles in styles.xml.</param>
-    /// <param name="settings">settings.xml content (without the declaration), or null.</param>
-    /// <param name="encrypted">Declares content.xml as encrypted in the manifest, as password-protected files do.</param>
-    /// <param name="pageStyles">Children of office:automatic-styles in styles.xml (style:page-layout).</param>
-    /// <param name="masterStyles">Children of office:master-styles in styles.xml (style:master-page).</param>
-    public static string Save(string path, string automaticStyles, string tables, string styles = "", string? settings = null, bool encrypted = false,
-        string pageStyles = "", string masterStyles = "")
-    {
-        using var zip = ZipFile.Open(path, ZipArchiveMode.Create);
-        Add(zip, "mimetype", "application/vnd.oasis.opendocument.spreadsheet", CompressionLevel.NoCompression);
-        Add(zip, "content.xml", OpcWriter.Declaration +
-            $"<office:document-content {Namespaces} office:version=\"1.3\"><office:automatic-styles>{automaticStyles}</office:automatic-styles>" +
-            $"<office:body><office:spreadsheet>{tables}</office:spreadsheet></office:body></office:document-content>");
-        Add(zip, "styles.xml", OpcWriter.Declaration + $"<office:document-styles {Namespaces} office:version=\"1.3\"><office:styles>{styles}</office:styles>" +
-            $"<office:automatic-styles>{pageStyles}</office:automatic-styles><office:master-styles>{masterStyles}</office:master-styles></office:document-styles>");
-        if (settings is not null)
-            Add(zip, "settings.xml", OpcWriter.Declaration + settings);
-        Add(zip, "META-INF/manifest.xml", OpcWriter.Declaration +
-            "<manifest:manifest xmlns:manifest=\"urn:oasis:names:tc:opendocument:xmlns:manifest:1.0\" manifest:version=\"1.3\">" +
-            "<manifest:file-entry manifest:full-path=\"/\" manifest:media-type=\"application/vnd.oasis.opendocument.spreadsheet\"/>" +
-            "<manifest:file-entry manifest:full-path=\"content.xml\" manifest:media-type=\"text/xml\">" +
-            (encrypted ? "<manifest:encryption-data manifest:checksum-type=\"SHA1/1K\" manifest:checksum=\"AAAA\"><manifest:algorithm manifest:algorithm-name=\"Blowfish CFB\" manifest:initialisation-vector=\"AAAA\"/></manifest:encryption-data>" : "") +
-            "</manifest:file-entry></manifest:manifest>");
-        return path;
-    }
-
-    private static void Add(ZipArchive zip, string name, string content, CompressionLevel level = CompressionLevel.Optimal)
-    {
-        using var writer = new StreamWriter(zip.CreateEntry(name, level).Open(), new UTF8Encoding(false));
-        writer.Write(content);
     }
 }

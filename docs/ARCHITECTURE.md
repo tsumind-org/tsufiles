@@ -21,9 +21,8 @@
             ┌──────────────────────────── TsuFiles.Engines ────────────────────────────────────────┐
             │ Built in: Magick (images, RAW) · PdfSharp · Pdfium · PdfPig                        │
             │ DocxWriter + PDF renderer (HWPX + rhwp) over DocumentReaders (DOCX,                │
-            │   XLSX, XLS, ODS, PPTX, PDF, HTML, Markdown) · Spreadsheets                        │
-            │   · OOXML variants                                                                 │
-            │ Bundled: rhwp (draws the PDFs) · 7-Zip (unpacks Tesseract) · Markdig               │
+            │   XLSX, XLS, PDF) · Spreadsheets (XLS to XLSX)                                     │
+            │ Bundled: rhwp (draws the PDFs) · 7-Zip (unpacks Tesseract)                         │
             │ Optional: LibreOffice · Tesseract                                                  │
             └────────────────────────────────────────────────────────────────────────────────────┘
 ```
@@ -40,7 +39,7 @@
 3. **Drop** – the slice under the cursor is a preset. `ConversionService.Start` enqueues a `ConversionJob`.
    The drop is always reported as *Copy* so Explorer never deletes the source files.
 4. **Plan** – for every file, `RoutePlanner` finds the cheapest chain of converter edges from the source format to
-   the target (at most 3 hops). Engine priority (Settings → Engines) breaks ties. Some edges are limited: PDF → PPTX picture slides are only ever a route of their
+   the target (at most 3 hops). Engine priority (Settings → Engines) breaks ties. Some edges are limited: PDF → XLSX (the tables only) is only ever a route of its
    own (`DirectOnly`), never a step of a longer one.
 5. **Run** – `JobQueue` runs steps with per-engine concurrency limits. Intermediate files live in a work folder only
    the user can open (`WorkFolders.Root`: `%TEMP%\TsuFiles` on Windows; `~/.cache/tsufiles` on Linux and
@@ -51,8 +50,7 @@
    A PDF target's finishing (watermark, page numbers, password; `IPdfFinisher`) runs after the last step, on every
    PDF a file became, and once on a merged PDF.
    *Replace the original* (`OutputRule.ReplaceOriginal`, off by default) comes after that, for a finished result of
-   the source's own format and extension, or another spelling of it (`.jpeg` / `.jpg`; TXT also covers scripts and
-   logs, PPT also `.pps` and `.pot`, so those need the same extension). The result is first
+   the source's own format and extension, or another spelling of it (`.jpeg` / `.jpg`). The result is first
    moved next to the source under a temporary name, then the source goes to the Recycle Bin / Trash
    (`IPlatformServices.MoveToTrash`, in the app and the command line), then the result takes its name. Windows only
    ever recycles (IFileOperation with a sink that refuses a delete it can't recycle). When the source can't go there

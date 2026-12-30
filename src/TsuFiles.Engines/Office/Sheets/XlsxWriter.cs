@@ -1,7 +1,7 @@
 // Workbook → XLSX package: every sheet, numbers and dates as numbers with their number formats, booleans, text as
 // inline strings, fonts / fills / borders / alignment, merged cells, column widths, row heights, hidden rows and
-// columns, and frozen header rows. Used for CSV, TSV, XLS and ODS → XLSX; opens in Excel, LibreOffice and Google
-// Sheets.
+// columns, and frozen header rows. Used for XLS and PDF tables → XLSX; opens in Excel, LibreOffice and
+// Google Sheets.
 
 using System.Globalization;
 using System.IO.Compression;

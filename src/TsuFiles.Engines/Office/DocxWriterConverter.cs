@@ -16,19 +16,13 @@ public sealed class DocxWriterConverter : IConverter
     /// <summary>Below Pandoc's and LibreOffice's direct edges (10 and more), so the built-in writer wins.</summary>
     private const int Cost = 8;
 
-    /// <summary>Word files themselves: DOCX → DOCX is no conversion, the variants are the OOXML engine's job.</summary>
-    private static readonly HashSet<string> WordFormats = new(StringComparer.OrdinalIgnoreCase) { "docx", "docm", "dotx", "dotm" };
-
     public string Id => "docx-writer";
     public string DisplayName => "DOCX writer (built-in)";
     public int MaxParallelism => 0;
 
-    public IReadOnlyList<ConversionEdge> Edges { get; } =
-        DocumentReaders.BuiltInFormats.Where(f => !WordFormats.Contains(f))
-            .Select(f => new ConversionEdge(f, "docx", f == "pdf" ? Cost + DocumentReaders.PdfPenalty : Cost)).ToList();
+    public IReadOnlyList<ConversionEdge> Edges { get; } = [new("pdf", "docx", Cost)];
 
-    public EngineStatus GetStatus() =>
-        EngineStatus.Available(string.Join(", ", Edges.Select(e => e.From.ToUpperInvariant())) + " → DOCX", EngineVersions.BuiltIn);
+    public EngineStatus GetStatus() => EngineStatus.Available("PDF → DOCX", EngineVersions.BuiltIn);
 
     public async Task<IReadOnlyList<string>> ConvertAsync(ConversionStep step, IProgress<double>? progress, CancellationToken cancellationToken)
     {

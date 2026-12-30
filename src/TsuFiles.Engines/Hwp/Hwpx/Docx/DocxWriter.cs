@@ -1,6 +1,6 @@
 // Writes DOCX (WordprocessingML, ECMA-376) from the HDocument model — the counterpart of DocxReader, written by hand
-// like HwpxWriter, so anything the readers understand (Markdown, TXT, spreadsheets, slides, PDF, ...) becomes an
-// editable Word document without Word, LibreOffice or Pandoc.
+// like HwpxWriter, so a PDF becomes an editable Word document without Word or
+// LibreOffice.
 //
 // Split over partial files:
 //  * DocxWriter.cs         package: parts, relationships, content types, styles, settings, numbering, notes;

@@ -101,8 +101,8 @@ public class PdfTableTests(EngineFixture fx) : IClassFixture<EngineFixture>
                 .Select(c => string.Concat(c.Descendants(HwpxAssert.Hp + "t").Select(t => t.Value)).Trim()).ToArray()).ToArray());
         HwpxAssert.RenderWithRhwp(fx, hwpx, "pdf-table");
 
-        // PDF → TXT has no tables: the cells stay text in reading order.
-        var text = await File.ReadAllTextAsync(await ConvertAsync(path, "txt"), TestContext.Current.CancellationToken);
+        // The cells are read in reading order.
+        var text = PdfPlainText.Of(path, fx.NewFolder());
         Assert.True(text.IndexOf("Name", StringComparison.Ordinal) < text.IndexOf("2.4 MB", StringComparison.Ordinal), text);
     }
 

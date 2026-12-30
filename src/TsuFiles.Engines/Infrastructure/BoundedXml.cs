@@ -1,10 +1,9 @@
-// XML parts of ZIP packages (DOCX, PPTX, XLSX, HWPX, ODF, EPUB) and XML files of e-books, read with limits. A part a
+// XML parts of ZIP packages (DOCX, XLSX, HWPX), read with limits. A part a
 // few kilobytes packed can unpack to gigabytes, so its size is checked while it is decompressed (a lying header does
 // not help a zip bomb). Its nesting is checked by the reader the tree is built from, which stops at MaxElementDepth:
 // XDocument takes time that grows faster than the square of the depth (60,000 levels, 800 KB of XML, kept it busy for
 // 14 seconds), and the tree's own operations (XElement.Value, copying) recurse once per level. Both are checked in one
-// pass, straight from the decompressing stream. DTDs are refused (DtdProcessing.Ignore where files are known to carry
-// one) and nothing outside the package is ever fetched.
+// pass, straight from the decompressing stream. DTDs are refused and nothing outside the package is ever fetched.
 
 using System.IO.Compression;
 using System.Xml;
@@ -64,7 +63,7 @@ internal sealed class BoundedXml
         });
         try
         {
-            return Parse(stream, name, options, DtdProcessing.Prohibit);
+            return Parse(stream, name, options);
         }
         finally
         {
@@ -75,31 +74,20 @@ internal sealed class BoundedXml
     /// <summary>One part on its own (with its own total).</summary>
     public static XDocument Part(ZipArchiveEntry entry, LoadOptions options = LoadOptions.None) => new BoundedXml().Load(entry, options);
 
-    /// <summary>An XML file (an e-book's FB2 or package document).</summary>
-    /// <param name="dtd">Ignore for formats whose files often start with a DOCTYPE; its entities are not expanded.</param>
-    public static XDocument File(string path, LoadOptions options, DtdProcessing dtd)
-    {
-        var name = Path.GetFileName(path);
-        if (new FileInfo(path).Length > MaxPartBytes)
-            throw TooLarge(name, "over " + Size(MaxPartBytes));
-        using var stream = System.IO.File.OpenRead(path);
-        return Parse(stream, name, options, dtd);
-    }
-
     /// <summary>XML already in memory (a flat OpenDocument file).</summary>
     public static XDocument Bytes(byte[] xml, string name, LoadOptions options)
     {
         if (xml.Length > MaxPartBytes)
             throw TooLarge(name, "over " + Size(MaxPartBytes));
         using var stream = new MemoryStream(xml);
-        return Parse(stream, name, options, DtdProcessing.Prohibit);
+        return Parse(stream, name, options);
     }
 
-    private static XDocument Parse(Stream stream, string name, LoadOptions options, DtdProcessing dtd)
+    private static XDocument Parse(Stream stream, string name, LoadOptions options)
     {
         var settings = new XmlReaderSettings
         {
-            DtdProcessing = dtd,
+            DtdProcessing = DtdProcessing.Prohibit,
             XmlResolver = null,
             IgnoreWhitespace = !options.HasFlag(LoadOptions.PreserveWhitespace),
         };

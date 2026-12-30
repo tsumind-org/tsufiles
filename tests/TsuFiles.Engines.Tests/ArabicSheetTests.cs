@@ -82,25 +82,6 @@ public class ArabicSheetTests(EngineFixture fx) : IClassFixture<EngineFixture>
         Assert.Equal("Arabic", ComplexScripts.FindInFile(path, "xlsx"));
     }
 
-    [Theory]
-    [InlineData("pptx")]
-    [InlineData("potm")]
-    public void Arabic_on_a_slide_master_is_found(string format)
-    {
-        var deck = new PptxBuilder();
-        deck.Slide(deck.Title("English title"));
-        var path = deck.Save(Path.Combine(fx.NewFolder(), "deck." + format));
-        Assert.Null(ComplexScripts.FindInFile(path, format));
-
-        // A text box on the master is drawn on every slide; a placeholder's prompt on it is not.
-        const string prompt = "<p:sp><p:nvSpPr><p:cNvPr id=\"91\" name=\"Prompt\"/><p:cNvSpPr/><p:nvPr><p:ph type=\"title\"/></p:nvPr></p:nvSpPr><p:spPr/><p:txBody><a:bodyPr/><a:p><a:r><a:t>انقر لتحرير العنوان</a:t></a:r></a:p></p:txBody></p:sp>";
-        const string box = "<p:sp><p:nvSpPr><p:cNvPr id=\"90\" name=\"Box\"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr/><p:txBody><a:bodyPr/><a:p><a:r><a:t>البطولة المفتوحة</a:t></a:r></a:p></p:txBody></p:sp>";
-        Rewrite(path, "ppt/slideMasters/slideMaster1.xml", xml => xml.Replace("</p:spTree>", prompt + "</p:spTree>", StringComparison.Ordinal));
-        Assert.Null(ComplexScripts.FindInFile(path, format));
-        Rewrite(path, "ppt/slideMasters/slideMaster1.xml", xml => xml.Replace("</p:spTree>", box + "</p:spTree>", StringComparison.Ordinal));
-        Assert.Equal("Arabic", ComplexScripts.FindInFile(path, format));
-    }
-
     [Fact]
     public async Task A_persian_number_format_is_never_drawn_unshaped()
     {

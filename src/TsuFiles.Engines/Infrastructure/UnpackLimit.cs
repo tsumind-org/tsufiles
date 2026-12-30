@@ -1,5 +1,5 @@
 // What one document's reader unpacks to files next to it, its pictures mostly, and what a converter copies of a package
-// into a new one (a KEPUB, a cleaned-up Office file, a workbook prepared for printing). A few kilobytes can unpack to
+// into a new one (a cleaned-up Office file, a workbook prepared for printing). A few kilobytes can unpack to
 // terabytes, so it is counted while it is written (a lying header doesn't help) and the document is refused past the
 // limit.
 

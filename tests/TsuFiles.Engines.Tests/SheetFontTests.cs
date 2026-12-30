@@ -145,35 +145,6 @@ public class SheetFontTests(EngineFixture fx) : IClassFixture<EngineFixture>
     }
 
     [Fact]
-    public void Ods_spans_keep_their_font_on_top_of_the_cell_font()
-    {
-        const string styles =
-            "<style:style style:name=\"ce1\" style:family=\"table-cell\"><style:text-properties fo:font-weight=\"bold\" fo:font-size=\"13pt\" style:font-name=\"Times New Roman\"/></style:style>" +
-            "<style:style style:name=\"T1\" style:family=\"text\"><style:text-properties fo:font-style=\"italic\" fo:font-weight=\"normal\" fo:font-size=\"14pt\"/></style:style>" +
-            "<style:style style:name=\"T2\" style:family=\"text\"><style:text-properties fo:color=\"#c00000\"/></style:style>";
-        const string tables =
-            "<table:table table:name=\"DS\"><table:table-row>" +
-            "<table:table-cell table:style-name=\"ce1\" office:value-type=\"string\"><text:p>DANH SÁCH <text:span text:style-name=\"T1\">(Kèm theo <text:span text:style-name=\"T2\">Công văn</text:span>)</text:span></text:p></table:table-cell>" +
-            "<table:table-cell table:style-name=\"ce1\" office:value-type=\"string\"><text:p>Số <text:span text:style-name=\"Khong\">9381</text:span></text:p></table:table-cell>" +
-            "</table:table-row></table:table>";
-        var row = OdsReader.Read(OdsBuilder.Save(Path.Combine(fx.NewFolder(), "ds.ods"), styles, tables)).Sheets[0];
-
-        var cell = row.Get(0, 0)!;
-        Assert.Equal("DANH SÁCH (Kèm theo Công văn)", cell.Text);
-        Assert.Equal(["DANH SÁCH ", "(Kèm theo ", "Công văn", ")"], cell.Runs!.Select(r => r.Text));
-        Assert.Null(cell.Runs![0].Font);
-        // A span says only what changes: italic, not bold, 14 pt, still Times New Roman; the inner span adds the colour.
-        var italic = cell.Runs[1].Font!;
-        Assert.Equal((false, true, 14.0, "Times New Roman", (string?)null), (italic.Bold, italic.Italic, italic.FontSize, italic.FontName, italic.Color));
-        Assert.Equal((true, "#C00000"), (cell.Runs[2].Font!.Italic, cell.Runs[2].Font!.Color?.ToUpperInvariant()));
-        Assert.Equal(italic, cell.Runs[3].Font);
-
-        // A span whose style is unknown or changes nothing leaves the cell plain.
-        Assert.Null(row.Get(0, 1)!.Runs);
-        Assert.Equal("Số 9381", row.Get(0, 1)!.Text);
-    }
-
-    [Fact]
     public void Cell_lines_are_as_high_as_the_font_natural_line_not_the_160_percent_default()
     {
         var book = new Workbook();

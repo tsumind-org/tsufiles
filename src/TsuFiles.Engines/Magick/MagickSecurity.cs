@@ -1,5 +1,5 @@
 // ImageMagick reads a few hundred formats and picks one by the file's content, whatever the file is called: a picture
-// in a document or a book named cover.jpg can be PostScript (run by Ghostscript when it is installed), an HTML page, a
+// in a document named cover.jpg can be PostScript (run by Ghostscript when it is installed), an HTML page, a
 // text file or a URL. TsuFiles hands ImageMagick the raster formats it converts, so before ImageMagick's first use its
 // policy is set to register only the modules of those formats (ImageMagick reads its policy once, when it starts).
 // SVG stays: HTML pictures are rasterized through it, by librsvg, which loads nothing from outside the SVG's folder;

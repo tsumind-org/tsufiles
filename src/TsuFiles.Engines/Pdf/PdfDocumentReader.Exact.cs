@@ -57,7 +57,7 @@ internal sealed partial class PdfDocumentReader
     /// <see cref="ReadLayout"/> if the PDF cannot be rewritten.
     /// </summary>
     public static HDocument ReadExact(string path, string mediaFolder, bool ocrLayer = false) =>
-        new PdfDocumentReader(path, mediaFolder, textOnly: false, ocrLayer: ocrLayer, layout: true).ReadExactDocument();
+        new PdfDocumentReader(path, mediaFolder, ocrLayer: ocrLayer, layout: true).ReadExactDocument();
 
     private sealed record ExactLine(List<TextWord> Words)
     {

@@ -1145,6 +1145,8 @@ Nghiệm thu: build 0 cảnh báo; test Core, App, Cli xanh; `dotnet format`, i1
       Svg.Skia (mã định hình chữ chép từ Svg.Skia vẫn dùng cho số trang và chữ mờ, giữ ghi công). 7-Zip còn trong gói, chỉ để mở bộ cài Tesseract
       Khoảng trống test chấp nhận tới phần 4: ảnh PSD/XCF nhiều lớp, RAW, JPEG XL, netpbm (các định dạng này bị bỏ hẳn ở phần 4)
 - [ ] Xoá engine CAD, bản đồ, sách, phụ đề, media, nén, email, chữ ký P7M, dữ liệu, metadata, vector cùng test, gói NuGet, FFmpeg và ExifTool
+- [x] (30/12) Phần 4a: xoá định dạng tài liệu ngoài phạm vi (văn bản thuần, Markdown, HTML, PowerPoint, OpenDocument, CSV, biến thể Office có macro và mẫu)
+      cùng trình đọc, trình ghi và test; bỏ gói AngleSharp
 - [ ] Trang Công cụ chuyển đổi chỉ còn LibreOffice và Tesseract, bỏ danh sách xếp thứ tự bộ xử lý
 - [ ] Đo trước và sau: dòng mã, kích thước gói, thời gian CI; bộ mẫu PDF, scan, Word, Excel cho kết quả không đổi
       Trước (main `ffeddcbf`): 190.273 dòng C# (Engines 70.005, test Engines 45.602); bản 26.12.2602 Setup 107,8 MB, Portable 119,2 MB;
@@ -1158,6 +1160,9 @@ Nghiệm thu: build 0 cảnh báo; test Core, App, Cli xanh; `dotnet format`, i1
 ## Phase TG8e - Tài liệu, website, phát hành
 
 - [ ] README, website, ảnh chụp, hồ sơ cửa hàng, ghi chú phát hành nêu rõ phần đã bỏ; phiếu `WEB`
+      Chỗ còn nêu định dạng đã bỏ: `README.md`, `website/src/pages/` (`cli`, `docs`, `privacy`, `terms`, `index`, `formats`), `skills/tsufiles/SKILL.md`,
+      `tools/signpath/don.json`, `.github/ISSUE_TEMPLATE/format_request.yml`
+- [ ] Bản FFmpeg, ExifTool mà người dùng đã tải ở bản cũ còn chiếm đĩa: dọn khi nâng cấp hoặc cho gỡ
 - [ ] Bản nháp phát hành; 👤 ký và Publish
 
 ## Phase chờ bên ngoài (giữ ở TM7b)

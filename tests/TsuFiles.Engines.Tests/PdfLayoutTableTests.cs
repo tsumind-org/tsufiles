@@ -127,12 +127,13 @@ public class PdfLayoutTableTests(EngineFixture fx) : IClassFixture<EngineFixture
     }
 
     [Fact]
-    public void Plain_text_and_markdown_keep_the_blocks_as_paragraphs()
+    public void Reading_without_the_layout_keeps_the_blocks_as_paragraphs()
     {
         var path = Letter(fx.NewFolder());
 
-        Assert.Empty(PdfDocumentReader.Read(path, Path.Combine(fx.NewFolder(), "media")).Sections.SelectMany(s => s.Blocks).OfType<HTable>());
-        var text = PdfDocumentReader.PlainText(PdfDocumentReader.ReadText(path));
+        var document = PdfDocumentReader.Read(path, Path.Combine(fx.NewFolder(), "media"));
+        Assert.Empty(document.Sections.SelectMany(s => s.Blocks).OfType<HTable>());
+        var text = HDocumentWalker.AllText(document);
         Assert.Contains("DEPARTMENT OF INFORMATION", text, StringComparison.Ordinal);
         Assert.Contains("Nguyen Van A", text, StringComparison.Ordinal);
     }

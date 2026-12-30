@@ -26,11 +26,11 @@ public class MicrosoftOfficeConverterTests(EngineFixture fx) : IClassFixture<Eng
         }
 
         Assert.True(all.GetStatus().IsAvailable);
-        foreach (var (from, to) in new[] { ("docx", "pdf"), ("doc", "docx"), ("rtf", "pdf"), ("xlsx", "pdf"), ("xls", "xlsx"), ("pptx", "pdf"), ("ppt", "pptx") })
+        foreach (var (from, to) in new[] { ("docx", "pdf"), ("doc", "pdf"), ("doc", "docx"), ("xlsx", "pdf"), ("xls", "pdf"), ("xls", "xlsx") })
             Assert.Contains(all.Edges, e => e.From == from && e.To == to && e.Cost == 0);
         Assert.DoesNotContain(all.Edges, e => e.From == e.To);
         Assert.DoesNotContain(all.Edges, e => e.From == "pdf");
-        Assert.All(wordOnly.Edges, e => Assert.Contains(e.From, new[] { "docx", "doc", "docm", "dotx", "dot", "rtf", "odt" }));
+        Assert.All(wordOnly.Edges, e => Assert.Contains(e.From, new[] { "docx", "doc" }));
         Assert.Equal("Word → PDF", wordOnly.GetStatus().Detail);
     }
 
@@ -39,12 +39,10 @@ public class MicrosoftOfficeConverterTests(EngineFixture fx) : IClassFixture<Eng
     {
         Assert.SkipUnless(OperatingSystem.IsWindows(), "Microsoft Office runs on Windows only.");
         var office = new MicrosoftOfficeConverter(_ => true);
-        // Every engine at the bottom of the list (the most a priority adds), LibreOffice included as if installed. Office
-        // keeps its place in EngineRegistry (before LibreOffice), which settles a tie such as PPTX → PDF, where
-        // LibreOffice is preferred for slides (cost 0 too).
+        // Every engine at the bottom of the list (the most a priority adds), LibreOffice included as if installed.
         var planner = new RoutePlanner(fx.Converters.Select(c => c.Id == office.Id ? office : c), _ => 9);
 
-        foreach (var (from, to) in new[] { ("docx", "pdf"), ("xlsx", "pdf"), ("pptx", "pdf"), ("doc", "docx") })
+        foreach (var (from, to) in new[] { ("docx", "pdf"), ("xlsx", "pdf"), ("doc", "docx") })
             Assert.Equal("msoffice", Assert.Single(planner.Plan(from, to)!.Steps).Converter.Id);
     }
 

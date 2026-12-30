@@ -32,18 +32,8 @@ public static class WebFormats
         ["application/x-pdf"] = "pdf",
         ["application/vnd.openxmlformats-officedocument.wordprocessingml.document"] = "docx",
         ["application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"] = "xlsx",
-        ["application/vnd.openxmlformats-officedocument.presentationml.presentation"] = "pptx",
         ["application/msword"] = "doc",
         ["application/vnd.ms-excel"] = "xls",
-        ["application/vnd.ms-powerpoint"] = "ppt",
-        ["application/vnd.oasis.opendocument.text"] = "odt",
-        ["application/vnd.oasis.opendocument.spreadsheet"] = "ods",
-        ["application/vnd.oasis.opendocument.presentation"] = "odp",
-        ["application/rtf"] = "rtf",
-        ["text/rtf"] = "rtf",
-        ["text/plain"] = "txt",
-        ["text/csv"] = "csv",
-        ["text/markdown"] = "md",
     };
 
     /// <summary>The media type without parameters, lower case ("Image/PNG; charset=x" → "image/png"), or "".</summary>

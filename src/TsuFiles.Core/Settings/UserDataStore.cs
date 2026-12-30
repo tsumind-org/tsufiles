@@ -424,7 +424,7 @@ internal static class SettingsMigrations
         }
 
         // v92 (TsuFiles, ADR-0014): the engines for e-mail, data, maps, subtitles, video and sound, metadata, drawings,
-        // archives, e-books and vector pictures are gone.
+        // archives, e-books, vector pictures, text, Markdown and slides are gone.
         if (settings.SchemaVersion < 92)
             Forget(settings, RemovedByScopeEngines);
 
@@ -454,7 +454,8 @@ internal static class SettingsMigrations
     internal static readonly string[] RemovedFontGsIsoEngines = ["font", "ghostscript", "iso"];
 
     /// <summary>Engine ids removed in schema 92 (ADR-0014: only Word, Excel, PDF and pictures).</summary>
-    internal static readonly string[] RemovedByScopeEngines = ["email", "data", "geo", "subtitle", "ffmpeg", "exiftool", "cad", "archive", "ebook", "vector"];
+    internal static readonly string[] RemovedByScopeEngines =
+        ["email", "data", "geo", "subtitle", "ffmpeg", "exiftool", "cad", "archive", "ebook", "vector", "markdown", "ooxml", "pdf-text", "pdf-slides"];
 
     /// <summary>Drops engines that no longer exist from the priority list, the user's own copies and the update notices.</summary>
     private static void Forget(AppSettings settings, string[] ids)

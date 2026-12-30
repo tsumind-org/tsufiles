@@ -9,7 +9,6 @@ using TsuFiles.Engines.Magick;
 using TsuFiles.Engines.Ocr;
 using TsuFiles.Engines.Office;
 using TsuFiles.Engines.Pdf;
-using TsuFiles.Engines.Text;
 using TsuFiles.Engines.Wic;
 
 namespace TsuFiles.Engines;
@@ -32,12 +31,8 @@ public static class EngineRegistry
         new PdfSharpConverter(),
         new PdfiumConverter(),
         new RhwpConverter(),
-        new MarkdownConverter(),
         new SpreadsheetConverter(),
-        new OoxmlConverter(),
         new DocxWriterConverter(),
-        new PdfTextConverter(),
-        new PdfSlidesConverter(),
         new PdfTablesConverter(),
         new WicImageConverter(),
         new TesseractConverter(),

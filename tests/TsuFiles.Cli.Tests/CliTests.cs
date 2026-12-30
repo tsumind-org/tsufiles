@@ -205,7 +205,7 @@ public sealed class CliTests : IDisposable
     [Fact]
     public async Task A_file_that_cannot_be_converted_fails_with_exit_code_1()
     {
-        var text = Path.Combine(_folder, "notes.txt");
+        var text = Path.Combine(_folder, "notes.doc");
         File.WriteAllText(text, "hello");
 
         var (code, output, _) = await Run("convert", text, "--to", "xlsx");
@@ -487,7 +487,7 @@ public sealed class CliTests : IDisposable
     public async Task Convert_json_writes_progress_and_file_events_to_stderr()
     {
         var errors = new LineWriter();
-        var converter = new ControlledConverter("built-in", true, [new("md", "pdf")])
+        var converter = new ControlledConverter("built-in", true, [new("doc", "pdf")])
         {
             BeforeConvert = async (progress, token) =>
             {
@@ -496,7 +496,7 @@ public sealed class CliTests : IDisposable
                     await Task.Delay(25, token);
             },
         };
-        var source = Input("md");
+        var source = Input("doc");
         var output = new StringWriter();
 
         var code = await Cli.RunAsync(["convert", source, "--to", "pdf", "--json"], output, errors,
@@ -517,8 +517,8 @@ public sealed class CliTests : IDisposable
     [Fact]
     public async Task Convert_json_with_quiet_writes_no_events()
     {
-        var (code, output, errors) = await RunWith(new([new ControlledConverter("built-in", true, [new("md", "pdf")])]),
-            "convert", Input("md"), "--to", "pdf", "--json", "--quiet");
+        var (code, output, errors) = await RunWith(new([new ControlledConverter("built-in", true, [new("doc", "pdf")])]),
+            "convert", Input("doc"), "--to", "pdf", "--json", "--quiet");
 
         Assert.Equal(Cli.Success, code);
         Assert.Equal("", errors);
@@ -634,7 +634,7 @@ public sealed class CliTests : IDisposable
     [Fact]
     public async Task Convert_json_keeps_existing_fields()
     {
-        var converter = new ControlledConverter("built-in", true, [new("md", "pdf")])
+        var converter = new ControlledConverter("built-in", true, [new("doc", "pdf")])
         {
             Convert = (step, _) =>
             {
@@ -643,7 +643,7 @@ public sealed class CliTests : IDisposable
                 return ControlledConverter.Write(step);
             },
         };
-        var source = Input("md");
+        var source = Input("doc");
         var catalog = new ConverterCatalog([converter]);
         var (code, output, errors) = await RunWith(catalog, "convert", source, "--to", "pdf", "--json");
         Assert.Equal(0, code);
@@ -682,8 +682,8 @@ public sealed class CliTests : IDisposable
     [Fact]
     public async Task Convert_exit_codes_remain_compatible()
     {
-        var source = Input("md");
-        var catalog = new ConverterCatalog([new ControlledConverter("built-in", true, [new("md", "pdf")])]);
+        var source = Input("doc");
+        var catalog = new ConverterCatalog([new ControlledConverter("built-in", true, [new("doc", "pdf")])]);
         var (code, output, _) = await RunWith(catalog, "convert", source, "--to", "pdf", "--json");
         Assert.Equal(0, code);
         Assert.Equal("done", FileResultOf(output).GetProperty("state").GetString());
@@ -704,13 +704,13 @@ public sealed class CliTests : IDisposable
     [Fact]
     public async Task No_route_distinguishes_missing_packages_from_impossible_targets()
     {
-        var catalog = new ConverterCatalog([Package("tesseract", false, new ConversionEdge("md", "docx"))]);
-        var (code, output, errors) = await RunWith(catalog, "convert", Input("md"), "--to", "docx", "--json");
+        var catalog = new ConverterCatalog([Package("tesseract", false, new ConversionEdge("doc", "docx"))]);
+        var (code, output, errors) = await RunWith(catalog, "convert", Input("doc"), "--to", "docx", "--json");
         Assert.Equal(1, code);
         OnlyEvents(errors);
         Assert.Equal("failed", Assert.Single(Events(errors), e => e.GetProperty("event").GetString() == "file").GetProperty("state").GetString());
         Hints(FileResultOf(output), "tesseract");
-        (code, output, _) = await RunWith(catalog, "convert", Input("txt"), "--to", "xlsx", "--json");
+        (code, output, _) = await RunWith(catalog, "convert", Input("xls"), "--to", "xlsx", "--json");
         Assert.Equal(1, code);
         Hints(FileResultOf(output));
     }
@@ -719,17 +719,17 @@ public sealed class CliTests : IDisposable
     public async Task Optional_targets_and_failure_hints_agree()
     {
         var catalog = new ConverterCatalog([
-            new ControlledConverter("built-in", true, [new("md", "pdf")]),
-            new ControlledConverter("rhwp", false, [new("md", "docx", 1), new("md", "png")]),
-            Package("tesseract", false, new ConversionEdge("md", "docx", 30)),
+            new ControlledConverter("built-in", true, [new("doc", "pdf")]),
+            new ControlledConverter("rhwp", false, [new("doc", "docx", 1), new("doc", "png")]),
+            Package("tesseract", false, new ConversionEdge("doc", "docx", 30)),
         ])
         { Priority = ["rhwp", "tesseract", "built-in"] };
-        var (_, output, _) = await RunWith(catalog, "formats", "md", "--json");
+        var (_, output, _) = await RunWith(catalog, "formats", "doc", "--json");
         var formats = Result(output);
         Assert.Equal(["pdf"], Strings(formats.GetProperty("targets")));
         Assert.Equal(["docx"], Strings(formats.GetProperty("withEngines")));
         var optional = Strings(formats.GetProperty("withEngines"));
-        var source = Input("md");
+        var source = Input("doc");
         foreach (var target in BuiltInData.Targets)
         {
             (_, output, _) = await RunWith(catalog, "convert", source, "--to", target, "--json");
@@ -747,26 +747,26 @@ public sealed class CliTests : IDisposable
     [Fact]
     public async Task Multi_step_failure_lists_all_missing_packages_once()
     {
-        var tesseract = Package("tesseract", false, new("md", "pdf"), new("odt", "docx"));
-        var office = Package("libreoffice", false, new ConversionEdge("pdf", "odt"));
-        var source = Input("md");
+        var tesseract = Package("tesseract", false, new("doc", "pdf"), new("xlsx", "docx"));
+        var office = Package("libreoffice", false, new ConversionEdge("pdf", "xlsx"));
+        var source = Input("doc");
         var (_, output, _) = await RunWith(new([tesseract, office]), "convert", source, "--to", "docx", "--json");
         Hints(FileResultOf(output), "tesseract", "libreoffice");
         office.Available = true;
         (_, output, _) = await RunWith(new([tesseract, office]), "convert", source, "--to", "docx", "--json");
         Hints(FileResultOf(output), "tesseract");
 
-        var middle = new ControlledConverter("magick", true, [new ConversionEdge("pdf", "odt")]);
-        var direct = Package("libreoffice", false, new ConversionEdge("md", "docx", 40));
+        var middle = new ControlledConverter("magick", true, [new ConversionEdge("pdf", "xlsx")]);
+        var direct = Package("libreoffice", false, new ConversionEdge("doc", "docx", 40));
         var catalog = new ConverterCatalog([tesseract, middle, direct]) { Priority = ["tesseract", "magick", "libreoffice"] };
         (_, output, _) = await RunWith(catalog, "convert", source, "--to", "docx", "--json");
         Hints(FileResultOf(output), "tesseract");
-        direct.Edges = [new("md", "docx", 1)];
+        direct.Edges = [new("doc", "docx", 1)];
         (_, output, _) = await RunWith(catalog, "convert", source, "--to", "docx", "--json");
         Hints(FileResultOf(output), "libreoffice");
 
-        var a = Package("tesseract", false, new ConversionEdge("md", "docx"));
-        var b = Package("libreoffice", false, new ConversionEdge("md", "docx"));
+        var a = Package("tesseract", false, new ConversionEdge("doc", "docx"));
+        var b = Package("libreoffice", false, new ConversionEdge("doc", "docx"));
         catalog = new([a, b]) { Priority = [b.Id, a.Id] };
         (_, output, _) = await RunWith(catalog, "convert", source, "--to", "docx", "--json");
         Hints(FileResultOf(output), "libreoffice");
@@ -778,23 +778,23 @@ public sealed class CliTests : IDisposable
     [Fact]
     public async Task Engine_hints_exclude_unsupported_and_nonpackage_converters()
     {
-        var source = Input("md");
+        var source = Input("doc");
         foreach (var id in new[] { "rhwp", "wic", "7zip", "vcruntime" })
         {
-            var catalog = new ConverterCatalog([new ControlledConverter(id, false, [new("md", "docx")])]);
-            var (_, formats, _) = await RunWith(catalog, "formats", "md", "--json");
+            var catalog = new ConverterCatalog([new ControlledConverter(id, false, [new("doc", "docx")])]);
+            var (_, formats, _) = await RunWith(catalog, "formats", "doc", "--json");
             Assert.Empty(Strings(Result(formats).GetProperty("withEngines")));
             var (_, output, _) = await RunWith(catalog, "convert", source, "--to", "docx", "--json");
             Hints(FileResultOf(output));
         }
-        var unsupported = Package("tesseract", false, new ConversionEdge("md", "docx"));
+        var unsupported = Package("tesseract", false, new ConversionEdge("doc", "docx"));
         unsupported.Reason = "engine.reason.unsupported_platform";
-        var (_, listing, _) = await RunWith(new([unsupported]), "formats", "md", "--json");
+        var (_, listing, _) = await RunWith(new([unsupported]), "formats", "doc", "--json");
         Assert.Empty(Strings(Result(listing).GetProperty("withEngines")));
         var (_, failed, _) = await RunWith(new([unsupported]), "convert", source, "--to", "docx", "--json");
         Hints(FileResultOf(failed));
 
-        var bridge = new ControlledConverter("built-in", true, [new("md", "pdf")]);
+        var bridge = new ControlledConverter("built-in", true, [new("doc", "pdf")]);
         var catalogWithBridge = new ConverterCatalog([bridge, Package("tesseract", false, new ConversionEdge("pdf", "docx"))]);
         (_, failed, _) = await RunWith(catalogWithBridge, "convert", source, "--to", "docx", "--json");
         Hints(FileResultOf(failed), "tesseract");
@@ -807,7 +807,7 @@ public sealed class CliTests : IDisposable
     {
         var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var ended = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        var converter = new ControlledConverter("built-in", true, [new("md", "pdf")])
+        var converter = new ControlledConverter("built-in", true, [new("doc", "pdf")])
         {
             Convert = async (_, token) =>
             {
@@ -822,7 +822,7 @@ public sealed class CliTests : IDisposable
         using var stop = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
         var output = new StringWriter();
         var errors = new StringWriter();
-        var running = Cli.RunAsync(["convert", Input("md"), "--to", "pdf", "--json"], output, errors, stop.Token,
+        var running = Cli.RunAsync(["convert", Input("doc"), "--to", "pdf", "--json"], output, errors, stop.Token,
             () => ControlledHost(new([converter])));
         try
         {
@@ -869,7 +869,7 @@ public sealed class CliTests : IDisposable
             var catalog = new ConverterCatalog(EngineDownloads.Packages.Select(p => Package(p.Id, false)));
             Assert.Equal(packageIds.Order(), catalog.All.Select(c => c.Id).Order());
             Assert.All(catalog.All, c => Assert.False(catalog.StatusOf(c).IsAvailable));
-            var (code, output, errors) = await RunWith(catalog, "formats", "md", "--json");
+            var (code, output, errors) = await RunWith(catalog, "formats", "doc", "--json");
             Assert.Equal(0, code);
             Assert.Equal("", errors);
             Assert.Empty(Strings(Result(output).GetProperty("withEngines")));
@@ -937,16 +937,16 @@ public sealed class CliTests : IDisposable
         }
         foreach (var key in new[] { "error.no_route", "error.needs_shaping", "error.cannot_turn", "" })
         {
-            var refusal = new ControlledConverter("built-in", true, [new("md", "docx")])
+            var refusal = new ControlledConverter("built-in", true, [new("doc", "docx")])
             {
                 Convert = (_, _) => throw new ConversionRefusedException(key, "not a route request"),
             };
-            (_, output, _) = await RunWith(new([refusal]), "convert", Input("md"), "--to", "docx", "--json");
+            (_, output, _) = await RunWith(new([refusal]), "convert", Input("doc"), "--to", "docx", "--json");
             Assert.Equal(key, FileResultOf(output).GetProperty("errorKey").GetString());
             Assert.False(FileResultOf(output).TryGetProperty("needsEngines", out _));
         }
-        var unshaped = new ControlledConverter("rhwp", true, [new("md", "docx", Unshaped: true)]) { NeedsShaping = true };
-        (_, output, _) = await RunWith(new([unshaped]), "convert", Input("md"), "--to", "docx", "--json");
+        var unshaped = new ControlledConverter("rhwp", true, [new("doc", "docx", Unshaped: true)]) { NeedsShaping = true };
+        (_, output, _) = await RunWith(new([unshaped]), "convert", Input("doc"), "--to", "docx", "--json");
         Assert.Equal("error.needs_shaping", FileResultOf(output).GetProperty("errorKey").GetString());
         Assert.False(FileResultOf(output).TryGetProperty("needsEngines", out _));
     }

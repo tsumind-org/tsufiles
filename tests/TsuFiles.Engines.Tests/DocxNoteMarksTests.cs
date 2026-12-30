@@ -115,9 +115,15 @@ public class DocxNoteMarksTests(EngineFixture fx) : IClassFixture<EngineFixture>
         var job = await fx.ConvertAsync([path], new Preset { TargetFormat = "pdf" });
 
         Assert.True(job.State == JobState.Completed, string.Join("; ", job.Files.Select(f => $"{f.ErrorKey} {f.ErrorDetail}")));
-        var text = PdfDocumentReader.PlainText(PdfDocumentReader.ReadText(Assert.Single(job.Outputs)));
-        // The number between the brackets, whichever way this reader reads them.
-        Assert.Matches(@"[()]1[()] " + Note, text);
+        using var pdf = UglyToad.PdfPig.PdfDocument.Open(Assert.Single(job.Outputs));
+        var letters = pdf.GetPage(1).Letters.Where(l => !string.IsNullOrWhiteSpace(l.Value)).ToList();
+        // The note's number is the lowest one of the page. The letters next to it, whichever way they are read.
+        var number = letters.Where(l => l.Value == "1").MinBy(l => l.StartBaseLine.Y)!;
+        var line = letters.Where(l => Math.Abs(l.StartBaseLine.Y - number.StartBaseLine.Y) < 4).OrderBy(l => l.StartBaseLine.X).ToList();
+        var at = line.IndexOf(number);
+        Assert.InRange(at, 1, line.Count - 2);
+        Assert.Contains(line[at - 1].Value, new[] { "(", ")" });
+        Assert.Contains(line[at + 1].Value, new[] { "(", ")" });
     }
 
     /// <summary>The document with more parts in its package.</summary>
@@ -155,7 +161,7 @@ public class DocxNoteMarksTests(EngineFixture fx) : IClassFixture<EngineFixture>
         WithParts(path, ("word/_rels/document.xml.rels", System.Text.Encoding.UTF8.GetBytes(
             RawPart(path, "word/_rels/document.xml.rels").Replace("</Relationships>", Links))));
 
-        var unlinked = LinkedContent.Strip(path, "docx", folder);
+        var unlinked = LinkedContent.Strip(path, folder);
         Assert.NotNull(unlinked);
         var copy = DocxNoteMarks.Prepare(unlinked, folder);
 

@@ -607,11 +607,16 @@ public class OcrTests(EngineFixture fx) : IClassFixture<EngineFixture>
         var job = await fx.ConvertAsync([screenshot], Ocr("docx"));
 
         AssertDone(job);
-        using var docx = ZipFile.OpenRead(job.Outputs.Single());
-        using var reader = new StreamReader(docx.GetEntry("word/document.xml")!.Open());
-        var xml = await reader.ReadToEndAsync(TestContext.Current.CancellationToken);
+        var xml = DocumentXml(job.Outputs.Single());
         Assert.Contains("Coastal", xml);
         Assert.Contains("903,551", xml);
+    }
+
+    private static string DocumentXml(string docx)
+    {
+        using var zip = ZipFile.OpenRead(docx);
+        using var reader = new StreamReader(zip.GetEntry("word/document.xml")!.Open());
+        return reader.ReadToEnd();
     }
 
     [Fact]
@@ -620,11 +625,11 @@ public class OcrTests(EngineFixture fx) : IClassFixture<EngineFixture>
         Assert.SkipUnless(Installed, Skip);
         var scan = Scan(fx.NewFolder(), "brief.jpg", "Die Größe der Straße ändert sich");
 
-        var job = await fx.ConvertAsync([scan], Ocr("txt", "deu"));
+        var job = await fx.ConvertAsync([scan], Ocr("docx", "deu"));
 
         AssertDone(job);
         Assert.True(OcrLanguages.IsInstalled("deu"));
-        var text = await File.ReadAllTextAsync(job.Outputs.Single(), TestContext.Current.CancellationToken);
+        var text = DocumentXml(job.Outputs.Single());
         Assert.Contains("Größe", text);
         Assert.Contains("Straße", text);
     }
@@ -635,14 +640,14 @@ public class OcrTests(EngineFixture fx) : IClassFixture<EngineFixture>
         Assert.SkipUnless(Installed, Skip);
         var scan = Scan(fx.NewFolder(), "report.png", "Отчёт за квартал готов", "The quarterly report is ready");
 
-        var english = await fx.ConvertAsync([scan], Ocr("txt"));
-        var both = await fx.ConvertAsync([scan], Ocr("txt", "rus+eng"));
+        var english = await fx.ConvertAsync([scan], Ocr("docx"));
+        var both = await fx.ConvertAsync([scan], Ocr("docx", "rus+eng"));
 
         AssertDone(english);
         AssertDone(both);
-        Assert.DoesNotContain("квартал", await File.ReadAllTextAsync(english.Outputs.Single(), TestContext.Current.CancellationToken));
+        Assert.DoesNotContain("квартал", DocumentXml(english.Outputs.Single()));
         Assert.True(OcrLanguages.IsInstalled("rus"));
-        var text = await File.ReadAllTextAsync(both.Outputs.Single(), TestContext.Current.CancellationToken);
+        var text = DocumentXml(both.Outputs.Single());
         Assert.Contains("квартал", text);
         Assert.Contains("quarterly", text);
     }
@@ -654,10 +659,10 @@ public class OcrTests(EngineFixture fx) : IClassFixture<EngineFixture>
         Assert.SkipUnless(Installed && ChineseFont is not null, Skip);
         var scan = ScanIn(ChineseFont, fx.NewFolder(), "report.png", "季度报告已经准备好", "The quarterly report is ready");
 
-        var job = await fx.ConvertAsync([scan], Ocr("txt", "chi_sim+eng"));
+        var job = await fx.ConvertAsync([scan], Ocr("docx", "chi_sim+eng"));
 
         AssertDone(job);
-        var text = await File.ReadAllTextAsync(job.Outputs.Single(), TestContext.Current.CancellationToken);
+        var text = DocumentXml(job.Outputs.Single());
         Assert.Contains("报告", text);
         Assert.Contains("quarterly", text);
     }

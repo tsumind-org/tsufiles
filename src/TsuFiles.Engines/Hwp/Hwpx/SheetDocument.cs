@@ -1,10 +1,10 @@
-// Workbook → HDocument: every non-empty sheet becomes a section with one table, so XLSX / CSV → HWPX works directly
-// and XLSX / CSV → PDF goes through the HWPX writer and rhwp, without Excel or LibreOffice.
+// Workbook → HDocument: every non-empty sheet becomes a section with one table, so XLSX and
+// XLS → PDF goes through the HWPX writer and rhwp, without Excel or LibreOffice.
 //
 // Layout choices, following the file's Page Setup where it has one: A4 with its margins (else narrow 8 mm ones),
 // landscape when Page Setup asks for it or the columns are much wider than a portrait page, columns (and text) scaled
 // down to fit the width like "Fit all columns on one page" (or to Page Setup's smaller "Adjust to n %"), a light grey
-// grid where cells have no border only when Page Setup prints gridlines or the file has no print settings (CSV), the
+// grid where cells have no border only when Page Setup prints gridlines or the file has no print settings, the
 // rows to repeat at the top (or frozen top rows) on every page, the page header and footer.
 // Numbers show Vietnamese separators ("2.370", "3,0"), as Excel prints them on a vi-VN Windows (ADR-0013).
 
@@ -16,7 +16,7 @@ internal static class SheetDocument
 {
     /// <summary>The formats DocumentReaders reads into a document through <see cref="Build"/>.</summary>
     public static readonly IReadOnlySet<string> SourceFormats =
-        new HashSet<string>(["xlsx", "xlsm", "xltx", "csv", "tsv", "xls", "xlt", "ods"], StringComparer.OrdinalIgnoreCase);
+        new HashSet<string>(["xlsx", "xls"], StringComparer.OrdinalIgnoreCase);
 
     /// <summary>Largest table written; bigger sheets are cut with a note (a PDF of 100 000 rows helps nobody).</summary>
     private const int MaxRows = 5000;
@@ -51,8 +51,7 @@ internal static class SheetDocument
 
     /// <summary>
     /// What a person reads in the cell: a number in the reader's own text ("2,370.5" under "#,##0.0") with
-    /// Vietnamese separators ("2.370,5"). Text a file brought along (an ODS cell, a CSV field like "3.0"), rich text
-    /// and TRUE / FALSE stay as they are.
+    /// Vietnamese separators ("2.370,5"). Text, rich text and TRUE / FALSE stay as they are.
     /// </summary>
     internal static string Shown(SheetCell cell)
     {
@@ -341,7 +340,7 @@ internal static class SheetDocument
 
     /// <summary>
     /// What a side without a border of its own prints: the light grid when Page Setup prints gridlines or the file has
-    /// no print settings (CSV), else nothing, as Excel and Calc print by default.
+    /// no print settings, else nothing, as Excel and Calc print by default.
     /// </summary>
     private static HBorder Grid(Worksheet sheet) => sheet.PrintGridLines == false ? HBorder.None : GridLine;
 

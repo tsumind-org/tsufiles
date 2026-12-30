@@ -2,7 +2,6 @@
 // so a Russian text file came out as a PDF with its letters stuck together when LibreOffice wasn't there to take it.
 // RhwpInput gives such letters letter spacing up to the advance their font really has.
 
-using System.Text;
 using System.Xml.Linq;
 using TsuFiles.Engines.Hwp;
 using TsuFiles.Engines.Hwp.Hwpx;
@@ -16,7 +15,7 @@ public class RhwpLetterWidthTests(EngineFixture fx) : IClassFixture<EngineFixtur
     {
         var dir = fx.NewFolder();
         var hwpx = Path.Combine(dir, "out.hwpx");
-        HwpxWriter.Write(DocumentReaders.TextDocument(Encoding.UTF8.GetBytes(text)), hwpx);
+        HwpxWriter.Write(HDocumentWalker.FromLines(text), hwpx);
         return hwpx;
     }
 

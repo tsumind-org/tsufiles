@@ -46,14 +46,13 @@ SOFTWARE.
 | PDFtoImage | MIT | https://github.com/sungaila/PDFtoImage |
 | PDFium (bblanchon.PDFium) | BSD-3-Clause / Apache-2.0 | https://pdfium.googlesource.com/pdfium |
 | SkiaSharp | MIT | https://github.com/mono/SkiaSharp |
-| Svg.Skia (source only: text shaping in `TsuFiles.Engines/Vector/GlyphOutlines.cs` is adapted from it) | MIT | https://github.com/wieslawsoltes/Svg.Skia |
+| Svg.Skia (source only: text shaping in `TsuFiles.Engines/Vector/GlyphOutlines.cs` is adapted from it) | MIT, Copyright (c) 2020 Wiesław Šoltés | https://github.com/wieslawsoltes/Svg.Skia |
 | HarfBuzzSharp | MIT | https://github.com/mono/SkiaSharp |
 | SharpCompress (zstd decompression for engine downloads, LZMA in Setup) | MIT | https://github.com/adamhathcock/sharpcompress |
 | Markdig | BSD-2-Clause | https://github.com/xoofx/markdig |
 | ExcelNumberFormat | MIT | https://github.com/andersnm/ExcelNumberFormat |
 | ExcelDataReader | MIT | https://github.com/ExcelDataReader/ExcelDataReader |
 | PdfPig (PDF text, layout and pictures) | Apache-2.0 | https://github.com/UglyToad/PdfPig |
-| AngleSharp | MIT | https://github.com/AngleSharp/AngleSharp |
 | pypandoc-hwpx (Pandoc AST mapping and package layout in `TsuFiles.Engines/Hwp/Hwpx`, incl. the `blank.hwpx` reference document) | MIT, Copyright (c) 2024 pypandoc-hwpx Contributors | https://github.com/msjang/pypandoc-hwpx |
 | BouncyCastle.Cryptography (signature check of downloads and updates) | MIT | https://github.com/bcgit/bc-csharp |
 | Tmds.DBus.Protocol, MicroCom.Runtime (used by Avalonia) | MIT | https://github.com/tmds/Tmds.DBus, https://github.com/kekekeks/MicroCom |

@@ -1,5 +1,5 @@
 // Walks the HDocument model: every inline of a block list, including those inside tables, notes, text boxes and
-// links. Used by readers (bookmark pruning) and the writers that are not HWPX (XHTML, plain text, Markdown, FB2).
+// links. The tests read converted documents with it.
 
 using System.Text;
 
@@ -11,8 +11,28 @@ internal static class HDocumentWalker
     public static IEnumerable<HInline> Inlines(IEnumerable<HBlock> blocks) =>
         InlineLists(blocks).SelectMany(list => list);
 
+    /// <summary>A document with one paragraph for each line of <paramref name="text"/>.</summary>
+    public static HDocument FromLines(string text)
+    {
+        var section = new HSection();
+        foreach (var line in text.Split('\n'))
+        {
+            var paragraph = new HParagraph();
+            if (line.Length > 0)
+                paragraph.Inlines.Add(new HText(line, default));
+            section.Blocks.Add(paragraph);
+        }
+        var document = new HDocument();
+        document.Sections.Add(section);
+        return document;
+    }
+
+    /// <summary>The text of every paragraph of the document, tables, notes and text boxes included, a line each.</summary>
+    public static string AllText(HDocument document) =>
+        string.Join('\n', InlineLists(document.Sections.SelectMany(s => s.Blocks)).Select(Text));
+
     /// <summary>Every inline list (paragraph, link content, note and text box paragraphs, table cells).</summary>
-    public static IEnumerable<List<HInline>> InlineLists(IEnumerable<HBlock> blocks)
+    private static IEnumerable<List<HInline>> InlineLists(IEnumerable<HBlock> blocks)
     {
         foreach (var block in blocks)
         {
@@ -51,7 +71,7 @@ internal static class HDocumentWalker
     }
 
     /// <summary>The inlines of one paragraph with the content of its links (not notes or text boxes).</summary>
-    public static IEnumerable<HInline> InlinesOf(IEnumerable<HInline> inlines)
+    private static IEnumerable<HInline> InlinesOf(IEnumerable<HInline> inlines)
     {
         foreach (var inline in inlines)
         {
@@ -61,10 +81,6 @@ internal static class HDocumentWalker
                     yield return child;
         }
     }
-
-    /// <summary>Every picture of the document, in reading order.</summary>
-    public static IEnumerable<HImage> Images(HDocument document) =>
-        document.Sections.SelectMany(s => Inlines(s.Blocks)).OfType<HImage>();
 
     /// <summary>The visible text of a paragraph's inlines (links included, notes left out), line breaks as spaces.</summary>
     public static string Text(IEnumerable<HInline> inlines)

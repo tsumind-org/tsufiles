@@ -1,7 +1,6 @@
-// Office documents via LibreOffice in headless mode (MPL-2.0): the optional fallback for formats the built-in engines
-// don't handle (DOC, XLS, PPT, OpenDocument, ...) and the only reader of rarer ones: Works / WPS, WordPerfect, Lotus
-// Word Pro, AbiWord, Apple Pages / Numbers / Keynote, StarOffice, WPS Office, ClarisWorks / AppleWorks, MacWrite, T602,
-// Pocket Word, flat OpenDocument. It also writes the OpenDocument templates, FODT and XLT.
+// Office documents via LibreOffice in headless mode (MPL-2.0): the only reader of DOC without
+// Microsoft Office, and the choice for Word and Excel files the built-in engines don't draw well (text that needs
+// shaping) or the user prefers it for.
 // Uses a selected installation, TsuFiles's downloaded copy, or the system installation.
 //
 // Gotchas handled here:
@@ -29,7 +28,7 @@ using TsuFiles.Engines.Pdf;
 
 namespace TsuFiles.Engines.Office;
 
-/// <summary>Word processor, spreadsheet and presentation conversions through LibreOffice.</summary>
+/// <summary>Word and Excel conversions through LibreOffice.</summary>
 public sealed class LibreOfficeConverter : IConverter
 {
     private const int Workers = 2;
@@ -37,19 +36,6 @@ public sealed class LibreOfficeConverter : IConverter
 
     /// <summary>Usual time of one conversion with a prepared profile (drives the progress estimate).</summary>
     private static readonly TimeSpan TypicalDuration = TimeSpan.FromSeconds(4);
-
-    // Read and written: FODT (flat XML) and the OpenDocument templates (OTT, OTS, OTP), XLT (Excel 97 template).
-    private static readonly string[] Writer = ["docx", "doc", "odt", "rtf", "fodt", "ott"];
-    private static readonly string[] Calc = ["xlsx", "xls", "ods", "csv", "xlt", "ots"];
-    private static readonly string[] Impress = ["pptx", "ppt", "odp", "otp"];
-
-    // Formats LibreOffice only reads, by the application that opens them (checked against the filter registry of
-    // LibreOffice 26.2: the DocumentService of each type's preferred import filter). ClarisWorks / AppleWorks files can
-    // also be spreadsheets or drawings; they are taken as word processor files, the common case.
-    private static readonly string[] WriterImport = ["dot", "wps", "wpd", "lwp", "abw", "pages", "sdw", "cwk", "mcw", "602", "psw"];
-    private static readonly string[] CalcImport = ["et", "numbers", "sdc", "fods"];
-
-    private static readonly string[] ImpressImport = ["key", "dps", "fodp"];
 
     /// <summary>Outputs for which LibreOffice lays out document text rather than preserving it for a later editor.</summary>
     private static readonly HashSet<string> RenderedTargets = ["pdf"];
@@ -69,7 +55,7 @@ public sealed class LibreOfficeConverter : IConverter
         _env = env;
         _logger = logger ?? NullLogger.Instance;
         Locate();
-        Edges = BuildEdges(EngineEnvironment.LibreOfficeForSlides, EngineEnvironment.LibreOfficeForDocuments, EngineEnvironment.LibreOfficeForSheets);
+        Edges = BuildEdges(EngineEnvironment.LibreOfficeForDocuments, EngineEnvironment.LibreOfficeForSheets);
     }
 
     public string Id => "libreoffice";
@@ -80,7 +66,7 @@ public sealed class LibreOfficeConverter : IConverter
     public EngineStatus GetStatus()
     {
         Locate();
-        Edges = BuildEdges(EngineEnvironment.LibreOfficeForSlides, EngineEnvironment.LibreOfficeForDocuments, EngineEnvironment.LibreOfficeForSheets);
+        Edges = BuildEdges(EngineEnvironment.LibreOfficeForDocuments, EngineEnvironment.LibreOfficeForSheets);
         return _soffice is null
             ? EngineStatus.Unavailable("engine.reason.not_installed")
             : !EngineEnvironment.UsesOwnCopy("libreoffice")
@@ -98,7 +84,7 @@ public sealed class LibreOfficeConverter : IConverter
         {
             progress?.Report(0.1);
             var input = step.InputPath;
-            if (LinkedContent.Strip(input, step.From, step.WorkDirectory, step.OriginalSourcePath) is { } unlinked)
+            if (LinkedContent.Strip(input, step.WorkDirectory) is { } unlinked)
             {
                 _logger.LogInformation("{File}: links to content outside the document were taken out of the copy for LibreOffice", step.InputPath);
                 input = unlinked;
@@ -334,75 +320,32 @@ public sealed class LibreOfficeConverter : IConverter
             "pdf" when pdfA => $"pdf:{family}_pdf_Export:{{\"SelectPdfVersion\":{{\"type\":\"long\",\"value\":\"2\"}}}}",
             "pdf" => $"pdf:{family}_pdf_Export",
             "docx" => "docx:MS Word 2007 XML",
-            "doc" => "doc:MS Word 97",
-            "odt" => "odt",
-            "fodt" => "fodt:OpenDocument Text Flat XML",
-            "ott" => "ott:writer8_template",
-            "rtf" => "rtf:Rich Text Format",
-            "txt" => "txt:Text (encoded):UTF8",
-            "html" when family == "calc" => "html:HTML (StarCalc)",
-            "html" => "html:HTML (StarWriter)",
             "xlsx" => "xlsx:Calc MS Excel 2007 XML",
-            "xls" => "xls:MS Excel 97",
-            "xlt" => "xlt:MS Excel 97 Vorlage/Template",
-            "ods" => "ods",
-            "ots" => "ots:calc8_template",
-            "csv" => "csv:Text - txt - csv (StarCalc):44,34,76",
-            "pptx" => "pptx:Impress MS PowerPoint 2007 XML",
-            "ppt" => "ppt:MS PowerPoint 97",
-            "odp" => "odp",
-            "otp" => "otp:impress8_template",
             _ => to,
         };
     }
 
-    /// <summary>The LibreOffice application that opens a format: writer, calc or impress.</summary>
-    private static string FamilyOf(string from)
-    {
-        if (Calc.Contains(from) || CalcImport.Contains(from))
-            return "calc";
-        if (Impress.Contains(from) || ImpressImport.Contains(from))
-            return "impress";
-        return "writer";
-    }
+    /// <summary>The LibreOffice application that opens a format: writer or calc.</summary>
+    private static string FamilyOf(string from) => from is "xlsx" or "xls" ? "calc" : "writer";
 
-    /// <param name="slides">Presentations → PDF should go through LibreOffice (<see cref="EngineEnvironment.LibreOfficeForSlides"/>).</param>
     /// <param name="documents">Word documents → PDF should go through LibreOffice (<see cref="EngineEnvironment.LibreOfficeForDocuments"/>).</param>
     /// <param name="sheets">Spreadsheets → PDF should go through LibreOffice (<see cref="EngineEnvironment.LibreOfficeForSheets"/>).</param>
-    internal static List<ConversionEdge> BuildEdges(bool slides, bool documents = false, bool sheets = false)
+    internal static List<ConversionEdge> BuildEdges(bool documents = false, bool sheets = false)
     {
-        var edges = new List<ConversionEdge>();
-        void Add(IEnumerable<string> sources, IEnumerable<string> targets, int cost)
-        {
-            foreach (var s in sources)
-                foreach (var t in targets)
-                    if (s != t)
-                        edges.Add(new ConversionEdge(s, t, cost));
-        }
-
-        // LibreOffice is the fallback: its costs make the built-in engines win wherever they can do the job
-        // (DOCX / XLSX / PPTX / TXT → PDF through the built-in renderer and rhwp, XLSX ↔ CSV, ...), so it is only used for
-        // what nothing else reads or writes (DOC, XLS, PPT, OpenDocument, DOCX output, ...).
+        // LibreOffice is the fallback: its cost makes the built-in engines win wherever they can do the job (DOCX, XLSX
+        // and XLS → PDF through rhwp, XLS → XLSX), so it is only used for what nothing else reads (DOC).
         const int Fallback = 25;
-        // Chosen in Settings → Engines: cheap enough to beat the built-in route even at the bottom of the engine list
-        // (its priority adds at most 9; the built-in PPTX → PDF costs 20 to 29).
-        const int Preferred = 0;
-        // Word and spreadsheet sources the built-in route also reads: cheap enough to win for the file itself (10 + 9
-        // against 20 to 29 through the built-in renderer and rhwp), not as a hop for other formats, which the DOCX writer can
-        // turn into DOCX (Excel → DOCX → LibreOffice would cost 17 + 19).
+        // Chosen in Settings: cheap enough to win for the file itself (10 against 20 through rhwp).
         const int Chosen = 10;
-        Add(Writer, [.. Writer, "txt", "html"], Fallback);
-        Add(Writer, ["pdf"], documents ? Chosen : Fallback);
-        Add(Calc, [.. Calc, "html"], Fallback);
-        Add(Calc, ["pdf"], sheets ? Chosen : Fallback);
-        Add(Impress, Impress, Fallback);
-        Add(Impress, ["pdf"], slides ? Preferred : Fallback);
-        Add(["txt", "html"], ["docx", "odt", "pdf"], Fallback + 3);
-        // Formats only LibreOffice reads, to PDF and the editable formats of their kind.
-        Add(WriterImport, [.. Writer, "pdf", "txt", "html"], Fallback);
-        Add(CalcImport, [.. Calc, "pdf", "html"], Fallback);
-        Add(ImpressImport, [.. Impress, "pdf"], Fallback);
-        return edges;
+        return
+        [
+            new("docx", "pdf", documents ? Chosen : Fallback),
+            new("doc", "pdf", documents ? Chosen : Fallback),
+            new("doc", "docx", Fallback),
+            new("xlsx", "pdf", sheets ? Chosen : Fallback),
+            new("xls", "pdf", sheets ? Chosen : Fallback),
+            new("xls", "xlsx", Fallback),
+        ];
     }
 
     /// <summary>
@@ -437,5 +380,4 @@ public sealed class LibreOfficeConverter : IConverter
         }
         return soffice;
     }
-
 }

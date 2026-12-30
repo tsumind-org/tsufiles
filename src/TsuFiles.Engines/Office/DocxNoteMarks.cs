@@ -30,7 +30,7 @@ internal static class DocxNoteMarks
     private const string InvisibleMark = "​";
 
     /// <summary>The Word formats (DOCX and its template and macro variants).</summary>
-    public static bool Reads(string format) => format is "docx" or "docm" or "dotx" or "dotm";
+    public static bool Reads(string format) => format is "docx";
 
     /// <summary>
     /// A copy of <paramref name="path"/> under the same file name (LibreOffice also goes by the name) with the numbers of

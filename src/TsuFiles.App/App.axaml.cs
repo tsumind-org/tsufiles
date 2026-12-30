@@ -346,10 +346,8 @@ public partial class App : Application
         var ownCopiesChanged = !EngineEnvironment.OwnCopies.OrderBy(p => p.Key).SequenceEqual(settings.EngineOwnCopies.OrderBy(p => p.Key));
         if (ownCopiesChanged)
             EngineEnvironment.OwnCopies = new Dictionary<string, string>(settings.EngineOwnCopies);
-        var routesChanged = EngineEnvironment.LibreOfficeForSlides != settings.LibreOfficeForSlides
-                            || EngineEnvironment.LibreOfficeForDocuments != settings.LibreOfficeForDocuments
+        var routesChanged = EngineEnvironment.LibreOfficeForDocuments != settings.LibreOfficeForDocuments
                             || EngineEnvironment.LibreOfficeForSheets != settings.LibreOfficeForSheets;
-        EngineEnvironment.LibreOfficeForSlides = settings.LibreOfficeForSlides;
         EngineEnvironment.LibreOfficeForDocuments = settings.LibreOfficeForDocuments;
         EngineEnvironment.LibreOfficeForSheets = settings.LibreOfficeForSheets;
 

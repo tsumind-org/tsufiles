@@ -16,8 +16,8 @@ namespace TsuFiles.Core.Conversion;
 /// </param>
 /// <param name="DirectOnly">
 /// The edge is a route of its own only: the file being converted is a <paramref name="From"/> file and
-/// <paramref name="To"/> is what the user asked for. PDF → PPTX puts pictures of the pages on slides; a Word document
-/// rendered to PDF must not become pictures on slides, and a picture deck must not be a step towards ODP or PPSX.
+/// <paramref name="To"/> is what the user asked for. PDF → XLSX keeps only the tables of a PDF; a Word document
+/// rendered to PDF must not lose the rest of its text that way.
 /// </param>
 /// <param name="Unshaped">
 /// The engine draws text one character after the other, left to right, without complex-script shaping (no joined
@@ -53,7 +53,7 @@ public sealed class ConversionRefusedException(string errorKey, string? detail =
 /// <param name="IsAvailable">True if conversions can run.</param>
 /// <param name="ReasonKey">Localization key explaining why the engine is unavailable (e.g. <c>engine.reason.not_installed</c>).</param>
 /// <param name="Detail">Extra, non-localized detail such as the program's path (shown as a tooltip).</param>
-/// <param name="Version">Version label shown in Settings → Engines, e.g. <c>"Markdig 1.4.0"</c> or <c>"0.8.6"</c>.</param>
+/// <param name="Version">Version label shown in Settings → Engines, e.g. <c>"Magick.NET 14.17.2"</c> or <c>"0.8.6"</c>.</param>
 public sealed record EngineStatus(bool IsAvailable, string? ReasonKey = null, string? Detail = null, string? Version = null)
 {
     public static EngineStatus Available(string? detail = null, string? version = null) => new(true, null, detail, version);

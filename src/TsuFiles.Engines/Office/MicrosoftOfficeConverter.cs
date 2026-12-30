@@ -1,4 +1,4 @@
-// Microsoft Office (Windows, only where Word, Excel or PowerPoint is installed): the documents of Vietnamese offices are
+// Microsoft Office (Windows, only where Word or Excel is installed): the documents of Vietnamese offices are
 // written in Office, so Office itself lays them out to PDF exactly as it prints them (fonts, page breaks, print areas,
 // scaling to fit). It wins over LibreOffice and the built-in route for what it can do; without Office nothing changes.
 //
@@ -19,16 +19,15 @@ using TsuFiles.Engines.Infrastructure;
 
 namespace TsuFiles.Engines.Office;
 
-/// <summary>Converts Word, Excel and PowerPoint files with the Microsoft Office installed on Windows.</summary>
+/// <summary>Converts Word and Excel files with the Microsoft Office installed on Windows.</summary>
 public sealed class MicrosoftOfficeConverter : IConverter, IGivesWay
 {
-    private enum App { Word, Excel, PowerPoint }
+    private enum App { Word, Excel }
 
     private static readonly (App App, string ProgId, string Process, string[] Sources, string[] Targets)[] Apps =
     [
-        (App.Word, "Word.Application", "WINWORD", ["docx", "doc", "docm", "dotx", "dot", "rtf", "odt"], ["pdf", "docx", "doc", "rtf", "odt"]),
-        (App.Excel, "Excel.Application", "EXCEL", ["xlsx", "xls", "xlsm", "xlsb", "xltx", "ods"], ["pdf", "xlsx"]),
-        (App.PowerPoint, "PowerPoint.Application", "POWERPNT", ["pptx", "ppt", "pptm", "ppsx", "pps", "odp"], ["pdf", "pptx"]),
+        (App.Word, "Word.Application", "WINWORD", ["docx", "doc"], ["pdf", "docx"]),
+        (App.Excel, "Excel.Application", "EXCEL", ["xlsx", "xls"], ["pdf", "xlsx"]),
     ];
 
     /// <summary>A password no real file has: a protected file then fails instead of asking for its password.</summary>
@@ -68,7 +67,7 @@ public sealed class MicrosoftOfficeConverter : IConverter, IGivesWay
             return EngineStatus.Unavailable("engine.reason.unsupported_platform");
         var found = Apps.Where(a => _installed(a.ProgId)).Select(a => a.App.ToString()).ToList();
         return found.Count == 0
-            ? EngineStatus.Unavailable("engine.reason.not_installed", "Microsoft Office (Word, Excel, PowerPoint)")
+            ? EngineStatus.Unavailable("engine.reason.not_installed", "Microsoft Office (Word, Excel)")
             : EngineStatus.Available(string.Join(", ", found) + " → PDF");
     }
 
@@ -235,9 +234,8 @@ public sealed class MicrosoftOfficeConverter : IConverter, IGivesWay
             Started.Value?.Invoke();
             // msoAutomationSecurityForceDisable: no macro of the file ever runs.
             server.AutomationSecurity = 3;
-            server.DisplayAlerts = app == App.PowerPoint ? 1 : (object)(app == App.Word ? 0 : false); // ppAlertsNone, wdAlertsNone, False
-            if (app != App.PowerPoint)
-                server.Visible = false;
+            server.DisplayAlerts = app == App.Word ? 0 : (object)false; // wdAlertsNone, False
+            server.Visible = false;
             switch (app)
             {
                 case App.Word:
@@ -252,8 +250,7 @@ public sealed class MicrosoftOfficeConverter : IConverter, IGivesWay
                     }
                     else
                     {
-                        // wdFormatDocument97 (DOC), wdFormatRTF, wdFormatOpenDocumentText, wdFormatDocumentDefault (DOCX)
-                        file.SaveAs2(FileName: output, FileFormat: to switch { "doc" => 0, "rtf" => 6, "odt" => 23, _ => 16 });
+                        file.SaveAs2(FileName: output, FileFormat: 16); // wdFormatDocumentDefault (DOCX)
                     }
                     break;
                 case App.Excel:
@@ -270,11 +267,6 @@ public sealed class MicrosoftOfficeConverter : IConverter, IGivesWay
                         file.SaveAs(Filename: output, FileFormat: 51); // xlOpenXMLWorkbook
                     }
                     break;
-                case App.PowerPoint:
-                    // ReadOnly, not Untitled, no window.
-                    file = server.Presentations.Open(FileName: input, ReadOnly: -1, Untitled: 0, WithWindow: 0);
-                    file.SaveAs(FileName: output, FileFormat: to == "pdf" ? 32 : 24); // ppSaveAsPDF, ppSaveAsOpenXMLPresentation
-                    break;
             }
             if (!File.Exists(output) || new FileInfo(output).Length == 0)
                 throw new InvalidOperationException($"Microsoft {app} wrote nothing for this file.");
@@ -283,13 +275,7 @@ public sealed class MicrosoftOfficeConverter : IConverter, IGivesWay
         {
             try
             {
-                if (file is not null)
-                {
-                    if (app == App.PowerPoint)
-                        file.Close();
-                    else
-                        file.Close(false);
-                }
+                file?.Close(false);
             }
             catch (COMException)
             {

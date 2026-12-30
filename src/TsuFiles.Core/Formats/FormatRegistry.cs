@@ -51,65 +51,13 @@ public static class FormatRegistry
         // PDF
         new("pdf", "PDF", FormatCategory.Pdf, ["pdf"]),
 
-        // Word processing
+        // Word
         new("docx", "DOCX", FormatCategory.Document, ["docx"]),
-        new("docm", "DOCM", FormatCategory.Document, ["docm"]),
-        new("dotx", "DOTX", FormatCategory.Document, ["dotx"]),
-        new("dotm", "DOTM", FormatCategory.Document, ["dotm"]),
-        new("doc", "DOC", FormatCategory.Document, ["doc"]),
-        new("dot", "DOT", FormatCategory.Document, ["dot"], Writable: false),
-        new("odt", "ODT", FormatCategory.Document, ["odt"]),
-        new("fodt", "FODT", FormatCategory.Document, ["fodt"]),
-        new("ott", "OTT", FormatCategory.Document, ["ott"]),
-        new("rtf", "RTF", FormatCategory.Document, ["rtf"]),
-        new("wps", "WPS", FormatCategory.Document, ["wps"], Writable: false),
-        new("wpd", "WPD", FormatCategory.Document, ["wpd"], Writable: false),
-        new("lwp", "LWP", FormatCategory.Document, ["lwp"], Writable: false),
-        new("abw", "ABW", FormatCategory.Document, ["abw", "zabw"], Writable: false),
-        new("pages", "Pages", FormatCategory.Document, ["pages"], Writable: false),
-        new("sdw", "SDW", FormatCategory.Document, ["sdw"], Writable: false),
-        new("cwk", "ClarisWorks", FormatCategory.Document, ["cwk"], Writable: false),
-        new("mcw", "MacWrite", FormatCategory.Document, ["mcw"], Writable: false),
-        new("602", "T602", FormatCategory.Document, ["602"], Writable: false),
-        new("psw", "Pocket Word", FormatCategory.Document, ["psw"], Writable: false),
+        new("doc", "DOC", FormatCategory.Document, ["doc"], Writable: false),
 
-        // Spreadsheets
+        // Excel
         new("xlsx", "XLSX", FormatCategory.Spreadsheet, ["xlsx"]),
-        new("xlsm", "XLSM", FormatCategory.Spreadsheet, ["xlsm"]),
-        new("xltx", "XLTX", FormatCategory.Spreadsheet, ["xltx"]),
-        new("xls", "XLS", FormatCategory.Spreadsheet, ["xls"]),
-        new("xlt", "XLT", FormatCategory.Spreadsheet, ["xlt"]),
-        new("ods", "ODS", FormatCategory.Spreadsheet, ["ods"]),
-        new("ots", "OTS", FormatCategory.Spreadsheet, ["ots"]),
-        new("fods", "FODS", FormatCategory.Spreadsheet, ["fods"], Writable: false),
-        new("csv", "CSV", FormatCategory.Spreadsheet, ["csv"]),
-        new("tsv", "TSV", FormatCategory.Spreadsheet, ["tsv", "tab"]),
-        new("et", "ET", FormatCategory.Spreadsheet, ["et"], Writable: false),
-        new("numbers", "Numbers", FormatCategory.Spreadsheet, ["numbers"], Writable: false),
-        new("sdc", "SDC", FormatCategory.Spreadsheet, ["sdc"], Writable: false),
-
-        // Presentations
-        new("pptx", "PPTX", FormatCategory.Presentation, ["pptx"]),
-        new("pptm", "PPTM", FormatCategory.Presentation, ["pptm"]),
-        new("potx", "POTX", FormatCategory.Presentation, ["potx"]),
-        new("potm", "POTM", FormatCategory.Presentation, ["potm"]),
-        new("ppsx", "PPSX", FormatCategory.Presentation, ["ppsx"]),
-        new("ppt", "PPT", FormatCategory.Presentation, ["ppt", "pps", "pot"]),
-        new("odp", "ODP", FormatCategory.Presentation, ["odp"]),
-        new("otp", "OTP", FormatCategory.Presentation, ["otp"]),
-        new("fodp", "FODP", FormatCategory.Presentation, ["fodp"], Writable: false),
-        new("key", "Keynote", FormatCategory.Presentation, ["key"], Writable: false),
-        new("dps", "DPS", FormatCategory.Presentation, ["dps"], Writable: false),
-
-        // Plain text / markup
-        // Text logs, source code, database schemas (DBML), proxy scripts, style sheets and settings files are read as plain
-        // text, never executed, compiled or translated (issues #273, #284, #254, #388, #368, #607, #536, #630, #661, #660,
-        // #864, #828, #980, #997, #854, #1176).
-        new("txt", "TXT", FormatCategory.Text,
-            ["txt", "log", "py", "pac", "bat", "cmd", "command", "lua", "css", "ps1", "sql", "ahk", "ini", "rsc",
-             "c", "h", "cpp", "cc", "cxx", "hpp", "hh", "hxx", "cs", "dart", "hql", "dbml", "java"]),
-        new("md", "Markdown", FormatCategory.Text, ["md", "markdown"]),
-        new("html", "HTML", FormatCategory.Text, ["html", "htm", "xhtml"]),
+        new("xls", "XLS", FormatCategory.Spreadsheet, ["xls"], Writable: false),
     ];
 
     private static readonly Dictionary<string, FileFormat> ById =

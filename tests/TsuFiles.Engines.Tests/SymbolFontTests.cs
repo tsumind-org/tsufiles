@@ -103,26 +103,6 @@ public class SymbolFontTests(EngineFixture fx) : IClassFixture<EngineFixture>
     }
 
     [Fact]
-    public async Task Slide_bullets_and_text_in_symbol_fonts_become_their_characters()
-    {
-        var pptx = new PptxBuilder();
-        pptx.Slide(
-            "<p:sp><p:nvSpPr><p:cNvPr id=\"20\" name=\"List\"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>" +
-            "<p:spPr><a:xfrm><a:off x=\"838200\" y=\"838200\"/><a:ext cx=\"6000000\" cy=\"3000000\"/></a:xfrm><a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom></p:spPr>" +
-            "<p:txBody><a:bodyPr/><a:lstStyle/>" +
-            "<a:p><a:pPr marL=\"228600\" indent=\"-228600\"><a:buFont typeface=\"Wingdings\" pitchFamily=\"2\" charset=\"2\"/><a:buChar char=\"§\"/></a:pPr><a:r><a:rPr lang=\"en-US\"/><a:t>square item</a:t></a:r></a:p>" +
-            "<a:p><a:pPr marL=\"228600\" indent=\"-228600\"><a:buFont typeface=\"Wingdings\" pitchFamily=\"2\" charset=\"2\"/><a:buChar char=\"ü\"/></a:pPr><a:r><a:rPr lang=\"en-US\"/><a:t>checked item</a:t></a:r></a:p>" +
-            "<a:p><a:r><a:rPr lang=\"en-US\"><a:latin typeface=\"Wingdings 2\"/></a:rPr><a:t>R</a:t></a:r><a:r><a:rPr lang=\"en-US\"/><a:t> agreed</a:t></a:r></a:p>" +
-            "</p:txBody></p:sp>");
-        var source = pptx.Save(Path.Combine(fx.NewFolder(), "symbols.pptx"));
-        var hwpx = await fx.WriteHwpxAsync(source);
-        var text = Xml(hwpx).Value;
-        Assert.Contains("▪ square item", text);
-        Assert.Contains("✓ checked item", text);
-        Assert.Contains("☑ agreed", text);
-    }
-
-    [Fact]
     public async Task Rhwp_draws_the_check_boxes_in_the_pdf()
     {
         var rhwp = fx.Converters.Single(c => c.Id == "rhwp");

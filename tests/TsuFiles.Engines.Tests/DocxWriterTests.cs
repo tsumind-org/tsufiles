@@ -1,4 +1,4 @@
-// Anything → DOCX with the built-in writer (no Word, LibreOffice or Pandoc): every file is validated against the Office
+// The built-in DOCX writer (no Word or LibreOffice): every file is validated against the Office
 // Open XML schemas (the element order Word insists on), read back with TsuFiles's DOCX reader and, when LibreOffice is
 // installed, converted to PDF by it as an independent reader. The round trip DOCX → model → DOCX → model checks that
 // the layout the model carries survives (page setup, sections, headers, tables, objects, notes, formatting).
@@ -9,6 +9,7 @@ using TsuFiles.Core.Conversion;
 using TsuFiles.Core.Presets;
 using TsuFiles.Engines.Hwp.Hwpx;
 using TsuFiles.Engines.Hwp.Hwpx.Docx;
+using TsuFiles.Engines.Office.Sheets;
 using static TsuFiles.Engines.Tests.DocxAssert;
 using static TsuFiles.Engines.Tests.DocxBuilder;
 
@@ -16,7 +17,7 @@ namespace TsuFiles.Engines.Tests;
 
 public class DocxWriterTests(EngineFixture fx) : IClassFixture<EngineFixture>
 {
-    private static readonly string[] OptionalEngines = ["pandoc", "libreoffice"];
+    private static readonly string[] OptionalEngines = ["libreoffice"];
 
     private RoutePlanner BuiltInPlanner() =>
         new ConverterCatalog(fx.Converters.Where(c => !OptionalEngines.Contains(c.Id))) { Priority = fx.Catalog.Priority }.CreatePlanner();
@@ -31,126 +32,14 @@ public class DocxWriterTests(EngineFixture fx) : IClassFixture<EngineFixture>
     [Fact]
     public void Built_in_writer_is_preferred_for_docx()
     {
-        var planner = fx.Catalog.CreatePlanner(["pandoc", "libreoffice"]);
-        foreach (var from in new[] { "md", "txt", "xlsx", "csv", "pptx", "pdf" })
-            Assert.Equal("docx-writer", Assert.Single(planner.Plan(from, "docx")!.Steps).Converter.Id);
-        Assert.Equal("ooxml", Assert.Single(planner.Plan("docm", "docx")!.Steps).Converter.Id);
+        Assert.Equal("docx-writer", Assert.Single(fx.Catalog.CreatePlanner(OptionalEngines).Plan("pdf", "docx")!.Steps).Converter.Id);
         Assert.DoesNotContain(fx.Converters.Single(c => c.Id == "docx-writer").Edges, e => e.From == "docx");
         // No optional engine needed.
-        Assert.Equal("docx-writer", Assert.Single(BuiltInPlanner().Plan("md", "docx")!.Steps).Converter.Id);
-    }
-
-    [Theory]
-    [InlineData(0x41u)]
-    [InlineData(0x40u)]
-    public async Task Markdown_dds_picture_keeps_its_colours_in_docx(uint flags)
-    {
-        var dir = fx.NewFolder();
-        byte[] pixels = [.. Enumerable.Repeat<byte[]>([255, 0, 0, 255], 16).SelectMany(p => p)];
-        File.WriteAllBytes(Path.Combine(dir, "red.dds"), ImageFormatTests.Dds(flags, 0xFF, 0xFF00, 0xFF0000, 0xFF000000, pixels));
-        var md = Path.Combine(dir, "document.md");
-        await File.WriteAllTextAsync(md, "![red](red.dds)", TestContext.Current.CancellationToken);
-
-        var docx = await ConvertAsync(md);
-
-        using var zip = ZipFile.OpenRead(docx);
-        using var stream = Assert.Single(zip.Entries, e => e.FullName.StartsWith("word/media/", StringComparison.Ordinal)
-            && e.FullName.EndsWith(".png", StringComparison.Ordinal)).Open();
-        using var image = new MagickImage(stream);
-        Assert.Equal(MagickFormat.Png, image.Format);
-        Assert.Equal((4u, 4u), (image.Width, image.Height));
-        Assert.Equal(pixels.Where((_, i) => i % 4 != 3).ToArray(), image.GetPixels().ToByteArray(PixelMapping.RGB));
+        Assert.Equal("docx-writer", Assert.Single(BuiltInPlanner().Plan("pdf", "docx")!.Steps).Converter.Id);
     }
 
     [Fact]
-    public async Task Markdown_becomes_a_word_document_with_real_headings_lists_and_tables()
-    {
-        var dir = fx.NewFolder();
-        using (var chart = new MagickImage(MagickColors.Teal, 160, 90))
-            chart.Write(Path.Combine(dir, "chart.png"));
-        var md = Path.Combine(dir, "회의록.md");
-        await File.WriteAllTextAsync(md, """
-            # 주간 회의
-
-            오늘 결정한 것: **배포**, *문서 정리*, ~~취소~~, [웹 페이지](https://example.com/?q=한글).
-
-            ## 할 일
-
-            1. 설치 파일 만들기
-               - 서명하기
-            2. 문서 고치기
-
-            | 항목 | 담당 |
-            |------|------|
-            | 설치 | 민지 |
-
-            ![그림](chart.png)
-
-            각주가 있는 문장.[^1]
-
-            [^1]: 각주 내용
-            """, TestContext.Current.CancellationToken);
-
-        var docx = await ConvertAsync(md);
-
-        ValidPackage(docx);
-        var body = Body(docx);
-        Assert.Equal(["Heading1", "Heading2"], body.Descendants(W + "pStyle").Select(s => (string)s.Attribute(W + "val")!).Where(s => s.StartsWith("Heading", StringComparison.Ordinal)));
-        Assert.Contains(Body(docx, "word/styles.xml").Descendants(W + "name"), n => (string?)n.Attribute(W + "val") == "heading 1");
-
-        var model = ReadBack(docx);
-        var paragraphs = Paragraphs(model.Sections.SelectMany(s => s.Blocks)).ToList();
-        Assert.Equal(1, paragraphs.Single(p => TextOf(p) == "주간 회의").HeadingLevel);
-        Assert.Equal(2, paragraphs.Single(p => TextOf(p) == "할 일").HeadingLevel);
-
-        var sentence = paragraphs.Single(p => TextOf(p).StartsWith("오늘 결정한 것", StringComparison.Ordinal));
-        Assert.True(sentence.Inlines.OfType<HText>().Single(t => t.Text == "배포").Format.Bold);
-        Assert.True(sentence.Inlines.OfType<HText>().Single(t => t.Text == "문서 정리").Format.Italic);
-        Assert.True(sentence.Inlines.OfType<HText>().Single(t => t.Text == "취소").Format.Strike);
-        Assert.Equal("https://example.com/?q=%ED%95%9C%EA%B8%80", sentence.Inlines.OfType<HLink>().Single().Target);
-
-        // Lists are Word numbering, with the nested bullet on level 1.
-        var first = paragraphs.Single(p => TextOf(p) == "설치 파일 만들기");
-        Assert.Equal(("DIGIT", "^1.", 0), (first.List!.Numbering.Levels[0].Format, first.List.Numbering.Levels[0].Text, first.List.Level));
-        var nested = paragraphs.Single(p => TextOf(p) == "서명하기");
-        Assert.True(nested.List!.Numbering.Levels[1].Bullet);
-        Assert.Equal(1, nested.List.Level);
-        Assert.Same(first.List.Numbering, paragraphs.Single(p => TextOf(p) == "문서 고치기").List!.Numbering);
-
-        var table = model.Sections.SelectMany(s => s.Blocks).OfType<HTable>().Single();
-        Assert.Equal((2, 2), (table.Rows.Count, table.ColumnCount));
-        Assert.Equal("민지", TextOf((HParagraph)table.Rows[1].Cells[1].Blocks[0]));
-        Assert.True(table.Rows[0].Header);
-
-        var picture = paragraphs.SelectMany(p => p.Inlines).OfType<HImage>().Single();
-        Assert.Equal((160 * 75, 90 * 75), (picture.Width, picture.Height)); // 96 dpi pixels
-        var note = paragraphs.SelectMany(p => p.Inlines).OfType<HNote>().Single();
-        Assert.Contains("각주 내용", string.Concat(note.Blocks.OfType<HParagraph>().Select(TextOf)));
-
-        if (await ConvertibleByLibreOfficeAsync(fx, docx) is { } pages)
-            Assert.Equal(1, pages);
-    }
-
-    [Fact]
-    public async Task Text_becomes_one_paragraph_per_line_on_an_a4_page()
-    {
-        var txt = Path.Combine(fx.NewFolder(), "메모.txt");
-        await File.WriteAllTextAsync(txt, "첫 줄 한글\n\n文件转换 Hello\tTab", TestContext.Current.CancellationToken);
-
-        var docx = await ConvertAsync(txt);
-
-        ValidPackage(docx);
-        var model = ReadBack(docx);
-        var section = Assert.Single(model.Sections);
-        Assert.Equal(["첫 줄 한글", "", "文件转换 HelloTab"], section.Blocks.OfType<HParagraph>().Select(TextOf));
-        Assert.Single(((HParagraph)section.Blocks[2]).Inlines.OfType<HTab>());
-        Assert.Equal((59530, 84190), (section.Page!.Width, section.Page.Height)); // A4 in twips × 5
-        Assert.Equal(7200, section.Page.Left);
-        await ConvertibleByLibreOfficeAsync(fx, docx);
-    }
-
-    [Fact]
-    public async Task Spreadsheets_and_slides_become_tables_and_floating_objects()
+    public void A_spreadsheet_becomes_a_table()
     {
         var dir = fx.NewFolder();
         var xlsx = new XlsxBuilder();
@@ -158,30 +47,14 @@ public class DocxWriterTests(EngineFixture fx) : IClassFixture<EngineFixture>
             XlsxBuilder.Row(1, xlsx.Text("A1", "지점별 매출", XlsxBuilder.Header)) +
             XlsxBuilder.Row(2, xlsx.Text("A2", "서울"), XlsxBuilder.Number("B2", 1350000, XlsxBuilder.Won)),
             after: "<mergeCells count=\"1\"><mergeCell ref=\"A1:B1\"/></mergeCells>");
-        var sheetDocx = await ConvertAsync(xlsx.Save(Path.Combine(dir, "매출.xlsx")));
+        var sheetDocx = Path.Combine(dir, "매출.docx");
+        DocxWriter.Write(SheetDocument.Build(XlsxReader.Read(xlsx.Save(Path.Combine(dir, "매출.xlsx")))), sheetDocx);
 
         ValidPackage(sheetDocx);
         var table = ReadBack(sheetDocx).Sections.SelectMany(s => s.Blocks).OfType<HTable>().Single();
         var title = table.Rows[0].Cells[0];
         Assert.Equal((2, "#1F4E79"), (title.ColSpan, title.Fill));
         Assert.Equal("1.350.000원", TextOf((HParagraph)table.Rows[1].Cells[1].Blocks[0]));
-
-        var pptx = new PptxBuilder();
-        pptx.Slide(pptx.Title("사업 보고") + pptx.Shape("ellipse", 838200, 4400000, 3000000, 1500000, "#7F77DD", "강조"));
-        pptx.Slide(pptx.Title("둘째 장"));
-        var slidesDocx = await ConvertAsync(pptx.Save(Path.Combine(dir, "보고.pptx")));
-
-        ValidPackage(slidesDocx);
-        var slides = ReadBack(slidesDocx);
-        var page = slides.Sections[0].Page!;
-        Assert.True(page.Landscape);
-        var boxes = slides.Sections.SelectMany(s => s.Blocks).OfType<HParagraph>().SelectMany(p => p.Inlines).OfType<HTextBox>().ToList();
-        Assert.Contains(boxes, b => b.Shape == HShapeKind.Ellipse && b.Fill == "#7F77DD" && Paragraphs(b.Blocks).Any(p => TextOf(p) == "강조"));
-        Assert.Contains(Body(slidesDocx).Descendants(), e => e.Name.LocalName == "prstGeom" && (string?)e.Attribute("prst") == "ellipse");
-        Assert.All(boxes, b => Assert.NotNull(b.Anchor));
-        Assert.Single(slides.Sections.SelectMany(s => s.Blocks).OfType<HParagraph>(), p => p.PageBreakBefore);
-        if (await ConvertibleByLibreOfficeAsync(fx, slidesDocx) is { } pages)
-            Assert.Equal(2, pages);
     }
 
     /// <summary>A DOCX with most of what the model carries; read, written again by DocxWriter and read back.</summary>
