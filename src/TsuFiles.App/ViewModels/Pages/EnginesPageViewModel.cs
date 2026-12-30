@@ -34,7 +34,7 @@ public sealed partial class EngineItemViewModel(IConverter converter, EngineStat
     /// <summary>Path of the program or other technical detail, shown as a tooltip.</summary>
     public string? Detail { get; } = status.Detail;
 
-    /// <summary>"PdfPig 0.1.16", "0.8.6" — what the engine reports; empty for engines that aren't installed.</summary>
+    /// <summary>"PdfPig 0.1.16", "0.8.6" - what the engine reports; empty for engines that aren't installed.</summary>
     public string? Version { get; } = status.Version;
 
     /// <summary>What the engine converts (engine.&lt;id&gt;.description), or null when there is no text for it.</summary>

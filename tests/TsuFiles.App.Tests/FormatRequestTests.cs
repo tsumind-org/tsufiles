@@ -118,7 +118,7 @@ public sealed class FormatRequestTests : IDisposable
             Assert.Null(windows.FormatRequestNotice);
 
             // Files TsuFiles reads: nothing to request, even mixed with an unknown type (the toast covers that one).
-            radial.ShowForFiles(400, 400, [File("notes.txt"), File("song." + NewExtension())]);
+            radial.ShowForFiles(400, 400, [File("notes.docx"), File("song." + NewExtension())]);
             radial.Close(animate: false);
             Pump();
             Assert.Null(windows.FormatRequestNotice);

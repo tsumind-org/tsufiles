@@ -43,6 +43,16 @@ public class LibreOfficeRouteTests(EngineFixture fx) : IClassFixture<EngineFixtu
         Assert.Contains(route.Steps, s => s.Converter.Id == "libreoffice");
     }
 
+    [Theory]
+    [InlineData("doc", "docx")]
+    [InlineData("xls", "xlsx")]
+    public void An_old_office_file_is_never_rebuilt_from_its_pdf(string from, string to)
+    {
+        // Through PDF the document would come back without its styles, fields, comments and formulas.
+        foreach (var (documents, sheets) in new[] { (false, false), (true, false), (false, true), (true, true) })
+            Assert.Equal(to, Assert.Single(Planner(documents, sheets).Plan(from, to)!.Steps).To);
+    }
+
     [Fact]
     public void Each_choice_moves_only_its_own_formats()
     {

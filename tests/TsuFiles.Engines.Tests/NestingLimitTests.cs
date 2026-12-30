@@ -191,8 +191,6 @@ public class NestingLimitTests(EngineFixture fx) : IClassFixture<EngineFixture>
         WriteAll(document);
     }
 
-    // ───────────────────────── PPTX ─────────────────────────
-
     // ───────────────────────── Writers ─────────────────────────
 
     [Fact]

@@ -429,7 +429,6 @@ public class ComplexScriptTests(EngineFixture fx) : IClassFixture<EngineFixture>
 
     private static string Backwards(string text) => new([.. text.Reverse()]);
 
-    /// <summary>A package of the given parts.</summary>
     /// <summary>A workbook with one number shown as "7 ریال", its style sheet changed by <paramref name="change"/>.</summary>
     private static string RialWorkbook(string name, Func<string, string> change)
     {
