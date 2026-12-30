@@ -217,7 +217,10 @@ public sealed class EngineInstaller
 
     /// <summary>What earlier versions downloaded and nothing uses any more (ADR-0014): up to 1 GB of FFmpeg, calibre and others.</summary>
     internal static readonly string[] RetiredComponents =
-        ["ffmpeg", "exiftool", "calibre", "ghostscript", "h2orestart", "jre", "pandoc", "upscayl-bin", "whisper", "whisper-model"];
+        ["ffmpeg", "exiftool", "calibre", "ghostscript", "h2orestart", "jre", "pandoc", "upscayl-bin", "vcomp14", "whisper", "whisper-model"];
+
+    /// <summary>The upscaling models of earlier versions, one folder each, with markers and downloads of their own.</summary>
+    private const string RetiredModels = "upscale-models";
 
     /// <summary>
     /// Deletes the <see cref="RetiredComponents"/> an earlier version downloaded and returns those that are gone. Only
@@ -229,6 +232,8 @@ public sealed class EngineInstaller
         var removed = new List<string>();
         if (!Directory.Exists(_root))
             return removed;
+        if (RemoveRetiredModels())
+            removed.Add(RetiredModels);
         foreach (var id in RetiredComponents)
         {
             try
@@ -237,7 +242,8 @@ public sealed class EngineInstaller
                     continue;
                 Uninstall(new EnginePackage(id, Marker(id) is null ? [] : [id], 0, []));
                 ClearAside([id]);
-                removed.Add(id);
+                if (!Directory.EnumerateDirectories(_root, $"{AsidePrefix}{id}-*").Any())
+                    removed.Add(id);
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
@@ -245,6 +251,37 @@ public sealed class EngineInstaller
             }
         }
         return removed;
+    }
+
+    /// <summary>
+    /// Deletes the downloaded upscaling models and, when nothing else is in it, their folder. Returns true once the
+    /// folder is gone. Earlier versions marked a model's folder with ".&lt;model&gt;-param" and ".&lt;model&gt;-bin";
+    /// a model the user put there has neither and stays.
+    /// </summary>
+    private bool RemoveRetiredModels()
+    {
+        var root = new DirectoryInfo(Path.Combine(_root, RetiredModels));
+        try
+        {
+            if (!root.Exists || root.LinkTarget is not null)
+                return false;
+            foreach (var folder in root.GetDirectories())
+            {
+                if (folder.Name == ".downloads" || folder.Name.StartsWith(AsidePrefix, StringComparison.Ordinal)
+                    || File.Exists(Path.Combine(folder.FullName, $".{folder.Name}-param"))
+                    || File.Exists(Path.Combine(folder.FullName, $".{folder.Name}-bin")))
+                    TryDeleteFolder(folder.FullName);
+            }
+            if (root.EnumerateFileSystemInfos().Any())
+                return false;
+            root.Delete();
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            _logger.LogWarning(ex, "Could not remove the retired engine {Component}", RetiredModels);
+            return false;
+        }
     }
 
     /// <summary>Start of the name of a folder an earlier removal or update moved aside but couldn't delete.</summary>

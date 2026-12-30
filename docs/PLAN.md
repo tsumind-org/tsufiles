@@ -1176,7 +1176,7 @@ Nghiệm thu: build 0 cảnh báo; test Core, App, Cli xanh; `dotnet format`, i1
 - [x] (31/12) HD-0322: trước khi phát hành, nâng SHA ghim `virustotal.yml` trong `release.yml` từ `4c8e4229` (#24, đã ghim) lên
       `f212c03f972438a69f58081ec6ffa16956ce7ecd` (`tsumind-org/.github` #25); đọc diff trước khi nâng
 - [x] (31/12) Bản FFmpeg, ExifTool mà người dùng đã tải ở bản cũ còn chiếm đĩa: ứng dụng tự xoá khi mở (`EngineInstaller.RemoveRetired`),
-      chỉ 10 thư mục có tên trong `RetiredComponents`, trong thư mục engine do TsuFiles tải
+      chỉ các thư mục có tên trong `RetiredComponents` và mô hình phóng ảnh `upscale-models` (tới 274 MB), trong thư mục engine do TsuFiles tải
 - [x] (31/12) Xoá tuỳ chọn `ReplaceOriginal` cùng mã và test (nợ TG8c, không còn nơi nào bật)
 - [ ] Đo Setup và Portable thật ở bản nháp phát hành, so với 107,8 MB và 119,2 MB (nợ TG8c)
 - [ ] Bản nháp phát hành; 👤 ký và Publish

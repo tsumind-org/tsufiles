@@ -301,7 +301,7 @@
   "engines.update": "Cập nhật",
   "engines.state.update_available": "Phiên bản mới {0}",
   "engines.update_notice_title": "Bộ xử lý bạn đã cài có phiên bản mới",
-  "engines.settings": "Cài đặt",
+  "engines.settings": "Tùy chọn",
   "engines.lo_title": "Khi đã cài LibreOffice",
   "engines.lo_description": "LibreOffice có thể đảm nhận các chuyển đổi mà nó làm trung thực hơn.\nNếu không có LibreOffice, các công tắc này không thay đổi gì.",
   "engines.lo_documents": "Dùng LibreOffice cho tài liệu Word → PDF",

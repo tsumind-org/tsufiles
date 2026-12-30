@@ -287,6 +287,30 @@ public sealed class EngineInstallerTests : IDisposable
         Assert.DoesNotContain(EngineInstaller.RetiredComponents, EngineDownloads.Components.ContainsKey);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Upscaling_models_earlier_versions_downloaded_are_removed_but_not_the_users_own(bool withUsersOwn)
+    {
+        var models = Path.Combine(_root, "upscale-models");
+        var downloaded = Directory.CreateDirectory(Path.Combine(models, "4x_model")).FullName;
+        File.WriteAllText(Path.Combine(downloaded, "4x_model.bin"), "model");
+        File.WriteAllText(Path.Combine(downloaded, ".4x_model-bin"), "hash"); // as version 2.4.1 marked them
+        Directory.CreateDirectory(Path.Combine(models, ".downloads", "locks"));
+        var usersOwn = Path.Combine(models, "mine", "mine.bin");
+        if (withUsersOwn)
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(usersOwn)!);
+            File.WriteAllText(usersOwn, "model");
+        }
+
+        Assert.Equal(withUsersOwn ? [] : ["upscale-models"], Installer(new FakeServer(new())).RemoveRetired());
+
+        Assert.False(Directory.Exists(downloaded));
+        Assert.Equal(withUsersOwn, File.Exists(usersOwn));
+        Assert.Equal(withUsersOwn, Directory.Exists(models));
+    }
+
     [Fact]
     public async Task What_a_cut_short_removal_left_aside_goes_with_the_next_install()
     {
