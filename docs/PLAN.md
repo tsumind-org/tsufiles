@@ -1156,7 +1156,7 @@ Nghiệm thu: build 0 cảnh báo; test Core, App, Cli xanh; `dotnet format`, i1
 - [x] Đo trước và sau: dòng mã, kích thước gói, thời gian CI; bộ mẫu PDF, scan, Word, Excel cho kết quả không đổi
       Trước (main `ffeddcbf`): 190.273 dòng C# (Engines 70.005, test Engines 45.602); bản 26.12.2602 Setup 107,8 MB, Portable 119,2 MB;
       CI: build-core 604 giây, ui-tests 139-277 giây, format 236 giây, metadata 118 giây. Bộ mẫu 28 tệp đã đo bản trước
-      Sau (30/12, PR #463): 115.534 dòng C#, giảm 39% (Engines 29.222, test Engines 19.409); Portable ước tính 101 MB (ghép từ bản dựng trên máy),
+      Sau (30/12, PR #463): 115.276 dòng C#, giảm 39% (Engines 29.222, test Engines 19.409); Portable ước tính 101 MB (ghép từ bản dựng trên máy),
       Setup chưa đo, đo lại ở bản nháp phát hành (TG8e); CI: build-core 466 giây, ui-tests 161-215 giây, format 95 giây, không còn job metadata.
       Bộ mẫu trên Windows giống 28/28 tệp (gồm 6 lỗi "không có bảng" như trước), 193 giây so với 196
 
@@ -1173,6 +1173,8 @@ Nghiệm thu: build 0 cảnh báo; test Core, App, Cli xanh; `dotnet format`, i1
 - [ ] HD-0322: trước khi phát hành, nâng SHA ghim `virustotal.yml` trong `release.yml` từ `4c8e4229` (#24, đã ghim) lên
       `f212c03f972438a69f58081ec6ffa16956ce7ecd` (`tsumind-org/.github` #25); đọc diff trước khi nâng
 - [ ] Bản FFmpeg, ExifTool mà người dùng đã tải ở bản cũ còn chiếm đĩa: dọn khi nâng cấp hoặc cho gỡ
+- [ ] Xoá tuỳ chọn `ReplaceOriginal` cùng mã và test (nợ TG8c, không còn nơi nào bật)
+- [ ] Đo Setup và Portable thật ở bản nháp phát hành, so với 107,8 MB và 119,2 MB (nợ TG8c)
 - [ ] Bản nháp phát hành; 👤 ký và Publish
 
 ## Phase chờ bên ngoài (giữ ở TM7b)
