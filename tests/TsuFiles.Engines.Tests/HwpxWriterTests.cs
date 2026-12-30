@@ -72,7 +72,7 @@ public class HwpxWriterTests(EngineFixture fx) : IClassFixture<EngineFixture>
         Assert.Null(FormatRegistry.FindById("hwpx"));
         Assert.Null(FormatRegistry.FindById("hwp"));
         Assert.DoesNotContain(fx.Converters, c => c.Edges.Any(e => e.From is "hwp" or "hwpx" || e.To is "hwp" or "hwpx"));
-        var catalog = new ConverterCatalog(fx.Converters) { Priority = new AppSettings().EnginePriority };
+        var catalog = new ConverterCatalog(fx.Converters);
         Assert.Equal("rhwp", Assert.Single(catalog.CreatePlanner(["rhwp"]).Plan("docx", "pdf")!.Steps).Converter.Id);
     }
 

@@ -1147,7 +1147,7 @@ Nghiệm thu: build 0 cảnh báo; test Core, App, Cli xanh; `dotnet format`, i1
 - [ ] Xoá engine CAD, bản đồ, sách, phụ đề, media, nén, email, chữ ký P7M, dữ liệu, metadata, vector cùng test, gói NuGet, FFmpeg và ExifTool
 - [x] (30/12) Phần 4a: xoá định dạng tài liệu ngoài phạm vi (văn bản thuần, Markdown, HTML, PowerPoint, OpenDocument, CSV, biến thể Office có macro và mẫu)
       cùng trình đọc, trình ghi và test; bỏ gói AngleSharp
-- [ ] Trang Công cụ chuyển đổi chỉ còn LibreOffice và Tesseract, bỏ danh sách xếp thứ tự bộ xử lý
+- [x] Trang Công cụ chuyển đổi chỉ còn LibreOffice và Tesseract, bỏ danh sách xếp thứ tự bộ xử lý
 - [ ] Đo trước và sau: dòng mã, kích thước gói, thời gian CI; bộ mẫu PDF, scan, Word, Excel cho kết quả không đổi
       Trước (main `ffeddcbf`): 190.273 dòng C# (Engines 70.005, test Engines 45.602); bản 26.12.2602 Setup 107,8 MB, Portable 119,2 MB;
       CI: build-core 604 giây, ui-tests 139-277 giây, format 236 giây, metadata 118 giây. Bộ mẫu 28 tệp đã đo bản trước

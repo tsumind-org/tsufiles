@@ -23,7 +23,6 @@ public class LocalAiRemovedTests
         var store = new UserDataStore(dir.Path);
         store.Load();
 
-        Assert.Equal(["magick", "tesseract", "libreoffice"], store.Settings.EnginePriority);
         Assert.Equal(["tesseract"], store.Settings.EngineOwnCopies.Keys);
         Assert.Equal(["tesseract"], store.Settings.NotifiedEngineVersions.Keys);
         Assert.Equal(AppSettings.CurrentSchemaVersion, store.Settings.SchemaVersion);

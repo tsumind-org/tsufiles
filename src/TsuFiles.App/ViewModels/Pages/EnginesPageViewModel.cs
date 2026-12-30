@@ -1,72 +1,28 @@
-// Conversion engines: optional downloads, availability and priority order. TsuFiles only uses its own engine copies,
-// so there are no paths to configure.
+// Conversion tools: the two optional downloads (LibreOffice, Tesseract). Which engine converts what is fixed
+// (EngineRegistry), so there is no order to choose.
 
-using System.Collections.ObjectModel;
-using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using TsuFiles.App.Services;
 using TsuFiles.Core.Conversion;
-using TsuFiles.Core.Localization;
 using TsuFiles.Core.Settings;
 using TsuFiles.Engines.Infrastructure;
 
 namespace TsuFiles.App.ViewModels.Pages;
 
-public sealed partial class EngineItemViewModel(IConverter converter, EngineStatus status, ILocalizer loc) : ObservableObject
-{
-    /// <summary>Being dragged to a new place in the priority order.</summary>
-    [ObservableProperty] private bool _isDragging;
-
-    public IConverter Converter { get; } = converter;
-    /// <summary>Localized descriptive name, retaining the engine's technical name for unregistered engines.</summary>
-    public string Name
-    {
-        get
-        {
-            var key = $"engine.{Converter.Id}.name";
-            return loc[key] is var text && text != key ? text : Converter.DisplayName;
-        }
-    }
-    public bool IsAvailable { get; } = status.IsAvailable;
-    public string StatusText { get; } = status.IsAvailable ? loc["engines.available"] : loc[status.ReasonKey ?? "engines.unavailable"];
-
-    /// <summary>Path of the program or other technical detail, shown as a tooltip.</summary>
-    public string? Detail { get; } = status.Detail;
-
-    /// <summary>"PdfPig 0.1.16", "0.8.6" - what the engine reports; empty for engines that aren't installed.</summary>
-    public string? Version { get; } = status.Version;
-
-    /// <summary>What the engine converts (engine.&lt;id&gt;.description), or null when there is no text for it.</summary>
-    public string? Description { get; } = Describe(loc, converter.Id);
-
-    public string Conversions { get; } = loc.Format("engines.conversions", converter.Edges.Count);
-
-    private static string? Describe(ILocalizer loc, string id)
-    {
-        var key = $"engine.{id}.description";
-        var text = loc[key];
-        return text == key ? null : text;
-    }
-}
-
-public sealed partial class EnginesPageViewModel : ObservableObject, IDisposable
+public sealed partial class EnginesPageViewModel : ObservableObject
 {
     private readonly UserDataStore _store;
     private readonly ConverterCatalog _catalog;
-    private readonly ILocalizer _loc;
     private readonly EngineDownloadService _downloads;
 
-    public EnginesPageViewModel(UserDataStore store, ConverterCatalog catalog, ILocalizer loc, EngineDownloadService downloads)
+    public EnginesPageViewModel(UserDataStore store, ConverterCatalog catalog, EngineDownloadService downloads)
     {
         _store = store;
         _catalog = catalog;
-        _loc = loc;
         _downloads = downloads;
         _libreOfficeForDocuments = store.Settings.LibreOfficeForDocuments;
         _libreOfficeForSheets = store.Settings.LibreOfficeForSheets;
-        _catalog.Changed += OnCatalogChanged;
-        Reload();
     }
 
     /// <summary>Word documents → PDF through LibreOffice instead of the built-in route (App.ApplySettings re-checks the engines).</summary>
@@ -90,8 +46,6 @@ public sealed partial class EnginesPageViewModel : ObservableObject, IDisposable
     /// <summary>Optional engines that are downloaded on demand.</summary>
     public IReadOnlyList<EnginePackageState> Packages => _downloads.Packages;
 
-    public ObservableCollection<EngineItemViewModel> Engines { get; } = [];
-
     // Any number of rows can be clicked; the service queues them and installs one at a time (#819).
     [RelayCommand(AllowConcurrentExecutions = true)]
     private Task Install(EnginePackageState package) => _downloads.InstallAsync(package);
@@ -99,8 +53,7 @@ public sealed partial class EnginesPageViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private void Cancel(EnginePackageState package) => _downloads.Cancel(package);
 
-    /// <summary>Removes a package (after the view asked for confirmation). False when its files are in use.</summary>
-    /// <summary>Removes a package: null when it's gone, else the key of the reason (see <see cref="EngineDownloadService.Uninstall"/>).</summary>
+    /// <summary>Removes a package (after the view asked for confirmation): null when it's gone, else the key of the reason (see <see cref="EngineDownloadService.Uninstall"/>).</summary>
     public string? Remove(EnginePackageState package) => _downloads.Uninstall(package);
 
     /// <summary>
@@ -123,24 +76,6 @@ public sealed partial class EnginesPageViewModel : ObservableObject, IDisposable
             _store.SaveSettings();
     }
 
-    // Installing or removing an engine changes the list below (status, supported conversions).
-    private void OnCatalogChanged(object? sender, EventArgs e) => Dispatcher.UIThread.Post(Reload);
-
-    public void Dispose() => _catalog.Changed -= OnCatalogChanged;
-
-    private void Reload()
-    {
-        Engines.Clear();
-        foreach (var converter in _catalog.Ordered)
-            Engines.Add(new EngineItemViewModel(converter, _catalog.StatusOf(converter), _loc));
-    }
-
-    [RelayCommand]
-    private void MoveUp(EngineItemViewModel item) => Move(item, -1);
-
-    [RelayCommand]
-    private void MoveDown(EngineItemViewModel item) => Move(item, +1);
-
     /// <summary>The check can be over in a blink; the arrow on "Check again" keeps turning for at least this long so it reads as checking.</summary>
     private static readonly TimeSpan MinimumRecheckTime = TimeSpan.FromMilliseconds(900);
 
@@ -154,28 +89,5 @@ public sealed partial class EnginesPageViewModel : ObservableObject, IDisposable
         _catalog.Refresh();
         _ = _catalog.CheckInBackgroundAsync();
         await minimumSpin;
-    }
-
-    private void Move(EngineItemViewModel item, int delta)
-    {
-        if (MoveTo(item, Engines.IndexOf(item) + delta))
-            SavePriority();
-    }
-
-    /// <summary>Moves <paramref name="item"/> to <paramref name="index"/> in the list (while dragging); false when it stays.</summary>
-    public bool MoveTo(EngineItemViewModel item, int index)
-    {
-        var from = Engines.IndexOf(item);
-        if (from < 0 || index < 0 || index >= Engines.Count || index == from)
-            return false;
-        Engines.Move(from, index);
-        return true;
-    }
-
-    /// <summary>Saves the order of the list as the engine priority.</summary>
-    public void SavePriority()
-    {
-        _store.Settings.EnginePriority = Engines.Select(e => e.Converter.Id).ToList();
-        _store.SaveSettings();
     }
 }

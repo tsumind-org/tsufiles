@@ -17,7 +17,7 @@ public sealed class EngineFixture : IDisposable
         Directory.CreateDirectory(Root);
         var env = new EngineEnvironment(Path.Combine(Root, "data"));
         Converters = EngineRegistry.CreateAll(env);
-        Catalog = new ConverterCatalog(Converters) { Priority = new AppSettings().EnginePriority };
+        Catalog = new ConverterCatalog(Converters);
     }
 
     public string Root { get; } = Path.Combine(Path.GetTempPath(), "tsufiles-engine-tests", Guid.NewGuid().ToString("N")[..8]);

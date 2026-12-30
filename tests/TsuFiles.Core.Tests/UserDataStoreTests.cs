@@ -239,49 +239,6 @@ public partial class UserDataStoreTests
     }
 
     [Fact]
-    public void Version_1_settings_are_upgraded_to_the_current_engine_list()
-    {
-        using var dir = new TempDir();
-        File.WriteAllText(Path.Combine(dir.Path, "settings.json"),
-            """{ "schemaVersion": 1, "enginePriority": ["magick", "word", "hancom", "libreoffice"] }""");
-
-        var store = new UserDataStore(dir.Path);
-        store.Load();
-
-        Assert.Equal(["magick", "spreadsheet", "docx-writer", "wic", "libreoffice"], store.Settings.EnginePriority);
-        Assert.Equal(AppSettings.CurrentSchemaVersion, store.Settings.SchemaVersion);
-    }
-
-    [Fact]
-    public void Version_17_settings_lose_the_text_and_slides_engines_added_since()
-    {
-        using var dir = new TempDir();
-        File.WriteAllText(Path.Combine(dir.Path, "settings.json"),
-            """{ "schemaVersion": 17, "enginePriority": ["magick", "pdfium", "docx-writer", "pdf-text", "email", "pandoc", "libreoffice"] }""");
-
-        var store = new UserDataStore(dir.Path);
-        store.Load();
-
-        Assert.Equal(["magick", "pdfium", "docx-writer", "wic", "libreoffice"], store.Settings.EnginePriority);
-        Assert.Equal(AppSettings.CurrentSchemaVersion, store.Settings.SchemaVersion);
-    }
-
-    [Fact]
-    public void Version_20_settings_get_the_wic_engine_after_the_other_built_in_engines()
-    {
-        using var dir = new TempDir();
-        File.WriteAllText(Path.Combine(dir.Path, "settings.json"),
-            """{ "schemaVersion": 20, "enginePriority": ["magick", "pdfium", "hwpx-writer", "subtitle", "ffmpeg", "pandoc", "libreoffice"] }""");
-
-        var store = new UserDataStore(dir.Path);
-        store.Load();
-
-        // Not near the top: the HWPX writer stays among the ranks that win ties.
-        Assert.Equal(["magick", "pdfium", "wic", "libreoffice"], store.Settings.EnginePriority);
-        Assert.Equal(AppSettings.CurrentSchemaVersion, store.Settings.SchemaVersion);
-    }
-
-    [Fact]
     public void Version_76_settings_lose_the_removed_engines_their_own_copies_and_notices()
     {
         using var dir = new TempDir();
@@ -296,7 +253,6 @@ public partial class UserDataStoreTests
         var store = new UserDataStore(dir.Path);
         store.Load();
 
-        Assert.Equal(["magick", "rhwp", "docx-writer", "wic", "libreoffice"], store.Settings.EnginePriority);
         Assert.Equal(["tesseract"], store.Settings.EngineOwnCopies.Keys);
         Assert.Equal(["tesseract"], store.Settings.NotifiedEngineVersions.Keys);
         Assert.Equal(AppSettings.CurrentSchemaVersion, store.Settings.SchemaVersion);
@@ -318,11 +274,9 @@ public partial class UserDataStoreTests
         var store = new UserDataStore(dir.Path);
         store.Load();
 
-        Assert.Equal(["magick", "libreoffice"], store.Settings.EnginePriority);
         Assert.Equal(["libreoffice"], store.Settings.EngineOwnCopies.Keys);
         Assert.Equal(["libreoffice"], store.Settings.NotifiedEngineVersions.Keys);
         Assert.Equal(AppSettings.CurrentSchemaVersion, store.Settings.SchemaVersion);
-        Assert.DoesNotContain(new AppSettings().EnginePriority, OutOfScope.Contains);
     }
 
     private static readonly string[] OutOfScope =

@@ -42,7 +42,6 @@ public class HwpRemovedTests
         var store = new UserDataStore(dir.Path);
         store.Load();
 
-        Assert.Equal(["magick", "docx-writer", "rhwp", "libreoffice"], store.Settings.EnginePriority);
         Assert.Equal(["rhwp"], store.Settings.EngineOwnCopies.Keys);
         Assert.Equal(["libreoffice"], store.Settings.NotifiedEngineVersions.Keys);
         Assert.Equal(AppSettings.CurrentSchemaVersion, store.Settings.SchemaVersion);
@@ -56,6 +55,5 @@ public class HwpRemovedTests
         Assert.DoesNotContain(BuiltInData.CreatePresets(), p => p.TargetFormat is "hwp" or "hwpx");
         Assert.DoesNotContain(BuiltInData.CreateProfiles(), p => p.Id == "hwp"
             || p.PresetIds.Any(id => id is "to-hwpx" or "to-hwp"));
-        Assert.DoesNotContain(new AppSettings().EnginePriority, id => id is "hwpx-writer" or "h2orestart" or "jre");
     }
 }

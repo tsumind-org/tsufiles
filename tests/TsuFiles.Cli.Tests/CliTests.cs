@@ -719,11 +719,10 @@ public sealed class CliTests : IDisposable
     public async Task Optional_targets_and_failure_hints_agree()
     {
         var catalog = new ConverterCatalog([
-            new ControlledConverter("built-in", true, [new("doc", "pdf")]),
             new ControlledConverter("rhwp", false, [new("doc", "docx", 1), new("doc", "png")]),
             Package("tesseract", false, new ConversionEdge("doc", "docx", 30)),
-        ])
-        { Priority = ["rhwp", "tesseract", "built-in"] };
+            new ControlledConverter("built-in", true, [new("doc", "pdf")]),
+        ]);
         var (_, output, _) = await RunWith(catalog, "formats", "doc", "--json");
         var formats = Result(output);
         Assert.Equal(["pdf"], Strings(formats.GetProperty("targets")));
@@ -758,7 +757,7 @@ public sealed class CliTests : IDisposable
 
         var middle = new ControlledConverter("magick", true, [new ConversionEdge("pdf", "xlsx")]);
         var direct = Package("libreoffice", false, new ConversionEdge("doc", "docx", 40));
-        var catalog = new ConverterCatalog([tesseract, middle, direct]) { Priority = ["tesseract", "magick", "libreoffice"] };
+        var catalog = new ConverterCatalog([tesseract, middle, direct]);
         (_, output, _) = await RunWith(catalog, "convert", source, "--to", "docx", "--json");
         Hints(FileResultOf(output), "tesseract");
         direct.Edges = [new("doc", "docx", 1)];
@@ -767,10 +766,10 @@ public sealed class CliTests : IDisposable
 
         var a = Package("tesseract", false, new ConversionEdge("doc", "docx"));
         var b = Package("libreoffice", false, new ConversionEdge("doc", "docx"));
-        catalog = new([a, b]) { Priority = [b.Id, a.Id] };
+        catalog = new([b, a]);
         (_, output, _) = await RunWith(catalog, "convert", source, "--to", "docx", "--json");
         Hints(FileResultOf(output), "libreoffice");
-        catalog.Priority = [a.Id, b.Id];
+        catalog = new([a, b]);
         (_, output, _) = await RunWith(catalog, "convert", source, "--to", "docx", "--json");
         Hints(FileResultOf(output), "tesseract");
     }

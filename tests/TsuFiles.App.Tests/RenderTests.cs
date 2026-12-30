@@ -272,7 +272,7 @@ public class RenderTests
     }
 
     [AvaloniaFact]
-    public void Engines_page_shows_versions_descriptions_and_download_speed()
+    public void Engines_page_shows_the_download_speed()
     {
         TestServices.EnsureInitialized("vi");
         var downloads = AppHost.Get<EngineDownloadService>();
@@ -289,9 +289,6 @@ public class RenderTests
             window.Show();
             Pump();
 
-            var engines = ((TsuFiles.App.ViewModels.Pages.EnginesPageViewModel)vm.CurrentPage).Engines;
-            Assert.All(engines.Where(e => e.IsAvailable), e => Assert.False(string.IsNullOrWhiteSpace(e.Version)));
-            Assert.All(engines, e => Assert.False(string.IsNullOrWhiteSpace(e.Description)));
             Save(window, "page-engines-downloading-ko.png");
             window.Close();
         }
@@ -333,8 +330,8 @@ public class RenderTests
     public void LibreOffice_options_window_renders()
     {
         TestServices.EnsureInitialized("vi");
-        using var vm = new TsuFiles.App.ViewModels.Pages.EnginesPageViewModel(AppHost.Get<TsuFiles.Core.Settings.UserDataStore>(),
-            AppHost.Get<TsuFiles.Core.Conversion.ConverterCatalog>(), AppHost.Get<TsuFiles.Core.Localization.ILocalizer>(), AppHost.Get<EngineDownloadService>());
+        var vm = new TsuFiles.App.ViewModels.Pages.EnginesPageViewModel(AppHost.Get<TsuFiles.Core.Settings.UserDataStore>(),
+            AppHost.Get<TsuFiles.Core.Conversion.ConverterCatalog>(), AppHost.Get<EngineDownloadService>());
         var window = new TsuFiles.App.Views.LibreOfficeOptionsWindow { DataContext = vm };
         window.Show();
         Pump();

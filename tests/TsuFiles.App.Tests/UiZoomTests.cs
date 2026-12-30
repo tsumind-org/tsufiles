@@ -258,8 +258,7 @@ public class UiZoomTests
     {
         TestServices.EnsureInitialized("vi");
         UiZoom.Configure(1, save: null);
-        using var vm = new EnginesPageViewModel(AppHost.Get<UserDataStore>(), AppHost.Get<TsuFiles.Core.Conversion.ConverterCatalog>(),
-            AppHost.Get<ILocalizer>(), AppHost.Get<EngineDownloadService>());
+        var vm = new EnginesPageViewModel(AppHost.Get<UserDataStore>(), AppHost.Get<TsuFiles.Core.Conversion.ConverterCatalog>(), AppHost.Get<EngineDownloadService>());
         var window = new LibreOfficeOptionsWindow { DataContext = vm };
         try
         {

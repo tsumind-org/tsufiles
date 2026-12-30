@@ -17,8 +17,8 @@ namespace TsuFiles.Engines;
 public static class EngineRegistry
 {
     /// <summary>
-    /// Instantiates all converters. Order only matters as a tie-breaker when no priority is set, so it mirrors
-    /// AppSettings.EnginePriority: built-in engines first, the optional downloads last. Software installed on the
+    /// Instantiates all converters. The order breaks ties between routes that cost the same (ConverterCatalog ranks
+    /// the first eight, the rest are equal), so moving a line can change which engine converts a file. Software installed on the
     /// system is not used, except Microsoft Office on Windows (MicrosoftOfficeConverter, phiếu TG1): a system-wide
     /// LibreOffice or tools on PATH are never used.
     /// </summary>
@@ -28,16 +28,16 @@ public static class EngineRegistry
     public static IReadOnlyList<IConverter> CreateAll(EngineEnvironment env, ILoggerFactory? loggers = null) =>
     [
         new MagickImageConverter(),
-        new PdfSharpConverter(),
         new PdfiumConverter(),
+        new PdfSharpConverter(),
         new RhwpConverter(),
         new SpreadsheetConverter(),
         new DocxWriterConverter(),
-        new PdfTablesConverter(),
         new WicImageConverter(),
+        new LibreOfficeConverter(env, loggers?.CreateLogger<LibreOfficeConverter>()),
+        new PdfTablesConverter(),
         new TesseractConverter(),
         new MicrosoftOfficeConverter(),
-        new LibreOfficeConverter(env, loggers?.CreateLogger<LibreOfficeConverter>()),
     ];
 
     /// <summary>Finds the PDF merger among the converters.</summary>
