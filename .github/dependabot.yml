@@ -39,3 +39,7 @@ updates:
     groups:
       website:
         patterns: ["*"]
+    # `@astrojs/check` chỉ nhận TypeScript 5 và 6 (PR #455 đỏ vì TypeScript 7). Bỏ mục này khi gói đó hỗ trợ bản 7.
+    ignore:
+      - dependency-name: "typescript"
+        versions: [">= 7"]
