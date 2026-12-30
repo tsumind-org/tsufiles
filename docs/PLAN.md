@@ -1178,10 +1178,12 @@ Nghiệm thu: build 0 cảnh báo; test Core, App, Cli xanh; `dotnet format`, i1
 - [x] (31/12) Bản FFmpeg, ExifTool mà người dùng đã tải ở bản cũ còn chiếm đĩa: ứng dụng tự xoá khi mở (`EngineInstaller.RemoveRetired`),
       chỉ các thư mục có tên trong `RetiredComponents` và mô hình phóng ảnh `upscale-models` (tới 274 MB), trong thư mục engine do TsuFiles tải
 - [x] (31/12) Xoá tuỳ chọn `ReplaceOriginal` cùng mã và test (nợ TG8c, không còn nơi nào bật)
-- [ ] Đo Setup và Portable thật ở bản nháp phát hành, so với 107,8 MB và 119,2 MB (nợ TG8c)
-- [ ] Bản 26.12.3101 (BuildNumber 12, mức `recommended`: bỏ nhiều tính năng nên không ép cập nhật):
-  - [ ] PR chuẩn bị (#470: phiên bản, CHANGELOG), rà độc lập
-  - [ ] Thẻ `v26.12.3101` ra bản nháp: đủ tệp, băm khớp, `gh attestation verify`, VirusTotal, chuyển thử bộ mẫu bằng bản di động, cài thử nâng cấp
+- [x] (31/12) Đo ở bản nháp `v26.12.3101`: Setup 107,8 còn 90,8 MB, Portable 119,2 còn 104,6 MB (nợ TG8c)
+- [ ] Bản 26.12.3101 (BuildNumber 12, mức `recommended`; mức này chỉ đổi nhãn, `ManifestGate.Decide` vẫn khoá mọi bản cũ
+      hơn bản kê, nên người dùng bản cũ đều phải cập nhật):
+  - [x] (31/12) PR chuẩn bị (#470: phiên bản, CHANGELOG), rà độc lập
+  - [x] (31/12) Thẻ `v26.12.3101` ra bản nháp: đủ 9 tệp, băm khớp, `gh attestation verify`, VirusTotal 0 cờ, 11/11 mẫu PDF sang Word rồi PDF
+        đúng số trang bằng bản di động, cài thử nâng cấp từ 26.12.2602 (dựng lại từ đúng commit của thẻ) đạt (run 52828751819)
   - [ ] 👤 ký 2 tệp SHA256SUMS; kiểm chữ ký rồi Publish
   - [ ] Cùng lúc Publish: gộp PR website; sau Publish: `phien-ban.json` (`moiNhat` 12), Scoop, bản kê github và scoop, `/download/`, phiếu `WEB`,
         thử cập nhật từ 26.12.2602

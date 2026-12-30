@@ -6,6 +6,9 @@
 
 ## Chờ chủ dự án
 
+- [ ] 31/12: **ký 2 tệp SHA256SUMS và Publish `v26.12.3101`** (PLAN TG8e, lệnh ở `docs/vi/PHAT-HANH.md` mục 3 bước 4). Bản nháp đã kiểm đạt. Cùng lúc Publish gộp
+      #471 (website, đã rà opus ĐẠT, CI xanh ở `3d52c2ab`), rồi làm các việc sau Publish trong PLAN TG8e.
+
 > ADR-0014 bộ quy ước mục 2.5-2.6 (phiếu KN9R, phân nhóm 03/12/2026). Nhóm A agent tự làm, không ghi ở đây. Mỗi dòng: việc - rủi ro - lệnh.
 
 - [x] 23/12: **tài khoản GitHub** `tsumind-tsudev` thành `tsumind-dev` (HD-0251): sổ máy đã cập nhật, `kiem-tai-khoan-may.sh` OK; phần tsufiles (bước 4) xong ở #407, #409. Nhãn `gh` cũ còn dùng tới bước 3.
