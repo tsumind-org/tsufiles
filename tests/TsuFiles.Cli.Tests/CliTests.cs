@@ -18,7 +18,7 @@ public sealed class CliTests : IDisposable
 {
     [Theory]
     [InlineData("jpg")] // written up to 26.12.2602
-    [InlineData("pptx")]
+    [InlineData("png")]
     public async Task Only_word_excel_and_pdf_are_targets(string target)
     {
         var (code, output, errors) = await Run("convert", Png("a.png"), "--to", target);
@@ -673,7 +673,7 @@ public sealed class CliTests : IDisposable
         (_, output, _) = await RunWith(new([]), "convert", source, "--to", "xlsx", "--json");
         var failed = FileResultOf(output);
         Assert.Equal(["source", "state", "outputs", "error", "errorKey"], failed.EnumerateObject().Select(p => p.Name));
-        Assert.Equal(new CliTexts()["error.no_route"] + " (md → xlsx)", failed.GetProperty("error").GetString());
+        Assert.Equal(new CliTexts()["error.no_route"] + " (doc → xlsx)", failed.GetProperty("error").GetString());
         Assert.Empty(Strings(failed.GetProperty("outputs")));
         // Cancellation's exact old fields and values are asserted by the event-driven cancellation test.
         await Cancelled_files_do_not_invent_failure_metadata();

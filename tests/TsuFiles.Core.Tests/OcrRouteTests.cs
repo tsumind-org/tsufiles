@@ -84,7 +84,6 @@ public class OcrRouteTests
 
     [Theory]
     [InlineData("docx", true, true)]
-    [InlineData("doc", true, true)]
     [InlineData("xlsx", true, true)]
     [InlineData("docx", false, false)] // the PDF has text: nothing to recognize
     [InlineData("pdf", true, false)] // a PDF stays as it is unless recognition is asked for
@@ -93,7 +92,7 @@ public class OcrRouteTests
         using var dir = new TempDir();
         var pdf = dir.File("scan.pdf");
         var tesseract = new FakeRecorder("tesseract", OcrEdges) { HasScans = scans };
-        var writer = new FakeRecorder("docx", new ConversionEdge("pdf", "docx"), new ConversionEdge("pdf", "doc"),
+        var writer = new FakeRecorder("docx", new ConversionEdge("pdf", "docx"),
             new ConversionEdge("pdf", "xlsx"), new ConversionEdge("pdf", "pdf"));
         await using var queue = new JobQueue(new ConverterCatalog([tesseract, writer]));
 

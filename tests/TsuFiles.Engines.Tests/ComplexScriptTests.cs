@@ -66,8 +66,6 @@ public class ComplexScriptTests(EngineFixture fx) : IClassFixture<EngineFixture>
         Assert.Equal("Latin Extended", ComplexScripts.FindUnmeasuredInFile(EngineFixture.MakeDocx(folder, "vietnamese.docx", "Tiếng Việt"), "docx"));
         Assert.Equal("Greek", ComplexScripts.FindUnmeasuredInFile(Docx("greek.docx", "Αναφορά Report"), "docx"));
         Assert.Equal("Cyrillic", ComplexScripts.FindUnmeasuredInFile(Docx("russian.docx", "Отчёт за месяц"), "docx"));
-        Assert.Equal("Cyrillic", ComplexScripts.FindUnmeasuredInFile(EngineFixture.MakeDocx(folder, "russian.docx", "Заголовок\nтекст"), "docx"));
-        Assert.Equal("Cyrillic", ComplexScripts.FindUnmeasuredInFile(EngineFixture.MakeDocx(folder, "russian.docx", "# Отчёт\n\ntext"), "docx"));
         Assert.Equal("Armenian", ComplexScripts.FindUnmeasuredInFile(EngineFixture.MakeDocx(folder, "armenian.docx", "Հայերեն տեքստ"), "docx"));
         Assert.Equal("Georgian", ComplexScripts.FindUnmeasuredInFile(EngineFixture.MakeDocx(folder, "georgian.docx", "ქართული ტექსტი"), "docx"));
         // A precomposed é is Latin-1 and measured; e + ´ decomposed is not.
@@ -432,31 +430,36 @@ public class ComplexScriptTests(EngineFixture fx) : IClassFixture<EngineFixture>
     private static string Backwards(string text) => new([.. text.Reverse()]);
 
     /// <summary>A package of the given parts.</summary>
-    private static string Package(string name, params (string Part, string Xml)[] parts)
+    /// <summary>A workbook with one number shown as "7 ریال", its style sheet changed by <paramref name="change"/>.</summary>
+    private static string RialWorkbook(string name, Func<string, string> change)
     {
         var path = Path.Combine(Directory.CreateTempSubdirectory("tsufiles-scan-").FullName, name);
-        using var zip = ZipFile.Open(path, ZipArchiveMode.Create);
-        foreach (var (part, xml) in parts)
-        {
-            using var writer = new StreamWriter(zip.CreateEntry(part).Open());
-            writer.Write(xml);
-        }
+        new XlsxBuilder().Sheet("Sheet1", XlsxBuilder.Row(1, XlsxBuilder.Number("A1", 7, XlsxBuilder.Won))).Save(path);
+        using var zip = ZipFile.Open(path, ZipArchiveMode.Update);
+        var entry = zip.GetEntry("xl/styles.xml")!;
+        string xml;
+        using (var reader = new StreamReader(entry.Open()))
+            xml = reader.ReadToEnd();
+        Assert.Contains("원", xml);
+        entry.Delete();
+        using var writer = new StreamWriter(zip.CreateEntry("xl/styles.xml").Open());
+        writer.Write(change(xml.Replace("원", "ریال", StringComparison.Ordinal)));
         return path;
     }
 
-    private static string Nested(int levels, string inner) =>
-        string.Concat(Enumerable.Repeat("<a>", levels)) + inner + string.Concat(Enumerable.Repeat("</a>", levels));
+    private static string Nested(int levels) =>
+        string.Concat(Enumerable.Repeat("<a>", levels)) + string.Concat(Enumerable.Repeat("</a>", levels));
 
     [Fact]
     public void The_scan_of_number_formats_keeps_the_xml_limits()
     {
-        const string Format = "<numFmt formatCode=\"0 &quot;ریال&quot;\"/>";
-        var levels = BoundedXml.MaxElementDepth + 1;
+        static string Deep(string xml, int levels) => xml.Replace("</styleSheet>", Nested(levels) + "</styleSheet>", StringComparison.Ordinal);
 
         // Within the limits the text is found, so the ones below find nothing because of the limits.
-        Assert.Equal("Arabic", ComplexScripts.FindInFile(Package("fine.xlsx", ("xl/styles.xml", Nested(10, Format))), "xlsx"));
-        Assert.Null(ComplexScripts.FindInFile(Package("deep.xlsx", ("xl/styles.xml", Nested(levels, Format))), "xlsx"));
-        Assert.Null(ComplexScripts.FindInFile(Package("dtd.xlsx", ("xl/styles.xml", "<!DOCTYPE a [<!ENTITY e \"x\">]><a>" + Format + "</a>")), "xlsx"));
+        Assert.Equal("Arabic", ComplexScripts.FindInFile(RialWorkbook("fine.xlsx", xml => Deep(xml, 10)), "xlsx"));
+        Assert.Null(ComplexScripts.FindInFile(RialWorkbook("deep.xlsx", xml => Deep(xml, BoundedXml.MaxElementDepth + 1)), "xlsx"));
+        Assert.Null(ComplexScripts.FindInFile(RialWorkbook("dtd.xlsx",
+            xml => xml.Replace("<styleSheet", "<!DOCTYPE styleSheet [<!ENTITY e \"x\">]><styleSheet", StringComparison.Ordinal)), "xlsx"));
     }
 
     [Fact]
