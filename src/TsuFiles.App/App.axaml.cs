@@ -358,7 +358,6 @@ public partial class App : Application
         var custom = CustomTheme.Load(AppHost.Get<UserDataStore>().Directory, AppHost.Get<ILogger<App>>());
         AppHost.Get<ThemeService>().Apply(settings.Theme, loc.Language, custom);
         AppHost.Get<TriggerService>().Apply(settings);
-        AppHost.Get<ConverterCatalog>().Priority = settings.EnginePriority;
         if (ownCopiesChanged || routesChanged)
         {
             AppHost.Get<ConverterCatalog>().Refresh();

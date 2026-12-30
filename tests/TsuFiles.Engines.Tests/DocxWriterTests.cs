@@ -20,7 +20,7 @@ public class DocxWriterTests(EngineFixture fx) : IClassFixture<EngineFixture>
     private static readonly string[] OptionalEngines = ["libreoffice"];
 
     private RoutePlanner BuiltInPlanner() =>
-        new ConverterCatalog(fx.Converters.Where(c => !OptionalEngines.Contains(c.Id))) { Priority = fx.Catalog.Priority }.CreatePlanner();
+        new ConverterCatalog(fx.Converters.Where(c => !OptionalEngines.Contains(c.Id))).CreatePlanner();
 
     private async Task<string> ConvertAsync(string input, string target = "docx")
     {

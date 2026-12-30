@@ -158,12 +158,6 @@ public sealed class AppSettings
     /// <summary>Process names (without .exe) in which gestures never trigger.</summary>
     public List<string> ExcludedProcesses { get; set; } = [];
 
-    /// <summary>Engine ids in preferred order (see <see cref="Conversion.ConverterCatalog.Priority"/>).</summary>
-    public List<string> EnginePriority { get; set; } =
-    [
-        "magick", "pdfium", "pdfsharp", "rhwp", "spreadsheet", "docx-writer", "wic", "libreoffice",
-    ];
-
     /// <summary>Set once the first-run welcome has been shown.</summary>
     public bool FirstRunCompleted { get; set; }
 

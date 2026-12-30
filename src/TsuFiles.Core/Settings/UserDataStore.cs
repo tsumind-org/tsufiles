@@ -301,74 +301,7 @@ internal static class SettingsMigrations
 {
     public static void Apply(AppSettings settings)
     {
-        // v2: engines "pandoc-hwpx" (HWPX without Hancom Office, placed before "hancom" so HWPX saving needs
-        //     no approval dialog) and "pandoc" (Markdown) were added.
-        if (settings.SchemaVersion < 2)
-        {
-            InsertBefore(settings.EnginePriority, "pandoc-hwpx", "hancom");
-            InsertBefore(settings.EnginePriority, "pandoc", "libreoffice");
-        }
-
-        // v3: the Hancom Office engine was removed (rhwp converts HWP <-> HWPX without the approval dialog of 한글)
-        //     and "pandoc-hwpx" became "hwpx-writer" (DOCX is read without Pandoc).
-        if (settings.SchemaVersion < 3)
-        {
-            settings.EnginePriority.Remove("hancom");
-            var index = settings.EnginePriority.IndexOf("pandoc-hwpx");
-            if (index >= 0)
-                settings.EnginePriority[index] = "hwpx-writer";
-        }
-
-        // v4: built-in "markdown" engine (Markdig, no Pandoc needed); the "text" toolbar profile is added by
-        //     ApplyToLibrary.
-        if (settings.SchemaVersion < 4)
-            InsertBefore(settings.EnginePriority, "markdown", "hwpx-writer");
-
-        // v5: Microsoft Word automation was removed (TsuFiles no longer uses software installed on the system) and the
-        //     built-in "spreadsheet" engine (XLSX <-> CSV) was added; profiles are split by ApplyToLibrary.
-        if (settings.SchemaVersion < 5)
-        {
-            settings.EnginePriority.Remove("word");
-            InsertBefore(settings.EnginePriority, "spreadsheet", "hwpx-writer");
-        }
-
-        // v6: engines for the rest of the format catalog. Built-in ones go before Pandoc, optional downloads
-        //     before LibreOffice (the fallback that stays last).
-        if (settings.SchemaVersion < 6)
-        {
-            InsertBefore(settings.EnginePriority, "ooxml", "hwpx-writer");
-            foreach (var id in new[] { "docx-writer", "pdf-text", "vector", "icns", "font", "cad", "archive", "ebook" })
-                InsertBefore(settings.EnginePriority, id, "pandoc");
-            foreach (var id in new[] { "ghostscript", "calibre" })
-                InsertBefore(settings.EnginePriority, id, "libreoffice");
-        }
-
-        // v15: built-in "model3d" engine (3D models: GLB, glTF, STL, OBJ, 3MF, PLY), after the CAD engine (else before
-        //      the archive engine, else before Pandoc like the other built-in engines).
-        if (settings.SchemaVersion < 15 && !settings.EnginePriority.Contains("model3d"))
-        {
-            var cad = settings.EnginePriority.IndexOf("cad");
-            if (cad >= 0)
-                settings.EnginePriority.Insert(cad + 1, "model3d");
-            else
-                InsertBefore(settings.EnginePriority, "model3d", settings.EnginePriority.Contains("archive") ? "archive" : "pandoc");
-        }
-
-        // v18: built-in "pdf-slides" engine (PDF → PPTX, a picture of each page per slide), after "pdf-text".
-        if (settings.SchemaVersion < 18 && !settings.EnginePriority.Contains("pdf-slides"))
-        {
-            var text = settings.EnginePriority.IndexOf("pdf-text");
-            if (text >= 0)
-                settings.EnginePriority.Insert(text + 1, "pdf-slides");
-            else
-                InsertBefore(settings.EnginePriority, "pdf-slides", "pandoc");
-        }
-
-        // v21: built-in "wic" engine (JPEG XR through the Windows Imaging Component), after the other built-in engines:
-        //      no other engine reads JPEG XR, and higher up it would push the HWPX writer out of the ranks that win
-        //      ties. (Schema 21 may be renumbered if another change takes it first.)
-        if (settings.SchemaVersion < 21)
-            InsertBefore(settings.EnginePriority, "wic", settings.EnginePriority.Contains("ffmpeg") ? "ffmpeg" : "pandoc");
+        // v2 to v21 only changed the order of the engines, a setting that is gone (Phase TG8c).
 
         // v75 (TsuFiles): closing the window keeps TsuFiles in the tray by default. Users who never answered the
         //      question ("Ask", the old default) get the new default; a choice made in Settings (Quit) stays.
@@ -380,7 +313,7 @@ internal static class SettingsMigrations
 
         // v77 (TsuFiles, phiếu TG1 G2): the engines that duplicated another one are gone: Pandoc (the built-in Markdown,
         //      DOCX and HWPX writers), calibre (the built-in e-book engine), Apple Vision (Tesseract) and Unhwp (rhwp).
-        //      WIC stays: no other engine reads JPEG XR. Their ids leave the priority list, the user's own copies and the update notices.
+        //      WIC stays: no other engine reads JPEG XR. Their ids leave the user's own copies and the update notices.
         if (settings.SchemaVersion < 77)
             Forget(settings, RemovedEngines);
 
@@ -457,25 +390,13 @@ internal static class SettingsMigrations
     internal static readonly string[] RemovedByScopeEngines =
         ["email", "data", "geo", "subtitle", "ffmpeg", "exiftool", "cad", "archive", "ebook", "vector", "markdown", "ooxml", "pdf-text", "pdf-slides"];
 
-    /// <summary>Drops engines that no longer exist from the priority list, the user's own copies and the update notices.</summary>
+    /// <summary>Drops engines that no longer exist from the user's own copies and the update notices.</summary>
     private static void Forget(AppSettings settings, string[] ids)
     {
         foreach (var id in ids)
         {
-            settings.EnginePriority.RemoveAll(e => string.Equals(e, id, StringComparison.OrdinalIgnoreCase));
             settings.EngineOwnCopies.Remove(id);
             settings.NotifiedEngineVersions.Remove(id);
         }
-    }
-
-    private static void InsertBefore(List<string> list, string id, string before)
-    {
-        if (list.Contains(id))
-            return;
-        var index = list.IndexOf(before);
-        if (index < 0)
-            list.Add(id);
-        else
-            list.Insert(index, id);
     }
 }

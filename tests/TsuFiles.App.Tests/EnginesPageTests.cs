@@ -1,4 +1,4 @@
-// The Engines page: dragging a card changes the engine priority, the LibreOffice switches open from its card.
+// The conversion tools page: installing, and the LibreOffice switches that open from its card.
 
 using Avalonia;
 using Avalonia.Controls;
@@ -30,8 +30,6 @@ public class EnginesPageTests
             AvaloniaHeadlessPlatform.ForceRenderTimerTick();
         }
     }
-
-    private static Point Middle(Control card, Visual to) => card.TranslatePoint(new Point(card.Bounds.Width / 2, card.Bounds.Height / 2), to)!.Value;
 
     [AvaloniaFact]
     public void A_package_Windows_Installer_cannot_open_says_why_in_the_users_language()
@@ -78,75 +76,12 @@ public class EnginesPageTests
     }
 
     [AvaloniaFact]
-    public void Dragging_a_card_below_the_next_one_moves_it_there_and_saves_the_order()
-    {
-        TestServices.EnsureInitialized("en");
-        var store = AppHost.Get<UserDataStore>();
-        var saved = store.Settings.EnginePriority.ToList();
-        var vm = new MainWindowViewModel(AppHost.Services, AppHost.Get<ILocalizer>(), AppHost.Get<UpdateService>(), AppHost.Get<UserDataStore>());
-        vm.Navigate("engines");
-        var window = new MainWindow { DataContext = vm, Width = 1080, Height = 820 };
-        window.Show();
-        Pump();
-        try
-        {
-            var page = window.GetVisualDescendants().OfType<EnginesPage>().Single();
-            var engines = ((EnginesPageViewModel)page.DataContext!).Engines;
-            var (first, second, third) = (engines[0], engines[1], engines[2]);
-            var list = page.FindControl<ItemsControl>("EngineList")!;
-            // The first card a little below the top of the page, away from the edges that scroll the page while dragging.
-            var scroller = page.FindAncestorOfType<ScrollViewer>()!;
-            var top = list.ContainerFromIndex(0)!.TranslatePoint(default, scroller)!.Value.Y;
-            scroller.Offset = scroller.Offset.WithY(scroller.Offset.Y + top - 150);
-            Pump();
-
-            // Only the handle has a cursor of its own: not the card, and not its arrow buttons.
-            var firstCard = list.ContainerFromIndex(0)!;
-            Assert.Null(firstCard.GetVisualDescendants().OfType<Border>().First(b => b.Classes.Contains("engine")).Cursor);
-            Assert.All(firstCard.GetVisualDescendants().OfType<Button>().Where(b => b.Classes.Contains("icon")), b => Assert.Null(b.Cursor));
-            Assert.Null(list.Cursor);
-
-            // Grab the first card and move past the middle of the second one: it moves there while dragging.
-            var from = Middle(list.ContainerFromIndex(0)!, window);
-            var past = Middle(list.ContainerFromIndex(1)!, window) + new Point(0, 12);
-            window.MouseDown(from, MouseButton.Left);
-            window.MouseMove(from + new Point(0, 8));
-            Assert.True(first.IsDragging);
-            Assert.NotNull(list.Cursor); // the move cursor stays for the whole drag, even outside the list
-            window.MouseMove(past);
-            Pump();
-            Assert.Equal([second, first, third], engines.Take(3));
-            Assert.Equal(saved, store.Settings.EnginePriority); // saved on release
-
-            window.MouseUp(past, MouseButton.Left);
-            Pump();
-            Assert.False(first.IsDragging);
-            Assert.Null(list.Cursor);
-            Assert.Equal(engines.Select(e => e.Converter.Id), store.Settings.EnginePriority);
-
-            // A click without moving changes nothing.
-            var order = engines.ToList();
-            var at = Middle(list.ContainerFromIndex(2)!, window);
-            window.MouseDown(at, MouseButton.Left);
-            window.MouseUp(at, MouseButton.Left);
-            Pump();
-            Assert.Equal(order, engines);
-        }
-        finally
-        {
-            window.Close();
-            store.Settings.EnginePriority = saved;
-            store.SaveSettings();
-        }
-    }
-
-    [AvaloniaFact]
     public void Only_LibreOffice_has_settings_and_they_change_the_saved_switches()
     {
         TestServices.EnsureInitialized("en");
         var store = AppHost.Get<UserDataStore>();
         var before = store.Settings.LibreOfficeForSheets;
-        var vm = new EnginesPageViewModel(store, AppHost.Get<TsuFiles.Core.Conversion.ConverterCatalog>(), AppHost.Get<ILocalizer>(),
+        var vm = new EnginesPageViewModel(store, AppHost.Get<TsuFiles.Core.Conversion.ConverterCatalog>(),
             AppHost.Get<EngineDownloadService>());
         try
         {
@@ -163,7 +98,6 @@ public class EnginesPageTests
         finally
         {
             vm.LibreOfficeForSheets = before;
-            vm.Dispose();
         }
     }
 
@@ -179,7 +113,7 @@ public class EnginesPageTests
             Dispatcher.UIThread.Post(() => started.Add(package.Id));
             return Task.Delay(Timeout.Infinite, token);
         };
-        var vm = new EnginesPageViewModel(AppHost.Get<UserDataStore>(), AppHost.Get<ConverterCatalog>(), AppHost.Get<ILocalizer>(), downloads);
+        var vm = new EnginesPageViewModel(AppHost.Get<UserDataStore>(), AppHost.Get<ConverterCatalog>(), downloads);
         var (first, second) = (downloads.Packages.Where(p => p.CanInstall).ElementAt(0), downloads.Packages.Where(p => p.CanInstall).ElementAt(1));
         try
         {
@@ -214,7 +148,6 @@ public class EnginesPageTests
             downloads.Cancel(first);
             downloads.Cancel(second);
             Pump();
-            vm.Dispose();
         }
     }
 }

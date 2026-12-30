@@ -2,7 +2,6 @@
 // chosen, and always when their text needs shaping.
 
 using TsuFiles.Core.Conversion;
-using TsuFiles.Core.Settings;
 using TsuFiles.Engines.Office;
 
 namespace TsuFiles.Engines.Tests;
@@ -13,9 +12,8 @@ public class LibreOfficeRouteTests(EngineFixture fx) : IClassFixture<EngineFixtu
     private RoutePlanner Planner(bool documents = false, bool sheets = false)
     {
         var libreOffice = new InstalledLibreOffice(LibreOfficeConverter.BuildEdges(documents, sheets));
-        var converters = fx.Converters.Where(c => c.Id != "libreoffice").Append(libreOffice).ToList();
-        var priority = new AppSettings().EnginePriority;
-        return new RoutePlanner(converters, c => Math.Min(priority.IndexOf(c.Id) is >= 0 and var i ? i : priority.Count, 9));
+        var converters = fx.Converters.Select(c => c.Id == "libreoffice" ? libreOffice : c).ToList();
+        return new ConverterCatalog(converters).CreatePlanner([.. converters.Select(c => c.Id)]);
     }
 
     [Theory]

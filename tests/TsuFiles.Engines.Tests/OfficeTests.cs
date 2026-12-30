@@ -19,7 +19,7 @@ public class OfficeTests(EngineFixture fx) : IClassFixture<EngineFixture>
     private static readonly string[] OptionalEngines = ["libreoffice"];
 
     private RoutePlanner BuiltInPlanner(params string[] assumeInstalled) =>
-        new ConverterCatalog(fx.Converters.Where(c => !OptionalEngines.Contains(c.Id))) { Priority = fx.Catalog.Priority }
+        new ConverterCatalog(fx.Converters.Where(c => !OptionalEngines.Contains(c.Id)))
             .CreatePlanner(assumeInstalled);
 
     private async Task<IReadOnlyList<string>> ConvertAsync(string input, string target)

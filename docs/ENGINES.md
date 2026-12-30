@@ -1,7 +1,7 @@
 # Conversion engines
 
-TsuFiles chooses engines automatically. Settings → *Engines* shows their status, lets you change the priority
-(higher wins when two engines can do the same conversion), and install or remove the optional engines.
+TsuFiles chooses engines automatically; when two can do the same conversion at the same cost, the order in
+`EngineRegistry` decides. The *Conversion tools* page only installs and removes the optional ones, LibreOffice and Tesseract.
 
 | Engine | How it gets there | Handles |
 |---|---|---|

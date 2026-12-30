@@ -39,7 +39,7 @@
 3. **Drop** – the slice under the cursor is a preset. `ConversionService.Start` enqueues a `ConversionJob`.
    The drop is always reported as *Copy* so Explorer never deletes the source files.
 4. **Plan** – for every file, `RoutePlanner` finds the cheapest chain of converter edges from the source format to
-   the target (at most 3 hops). Engine priority (Settings → Engines) breaks ties. Some edges are limited: PDF → XLSX (the tables only) is only ever a route of its
+   the target (at most 3 hops). The order in `EngineRegistry` breaks ties. Some edges are limited: PDF → XLSX (the tables only) is only ever a route of its
    own (`DirectOnly`), never a step of a longer one.
 5. **Run** – `JobQueue` runs steps with per-engine concurrency limits. Intermediate files live in a work folder only
    the user can open (`WorkFolders.Root`: `%TEMP%\TsuFiles` on Windows; `~/.cache/tsufiles` on Linux and

@@ -65,13 +65,12 @@ Rules:
   Engines (an `EnginePackage` in `EngineDownloads.Packages`).
 - Return `EngineStatus.Unavailable("engine.reason.not_installed")` when a dependency is missing; the UI then greys
   out affected slices with a reason and names the package to download. Report a version with
-  `EngineStatus.Available(version: …)` (see `EngineVersions`) and add an `engine.<id>.description` text to the three
-  `i18n/*.json` files: both are shown in Settings → Engines.
+  `EngineStatus.Available(version: …)` (see `EngineVersions`).
 
 ## 3. Register it
 
 Add one line to `EngineRegistry.CreateAll` (`src/TsuFiles.Engines/EngineRegistry.cs`).
-If it should be preferred over existing engines by default, add its id to `AppSettings.EnginePriority`.
+Its place in that list breaks ties with engines whose route costs the same.
 
 ## 4. Test it
 
