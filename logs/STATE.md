@@ -43,12 +43,10 @@
 - [x] 30/12: **Phase TG8c XONG** (#451 đến #454, #459, #460, #462, #463): chỉ còn 12 định dạng của ADR-0014; số đo trước và sau ở PLAN TG8c. Bộ mẫu Windows giống 28/28 tệp.
       Đo CLI trên Windows PHẢI đặt `TSUFILES_DATA_DIR` riêng: 29/12 một lần đo quên đặt đã ghi lại `settings.json` thật của máy.
       Khoá chuỗi `error.*`, `notice.*` không còn ai gọi vẫn giữ vì lịch sử của bản cũ dùng. Dọn build: 29/12 ~6,12 GB, 30/12 ~6,6 GB (worktree, bản dựng đo).
-- [ ] 30/12 23 giờ: **TG8d gần xong** trên nhánh `feat/tg8d-trang-trong` (PR mở): bỏ trang trống; dò nét kẻ mảnh 1 px (ảnh lịch họp 13 cột: trước 6 cột, nay đủ 13 cột x 9 hàng,
-      nội dung khớp ảnh); bỏ vệt máy quét cắt ngang bảng; hàng `(1) (2) (3)` giữ là chữ. Test lọc scan/bảng/ghi chú xanh, `dotnet format` sạch.
-      Còn: đo lại scan sang Word để chắc không lùi; đo 30.signed, 30c, 49/2026; ô còn rác ở bảng thể thức (`À⏎À -` do dấu chữ hoa đọc riêng).
-      PR #465, #466 chờ check xanh rồi gộp. Vi phạm RQ còn lại: độ trễ phát hành do #450, ghi lý do vào THREAT_MODEL + phiếu cho bộ quy ước.
-- [ ] ⚡ TIẾP THEO: **Phase TG8d** (PLAN): trang trống khi PDF sang Word, đo và chỉnh scan sang Excel. Trước đó xử lý 2 vi phạm RQ-dinh-ky (hook đầu phiên).
-      Sau đó TG8e (tài liệu, website, phát hành). `MUST NOT` phát hành giữa chừng: chỉ ra bản khi TG8a đến TG8e xong (ADR-0014 mục 5).
+- [ ] ⚡ TIẾP THEO: **Phase TG8e** (PLAN): tài liệu, website, đo Setup/Portable, bản nháp phát hành. 👤 ký và Publish.
+- [x] 31/12: **Phase TG8d XONG** (#467 và PR `fix/tg8d-scan-con-lai`): số đo ở PLAN TG8d. Đo CLI Windows: `tsft\do8d.ps1 <docx|xlsx> <ra> 'tệp|tệp'`.
+      Đã gộp #456, #465, #466. #465 gộp thiếu `--ra-doc-lap` dù sửa `.github/dependabot.yml`; đã rà bù bằng subagent opus: ĐẠT, không hoàn tác.
+      Hai vi phạm RQ còn lại (Pillow chưa có bản vá, độ trễ phát hành do #450) có lý do ở THREAT_MODEL 6.1.
 - [x] 29/12: **Phase TG8b** (#444, #445, #447, #448, #449): xoá chia sẻ, tải theo liên kết, trang chiếu "Có gì mới", mặt sau và nhóm của vòng chọn, lớp công cụ ở Core; dòng lệnh chỉ còn docx, xlsx, pdf.
       `/privacy/`, `/docs/`, `/cli/` trên website giữ theo bản đang phát hành, sửa ở TG8e. Chưa thử trên Windows thật (thử ở TG8e trước khi phát hành).
 - [x] 27/12: **Phase TG8a** (#439, #440, #442 và PR xoá mã mồ côi; tách 4 phần vì diff #438 vượt 20.000 dòng): chủ dự án yêu cầu tối giản, chỉ chuyển Word, Excel, PDF, scan, ảnh (ADR-0014). Còn 4 trang, 5 kiểu chuyển, bỏ mọi cửa sổ công cụ.

@@ -1,11 +1,13 @@
 # TsuFiles: tự động đề xuất PR nâng cấp phụ thuộc (bản vá bảo mật).
 # Mỗi tháng một lần, gom MỌI gói của một hệ sinh thái vào một PR: mỗi PR chạy CI đầy đủ (Windows + macOS)
 # để tiết kiệm phút Actions; spending limit giữ 0 USD (quyết định 09/11/2026; repo nay Public).
+# `cooldown`: chờ bản mới đủ 3 ngày tuổi, để bản độc bị gỡ trước khi tới đây (ADR-0004 bộ quy ước mục 2.3).
 version: 2
 updates:
   - package-ecosystem: nuget
     directory: /
     schedule: { interval: monthly, timezone: Asia/Ho_Chi_Minh }
+    cooldown: { default-days: 3 }
     open-pull-requests-limit: 2
     groups:
       nuget:
@@ -27,6 +29,7 @@ updates:
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: monthly, timezone: Asia/Ho_Chi_Minh }
+    cooldown: { default-days: 3 }
     open-pull-requests-limit: 2
     groups:
       github-actions:
@@ -35,6 +38,7 @@ updates:
   - package-ecosystem: npm
     directory: /website
     schedule: { interval: monthly, timezone: Asia/Ho_Chi_Minh }
+    cooldown: { default-days: 3 }
     open-pull-requests-limit: 2
     groups:
       website:
