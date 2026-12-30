@@ -1,7 +1,7 @@
 {
   "name": "TsuFiles | TsuMIND",
   "short_name": "TsuFiles",
-  "description": "Chuyển đổi tệp ngoại tuyến, miễn phí, mã nguồn mở: kéo thả là xong, hơn 260 định dạng, giao diện tiếng Việt.",
+  "description": "Chuyển đổi tệp ngoại tuyến, miễn phí, mã nguồn mở: kéo thả là xong, Word, Excel, PDF và ảnh, giao diện tiếng Việt.",
   "lang": "vi",
   "start_url": "/",
   "display": "browser",

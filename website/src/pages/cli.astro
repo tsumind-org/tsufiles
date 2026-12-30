@@ -8,39 +8,40 @@ const mucLuc = [
   { id: 'watch', ten: 'tsufiles watch' },
   { id: 'formats-presets', ten: 'formats, presets' },
   { id: 'engines', ten: 'tsufiles engines' },
+  { id: 'update', ten: 'tsufiles update' },
   { id: 'json', ten: 'Đầu ra JSON' },
   { id: 'ma-thoat', ten: 'Mã thoát' },
 ];
 const convert: [string, string][] = [
-  ['-t, --to <định dạng>', 'Định dạng đích, ví dụ jpg, png, pdf, docx, mp4 (xem tsufiles formats)'],
+  ['-t, --to <định dạng>', 'Định dạng đích: docx, xlsx hoặc pdf'],
   ['-p, --preset <preset>', 'Một cấu hình sẵn của ứng dụng, theo id hoặc tên (xem tsufiles presets)'],
   ['-o, --output <thư mục>', 'Lưu vào thư mục này thay vì cạnh tệp nguồn'],
   ['-r, --recursive', 'Bao gồm thư mục con'],
   ['--sort <thứ tự>', 'Thứ tự ghép tệp: name, name-desc, modified, modified-desc, created, created-desc'],
-  ['-q, --quality <1-100>', 'Chất lượng ảnh cho JPG, WebP, AVIF...'],
-  ['--pages <khoảng>', 'Các trang PDF, ví dụ 13-55 hoặc 1-3,8,12-15'],
+  ['-q, --quality <1-100>', 'Chất lượng ảnh JPG trong PDF tạo từ ảnh'],
+  ['--word-layout <bố cục>', 'PDF sang DOCX: flowing (đoạn văn và bảng Word sửa được, mặc định) hoặc exact (giữ nguyên trang để in, mỗi dòng chữ trong một khung riêng)'],
+  ['--ocr <ngôn ngữ>', 'Nhận dạng chữ của PDF scan, ảnh chụp bằng Tesseract, ví dụ vie hoặc vie+eng'],
   ['--overwrite', 'Ghi đè tệp kết quả đã có (mặc định: thêm số thứ tự)'],
   ['--skip', 'Bỏ qua nếu tệp kết quả đã có'],
   ['--keep-dates', 'Giữ ngày tạo, ngày sửa của tệp gốc cho tệp đã chuyển'],
-  ['--zip', 'Gói kết quả của mỗi tệp thành một ZIP (các tệp của Shapefile đi cùng nhau)'],
   ['--json', 'In kết quả dạng JSON cho script; sự kiện tiến độ ghi ra stderr'],
   ['--quiet', 'Chỉ in lỗi'],
 ];
 const watch: [string, string][] = [
-  ['-t, --to <định dạng>', 'Định dạng đích'],
+  ['-t, --to <định dạng>', 'Định dạng đích: docx, xlsx hoặc pdf'],
   ['-p, --preset <preset>', 'Một cấu hình sẵn, theo id hoặc tên'],
   ['-o, --output <thư mục>', 'Nơi lưu tệp đã chuyển (mặc định: <thư mục>/converted)'],
   ['-r, --recursive', 'Theo dõi cả thư mục con, kết quả giữ nguyên cấu trúc'],
   ['--move-originals', 'Chuyển tệp nguồn đã xử lý vào <thư mục>/originals; tệp đang chờ sẵn được chuyển ngay khi bắt đầu'],
-  ['--settle <giây>', 'Thời gian tệp phải giữ nguyên không đổi trước khi chuyển (mặc định 5)'],
-  ['--keep-dates, --zip, --json, --quiet', 'Như ở tsufiles convert'],
+  ['--settle <giây>', 'Thời gian tệp phải giữ nguyên không đổi trước khi chuyển (mặc định 2)'],
+  ['--keep-dates, --json, --quiet', 'Như ở tsufiles convert'],
 ];
 ---
 <TaiLieu tieuDe="Dòng lệnh" moTa="Dùng lệnh tsufiles của TsuFiles để chuyển đổi tệp từ terminal và script: convert, watch, formats, presets, engines, đầu ra JSON và mã thoát." duongDan="/cli/" mucLuc={mucLuc}>
   <h1>Dòng lệnh tsufiles</h1>
   <p>Lệnh <code>tsufiles</code> dùng chung engine và cấu hình sẵn với ứng dụng, chạy được trong script, tác vụ định kỳ hay máy chủ không có màn hình. Thông báo bằng tiếng Việt. Tên khóa trong đầu ra JSON ổn định giữa các phiên bản nên script tự động hóa không phải sửa khi nâng cấp.</p>
-  <pre tabindex="0"><code>tsufiles convert anh.heic --to jpg
-tsufiles convert *.png --to webp --quality 80 -o da-chuyen
+  <pre tabindex="0"><code>tsufiles convert bao-cao.docx --to pdf
+tsufiles convert quet.pdf --to docx --ocr vie -o da-chuyen
 tsufiles convert D:\BanScan --recursive --preset to-pdf
 tsufiles watch D:\HopThuDen --to pdf --move-originals
 tsufiles engines install tesseract</code></pre>
@@ -50,7 +51,7 @@ tsufiles engines install tesseract</code></pre>
 
   <h2 id="convert">tsufiles convert</h2>
   <pre tabindex="0"><code>tsufiles convert &lt;tệp hoặc thư mục...&gt; (--to &lt;định dạng&gt; | --preset &lt;preset&gt;) [tùy chọn]</code></pre>
-  <p>Tệp có thể dùng ký tự đại diện (<code>*.heic</code>). Với thư mục, TsuFiles chuyển các tệp bên trong mà nó nhận diện được.</p>
+  <p>Tệp có thể dùng ký tự đại diện (<code>*.docx</code>). Với thư mục, TsuFiles chuyển các tệp bên trong mà nó nhận diện được.</p>
   <div class="bang" tabindex="0" role="region" aria-label="Tùy chọn của tsufiles convert, cuộn ngang được">
     <table>
       <thead><tr><th scope="col">Tùy chọn</th><th scope="col">Ý nghĩa</th></tr></thead>
@@ -70,13 +71,17 @@ tsufiles engines install tesseract</code></pre>
 
   <h2 id="formats-presets">tsufiles formats, tsufiles presets</h2>
   <pre tabindex="0"><code>tsufiles formats [&lt;định dạng&gt;] [--json]    # mọi định dạng, hoặc một định dạng chuyển được sang đâu
-tsufiles presets [--json]                   # cấu hình sẵn đã lưu (có sẵn và do bạn tạo)</code></pre>
+tsufiles presets [--json]                   # cấu hình sẵn: Word, Excel, PDF, gộp, PDF có chữ</code></pre>
 
   <h2 id="engines">tsufiles engines</h2>
   <pre tabindex="0"><code>tsufiles engines [--json]
 tsufiles engines install &lt;engine&gt; [--json] [--quiet]
 tsufiles engines remove &lt;engine&gt; [--json] [--quiet]</code></pre>
-  <p>Liệt kê engine tùy chọn (LibreOffice, FFmpeg, Tesseract, ExifTool), hoặc cài, gỡ một engine với cùng nguồn tải và cùng bước kiểm SHA-256 như ứng dụng. <code>remove</code> chỉ gỡ những gì TsuFiles đã tải; bản riêng của bạn và bản tìm thấy trên máy được giữ nguyên.</p>
+  <p>Liệt kê engine tùy chọn (LibreOffice, Tesseract), hoặc cài, gỡ một engine với cùng nguồn tải và cùng bước kiểm SHA-256 như ứng dụng. <code>remove</code> chỉ gỡ những gì TsuFiles đã tải; bản riêng của bạn và bản tìm thấy trên máy được giữ nguyên.</p>
+
+  <h2 id="update">tsufiles update</h2>
+  <pre tabindex="0"><code>tsufiles update [--json]</code></pre>
+  <p>Cho biết cách cập nhật bản đang dùng: lệnh Scoop hoặc winget, nút Cập nhật trong ứng dụng, hoặc trang tải. Lệnh này không kiểm tra trên mạng và không thay đổi gì.</p>
 
   <h2 id="json">Đầu ra JSON cho script</h2>
   <p>Với <code>--json</code>, <code>tsufiles convert</code> in một tài liệu JSON ra stdout khi xong việc. Trong lúc chạy, stderr nhận mỗi dòng một đối tượng JSON:</p>

@@ -11,13 +11,12 @@ host trên Cloudflare Workers Static Assets (Worker `TsuFiles`, không có mã c
   trong `src/pages/`; đổi tùy chọn dòng lệnh (`src/TsuFiles.Cli`) thì cập nhật `src/pages/cli.astro`.
 * Bản phát hành (phiên bản, liên kết, SHA-256) lấy từ GitHub Releases lúc build; repo chưa có bản phát hành thì trang
   Tải về hiện thông báo "đang chuẩn bị" thay vì danh sách gói.
-* Ảnh chụp `public/anh/page-*-vi.png` sinh từ test giao diện (giao diện tiếng Việt thật, không cắt tay):
+* Ảnh chụp `public/anh/page-*-vi.png` sinh từ test giao diện (giao diện tiếng Việt thật, không cắt tay), lấy từ CI Windows
+  (artifact `ui-screenshots-r-w` của workflow CI), không dùng ảnh sinh trên Linux:
 
   ```bash
-  dotnet test tests/TsuFiles.App.Tests --filter "FullyQualifiedName~RenderTests.Main_window_pages_render"
-  for f in home toolbar presets watch engines; do
-    cp tests/TsuFiles.App.Tests/bin/Debug/net10.0/screenshots/page-$f-vi.png website/public/anh/
-  done
+  gh run download <run-id của ci.yml> -R tsumind-org/tsufiles -n ui-screenshots-r-w -D /tmp/anh
+  for f in home general engines; do cp /tmp/anh/page-$f-vi.png website/public/anh/; done
   ```
 
 * Tài sản thương hiệu (`public/favicon*`, `android-chrome-*`, `apple-touch-icon.png`, `og-image.png`,

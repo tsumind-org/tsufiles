@@ -361,7 +361,7 @@ def og_image(tight, resize, Image, ImageDraw):
     Font(700, 64).draw(d, (x, 250), "TsuFiles", TEXT)
     reg = Font(400, 30)
     reg.draw(d, (x, 312), "Chuyển đổi tệp ngoại tuyến, kéo thả là xong", TEXT2)
-    reg.draw(d, (x, 356), "Hơn 260 định dạng - tiếng Việt, mã nguồn mở", TEXT2)
+    reg.draw(d, (x, 356), "PDF, bản scan, ảnh sang Word, Excel", TEXT2)
     semi = Font(600, 22)
     label = "files.tsumind.com"  # cùng ForkDefaults.EcosystemDomain
     bw = semi.width(label) + 56

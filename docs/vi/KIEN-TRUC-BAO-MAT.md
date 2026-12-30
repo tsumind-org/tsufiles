@@ -8,7 +8,7 @@
 | Dữ liệu | Mức | Ghi chú |
 | --- | --- | --- |
 | Tệp người dùng đưa vào chuyển đổi | **D2-D3** (có thể chứa CCCD, hợp đồng, tài chính) | Chỉ xử lý cục bộ, không gửi đi đâu |
-| Cài đặt, preset, lịch sử chuyển đổi | D1 | Thư mục dữ liệu người dùng |
+| Cài đặt, thư mục theo dõi, lịch sử chuyển đổi | D1 | Thư mục dữ liệu người dùng |
 | Khóa bí mật ký cập nhật | **D3** | Chỉ trên máy chủ dự án, ngoài repo (`docs/vi/PHAT-HANH.md`) |
 | Mã nguồn, bản dịch, tài liệu | D0 | Công khai (MIT) |
 
@@ -19,7 +19,7 @@
 
 | Mối đe dọa | Vector | Lớp phòng thủ |
 | --- | --- | --- |
-| Tệp độc hại chiếm quyền máy | PDF/Office/ảnh/tệp nén được dựng sẵn | Bộ đọc thuần .NET (managed) cho phần lớn định dạng; XML tắt DTD hoặc không có resolver và giới hạn thực thể (13 vị trí); engine ngoài chạy tiến trình riêng |
+| Tệp độc hại chiếm quyền máy | PDF/Office/ảnh được dựng sẵn | Bộ đọc thuần .NET (managed) cho phần lớn định dạng; XML tắt DTD hoặc không có resolver và giới hạn thực thể (13 vị trí); engine ngoài chạy tiến trình riêng |
 | Rò rỉ dữ liệu/SSRF khi chuyển đổi | Tài liệu nhúng liên kết tới URL/tệp ngoài | `Office/LinkedContent.cs` |
 | Từ chối dịch vụ | Tệp "bom" giải nén, ảnh khổng lồ | Giới hạn số mục, dung lượng; tiến trình có thể hủy |
 | Cập nhật giả mạo | Chiếm repo/CDN, MITM | HTTPS + SHA-256 + **chữ ký ECDSA P-256 riêng của fork** trên SHA256SUMS + chống hạ cấp (chỉ nhận số phiên bản lớn hơn) |

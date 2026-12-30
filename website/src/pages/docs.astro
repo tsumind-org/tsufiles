@@ -4,16 +4,16 @@ import TaiLieu from '../components/TaiLieu.astro';
 const mucLuc = [
   { id: 'vong-donut', ten: 'Vòng tròn (donut)' },
   { id: 'cach-khac', ten: 'Cách khác để chuyển đổi' },
+  { id: 'scan', ten: 'PDF scan và ảnh' },
   { id: 'tu-trinh-duyet', ten: 'Kéo từ trình duyệt' },
-  { id: 'preset', ten: 'Thanh công cụ và cấu hình sẵn' },
   { id: 'danh-sach', ten: 'Danh sách tệp ở Trang chủ' },
   { id: 'thu-muc-theo-doi', ten: 'Thư mục theo dõi' },
   { id: 'engine', ten: 'Engine tùy chọn' },
-  { id: 'ngon-ngu', ten: 'Ngôn ngữ và giao diện' },
+  { id: 'cai-dat', ten: 'Cài đặt' },
   { id: 'khong-mo-duoc-tren-windows', ten: 'Không mở được trên Windows' },
 ];
 ---
-<TaiLieu tieuDe="Hướng dẫn sử dụng" moTa="Hướng dẫn dùng TsuFiles: vòng tròn kéo thả, preset, thư mục theo dõi, engine tùy chọn, ngôn ngữ, và cách xử lý khi ứng dụng không mở được." duongDan="/docs/" mucLuc={mucLuc}>
+<TaiLieu tieuDe="Hướng dẫn sử dụng" moTa="Hướng dẫn dùng TsuFiles: vòng tròn kéo thả, PDF scan và ảnh, thư mục theo dõi, engine tùy chọn, cài đặt và cách xử lý khi ứng dụng không mở được." duongDan="/docs/" mucLuc={mucLuc}>
   <h1>Hướng dẫn sử dụng</h1>
   <p>Sau khi cài, TsuFiles chạy nền và có biểu tượng ở khay hệ thống (vùng thông báo). Bạn không cần mở cửa sổ chính để chuyển đổi: mọi thứ bắt đầu từ thao tác kéo tệp.</p>
 
@@ -21,57 +21,64 @@ const mucLuc = [
   <ol>
     <li>Giữ <kbd>Ctrl</kbd> rồi kéo một hoặc nhiều tệp.</li>
     <li>Một vòng tròn các định dạng (vòng "donut") mở ra ngay tại con trỏ. Chỉ những định dạng hợp với tệp đang kéo mới hiện.</li>
-    <li>Thả tệp lên định dạng muốn có. Vòng tiến độ chạy hết là xong; tệp kết quả nằm cạnh tệp gốc, trùng tên thì được thêm số thứ tự.</li>
+    <li>Thả tệp lên định dạng muốn có. Vòng tiến độ chạy hết là xong; tệp kết quả nằm cạnh tệp gốc hoặc ở nơi bạn chọn trong Cài đặt, trùng tên thì được thêm số thứ tự.</li>
   </ol>
-  <p>Mỗi vòng tròn có hai mặt. Khi vòng đang mở, nhấn <kbd>Tab</kbd> hoặc lăn chuột để lật sang mặt sau với định dạng và công cụ ít dùng hơn (cắt ảnh, tách PDF, xoay...).</p>
-  <p><strong>Cắt trước khi chuyển:</strong> ô <em>Cắt</em> mở từng ảnh một. Kéo khung, chọn tỉ lệ, chỉ phần trong khung được lưu.</p>
-  <p><strong>Nhiều tệp cùng lúc</strong> được chuyển song song. Đường chuyển cần nhiều bước (ví dụ DOCX sang PDF rồi sang PNG) được tự tìm.</p>
+  <p>Vòng tròn đổi theo loại tệp:</p>
+  <div class="bang" tabindex="0" role="region" aria-label="Ô trên vòng tròn theo loại tệp, cuộn ngang được">
+    <table>
+      <thead><tr><th scope="col">Tệp đang kéo</th><th scope="col">Chuyển sang</th></tr></thead>
+      <tbody>
+        <tr><td>PDF</td><td>Word, Excel, PDF có chữ, Gộp PDF</td></tr>
+        <tr><td>Word (DOCX, DOC)</td><td>PDF, Word (từ DOC), Gộp PDF</td></tr>
+        <tr><td>Excel (XLSX, XLS)</td><td>PDF, Excel (từ XLS), Gộp PDF</td></tr>
+        <tr><td>Ảnh</td><td>PDF, Word, Excel, PDF có chữ, Gộp PDF</td></tr>
+        <tr><td>Nhiều loại lẫn nhau</td><td>PDF, Gộp PDF</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p><strong>Gộp PDF</strong> ghép mọi tệp đang kéo thành một PDF. Muốn tự xếp thứ tự, dùng <a href="#danh-sach">danh sách tệp ở Trang chủ</a>.</p>
 
   <h2 id="cach-khac">Cách khác để chuyển đổi</h2>
   <ul>
-    <li><strong>Menu chuột phải</strong> trong Explorer: chọn tệp, nhấp phải, chọn TsuFiles.</li>
-    <li><strong>Phím tắt</strong>: đặt trong Cài đặt, mục <em>Phím tắt</em>, để mở vòng tròn cho tệp đang chọn.</li>
+    <li><strong>Menu chuột phải</strong> trong Explorer: chọn tệp, nhấp phải, chọn <em>Chuyển đổi bằng TsuFiles</em>. Trên Windows 11, mục này nằm trong <em>Hiển thị thêm tùy chọn</em>, hoặc trong menu chính nếu bạn thêm nó ở Cài đặt.</li>
+    <li><strong>Phím tắt</strong> <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Space</kbd>: mở vòng tròn cho các tệp đang chọn trong Explorer.</li>
     <li><strong>Vùng thả tệp</strong> ở Trang chủ của cửa sổ chính.</li>
     <li><strong>Dòng lệnh</strong> <code>tsufiles</code>: xem trang <a href="/cli/">Dòng lệnh</a>.</li>
   </ul>
 
-  <h2 id="tu-trinh-duyet">Kéo từ trình duyệt</h2>
-  <p>Kéo một ảnh, một liên kết tới tệp hay một mục đã tải xuống từ Chrome, Edge hoặc Firefox theo cách y hệt. TsuFiles lưu tệp vào thư mục Tải xuống (hoặc chỉ giữ tệp đã chuyển, tùy cài đặt) rồi chuyển đổi. Khi trình duyệt chỉ đưa <em>liên kết</em> (không kèm tệp), TsuFiles chỉ tải về nếu bạn bật <em>Tải tệp từ liên kết được kéo thả</em> trong Cài đặt chung (mặc định tắt); tải không dùng phiên đăng nhập của trình duyệt và không bao giờ tới mạng nội bộ.</p>
-
-  <h2 id="preset">Thanh công cụ và cấu hình sẵn</h2>
-  <p>Mỗi loại tệp có một thanh công cụ riêng (một "hồ sơ"), sắp xếp bằng kéo thả ở mục <em>Thanh công cụ vòng tròn</em>. Mỗi ô trên vòng là một <em>cấu hình sẵn</em> (preset), giữ các thiết lập:</p>
+  <h2 id="scan">PDF scan và ảnh</h2>
+  <p>PDF scan và ảnh chụp chỉ chứa hình, nên TsuFiles nhận dạng chữ (OCR) khi chuyển sang Word, Excel hay PDF có chữ. Việc này cần Tesseract, cài một lần ở trang <em>Công cụ chuyển đổi</em>. Kết quả phụ thuộc độ nét của bản scan: hãy đối chiếu số liệu với bản gốc trước khi dùng.</p>
   <ul>
-    <li>chất lượng, kích thước, DPI của ảnh;</li>
-    <li>trang PDF và mức nén;</li>
-    <li>mã hóa video, âm thanh;</li>
-    <li>thư mục đầu ra và quy tắc đặt tên tệp.</li>
+    <li><strong>Word</strong>: chữ thành đoạn văn và bảng sửa được.</li>
+    <li><strong>Excel</strong>: các bảng nhận ra trong trang thành bảng tính. Tệp không có bảng thì TsuFiles báo không có bảng.</li>
+    <li><strong>PDF có chữ</strong>: giữ nguyên hình trang, thêm lớp chữ để tìm và chép.</li>
   </ul>
-  <p>Cấu hình sẵn dùng chung với dòng lệnh: <code>tsufiles convert *.png --preset &lt;tên&gt;</code>.</p>
+
+  <h2 id="tu-trinh-duyet">Kéo từ trình duyệt</h2>
+  <p>Kéo một ảnh hay một mục đã tải xuống từ Chrome, Edge hoặc Firefox theo cách y hệt. Tệp được lưu vào thư mục Tải xuống rồi chuyển đổi. Khi trình duyệt chỉ đưa <em>liên kết</em> (không kèm tệp), TsuFiles không tải từ web: hãy lưu tệp trước rồi thả vào.</p>
 
   <h2 id="danh-sach">Danh sách tệp ở Trang chủ</h2>
-  <p>Bật <em>Gom các tệp được thả vào một danh sách</em> trong Cài đặt chung. Khi đó tệp thả vào Trang chủ (kể cả tệp kéo từ trình duyệt) xếp hàng trong danh sách thay vì mở vòng tròn ngay. Kéo thẻ hoặc dùng <kbd>Alt</kbd>+<kbd>↑</kbd> / <kbd>Alt</kbd>+<kbd>↓</kbd> để đổi thứ tự, <kbd>Delete</kbd> để bỏ một tệp, rồi bấm <em>Chọn thao tác</em> để mở vòng tròn cho cả danh sách theo đúng thứ tự (hữu ích khi ghép PDF). Danh sách tự xoá khi chuyển đổi xong.</p>
+  <p>Thả tệp vào Trang chủ (hoặc bấm để chọn) thì tệp xếp vào danh sách <em>Tệp cần chuyển đổi</em>. Kéo thẻ hoặc dùng <kbd>Alt</kbd>+<kbd>↑</kbd> / <kbd>Alt</kbd>+<kbd>↓</kbd> để đổi thứ tự, <kbd>Delete</kbd> để bỏ một tệp, rồi bấm <em>Chọn thao tác</em> để mở vòng tròn cho cả danh sách theo đúng thứ tự (hữu ích khi gộp PDF). Danh sách tự xoá khi chuyển đổi xong.</p>
   <p>Trang chủ cũng liệt kê <strong>chuyển đổi gần đây</strong> kèm ảnh thu nhỏ: mở kết quả, hoặc mở bằng ứng dụng khác.</p>
 
   <h2 id="thu-muc-theo-doi">Thư mục theo dõi</h2>
-  <p>Ở mục <em>Thư mục theo dõi</em>, chọn một thư mục và định dạng đích. Tệp nào được đưa vào thư mục đó sẽ tự được chuyển khi đã ghi xong (không còn tăng dung lượng, không bị chương trình khác mở). Có thể đổi tên tệp theo mẫu, lọc theo loại tệp, và chuyển tệp gốc sang thư mục riêng sau khi xử lý.</p>
+  <p>Trong <em>Cài đặt</em>, phần <em>Thư mục theo dõi</em>, thêm một thư mục và chọn đích. Tệp nào được đưa vào thư mục đó sẽ tự được chuyển khi đã ghi xong (không còn tăng dung lượng, không bị chương trình khác mở), chừng nào TsuFiles còn chạy. Kết quả vào thư mục <code>converted</code> bên trong hoặc nơi bạn chọn; tệp gốc để yên tại chỗ hoặc chuyển vào <code>originals</code>.</p>
 
   <h2 id="engine">Engine tùy chọn</h2>
-  <p>Phần lớn định dạng chạy ngay, không cần Microsoft Office hay LibreOffice. Một số chuyển đổi cần engine tùy chọn, chỉ tải khi bạn cần, ở mục <em>Bộ xử lý</em> (engine):</p>
+  <p>DOCX, XLSX, XLS, PDF và ảnh chuyển được ngay sau khi cài, không cần Microsoft Office. Hai engine tùy chọn ở trang <em>Công cụ chuyển đổi</em> chỉ tải khi bạn bấm cài:</p>
   <div class="bang" tabindex="0" role="region" aria-label="Engine tùy chọn, cuộn ngang được">
     <table>
       <thead><tr><th scope="col">Engine</th><th scope="col">Dùng cho</th></tr></thead>
       <tbody>
-        <tr><td>FFmpeg</td><td>Video, âm thanh, HEIC, Live Photo</td></tr>
-        <tr><td>LibreOffice</td><td>DOC, ODT, RTF, Pages, Numbers, Keynote, PPT cũ, CDR, VSD...</td></tr>
-        <tr><td>Tesseract</td><td>Nhận dạng chữ (OCR): PDF scan, ảnh chụp sang PDF tìm được chữ, Word, TXT</td></tr>
-        <tr><td>ExifTool</td><td>Công cụ Siêu dữ liệu: xem và sửa thông tin của ảnh, PDF, video</td></tr>
+        <tr><td>LibreOffice</td><td>Tệp DOC khi máy không có Microsoft Office; tùy chọn dùng cho Word, Excel sang PDF</td></tr>
+        <tr><td>Tesseract</td><td>Nhận dạng chữ (OCR) của PDF scan và ảnh, sang Word, Excel, PDF có chữ</td></tr>
       </tbody>
     </table>
   </div>
   <p>Mọi engine tải về đều được kiểm mã SHA-256 ghim sẵn trong mã nguồn; sai mã thì huỷ. Nếu máy đã có sẵn một engine (ví dụ LibreOffice), TsuFiles dùng luôn bản đó.</p>
 
-  <h2 id="ngon-ngu">Ngôn ngữ và giao diện</h2>
-  <p>Giao diện, bộ cài và dòng lệnh luôn bằng tiếng Việt; lần chạy đầu giao diện sáng/tối theo hệ thống. Mục <em>Chủ đề</em> chọn chế độ sáng, tối, màu nhấn và độ trong của vòng tròn.</p>
+  <h2 id="cai-dat">Cài đặt</h2>
+  <p>Trang <em>Cài đặt</em> gom những gì đổi được: nơi lưu tệp đã chuyển, giữ ngày của tệp gốc, giao diện sáng, tối hoặc theo hệ thống, khởi động cùng máy, menu chuột phải, thư mục theo dõi và lịch sử. Bật tắt tự động kiểm tra cập nhật nằm ở trang <em>Giới thiệu</em>. Giao diện, bộ cài và dòng lệnh luôn bằng tiếng Việt.</p>
 
   <h2 id="khong-mo-duoc-tren-windows">Không mở được trên Windows (không cửa sổ, không báo lỗi)</h2>
   <p>Việc này xảy ra trên Windows 10 lâu ngày chưa cập nhật, ở máy có bộ xử lý hỗ trợ <em>Hardware-enforced Stack Protection</em> (CET). Windows bật lớp bảo vệ đó nhưng thiếu một thành phần .NET cần, nên ứng dụng và bộ cài dừng ngay.</p>

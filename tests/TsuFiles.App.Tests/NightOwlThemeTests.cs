@@ -181,6 +181,7 @@ public class NightOwlThemeTests
     {
         TestServices.EnsureInitialized(language);
         var store = AppHost.Get<UserDataStore>();
+        store.ClearHistory(); // lịch sử của test khác (cả lần chuyển lỗi) không được lọt vào ảnh giới thiệu
         var previous = store.Settings.Theme;
         var theme = AppHost.Get<ThemeService>();
         store.Settings.Theme = new ThemeSettings { Style = ThemeStyle.NightOwl, Mode = ThemeMode.Dark };

@@ -11,31 +11,28 @@ const mb = (b: number) => `${(b / 1024 / 1024).toFixed(0)} MB`;
 const setupWin = ban?.goi.find(laBoCaiWindows);
 const lenhScoop = caiBangLenh.kenh.find((k) => k.he === 'windows')?.lenh.join('\n');
 // Ví dụ đường chuyển đổi (minh hoạ, không phải vùng thả thật: website không nhận tệp)
-const viDu = [['HEIC', 'JPG'], ['PDF', 'DOCX'], ['MKV', 'MP4'], ['DOCX', 'PDF']];
+const viDu = [['PDF', 'Word'], ['PDF scan', 'Excel'], ['Word', 'PDF'], ['Ảnh', 'Word']];
 const buoc = [
-  { t: 'Giữ phím và kéo tệp', d: 'Giữ Ctrl rồi kéo một hay nhiều tệp, từ trình quản lý tệp hoặc từ trình duyệt.' },
-  { t: 'Vòng tròn mở ra tại con trỏ', d: 'Chỉ những định dạng hợp với tệp đang kéo mới hiện. Nhấn Tab hoặc lăn chuột để lật sang công cụ ít dùng.' },
+  { t: 'Giữ phím và kéo tệp', d: 'Giữ Ctrl rồi kéo một hay nhiều tệp trong Explorer.' },
+  { t: 'Vòng tròn mở ra tại con trỏ', d: 'Chỉ những đích hợp với tệp đang kéo mới hiện: Word, Excel, PDF, PDF có chữ, Gộp PDF.' },
   { t: 'Thả vào định dạng muốn có', d: 'Tệp kết quả nằm cạnh tệp gốc (hoặc thư mục bạn chọn). Không hộp thoại, không bước thừa.' },
 ];
 const tinhNang = [
-  { t: 'Hơn 250 định dạng', d: 'Ảnh, PDF, Word, Excel, PowerPoint, video, âm thanh, phụ đề, sách điện tử, tệp nén, CAD, bản đồ.' },
-  { t: 'Không cần Microsoft Office', d: 'Phần lớn chuyển đổi chạy bằng bộ đọc, bộ ghi có sẵn. Engine tùy chọn (LibreOffice, FFmpeg, Tesseract...) chỉ tải khi cần.' },
-  { t: 'Nhiều tệp cùng lúc', d: 'Chuyển song song cả loạt tệp. Đường đi nhiều bước (DOCX sang PDF sang PNG) được tự tìm.' },
-  { t: 'Preset theo loại tệp', d: 'Mỗi loại tệp một thanh công cụ riêng: chất lượng, kích thước, DPI, trang PDF, nén, video, thư mục và tên tệp đầu ra.' },
+  { t: 'PDF sang Word sửa được', d: 'Chữ thành đoạn văn, bảng thành bảng Word thật, để bạn sửa như văn bản gõ tay.' },
+  { t: 'PDF sang Excel', d: 'Bảng trong PDF thành bảng tính, giữ hàng, cột và ô gộp.' },
+  { t: 'PDF scan và ảnh chụp', d: 'Nhận dạng chữ tiếng Việt bằng Tesseract, ra Word, Excel hoặc PDF tìm và chép được chữ.' },
+  { t: 'Word, Excel sang PDF', d: 'Chạy ngay bằng bộ đọc có sẵn, không cần Microsoft Office. DOC đời cũ dùng Office hoặc LibreOffice.' },
+  { t: 'Gộp thành một PDF', d: 'Ghép PDF, Word, Excel và ảnh vào một tệp, theo thứ tự bạn xếp.' },
+  { t: 'Nhiều tệp cùng lúc', d: 'Kéo cả loạt tệp, TsuFiles chuyển song song và báo từng tệp.' },
   { t: 'Thư mục theo dõi', d: 'Tệp nào rơi vào thư mục đã chọn đều được chuyển tự động, kết quả gom vào một chỗ.' },
-  { t: 'Dòng lệnh tsufiles', d: 'Dùng chung engine và preset với ứng dụng, có đầu ra JSON cho script. Xem trang Dòng lệnh.' },
-  { t: 'Tiếng Việt đầy đủ', d: 'Giao diện, trình cài đặt và dòng lệnh đều bằng tiếng Việt; lần chạy đầu theo chế độ sáng/tối của máy.' },
-  { t: 'Sáng, tối, màu nhấn riêng', d: 'Chọn chế độ nền, màu nhấn và độ trong của vòng tròn theo ý bạn.' },
+  { t: 'Dòng lệnh tsufiles', d: 'Cùng bộ chuyển đổi với ứng dụng, có đầu ra JSON cho script. Xem trang Dòng lệnh.' },
 ];
 const nhom = [
-  'Ảnh: JPG, PNG, WEBP, AVIF, HEIC, RAW máy ảnh, PSD...',
-  'PDF: sang DOCX, ảnh, PPTX; ghép, tách, nén',
-  'Văn bản: DOCX, DOC, ODT, RTF, EML, MSG',
-  'Bảng tính: XLSX, XLS, ODS, CSV, JSON',
-  'Trình chiếu: PPTX, PPT, ODP sang PDF, ảnh',
-  'Video, âm thanh: MP4, MKV, MP3, FLAC... (FFmpeg)',
-  'Sách điện tử: EPUB, MOBI, AZW3, FB2',
-  'Tệp nén, CAD, dữ liệu, bản đồ',
+  'PDF sang Word, Excel, PDF có chữ',
+  'Word (DOCX, DOC) sang PDF',
+  'Excel (XLSX, XLS) sang PDF',
+  'Ảnh (JPG, PNG, TIFF, BMP, WEBP, HEIC, GIF) sang PDF, Word, Excel',
+  'Mọi loại trên: gộp thành một PDF',
 ];
 const baoMat = [
   { t: 'Tệp không rời khỏi máy', d: 'Không tải tệp lên máy chủ nào, không thu thập dữ liệu, không cần tài khoản. Chuyển đổi chạy được khi không có mạng.' },
@@ -50,8 +47,10 @@ const nenTang = [
 // Câu hỏi thường gặp: <details> thuần HTML (không JS, đọc được bằng bàn phím và trình đọc màn hình).
 const hoiDap = [
   { h: 'TsuFiles có miễn phí thật không?', d: 'Có. Miễn phí, không giới hạn tính năng, không quảng cáo, không bản trả phí. Mã nguồn mở theo giấy phép MIT.' },
-  { h: 'Tệp của tôi có bị tải lên mạng không?', d: 'Không. Mọi chuyển đổi chạy trên máy bạn và vẫn chạy khi máy không có mạng. Ứng dụng chỉ kết nối mạng để kiểm tra bản mới (tắt được) và khi bạn tự bấm tải engine; danh sách đủ ở trang Quyền riêng tư.' },
-  { h: 'Có cần cài Microsoft Office không?', d: 'Không. Phần lớn chuyển đổi Word, Excel, PowerPoint, PDF chạy bằng bộ đọc, bộ ghi có sẵn. Định dạng khó hơn dùng LibreOffice, tải về khi bạn cần; có Office thì TsuFiles dùng được Office.' },
+  { h: 'Tệp của tôi có bị tải lên mạng không?', d: 'Không. Mọi chuyển đổi chạy trên máy bạn và vẫn chạy khi máy không có mạng. Ứng dụng chỉ kết nối mạng để kiểm tra phiên bản, tải bản cập nhật khi bạn đồng ý và khi bạn tự bấm tải engine; danh sách đủ ở trang Quyền riêng tư.' },
+  { h: 'Có cần cài Microsoft Office không?', d: 'Không. DOCX, XLSX, XLS, PDF và ảnh chuyển bằng bộ đọc, bộ ghi có sẵn. Chỉ tệp DOC đời cũ cần Microsoft Office hoặc LibreOffice (tải về khi bạn cần).' },
+  { h: 'Bản scan chuyển sang Word, Excel có chính xác không?', d: 'Tùy độ nét của bản scan. Chữ in rõ thường đọc tốt; dấu mộc, chữ viết tay và bản mờ dễ sai. Hãy đối chiếu số liệu với bản gốc trước khi dùng.' },
+  { h: 'Vì sao không còn chuyển video, âm thanh, sách điện tử?', d: 'TsuFiles bỏ các định dạng đó để làm kỹ Word, Excel, PDF và ảnh. Danh sách phần đã bỏ ở Nhật ký thay đổi.' },
   { h: 'Windows cảnh báo SmartScreen khi chạy bộ cài?', d: 'Bản Windows chưa có chứng thư ký mã Authenticode nên SmartScreen có thể cảnh báo ở lần chạy đầu. Kiểm SHA-256 của tệp theo trang Tải về, rồi chọn Thông tin thêm, Vẫn chạy.' },
   { h: 'Cập nhật thế nào?', d: 'Ứng dụng tự báo khi có bản mới và chỉ cài bản có chữ ký đúng của TsuFiles. Cài qua Scoop thì cập nhật bằng Scoop.' },
   { h: 'Gặp lỗi chuyển đổi thì báo ở đâu?', d: 'Gửi thư theo trang Báo lỗi, góp ý (contact@tsumind.com), đính kèm tệp nhật ký tsufiles-<ngày>.log nếu được. Nhật ký chỉ nằm trên máy bạn cho tới khi chính bạn gửi đi.' },
@@ -62,7 +61,7 @@ const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'SoftwareApplication',
   name: 'TsuFiles',
-  description: 'Trình chuyển đổi tệp ngoại tuyến bằng kéo thả, hơn 250 định dạng, giao diện tiếng Việt.',
+  description: 'Chuyển PDF, PDF scan, Word, Excel và ảnh sang Word, Excel, PDF bằng kéo thả, ngoại tuyến, giao diện tiếng Việt.',
   url: `${SITE}/`,
   applicationCategory: 'UtilitiesApplication',
   operatingSystem: 'Windows 10, Windows 11',
@@ -75,7 +74,7 @@ const jsonLd = {
   publisher: { '@type': 'Organization', name: 'TsuMIND', url: 'https://tsumind.com' },
 };
 ---
-<Trang moTa="TsuFiles: chuyển đổi tệp ngoại tuyến bằng kéo thả, hơn 250 định dạng, giao diện tiếng Việt, miễn phí, mã nguồn mở, không tải tệp lên mạng." duongDan="/">
+<Trang moTa="TsuFiles chuyển PDF, PDF scan, Word, Excel và ảnh sang Word, Excel, PDF bằng kéo thả. Miễn phí, mã nguồn mở, không tải tệp lên mạng." duongDan="/">
   <script type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} slot="head" />
   <section class="mo-dau mo-dau--cong-cu">
     <!-- Hoạ tiết chữ ký `quy-dao`: vòng quỹ đạo TĨNH quanh vùng thao tác, vẽ bằng --accent/--glow, phủ <= 15% (mục 1.2.4) -->
@@ -93,15 +92,15 @@ const jsonLd = {
     <div class="khung mo-dau__luoi">
       <div>
         <span class="nhan">{ban ? `Phiên bản ${ban.phienBan} · ${ban.ngay}` : 'Sắp có bản phát hành đầu tiên'}</span>
-        <h1>Kéo, thả, xong. <span class="chu-tim">Chuyển đổi tệp</span> ngay trên máy bạn</h1>
-        <p class="mo-dau__phu">TsuFiles đổi định dạng ảnh, PDF, tài liệu, video, âm thanh và hơn thế nữa chỉ bằng một cú kéo thả. Miễn phí, mã nguồn mở, giao diện tiếng Việt, và tệp của bạn không bao giờ bị tải lên mạng.</p>
+        <h1>Kéo, thả, xong. <span class="chu-tim">PDF, Word, Excel</span> ngay trên máy bạn</h1>
+        <p class="mo-dau__phu">TsuFiles chuyển PDF, bản scan và ảnh chụp thành Word, Excel sửa được, và ngược lại thành PDF, chỉ bằng một cú kéo thả. Miễn phí, mã nguồn mở, và tệp của bạn không bao giờ bị tải lên mạng.</p>
       </div>
 
       <div class="thao-tac" aria-labelledby="thao-tac-tieu-de">
         <h2 id="thao-tac-tieu-de" class="an-di">Tải và cài TsuFiles</h2>
         <ul class="thao-tac__vi-du" aria-label="Ví dụ chuyển đổi">
           {viDu.map(([tu, sang]) => <li>{tu}<span aria-hidden="true"> → </span><span class="an-di"> sang </span><b>{sang}</b></li>)}
-          <li class="thao-tac__them"><a href="/formats/">+ hơn 250 định dạng</a></li>
+          <li class="thao-tac__them"><a href="/formats/">Xem mọi định dạng</a></li>
         </ul>
         {setupWin ? (
           <a class="nut nut--chinh nut--lon" href={setupWin.url}>Tải cho Windows <span class="nut__phu">bộ cài .exe · {mb(setupWin.kichThuoc)}</span></a>
@@ -144,7 +143,7 @@ const jsonLd = {
   <section class="muc" aria-labelledby="tinh-nang">
     <div class="khung">
       <h2 id="tinh-nang">Tính năng</h2>
-      <p class="muc__dan">Đầy đủ tính năng chuyển đổi, giao diện tiếng Việt và các lớp bảo vệ riêng của TsuMIND.</p>
+      <p class="muc__dan">Làm kỹ một việc: chuyển qua lại giữa Word, Excel, PDF và ảnh.</p>
       <ul class="the-luoi">
         {tinhNang.map((x) => <li class="the"><h3>{x.t}</h3><p>{x.d}</p></li>)}
       </ul>
@@ -153,8 +152,8 @@ const jsonLd = {
 
   <section class="muc" aria-labelledby="dinh-dang">
     <div class="khung">
-      <h2 id="dinh-dang">Định dạng nào cũng có đường</h2>
-      <p class="muc__dan">Danh sách đầy đủ, kèm định dạng cần engine tùy chọn, ở trang <a href="/formats/">Định dạng hỗ trợ</a>.</p>
+      <h2 id="dinh-dang">Định dạng hỗ trợ</h2>
+      <p class="muc__dan">Chi tiết, kèm định dạng cần engine tùy chọn, ở trang <a href="/formats/">Định dạng hỗ trợ</a>.</p>
       <ul class="nhom-dinh-dang">
         {nhom.map((x) => <li>{x}</li>)}
       </ul>
@@ -167,20 +166,12 @@ const jsonLd = {
       <p class="muc__dan">Giao diện tiếng Việt, chế độ sáng.</p>
       <div class="anh-luoi">
         <figure>
-          <img src="/anh/page-toolbar-vi.png" alt="Trang Thanh công cụ vòng tròn: sắp xếp các ô định dạng bằng kéo thả, mỗi loại tệp một hồ sơ" width="1080" height="820" loading="lazy">
-          <figcaption>Sắp xếp vòng tròn, mỗi loại tệp một hồ sơ</figcaption>
+          <img src="/anh/page-general-vi.png" alt="Trang Cài đặt: nơi lưu tệp đã chuyển đổi, giao diện sáng tối, thư mục theo dõi" width="1080" height="820" loading="lazy">
+          <figcaption>Cài đặt: mọi tùy chọn ở một trang</figcaption>
         </figure>
         <figure>
-          <img src="/anh/page-presets-vi.png" alt="Trang Preset: danh sách preset chuyển đổi có sẵn và do bạn tạo" width="1080" height="820" loading="lazy">
-          <figcaption>Preset: chất lượng, kích thước, thư mục đầu ra</figcaption>
-        </figure>
-        <figure>
-          <img src="/anh/page-watch-vi.png" alt="Trang Thư mục theo dõi: quy tắc tự chuyển đổi tệp mới trong một thư mục" width="1080" height="820" loading="lazy">
-          <figcaption>Thư mục theo dõi tự chuyển đổi tệp mới</figcaption>
-        </figure>
-        <figure>
-          <img src="/anh/page-engines-vi.png" alt="Trang Engine: trạng thái các engine có sẵn và engine tùy chọn có thể cài thêm" width="1080" height="820" loading="lazy">
-          <figcaption>Engine tùy chọn: chỉ tải khi bạn cần</figcaption>
+          <img src="/anh/page-engines-vi.png" alt="Trang Công cụ chuyển đổi: trạng thái LibreOffice và Tesseract, nút cài đặt" width="1080" height="820" loading="lazy">
+          <figcaption>Công cụ chuyển đổi: chỉ tải khi bạn cần</figcaption>
         </figure>
       </div>
     </div>
