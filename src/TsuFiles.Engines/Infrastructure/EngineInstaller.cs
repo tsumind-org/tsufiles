@@ -267,10 +267,18 @@ public sealed class EngineInstaller
                 return false;
             foreach (var folder in root.GetDirectories())
             {
-                if (folder.Name == ".downloads" || folder.Name.StartsWith(AsidePrefix, StringComparison.Ordinal)
-                    || File.Exists(Path.Combine(folder.FullName, $".{folder.Name}-param"))
-                    || File.Exists(Path.Combine(folder.FullName, $".{folder.Name}-bin")))
+                if (folder.Name == ".downloads" || folder.Name.StartsWith(AsidePrefix, StringComparison.Ordinal))
+                {
                     TryDeleteFolder(folder.FullName);
+                }
+                else if (File.Exists(Path.Combine(folder.FullName, $".{folder.Name}-param"))
+                    || File.Exists(Path.Combine(folder.FullName, $".{folder.Name}-bin")))
+                {
+                    // Aside first, as Uninstall does: a delete cut short must not leave a folder without its marker.
+                    var moved = Path.Combine(root.FullName, $"{AsidePrefix}{folder.Name}-{Guid.NewGuid().ToString("N")[..8]}");
+                    Directory.Move(folder.FullName, moved);
+                    TryDeleteFolder(moved);
+                }
             }
             if (root.EnumerateFileSystemInfos().Any())
                 return false;

@@ -296,6 +296,10 @@ public sealed class EngineInstallerTests : IDisposable
         var downloaded = Directory.CreateDirectory(Path.Combine(models, "4x_model")).FullName;
         File.WriteAllText(Path.Combine(downloaded, "4x_model.bin"), "model");
         File.WriteAllText(Path.Combine(downloaded, ".4x_model-bin"), "hash"); // as version 2.4.1 marked them
+        var half = Directory.CreateDirectory(Path.Combine(models, "2x_half")).FullName;
+        File.WriteAllText(Path.Combine(half, ".2x_half-param"), "hash"); // its download was cut short
+        var aside = Directory.CreateDirectory(Path.Combine(models, "~removed-3x_old-0badf00d")).FullName;
+        File.WriteAllText(Path.Combine(aside, "3x_old.bin"), "model");
         Directory.CreateDirectory(Path.Combine(models, ".downloads", "locks"));
         var usersOwn = Path.Combine(models, "mine", "mine.bin");
         if (withUsersOwn)
@@ -307,6 +311,8 @@ public sealed class EngineInstallerTests : IDisposable
         Assert.Equal(withUsersOwn ? [] : ["upscale-models"], Installer(new FakeServer(new())).RemoveRetired());
 
         Assert.False(Directory.Exists(downloaded));
+        Assert.False(Directory.Exists(half));
+        Assert.False(Directory.Exists(aside));
         Assert.Equal(withUsersOwn, File.Exists(usersOwn));
         Assert.Equal(withUsersOwn, Directory.Exists(models));
     }
