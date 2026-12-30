@@ -31,8 +31,8 @@ public class LenientEnumJsonConverter<TEnum> : JsonConverter<TEnum> where TEnum 
     {
         if (reader.TokenType == JsonTokenType.String)
         {
-            // A name, matched whole: Enum.TryParse would also take "Left90, Rotate180" (the flags OR'd into another
-            // value) or "2".
+            // A name, matched whole: Enum.TryParse would also take "Exact, Flowing" (the flags OR'd into another value)
+            // or "2".
             var text = reader.GetString();
             return Enum.GetNames<TEnum>().FirstOrDefault(n => string.Equals(n, text, StringComparison.OrdinalIgnoreCase)) is { } name
                 ? Enum.Parse<TEnum>(name)
@@ -67,7 +67,7 @@ public sealed class PdfWordLayoutJsonConverter : LenientEnumJsonConverter<PdfWor
 /// Presets are plain mutable objects so they serialize to JSON directly and the editor can bind to them.
 /// Use <see cref="Clone"/> before editing so that "Cancel" can discard changes.
 /// </remarks>
-public sealed class Preset
+public sealed class Preset : IJsonOnDeserialized
 {
     /// <summary>Stable identifier referenced by toolbar profiles. Never shown to users.</summary>
     public string Id { get; set; } = NewId();
@@ -86,9 +86,6 @@ public sealed class Preset
 
     /// <summary>Options used when the input or output is a PDF.</summary>
     public PdfOptions Pdf { get; set; } = new();
-
-    /// <summary>Options used for office documents.</summary>
-    public DocumentOptions Document { get; set; } = new();
 
     /// <summary>Where and how output files are written.</summary>
     public OutputRule Output { get; set; } = new();
@@ -114,23 +111,21 @@ public sealed class Preset
             || Pdf.AutoOcr && picture && PdfOptions.AutoOcrTargets.Contains(TargetFormat);
     }
 
+    /// <summary>
+    /// What a preset of an earlier version asked for that TsuFiles no longer does (<see cref="RemovedOptions"/>), kept so
+    /// the history doesn't forget it.
+    /// </summary>
+    [JsonExtensionData]
+    public Dictionary<string, JsonElement>? Removed { get; set; }
+
+    void IJsonOnDeserialized.OnDeserialized() => Removed = RemovedOptions.OfPreset(Removed);
+
+    /// <summary>True when an option that was removed would have changed the result.</summary>
+    [JsonIgnore]
+    public bool AsksForRemovedOptions => Removed is { Count: > 0 } || Pdf.Removed is { Count: > 0 };
+
     /// <summary>Creates a new random preset id.</summary>
     public static string NewId() => Guid.NewGuid().ToString("N")[..12];
-
-    /// <summary>
-    /// This preset without its PDF password, for copies that leave the library (history, an export).
-    /// <paramref name="mark"/> records that it was taken out (<see cref="PdfOptions.PasswordLeftOut"/>).
-    /// </summary>
-    public Preset WithoutPassword(bool mark)
-    {
-        if (Pdf.Password.Length == 0 && Pdf.ProtectedPassword is null)
-            return this;
-        var copy = Clone();
-        copy.Pdf.Password = "";
-        copy.Pdf.ProtectedPassword = null;
-        copy.Pdf.PasswordLeftOut = mark;
-        return copy;
-    }
 
     /// <summary>Deep copy, used by editors so changes can be cancelled.</summary>
     public Preset Clone() => new()
@@ -141,7 +136,7 @@ public sealed class Preset
         TargetFormat = TargetFormat,
         Image = Image.Clone(),
         Pdf = Pdf.Clone(),
-        Document = Document.Clone(),
+        Removed = Removed,
         Output = Output.Clone(),
         Kind = Kind,
     };
@@ -153,63 +148,7 @@ public sealed class ImageOptions
     /// <summary>JPEG quality 1-100.</summary>
     public int Quality { get; set; } = 90;
 
-    /// <summary>Keep EXIF / XMP / ICC metadata.</summary>
-    public bool KeepMetadata { get; set; } = true;
-
     public ImageOptions Clone() => (ImageOptions)MemberwiseClone();
-}
-
-/// <summary>Page size used when images are placed into a PDF.</summary>
-public enum PdfPageSize
-{
-    /// <summary>Each page has the size of its image.</summary>
-    FitImage,
-    A4,
-    Letter,
-}
-
-/// <summary>
-/// How hard a PDF → PDF conversion shrinks the file: pictures are scaled down to the level's resolution and saved as
-/// JPEG at its quality, the rest is compressed losslessly. Text, fonts and drawings stay as they are.
-/// </summary>
-public enum PdfCompression
-{
-    /// <summary>Pages are copied as they are.</summary>
-    None,
-    /// <summary>Smallest: pictures at 72 dpi (reading on screen).</summary>
-    Screen,
-    /// <summary>Balanced: pictures at 150 dpi (e-mail, uploads).</summary>
-    Ebook,
-    /// <summary>High quality: pictures at 300 dpi (printing).</summary>
-    Print,
-}
-
-/// <summary>A lossless turn applied to every page of a PDF.</summary>
-public enum PdfRotation
-{
-    None,
-    Left90,
-    Right90,
-    Rotate180,
-}
-
-/// <summary>The paper "Pages per sheet" puts the pages on (<see cref="PdfOptions.PagesPerSheet"/>).</summary>
-public enum PdfSheetPaper
-{
-    A4,
-    Letter,
-    A3,
-    /// <summary>The size of the first page.</summary>
-    SameAsFirstPage,
-}
-
-/// <summary>Which way a sheet of "Pages per sheet" stands.</summary>
-public enum PdfSheetOrientation
-{
-    /// <summary>Whichever fits the first page larger.</summary>
-    Auto,
-    Portrait,
-    Landscape,
 }
 
 /// <summary>How a PDF becomes a Word document (<see cref="PdfOptions.WordLayout"/>).</summary>
@@ -221,128 +160,11 @@ public enum PdfWordLayout
     Flowing,
 }
 
-/// <summary>The order the pages fill a sheet of "Pages per sheet" in.</summary>
-public enum PdfSheetOrder
-{
-    /// <summary>Left to right, then the next row.</summary>
-    AcrossFirst,
-    /// <summary>Top to bottom, then the next column.</summary>
-    DownFirst,
-}
-
 /// <summary>PDF related options.</summary>
-public sealed class PdfOptions
+public sealed class PdfOptions : IJsonOnDeserialized
 {
     /// <summary>Combine all dropped files into one PDF instead of one PDF per file.</summary>
     public bool MergeIntoSingle { get; set; }
-
-    public PdfPageSize PageSize { get; set; } = PdfPageSize.FitImage;
-
-    /// <summary>Page margin in millimetres (ignored for <see cref="PdfPageSize.FitImage"/>).</summary>
-    public double MarginMm { get; set; }
-
-    /// <summary>Resolution used when PDF pages are rendered to images.</summary>
-    public int RenderDpi { get; set; } = 150;
-
-    /// <summary>Pages to process, e.g. <c>"1-3,5"</c>. Empty means all pages.</summary>
-    public string PageRange { get; set; } = "";
-
-    /// <summary>For PDF → PDF: write every page as its own file.</summary>
-    public bool SplitPages { get; set; }
-
-    /// <summary>For PDF → PDF: rotate every selected page without rendering it.</summary>
-    [JsonConverter(typeof(LenientEnumJsonConverter<PdfRotation>))]
-    public PdfRotation Rotation { get; set; }
-
-    /// <summary>
-    /// For PDF → PDF: put this many pages on each sheet ("Pages per sheet", N-up, #737), one of
-    /// <see cref="SheetLayouts"/>; 0 keeps one page per sheet.
-    /// </summary>
-    public int PagesPerSheet { get; set; }
-
-    /// <summary>The numbers of pages per sheet offered.</summary>
-    public static readonly IReadOnlyList<int> SheetLayouts = [2, 4, 6, 8, 9];
-
-    /// <summary>With <see cref="PagesPerSheet"/>: the paper.</summary>
-    [JsonConverter(typeof(LenientEnumJsonConverter<PdfSheetPaper>))]
-    public PdfSheetPaper SheetPaper { get; set; }
-
-    /// <summary>With <see cref="PagesPerSheet"/>: which way the sheet stands.</summary>
-    [JsonConverter(typeof(LenientEnumJsonConverter<PdfSheetOrientation>))]
-    public PdfSheetOrientation SheetOrientation { get; set; }
-
-    /// <summary>With <see cref="PagesPerSheet"/>: the order the pages fill a sheet in.</summary>
-    [JsonConverter(typeof(LenientEnumJsonConverter<PdfSheetOrder>))]
-    public PdfSheetOrder SheetOrder { get; set; }
-
-    /// <summary>With <see cref="PagesPerSheet"/>: the space around the edge of each sheet, in millimetres.</summary>
-    public double SheetMarginMm { get; set; } = 10;
-
-    /// <summary>With <see cref="PagesPerSheet"/>: the space between the pages, in millimetres.</summary>
-    public double SheetGapMm { get; set; } = 5;
-
-    /// <summary>With <see cref="PagesPerSheet"/>: a thin line around each page.</summary>
-    public bool SheetBorders { get; set; }
-
-    /// <summary>True when PDF pages are put several to a sheet (<see cref="PagesPerSheet"/>).</summary>
-    [JsonIgnore]
-    public bool MakesSheets => PagesPerSheet > 1;
-
-    /// <summary>For PDF → image: stack the pages into one tall image instead of one image per page.</summary>
-    public bool CombinePages { get; set; }
-
-    /// <summary>
-    /// With <see cref="CombinePages"/>: cut the blank space above and below each page's content (a small margin stays),
-    /// so the pages follow each other without wide white gaps.
-    /// </summary>
-    public bool TrimPageMargins { get; set; }
-
-    /// <summary>
-    /// With <see cref="CombinePages"/>: when the stack is taller than the format stores (JPG 65,500 px, WebP 16,383 px),
-    /// write several images split between pages instead of scaling the stack down.
-    /// </summary>
-    public bool SplitTallImage { get; set; }
-
-    /// <summary>
-    /// For PDF → PDF: make the file smaller (also with a page range or one file per page). A level from a newer TsuFiles
-    /// reads as <see cref="PdfCompression.None"/>.
-    /// </summary>
-    [JsonConverter(typeof(LenientEnumJsonConverter<PdfCompression>))]
-    public PdfCompression Compression { get; set; }
-
-    /// <summary>
-    /// For PDF → PDF: drop the document information (title, author, dates, creator) and every XMP packet. Pages,
-    /// links, bookmarks and form fields stay as they are.
-    /// </summary>
-    public bool RemoveMetadata { get; set; }
-
-    /// <summary>Text written large and faint across every page of a PDF ("DRAFT", "CONFIDENTIAL"); empty for none.</summary>
-    public string Watermark { get; set; } = "";
-
-    /// <summary>"1 / 5" at the bottom of every page of a PDF.</summary>
-    public bool PageNumbers { get; set; }
-
-    /// <summary>
-    /// A password the PDF opens with (AES-256); empty for none. On Windows the preset file holds it encrypted for the
-    /// user (<see cref="ProtectedPassword"/>), never as text.
-    /// </summary>
-    public string Password { get; set; } = "";
-
-    /// <summary>
-    /// The <see cref="Password"/> as the preset file keeps it of TsuFiles up to 26.12.2602. In memory only when
-    /// it could not be decrypted (a file from another computer or user): kept as it is, with <see cref="PasswordLeftOut"/>.
-    /// </summary>
-    public string? ProtectedPassword { get; set; }
-
-    /// <summary>
-    /// The <see cref="Password"/> was left out of this copy (the one history keeps to convert failed files again): a
-    /// retry takes it from the preset again, and fails rather than write a PDF without it.
-    /// </summary>
-    public bool PasswordLeftOut { get; set; }
-
-    /// <summary>A PDF this preset writes gets a watermark, page numbers or a password (<see cref="Conversion.IPdfFinisher"/>).</summary>
-    [JsonIgnore]
-    public bool FinishesPdf => !string.IsNullOrWhiteSpace(Watermark) || PageNumbers || Password.Length > 0 || PasswordLeftOut;
 
     /// <summary>Formats text read from scans can go into (<see cref="Ocr"/>): those TsuFiles writes from a PDF's text itself.</summary>
     public static readonly IReadOnlyList<string> OcrTargets = ["pdf", "docx", "xlsx"];
@@ -383,14 +205,11 @@ public sealed class PdfOptions
     [JsonConverter(typeof(PdfWordLayoutJsonConverter))]
     public PdfWordLayout WordLayout { get; set; } = PdfWordLayout.Flowing;
 
+    /// <summary>As <see cref="Preset.Removed"/>, for the PDF options.</summary>
+    [JsonExtensionData]
+    public Dictionary<string, JsonElement>? Removed { get; set; }
+
+    void IJsonOnDeserialized.OnDeserialized() => Removed = RemovedOptions.OfPdf(Removed);
+
     public PdfOptions Clone() => (PdfOptions)MemberwiseClone();
-}
-
-/// <summary>Options for office documents.</summary>
-public sealed class DocumentOptions
-{
-    /// <summary>Export PDF/A (archival) when producing PDF from documents.</summary>
-    public bool PdfA { get; set; }
-
-    public DocumentOptions Clone() => (DocumentOptions)MemberwiseClone();
 }

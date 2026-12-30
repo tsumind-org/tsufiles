@@ -1,6 +1,5 @@
-// Builds PDFs from images, splits / extracts PDF pages, merges PDFs, makes PDFs smaller (PDFsharp, MIT; the
-// compression itself is in PdfCompressor) and removes their metadata.
-// It also finishes every PDF a job writes with a watermark, page numbers or a password (PdfFinishing).
+// Builds PDFs from images and merges PDFs (PDFsharp, MIT). It also opens PDFs for the other PDF code: damaged files
+// get one mended try (PdfRepair), locked ones the message about the password.
 
 using System.Runtime.ExceptionServices;
 using ImageMagick;
@@ -14,11 +13,10 @@ using TsuFiles.Engines.Magick;
 
 namespace TsuFiles.Engines.Pdf;
 
-/// <summary>Image → PDF, PDF → PDF (split / page range / compression) and PDF merging.</summary>
-public sealed class PdfSharpConverter : IConverter, IPdfMerger, IPdfFinisher
+/// <summary>Image → PDF, PDF → PDF (a checked copy) and PDF merging.</summary>
+public sealed class PdfSharpConverter : IConverter, IPdfMerger
 {
     private const double PointsPerInch = 72.0;
-    private const double MillimetresPerInch = 25.4;
 
     public string Id => "pdfsharp";
     public string DisplayName => "PDFsharp";
@@ -33,16 +31,7 @@ public sealed class PdfSharpConverter : IConverter, IPdfMerger, IPdfFinisher
     public EngineStatus GetStatus() => EngineStatus.Available(version: EngineVersions.Library("PDFsharp", typeof(PdfDocument)));
 
     public Task<IReadOnlyList<string>> ConvertAsync(ConversionStep step, IProgress<double>? progress, CancellationToken cancellationToken) =>
-        step.From != "pdf" ? Task.Run(() => ImageToPdf(step, progress, cancellationToken), cancellationToken)
-        : step.Preset.Pdf.MakesSheets ? Task.Run(() => Sheets(step, progress, cancellationToken), cancellationToken)
-        : step.Preset.Pdf is { Compression: PdfCompression.None, RemoveMetadata: true, SplitPages: false, PageRange: "" }
-            ? Task.Run(() => WithoutMetadata(step, progress, cancellationToken), cancellationToken)
-        : step.Preset.Pdf.Compression == PdfCompression.None ? Task.Run(() => SplitOrExtract(step, progress, cancellationToken), cancellationToken)
-        : Task.Run(() => Compress(step, progress, cancellationToken), cancellationToken);
-
-    /// <summary>Watermark, page numbers and password (PdfFinishing).</summary>
-    public Task FinishAsync(string path, PdfOptions options, CancellationToken cancellationToken) =>
-        Task.Run(() => PdfFinishing.Finish(path, options, cancellationToken), cancellationToken);
+        Task.Run(() => step.From == "pdf" ? Copy(step, progress, cancellationToken) : ImageToPdf(step, progress, cancellationToken), cancellationToken);
 
     public Task MergeAsync(IReadOnlyList<string> inputPaths, string outputPath, CancellationToken cancellationToken) =>
         Task.Run(() => Merge(inputPaths, outputPath, cancellationToken), cancellationToken);
@@ -64,11 +53,10 @@ public sealed class PdfSharpConverter : IConverter, IPdfMerger, IPdfFinisher
         output.Save(outputPath);
     }
 
-    /// <summary>Places every frame of an image (TIFF pages, ...) on its own PDF page.</summary>
+    /// <summary>Places every frame of an image (TIFF pages, ...) on a PDF page of its own size.</summary>
     private static IReadOnlyList<string> ImageToPdf(ConversionStep step, IProgress<double>? progress, CancellationToken ct)
     {
         var options = step.Preset.Image;
-        var pdfOptions = step.Preset.Pdf;
         using var frames = ImageReader.Read(step.InputPath, step.From);
 
         using var document = new PdfDocument();
@@ -85,21 +73,10 @@ public sealed class PdfSharpConverter : IConverter, IPdfMerger, IPdfFinisher
             var imageWidthPt = frame.Width / dpi * PointsPerInch;
             var imageHeightPt = frame.Height / dpi * PointsPerInch;
             var page = document.AddPage();
-            var (pageWidth, pageHeight) = PageSize(pdfOptions.PageSize, imageWidthPt > imageHeightPt);
-            if (pdfOptions.PageSize == PdfPageSize.FitImage)
-                (pageWidth, pageHeight) = (imageWidthPt, imageHeightPt);
-            page.Width = XUnit.FromPoint(pageWidth);
-            page.Height = XUnit.FromPoint(pageHeight);
+            page.Width = XUnit.FromPoint(imageWidthPt);
+            page.Height = XUnit.FromPoint(imageHeightPt);
 
-            // Fit the image inside the page margins, keeping its aspect ratio, centred.
-            var margin = pdfOptions.PageSize == PdfPageSize.FitImage ? 0 : pdfOptions.MarginMm / MillimetresPerInch * PointsPerInch;
-            var boxWidth = pageWidth - 2 * margin;
-            var boxHeight = pageHeight - 2 * margin;
-            var scale = Math.Min(boxWidth / imageWidthPt, boxHeight / imageHeightPt);
-            var drawWidth = imageWidthPt * scale;
-            var drawHeight = imageHeightPt * scale;
-
-            var box = new XRect(margin + (boxWidth - drawWidth) / 2, margin + (boxHeight - drawHeight) / 2, drawWidth, drawHeight);
+            var box = new XRect(0, 0, imageWidthPt, imageHeightPt);
             if (CmykPictures.Keeps(frame))
             {
                 // Print work keeps its colours: CMYK (and its profile) in the PDF too (#1027).
@@ -123,216 +100,33 @@ public sealed class PdfSharpConverter : IConverter, IPdfMerger, IPdfFinisher
         return [path];
     }
 
-    /// <summary>"Pages per sheet" (PdfSheets): the pages of the range, several to a sheet, in one new PDF.</summary>
-    private static IReadOnlyList<string> Sheets(ConversionStep step, IProgress<double>? progress, CancellationToken ct)
-    {
-        var output = step.Output.Allocate("pdf");
-        if (output is null)
-            return [];
-        PdfSheets.Write(step.InputPath, output, step.Preset.Pdf, progress, ct);
-        return [output];
-    }
-
     /// <summary>
-    /// "Remove metadata": the whole PDF, opened for changes so links, bookmarks and form fields stay, without its
-    /// document information (title, author, subject, keywords, creator, dates) and XMP packets.
+    /// PDF → PDF: the file as it is, with its bookmarks, links and form fields. It is opened first, so a damaged or
+    /// locked file fails instead of being copied.
     /// </summary>
-    private static IReadOnlyList<string> WithoutMetadata(ConversionStep step, IProgress<double>? progress, CancellationToken ct)
+    private static IReadOnlyList<string> Copy(ConversionStep step, IProgress<double>? progress, CancellationToken ct)
     {
-        using var document = OpenForChanges(step.InputPath, ct);
+        using (Open(step.InputPath, PdfDocumentOpenMode.Import, ct))
+        {
+        }
         ct.ThrowIfCancellationRequested();
-        StripMetadata(document);
-        progress?.Report(0.5);
         var output = step.Output.Allocate("pdf");
         if (output is null)
             return [];
-        document.Save(output);
+        CopyWritable(step.InputPath, output);
+        progress?.Report(1);
         return [output];
-    }
-
-    /// <summary>
-    /// Drops the document information and every XMP packet (document, pages, pictures, forms) and the private data of
-    /// the apps that made the file. PDFsharp writes a new XMP packet with only its own name and the save date.
-    /// </summary>
-    internal static void StripMetadata(PdfDocument document)
-    {
-        foreach (var key in document.Info.Elements.Keys.ToList())
-            document.Info.Elements.Remove(key);
-        document.Internals.Catalog.Elements.Remove("/Metadata");
-        document.Internals.Catalog.Elements.Remove("/PieceInfo");
-        foreach (var page in document.Pages)
-            page.Elements.Remove("/PieceInfo");
-        foreach (var item in document.Internals.GetAllObjects())
-        {
-            if (item is PdfDictionary dictionary && dictionary.Elements.ContainsKey("/Metadata"))
-                dictionary.Elements.Remove("/Metadata");
-        }
-    }
-
-    /// <summary>PDF → PDF: split into single pages, extract a range, or rotate the complete document in place.</summary>
-    private static IReadOnlyList<string> SplitOrExtract(ConversionStep step, IProgress<double>? progress, CancellationToken ct)
-    {
-        using var source = Open(step.InputPath, PdfDocumentOpenMode.Import, ct);
-        var pages = PageRange.Parse(step.Preset.Pdf.PageRange, source.PageCount);
-        var written = new List<string>();
-
-        if (step.Preset.Pdf.SplitPages)
-        {
-            for (var i = 0; i < pages.Count; i++)
-            {
-                ct.ThrowIfCancellationRequested();
-                using var single = new PdfDocument();
-                Rotate(single.AddPage(source.Pages[pages[i]]), step.Preset.Pdf.Rotation);
-                var path = step.Output.Allocate("pdf", $"_p{pages[i] + 1}");
-                if (path is null)
-                    continue;
-                single.Save(path);
-                written.Add(path);
-                progress?.Report((i + 1.0) / pages.Count);
-            }
-            return written;
-        }
-
-        if (pages.SequenceEqual(Enumerable.Range(0, source.PageCount)))
-        {
-            var complete = step.Output.Allocate("pdf");
-            if (complete is null)
-                return [];
-            ct.ThrowIfCancellationRequested();
-            var degrees = RotationDegrees(step.Preset.Pdf.Rotation);
-            if (degrees == 0)
-                CopyWritable(step.InputPath, complete);
-            else
-                PdfPageTools.RotateAll(step.InputPath, complete, degrees, ct);
-            progress?.Report(1);
-            return [complete];
-        }
-
-        using var extract = new PdfDocument();
-        foreach (var index in pages)
-            Rotate(extract.AddPage(source.Pages[index]), step.Preset.Pdf.Rotation);
-        var output = step.Output.Allocate("pdf");
-        if (output is null)
-            return [];
-        extract.Save(output);
-        return [output];
-    }
-
-    private static void Rotate(PdfPage page, PdfRotation rotation)
-    {
-        var degrees = RotationDegrees(rotation);
-        if (degrees != 0)
-            page.Rotate = ((page.Rotate + degrees) % 360 + 360) % 360;
-    }
-
-    private static int RotationDegrees(PdfRotation rotation) =>
-        rotation switch
-        {
-            PdfRotation.Left90 => -90,
-            PdfRotation.Right90 => 90,
-            PdfRotation.Rotate180 => 180,
-            _ => 0,
-        };
-
-    /// <summary>
-    /// PDF → a smaller PDF (<see cref="PdfOptions.Compression"/>), also with a page range or one file per page: the whole
-    /// file keeps everything (bookmarks, form fields, links, metadata) and is compressed as it is; selected pages are
-    /// copied into new PDFs first, as without compression. When the compressed result is not smaller than the pages as
-    /// they were, those are written unchanged and the file gets a notice.
-    /// </summary>
-    private static IReadOnlyList<string> Compress(ConversionStep step, IProgress<double>? progress, CancellationToken ct)
-    {
-        var options = step.Preset.Pdf;
-        var scratch = Path.Combine(step.WorkDirectory, "compress-" + Guid.NewGuid().ToString("N")[..8]);
-        Directory.CreateDirectory(scratch);
-
-        // The PDFs to compress: the file itself, or its selected pages copied into new PDFs.
-        var parts = new List<(string Plain, string? Suffix)>();
-        using (var source = Open(step.InputPath, PdfDocumentOpenMode.Import, ct))
-        {
-            var pages = PageRange.Parse(options.PageRange, source.PageCount);
-            if (options.SplitPages)
-            {
-                foreach (var index in pages)
-                {
-                    using var single = new PdfDocument();
-                    Rotate(single.AddPage(source.Pages[index]), options.Rotation);
-                    var path = Path.Combine(scratch, $"page-{index + 1}.pdf");
-                    single.Save(path);
-                    parts.Add((path, $"_p{index + 1}"));
-                }
-            }
-            else if (pages.SequenceEqual(Enumerable.Range(0, source.PageCount)))
-            {
-                if (options.Rotation == PdfRotation.None)
-                {
-                    parts.Add((step.InputPath, null));
-                }
-                else
-                {
-                    var path = Path.Combine(scratch, "rotated.pdf");
-                    PdfPageTools.RotateAll(step.InputPath, path, RotationDegrees(options.Rotation), ct);
-                    parts.Add((path, null));
-                }
-            }
-            else
-            {
-                using var extract = new PdfDocument();
-                foreach (var index in pages)
-                    Rotate(extract.AddPage(source.Pages[index]), options.Rotation);
-                var path = Path.Combine(scratch, "pages.pdf");
-                extract.Save(path);
-                parts.Add((path, null));
-            }
-        }
-
-        var written = new List<string>();
-        var anySmaller = false;
-        for (var i = 0; i < parts.Count; i++)
-        {
-            ct.ThrowIfCancellationRequested();
-            var output = step.Output.Allocate("pdf", parts[i].Suffix);
-            if (output is null)
-                continue;
-            anySmaller |= CompressFile(parts[i].Plain, output, step.Preset, scratch, ct);
-            written.Add(output);
-            progress?.Report((i + 1.0) / parts.Count);
-        }
-        if (written.Count > 0 && !anySmaller)
-            step.Notice?.Invoke("notice.pdf_not_smaller");
-        return written;
-    }
-
-    /// <summary>Writes the smaller of <paramref name="plain"/> and its compressed version to <paramref name="output"/>.</summary>
-    /// <returns>True when the compressed version was smaller.</returns>
-    private static bool CompressFile(string plain, string output, Preset preset, string scratch, CancellationToken ct)
-    {
-        var compressed = Path.Combine(scratch, Guid.NewGuid().ToString("N")[..8] + "-tsufiles.pdf");
-        using (var document = OpenForChanges(plain, ct))
-        {
-            PdfCompressor.Compress(document, preset.Pdf.Compression, preset.Image.KeepMetadata, ct);
-            document.Save(compressed);
-        }
-
-        var original = new FileInfo(plain).Length;
-        if (new FileInfo(compressed).Length < original)
-        {
-            CopyWritable(compressed, output);
-            return true;
-        }
-        CopyWritable(plain, output);
-        return false;
     }
 
     /// <summary>
     /// Opens a PDF to change it. One locked only against changes (it opens without a password) has its pages copied
-    /// into a new PDF instead, as when pages are split or extracted: bookmarks and form fields stay behind then.
+    /// into a new PDF instead: bookmarks and form fields stay behind then.
     /// </summary>
     internal static PdfDocument OpenForChanges(string path, CancellationToken cancellationToken = default)
     {
         try
         {
-            return OpenTolerant(path, PdfDocumentOpenMode.Modify, cancellationToken, out _);
+            return OpenTolerant(path, PdfDocumentOpenMode.Modify, cancellationToken);
         }
         catch (PdfReaderException ex) when (ex.Message.Contains("owner password", StringComparison.OrdinalIgnoreCase))
         {
@@ -358,12 +152,9 @@ public sealed class PdfSharpConverter : IConverter, IPdfMerger, IPdfFinisher
     /// <summary>
     /// Opens a PDF. A file PDFsharp reads is opened as it is; one it refuses gets one mended try (<see cref="PdfRepair"/>,
     /// issue #1175), and when that does not help either the original error is thrown. The file on disk is never changed.
-    /// <paramref name="mended"/> is the mended file when that was needed (else null), for code that reads the file a
-    /// second time (PDFsharp's XPdfForm) and must read the mended bytes, not the file.
     /// </summary>
-    private static PdfDocument OpenTolerant(string path, PdfDocumentOpenMode mode, CancellationToken cancellationToken, out byte[]? mended)
+    private static PdfDocument OpenTolerant(string path, PdfDocumentOpenMode mode, CancellationToken cancellationToken)
     {
-        mended = null;
         try
         {
             return PdfSharpGuard.Open(path, mode, cancellationToken);
@@ -375,9 +166,7 @@ public sealed class PdfSharpConverter : IConverter, IPdfMerger, IPdfFinisher
                 throw;
             try
             {
-                var document = PdfSharpGuard.Open(repaired, mode, cancellationToken);
-                mended = repaired;
-                return document;
+                return PdfSharpGuard.Open(repaired, mode, cancellationToken);
             }
             catch (Exception second) when (second is not (OperationCanceledException or PdfTooDeepException))
             {
@@ -388,15 +177,11 @@ public sealed class PdfSharpConverter : IConverter, IPdfMerger, IPdfFinisher
     }
 
     /// <summary>Opens a PDF; a password-protected one fails with the message the other PDF conversions give.</summary>
-    internal static PdfDocument Open(string path, PdfDocumentOpenMode mode, CancellationToken cancellationToken = default) =>
-        Open(path, mode, out _, cancellationToken);
-
-    /// <summary>As above; <paramref name="mended"/> is the mended bytes of a file PDFsharp refused as it was, else null.</summary>
-    internal static PdfDocument Open(string path, PdfDocumentOpenMode mode, out byte[]? mended, CancellationToken cancellationToken = default)
+    internal static PdfDocument Open(string path, PdfDocumentOpenMode mode, CancellationToken cancellationToken = default)
     {
         try
         {
-            return OpenTolerant(path, mode, cancellationToken, out mended);
+            return OpenTolerant(path, mode, cancellationToken);
         }
         catch (PdfReaderException ex) when (ex.Message.Contains("password", StringComparison.OrdinalIgnoreCase))
         {
@@ -428,14 +213,4 @@ public sealed class PdfSharpConverter : IConverter, IPdfMerger, IPdfFinisher
 
     /// <summary>A JPEG source goes into the PDF as JPEG again, at the preset's quality but never below 85.</summary>
     private static uint JpegQuality(ImageOptions options) => (uint)Math.Clamp(Math.Max(options.Quality, 85), 1, 100);
-
-    private static (double Width, double Height) PageSize(PdfPageSize size, bool landscape)
-    {
-        var (w, h) = size switch
-        {
-            PdfPageSize.Letter => (612.0, 792.0),
-            _ => (595.28, 841.89), // A4
-        };
-        return landscape ? (h, w) : (w, h);
-    }
 }

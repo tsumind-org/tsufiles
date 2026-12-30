@@ -546,17 +546,17 @@ public class PdfMergeStructureTests(EngineFixture fx) : IClassFixture<EngineFixt
     }
 
     [Fact]
-    public async Task Merge_job_keeps_structure_through_watermark_page_numbers_and_password()
+    public async Task Merge_job_keeps_structure()
     {
         var folder = fx.NewFolder();
         var job = await fx.ConvertAsync([Make(folder, "a"), Make(folder, "b", 1, true)], new Preset
         {
             TargetFormat = "pdf",
-            Pdf = { MergeIntoSingle = true, Watermark = "DRAFT", PageNumbers = true, Password = "merge-test" },
+            Pdf = { MergeIntoSingle = true },
         });
         Assert.True(job.State == JobState.Completed, string.Join("; ", job.Files.Select(f => $"{f.ErrorKey} {f.ErrorDetail}")));
         var path = Assert.Single(job.Outputs);
-        using (var document = PdfReader.Open(path, "merge-test", PdfDocumentOpenMode.Import))
+        using (var document = PdfReader.Open(path, PdfDocumentOpenMode.Import))
         {
             AssertBookmarks(document);
             AssertForms(document);
@@ -564,7 +564,7 @@ public class PdfMergeStructureTests(EngineFixture fx) : IClassFixture<EngineFixt
             AssertDefaults(document);
             Assert.True(Assert.IsType<PdfBoolean>(D(document.Internals.Catalog.Elements["/AcroForm"]).Elements["/NeedAppearances"]).Value);
         }
-        ChangeIndependently(path, "merge-test");
+        ChangeIndependently(path);
     }
 
     [Fact]

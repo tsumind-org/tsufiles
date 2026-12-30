@@ -7,7 +7,7 @@ namespace TsuFiles.Engines.Tests;
 public class DocumentFontsTests
 {
     [Fact]
-    public void Finds_fonts_used_by_ooxml_and_hwpx_but_not_embedded_or_theme_placeholders()
+    public void Finds_fonts_used_by_word_and_excel_files_but_not_embedded_or_theme_placeholders()
     {
         var path = Package(new Dictionary<string, string>
         {
@@ -15,12 +15,10 @@ public class DocumentFontsTests
             ["word/fontTable.xml"] = "<root><font name=\"Embedded Face\"><embedRegular/></font></root>",
             ["word/styles.xml"] = "<root><rFonts ascii=\"Embedded Face\"/></root>",
             ["xl/styles.xml"] = "<root><font><name val=\"Sheet Face\"/></font></root>",
-            ["ppt/slides/slide1.xml"] = "<root><latin typeface=\"Slide Face\"/><ea typeface=\"\"/></root>",
-            ["Contents/header.xml"] = "<root><font face=\"HWPX Face\"/></root>",
         });
         try
         {
-            Assert.Equal(["Absent Serif", "Calibri", "HWPX Face", "Sheet Face", "Slide Face"], DocumentFonts.Referenced(path));
+            Assert.Equal(["Absent Serif", "Calibri", "Sheet Face"], DocumentFonts.Referenced(path));
         }
         finally { File.Delete(path); }
     }
@@ -62,12 +60,10 @@ public class DocumentFontsTests
             ["word/comments.xml"] = "<root><rFonts ascii=\"Unrelated Word Face\"/></root>",
             ["xl/styles.xml"] = "<root><font><name val=\"Real Sheet Face\"/></font></root>",
             ["xl/worksheets/sheet1.xml"] = "<root><font><name val=\"Unrelated Sheet Face\"/></font></root>",
-            ["ppt/slideLayouts/slideLayout1.xml"] = "<root><latin typeface=\"Real Slide Face\"/></root>",
-            ["ppt/media/image1.xml"] = "<root><latin typeface=\"Unrelated Slide Face\"/></root>",
         });
         try
         {
-            Assert.Equal(["Real Sheet Face", "Real Slide Face", "Real Word Face"], DocumentFonts.Missing(path, _ => false));
+            Assert.Equal(["Real Sheet Face", "Real Word Face"], DocumentFonts.Missing(path, _ => false));
         }
         finally { File.Delete(path); }
     }
@@ -94,7 +90,7 @@ public class DocumentFontsTests
 
     private static string Package(IReadOnlyDictionary<string, string> entries)
     {
-        var path = Path.Combine(Path.GetTempPath(), $"tsufiles-document-fonts-{Guid.NewGuid():N}.zip");
+        var path = Path.Combine(Path.GetTempPath(), $"tsufiles-document-fonts-{Guid.NewGuid():N}.docx");
         using var zip = ZipFile.Open(path, ZipArchiveMode.Create);
         foreach (var (name, xml) in entries)
         {

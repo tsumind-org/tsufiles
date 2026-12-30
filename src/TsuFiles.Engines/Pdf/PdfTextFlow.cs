@@ -86,7 +86,7 @@ internal static class PdfTextFlow
 
     private static void Mark(PdfDocument document, PdfPage page, PdfDictionary font)
     {
-        var contents = PdfCompressor.Resolve(page.Elements["/Contents"]) switch
+        var contents = PdfObjects.Resolve(page.Elements["/Contents"]) switch
         {
             PdfDictionary { Stream: not null } single => [page.Elements["/Contents"]!],
             PdfArray parts => parts.Elements.ToList(),
@@ -94,7 +94,7 @@ internal static class PdfTextFlow
         };
         if (contents is null || OwnResources(document, page) is not { } resources)
             return; // an empty page or one PDFsharp reads oddly: no lines to find
-        if (PdfCompressor.Resolve(resources.Elements["/Font"]) is not PdfDictionary fonts)
+        if (PdfObjects.Resolve(resources.Elements["/Font"]) is not PdfDictionary fonts)
         {
             fonts = new PdfDictionary(document);
             resources.Elements["/Font"] = fonts;
@@ -128,22 +128,22 @@ internal static class PdfTextFlow
     /// <summary>The page's own resources: inherited ones are copied onto the page, so other pages don't share the change.</summary>
     private static PdfDictionary? OwnResources(PdfDocument document, PdfPage page)
     {
-        if (PdfCompressor.Resolve(page.Elements["/Resources"]) is PdfDictionary own)
+        if (PdfObjects.Resolve(page.Elements["/Resources"]) is PdfDictionary own)
             return own;
-        PdfDictionary? node = PdfCompressor.Resolve(page.Elements["/Parent"]) as PdfDictionary;
+        PdfDictionary? node = PdfObjects.Resolve(page.Elements["/Parent"]) as PdfDictionary;
         for (var depth = 0; node is not null && depth < 64; depth++)
         {
-            if (PdfCompressor.Resolve(node.Elements["/Resources"]) is PdfDictionary inherited)
+            if (PdfObjects.Resolve(node.Elements["/Resources"]) is PdfDictionary inherited)
             {
                 var copy = new PdfDictionary(document);
                 foreach (var key in inherited.Elements.Keys)
-                    copy.Elements[key] = key == "/Font" && PdfCompressor.Resolve(inherited.Elements[key]) is PdfDictionary f
+                    copy.Elements[key] = key == "/Font" && PdfObjects.Resolve(inherited.Elements[key]) is PdfDictionary f
                         ? f.Clone()
                         : inherited.Elements[key];
                 page.Elements["/Resources"] = copy;
                 return copy;
             }
-            node = PdfCompressor.Resolve(node.Elements["/Parent"]) as PdfDictionary;
+            node = PdfObjects.Resolve(node.Elements["/Parent"]) as PdfDictionary;
         }
         return null;
     }

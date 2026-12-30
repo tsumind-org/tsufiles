@@ -26,13 +26,18 @@ public class DocumentEngineTests(EngineFixture fx) : IClassFixture<EngineFixture
         Assert.SkipUnless(status.IsAvailable, $"{id} not available ({status.ReasonKey})");
     }
 
+    /// <summary>The order breaks ties between routes: moving a line in EngineRegistry changes which engine converts a file.</summary>
+    [Fact]
+    public void Engines_are_registered_in_the_order_that_breaks_ties() =>
+        Assert.Equal(["pdfsharp", "rhwp", "spreadsheet", "docx-writer", "libreoffice", "pdf-tables", "tesseract", "msoffice"],
+            fx.Converters.Select(c => c.Id));
+
     [Theory]
-    [InlineData("docx", "pdf", false, "pdf:writer_pdf_Export")]
-    [InlineData("xlsx", "pdf", false, "pdf:calc_pdf_Export")]
-    [InlineData("docx", "pdf", true, "pdf:writer_pdf_Export:{\"SelectPdfVersion\":{\"type\":\"long\",\"value\":\"2\"}}")]
-    [InlineData("doc", "docx", false, "docx:MS Word 2007 XML")]
-    public void LibreOffice_filter_names(string from, string to, bool pdfA, string expected) =>
-        Assert.Equal(expected, LibreOfficeConverter.FilterFor(from, to, pdfA));
+    [InlineData("docx", "pdf", "pdf:writer_pdf_Export")]
+    [InlineData("xlsx", "pdf", "pdf:calc_pdf_Export")]
+    [InlineData("doc", "docx", "docx:MS Word 2007 XML")]
+    public void LibreOffice_filter_names(string from, string to, string expected) =>
+        Assert.Equal(expected, LibreOfficeConverter.FilterFor(from, to));
 
     [Fact]
     public async Task Word_to_pdf()

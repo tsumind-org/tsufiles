@@ -273,9 +273,8 @@ public sealed class TesseractConverter : IConverter, IScanDetector
     {
         var bytes = await File.ReadAllBytesAsync(step.InputPath, cancellationToken);
         var hasText = PagesWithText(step.InputPath);
-        var pages = PageRange.Parse(step.Preset.Pdf.PageRange, hasText.Count);
-        var scans = pages.Where(p => !hasText[p]).ToList();
-        if (scans.Count == 0 && pages.Count == hasText.Count)
+        var scans = Enumerable.Range(0, hasText.Count).Where(p => !hasText[p]).ToList();
+        if (scans.Count == 0)
         {
             step.Notice?.Invoke("notice.ocr_has_text");
             File.Copy(step.InputPath, output, overwrite: true);
@@ -335,20 +334,16 @@ public sealed class TesseractConverter : IConverter, IScanDetector
         }
         await Task.WhenAll(runs);
 
-        // A new document: the pages and the document information come along (not when the preset removes metadata),
-        // bookmarks and form fields don't.
+        // A new document: the pages and the document information come along, bookmarks and form fields don't.
         using var result = new PdfDocument();
-        if (!step.Preset.Pdf.RemoveMetadata)
-        {
-            result.Info.Title = source.Info.Title;
-            result.Info.Author = source.Info.Author;
-            result.Info.Subject = source.Info.Subject;
-            result.Info.Keywords = source.Info.Keywords;
-        }
+        result.Info.Title = source.Info.Title;
+        result.Info.Author = source.Info.Author;
+        result.Info.Subject = source.Info.Subject;
+        result.Info.Keywords = source.Info.Keywords;
         var recognized = new List<PdfDocument>();
         try
         {
-            foreach (var page in pages)
+            for (var page = 0; page < source.PageCount; page++)
             {
                 if (hasText[page])
                 {

@@ -129,26 +129,6 @@ public class PdfRepairTests
     }
 
     [Fact]
-    public void Pages_per_sheet_takes_the_damaged_pdf()
-    {
-        var damaged = TempPdf();
-        var output = TempPdf();
-        try
-        {
-            File.WriteAllBytes(damaged, DamagedPdf());
-            PdfSheets.Write(damaged, output, new PdfOptions { PagesPerSheet = 2 }, null, TestContext.Current.CancellationToken);
-
-            using var sheets = PdfReader.Open(output, PdfDocumentOpenMode.Import);
-            Assert.Equal(1, sheets.PageCount);
-        }
-        finally
-        {
-            File.Delete(damaged);
-            File.Delete(output);
-        }
-    }
-
-    [Fact]
     public void A_healthy_file_stays_as_it_is_even_with_an_attached_pdf_that_has_a_lone_CR()
     {
         // an uncompressed attached PDF whose "stream" keyword is followed by a bare CR
@@ -191,28 +171,6 @@ public class PdfRepairTests
         finally
         {
             File.Delete(path);
-        }
-    }
-
-    [Fact]
-    public void Pages_per_sheet_reports_a_password_protected_pdf_as_the_other_pdf_tools_do()
-    {
-        var path = TempPdf();
-        var output = TempPdf();
-        try
-        {
-            WritePasswordProtectedPdf(path);
-
-            var error = Assert.Throws<InvalidOperationException>(() =>
-                PdfSheets.Write(path, output, new PdfOptions { PagesPerSheet = 2 }, null, TestContext.Current.CancellationToken));
-
-            Assert.Equal(PdfDocumentReader.PasswordProtected().Message, error.Message);
-            Assert.False(File.Exists(output));
-        }
-        finally
-        {
-            File.Delete(path);
-            File.Delete(output);
         }
     }
 
@@ -264,33 +222,5 @@ public class PdfRepairTests
 
         Assert.Null(PdfRepair.Repair(pdf, TestContext.Current.CancellationToken));
         Assert.Throws<OperationCanceledException>(() => PdfRepair.Repair(pdf, new CancellationToken(canceled: true)));
-    }
-
-    [Fact]
-    public void Open_hands_back_the_mended_bytes_only_for_a_file_PDFsharp_refused()
-    {
-        var damaged = TempPdf();
-        var healthy = TempPdf();
-        try
-        {
-            File.WriteAllBytes(damaged, DamagedPdf());
-            File.WriteAllBytes(healthy, Pdf(Catalog));
-
-            using (var document = PdfSharpConverter.Open(damaged, PdfDocumentOpenMode.Import, out var mended, TestContext.Current.CancellationToken))
-            {
-                Assert.NotNull(mended);
-                Assert.Equal(1, document.PageCount);
-            }
-            using (var document = PdfSharpConverter.Open(healthy, PdfDocumentOpenMode.Import, out var mended, TestContext.Current.CancellationToken))
-            {
-                Assert.Null(mended);
-                Assert.Equal(1, document.PageCount);
-            }
-        }
-        finally
-        {
-            File.Delete(damaged);
-            File.Delete(healthy);
-        }
     }
 }

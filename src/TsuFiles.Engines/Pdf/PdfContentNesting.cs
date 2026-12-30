@@ -18,13 +18,13 @@ internal static class PdfContentNesting
     public static void Check(PdfPage page)
     {
         using var content = new MemoryStream();
-        switch (PdfCompressor.Resolve(page.Elements["/Contents"]))
+        switch (PdfObjects.Resolve(page.Elements["/Contents"]))
         {
             case PdfDictionary { Stream: not null } stream:
                 content.Write(stream.Stream.UnfilteredValue);
                 break;
             case PdfArray parts:
-                foreach (var part in parts.Elements.Select(PdfCompressor.Resolve).OfType<PdfDictionary>())
+                foreach (var part in parts.Elements.Select(PdfObjects.Resolve).OfType<PdfDictionary>())
                 {
                     if (part.Stream is not null)
                     {

@@ -32,13 +32,11 @@ public class DefaultOutputTests
     public void A_preset_on_default_uses_the_default_subfolder_for_every_file()
     {
         var settings = new AppSettings { DefaultOutput = { Location = OutputLocation.Subfolder, SubfolderName = "converted" } };
-        // Left over from when the preset had its own subfolder: the default location doesn't offer it.
-        var preset = new Preset { TargetFormat = "png", Output = { SubfolderOnlyForSeveralFiles = true } };
+        var preset = new Preset { TargetFormat = "png" };
 
         var used = settings.WithDefaultOutput(preset);
 
         Assert.Equal(OutputLocation.Subfolder, used.Output.Location);
-        Assert.False(used.Output.SubfolderOnlyForSeveralFiles);
     }
 
     [Fact]

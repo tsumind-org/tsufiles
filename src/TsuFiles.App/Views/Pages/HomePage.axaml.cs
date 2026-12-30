@@ -270,8 +270,8 @@ public partial class HomePage : UserControl
     internal static bool IsRightToLeft => CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
 
     private static bool IsTextEntry(object? source) =>
-        source is TextBox or NumericUpDown or ColorPicker
-        || source is Visual visual && visual.GetVisualAncestors().Any(ancestor => ancestor is TextBox or NumericUpDown or ColorPicker);
+        source is TextBox or NumericUpDown
+        || source is Visual visual && visual.GetVisualAncestors().Any(ancestor => ancestor is TextBox or NumericUpDown);
 
     /// <summary>The queue card the point is over, or null.</summary>
     private int? IndexOfCardAt(Point point)

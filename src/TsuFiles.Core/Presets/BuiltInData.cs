@@ -8,18 +8,16 @@ namespace TsuFiles.Core.Presets;
 /// <summary>Built-in presets and profiles.</summary>
 public static class BuiltInData
 {
-    /// <summary>Special target format meaning "same format as the source file".</summary>
-    public const string SameAsSource = "*";
-
     /// <summary>The formats TsuFiles converts to (ADR-0014): Word, Excel and PDF.</summary>
     public static IReadOnlyList<string> Targets { get; } = ["docx", "xlsx", "pdf"];
 
     /// <summary>
     /// Whether TsuFiles still makes what <paramref name="preset"/> does (ADR-0014: Word, Excel or PDF). The history keeps
-    /// the presets of earlier versions, which also made pictures, videos or archives; those aren't run again.
+    /// the presets of earlier versions, which also made pictures, videos or archives; those aren't run again. Nor is one with an
+    /// option TsuFiles no longer has (<see cref="Preset.AsksForRemovedOptions"/>): the result would silently lack it.
     /// </summary>
     public static bool Offers(Preset preset) => preset.IsConversion
-        && Targets.Contains(preset.TargetFormat, StringComparer.OrdinalIgnoreCase);
+        && Targets.Contains(preset.TargetFormat, StringComparer.OrdinalIgnoreCase) && !preset.AsksForRemovedOptions;
 
     /// <summary>Creates the conversions: Word, Excel, PDF, one PDF of several files, and a PDF with recognized text.</summary>
     public static List<Preset> CreatePresets() =>

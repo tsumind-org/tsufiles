@@ -1142,14 +1142,16 @@ Nghiệm thu: build 0 cảnh báo; test Core, App, Cli xanh; `dotnet format`, i1
 - [x] (29/12) Phần 2: xoá video, âm thanh, phụ đề, công cụ Siêu dữ liệu, ghi HEIC; bỏ FFmpeg, ExifTool và job CI `metadata (linux-x64)`. Đọc HEIC giữ nguyên, có test mẫu.
       Cài đặt cũ có các engine này được dọn ở schema 92
 - [x] (30/12) Phần 3: xoá tệp nén, CAD, sách điện tử, đồ hoạ vector (SVG, DXF, PLT, tô nét) và nhận thư mục trên vòng chọn; bỏ gói ACadSharp,
-      Svg.Skia (mã định hình chữ chép từ Svg.Skia vẫn dùng cho số trang và chữ mờ, giữ ghi công). 7-Zip còn trong gói, chỉ để mở bộ cài Tesseract
+      Svg.Skia. 7-Zip còn trong gói, chỉ để mở bộ cài Tesseract
       Khoảng trống test chấp nhận tới phần 4: ảnh PSD/XCF nhiều lớp, RAW, JPEG XL, netpbm (các định dạng này bị bỏ hẳn ở phần 4)
 - [ ] Xoá engine CAD, bản đồ, sách, phụ đề, media, nén, email, chữ ký P7M, dữ liệu, metadata, vector cùng test, gói NuGet, FFmpeg và ExifTool
 - [x] (30/12) Phần 4a: xoá định dạng tài liệu ngoài phạm vi (văn bản thuần, Markdown, HTML, PowerPoint, OpenDocument, CSV, biến thể Office có macro và mẫu)
       cùng trình đọc, trình ghi và test; bỏ gói AngleSharp
 - [x] (30/12) Phần 4b: xoá chuyển ảnh sang ảnh, PDF sang ảnh, ghép ảnh và mọi định dạng ảnh ngoài JPG, PNG, TIFF, BMP, WEBP, HEIC, GIF
       (ICO, AVIF, JPEG XL, JPEG 2000, PSD, RAW, JPEG XR...) cùng tuỳ chọn, trình đọc, trình ghi và test
-- [ ] Phần 4c: xoá tuỳ chọn PDF không vòng chọn nào dùng (nén, xoay, nhiều trang một tờ, chữ mờ, số trang, mật khẩu, tách trang) cùng engine và test
+- [x] (30/12) Phần 4c: xoá tuỳ chọn PDF không vòng chọn nào dùng (nén, xoay, nhiều trang một tờ, chữ mờ, số trang, mật khẩu, tách trang, PDF/A)
+      cùng mã, test, tuỳ chọn dòng lệnh `--pages`; bỏ gói `Avalonia.Controls.ColorPicker` và tham chiếu trực tiếp `HarfBuzzSharp`.
+      Nợ sang TG8e: tuỳ chọn `ReplaceOriginal` không còn nơi nào bật, xoá cùng mã và test
 - [x] Trang Công cụ chuyển đổi chỉ còn LibreOffice và Tesseract, bỏ danh sách xếp thứ tự bộ xử lý
 - [ ] Đo trước và sau: dòng mã, kích thước gói, thời gian CI; bộ mẫu PDF, scan, Word, Excel cho kết quả không đổi
       Trước (main `ffeddcbf`): 190.273 dòng C# (Engines 70.005, test Engines 45.602); bản 26.12.2602 Setup 107,8 MB, Portable 119,2 MB;

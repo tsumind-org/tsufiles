@@ -85,7 +85,7 @@ public sealed partial class WatchFoldersPageViewModel : ObservableObject, IDispo
             return null;
         var folder = rule.Folder.Trim();
         var source = SampleFile(rule) ?? Path.Combine(folder, _loc["watch.sample_file"]);
-        var extension = TargetExtension(preset, source);
+        var extension = TargetExtension(preset);
         var applied = rule.Apply(preset);
         var output = OutputPathResolver.Resolve(applied.Output,
             new OutputPathResolver.Tokens(source, _loc.DisplayName(preset), 1, DateTime.Now), extension, _ => false) ?? "";
@@ -103,11 +103,8 @@ public sealed partial class WatchFoldersPageViewModel : ObservableObject, IDispo
 
     internal ILocalizer Localizer => _loc;
 
-    private static string TargetExtension(Preset preset, string source) => preset.TargetFormat switch
-    {
-        BuiltInData.SameAsSource => FormatRegistry.ExtensionOf(source),
-        var id => FormatRegistry.FindById(id)?.PrimaryExtension ?? id,
-    };
+    private static string TargetExtension(Preset preset) =>
+        FormatRegistry.FindById(preset.TargetFormat)?.PrimaryExtension ?? preset.TargetFormat;
 
     /// <summary>A file in the folder this rule would convert, for the preview; null when there is none (yet).</summary>
     private static string? SampleFile(WatchRule rule)

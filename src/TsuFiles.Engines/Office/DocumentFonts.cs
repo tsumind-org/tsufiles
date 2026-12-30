@@ -20,8 +20,7 @@ internal static class DocumentFonts
 
     private static readonly HashSet<string> PackageExtensions = new(StringComparer.OrdinalIgnoreCase)
     {
-        ".docx", ".docm", ".dotx", ".dotm", ".xlsx", ".xlsm", ".xltx", ".xltm",
-        ".pptx", ".pptm", ".potx", ".potm", ".ppsx", ".ppsm", ".hwpx", ".zip",
+        ".docx", ".xlsx",
     };
 
     // These names designate symbol glyph sets for bullets, not missing document typefaces.
@@ -95,17 +94,13 @@ internal static class DocumentFonts
                     case "rFonts":
                         AddAttributes(reader, result, "ascii", "hAnsi", "eastAsia", "cs");
                         break;
-                    // DrawingML fonts used by PowerPoint and by drawing/chart parts in every OOXML format.
+                    // DrawingML fonts used by drawing and chart parts.
                     case "latin" or "ea" or "cs":
                         Add(Attribute(reader, "typeface"), result);
                         break;
                     // SpreadsheetML: <font><name val="Aptos"/></font>.
                     case "name" when parent == "font":
                         Add(Attribute(reader, "val"), result);
-                        break;
-                    // HWPX header fonts: <hh:font face="맑은 고딕" .../>.
-                    case "font":
-                        Add(Attribute(reader, "face"), result);
                         break;
                 }
                 ancestors.Add(reader.LocalName);

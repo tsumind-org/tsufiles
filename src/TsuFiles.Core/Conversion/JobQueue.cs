@@ -217,19 +217,6 @@ public sealed partial class JobQueue : IAsyncDisposable
         }
     }
 
-    /// <summary>Applies the preset's PDF finishing (<see cref="PdfOptions.FinishesPdf"/>) to the PDFs among <paramref name="outputs"/>.</summary>
-    private async Task FinishPdfsAsync(Preset preset, IReadOnlyList<string> outputs, CancellationToken ct)
-    {
-        // A retry from history whose preset (and so its password) is gone: no PDF without the password it was meant to have.
-        // One encrypted for another computer or Windows user (a copied presets.json) is not there either.
-        if (preset.Pdf.PasswordLeftOut && preset.Pdf.Password.Length == 0)
-            throw new ConversionRefusedException(preset.Pdf.ProtectedPassword is null ? "error.pdf_password_gone" : "error.pdf_password_elsewhere");
-        if (!preset.Pdf.FinishesPdf || _catalog.All.OfType<IPdfFinisher>().FirstOrDefault() is not { } finisher)
-            return;
-        foreach (var pdf in outputs.Where(o => FormatRegistry.Detect(o)?.Id == "pdf"))
-            await finisher.FinishAsync(pdf, preset.Pdf, ct);
-    }
-
     /// <summary>Converts every file to PDF in the work directory, then merges them into one output.</summary>
     private async Task RunMergedAsync(ConversionJob job, RoutePlanner planner, string workDir)
     {
@@ -257,7 +244,7 @@ public sealed partial class JobQueue : IAsyncDisposable
             return;
 
         var first = job.Files[0];
-        var allocator = CreateFinalAllocator(job, first.SourcePath, 1, oneFile: true);
+        var allocator = CreateFinalAllocator(job, first.SourcePath, 1);
         var output = allocator.Allocate("pdf");
         if (output is null)
         {
@@ -268,8 +255,6 @@ public sealed partial class JobQueue : IAsyncDisposable
         try
         {
             await _pdfMerger!.MergeAsync(inputs, output, job.CancellationToken);
-            // Once for the merged PDF, so its pages are numbered through.
-            await FinishPdfsAsync(job.Preset, [output], job.CancellationToken);
         }
         catch
         {
@@ -361,9 +346,7 @@ public sealed partial class JobQueue : IAsyncDisposable
         if (IsEmptyFile(file.SourcePath))
             return Fail(file, "error.empty_file", null);
 
-        var target = !finalOutput ? "pdf"
-            : runWith.TargetFormat == BuiltInData.SameAsSource ? source.Id
-            : runWith.TargetFormat;
+        var target = finalOutput ? runWith.TargetFormat : "pdf";
 
         // "Recognize text": Tesseract writes a searchable PDF first, read on into DOCX, TXT, … from there. Also for the
         // PDFs that are merged into one.
@@ -484,24 +467,12 @@ public sealed partial class JobQueue : IAsyncDisposable
                 inputs = outputs;
             }
 
-            var copiedSource = finalOutput && runWith.Output.OnlyIfSmaller && inputs.Count == 1
-                && CopyIfNotSmaller(file.SourcePath, inputs[0]);
-            if (copiedSource)
-                file.NoticeKey = "notice.pdf_not_smaller";
-            // Watermark, page numbers, password: on every PDF this file became, from whichever engine.
-            if (finalOutput && runWith.TargetFormat == "pdf")
-                await FinishPdfsAsync(runWith, inputs, ct);
-
-            // One output, and nothing else handed out for it.
-            if (finalOutput && inputs.Count == 1 && final is { Handed: 1 })
-                inputs = [NextToSource(job, file, index, inputs[0], final)];
-
             // The source's dates and Mark of the Web are read now: "Replace the original" may send it to the Trash below.
             var dates = finalOutput && runWith.Output.KeepDates ? DatesOf(file.SourcePath) : null;
             // A file converted from one that came from the internet still did (Office's macro block, SmartScreen).
             var mark = finalOutput ? Platform.MarkOfTheWeb.Read(file.SourcePath) : null;
             if (finalOutput && inputs.Count == 1)
-                inputs = [ReplaceOriginal(job, file, source.Id, inputs[0], copiedSource)];
+                inputs = [ReplaceOriginal(job, file, source.Id, inputs[0])];
 
             // A name the engine took but wrote nothing to is free again.
             final?.Release(except: inputs);
@@ -560,19 +531,6 @@ public sealed partial class JobQueue : IAsyncDisposable
         }
     }
 
-    /// <summary>
-    /// Puts the source in place of <paramref name="output"/> when both have the same format and the output is not
-    /// smaller (<see cref="OutputRule.OnlyIfSmaller"/>). True when it did.
-    /// </summary>
-    private static bool CopyIfNotSmaller(string source, string output)
-    {
-        if (!string.Equals(FormatRegistry.Detect(source)?.Id, FormatRegistry.Detect(output)?.Id, StringComparison.Ordinal)
-            || !File.Exists(output) || new FileInfo(output).Length < new FileInfo(source).Length)
-            return false;
-        File.Copy(source, output, overwrite: true);
-        return true;
-    }
-
     private bool HasScans(IScanDetector detector, string path)
     {
         try
@@ -607,65 +565,8 @@ public sealed partial class JobQueue : IAsyncDisposable
             return new SemaphoreSlim(max, max);
         });
 
-    /// <param name="oneFile">The output is one file whatever happens (a merged PDF).</param>
-    private FinalAllocator CreateFinalAllocator(ConversionJob job, string sourcePath, int index, bool oneFile = false) =>
-        new(this, oneFile ? ForOneFile(job.Preset.Output) : job.Preset.Output,
-            new OutputPathResolver.Tokens(sourcePath, job.PresetDisplayName, index, job.CreatedAt));
-
-    /// <summary>
-    /// The rule for a single output file: with <see cref="OutputRule.SubfolderOnlyForSeveralFiles"/> it is saved next to
-    /// the source instead of in the subfolder.
-    /// </summary>
-    private static OutputRule ForOneFile(OutputRule rule)
-    {
-        if (!rule.SubfolderOnlyForSeveralFiles || rule.Location != OutputLocation.Subfolder)
-            return rule;
-        var single = rule.Clone();
-        single.Location = OutputLocation.SameFolder;
-        return single;
-    }
-
-    /// <summary>
-    /// With <see cref="OutputRule.SubfolderOnlyForSeveralFiles"/>: moves the one file a source became out of the
-    /// subfolder to the folder next to the source, keeping its name (the conflict policy applies there), and removes
-    /// the subfolder if that left it empty. A file that can't be moved (the policy skips an existing file, or the file
-    /// is in use) stays in the subfolder.
-    /// </summary>
-    private string NextToSource(ConversionJob job, FileResult file, int index, string output, FinalAllocator allocator)
-    {
-        var rule = ForOneFile(job.Preset.Output);
-        if (ReferenceEquals(rule, job.Preset.Output) || !File.Exists(output))
-            return output;
-        // The name was already made from the pattern and renames: it is kept as it is.
-        rule.FileNamePattern = Path.GetFileNameWithoutExtension(output);
-        rule.Renames = [];
-
-        lock (_reservedOutputs)
-        {
-            var tokens = new OutputPathResolver.Tokens(file.SourcePath, job.PresetDisplayName, index, job.CreatedAt);
-            var target = OutputPathResolver.Resolve(rule, tokens, Path.GetExtension(output),
-                p => !PathsEqual(p, output) && (File.Exists(p) || Directory.Exists(p) || _reservedOutputs.ContainsKey(p)));
-            if (target is null || PathsEqual(target, output))
-                return output;
-            try
-            {
-                // Over an existing file only when the policy says so: one that appeared since is never replaced.
-                File.Move(output, target, overwrite: rule.Conflict == ConflictPolicy.Overwrite);
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-            {
-                _log.LogWarning(ex, "Could not move {Output} next to its source", output);
-                return output;
-            }
-            allocator.Moved(output, target);
-            // Another file of this or a running job may still be written into the same subfolder: RemoveIfEmpty waits.
-            RemoveIfEmpty(Path.GetDirectoryName(output)!);
-            return target;
-        }
-
-        static bool PathsEqual(string a, string b) =>
-            string.Equals(Path.GetFullPath(a), Path.GetFullPath(b), Platform.FileSystemPaths.Comparison);
-    }
+    private FinalAllocator CreateFinalAllocator(ConversionJob job, string sourcePath, int index) =>
+        new(this, job.Preset.Output, new OutputPathResolver.Tokens(sourcePath, job.PresetDisplayName, index, job.CreatedAt));
 
     /// <summary>How many conversions hold an output path, and whether more than one ever did.</summary>
     private sealed class Reservation
@@ -699,9 +600,7 @@ public sealed partial class JobQueue : IAsyncDisposable
     /// there leaves the source alone; then the source goes to the Trash; then the result is renamed within the folder.
     /// Anything that stops it keeps the source, with a note saying why.
     /// </summary>
-    /// <param name="copiedSource">"Only if smaller" copied the source as the result: nothing changed, so the source stays
-    /// where it is and the copy goes.</param>
-    private string ReplaceOriginal(ConversionJob job, FileResult file, string sourceFormat, string output, bool copiedSource)
+    private string ReplaceOriginal(ConversionJob job, FileResult file, string sourceFormat, string output)
     {
         var source = file.SourcePath;
         if (!job.Preset.Output.ReplaceOriginal || job.Fetcher is not null || !File.Exists(output)
@@ -711,19 +610,6 @@ public sealed partial class JobQueue : IAsyncDisposable
         // The result takes the original's name: only the same extension, or another spelling of it (.jpeg / .jpg), replaces.
         if (!SameKindOfFile(Path.GetExtension(output), Path.GetExtension(source)))
             return output;
-        if (copiedSource)
-        {
-            try
-            {
-                File.Delete(output);
-                file.NoticeKey = "notice.original_unchanged";
-                return source;
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-            {
-                return output;
-            }
-        }
         if (_moveToTrash is null)
             return Kept(new Platform.TrashRefusal("trash.no_recycle_bin"), output);
 
@@ -949,9 +835,6 @@ public sealed partial class JobQueue : IAsyncDisposable
         /// </summary>
         private readonly List<(string Path, bool Own)> _allocated = [];
 
-        /// <summary>How many paths were handed out: an output and the picture folder that goes with it are two.</summary>
-        public int Handed => _allocated.Count;
-
         public string? Allocate(string extension, string? suffix = null)
         {
             // Reserve under a lock so two parallel files never pick the same name.
@@ -972,21 +855,6 @@ public sealed partial class JobQueue : IAsyncDisposable
                 }
                 // An empty extension asks for a folder (archive extraction): the converter creates it.
                 return path;
-            }
-        }
-
-        /// <summary>The one output was moved to <paramref name="to"/> (next to its source): its name goes with it.</summary>
-        public void Moved(string from, string to)
-        {
-            lock (queue._reservedOutputs)
-            {
-                var index = _allocated.FindIndex(a => string.Equals(a.Path, from, StringComparison.OrdinalIgnoreCase));
-                if (index < 0)
-                    return;
-                // Finished and in its place: nothing to undo there any more.
-                _allocated[index] = (to, false);
-                queue.Unreserve(from);
-                queue.Reserve(to);
             }
         }
 

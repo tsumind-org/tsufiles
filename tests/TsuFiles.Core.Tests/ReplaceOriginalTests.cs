@@ -10,7 +10,7 @@ namespace TsuFiles.Core.Tests;
 
 public class ReplaceOriginalTests
 {
-    private static readonly Preset Replacing = new() { TargetFormat = BuiltInData.SameAsSource, Output = { ReplaceOriginal = true } };
+    private static readonly Preset Replacing = new() { TargetFormat = "jpg", Output = { ReplaceOriginal = true } };
 
     /// <summary>Moves files into a folder, or refuses with <paramref name="refuse"/>.</summary>
     private sealed class FakeTrash(string folder, TrashRefusal? refuse = null)
@@ -142,7 +142,7 @@ public class ReplaceOriginalTests
         var source = dir.File("a.jpg");
         var trash = new FakeTrash(bin.Path);
 
-        await Run(trash, source, new Preset { TargetFormat = BuiltInData.SameAsSource });
+        await Run(trash, source, new Preset { TargetFormat = "jpg" });
 
         Assert.False(new OutputRule().ReplaceOriginal);
         Assert.Empty(trash.Moved);
@@ -176,7 +176,7 @@ public class ReplaceOriginalTests
         var trash = new FakeTrash(bin.Path);
         var preset = new Preset
         {
-            TargetFormat = BuiltInData.SameAsSource,
+            TargetFormat = "jpg",
             Output = { ReplaceOriginal = true, KeepDates = true, Location = OutputLocation.CustomFolder, CustomFolder = other.Path },
         };
 
@@ -197,7 +197,7 @@ public class ReplaceOriginalTests
         var source = dir.File("a.jpg");
         var preset = new Preset
         {
-            TargetFormat = BuiltInData.SameAsSource,
+            TargetFormat = "jpg",
             Output = { ReplaceOriginal = true, Location = OutputLocation.CustomFolder, CustomFolder = other.Path },
         };
 
@@ -229,25 +229,6 @@ public class ReplaceOriginalTests
 
         Assert.Equal([photo], trash.Moved);
         Assert.Equal([photo], replaced.Outputs);
-    }
-
-    [Fact]
-    public async Task Only_if_smaller_leaves_an_unchanged_original_alone()
-    {
-        using var dir = new TempDir();
-        using var bin = new TempDir();
-        var source = dir.File("a.jpg");
-        var trash = new FakeTrash(bin.Path);
-        var preset = new Preset { TargetFormat = BuiltInData.SameAsSource, Output = { ReplaceOriginal = true, OnlyIfSmaller = true } };
-
-        var job = await Run(trash, source, preset); // the fake result is larger than "x"
-
-        Assert.Empty(trash.Moved);
-        Assert.Equal([source], Directory.GetFiles(dir.Path)); // no copy beside it
-        Assert.Equal("x", File.ReadAllText(source));
-        Assert.Equal("notice.original_unchanged", job.Files[0].NoticeKey);
-        // The "result" is the user's own file: Undo must never send it to the Trash.
-        Assert.Empty(TsuFiles.Core.History.HistoryEntry.From(job).Undoable);
     }
 
     [Fact]

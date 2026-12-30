@@ -16,7 +16,6 @@ internal sealed record CliOptions
     public bool Recursive { get; set; }
     public FileSortOrder? Sort { get; set; }
     public int? Quality { get; set; }
-    public string? Pages { get; set; }
     public PdfWordLayout? WordLayout { get; set; }
 
     /// <summary>--ocr: recognize the text of scans in these Tesseract languages ("vie", "vie+eng").</summary>
@@ -107,15 +106,8 @@ internal sealed record CliOptions
                     }
                     break;
                 case "--pages":
-                    var pages = Value();
-                    if (pages is not null)
-                    {
-                        var check = TsuFiles.Core.Conversion.PageRange.Check(pages, null);
-                        if (check.IsValid)
-                            options.Pages = check.Text;
-                        else
-                            options.Error ??= CliLanguage.T("--pages phải là số trang hoặc khoảng trang tính từ 1, ví dụ 13-55 hoặc 1-3,8,12-15.", "--pages must be page numbers or ranges from 1, e.g. 13-55 or 1-3,8,12-15.");
-                    }
+                    options.Error ??= CliLanguage.T("Tùy chọn '--pages' đã bỏ: TsuFiles luôn chuyển mọi trang của PDF.",
+                        "The '--pages' option is gone: TsuFiles always converts every page of a PDF.");
                     break;
                 case "--word-layout":
                     var layout = Value();

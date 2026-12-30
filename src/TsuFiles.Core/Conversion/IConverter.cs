@@ -83,7 +83,7 @@ public interface IOutputAllocator
 /// <param name="Output">Where to write results.</param>
 /// <param name="WorkDirectory">Private scratch directory for this job; deleted afterwards.</param>
 /// <param name="Notice">
-/// Records a note on a step that worked, as a localization key (e.g. <c>notice.pdf_not_smaller</c>): shown with the
+/// Records a note on a step that worked, as a localization key (e.g. <c>notice.ocr_has_text</c>): shown with the
 /// file's result. Null when nobody listens.
 /// </param>
 /// <param name="MissingFonts">
@@ -176,17 +176,6 @@ public interface IScanDetector
 public interface IPdfMerger
 {
     Task MergeAsync(IReadOnlyList<string> inputPaths, string outputPath, CancellationToken cancellationToken);
-}
-
-/// <summary>
-/// Adds a watermark and page numbers to a finished PDF and locks it with a password
-/// (<see cref="Presets.PdfOptions.FinishesPdf"/>). Implemented by the PDF engine; <see cref="JobQueue"/> runs it on
-/// every PDF a job writes, whichever engine made it, and on a merged PDF once, after merging.
-/// </summary>
-public interface IPdfFinisher
-{
-    /// <summary>Rewrites <paramref name="path"/> in place.</summary>
-    Task FinishAsync(string path, Presets.PdfOptions options, CancellationToken cancellationToken);
 }
 
 /// <summary>

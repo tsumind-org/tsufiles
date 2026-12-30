@@ -38,13 +38,6 @@ public sealed class OutputRule
 
     public string SubfolderName { get; set; } = "converted";
 
-    /// <summary>
-    /// With <see cref="OutputLocation.Subfolder"/>: only a source that becomes several files (a PDF split into pages)
-    /// gets the subfolder; one that becomes a single file is saved next to the source, so a one-page PDF doesn't end up
-    /// alone in a folder of its own.
-    /// </summary>
-    public bool SubfolderOnlyForSeveralFiles { get; set; }
-
     public string CustomFolder { get; set; } = "";
 
     /// <summary>
@@ -80,12 +73,6 @@ public sealed class OutputRule
     /// </summary>
     [System.Text.Json.Serialization.JsonIgnore]
     public string? SourceFolder { get; set; }
-
-    /// <summary>
-    /// "Compress" presets: when a file that keeps its format doesn't get smaller, the output is a copy of the source
-    /// instead, with a notice. A result in another format is always kept.
-    /// </summary>
-    public bool OnlyIfSmaller { get; set; }
 
     /// <summary>
     /// The result takes the original's place and the original goes to the Recycle Bin / Trash (#332): only when the

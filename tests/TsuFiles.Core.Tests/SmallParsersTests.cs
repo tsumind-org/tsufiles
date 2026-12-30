@@ -4,22 +4,6 @@ using TsuFiles.Core.Presets;
 
 namespace TsuFiles.Core.Tests;
 
-public class PageRangeTests
-{
-    [Theory]
-    [InlineData("", 5, new[] { 0, 1, 2, 3, 4 })]
-    [InlineData("2", 5, new[] { 1 })]
-    [InlineData("2-4", 5, new[] { 1, 2, 3 })]
-    [InlineData("4-", 5, new[] { 3, 4 })]
-    [InlineData("-2", 5, new[] { 0, 1 })]
-    [InlineData("5,1, 3", 5, new[] { 0, 2, 4 })]
-    [InlineData("4-2", 5, new[] { 1, 2, 3 })]
-    [InlineData("9-12", 5, new[] { 0, 1, 2, 3, 4 })] // nothing valid → everything
-    [InlineData("x, 2", 5, new[] { 1 })]
-    public void Parses_ranges(string expression, int pages, int[] expected) =>
-        Assert.Equal(expected, PageRange.Parse(expression, pages));
-}
-
 public class FormatRegistryTests
 {
     [Theory]
@@ -108,7 +92,7 @@ public class BuiltInDataTests
     {
         foreach (var preset in BuiltInData.CreatePresets())
         {
-            Assert.True(preset.TargetFormat == BuiltInData.SameAsSource || FormatRegistry.FindById(preset.TargetFormat) is not null, preset.Id);
+            Assert.True(FormatRegistry.FindById(preset.TargetFormat) is not null, preset.Id);
         }
     }
 }

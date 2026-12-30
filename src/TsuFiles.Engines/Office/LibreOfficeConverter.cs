@@ -93,7 +93,7 @@ public sealed class LibreOfficeConverter : IConverter
             if (RenderedTargets.Contains(step.To) && DocxNoteMarks.Reads(step.From)
                 && DocxNoteMarks.Prepare(input, step.WorkDirectory) is { } numbered)
                 input = numbered;
-            var filter = FilterFor(step.From, step.To, step.Preset.Document.PdfA);
+            var filter = FilterFor(step.From, step.To);
             var (produced, result) = await ConvertOnceAsync(soffice, slot, filter, step.WorkDirectory, input, progress, cancellationToken);
             if (produced is null && Repack(input, step.WorkDirectory) is { } repacked)
             {
@@ -108,7 +108,7 @@ public sealed class LibreOfficeConverter : IConverter
 
             // Calc sometimes turns stale Excel print tiles into completely empty PDF pages anywhere in the output.
             // Only remove pages with no painting operation at all; pages containing text, borders, charts, pictures
-            // or annotations stay. PDF/A is never rewritten: doing so would invalidate LibreOffice's XMP metadata.
+            // or annotations stay.
             try
             {
                 var removed = RemoveEmptySpreadsheetPages(step, produced);
@@ -142,14 +142,9 @@ public sealed class LibreOfficeConverter : IConverter
         }
     }
 
-    /// <summary>
-    /// Removes empty Calc PDF pages when that post-processing is safe. PDF/A stays byte-for-byte as LibreOffice wrote
-    /// it because PDFsharp changes the Info dictionary without updating the archival XMP metadata.
-    /// </summary>
+    /// <summary>Removes the empty pages of a PDF Calc made.</summary>
     internal static int RemoveEmptySpreadsheetPages(ConversionStep step, string path) =>
-        step.To == "pdf" && !step.Preset.Document.PdfA
-        && FamilyOf(step.From) == "calc"
-            ? PdfBlankPages.Remove(path) : 0;
+        step.To == "pdf" && FamilyOf(step.From) == "calc" ? PdfBlankPages.Remove(path) : 0;
 
     /// <summary>Runs LibreOffice into a fresh folder; returns the file it wrote (null if none) and how it ended.</summary>
     private async Task<(string? Produced, ProcessResult Result)> ConvertOnceAsync(string soffice, int slot, string filter, string workDirectory,
@@ -248,7 +243,7 @@ public sealed class LibreOfficeConverter : IConverter
                     Directory.CreateDirectory(folder);
                     var input = Path.Combine(folder, "warmup.txt");
                     await File.WriteAllTextAsync(input, "TsuFiles", cancellationToken);
-                    await RunAsync(soffice, slot, FilterFor("txt", "pdf", pdfA: false), folder, input, cancellationToken, probe: false);
+                    await RunAsync(soffice, slot, FilterFor("txt", "pdf"), folder, input, cancellationToken, probe: false);
                     prepared++;
                 }
                 finally
@@ -311,13 +306,11 @@ public sealed class LibreOfficeConverter : IConverter
     }
 
     /// <summary>Maps a target format to a LibreOffice <c>--convert-to</c> filter specification.</summary>
-    internal static string FilterFor(string from, string to, bool pdfA)
+    internal static string FilterFor(string from, string to)
     {
         var family = FamilyOf(from);
         return to switch
         {
-            // PDF/A-2b via the JSON filter options syntax (LibreOffice 7.4+).
-            "pdf" when pdfA => $"pdf:{family}_pdf_Export:{{\"SelectPdfVersion\":{{\"type\":\"long\",\"value\":\"2\"}}}}",
             "pdf" => $"pdf:{family}_pdf_Export",
             "docx" => "docx:MS Word 2007 XML",
             "xlsx" => "xlsx:Calc MS Excel 2007 XML",

@@ -299,8 +299,6 @@ internal static class Cli
         preset = host.Store.Settings.WithDefaultOutput(preset);
         if (options.Quality is { } quality)
             preset.Image.Quality = quality;
-        if (options.Pages is { } pages)
-            preset.Pdf.PageRange = pages;
         if (options.WordLayout is { } wordLayout)
             preset.Pdf.WordLayout = wordLayout;
         if (options.Ocr is { } ocr)
