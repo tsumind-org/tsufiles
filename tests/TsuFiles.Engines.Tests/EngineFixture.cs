@@ -86,7 +86,9 @@ public sealed class EngineFixture : IDisposable
     /// <summary>A page of a PDF drawn by PDFium, to check what a converted file looks like.</summary>
     public static MagickImage DrawPage(string pdf, int page = 0, int dpi = 72)
     {
+#pragma warning disable CA1416 // PDFtoImage: every desktop platform the tests run on
         using var bitmap = PDFtoImage.Conversion.ToImage(File.ReadAllBytes(pdf), page, null, new PDFtoImage.RenderOptions(Dpi: dpi));
+#pragma warning restore CA1416
         using var png = bitmap.Encode(SkiaSharp.SKEncodedImageFormat.Png, 100);
         return new MagickImage(png.ToArray());
     }
