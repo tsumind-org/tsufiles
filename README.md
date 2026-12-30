@@ -15,11 +15,12 @@ Một sản phẩm của [TsuMIND](https://tsumind.com).
 **Hạng sản phẩm: C - Ngoại tuyến** (theo `.standards/docs/AUTH_AND_ACCOUNT.md` mục 1): mọi chức năng chuyển đổi chạy
 trọn vẹn không cần internet và không cần tài khoản; kiểm tra cập nhật là tùy chọn.
 
-Kéo tệp, thả vào một định dạng trên vòng "donut" mở ra ngay tại con trỏ chuột là xong. Hơn 250 định dạng: ảnh, PDF,
-Word, Excel, PowerPoint, video, âm thanh, sách điện tử, tệp nén, CAD, bản đồ... Mọi xử lý chạy **trên
-máy của bạn**, không tải tệp lên bất kỳ máy chủ nào, không cần cài Microsoft Office.
+Kéo tệp, thả vào một định dạng trên vòng "donut" mở ra ngay tại con trỏ chuột là xong. TsuFiles chuyển PDF, PDF scan,
+Word, Excel và ảnh (JPG, PNG, TIFF, BMP, WEBP, HEIC, GIF) sang Word, Excel hoặc PDF, và gộp nhiều tệp thành một PDF. Mọi xử lý
+chạy **trên máy của bạn**, không tải tệp lên bất kỳ máy chủ nào. Không cần Microsoft Office; riêng tệp DOC cần Office hoặc
+LibreOffice, PDF scan và ảnh cần Tesseract (cài trong ứng dụng khi dùng tới).
 
-<p align="center"><img src="assets/screenshots/tsufiles-toolbar-vi.png" alt="TsuFiles ở kiểu giao diện Cú đêm: trang Thanh công cụ vòng tròn, mỗi loại tệp có một vòng định dạng riêng" width="760"></p>
+<p align="center"><img src="assets/screenshots/tsufiles-home-vi.png" alt="Trang chủ TsuFiles giao diện tối: vùng thả tệp và danh sách chuyển đổi gần đây" width="760"></p>
 
 ## Cài đặt
 
@@ -46,7 +47,7 @@ gốc build: `gh attestation verify <tệp> -R tsumind-org/tsufiles` (bản tớ
 | Ngôn ngữ | **Chỉ tiếng Việt** cho giao diện, trình cài đặt và dòng lệnh, kể cả trên máy đặt ngôn ngữ khác ([ADR-0021 bộ quy ước](.standards/docs/adr/0021-chi-tieng-viet-uu-tien-toc-do.md)) |
 | Dòng lệnh `tsufiles` | Tiếng Việt; khóa JSON ổn định cho script |
 | Cập nhật | Chỉ nhận bản phát hành của `tsumind-org/tsufiles` ký bằng **khóa ECDSA P-256 riêng**; tệp khác bị từ chối |
-| Nhận diện | Logo con cú, kiểu giao diện Cú đêm ([ADR-0003](docs/adr/0003-ten-san-pham-tsufiles.md)) |
+| Nhận diện | Logo con cú, giao diện sáng và tối ([ADR-0003](docs/adr/0003-ten-san-pham-tsufiles.md)) |
 | GitHub Actions | **Ghim theo SHA commit** (chống tag bị sửa) |
 | Cổng kiểm bảo mật | CodeQL (security-extended), gitleaks, soát lỗ hổng NuGet, SBOM + chứng thực build, kiểm tra bản dịch, Dependabot |
 

@@ -8,7 +8,7 @@
 | Dữ liệu | Mức | Ghi chú |
 | --- | --- | --- |
 | Tệp người dùng đưa vào chuyển đổi | **D2-D3** (có thể chứa CCCD, hợp đồng, tài chính) | Chỉ xử lý cục bộ, không gửi đi đâu |
-| Cài đặt, preset, lịch sử chuyển đổi | D1 | Thư mục dữ liệu người dùng |
+| Cài đặt, thư mục theo dõi, lịch sử chuyển đổi | D1 | Thư mục dữ liệu người dùng |
 | Khóa bí mật ký cập nhật | **D3** | Chỉ trên máy chủ dự án, ngoài repo (`docs/vi/PHAT-HANH.md`) |
 | Mã nguồn, bản dịch, tài liệu | D0 | Công khai (MIT) |
 

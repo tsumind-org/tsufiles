@@ -450,15 +450,15 @@ Worker `tsufiles`; deploy và token: `website/README.md`).
 - **Host**: `files.tsumind.com` (giữ `files.tsudev.com` trong `routes` tới TM11). Tên miền gom một chỗ:
   `website/src/lib/ten-mien.mjs` = `ForkDefaults.EcosystemDomain`.
 - **Kiểu hero - "bảng thao tác"**: chữ lớn bên trái, bên phải là bảng tải về thao tác được ngay (ví dụ chuyển đổi
-  `HEIC → JPG`..., nút "Tải cho Windows" kèm dung lượng bộ cài, liên kết hệ khác, lệnh Scoop chép một chạm, liên kết SHA-256). Nền là hoạ
+  `PDF → Word`..., nút "Tải cho Windows" kèm dung lượng bộ cài, liên kết hệ khác, lệnh Scoop chép một chạm, liên kết SHA-256). Nền là hoạ
   tiết chữ ký `quy-dao` (vòng quỹ đạo tĩnh nghiêng quanh vùng thao tác, màu `--accent`/`--glow`). Không ảnh thiết bị,
   không video: trang chủ là công cụ để tải, không phải trang giới thiệu.
 - **Thứ tự khối**: hero bảng thao tác → ảnh ứng dụng lớn (Trang chủ, một hình) → "Ba bước, không cần mở ứng dụng"
-  (kéo thả trong trình quản lý tệp) → Tính năng → "Định dạng nào cũng có đường" (bảng định dạng, liên kết `/formats/`)
+  (kéo thả trong trình quản lý tệp) → Tính năng → "Định dạng hỗ trợ" (bảng định dạng, liên kết `/formats/`)
   → Ảnh chụp (lưới) → Riêng tư và an toàn → "Có trên Windows" (thẻ nền tảng: Linux, macOS "Tạm dừng", không thu
   email) → Câu hỏi thường gặp (`<details>`, không JS) → Mã nguồn và ghi công → khối hệ sinh thái
   TsuMIND (chân trang, kèm `/privacy/`, `/terms/` riêng của TsuFiles).
-- **Điểm nhấn riêng**: đếm "hơn 260 định dạng" + trang tra định dạng; trang dòng lệnh (`/cli/`); trang tin cậy
+- **Điểm nhấn riêng**: trang tra định dạng (từ gì sang gì, cần engine nào); trang dòng lệnh (`/cli/`); trang tin cậy
   (`/security/`, chính sách ký mã `/code-signing-policy/`, SHA-256 + chữ ký từng tệp tải).
 - **Kỹ thuật**: tĩnh, 0 JS bên thứ ba (chỉ `theme.js`, 2,5 KB gzip); `_headers` có CSP không `unsafe-inline`, HSTS
   preload, `nosniff`, `frame-ancestors 'none'`, `Permissions-Policy` tối thiểu; `canonical`, Open Graph, `sitemap.xml`

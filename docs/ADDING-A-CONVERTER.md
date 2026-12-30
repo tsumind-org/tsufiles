@@ -20,21 +20,21 @@ TsuFiles converts Word, Excel, PDF and pictures only: a format outside that need
 Create `src/TsuFiles.Engines/<Area>/<Name>Converter.cs`:
 
 ```csharp
-// EPUB → PDF with the (hypothetical) SuperEpub library (MIT).
+// RTF → PDF with the (hypothetical) SuperRtf library (MIT).
 
 using TsuFiles.Core.Conversion;
 
 namespace TsuFiles.Engines.Documents;
 
-public sealed class SuperEpubConverter : IConverter
+public sealed class SuperRtfConverter : IConverter
 {
-    public string Id => "superepub";                 // stable, used in settings
-    public string DisplayName => "SuperEpub";
+    public string Id => "superrtf";                 // stable, used in settings
+    public string DisplayName => "SuperRtf";
     public int MaxParallelism => 0;                  // 0 = one per CPU core; 1 for non thread-safe engines
 
     public IReadOnlyList<ConversionEdge> Edges { get; } =
     [
-        new("epub", "pdf"),                          // cost 10 = normal; higher for lossy/slow paths
+        new("rtf", "pdf"),                           // cost 10 = normal; higher for lossy/slow paths
     ];
 
     public EngineStatus GetStatus() => EngineStatus.Available();
@@ -45,7 +45,7 @@ public sealed class SuperEpubConverter : IConverter
             var output = step.Output.Allocate("pdf");     // null = skip (file exists + "skip" policy)
             if (output is null)
                 return [];
-            SuperEpub.Convert(step.InputPath, output);   // honour ct in long loops
+            SuperRtf.Convert(step.InputPath, output);   // honour ct in long loops
             progress?.Report(1);
             return [output];
         }, ct);
@@ -79,9 +79,9 @@ runs everywhere without sample documents, and skip when the engine is not availa
 
 ```csharp
 [Fact]
-public async Task Epub_to_pdf()
+public async Task Rtf_to_pdf()
 {
-    var job = await fx.ConvertAsync([MakeEpub()], new Preset { TargetFormat = "pdf" });
+    var job = await fx.ConvertAsync([MakeRtf()], new Preset { TargetFormat = "pdf" });
     Assert.Equal(JobState.Completed, job.State);
 }
 ```

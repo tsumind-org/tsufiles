@@ -18,7 +18,7 @@ The exact answers submitted (status + justification per criterion) are in
 
 | Criterion | Answer | Evidence |
 | --- | --- | --- |
-| `description_good` | Met | README.md first paragraph: offline file converter for 260+ formats |
+| `description_good` | Met | README.md first paragraph: offline converter for Word, Excel, PDF and images |
 | `interact` | Met | Issues, Discussions and security advisories linked from README.md |
 | `contribution` | Met | [CONTRIBUTING.md](../CONTRIBUTING.md) |
 | `contribution_requirements` | Met | CONTRIBUTING.md "Code style", "Tests", "Pull requests"; PR template |

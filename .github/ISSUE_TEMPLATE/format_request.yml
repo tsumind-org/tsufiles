@@ -10,9 +10,8 @@ body:
         > **TsuFiles can't convert files that are encrypted or copy-protected (DRM), whatever their format.** Converting them means breaking that protection, so these requests are closed.
         >
         > Some examples, not a complete list:
-        > - music downloaded in a streaming app (NetEase Cloud Music `.ncm`, QQ Music `.qmc` / `.mflac` / `.mgg`, Kugou `.kgm`, Apple Music, Spotify)
-        > - e-books bought with DRM (Kindle `.azw` / `.kfx`, Adobe DRM EPUB or PDF)
-        > - videos saved by streaming apps or sites that don't allow downloading
+        > - e-books or PDFs bought with DRM (Adobe DRM, Kindle)
+        > - documents protected by a company's rights management
         > - files locked with a password you don't have
         >
         > If the app that made the file can export or save it in a common format, that is the way to go.
@@ -34,12 +33,12 @@ body:
     id: audience
     attributes:
       label: Who works with these files?
-      description: Your work or hobby (for example architects, game modders, video editors). It decides which field the format goes in, which people who don't need it can turn off in Settings → Fields.
+      description: Your work (for example accounting, archives, schools). TsuFiles focuses on Word, Excel, PDF and pictures, so office file types come first.
   - type: input
     id: target
     attributes:
       label: What should TsuFiles convert them to?
-      placeholder: "PDF, MP3, PNG…"
+      placeholder: "Word, Excel or PDF"
   - type: textarea
     id: details
     attributes:
