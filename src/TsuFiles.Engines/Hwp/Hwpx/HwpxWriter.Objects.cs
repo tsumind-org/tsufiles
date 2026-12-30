@@ -20,6 +20,20 @@ internal sealed partial class HwpxWriter
 
     // ───────────────────────── Pictures ─────────────────────────
 
+    /// <summary>Whether a picture that isn't stored as it is can be written as a PNG (see Write).</summary>
+    private static bool CanBecomePng(string path)
+    {
+        try
+        {
+            using var image = new MagickImage(path);
+            return true;
+        }
+        catch (MagickException)
+        {
+            return false;
+        }
+    }
+
     private string? Picture(HImage image)
     {
         if (!File.Exists(image.Path))
@@ -63,6 +77,8 @@ internal sealed partial class HwpxWriter
             var e => e,
         };
         var existing = _images.FindIndex(i => i.SourcePath == image.Path);
+        if (existing < 0 && !HwpImageTypes.Contains(extension) && !CanBecomePng(image.Path))
+            return null; // a picture of a type TsuFiles doesn't read (ICO, PSD, PCX ...) is left out, the document goes on
         var binaryId = existing >= 0 ? _images[existing].Id : $"image{_images.Count + 1}";
         if (existing < 0)
             _images.Add((binaryId, image.Path, extension));

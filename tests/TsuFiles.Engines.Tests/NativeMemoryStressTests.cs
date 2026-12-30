@@ -1,4 +1,4 @@
-// Engine paths that hand memory to native code (PDFium, Skia, HarfBuzz, ImageMagick, WIC, unhwp) run on several
+// Engine paths that hand memory to native code (PDFium, Skia, HarfBuzz, ImageMagick) run on several
 // threads while another thread keeps compacting the managed heap and a third drops the engines' caches the way the
 // idle memory trim does. Native code that keeps a pointer into an unpinned managed buffer, a callback whose delegate
 // was collected, or a cache release that frees something still in use crashes the test host or corrupts the output.
@@ -25,8 +25,8 @@ public class NativeMemoryStressTests(EngineFixture fx) : IClassFixture<EngineFix
         var dir = fx.NewFolder();
         var routes = new List<(string Source, string Target)>
         {
-            (Pdf(dir), "png"),                                  // PDFium into SKBitmap, Skia PNG encoder, ImageMagick
-            (EngineFixture.MakeImage(dir, "photo.png", MagickFormat.Png), "webp"),
+            (Pdf(dir), "docx"),                                 // PDFium's text and pictures
+            (EngineFixture.MakeImage(dir, "photo.webp", MagickFormat.WebP), "pdf"), // ImageMagick, then PDFsharp
         };
 
         // Every worker goes through every route at least once, however slow the machine; then until the time is up.
@@ -90,7 +90,7 @@ public class NativeMemoryStressTests(EngineFixture fx) : IClassFixture<EngineFix
         var pdf = new PdfBuilder().NewPage();
         var font = pdf.Font();
         for (var line = 0; line < 20; line++)
-            pdf.Line($"Line {line}: PDFium renders this page into a Skia bitmap.", 12, font, 60, 80 + line * 18);
+            pdf.Line($"Line {line}: PDFium reads the text of this page.", 12, font, 60, 80 + line * 18);
         pdf.Bar(60, 500, 300, 40, (30, 120, 200));
         return pdf.Save(Path.Combine(dir, "pages.pdf"));
     }

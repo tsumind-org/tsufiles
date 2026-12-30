@@ -5,6 +5,7 @@ using ImageMagick;
 using PdfSharp.Pdf.IO;
 using TsuFiles.Core.Conversion;
 using TsuFiles.Core.Presets;
+using TsuFiles.Engines.Ocr;
 
 namespace TsuFiles.Engines.Tests;
 
@@ -27,13 +28,26 @@ public class HeicReadingTests(EngineFixture fx) : IClassFixture<EngineFixture>
     }
 
     [Fact]
-    public async Task A_heic_photo_keeps_its_size_and_colours()
+    public void A_heic_photo_becomes_a_png_for_text_recognition()
     {
-        using var image = new MagickImage(Done(await fx.ConvertAsync([MakeSample()], new Preset { TargetFormat = "png" })));
+        var scratch = fx.NewFolder();
 
+        Assert.Equal(("picture.png", "png"), TesseractConverter.CopyPicture(MakeSample(), "heic", scratch));
+
+        using var image = new MagickImage(Path.Combine(scratch, "picture.png"));
         Assert.Equal((64u, 40u), (image.Width, image.Height));
         AssertClose(0x7F, 0x77, 0xDD, image, 12);
         AssertClose(0x1D, 0x9E, 0x75, image, 52);
+    }
+
+    [Fact]
+    public void A_picture_tesseract_reads_is_copied_as_it_is()
+    {
+        var (source, scratch) = (EngineFixture.MakeImage(fx.NewFolder(), "ảnh chụp.JPG", MagickFormat.Jpeg), fx.NewFolder());
+
+        Assert.Equal(("picture.jpg", "jpg"), TesseractConverter.CopyPicture(source, "jpg", scratch));
+
+        Assert.Equal(File.ReadAllBytes(source), File.ReadAllBytes(Path.Combine(scratch, "picture.jpg")));
     }
 
     [Fact]

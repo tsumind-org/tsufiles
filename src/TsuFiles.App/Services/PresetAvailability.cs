@@ -52,31 +52,13 @@ public sealed class PresetAvailability
             return new(PresetUse.Unusable, _loc["error.unsupported_source"]);
 
         var merge = preset.Pdf.MergeIntoSingle && preset.TargetFormat == "pdf";
-        var turns = preset.Image.TurnsOrMirrors;
         string TargetFor(FileFormat f) => preset.TargetFormat != BuiltInData.SameAsSource ? preset.TargetFormat : f.Id;
-        var copiesUnturned = false;
         bool Possible(RoutePlanner planner) => formats.Any(f =>
-        {
-            var target = TargetFor(f);
-            if (merge && f.Id == "pdf" && !turns && !preset.RecognizesTextOf(f.Id))
-                return true; // merged as it is
-            var ocr = preset.RecognizesTextOf(f.Id);
-            if (!turns)
-                return planner.CanConvert(f.Id, target, ocr: ocr);
-            // Rotate / flip: a route only counts when an engine on it turns images (not a PDF copied).
-            if (planner.Plan(f.Id, target, ocr: ocr) is not { } route)
-                return false;
-            if (route.FirstTransformStep() >= 0)
-                return true;
-            copiesUnturned = true;
-            return false;
-        });
+            merge && f.Id == "pdf" && !preset.RecognizesTextOf(f.Id) // merged as it is
+            || planner.CanConvert(f.Id, TargetFor(f), ocr: preset.RecognizesTextOf(f.Id)));
 
         if (Possible(installedPlanner()))
             return new(PresetUse.Usable, null);
-        // It converts these files, just without turning them: say that, not "no engine" or "download one".
-        if (copiesUnturned)
-            return new(PresetUse.Unusable, _loc["error.cannot_turn"]);
         return packageEnabling(Possible) is { } package
             ? new(PresetUse.NeedsPackage, _loc.Format("engine.reason.needs_package", package.Name))
             : new(PresetUse.Unusable, _loc["error.no_route"]);

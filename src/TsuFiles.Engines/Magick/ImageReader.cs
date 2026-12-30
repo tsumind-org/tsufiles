@@ -1,135 +1,55 @@
-// Reads source images with ImageMagick, handling the formats that need more than "open the file": camera RAW
-// (LibRaw settings), layered PSD/PSB/XCF (one flattened picture instead of one file per layer) and
-// APNG (TsuFiles's own reader composes the frames). Used by every engine
-// that takes a raster image as input.
+// Reads source pictures with ImageMagick, for the engines that take a raster image as input.
 
-using System.Buffers.Binary;
 using ImageMagick;
-using ImageMagick.Formats;
-using TsuFiles.Core.Presets;
 
 namespace TsuFiles.Engines.Magick;
 
-/// <summary>Opens images for conversion.</summary>
+/// <summary>Opens pictures for conversion.</summary>
 internal static class ImageReader
 {
-    /// <summary>
-    /// Reads <paramref name="path"/> as format <paramref name="formatId"/>. Layered formats come back as a single,
-    /// flattened image; other multi-frame formats (TIFF pages, GIF frames, ICO sizes) keep all frames.
-    /// </summary>
-    public static MagickImageCollection Read(string path, string formatId, Preset preset)
-    {
-        if (formatId == "apng")
-            return Apng.Read(path);
+    /// <summary>The pictures TsuFiles converts.</summary>
+    public static readonly IReadOnlyList<string> Formats = ["png", "jpg", "webp", "tiff", "bmp", "gif", "heic"];
 
+    /// <summary>
+    /// The pages of the picture at <paramref name="path"/>: every page of a TIFF, the first frame of an animation
+    /// (<paramref name="formatId"/> GIF or WebP).
+    /// </summary>
+    public static MagickImageCollection Read(string path, string formatId)
+    {
         var images = new MagickImageCollection();
-        var settings = Settings(formatId);
         try
         {
-            images.Read(path, settings);
-            if (formatId == "dds")
-                DdsChannelOrder.Correct(path, images);
-        }
-        catch (MagickException ex) when (formatId == "xcf")
-        {
-            images.Dispose();
-            throw new InvalidOperationException(
-                "This GIMP file can't be read. TsuFiles reads 8-bit XCF files saved without \"better but slower compression\"; " +
-                "in GIMP, export the picture as PNG or PSD instead. (" + ex.Message + ")", ex);
+            images.Read(path);
+            if (formatId is "gif" or "webp" && images.Count > 1)
+            {
+                // Coalesced first: a frame can be smaller than the canvas it is drawn on.
+                images.Coalesce();
+                while (images.Count > 1)
+                {
+                    var last = images[^1];
+                    images.RemoveAt(images.Count - 1);
+                    last.Dispose();
+                }
+            }
+            return images;
         }
         catch
         {
             images.Dispose();
             throw;
         }
-
-        // A MIFF palette image keeps its transparency per pixel while its palette says opaque, so writers that store a
-        // palette (PNG) would lose it: make it direct colour with the pixels' own alpha.
-        if (formatId == "miff")
-        {
-            foreach (var image in images.Where(i => i.ClassType == ClassType.Pseudo && i.HasAlpha))
-            {
-                var rgba = image.GetPixels().ToByteArray(PixelMapping.RGBA)!;
-                image.ClassType = ClassType.Direct;
-                image.ImportPixels(rgba, new PixelImportSettings(image.Width, image.Height, StorageType.Char, PixelMapping.RGBA));
-            }
-        }
-
-        if (formatId == "xcf" && images.Count > 0)
-        {
-            var flat = FlattenXcf(images, XcfCanvasSize(path));
-            images.Dispose();
-            return [flat];
-        }
-        return images;
     }
 
-    /// <summary>Read settings per source format.</summary>
-    internal static MagickReadSettings Settings(string formatId)
+    /// <summary>Turns the picture the way its EXIF orientation says it is seen.</summary>
+    public static void Upright(IMagickImage<byte> image)
     {
-        var settings = new MagickReadSettings();
-        if (ImageEncoder.ExplicitCoder.Contains(formatId))
-            settings.Format = ImageEncoder.ToMagickFormat(formatId);
-        switch (formatId)
+        var turned = image.Orientation is not (Orientation.TopLeft or Orientation.Undefined);
+        image.AutoOrient();
+        // The small preview kept in the EXIF data still shows the picture as it was.
+        if (turned && image.GetExifProfile() is { } exif && exif.ThumbnailLength > 0)
         {
-            case "raw":
-                // LibRaw decodes every camera format; forcing the DNG coder also covers extensions ImageMagick doesn't
-                // register (.srw) and ".raw", which ImageMagick would otherwise read as headerless pixel data.
-                // LibRaw doesn't rotate (ImageMagick records the orientation), so ApplyOptions' AutoOrient turns it.
-                settings.Format = MagickFormat.Dng;
-                settings.SetDefines(new DngReadDefines
-                {
-                    UseCameraWhiteBalance = true,
-                    UseAutoWhiteBalance = false,
-                    OutputColor = DngOutputColor.SRGB,
-                    InterpolationQuality = DngInterpolation.Ahd,
-                    DisableAutoBrightness = false,
-                });
-                break;
-            case "psd":
-            case "psb":
-                // Frame 0 is Photoshop's composite of all visible layers (ImageMagick builds it from the layers when a
-                // file was saved without "maximize compatibility"); asking for that frame only skips decoding layers.
-                settings.FrameIndex = 0;
-                settings.FrameCount = 1;
-                break;
+            exif.RemoveThumbnail();
+            image.SetProfile(exif);
         }
-        return settings;
-    }
-
-    /// <summary>
-    /// Composites GIMP layers onto a canvas of the document's size. ImageMagick returns the layers bottom-up with
-    /// their offsets, blend mode as compose operator and hidden layers marked <see cref="CompositeOperator.No"/>, but
-    /// not the canvas size, which comes from the file header.
-    /// </summary>
-    private static MagickImage FlattenXcf(MagickImageCollection layers, (uint Width, uint Height)? canvasSize)
-    {
-        var (width, height) = canvasSize ?? (layers[0].Page.Width is > 0 ? layers[0].Page.Width : layers[0].Width,
-                                             layers[0].Page.Height is > 0 ? layers[0].Page.Height : layers[0].Height);
-        var canvas = new MagickImage(MagickColors.Transparent, width, height);
-        foreach (var layer in layers)
-        {
-            if (layer.Compose == CompositeOperator.No)
-                continue; // hidden layer
-            var compose = layer.Compose == CompositeOperator.Undefined ? CompositeOperator.Over : layer.Compose;
-            canvas.Composite(layer, layer.Page.X, layer.Page.Y, compose);
-        }
-        canvas.Page = new MagickGeometry(0, 0, width, height);
-        if (layers[0].ColorType is ColorType.Grayscale or ColorType.GrayscaleAlpha)
-            canvas.ColorType = ColorType.GrayscaleAlpha;
-        return canvas;
-    }
-
-    /// <summary>Width and height of an XCF document ("gimp xcf " magic, version, NUL, then two big-endian uint32).</summary>
-    internal static (uint Width, uint Height)? XcfCanvasSize(string path)
-    {
-        Span<byte> header = stackalloc byte[22];
-        using var stream = File.OpenRead(path);
-        if (stream.ReadAtLeast(header, header.Length, throwOnEndOfStream: false) < header.Length
-            || !header[..9].SequenceEqual("gimp xcf "u8))
-            return null;
-        var width = BinaryPrimitives.ReadUInt32BigEndian(header[14..]);
-        var height = BinaryPrimitives.ReadUInt32BigEndian(header[18..]);
-        return width is > 0 and <= 524_288 && height is > 0 and <= 524_288 ? (width, height) : null;
     }
 }

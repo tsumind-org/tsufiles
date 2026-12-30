@@ -5,11 +5,9 @@ using TsuFiles.Core.Conversion;
 using TsuFiles.Engines.Hwp;
 using TsuFiles.Engines.Hwp.Hwpx;
 using TsuFiles.Engines.Infrastructure;
-using TsuFiles.Engines.Magick;
 using TsuFiles.Engines.Ocr;
 using TsuFiles.Engines.Office;
 using TsuFiles.Engines.Pdf;
-using TsuFiles.Engines.Wic;
 
 namespace TsuFiles.Engines;
 
@@ -18,7 +16,7 @@ public static class EngineRegistry
 {
     /// <summary>
     /// Instantiates all converters. The order breaks ties between routes that cost the same (ConverterCatalog ranks
-    /// the first eight, the rest are equal), so moving a line can change which engine converts a file. Software installed on the
+    /// the first five, the rest are equal), so moving a line can change which engine converts a file. Software installed on the
     /// system is not used, except Microsoft Office on Windows (MicrosoftOfficeConverter, phiếu TG1): a system-wide
     /// LibreOffice or tools on PATH are never used.
     /// </summary>
@@ -27,13 +25,10 @@ public static class EngineRegistry
     /// </param>
     public static IReadOnlyList<IConverter> CreateAll(EngineEnvironment env, ILoggerFactory? loggers = null) =>
     [
-        new MagickImageConverter(),
-        new PdfiumConverter(),
         new PdfSharpConverter(),
         new RhwpConverter(),
         new SpreadsheetConverter(),
         new DocxWriterConverter(),
-        new WicImageConverter(),
         new LibreOfficeConverter(env, loggers?.CreateLogger<LibreOfficeConverter>()),
         new PdfTablesConverter(),
         new TesseractConverter(),
@@ -43,8 +38,4 @@ public static class EngineRegistry
     /// <summary>Finds the PDF merger among the converters.</summary>
     public static IPdfMerger? FindPdfMerger(IEnumerable<IConverter> converters) =>
         converters.OfType<IPdfMerger>().FirstOrDefault();
-
-    /// <summary>Finds the engine that writes several pages into one multi-page TIFF.</summary>
-    public static ITiffMerger? FindTiffMerger(IEnumerable<IConverter> converters) =>
-        converters.OfType<ITiffMerger>().FirstOrDefault();
 }

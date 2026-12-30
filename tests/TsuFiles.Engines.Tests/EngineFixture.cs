@@ -83,6 +83,16 @@ public sealed class EngineFixture : IDisposable
         return path;
     }
 
+    /// <summary>A page of a PDF drawn by PDFium, to check what a converted file looks like.</summary>
+    public static MagickImage DrawPage(string pdf, int page = 0, int dpi = 72)
+    {
+#pragma warning disable CA1416 // PDFtoImage: every desktop platform the tests run on
+        using var bitmap = PDFtoImage.Conversion.ToImage(File.ReadAllBytes(pdf), page, null, new PDFtoImage.RenderOptions(Dpi: dpi));
+#pragma warning restore CA1416
+        using var png = bitmap.Encode(SkiaSharp.SKEncodedImageFormat.Png, 100);
+        return new MagickImage(png.ToArray());
+    }
+
     /// <summary>Converts and expects the file to fail; returns its error key and detail.</summary>
     public async Task<(string Key, string Detail)> ConvertFailsAsync(string input, string target)
     {
@@ -96,8 +106,7 @@ public sealed class EngineFixture : IDisposable
     /// <param name="catalog">Other engines than <see cref="Catalog"/>, e.g. one of them set up differently.</param>
     public async Task<ConversionJob> ConvertAsync(IReadOnlyList<string> sources, Preset preset, ConverterCatalog? catalog = null)
     {
-        await using var queue = new JobQueue(catalog ?? Catalog, EngineRegistry.FindPdfMerger(Converters),
-            tiffMerger: EngineRegistry.FindTiffMerger(Converters));
+        await using var queue = new JobQueue(catalog ?? Catalog, EngineRegistry.FindPdfMerger(Converters));
         var job = new ConversionJob(sources, preset, preset.Name);
         await queue.RunAsync(job);
         return job;

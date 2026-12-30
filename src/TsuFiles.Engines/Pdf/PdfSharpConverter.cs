@@ -15,7 +15,7 @@ using TsuFiles.Engines.Magick;
 namespace TsuFiles.Engines.Pdf;
 
 /// <summary>Image → PDF, PDF → PDF (split / page range / compression) and PDF merging.</summary>
-public sealed class PdfSharpConverter : IConverter, IPdfMerger, IPdfFinisher, IImageTransformer
+public sealed class PdfSharpConverter : IConverter, IPdfMerger, IPdfFinisher
 {
     private const double PointsPerInch = 72.0;
     private const double MillimetresPerInch = 25.4;
@@ -24,12 +24,9 @@ public sealed class PdfSharpConverter : IConverter, IPdfMerger, IPdfFinisher, II
     public string DisplayName => "PDFsharp";
     public int MaxParallelism => 0;
 
-    /// <summary>Images into a PDF are turned first; a PDF to a PDF (split, extract) is copied page by page, as is.</summary>
-    public bool Transforms(string from, string to) => from != "pdf";
-
     public IReadOnlyList<ConversionEdge> Edges { get; } =
     [
-        .. ImageEncoder.Readable.Select(source => new ConversionEdge(source, "pdf")),
+        .. ImageReader.Formats.Select(source => new ConversionEdge(source, "pdf")),
         new("pdf", "pdf"),
     ];
 
@@ -72,8 +69,7 @@ public sealed class PdfSharpConverter : IConverter, IPdfMerger, IPdfFinisher, II
     {
         var options = step.Preset.Image;
         var pdfOptions = step.Preset.Pdf;
-        using var images = ImageReader.Read(step.InputPath, step.From, step.Preset);
-        var frames = ImageEncoder.SelectFrames(images, AvifSequence.SourceFormat(step.From, step.InputPath), "pdf");
+        using var frames = ImageReader.Read(step.InputPath, step.From);
 
         using var document = new PdfDocument();
         for (var i = 0; i < frames.Count; i++)
@@ -84,8 +80,7 @@ public sealed class PdfSharpConverter : IConverter, IPdfMerger, IPdfFinisher, II
                 : frame.Density.Units == DensityUnit.PixelsPerCentimeter && frame.Density.X > 0 ? frame.Density.X * 2.54
                 : 96.0;
 
-            // "pdf" as target: resize / grayscale / metadata apply, no format-specific encoding settings.
-            ImageEncoder.ApplyOptions(frame, options, "pdf");
+            ImageReader.Upright(frame);
 
             var imageWidthPt = frame.Width / dpi * PointsPerInch;
             var imageHeightPt = frame.Height / dpi * PointsPerInch;

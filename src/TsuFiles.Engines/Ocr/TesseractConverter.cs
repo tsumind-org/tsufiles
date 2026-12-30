@@ -21,6 +21,7 @@ using SkiaSharp;
 using TsuFiles.Core.Conversion;
 using TsuFiles.Core.Presets;
 using TsuFiles.Engines.Infrastructure;
+using TsuFiles.Engines.Magick;
 using TsuFiles.Engines.Pdf;
 using UglyToad.PdfPig.Core;
 using UglyToad.PdfPig.Exceptions;
@@ -44,8 +45,8 @@ public sealed class TesseractConverter : IConverter, IScanDetector
     /// </summary>
     internal static int Runs => Math.Clamp(System.Environment.ProcessorCount, 1, 4);
 
-    /// <summary>Pictures Tesseract opens itself (Leptonica); others become a PNG first (RoutePlanner).</summary>
-    internal static readonly IReadOnlyList<string> ImageSources = ["png", "jpg", "tiff", "bmp", "webp", "gif"];
+    /// <summary>Pictures Tesseract opens itself (Leptonica), and HEIC, which becomes a PNG first (<see cref="CopyPicture"/>).</summary>
+    internal static readonly IReadOnlyList<string> ImageSources = ["png", "jpg", "tiff", "bmp", "webp", "gif", "heic"];
 
     /// <summary>
     /// One thread per Tesseract: TsuFiles runs several pages at a time, and Tesseract's own threads would only compete
@@ -106,10 +107,8 @@ public sealed class TesseractConverter : IConverter, IScanDetector
         }
         else
         {
-            // A copy with a plain name: the picture's own folder and name may not be readable for Tesseract (Run).
-            var picture = "picture" + Path.GetExtension(step.InputPath).ToLowerInvariant();
-            File.Copy(step.InputPath, Path.Combine(scratch, picture));
-            if (Enlarge(scratch, picture, step.From) is { } enlarged)
+            var (picture, format) = CopyPicture(step.InputPath, step.From, scratch);
+            if (Enlarge(scratch, picture, format) is { } enlarged)
             {
                 // Only the text comes from Tesseract; the page shows the picture as it was, not the enlarged copy.
                 await ocr.ToPdfAsync(enlarged.Name, "page", enlarged.Declared ? null : Dpi, cancellationToken, textOnly: true);
@@ -117,12 +116,31 @@ public sealed class TesseractConverter : IConverter, IScanDetector
             }
             else
             {
-                await ocr.PageToPdfAsync(picture, "page", HasResolution(step.InputPath) ? null : Dpi, SinglePageDpi(Path.Combine(scratch, picture)), cancellationToken);
+                await ocr.PageToPdfAsync(picture, "page", HasResolution(Path.Combine(scratch, picture)) ? null : Dpi, SinglePageDpi(Path.Combine(scratch, picture)), cancellationToken);
                 File.Move(Path.Combine(scratch, "page.pdf"), output, overwrite: true);
             }
         }
         progress?.Report(1);
         return [output];
+    }
+
+    /// <summary>
+    /// Copies the picture into <paramref name="scratch"/> under a plain name (its own folder and name may not be readable
+    /// for Tesseract, <see cref="Run"/>) and returns that name and its format. A HEIC, which Tesseract can't open, is
+    /// written as an upright PNG.
+    /// </summary>
+    internal static (string Name, string Format) CopyPicture(string input, string format, string scratch)
+    {
+        if (format != "heic")
+        {
+            var name = "picture" + Path.GetExtension(input).ToLowerInvariant();
+            File.Copy(input, Path.Combine(scratch, name));
+            return (name, format);
+        }
+        using var image = new MagickImage(input);
+        ImageReader.Upright(image);
+        PdfPictures.WritePng(image, Path.Combine(scratch, "picture.png"));
+        return ("picture.png", "png");
     }
 
     /// <summary>

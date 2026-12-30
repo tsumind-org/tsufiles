@@ -24,6 +24,7 @@ TsuFiles tập trung vào một việc: chuyển đổi đúng Word, Excel, PDF,
 - **Ảnh chụp, ảnh scan sang Word và Excel luôn nhận dạng chữ**, không còn ra tệp Word chỉ chứa một tấm ảnh. Cần cài Tesseract ở trang Công cụ chuyển đổi.
 - **Cửa sổ chính còn bốn trang**: Trang chủ, Cài đặt, Công cụ chuyển đổi, Giới thiệu. Theo dõi thư mục và chọn giao diện sáng, tối nằm trong Cài đặt.
 - **Đã bỏ**: cắt, che, chú thích và sửa ảnh; cắt video; sửa metadata; sửa trang PDF; chỉnh trang in bảng tính; preset và vòng chọn tự tạo; chia sẻ với điện thoại, nút Gửi bằng Lotus Share và lệnh `tsufiles share`; đổi phím tắt và màu giao diện.
+- **Ảnh là tệp đầu vào**: JPG, PNG, TIFF, BMP, WEBP, HEIC và GIF chuyển sang PDF, Word, Excel. Không còn chuyển ảnh sang định dạng ảnh khác, xuất trang PDF thành ảnh hay ghép nhiều ảnh thành một ảnh.
 - **Kéo liên kết từ trình duyệt**: TsuFiles không còn tải tệp từ địa chỉ web. Kéo ảnh vẫn dùng được khi trình duyệt đưa kèm ảnh; còn lại hãy lưu tệp trước rồi thả vào.
 - Khi cập nhật: lịch sử và nơi lưu tệp đã chuyển đổi giữ nguyên. Tệp kéo từ trình duyệt luôn lưu vào thư mục Tải xuống và giữ lại bản gốc. Giao diện về kiểu mặc định, vẫn giữ sáng hoặc tối đã chọn. Preset tự tạo không dùng được nữa, tệp cũ vẫn còn trên máy. Thư mục đang theo dõi bằng preset đã bỏ, hoặc preset có đặt mật khẩu PDF, sẽ bị tắt cho tới khi chọn đích mới. TsuFiles không còn đặt mật khẩu cho PDF.
 

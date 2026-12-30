@@ -2,7 +2,7 @@
 // in a document named cover.jpg can be PostScript (run by Ghostscript when it is installed), an HTML page, a
 // text file or a URL. TsuFiles hands ImageMagick the raster formats it converts, so before ImageMagick's first use its
 // policy is set to register only the modules of those formats (ImageMagick reads its policy once, when it starts).
-// SVG stays: HTML pictures are rasterized through it, by librsvg, which loads nothing from outside the SVG's folder;
+// SVG and EMF stay, as a Word file can hold such pictures: SVG is drawn by librsvg, which loads nothing from outside the SVG's folder;
 // MSVG, ImageMagick's own SVG renderer that follows any file or URL, stays off. The policy also limits the pixels
 // ImageMagick holds: a header of a few bytes can claim a picture of millions of pixels a side.
 
@@ -21,20 +21,18 @@ internal static class MagickSecurity
 {
     /// <summary>
     /// The ImageMagick modules TsuFiles reads or writes (a module holds a format and its variants: JPEG also JPG and JPE,
-    /// PNM the Netpbm family, DNG every camera RAW format, HEIC also AVIF). XC, GRADIENT and PLASMA make pictures
-    /// out of nothing, and RGB, GRAY and CMYK are raw pixel data. PDF is only written: reading it would run Ghostscript.
+    /// HEIC also AVIF, EMF also WMF). XC, GRADIENT and PLASMA make pictures out of nothing, and RGB, GRAY and CMYK are raw
+    /// pixel data.
     /// DIB, a BMP without its file header, is looked up by Magick.NET whenever it lists its formats.
     /// </summary>
     internal static readonly string[] Modules =
     [
-        "BMP", "CMYK", "DCM", "DDS", "DIB", "DNG", "EMF", "EXR", "GIF", "GRADIENT", "GRAY", "HDR", "HEIC", "ICON", "JP2",
-        "JPEG", "JXL", "MIFF", "PCD", "PCX", "PDF", "PLASMA", "PNG", "PNM", "PSD", "QOI", "RGB", "SGI", "SUN", "SVG", "TGA",
-        "TIFF", "WBMP", "WEBP", "XBM", "XC", "XCF", "XPM",
+        "BMP", "CMYK", "DIB", "EMF", "GIF", "GRADIENT", "GRAY", "HEIC", "JPEG", "PLASMA", "PNG", "RGB", "SVG", "TIFF",
+        "WEBP", "XC",
     ];
 
     /// <summary>
-    /// Widest and tallest picture: far beyond a "Long image" of a PDF (PdfiumConverter.MaxStackedPixels at a narrow
-    /// page) or a panorama.
+    /// Widest and tallest picture: far beyond a panorama.
     /// </summary>
     internal const int MaxSide = 1_048_576;
 
@@ -53,7 +51,6 @@ internal static class MagickSecurity
           <policy domain="resource" name="list-length" value="32768"/>
           <policy domain="module" rights="none" pattern="*"/>
           <policy domain="module" rights="read | write" pattern="{{{string.Join(',', Modules)}}}"/>
-          <policy domain="coder" rights="write" pattern="{PDF,PDFA,EPDF,AI,POCKETMOD}"/>
           <policy domain="coder" rights="none" pattern="MSVG"/>
         </policymap>
         """, StringComparison.Ordinal);

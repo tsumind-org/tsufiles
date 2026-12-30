@@ -16,7 +16,6 @@ public sealed partial class JobQueue : IAsyncDisposable
 {
     private readonly ConverterCatalog _catalog;
     private readonly IPdfMerger? _pdfMerger;
-    private readonly ITiffMerger? _tiffMerger;
     private readonly ILogger _log;
     private readonly Channel<ConversionJob> _channel = Channel.CreateUnbounded<ConversionJob>();
     private readonly ConcurrentDictionary<string, SemaphoreSlim> _engineGates = new();
@@ -31,21 +30,19 @@ public sealed partial class JobQueue : IAsyncDisposable
     private readonly Func<string, Platform.TrashRefusal?>? _moveToTrash;
     private int _busy;
 
-    /// <param name="catalog">Converters and their priority.</param>
+    /// <param name="catalog">Converters and their rank.</param>
     /// <param name="pdfMerger">Used by "Merge into one PDF" presets.</param>
     /// <param name="log">Optional logger.</param>
-    /// <param name="tiffMerger">Used by multi-page TIFF presets (<see cref="ImageOptions.MultiPageTiff"/>).</param>
     /// <param name="moveToTrash">
     /// Moves a file to the Recycle Bin / Trash for <see cref="OutputRule.ReplaceOriginal"/>: null when it worked, else
     /// why not. Without it originals are always kept.
     /// </param>
     public JobQueue(ConverterCatalog catalog, IPdfMerger? pdfMerger = null, ILogger<JobQueue>? log = null,
-        ITiffMerger? tiffMerger = null, Func<string, Platform.TrashRefusal?>? moveToTrash = null)
+        Func<string, Platform.TrashRefusal?>? moveToTrash = null)
     {
         _moveToTrash = moveToTrash;
         _catalog = catalog;
         _pdfMerger = pdfMerger;
-        _tiffMerger = tiffMerger;
         _log = log ?? (ILogger)NullLogger.Instance;
         _worker = Task.Run(WorkLoopAsync);
     }
@@ -101,17 +98,9 @@ public sealed partial class JobQueue : IAsyncDisposable
                         && job.Preset.TargetFormat == "pdf"
                         && job.Files.Count > 1
                         && _pdfMerger is not null;
-            // One file is enough: a 10-page PDF becomes one 10-page TIFF.
-            var multiPageTiff = job.Preset.Image.MultiPageTiff && job.Preset.TargetFormat == "tiff" && _tiffMerger is not null;
-            // Pictures one under another or side by side, in the order they were dropped.
-            var imageJoiner = job.Preset.JoinsImages ? _catalog.All.OfType<IImageJoiner>().FirstOrDefault() : null;
 
-            if (imageJoiner is not null)
-                await RunMergedImagesAsync(job, planner, workDir, imageJoiner);
-            else if (merge)
+            if (merge)
                 await RunMergedAsync(job, planner, workDir);
-            else if (multiPageTiff)
-                await RunMultiPageTiffAsync(job, planner, workDir);
             else
                 await Parallel.ForEachAsync(
                     job.Files.Select((f, i) => (File: f, Index: i + 1)),
@@ -256,11 +245,7 @@ public sealed partial class JobQueue : IAsyncDisposable
                 // one whose text is recognized first.
                 if (FormatRegistry.Detect(file.SourcePath)?.Id == "pdf" && !IsEmptyFile(file.SourcePath) && !job.Preset.RecognizesTextOf("pdf"))
                 {
-                    // Already a PDF, merged as it is: its pages can't be turned or covered (only images going into it can).
-                    if (job.Preset.Image.ReworksPixels)
-                        FailUnturned(job, file, "pdf → pdf");
-                    else
-                        parts[i] = file.SourcePath;
+                    parts[i] = file.SourcePath;
                     return;
                 }
                 var produced = await RunFileAsync(job, file, i + 1, planner, workDir, finalOutput: false);
@@ -297,220 +282,6 @@ public sealed partial class JobQueue : IAsyncDisposable
             f.State = FileState.Done;
             f.Progress = 1;
         }
-        Notify(job);
-    }
-
-    /// <summary>
-    /// Converts every file to TIFF pages in the work directory (a TIFF is taken as it is), then writes them all as one
-    /// multi-page TIFF named after the first file.
-    /// </summary>
-    private async Task RunMultiPageTiffAsync(ConversionJob job, RoutePlanner planner, string workDir)
-    {
-        var parts = new IReadOnlyList<string>[job.Files.Count];
-        await Parallel.ForEachAsync(Enumerable.Range(0, job.Files.Count),
-            new ParallelOptions { MaxDegreeOfParallelism = Environment.ProcessorCount },
-            async (i, _) =>
-            {
-                var file = job.Files[i];
-                if (Stopped(file))
-                    return;
-                // A TIFF joins as it is, unless it is to be turned or covered: then it goes through the engine like the rest.
-                parts[i] = FormatRegistry.Detect(file.SourcePath)?.Id == "tiff" && !job.Preset.Image.ReworksPixels
-                           && !IsEmptyFile(file.SourcePath)
-                    ? [file.SourcePath]
-                    : await RunFileAsync(job, file, i + 1, planner, workDir, finalOutput: false, intermediate: "tiff");
-            });
-
-        var inputs = parts.SelectMany(p => p ?? []).ToList();
-        if (inputs.Count == 0 || job.CancellationToken.IsCancellationRequested)
-            return;
-
-        var first = job.Files[0];
-        var allocator = CreateFinalAllocator(job, first.SourcePath, 1, oneFile: true);
-        var output = allocator.Allocate("tiff");
-        if (output is null)
-        {
-            foreach (var f in job.Files) f.State = FileState.Skipped;
-            return;
-        }
-
-        try
-        {
-            await _tiffMerger!.MergeAsync(inputs, output, job.Preset.Image, job.CancellationToken);
-        }
-        catch
-        {
-            allocator.Discard();
-            throw;
-        }
-        // Not checked against the maximum (as before), but a picture under the minimum gets its notice (#662).
-        if (SizeLimit.IsUnderMinimum(job.Preset, [output]))
-            first.UnderMinimumSize = true;
-        first.Outputs.Add(output);
-        foreach (var f in job.Files.Where(f => f.State != FileState.Failed))
-        {
-            f.State = FileState.Done;
-            f.Progress = 1;
-        }
-        Notify(job);
-    }
-
-    /// <summary>Share of a picture merge's progress that preparing its pictures takes; merging fills the rest.</summary>
-    private const double PicturesReadyShare = 0.3;
-
-    /// <summary>
-    /// "Merge images": the pictures go, in order, into one image named after the first, in the first one's format for
-    /// "same as source" (PNG when that one can't be written). A picture the joiner doesn't read as it is (HEIC, JPEG XR,
-    /// SVG, …) becomes a plain PNG in the work directory first; the preset's options apply once, as the pictures merge.
-    /// </summary>
-    private async Task RunMergedImagesAsync(ConversionJob job, RoutePlanner planner, string workDir, IImageJoiner joiner)
-    {
-        var plain = new Preset { TargetFormat = "png", Pdf = { RenderDpi = job.Preset.Pdf.RenderDpi } };
-        var parts = new (string Path, string Format)?[job.Files.Count];
-        await Parallel.ForEachAsync(Enumerable.Range(0, job.Files.Count),
-            new ParallelOptions { MaxDegreeOfParallelism = Environment.ProcessorCount },
-            async (i, _) =>
-            {
-                var file = job.Files[i];
-                if (Stopped(file))
-                    return;
-                var source = FormatRegistry.Detect(file.SourcePath);
-                if (source is null)
-                    FailFile(job, file, "error.unsupported_source", "." + FormatRegistry.ExtensionOf(file.SourcePath));
-                else if (IsEmptyFile(file.SourcePath))
-                    FailFile(job, file, "error.empty_file", null);
-                else if (source.Category != FormatCategory.Image)
-                    FailFile(job, file, "error.images_only", null);
-                else if (joiner.CanRead(source.Id))
-                    parts[i] = (file.SourcePath, source.Id);
-                else if (await RunFileAsync(job, file, i + 1, planner, workDir, finalOutput: false, intermediate: "png",
-                             ceiling: PicturesReadyShare, options: plain) is [var png, ..])
-                    parts[i] = (png, "png");
-            });
-
-        var joined = job.Files.Where((f, i) => parts[i] is not null && f.State != FileState.Failed).ToList();
-        var inputs = parts.OfType<(string Path, string Format)>().ToList();
-        if (joined.Count == 0 || job.CancellationToken.IsCancellationRequested)
-        {
-            Notify(job);
-            return;
-        }
-
-        var target = job.Preset.TargetFormat;
-        if (target == BuiltInData.SameAsSource)
-            target = FormatRegistry.Detect(joined[0].SourcePath) is { } first && joiner.CanWrite(first.Id) ? first.Id : "png";
-        else if (!joiner.CanWrite(target))
-        {
-            foreach (var f in joined)
-                FailFile(job, f, "error.no_route", $"{FormatRegistry.Detect(f.SourcePath)?.Id} → {target}");
-            return;
-        }
-
-        await WriteJoinedAsync(job, joined, inputs.Count, FormatRegistry.Get(target).PrimaryExtension,
-            (output, progress) => joiner.JoinAsync(inputs, output, target, job.Preset.Image, progress, job.CancellationToken));
-    }
-
-    /// <summary>
-    /// Writes the one file several sources become (merged pictures), named after the first of
-    /// <paramref name="joined"/>. Their progress moves together; a write that fails or is cancelled is undone.
-    /// </summary>
-    /// <param name="write">Writes the file at the path it is given.</param>
-    private async Task WriteJoinedAsync(ConversionJob job, List<FileResult> joined, int inputCount, string extension,
-        Func<string, IProgress<double>, Task> write)
-    {
-        var first = joined[0];
-        var allocator = CreateFinalAllocator(job, first.SourcePath, 1, oneFile: true);
-        var output = allocator.Allocate(extension);
-        if (output is null)
-        {
-            foreach (var f in joined)
-            {
-                f.State = FileState.Skipped;
-                f.Progress = 1;
-            }
-            Notify(job);
-            return;
-        }
-
-        foreach (var f in joined)
-            f.State = FileState.Running;
-        Notify(job);
-        var floor = joined.Min(f => f.Progress);
-        var progress = new Progress<double>(p =>
-        {
-            // Reports arrive on the thread pool, possibly out of order: progress only moves forward.
-            var value = floor + (1 - floor) * Math.Clamp(p, 0, 1);
-            if (value <= first.Progress)
-                return;
-            foreach (var f in joined)
-                f.Progress = value;
-            Notify(job);
-        });
-
-        try
-        {
-            await write(output, progress);
-            SizeLimit.Check(job.Preset, [output]); // one over the limit is refused (#553)
-            if (SizeLimit.IsUnderMinimum(job.Preset, [output]))
-                first.UnderMinimumSize = true;
-            first.Outputs.Add(output);
-            foreach (var f in joined)
-            {
-                f.State = FileState.Done;
-                f.Progress = 1;
-            }
-        }
-        catch (OperationCanceledException)
-        {
-            allocator.Discard();
-            foreach (var f in joined)
-                f.State = FileState.Cancelled;
-        }
-        catch (ConversionRefusedException ex)
-        {
-            allocator.Discard();
-            _log.LogInformation("Joining {Count} file(s) into {Output} was refused: {Reason}", inputCount, output, ex.Message);
-            foreach (var f in joined)
-                FailFile(job, f, ex.ErrorKey, ex.Detail);
-        }
-        catch (Exception ex)
-        {
-            allocator.Discard();
-            _log.LogWarning(ex, "Joining {Count} file(s) into {Output} failed", inputCount, output);
-            foreach (var f in joined)
-                FailFile(job, f, "error.conversion_failed", ex.Message);
-        }
-        Notify(job);
-    }
-
-    private void FailFile(ConversionJob job, FileResult file, string key, string? detail)
-    {
-        file.State = FileState.Failed;
-        file.ErrorKey = key;
-        file.ErrorDetail = detail;
-        file.Progress = 1;
-        Notify(job);
-    }
-
-    /// <summary>
-    /// Why a file the preset turns, mirrors, covers parts of or sets on a background can't be: no step of its
-    /// route changes images.
-    /// </summary>
-    private static string CannotReworkKey(ImageOptions image) =>
-        image.HidesAreas ? "error.cannot_hide"
-        : image.AddsBackdrop ? "error.images_only"
-        : "error.cannot_turn";
-
-    /// <summary>
-    /// A file that would be used as it is although the preset turns, mirrors, covers parts of or sets it on a
-    /// background.
-    /// </summary>
-    private void FailUnturned(ConversionJob job, FileResult file, string detail)
-    {
-        file.State = FileState.Failed;
-        file.ErrorKey = CannotReworkKey(job.Preset.Image);
-        file.ErrorDetail = detail;
-        file.Progress = 1;
         Notify(job);
     }
 
@@ -570,19 +341,16 @@ public sealed partial class JobQueue : IAsyncDisposable
 
     /// <summary>
     /// Converts one source file along its planned route.
-    /// With <paramref name="finalOutput"/> false, results stay in the work directory as <paramref name="intermediate"/>
-    /// files (PDF for merging, TIFF pages for a multi-page TIFF). <paramref name="ceiling"/> is the file's progress once
-    /// the route is done (the pictures of a merge leave the rest to the merging). <paramref name="options"/> is the preset
-    /// the route runs with, the job's unless given (the pictures of a merge become plain PNGs first).
+    /// With <paramref name="finalOutput"/> false, the result stays in the work directory as a PDF, for merging.
     /// <paramref name="gaveWay"/> is the error of an engine that gave way (<see cref="IGivesWay"/>): with no other route,
     /// the file fails for that reason, reported once, not as "no route" first.
     /// </summary>
     private async Task<IReadOnlyList<string>> RunFileAsync(
         ConversionJob job, FileResult file, int index, RoutePlanner planner, string workDir, bool finalOutput,
-        string intermediate = "pdf", double ceiling = 1, Preset? options = null, Exception? gaveWay = null)
+        Exception? gaveWay = null)
     {
         var ct = job.CancellationToken;
-        var runWith = options ?? job.Preset;
+        var runWith = job.Preset;
         if (Stopped(file))
             return [];
         var source = FormatRegistry.Detect(file.SourcePath);
@@ -593,7 +361,7 @@ public sealed partial class JobQueue : IAsyncDisposable
         if (IsEmptyFile(file.SourcePath))
             return Fail(file, "error.empty_file", null);
 
-        var target = !finalOutput ? intermediate
+        var target = !finalOutput ? "pdf"
             : runWith.TargetFormat == BuiltInData.SameAsSource ? source.Id
             : runWith.TargetFormat;
 
@@ -659,19 +427,10 @@ public sealed partial class JobQueue : IAsyncDisposable
             route = planner.Plan(source.Id, target, shaping: true) ?? route;
         }
 
-        // Rotate / flip: only an engine that turns images does it. Without one the file would come out unturned
-        // (a PDF rewritten "as rotated"); with two in the route (EPS → PNG → JPG) it would turn twice.
-        // Parts of a picture to hide likewise, once: a route that can't cover them must not write the picture uncovered.
-        var turnAt = runWith.Image.ReworksPixels ? route.FirstTransformStep() : -1;
-        if (runWith.Image.ReworksPixels && turnAt < 0)
-            return Fail(file, CannotReworkKey(runWith.Image), $"{source.Id} → {target}");
-        var unturned = turnAt < 0 ? runWith : Unturned(runWith);
-
         file.State = FileState.Running;
         Notify(job);
         // A file saved from a browser first has part of its progress already.
         var floor = file.Progress;
-        ceiling = Math.Max(ceiling, floor);
         // The last step's allocator: how many paths it handed out tells a single output from several, and what a
         // failed or cancelled conversion started there is undone through it.
         FinalAllocator? final = null;
@@ -695,7 +454,7 @@ public sealed partial class JobQueue : IAsyncDisposable
                     var progress = new Progress<double>(p =>
                     {
                         // Reports arrive on the thread pool, possibly out of order: progress only moves forward.
-                        var value = floor + (ceiling - floor) * (stepIndex + Math.Clamp(p, 0, 1)) / route.Steps.Count;
+                        var value = floor + (1 - floor) * (stepIndex + Math.Clamp(p, 0, 1)) / route.Steps.Count;
                         if (value <= file.Progress)
                             return;
                         file.Progress = value;
@@ -706,18 +465,7 @@ public sealed partial class JobQueue : IAsyncDisposable
                     await gate.WaitAsync(ct);
                     try
                     {
-                        // Turned (and covered) once, in step turnAt: every other step gets the preset without rotation,
-                        // flip and hidden parts, also one before it whose engine applies image options but doesn't say
-                        // it turns.
-                        var preset = s == turnAt ? runWith : unturned;
-                        // Playback speed changes once, in the step that writes the output: an animation passed from one
-                        // engine to another would otherwise change speed in both.
-                        if (preset.Image.ChangesSpeed && !(isLast && finalOutput))
-                            preset = AtOriginalSpeed(preset);
-                        // Likewise the size limit: only the result has to fit, not a picture passed to the next engine.
-                        if ((preset.Image.MaxSizeMb > 0 || preset.Image.MinSizeMb > 0) && !(isLast && finalOutput))
-                            preset = WithoutSizeLimit(preset);
-                        var stepInfo = new ConversionStep(input, step.From, step.To, preset, allocator, workDir,
+                        var stepInfo = new ConversionStep(input, step.From, step.To, runWith, allocator, workDir,
                             key => file.NoticeKey = key, fonts =>
                             {
                                 // Replace the collection as one value: the UI can enumerate its snapshot while this
@@ -736,20 +484,13 @@ public sealed partial class JobQueue : IAsyncDisposable
                 inputs = outputs;
             }
 
-            // Never with hidden parts: the source copied over the result would show them again.
-            var copiedSource = finalOutput && runWith.Output.OnlyIfSmaller && !runWith.Image.HidesAreas && inputs.Count == 1
+            var copiedSource = finalOutput && runWith.Output.OnlyIfSmaller && inputs.Count == 1
                 && CopyIfNotSmaller(file.SourcePath, inputs[0]);
             if (copiedSource)
                 file.NoticeKey = "notice.pdf_not_smaller";
             // Watermark, page numbers, password: on every PDF this file became, from whichever engine.
             if (finalOutput && runWith.TargetFormat == "pdf")
                 await FinishPdfsAsync(runWith, inputs, ct);
-            // The size limit (#553): a result the engine couldn't fit (HEIC, a render, an animation) isn't handed over.
-            if (finalOutput)
-                SizeLimit.Check(runWith, inputs);
-            // The minimum (#662), on the pictures themselves: after the source was copied over.
-            if (finalOutput && SizeLimit.IsUnderMinimum(runWith, inputs))
-                file.UnderMinimumSize = true;
 
             // One output, and nothing else handed out for it.
             if (finalOutput && inputs.Count == 1 && final is { Handed: 1 })
@@ -774,7 +515,7 @@ public sealed partial class JobQueue : IAsyncDisposable
                         Platform.MarkOfTheWeb.TryWrite(output, mark, _log);
             }
             file.State = inputs.Count == 0 && finalOutput ? FileState.Skipped : FileState.Done;
-            file.Progress = ceiling;
+            file.Progress = 1;
             Notify(job);
             return inputs;
         }
@@ -798,38 +539,13 @@ public sealed partial class JobQueue : IAsyncDisposable
             _log.LogWarning(ex, "{Engine} failed on {File}; trying the next best route", givingWay.Id, file.SourcePath);
             file.Progress = floor;
             // No other route: the file fails for the reason the engine gave.
-            return await RunFileAsync(job, file, index, planner.Without(givingWay), workDir, finalOutput, intermediate, ceiling, options, ex);
+            return await RunFileAsync(job, file, index, planner.Without(givingWay), workDir, finalOutput, ex);
         }
         catch (Exception ex)
         {
             final?.Discard();
             _log.LogWarning(ex, "Converting {File} failed", file.SourcePath);
             return Fail(file, "error.conversion_failed", ex.Message);
-        }
-
-        static Preset Unturned(Preset preset)
-        {
-            var copy = preset.Clone();
-            copy.Image.Rotation = ImageRotation.None;
-            copy.Image.Flip = ImageFlip.None;
-            copy.Image.HiddenAreas = null;
-            copy.Image.Backdrop = null;
-            return copy;
-        }
-
-        static Preset AtOriginalSpeed(Preset preset)
-        {
-            var copy = preset.Clone();
-            copy.Image.AnimationSpeed = 1;
-            return copy;
-        }
-
-        static Preset WithoutSizeLimit(Preset preset)
-        {
-            var copy = preset.Clone();
-            copy.Image.MaxSizeMb = 0;
-            copy.Image.MinSizeMb = 0;
-            return copy;
         }
 
         IReadOnlyList<string> Fail(FileResult f, string key, string? detail, RouteRequest? failedRoute = null)
@@ -891,7 +607,7 @@ public sealed partial class JobQueue : IAsyncDisposable
             return new SemaphoreSlim(max, max);
         });
 
-    /// <param name="oneFile">The output is one file whatever happens (a merged PDF, a multi-page TIFF).</param>
+    /// <param name="oneFile">The output is one file whatever happens (a merged PDF).</param>
     private FinalAllocator CreateFinalAllocator(ConversionJob job, string sourcePath, int index, bool oneFile = false) =>
         new(this, oneFile ? ForOneFile(job.Preset.Output) : job.Preset.Output,
             new OutputPathResolver.Tokens(sourcePath, job.PresetDisplayName, index, job.CreatedAt));

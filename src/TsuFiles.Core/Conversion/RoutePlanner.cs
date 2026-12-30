@@ -1,7 +1,7 @@
 // Finds the cheapest chain of converters from a source format to a target format.
 //
 // Why a graph search: engines only know direct conversions (edges). Many useful conversions need
-// two hops, e.g. DOCX → PDF (rhwp) → PNG (PDFium). Treating formats as nodes and converter edges as
+// two hops, e.g. DOCX → PDF (rhwp) → DOCX (PDF text). Treating formats as nodes and converter edges as
 // weighted arcs lets new engines automatically unlock new routes without touching any other code.
 
 using TsuFiles.Core.Formats;
@@ -13,19 +13,7 @@ namespace TsuFiles.Core.Conversion;
 public sealed record RouteStep(IConverter Converter, string From, string To, bool Unshaped = false);
 
 /// <summary>A planned conversion from one format to another.</summary>
-public sealed record Route(IReadOnlyList<RouteStep> Steps, int Cost)
-{
-    /// <summary>Index of the first step that turns and mirrors images (<see cref="IImageTransformer"/>), or -1.</summary>
-    public int FirstTransformStep()
-    {
-        for (var i = 0; i < Steps.Count; i++)
-        {
-            if (Steps[i].Converter is IImageTransformer transformer && transformer.Transforms(Steps[i].From, Steps[i].To))
-                return i;
-        }
-        return -1;
-    }
-}
+public sealed record Route(IReadOnlyList<RouteStep> Steps, int Cost);
 
 /// <summary>Plans conversion routes over the available converters.</summary>
 public sealed class RoutePlanner
@@ -33,17 +21,17 @@ public sealed class RoutePlanner
     /// <summary>Maximum number of hops. Longer chains are almost always lossy and slow.</summary>
     public const int MaxSteps = 3;
 
-    /// <summary>Every edge with its cost (priority penalty included), by source format.</summary>
+    /// <summary>Every edge with its cost (rank included), by source format.</summary>
     private readonly Dictionary<string, List<(IConverter Converter, ConversionEdge Edge, int Cost)>> _edgesFrom;
 
     /// <param name="converters">Converters that are currently available.</param>
-    /// <param name="priorityPenalty">
-    /// Extra cost per step for a converter, derived from the user's engine priority order.
-    /// Keep it small (0..9) so priority breaks ties between engines without making routes longer.
+    /// <param name="rank">
+    /// Extra cost per step for a converter, its place in the engine order.
+    /// Keep it small (0..9) so the order breaks ties between engines without making routes longer.
     /// </param>
-    public RoutePlanner(IEnumerable<IConverter> converters, Func<IConverter, int>? priorityPenalty = null)
+    public RoutePlanner(IEnumerable<IConverter> converters, Func<IConverter, int>? rank = null)
     {
-        var penalty = priorityPenalty ?? (_ => 0);
+        var penalty = rank ?? (_ => 0);
         _edgesFrom = converters
             .SelectMany(c => c.Edges.Select(e =>
                 (c, e with { From = e.From.ToLowerInvariant(), To = e.To.ToLowerInvariant() }, e.Cost + penalty(c))))
@@ -65,8 +53,7 @@ public sealed class RoutePlanner
     /// </param>
     /// <param name="ocr">
     /// Recognize the text first (<see cref="Presets.Preset.RecognizesTextOf"/>): an <see cref="ConversionEdge.Ocr"/>
-    /// edge to PDF, from the file itself or from a PNG of a picture Tesseract can't read, then the cheapest route from
-    /// that PDF on. Without it those edges are never taken.
+    /// edge to PDF, then the cheapest route from that PDF on. Without it those edges are never taken.
     /// </param>
     public Route? Plan(string from, string to, bool shaping = false, bool ocr = false)
     {
@@ -137,23 +124,11 @@ public sealed class RoutePlanner
 
     private Route? PlanWithOcr(string from, string to, bool shaping)
     {
-        var steps = new List<RouteStep>();
-        var cost = 0;
-        var source = from;
-        if (OcrEdge(from).Converter is null)
-        {
-            // A picture Tesseract can't open (HEIC, PSD, …) becomes a PNG first.
-            if (FormatRegistry.FindById(from)?.Category != FormatCategory.Image || Plan(from, "png", shaping: shaping) is not { } toPng)
-                return null;
-            steps.AddRange(toPng.Steps);
-            cost += toPng.Cost;
-            source = "png";
-        }
-        var ocr = OcrEdge(source);
+        var ocr = OcrEdge(from);
         if (ocr.Converter is null)
             return null;
-        steps.Add(new RouteStep(ocr.Converter, source, "pdf"));
-        cost += ocr.Cost;
+        var steps = new List<RouteStep> { new(ocr.Converter, from, "pdf") };
+        var cost = ocr.Cost;
         if (to != "pdf")
         {
             if (Plan("pdf", to, shaping: shaping) is not { } rest)

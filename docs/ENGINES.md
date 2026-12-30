@@ -5,10 +5,9 @@ TsuFiles chooses engines automatically; when two can do the same conversion at t
 
 | Engine | How it gets there | Handles |
 |---|---|---|
-| ImageMagick (Magick.NET) | built in (library) | JPG, PNG, WEBP, TIFF, BMP, GIF, ICO, AVIF, JPEG XL, JPEG 2000, PSD/PSB, TGA, PPM, MNG, QOI, DDS, PCX, CUR, XPM, XBM, WBMP, PAM, PFM, SGI, Sun Raster, MIFF ↔ each other, and **APNG** (TsuFiles's own reader and writer); HEIC, XCF, camera RAW (LibRaw), OpenEXR, Radiance HDR read. FITS, DICOM, Krita KRA, iPhone LIVP and Photo CD were removed in schema 85 (plan TG4 G4b) |
-| Windows Imaging Component | part of Windows (Windows only) | **JPEG XR** (JXR, WDP, HDP; HDR screenshots of Windows) → the images ImageMagick writes, and PDF through PNG; HDR tone-mapped to SDR |
+| ImageMagick (Magick.NET) | built in (library) | reads JPG, PNG, WEBP, TIFF, BMP, GIF and HEIC for the engines below; converts nothing by itself |
 | PDFsharp | built in (library) | images → PDF (CMYK pictures stay CMYK), merge, split, page ranges, page organising, lossless rotate and crop-box edits, pages per sheet (N-up), spreadsheet print-studio assembly, **compression** (smaller PDFs, see below), PDFs without their metadata |
-| PDFium | built in (library) | PDF → images (multi-page TIFF/GIF supported) |
+| PDFium | built in (library) | draws PDF pages for previews, text recognition and PDF → Word; no route of its own |
 | Spreadsheets (ExcelDataReader for XLS) | built in (library) | **XLS → XLSX** |
 | **Built-in PDF renderer** (engine id `rhwp`: HWPX writer + rhwp) | built in + rhwp bundled with the installer (`engines/rhwp`, with the Microsoft C++ runtime, see below) | **DOCX, XLSX, XLS → PDF**; the HWPX it draws from stays in the job folder |
 | **DOCX writer** | built in | **PDF → DOCX** |
@@ -23,7 +22,10 @@ go through Office itself first, so the PDF lays out exactly as Office prints it 
 decision 26/11/2026, phiếu TG1): macros never run, links are not updated, files open read-only, a password-protected file
 fails at once, and each conversion runs its own Office process that a timeout ends. What Office can't do goes on through
 LibreOffice or the built-in route. LibreOffice's costs are set so the built-in route always wins where one exists.
-The formats TsuFiles takes and writes are fixed by ADR-0014; the others left in phase TG8c.
+A picture in the document of a type TsuFiles doesn't read (ICO, PSD, PCX, ...) is left out on the built-in route.
+
+A HEIC with several pictures becomes a PDF with a page for each; text recognition reads the first picture only.
+The formats TsuFiles takes and writes are fixed by ADR-0014.
 
 Except for text that needs shaping. rhwp draws one glyph per character from left to right without OpenType shaping,
 so Arabic and Hebrew come out unjoined and in the wrong order, and Indic vowel signs and conjuncts as separate glyphs
@@ -32,8 +34,8 @@ with dotted circles (#185 Gujarati, #202 Arabic). Its PDF edges are marked `Unsh
 file without reading it into the document model (DOCX `word/document.xml`, headers, footers and notes,
 XLSX shared strings and sheets) for the Hebrew, Arabic, Syriac, Thaana, N'Ko, Indic, Sinhala, Thai, Lao, Tibetan, Myanmar,
 Khmer, Mongolian and other South / Southeast Asian blocks. For such a file `JobQueue` plans again without unshaped
-edges: DOCX and XLSX → PDF (and → images through PDF) go through LibreOffice even
-when Settings → *Engines* doesn't choose it for documents. Without LibreOffice the file fails with "This script needs
+edges: DOCX and XLSX → PDF go through LibreOffice even
+when its options don't choose it for documents. Without LibreOffice the file fails with "This script needs
 LibreOffice to convert correctly" and the script's name instead of becoming a broken PDF. The same scan also finds
 text rhwp has no widths for: its width tables cover only ASCII and Latin-1, general punctuation, math, the CJK forms
 and Hangul (rhwp#8143), so a letter of any other script — Polish, Turkish, Vietnamese, Greek, Cyrillic, ... — or a
@@ -51,10 +53,10 @@ HWPX writer takes its input formats from it.
 Every engine is built in, bundled with the installer or downloaded into TsuFiles's own folder, so a conversion behaves
 the same on every PC. An external engine is looked for in this order:
 
-1. a copy the user picked in Settings → *Engines*;
+1. a copy the user picked on the *Conversion tools* page;
 2. TsuFiles's own copy (bundled or downloaded);
 3. a copy already on the computer: on `PATH`, in Homebrew's and the usual Unix folders, or where the LibreOffice
-   and Tesseract installers put it. Settings → *Engines* shows it as "Found on this PC", with a note when
+   and Tesseract installers put it. The *Conversion tools* page shows it as "Found on this PC", with a note when
    its version is older than the one TsuFiles downloads.
 
 Where TsuFiles has no download of an engine (Tesseract on macOS, LibreOffice and Tesseract on Linux),
@@ -163,89 +165,17 @@ Windows 11 ARM64 and, with both pins filled in, builds a trial package (artifact
 
 ## Images
 
-- **Trim transparent borders** (preset *Trim transparent borders*, `ImageOptions.TrimTransparent`, #332) crops a PNG,
-  WebP, … to the box around its pixels that aren't fully transparent (`ImageEncoder.TrimTransparentBorders`) and saves
-  `name_trimmed` in the same format; the source is never overwritten. Only alpha counts: ImageMagick's own trim
-  takes the corners' colour, so content touching a corner would lose a solid border. Pictures without transparent
-  borders, fully transparent ones and multi-frame animations (each frame alone would shift) come out as they are.
-  Formats that can't be transparent (JPG, HEIC, …) have nothing to trim: the preset is greyed out for them, and a
-  JPG in a mixed selection fails with that reason instead of being re-encoded.
-- **Animations.** An animated GIF, WebP, APNG, MNG, JPEG XL or AVIF keeps every frame and its timing when converted to
-  one of these (animated GIF ↔ animated WebP ↔ APNG ↔ MNG ↔ JPEG XL ↔ AVIF, WebP lossy or lossless as the preset says,
-  #988) and becomes a multi-page TIFF;
-  other targets get the first frame. Multi-page TIFFs and PDFs stay one image per page in WebP and AVIF.
-  - **Animated AVIF** (#1200): ImageMagick reads the frames, applies the preset and writes the sequence through libheif.
-    That takes 50 s or more for 60 busy 480 × 270 frames, can't be interrupted and stores no loop count (an animation
-    that plays a set number of times loops for ever). The first frame is also stored as the still picture for viewers
-    that don't play sequences. Transparency stays (one alpha track, so `ImageEncoder.MatchAlpha` gives every frame an
-    alpha channel when any frame is transparent, and none when all are opaque, which leaves out the alpha track). An
-    AVIF source is an animation only when it is a sequence (`Magick/AvifSequence.cs`: major brand `avis` and a `moov`
-    box). The items of any other AVIF (a burst, a visible gain map, pictures of their own sizes) stay separate
-    pictures, one `_pN` file each. A still picture takes the same one-picture path as ever.
-- **Playback speed** (preset option *Playback speed*, `ImageOptions.AnimationSpeed`: 0.25×, 0.5×, 0.75×, 1×, 1.5×,
-  2×, 4×; shown for GIF, WebP, APNG, MNG, JPEG XL, AVIF and "same as source") rewrites the frame delays of an animation that stays
-  animated (`Magick/AnimationTiming.cs`). Delays are divided by the speed in the target's own units (hundredths of a
-  second for GIF, MNG and JPEG XL, milliseconds for WebP, APNG and AVIF) and rounded on the running total, so the whole animation
-  keeps its new length. Players show a frame of 10 ms or less for 100 ms, so no delay goes below 20 ms (50 frames a
-  second): a frame that would start sooner than that after the one before is dropped and its time goes to that one,
-  which leaves frames out evenly. Source delays of 10 ms or less count as the 100 ms players show. Loop count and
-  disposal stay; 1× (also every preset saved before the option) leaves the timing untouched. The speed changes only in
-  the step that writes the output (`JobQueue`), never twice on a longer route.
-- **APNG** (`Magick/Apng.cs`) is TsuFiles's own code, written from the APNG specification: ImageMagick reads only an
-  APNG's default image and can't write APNG by itself. Every frame is an ordinary PNG decoded or encoded by
-  ImageMagick; TsuFiles handles the chunks around them.
-  - Reading composes each frame onto the canvas as a player shows it: `fcTL` regions and offsets, blend `SOURCE` / `OVER`,
-    dispose `NONE` / `BACKGROUND` / `PREVIOUS`, delays (a denominator of 0 means hundredths) and the loop count. A
-    default image that comes before the first `fcTL` is not part of the animation and is skipped. Animated PNGs saved
-    as `.png` are recognised by their `acTL` chunk and stay animated as GIF, WebP or APNG; other targets get the first
-    frame.
-  - Writing gives every frame the same pixel format (8-bit RGB, or RGBA when any frame is transparent or smaller than
-    the canvas): the first frame is the default image (`IDAT`, so viewers without APNG support show it), the others are
-    `fdAT` chunks holding only the rectangle that changed (dispose `NONE`, blend `SOURCE`); a frame identical to the one
-    before lengthens its delay instead.
-- **More raster formats** through ImageMagick's own coders, each checked against `MagickNET.SupportedFormats` and
-  converted there and back in `ImageFormatTests`: QOI, MNG (animated), DDS (DXT block compression, which is lossy; of
-  a texture with mipmaps the largest image is read; uncompressed 32-bit pixels stored R, G, B, A, which ImageMagick
-  reads with red and blue swapped, are swapped back when converting and in the crop tool), PCX, CUR (at most 256 × 256, larger pictures are scaled down), XPM,
-  XBM and WBMP (1-bit), PAM, PFM, SGI (`.sgi`, `.rgb`, `.rgba`, `.bw`, always read as SGI; ImageMagick would take
-  `.rgb` for headerless pixels), Sun Raster (`.ras`, `.sun`) and MIFF. XBM, WBMP, PFM, PCX and Sun Raster are written
-  without transparency (flattened onto the preset's background): PFM has none, and the alpha planes ImageMagick can
-  put into PCX and Sun Raster are read by hardly any other program. Not offered: PICT, because ImageMagick can't read
-  back direct-colour PICTs wider than about 130 pixels that it wrote itself.
-- **Read only**: OpenEXR and Radiance HDR. The bundled Magick.NET is the 8-bit
-  (Q8) build without HDRI, so high-dynamic-range values are clipped to the displayable range and stored with 8 bits per
-  channel; there is no tone mapping. Writing EXR or HDR from 8-bit pictures would only make larger files, so they are
-  not targets.
-- **JPEG XR** (`.jxr`, `.wdp`, `.hdp`, read only, Windows only; `Wic/`). ImageMagick has no JPEG XR coder in any build,
-  so the picture is decoded by Windows' own codec (WIC's JPEG XR decoder, in every Windows 10 and 11) and handed to
-  ImageMagick for the preset's options and the output format. Elsewhere the engine reports "not available on this
-  platform". 8- and 16-bit pictures are converted to 8-bit sRGB by WIC. Fixed-point and float ones are linear scRGB
-  (1.0 = SDR white at 80 nits), like the 64-bit half-float screenshots Windows saves on an HDR display (Xbox Game Bar,
-  Win + Alt + PrtScn, Snipping Tool), and are tone-mapped (`Wic/HdrToneMap.cs`) instead of clipped:
-  - the reference white is the luminance 99 % of the pixels stay below, between 1.0 and 4.0 (80–320 nits). Windows
-    draws SDR content at the display's "SDR content brightness", so the white of a desktop screenshot lands there and
-    its SDR parts come out as they were drawn; small highlights don't darken the picture;
-  - values up to 80 % of that white are kept; above, an extended Reinhard shoulder takes everything up to the brightest
-    pixel into the last 20 %, on the largest of R, G and B so colours keep their hue. A picture with nothing brighter
-    than white is left as it is;
-  - colours outside the sRGB gamut are clipped, then the sRGB transfer curve and 8 bits. An alpha channel that is
-    opaque everywhere (HDR screenshots have one) is dropped.
+JPG, PNG, TIFF, BMP, WEBP, HEIC and GIF are read, never written: they become PDF, or Word and Excel through text
+recognition. `ImageReader` (ImageMagick) decodes them for both; `MagickSecurity` leaves only those coders on.
+
+- **Upright pages.** The EXIF orientation is applied, so a photo taken sideways stands upright in the PDF.
+- **Several pictures in one file.** Every page of a TIFF becomes a page; an animated GIF or WebP gives its first frame.
 - **Fujifilm HEIF** (`.hif`) is read as HEIC.
-- **Rotate and flip** happen after the EXIF orientation is applied, in the one step of a route that turns images
-  (`IImageTransformer`). There is no lossless JPEG rotation: a turned JPEG is re-encoded, at its own estimated quality
-  when that is lower than the preset's, so a phone photo saved at 75 doesn't come back bigger at 95.
-- **Layered files.** PSD/PSB convert from Photoshop's composite (ImageMagick merges the layers when a file was saved
-  without "maximize compatibility"). GIMP XCF layers are composited at their offsets with their blend modes; hidden
-  layers are left out. ImageMagick reads 8-bit XCF without zlib tile compression (GIMP 2.10+ "better but slower
-  compression" files give a clear error).
 - **CMYK pictures → PDF** (#1027, #1055): print work keeps its colours. PDFsharp's image import takes grey and RGB
   only, so `Pdf/CmykPictures.cs` writes the image itself: CMYK, with the picture's own ICC profile as an ICCBased
   colour space (else DeviceCMYK); a JPEG source as JPEG data (ImageMagick writes CMYK JPEGs inverted with Adobe's
   APP14 marker, undone with a Decode array), others as their samples compressed losslessly; transparency as a soft
   mask. Grey and RGB pictures go in through PDFsharp as before.
-- **Camera RAW** (DNG, CR2, CR3, NEF, ARW, …, and `.raw`) is decoded by LibRaw with the camera's white balance,
-  sRGB output and AHD demosaicing, then turned upright from the EXIF orientation.
-- **CMYK pages** (#1027): PDFium renders RGB only, so a CMYK PDF becomes an RGB picture.
 
 ## Built-in PDF renderer (HWPX writer + rhwp)
 
@@ -569,8 +499,8 @@ language makes Tesseract slower (it tries the others on words the first one read
 languages in the text" says to add only what the text has.
 
 - The route planner puts an OCR edge first (`ConversionEdge.Ocr`, `RoutePlanner.Plan(ocr: true)`): picture or PDF →
-  searchable PDF, then the cheapest ordinary route from that PDF. A picture Tesseract can't open (HEIC, PSD, …)
-  becomes a PNG first. OCR edges are never part of an ordinary route.
+  searchable PDF, then the cheapest ordinary route from that PDF. Tesseract can't open HEIC,
+  so `TesseractConverter` hands it a PNG of the picture. OCR edges are never part of an ordinary route.
 - A searchable PDF keeps the page as it looks and puts the recognized words on it as invisible text. PDF pages that
   already have text (visible or an OCR layer) are copied as they are. A scan with a stamp still counts as a scan: a
   picture over at least half the page whose only text is visible and covers under 1% of it (a page number or Bates

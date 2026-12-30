@@ -111,7 +111,7 @@ public sealed record ConversionStep(
 /// </remarks>
 public interface IConverter
 {
-    /// <summary>Stable id used in settings (engine priority, custom paths). Lower-case, no spaces.</summary>
+    /// <summary>Stable id used in settings (custom paths). Lower-case, no spaces.</summary>
     string Id { get; }
 
     /// <summary>Human readable engine name (not localized, e.g. "LibreOffice").</summary>
@@ -128,18 +128,6 @@ public interface IConverter
 
     /// <summary>Performs one conversion step and returns the files that were written.</summary>
     Task<IReadOnlyList<string>> ConvertAsync(ConversionStep step, IProgress<double>? progress, CancellationToken cancellationToken);
-}
-
-/// <summary>
-/// An engine that turns and mirrors images (<see cref="ImageOptions.Rotation"/>, <see cref="ImageOptions.Flip"/>) in
-/// some of its conversions. A route through none of those can't rotate or flip: <see cref="JobQueue"/> refuses it
-/// rather than write the file unturned (a PDF copied "as rotated"), and it turns the image in the first
-/// step that can, not again in a later one.
-/// </summary>
-public interface IImageTransformer
-{
-    /// <summary>True if converting <paramref name="from"/> → <paramref name="to"/> applies the rotation and flip.</summary>
-    bool Transforms(string from, string to);
 }
 
 /// <summary>
@@ -199,39 +187,6 @@ public interface IPdfFinisher
 {
     /// <summary>Rewrites <paramref name="path"/> in place.</summary>
     Task FinishAsync(string path, Presets.PdfOptions options, CancellationToken cancellationToken);
-}
-
-/// <summary>
-/// Writes TIFF pages (and every page of multi-page TIFFs) into one multi-page TIFF, in order. Implemented by the
-/// ImageMagick engine; <see cref="JobQueue"/> uses it when a preset sets <see cref="Presets.ImageOptions.MultiPageTiff"/>.
-/// </summary>
-public interface ITiffMerger
-{
-    Task MergeAsync(IReadOnlyList<string> inputPaths, string outputPath, Presets.ImageOptions options, CancellationToken cancellationToken);
-}
-
-/// <summary>
-/// Puts several pictures into one image, one under another or side by side ("Merge images"). Implemented by the
-/// ImageMagick engine; <see cref="JobQueue"/> uses it when a preset merges pictures (<see cref="Preset.JoinsImages"/>).
-/// </summary>
-public interface IImageJoiner
-{
-    /// <summary>True if pictures of <paramref name="format"/> are read as they are; others become PNG first.</summary>
-    bool CanRead(string format);
-
-    /// <summary>True if the merged image can be written as <paramref name="format"/>.</summary>
-    bool CanWrite(string format);
-
-    /// <summary>
-    /// Writes the pictures of <paramref name="inputs"/>, in order, into one image laid out as
-    /// <paramref name="options"/> say (<see cref="ImageOptions.JoinDirection"/>, …). Refuses with
-    /// <c>error.merged_image_too_large</c> when the image would be too large to make.
-    /// </summary>
-    /// <param name="inputs">Each picture and its format id.</param>
-    /// <param name="outputPath">File to create.</param>
-    /// <param name="format">Target format id, one <see cref="CanWrite"/> takes.</param>
-    Task JoinAsync(IReadOnlyList<(string Path, string Format)> inputs, string outputPath, string format, ImageOptions options,
-        IProgress<double>? progress, CancellationToken cancellationToken);
 }
 
 /// <summary>

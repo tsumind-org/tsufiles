@@ -55,11 +55,11 @@ internal sealed class DocxBuilder
         return this;
     }
 
-    /// <summary>Adds a PNG and returns its relationship id.</summary>
-    public string Image(byte[] png)
+    /// <summary>Adds a picture (a PNG unless said otherwise) and returns its relationship id.</summary>
+    public string Image(byte[] picture, string extension = "png")
     {
-        var name = $"media/image{_media.Count + 1}.png";
-        _media["word/" + name] = png;
+        var name = $"media/image{_media.Count + 1}.{extension}";
+        _media["word/" + name] = picture;
         return Relationship("http://schemas.openxmlformats.org/officeDocument/2006/relationships/image", name);
     }
 

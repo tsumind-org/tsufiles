@@ -1,4 +1,4 @@
-// CMYK pictures (print work: a CMYK PSD, TIFF or JPEG) go into a PDF as CMYK, with their own ICC profile (#1027).
+// CMYK pictures (print work: a CMYK TIFF or JPEG) go into a PDF as CMYK, with their own ICC profile (#1027).
 // PDFsharp's image import takes grey and RGB only, so the image XObject is written here: a JPEG source as JPEG data
 // (DCTDecode), anything else as the raw CMYK samples compressed losslessly (FlateDecode), transparency as a soft mask.
 

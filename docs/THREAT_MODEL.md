@@ -131,8 +131,8 @@ dự án, lọc theo tên lớp nên mục tiêu mới tự vào workflow).
 | FIT (GPS) | Bỏ cùng định dạng (schema 84, 03/12/2026) |
 | ALZ, EGG | Bỏ cùng định dạng (schema 88, 04/12/2026) |
 | DICOM, FITS | Bỏ cùng định dạng (schema 85, 03/12/2026) |
-| APNG | Có (02/12/2026). Lượt đầu 5.000 vòng tìm ra 2 lỗi đã sửa: APNG khung khổng lồ/quá cao làm treo (trần 64 MP, cạnh 16.384), EGG độ dài tên 32 bit cấp phát 1,8 GiB (trần 64 KB); giữ làm test hồi quy (ca EGG bỏ cùng định dạng ở schema 88) |
-| Hộp MP4/MOV (`MovieBoxes`, Motion/Live Photo) | Có (02/12/2026) |
+| APNG | Bỏ cùng định dạng (TG8c, 30/12/2026); trước đó có từ 02/12/2026. Lượt đầu 5.000 vòng tìm ra 2 lỗi đã sửa: APNG khung khổng lồ/quá cao làm treo (trần 64 MP, cạnh 16.384), EGG độ dài tên 32 bit cấp phát 1,8 GiB (trần 64 KB) |
+| Hộp MP4/MOV (Motion/Live Photo) | Bỏ cùng định dạng (TG8c, 29/12/2026); trước đó có từ 02/12/2026 |
 | Shapefile + DBF | Bỏ cùng định dạng (ADR-0014, Phase TG8c) |
 | Bố cục XLS (`XlsLayout`: tệp compound + bản ghi BIFF) | Có (02/12/2026). `XlsLayout.Read` nuốt cả `IndexOutOfRange`, nên fuzz gọi thẳng `WorkbookStream`/`Parse` |
 | Chữ trong trường ký của PDF (`PdfStampedText`: đọc qua PdfPig, tự giải nén và viết lại một PDF nhỏ, bộ tách toán tử tự viết) | Có (26/12/2026). Không dùng PDFsharp: nó đọc mọi đối tượng bằng đệ quy, mảng lồng 100.000 cấp làm tràn ngăn xếp và tắt cả tiến trình; PdfPig dừng ở độ sâu có hạn. Trần: 200 trường/trang, 5.000 đối tượng/trang, 6 tầng, 2.000 biểu mẫu/tệp, 256 KB/khung và 32 MB/luồng sau giải nén, tổng 4 MB nội dung khung và 128 MB luồng sau giải nén mỗi tệp |

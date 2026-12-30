@@ -127,11 +127,8 @@ public class LibreOfficeProfileTests(EngineFixture fx) : IClassFixture<EngineFix
 
         Assert.True(OfficeMacros.In(Package("macro.docm", "[Content_Types].xml", "word/document.xml", "word/vbaProject.bin")));
         Assert.True(OfficeMacros.In(Package("macro.xlsm", "[Content_Types].xml", "xl/vbaProject.bin")));
-        Assert.True(OfficeMacros.In(Package("macro.odt", "mimetype", "content.xml", "Basic/script-lc.xml", "Basic/Standard/script-lb.xml", "Basic/Standard/Module1.xml")));
-        Assert.True(OfficeMacros.In(Package("script.ods", "mimetype", "content.xml", "Scripts/python/run.py")));
         Assert.True(OfficeMacros.In(Compound("macro.xls", "_VBA_PROJECT_CUR")));
         Assert.False(OfficeMacros.In(Package("plain.docx", "[Content_Types].xml", "word/document.xml")));
-        Assert.False(OfficeMacros.In(Package("plain.odt", "mimetype", "content.xml", "Basic/script-lc.xml")));
         Assert.False(OfficeMacros.In(Compound("plain.doc", "WordDocument")));
         Assert.False(OfficeMacros.In(Path.Combine(folder, "missing.doc")));
     }
