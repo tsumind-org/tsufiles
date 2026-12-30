@@ -122,7 +122,7 @@ public sealed class Preset : IJsonOnDeserialized
 
     /// <summary>True when an option that was removed would have changed the result.</summary>
     [JsonIgnore]
-    public bool AsksForRemovedOptions => Removed is { Count: > 0 } || Pdf.Removed is { Count: > 0 };
+    public bool AsksForRemovedOptions => Removed is { Count: > 0 } || Pdf.Removed is { Count: > 0 } || Image.Removed is { Count: > 0 };
 
     /// <summary>Creates a new random preset id.</summary>
     public static string NewId() => Guid.NewGuid().ToString("N")[..12];
@@ -143,10 +143,16 @@ public sealed class Preset : IJsonOnDeserialized
 }
 
 /// <summary>Options for the pictures that go into a PDF.</summary>
-public sealed class ImageOptions
+public sealed class ImageOptions : IJsonOnDeserialized
 {
     /// <summary>JPEG quality 1-100.</summary>
     public int Quality { get; set; } = 90;
+
+    /// <summary>As <see cref="Preset.Removed"/>, for the picture options.</summary>
+    [JsonExtensionData]
+    public Dictionary<string, JsonElement>? Removed { get; set; }
+
+    void IJsonOnDeserialized.OnDeserialized() => Removed = RemovedOptions.OfImage(Removed);
 
     public ImageOptions Clone() => (ImageOptions)MemberwiseClone();
 }

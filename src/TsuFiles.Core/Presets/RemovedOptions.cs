@@ -33,6 +33,24 @@ internal static class RemovedOptions
         return kept.Count > 0 ? kept : null;
     }
 
+    /// <summary>The same for the pictures: only what showed in a PDF (or left out who took a photo, and where).</summary>
+    public static Dictionary<string, JsonElement>? OfImage(Dictionary<string, JsonElement>? unknown)
+    {
+        var kept = new Dictionary<string, JsonElement>(StringComparer.OrdinalIgnoreCase);
+        foreach (var (key, value) in unknown ?? [])
+        {
+            switch (key.ToLowerInvariant())
+            {
+                case "keepmetadata" when value.ValueKind == JsonValueKind.False:
+                case "grayscale" when value.ValueKind == JsonValueKind.True:
+                case "resize" or "rotation" or "flip" when Chosen(value, "None"):
+                    kept[key] = value;
+                    break;
+            }
+        }
+        return kept.Count > 0 ? kept : null;
+    }
+
     /// <summary>The same for the preset itself: PDF/A was an option of its documents.</summary>
     public static Dictionary<string, JsonElement>? OfPreset(Dictionary<string, JsonElement>? unknown)
     {

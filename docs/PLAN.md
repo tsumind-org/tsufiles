@@ -1165,6 +1165,8 @@ Nghiệm thu: build 0 cảnh báo; test Core, App, Cli xanh; `dotnet format`, i1
 ## Phase TG8e - Tài liệu, website, phát hành
 
 - [ ] README, website, ảnh chụp, hồ sơ cửa hàng, ghi chú phát hành nêu rõ phần đã bỏ; phiếu `WEB`
+- [ ] HD-0322: trước khi phát hành, nâng SHA ghim `virustotal.yml` trong `release.yml` từ `99e6a3df` lên `f212c03f972438a69f58081ec6ffa16956ce7ecd`
+      (`tsumind-org/.github` #24, #25: dưới 30 engine kết luận không ghi là sạch, tệp quá 650 MB trả `skipped`); đọc diff trước khi nâng
       Chỗ còn nêu định dạng đã bỏ: `README.md`, `website/src/pages/` (`cli`, `docs`, `privacy`, `terms`, `index`, `formats`), `skills/tsufiles/SKILL.md`,
       `tools/signpath/don.json`, `.github/ISSUE_TEMPLATE/format_request.yml`
 - [ ] Bản FFmpeg, ExifTool mà người dùng đã tải ở bản cũ còn chiếm đĩa: dọn khi nâng cấp hoặc cho gỡ
