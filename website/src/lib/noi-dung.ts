@@ -165,12 +165,16 @@ export function renderMd(tepMd: string, opts: { boTieuDeDau?: boolean; md?: stri
   return { html, tieuDe };
 }
 
-/** `soMuc` mục `## x.y.z` mới nhất của CHANGELOG (nhật ký của upstream, tiếng Anh). */
+/**
+ * `soMuc` mục `## x.y.z` mới nhất của CHANGELOG, tính từ bản đã phát hành ghi trong `phien-ban.json`. Mục của bản sắp ra
+ * vào `main` trước khi gắn thẻ (release.yml đọc nó ở thẻ), nên trang không được hiện nó khi chưa có gói để tải.
+ */
 export function changelogMoiNhat(soMuc: number): string {
-  const md = docTep('CHANGELOG.md');
-  const dau = md.search(/^## \d/m);
-  if (dau < 0) return '';
-  return md.slice(dau).split(/^(?=## \d)/m).slice(0, soMuc).join('');
+  const cacMuc = docTep('CHANGELOG.md').split(/^(?=## \d)/m).slice(1);
+  const { phienBan } = JSON.parse(docTep('website/public/phien-ban.json')) as { phienBan: string };
+  const dau = cacMuc.findIndex((m) => m.split('\n', 1)[0]?.trim() === `## ${phienBan}`);
+  if (dau < 0) throw new Error(`CHANGELOG.md không có mục "## ${phienBan}" của phien-ban.json`);
+  return cacMuc.slice(dau, dau + soMuc).join('');
 }
 
 // ---------------------------------------------------------------------------------------------------------------
