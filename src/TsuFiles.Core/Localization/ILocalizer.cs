@@ -25,19 +25,9 @@ public interface ILocalizer
 /// <summary>Helpers that resolve user-facing names of presets and profiles.</summary>
 public static class LocalizerExtensions
 {
-    /// <summary>
-    /// A file's notice with why in brackets, the reason translated and the system's own words after it:
-    /// "The original was kept… (the file is open in another program)".
-    /// </summary>
-    public static string Notice(this ILocalizer loc, Conversion.FileResult file)
-    {
-        if (file.NoticeKey is null)
-            return string.Empty;
-        var why = file.NoticeReasonKey is { } key ? loc[key] : null;
-        if (!string.IsNullOrWhiteSpace(file.NoticeDetail))
-            why = why is null ? file.NoticeDetail : $"{why}: {file.NoticeDetail}";
-        return why is null ? loc[file.NoticeKey] : $"{loc[file.NoticeKey]} ({why})";
-    }
+    /// <summary>A file's notice, or empty when it has none.</summary>
+    public static string Notice(this ILocalizer loc, Conversion.FileResult file) =>
+        file.NoticeKey is null ? string.Empty : loc[file.NoticeKey];
 
     public static string DisplayName(this ILocalizer loc, Preset preset) =>
         !string.IsNullOrWhiteSpace(preset.Name) ? preset.Name

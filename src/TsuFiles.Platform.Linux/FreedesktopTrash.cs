@@ -1,6 +1,6 @@
 // The freedesktop.org Trash (Nautilus, Dolphin, Thunar, Nemo and `gio trash` all use it): the file moves into
 // Trash/files and a Trash/info/<name>.trashinfo records where it came from, so the file manager can restore it
-// (OutputRule.ReplaceOriginal, #332). Only the home Trash is used, and only for files on the same filesystem; others
+// (Undo, #553). Only the home Trash is used, and only for files on the same filesystem; others
 // are left where they are.
 
 using System.Globalization;

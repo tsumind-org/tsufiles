@@ -1,4 +1,4 @@
-// Moves a file to the Recycle Bin (OutputRule.ReplaceOriginal, #332), and never deletes it for good. SHFileOperation
+// Moves a file to the Recycle Bin (Undo, #553), and never deletes it for good. SHFileOperation
 // and IFileOperation both delete a file outright where it can't be recycled (a subst or network drive, a drive whose
 // Recycle Bin is off, a file larger than the bin holds), without failing. So this uses IFileOperation with a progress
 // sink that refuses every delete Windows says it can't recycle (PreDeleteItem without TSF_DELETE_RECYCLE_IF_POSSIBLE):

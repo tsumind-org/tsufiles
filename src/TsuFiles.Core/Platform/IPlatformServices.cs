@@ -24,7 +24,7 @@ public interface IPlatformServices
     bool IsFileManagerAt(int x, int y);
 
     /// <summary>
-    /// Moves a file to the Recycle Bin / Trash, where the user can restore it (<see cref="Presets.OutputRule.ReplaceOriginal"/>),
+    /// Moves a file to the Recycle Bin / Trash, where the user can restore it (Undo),
     /// and never deletes it for good. Null when it worked; otherwise why not, and the file is left where it is.
     /// </summary>
     TrashRefusal? MoveToTrash(string path) => new TrashRefusal("trash.no_recycle_bin");

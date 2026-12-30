@@ -56,8 +56,7 @@ public static class AppHost
         services.AddSingleton(sp => new JobQueue(
             sp.GetRequiredService<ConverterCatalog>(),
             EngineRegistry.FindPdfMerger(sp.GetRequiredService<IReadOnlyList<IConverter>>()),
-            sp.GetRequiredService<ILogger<JobQueue>>(),
-            sp.GetRequiredService<IPlatformServices>().MoveToTrash));
+            sp.GetRequiredService<ILogger<JobQueue>>()));
 
         services.AddSingleton<EngineDownloadService>();
         services.AddSingleton<PresetAvailability>();

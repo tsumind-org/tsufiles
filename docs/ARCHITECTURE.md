@@ -47,14 +47,6 @@
    Each name stays reserved while a conversion holds it. A conversion that fails or is cancelled deletes what it began
    writing, but only at a path that was its alone: nothing was there before and no other conversion was handed the
    same name ("Overwrite"). It frees its names and removes an output folder it made if that is left empty.
-   *Replace the original* (`OutputRule.ReplaceOriginal`, off by default) comes last, for a finished result of
-   the source's own format and extension, or another spelling of it (`.jpeg` / `.jpg`). The result is first
-   moved next to the source under a temporary name, then the source goes to the Recycle Bin / Trash
-   (`IPlatformServices.MoveToTrash`, in the app and the command line), then the result takes its name. Windows only
-   ever recycles (IFileOperation with a sink that refuses a delete it can't recycle). When the source can't go there
-   (no Recycle Bin on the drive, a file open elsewhere, a read-only file), both stay and the file's notice says why,
-   with a translated reason (`trash.*`). A result "Only if smaller" copied from the source leaves the source alone.
-   Watch folders and files from a browser never replace.
    "Merge into one PDF" converts each file to PDF and merges with PDFsharp, preserving bookmarks, internal links,
    named destinations and page-backed AcroForm fields. Fields with colliding names get a file-position prefix.
 6. **Report** – progress and results appear in the toast window and in Home → Recent conversions.

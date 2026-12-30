@@ -215,6 +215,38 @@ public sealed class EngineInstaller
             TryDeleteFolder(moved);
     }
 
+    /// <summary>What earlier versions downloaded and nothing uses any more (ADR-0014): up to 1 GB of FFmpeg, calibre and others.</summary>
+    internal static readonly string[] RetiredComponents =
+        ["ffmpeg", "exiftool", "calibre", "ghostscript", "h2orestart", "jre", "pandoc", "upscayl-bin", "whisper", "whisper-model"];
+
+    /// <summary>
+    /// Deletes the <see cref="RetiredComponents"/> an earlier version downloaded and returns those that are gone. Only
+    /// folders with TsuFiles's marker, or left aside by a removal cut short, are touched. One that is in use (an older
+    /// copy of TsuFiles is converting) stays for the next start.
+    /// </summary>
+    public IReadOnlyList<string> RemoveRetired()
+    {
+        var removed = new List<string>();
+        if (!Directory.Exists(_root))
+            return removed;
+        foreach (var id in RetiredComponents)
+        {
+            try
+            {
+                if (Marker(id) is null && !Directory.EnumerateDirectories(_root, $"{AsidePrefix}{id}-*").Any())
+                    continue;
+                Uninstall(new EnginePackage(id, Marker(id) is null ? [] : [id], 0, []));
+                ClearAside([id]);
+                removed.Add(id);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                _logger.LogWarning(ex, "Could not remove the retired engine {Component}", id);
+            }
+        }
+        return removed;
+    }
+
     /// <summary>Start of the name of a folder an earlier removal or update moved aside but couldn't delete.</summary>
     private const string AsidePrefix = "~removed-";
 

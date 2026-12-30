@@ -174,6 +174,7 @@ public partial class App : Application
             _ = Task.Run(() => UpdateService.DeleteStaleWorkspaces());
         // Once LibreOffice is installed: prepare its profiles while the user isn't converting yet.
         AppHost.Get<EngineDownloadService>().WarmUpInBackground(TimeSpan.FromSeconds(10));
+        AppHost.Get<EngineDownloadService>().RemoveRetiredInBackground();
 
         // Later launches (context menu, Send To, double-clicking the exe) forward their arguments here.
         if (Program.Instance is { } instance)

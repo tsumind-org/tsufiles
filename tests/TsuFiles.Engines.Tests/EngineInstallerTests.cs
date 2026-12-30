@@ -261,6 +261,33 @@ public sealed class EngineInstallerTests : IDisposable
     }
 
     [Fact]
+    public void Engines_earlier_versions_downloaded_are_removed_and_nothing_else()
+    {
+        string Folder(string name, bool downloaded)
+        {
+            var folder = Directory.CreateDirectory(Path.Combine(_root, name)).FullName;
+            File.WriteAllText(Path.Combine(folder, "program.exe"), name);
+            if (downloaded)
+                File.WriteAllText(Path.Combine(folder, ".filee-component"), "hash");
+            return folder;
+        }
+        var ffmpeg = Folder("ffmpeg", downloaded: true);
+        var aside = Folder("~removed-calibre-0badf00d", downloaded: true);
+        var tesseract = Folder("tesseract", downloaded: true);
+        var usersOwn = Folder("exiftool", downloaded: false); // no marker: TsuFiles didn't put it there
+        var installer = Installer(new FakeServer(new()));
+
+        Assert.Equal(["ffmpeg", "calibre"], installer.RemoveRetired());
+
+        Assert.False(Directory.Exists(ffmpeg));
+        Assert.False(Directory.Exists(aside));
+        Assert.True(File.Exists(Path.Combine(tesseract, "program.exe")));
+        Assert.True(File.Exists(Path.Combine(usersOwn, "program.exe")));
+        Assert.Empty(installer.RemoveRetired());
+        Assert.DoesNotContain(EngineInstaller.RetiredComponents, EngineDownloads.Components.ContainsKey);
+    }
+
+    [Fact]
     public async Task What_a_cut_short_removal_left_aside_goes_with_the_next_install()
     {
         var archive = Zip(("tool.exe", "binary"));

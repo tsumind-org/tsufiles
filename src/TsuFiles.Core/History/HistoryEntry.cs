@@ -43,7 +43,10 @@ public sealed class HistoryEntry
     /// </summary>
     public List<HistoryOutput> Undoable { get; set; } = [];
 
-    /// <summary>"Replace the original" sent a source to the Recycle Bin / Trash; Undo says it is still there.</summary>
+    /// <summary>
+    /// Only in entries from versions up to 26.12, which could replace the original: a source went to the Recycle Bin /
+    /// Trash, and Undo says it is still there.
+    /// </summary>
     public bool OriginalsInTrash { get; set; }
 
     /// <summary>Undo moved the results to the Recycle Bin / Trash.</summary>
@@ -67,7 +70,6 @@ public sealed class HistoryEntry
             Failures = failures,
             Preset = failures.Count > 0 ? job.Preset.Clone() : null,
             Undoable = UndoableOutputs(job),
-            OriginalsInTrash = job.Files.Any(f => f.OriginalInTrash),
         };
     }
 
@@ -86,7 +88,7 @@ public sealed class HistoryEntry
             foreach (var output in file.Outputs)
             {
                 // Never the user's own file, only a result.
-                if (!file.OriginalInTrash && string.Equals(Path.GetFullPath(output), Path.GetFullPath(file.SourcePath), Platform.FileSystemPaths.Comparison))
+                if (string.Equals(Path.GetFullPath(output), Path.GetFullPath(file.SourcePath), Platform.FileSystemPaths.Comparison))
                     continue;
                 // An output folder: Undo only moves files, so the whole job gets none rather than half of it.
                 if (!File.Exists(output))

@@ -317,7 +317,7 @@ jobs:
     needs: windows
     permissions:
       contents: write
-    uses: tsumind-org/.github/.github/workflows/virustotal.yml@4c8e4229eb95f0adbb9f0a510e1e2733ed30b97a # main 30/12/2026
+    uses: tsumind-org/.github/.github/workflows/virustotal.yml@f212c03f972438a69f58081ec6ffa16956ce7ecd # main 30/12/2026
     with:
       tag: ${{ github.ref_name }}
     secrets:

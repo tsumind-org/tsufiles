@@ -196,10 +196,7 @@
         "type": "Project",
         "dependencies": {
           "TsuFiles.Core": "[26.12.2602, )",
-          "TsuFiles.Engines": "[26.12.2602, )",
-          "TsuFiles.Platform.Linux": "[26.12.2602, )",
-          "TsuFiles.Platform.MacOS": "[26.12.2602, )",
-          "TsuFiles.Platform.Windows": "[26.12.2602, )"
+          "TsuFiles.Engines": "[26.12.2602, )"
         }
       },
       "tsufiles.core": {
@@ -223,24 +220,6 @@
           "SkiaSharp": "[3.119.4, )",
           "SkiaSharp.NativeAssets.Linux.NoDependencies": "[3.119.4, )",
           "System.Security.Cryptography.Pkcs": "[10.0.16, )",
-          "TsuFiles.Core": "[26.12.2602, )"
-        }
-      },
-      "tsufiles.platform.linux": {
-        "type": "Project",
-        "dependencies": {
-          "TsuFiles.Core": "[26.12.2602, )"
-        }
-      },
-      "tsufiles.platform.macos": {
-        "type": "Project",
-        "dependencies": {
-          "TsuFiles.Core": "[26.12.2602, )"
-        }
-      },
-      "tsufiles.platform.windows": {
-        "type": "Project",
-        "dependencies": {
           "TsuFiles.Core": "[26.12.2602, )"
         }
       },
