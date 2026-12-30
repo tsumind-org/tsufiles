@@ -156,17 +156,9 @@ public class ConversionBudgetTests(EngineFixture fx) : IClassFixture<EngineFixtu
     [Fact]
     public void Every_format_imagemagick_converts_for_tsufiles_is_allowed()
     {
-        var formats = ImageEncoder.Readable.Concat(ImageEncoder.Writable)
-            .Where(f => f is not ("fits" or "ani")) // read by TsuFiles itself
-            .Distinct();
-        foreach (var format in formats)
+        foreach (var format in ImageReader.Formats)
         {
-            var magick = format switch
-            {
-                "raw" => MagickFormat.Dng,
-                "xcf" => MagickFormat.Xcf,
-                _ => ImageEncoder.ToMagickFormat(format),
-            };
+            var magick = Enum.Parse<MagickFormat>(format, ignoreCase: true);
             var info = MagickFormatInfo.Create(magick);
             Assert.True(info is not null, $"{format}: ImageMagick has no format {magick}");
             var module = info.ModuleFormat.ToString().ToUpperInvariant();
@@ -197,11 +189,9 @@ public class ConversionBudgetTests(EngineFixture fx) : IClassFixture<EngineFixtu
         Assert.Throws<MagickPolicyErrorException>(() => new MagickImage("hello"u8.ToArray(), MagickFormat.Txt));
         Assert.Throws<MagickPolicyErrorException>(() => new MagickImage(svg, MagickFormat.Msvg));
         Assert.NotEmpty(MagickNET.SupportedFormats); // Magick.NET looks up formats of its own when it lists them
-        using (var red = new MagickImage(MagickColors.Red, 2, 2))
-        {
-            var pdf = red.ToByteArray(MagickFormat.Pdf); // written: PDF is only read through Ghostscript
-            Assert.Throws<MagickPolicyErrorException>(() => new MagickImage(pdf));
-        }
+        Assert.Throws<MagickPolicyErrorException>(() => new MagickImage("%PDF-1.4\n%%EOF"u8.ToArray())); // read through Ghostscript
+        // Pictures TsuFiles no longer converts.
+        Assert.Throws<MagickPolicyErrorException>(() => new MagickImage("P3 1 1 255 0 0 0"u8.ToArray(), MagickFormat.Ppm));
         Assert.ThrowsAny<MagickException>(() => new MagickImage(MagickColors.Red, MagickSecurity.MaxSide + 1, 1));
     }
 }

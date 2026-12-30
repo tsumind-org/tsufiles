@@ -443,7 +443,7 @@ public sealed class CliTests : IDisposable
         var store = new UserDataStore(_settings);
         store.Load();
         var joins = new UnexpectedMerger();
-        return new CliHost(store, catalog, new JobQueue(catalog, joins, tiffMerger: joins));
+        return new CliHost(store, catalog, new JobQueue(catalog, joins));
     }
 
     private async Task<(int Code, string Output, string Errors)> RunWith(ConverterCatalog catalog, params string[] args)
@@ -876,7 +876,7 @@ public sealed class CliTests : IDisposable
     }
 
     private sealed class ControlledConverter(string id, bool available, IReadOnlyList<ConversionEdge> edges)
-        : IConverter, ITextShapingCheck, IImageJoiner
+        : IConverter, ITextShapingCheck
     {
         public string Id => id;
         public string DisplayName => id;
@@ -885,7 +885,6 @@ public sealed class CliTests : IDisposable
         public string Reason { get; set; } = "engine.reason.not_installed";
         public IReadOnlyList<ConversionEdge> Edges { get; set; } = edges;
         public bool NeedsShaping { get; init; }
-        public bool ReadsImages { get; set; }
         public Func<ConversionStep, CancellationToken, Task<IReadOnlyList<string>>>? Convert { get; set; }
         public Func<IProgress<double>?, CancellationToken, Task>? BeforeConvert { get; init; }
         public EngineStatus GetStatus() => Available ? EngineStatus.Available() : EngineStatus.Unavailable(Reason);
@@ -903,18 +902,12 @@ public sealed class CliTests : IDisposable
             return Task.FromResult<IReadOnlyList<string>>([path]);
         }
         public TextScripts ScanScripts(string sourcePath, string sourceFormat) => new(NeedsShaping ? "Arabic" : null, null);
-        public bool CanRead(string format) => ReadsImages;
-        public bool CanWrite(string format) => false;
-        public Task JoinAsync(IReadOnlyList<(string Path, string Format)> inputs, string outputPath, string format, ImageOptions options,
-            IProgress<double>? progress, CancellationToken cancellationToken) => throw new InvalidOperationException("Unexpected image join");
     }
 
-    private sealed class UnexpectedMerger : IPdfMerger, ITiffMerger
+    private sealed class UnexpectedMerger : IPdfMerger
     {
         public Task MergeAsync(IReadOnlyList<string> inputPaths, string outputPath, CancellationToken cancellationToken) =>
             throw new InvalidOperationException("Unexpected PDF merge");
-        public Task MergeAsync(IReadOnlyList<string> inputPaths, string outputPath, ImageOptions options, CancellationToken cancellationToken) =>
-            throw new InvalidOperationException("Unexpected TIFF merge");
     }
 
     [Fact]

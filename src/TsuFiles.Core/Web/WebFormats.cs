@@ -11,7 +11,6 @@ public static class WebFormats
     private static readonly Dictionary<string, string> ByMime = new(StringComparer.OrdinalIgnoreCase)
     {
         ["image/png"] = "png",
-        ["image/apng"] = "apng",
         ["image/jpeg"] = "jpg",
         ["image/jpg"] = "jpg",
         ["image/pjpeg"] = "jpg",
@@ -20,14 +19,8 @@ public static class WebFormats
         ["image/bmp"] = "bmp",
         ["image/x-ms-bmp"] = "bmp",
         ["image/tiff"] = "tiff",
-        ["image/avif"] = "avif",
         ["image/heic"] = "heic",
         ["image/heif"] = "heic",
-        ["image/jxl"] = "jxl",
-        ["image/x-icon"] = "ico",
-        ["image/vnd.microsoft.icon"] = "ico",
-        ["image/jp2"] = "jp2",
-        ["image/vnd.adobe.photoshop"] = "psd",
         ["application/pdf"] = "pdf",
         ["application/x-pdf"] = "pdf",
         ["application/vnd.openxmlformats-officedocument.wordprocessingml.document"] = "docx",
@@ -75,18 +68,12 @@ public static class WebFormats
             return "bmp";
         if (head.StartsWith(TiffLittle) || head.StartsWith(TiffBig))
             return "tiff";
-        if (head.StartsWith(IcoSignature))
-            return "ico";
-        if (head.StartsWith("8BPS"u8))
-            return "psd";
-        if (head.StartsWith(JxlCodestream) || head.StartsWith(JxlContainer))
-            return "jxl";
         if (head.Length >= 12 && head[4..8].SequenceEqual("ftyp"u8))
         {
-            // The major brand, then the compatible brands: an AVIF may name itself "mif1" first.
+            // The major brand, then the compatible brands: an AVIF, not converted, may name itself "mif1" first.
             var brands = Encoding.ASCII.GetString(head[8..Math.Min(head.Length, 40)]);
             if (brands.Contains("avif", StringComparison.Ordinal) || brands.Contains("avis", StringComparison.Ordinal))
-                return "avif";
+                return null;
             return brands[..4] is "heic" or "heix" or "heim" or "heis" or "mif1" or "msf1" or "hevc" or "hevx" ? "heic" : null;
         }
         return null;
@@ -96,9 +83,6 @@ public static class WebFormats
     private static readonly byte[] JpegSignature = [0xFF, 0xD8, 0xFF];
     private static readonly byte[] TiffLittle = [0x49, 0x49, 0x2A, 0x00];
     private static readonly byte[] TiffBig = [0x4D, 0x4D, 0x00, 0x2A];
-    private static readonly byte[] IcoSignature = [0x00, 0x00, 0x01, 0x00];
-    private static readonly byte[] JxlCodestream = [0xFF, 0x0A];
-    private static readonly byte[] JxlContainer = [0x00, 0x00, 0x00, 0x0C, 0x4A, 0x58, 0x4C, 0x20, 0x0D, 0x0A, 0x87, 0x0A];
 
     private static readonly byte[][] ProgramSignatures =
     [

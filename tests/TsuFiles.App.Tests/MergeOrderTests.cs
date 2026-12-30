@@ -299,60 +299,6 @@ public class MergeOrderTests
         }
     }
 
-    private static void ClickControl(Window window, string name)
-    {
-        var control = window.FindControl<Control>(name)!;
-        var at = control.TranslatePoint(new Point(control.Bounds.Width / 2, control.Bounds.Height / 2), window)!.Value;
-        window.MouseDown(at, MouseButton.Left);
-        window.MouseUp(at, MouseButton.Left);
-        RenderTests.Pump();
-    }
-
-    private static string Picture(string folder, string name, MagickColor colour, uint width, uint height)
-    {
-        using var image = new MagickImage(colour, width, height);
-        var path = Path.Combine(folder, name);
-        image.Write(path, MagickFormat.Png);
-        return path;
-    }
-
-    public static TheoryData<string, bool> MergeImagesLooks => new()
-    {
-        { "en", false }, { "en", true }, { "de", false }, { "de", true }, { "ar", false }, { "ar", true }, { "ko", false }, { "ko", true },
-        { "ru", false }, { "hi", true }, { "ne", false }, { "th", true },
-    };
-
-    [Fact]
-    public void The_layout_chosen_is_written_into_the_merge_and_other_merges_show_none()
-    {
-        var image = new TsuFiles.Core.Presets.ImageOptions { JoinGap = 30, JoinBackground = "#102030" };
-        var vm = new MergeOrderViewModel(["a.png", "b.png"], image);
-        Assert.True(vm.MergesImages);
-        Assert.Equal((false, true, 30, Avalonia.Media.Color.Parse("#102030")), (vm.SideBySide, vm.SameSize, vm.Gap, vm.BackgroundColor));
-
-        vm.TopToBottom = false;
-        vm.SameSize = false;
-        vm.Gap = 5000;
-        vm.BackgroundColor = Avalonia.Media.Colors.Black;
-        vm.ApplyTo(image);
-        Assert.Equal((TsuFiles.Core.Presets.ImageJoinDirection.Horizontal, TsuFiles.Core.Presets.ImageJoinFit.Original, TsuFiles.Core.Presets.ImageOptions.MaxJoinGap, "#000000"),
-            (image.JoinDirection, image.JoinFit, image.JoinGap, image.JoinBackground));
-        vm.BackgroundHex = "#336699";
-        Assert.Equal(Avalonia.Media.Color.Parse("#336699"), vm.BackgroundColor);
-        vm.ApplyTo(image);
-        Assert.Equal("#336699", image.JoinBackground);
-        vm.BackgroundColor = Avalonia.Media.Colors.Red;
-        Assert.Equal("#FF0000", vm.BackgroundHex);
-        vm.Transparent = true;
-        Assert.False(vm.PicksColor);
-        vm.ApplyTo(image);
-        Assert.Equal("transparent", image.JoinBackground);
-
-        Assert.False(new MergeOrderViewModel(["a.pdf", "b.pdf"]).MergesImages);
-        // A colour that isn't one (a hand-edited file) shows white.
-        Assert.Equal(Avalonia.Media.Colors.White, new MergeOrderViewModel(["a.png"], new() { JoinBackground = "blue-ish" }).BackgroundColor);
-    }
-
     [Fact]
     public void Files_start_in_name_order_counting_numbers_and_browser_files_show_no_folder()
     {

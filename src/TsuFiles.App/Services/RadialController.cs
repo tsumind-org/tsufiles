@@ -363,8 +363,8 @@ public sealed class RadialController(
             return;
         }
 
-        // Merged PDFs and merged pictures follow the order the user picks.
-        if ((preset.TargetFormat == "pdf" && preset.Pdf.MergeIntoSingle || preset.JoinsImages) && sources.Count > 1)
+        // Merged PDFs follow the order the user picks.
+        if (preset.TargetFormat == "pdf" && preset.Pdf.MergeIntoSingle && sources.Count > 1)
         {
             Close(animate: false);
             _ = MergeInOrderAsync(sources, preset.Clone(), web, _toClipboard, _keepOrder);
@@ -390,9 +390,8 @@ public sealed class RadialController(
         var onJob = _onJob;
         try
         {
-            // The queue's order is the one the user already set on the Home page: the chooser only shows for a merge that
-            // has a layout to pick (merged pictures).
-            var ordered = keepOrder && !preset.JoinsImages
+            // The queue's order is the one the user already set on the Home page: no chooser then.
+            var ordered = keepOrder
                 ? files
                 : await windows.ChooseMergeOrderAsync(files, preset, keepOrder);
             if (ordered is not null)

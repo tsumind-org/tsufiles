@@ -53,12 +53,7 @@ public class CmykPdfTests(EngineFixture fx) : IClassFixture<EngineFixture>
     }
 
     /// <summary>The page drawn back by PDFium.</summary>
-    private async Task<MagickImage> RenderAsync(string pdf)
-    {
-        var job = await fx.ConvertAsync([pdf], new Preset { TargetFormat = "png", Output = { FileNamePattern = "{name}_page" } });
-        AssertDone(job);
-        return new MagickImage(job.Outputs.Single());
-    }
+    private static MagickImage Render(string pdf) => EngineFixture.DrawPage(pdf);
 
     /// <summary>The one picture on the PDF's first page.</summary>
     private static PdfDictionary Picture(PdfDocument document)
@@ -92,7 +87,7 @@ public class CmykPdfTests(EngineFixture fx) : IClassFixture<EngineFixture>
             Assert.Equal("/ICCBased N=4", ColorSpaceOf(picture));
             Assert.Equal(filter, picture.Elements.GetName("/Filter"));
         }
-        using var page = await RenderAsync(pdf);
+        using var page = Render(pdf);
         // Orange (255, 165, 0) and navy (0, 0, 128) through a print profile: duller, never another hue.
         var orange = At(page, 0.25, 0.5);
         var navy = At(page, 0.75, 0.5);
@@ -107,7 +102,7 @@ public class CmykPdfTests(EngineFixture fx) : IClassFixture<EngineFixture>
 
         using (var document = PdfReader.Open(pdf, PdfDocumentOpenMode.Import))
             Assert.Equal("/DeviceCMYK", ColorSpaceOf(Picture(document)));
-        using var page = await RenderAsync(pdf);
+        using var page = Render(pdf);
         var orange = At(page, 0.25, 0.5);
         Assert.True(orange.R > 200 && orange.G is > 100 and < 200 && orange.B < 90, $"left is {orange}");
     }
@@ -137,7 +132,7 @@ public class CmykPdfTests(EngineFixture fx) : IClassFixture<EngineFixture>
 
         using (var document = PdfReader.Open(pdf, PdfDocumentOpenMode.Import))
             Assert.NotNull(Picture(document).Elements.GetReference("/SMask"));
-        using var page = await RenderAsync(pdf);
+        using var page = Render(pdf);
         var orange = At(page, 0.25, 0.25);
         var empty = At(page, 0.25, 0.75);
         Assert.True(orange.R > 200 && orange.G is > 100 and < 200 && orange.B < 90, $"top is {orange}");

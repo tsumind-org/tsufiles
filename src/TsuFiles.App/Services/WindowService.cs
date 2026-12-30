@@ -55,24 +55,16 @@ public sealed class WindowService(ILocalizer loc, IServiceProvider services, Mem
     private void PrepareWindow(Window window) => services.GetService<ThemeService>()?.ApplyWindowClass(window);
 
     /// <summary>
-    /// Reviews the order of a merge (<paramref name="preset"/>, when given, names the button). For "Merge images" the
-    /// layout is chosen too and written into <paramref name="preset"/>. Closing or cancelling starts no conversion.
+    /// Reviews the order of a merge (<paramref name="preset"/>, when given, names the button). Closing or cancelling starts no conversion.
     /// <paramref name="keepOrder"/>: the files start in the order given (see <see cref="MergeOrderViewModel"/>).
     /// </summary>
     public async Task<IReadOnlyList<string>?> ChooseMergeOrderAsync(IReadOnlyList<string> files, Preset? preset = null, bool keepOrder = false)
     {
         _mergeOrder?.Close();
-        var images = preset is { JoinsImages: true };
-        var vm = new MergeOrderViewModel(files, images ? preset!.Image : null, keepOrder, loc);
+        var vm = new MergeOrderViewModel(files, keepOrder, loc);
         var dialog = new MergeOrderWindow { DataContext = vm };
         if (preset is not null)
             dialog.StartMerge.Content = loc.DisplayName(preset);
-        if (images)
-        {
-            // Room for the layout below the list.
-            dialog.Height = 690;
-            dialog.MinHeight = 590;
-        }
         PrepareWindow(dialog);
         var closed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         dialog.Closed += (_, _) =>
@@ -84,8 +76,6 @@ public sealed class WindowService(ILocalizer loc, IServiceProvider services, Mem
         dialog.Show();
         dialog.Activate();
         await closed.Task;
-        if (dialog.Result is not null && images)
-            vm.ApplyTo(preset!.Image);
         vm.Dispose();
         return dialog.Result;
     }

@@ -66,31 +66,7 @@ internal sealed class FakeConverter(string id, params ConversionEdge[] edges) : 
     }
 }
 
-/// <summary>Test double for an engine that turns images: records the rotation each step was asked for.</summary>
-internal sealed class FakeTurner(string id, params ConversionEdge[] edges) : IConverter, IImageTransformer
-{
-    private readonly FakeConverter _writer = new(id, edges);
-
-    public string Id => id;
-    public string DisplayName => id;
-    public IReadOnlyList<ConversionEdge> Edges => edges;
-    public int MaxParallelism => 0;
-
-    public List<(string To, TsuFiles.Core.Presets.ImageRotation Rotation)> Asked { get; } = [];
-
-    public bool Transforms(string from, string to) => true;
-
-    public EngineStatus GetStatus() => EngineStatus.Available();
-
-    public Task<IReadOnlyList<string>> ConvertAsync(ConversionStep step, IProgress<double>? progress, CancellationToken cancellationToken)
-    {
-        lock (Asked)
-            Asked.Add((step.To, step.Preset.Image.Rotation));
-        return _writer.ConvertAsync(step, progress, cancellationToken);
-    }
-}
-
-/// <summary>An engine that doesn't turn images (no <see cref="IImageTransformer"/>) but records the preset it gets.</summary>
+/// <summary>An engine that records the steps it runs and answers whether a PDF has scanned pages.</summary>
 internal sealed class FakeRecorder(string id, params ConversionEdge[] edges) : IConverter, IScanDetector
 {
     /// <summary>What <see cref="HasScannedPages"/> answers (no scanned pages by default).</summary>
@@ -105,13 +81,8 @@ internal sealed class FakeRecorder(string id, params ConversionEdge[] edges) : I
     public IReadOnlyList<ConversionEdge> Edges => edges;
     public int MaxParallelism => 0;
 
-    public List<(string To, TsuFiles.Core.Presets.ImageRotation Rotation)> Asked { get; } = [];
-
     /// <summary>Every step the engine ran.</summary>
     public List<(string From, string To)> Steps { get; } = [];
-
-    /// <summary>The animation speed each step was asked for: (to, speed).</summary>
-    public List<(string To, double Speed)> Speeds { get; } = [];
 
     /// <summary>False: the engine is not installed (its scan detector still answers, as Tesseract's does).</summary>
     public bool Installed { get; set; } = true;
@@ -120,12 +91,8 @@ internal sealed class FakeRecorder(string id, params ConversionEdge[] edges) : I
 
     public Task<IReadOnlyList<string>> ConvertAsync(ConversionStep step, IProgress<double>? progress, CancellationToken cancellationToken)
     {
-        lock (Asked)
-        {
+        lock (Steps)
             Steps.Add((step.From, step.To));
-            Asked.Add((step.To, step.Preset.Image.Rotation));
-            Speeds.Add((step.To, step.Preset.Image.AnimationSpeed));
-        }
         return _writer.ConvertAsync(step, progress, cancellationToken);
     }
 }
@@ -135,20 +102,6 @@ internal sealed class FakeMerger : IPdfMerger
     public List<string> Inputs { get; } = [];
 
     public Task MergeAsync(IReadOnlyList<string> inputPaths, string outputPath, CancellationToken cancellationToken)
-    {
-        Inputs.AddRange(inputPaths);
-        File.WriteAllText(outputPath, string.Join("|", inputPaths.Select(Path.GetFileName)));
-        return Task.CompletedTask;
-    }
-}
-
-/// <summary>Test double for multi-page TIFF: writes the input names into the output file.</summary>
-internal sealed class FakeTiffMerger : ITiffMerger
-{
-    public List<string> Inputs { get; } = [];
-
-    public Task MergeAsync(IReadOnlyList<string> inputPaths, string outputPath, TsuFiles.Core.Presets.ImageOptions options,
-        CancellationToken cancellationToken)
     {
         Inputs.AddRange(inputPaths);
         File.WriteAllText(outputPath, string.Join("|", inputPaths.Select(Path.GetFileName)));

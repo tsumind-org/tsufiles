@@ -230,71 +230,6 @@ public class JobQueueTests
     }
 
     [Fact]
-    public async Task Rotate_needs_an_engine_that_turns_images_and_turns_once_on_a_longer_route()
-    {
-        using var dir = new TempDir();
-        var pdf = dir.File("doc.pdf");
-        var psd = dir.File("art.psd");
-        var turner = new FakeTurner("magick", new ConversionEdge("png", "jpg"));
-        var renderer = new FakeTurner("layers", new ConversionEdge("psd", "png"));
-        await using var queue = new JobQueue(new ConverterCatalog(
-            [new FakeConverter("pdfsharp", new ConversionEdge("pdf", "pdf")), turner, renderer]));
-
-        // PDF → PDF only copies pages: not "rotated" without turning anything.
-        var copied = await Run(queue, [pdf], new Preset { TargetFormat = BuiltInData.SameAsSource, Image = { Rotation = ImageRotation.Left90 } });
-        Assert.Equal(JobState.Failed, copied.State);
-        Assert.Equal("error.cannot_turn", copied.Files.Single().ErrorKey);
-        Assert.False(File.Exists(Path.Combine(dir.Path, "doc (1).pdf")));
-
-        // PSD → PNG → JPG: both engines turn images, only the first one is asked to (not 90° twice = 180°).
-        var turned = await Run(queue, [psd], new Preset { TargetFormat = "jpg", Image = { Rotation = ImageRotation.Left90 } });
-        Assert.Equal(JobState.Completed, turned.State);
-        Assert.Equal([("png", ImageRotation.Left90)], renderer.Asked);
-        Assert.Equal([("jpg", ImageRotation.None)], turner.Asked);
-
-        // Without rotation nothing changes.
-        var plain = await Run(queue, [pdf], new Preset { TargetFormat = BuiltInData.SameAsSource });
-        Assert.Equal(JobState.Completed, plain.State);
-    }
-
-    [Fact]
-    public async Task A_step_before_the_turning_one_gets_the_preset_without_rotation()
-    {
-        // PDF → PNG (an engine that renders with the image options but doesn't say it turns) → WebP (one that turns):
-        // only the WebP step turns, or the picture would be turned twice.
-        using var dir = new TempDir();
-        var drawing = dir.File("plan.pdf");
-        var renderer = new FakeRecorder("pdfium", new ConversionEdge("pdf", "png"));
-        var webp = new FakeTurner("magick", new ConversionEdge("png", "webp"));
-        await using var queue = new JobQueue(new ConverterCatalog([renderer, webp]));
-
-        var job = await Run(queue, [drawing], new Preset { TargetFormat = "webp", Image = { Rotation = ImageRotation.Left90 } });
-
-        Assert.Equal(JobState.Completed, job.State);
-        Assert.Equal([("png", ImageRotation.None)], renderer.Asked);
-        Assert.Equal([("webp", ImageRotation.Left90)], webp.Asked);
-    }
-
-    [Fact]
-    public async Task Playback_speed_changes_only_in_the_step_that_writes_the_output()
-    {
-        // APNG → GIF → WebP: both engines keep the animation, only the last one may change its speed (not 2 × 2 = 4×).
-        using var dir = new TempDir();
-        var animation = dir.File("clip.apng");
-        var first = new FakeRecorder("first", new ConversionEdge("apng", "gif"));
-        var magick = new FakeRecorder("magick", new ConversionEdge("gif", "webp"));
-        await using var queue = new JobQueue(new ConverterCatalog([first, magick]));
-        var preset = new Preset { TargetFormat = "webp", Image = { AnimationSpeed = 2 } };
-
-        var job = await Run(queue, [animation], preset);
-
-        Assert.Equal(JobState.Completed, job.State);
-        Assert.Equal([("gif", 1.0)], first.Speeds);
-        Assert.Equal([("webp", 2.0)], magick.Speeds);
-        Assert.Equal(2, preset.Image.AnimationSpeed); // the job's preset itself is left alone
-    }
-
-    [Fact]
     public async Task Keep_dates_gives_outputs_the_dates_of_their_source()
     {
         using var dir = new TempDir();
@@ -462,53 +397,6 @@ public class JobQueueTests
         var merged = Path.Combine(dir.Path, "1_merged.pdf");
         Assert.Equal("1.pdf|2.pdf|3.pdf", File.ReadAllText(merged));
         Assert.Equal(second, merger.Inputs[1]); // existing PDFs are merged as-is
-    }
-
-    [Fact]
-    public async Task Multi_page_tiff_converts_every_file_to_pages_then_writes_one_tiff()
-    {
-        using var dir = new TempDir();
-        var scan = dir.File("scan.pdf");
-        var photo = dir.File("photo.jpg");
-        var fax = dir.File("fax.tiff");
-        var merger = new FakeTiffMerger();
-        var catalog = new ConverterCatalog([
-            new FakeConverter("pdfium", new ConversionEdge("pdf", "tiff")) { OutputsPerInput = 2 },
-            new FakeConverter("magick", new ConversionEdge("jpg", "tiff")),
-        ]);
-        await using var queue = new JobQueue(catalog, tiffMerger: merger);
-
-        var job = await Run(queue, [scan, photo, fax], new Preset { TargetFormat = "tiff", Image = { MultiPageTiff = true } });
-
-        Assert.Equal(JobState.Completed, job.State);
-        var output = Assert.Single(job.Outputs);
-        Assert.Equal(Path.Combine(dir.Path, "scan.tiff"), output);
-        // Both PDF pages, then the photo, then the TIFF as it is.
-        Assert.Equal(["scan_p1.tiff", "scan_p2.tiff", "photo.tiff", "fax.tiff"], merger.Inputs.Select(Path.GetFileName));
-        Assert.Equal(fax, merger.Inputs[^1]);
-    }
-
-    [Fact]
-    public async Task Merging_or_joining_pages_with_a_rotation_never_passes_a_file_through_unturned()
-    {
-        using var dir = new TempDir();
-        var photo = dir.File("photo.jpg");
-        var doc = dir.File("doc.pdf");
-        var fax = dir.File("fax.tiff");
-        var turner = new FakeTurner("magick", new ConversionEdge("jpg", "pdf"), new ConversionEdge("jpg", "tiff"), new ConversionEdge("tiff", "tiff"));
-        var pdfMerger = new FakeMerger();
-        var tiffMerger = new FakeTiffMerger();
-        await using var queue = new JobQueue(new ConverterCatalog([turner]), pdfMerger, tiffMerger: tiffMerger);
-
-        // A PDF can't be turned: merged unturned it would say "done"; it fails, the photo is still merged.
-        var merged = await Run(queue, [photo, doc], new Preset { TargetFormat = "pdf", Pdf = { MergeIntoSingle = true }, Image = { Rotation = ImageRotation.Right90 } });
-        Assert.Equal("error.cannot_turn", merged.Files[1].ErrorKey);
-        Assert.Equal(["photo.pdf"], pdfMerger.Inputs.Select(Path.GetFileName));
-
-        // A TIFF is turned like the photo before the pages are joined, not added as it is.
-        await Run(queue, [photo, fax], new Preset { TargetFormat = "tiff", Image = { MultiPageTiff = true, Rotation = ImageRotation.Right90 } });
-        Assert.DoesNotContain(fax, tiffMerger.Inputs);
-        Assert.Contains(("tiff", ImageRotation.Right90), turner.Asked);
     }
 
     [Fact]

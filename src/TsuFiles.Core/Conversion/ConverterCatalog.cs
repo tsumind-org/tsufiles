@@ -5,7 +5,7 @@ namespace TsuFiles.Core.Conversion;
 /// <summary>Registry of all converters in the order that breaks ties.</summary>
 public sealed class ConverterCatalog
 {
-    private const int LastRank = 8;
+    private const int LastRank = 5;
 
     private readonly IReadOnlyList<IConverter> _all;
     private volatile Dictionary<string, EngineStatus>? _statusCache;

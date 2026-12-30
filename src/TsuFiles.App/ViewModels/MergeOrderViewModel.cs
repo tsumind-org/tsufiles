@@ -1,11 +1,9 @@
-// The order of a merge into one PDF (issue #268) or one image (#645): the files start sorted by name the way
+// The order of a merge into one PDF (issue #268): the files start sorted by name the way
 // people count ("page 2" before "page 10"); the user can sort them by name or date, and move them, before the merge
-// starts. Moving a row changes only this copy of the selection. Pictures merged into one image also get their layout
-// here: one under another or side by side, the same width or their own sizes, the gap and the background.
+// starts. Moving a row changes only this copy of the selection.
 
 using System.Collections.ObjectModel;
 using System.Globalization;
-using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -13,7 +11,6 @@ using TsuFiles.App.Services;
 using TsuFiles.Core.Formats;
 using TsuFiles.Core.Localization;
 using TsuFiles.Core.Platform;
-using TsuFiles.Core.Presets;
 using TsuFiles.Core.Web;
 
 namespace TsuFiles.App.ViewModels;
@@ -124,12 +121,8 @@ public sealed partial class MergeSource(string path, Action<MergeSource> remove,
 public sealed partial class MergeOrderViewModel : ObservableObject, IDisposable
 {
     /// <param name="files">The files to merge.</param>
-    /// <param name="images">
-    /// "Merge images" (#645): the layout the pictures are merged with last time, which the window also offers to change.
-    /// Null for other merges.
-    /// </param>
     /// <param name="keepOrder">The files are already in the order to merge them in (the Home page's queue): not sorted by name.</param>
-    public MergeOrderViewModel(IReadOnlyList<string> files, ImageOptions? images = null, bool keepOrder = false, ILocalizer? loc = null)
+    public MergeOrderViewModel(IReadOnlyList<string> files, bool keepOrder = false, ILocalizer? loc = null)
     {
         var sources = files.Select(file => new MergeSource(file, RemoveFile, loc));
         // The Home page's queue keeps the order it was given; otherwise the files start by name.
@@ -141,15 +134,6 @@ public sealed partial class MergeOrderViewModel : ObservableObject, IDisposable
         foreach (var source in Files)
             _ = source.LoadPreviewAsync();
         SelectedFile = Files.FirstOrDefault();
-        if (images is null)
-            return;
-        MergesImages = true;
-        _sideBySide = images.JoinDirection == ImageJoinDirection.Horizontal;
-        _sameSize = images.JoinFit == ImageJoinFit.SameSize;
-        _gap = images.JoinSpacing;
-        _transparent = string.Equals(images.JoinBackground, ImageOptions.TransparentJoin, StringComparison.OrdinalIgnoreCase);
-        _backgroundColor = !_transparent && Color.TryParse(images.JoinBackground, out var colour) ? Color.FromRgb(colour.R, colour.G, colour.B) : Colors.White;
-        _backgroundHex = Hex(_backgroundColor);
     }
 
     public ObservableCollection<MergeSource> Files { get; }
@@ -193,66 +177,6 @@ public sealed partial class MergeOrderViewModel : ObservableObject, IDisposable
         MoveUpCommand.NotifyCanExecuteChanged();
         MoveDownCommand.NotifyCanExecuteChanged();
         Renumber();
-    }
-
-    /// <summary>The files are pictures that become one image: the window shows the layout too.</summary>
-    public bool MergesImages { get; }
-
-    /// <summary>Side by side (the first on the left); otherwise one under another (the first at the top).</summary>
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(TopToBottom))]
-    private bool _sideBySide;
-
-    public bool TopToBottom
-    {
-        get => !SideBySide;
-        set => SideBySide = !value;
-    }
-
-    /// <summary>Pictures of different sizes scaled to the same width (or height side by side); otherwise kept, centred.</summary>
-    [ObservableProperty]
-    private bool _sameSize = true;
-
-    /// <summary>Pixels between two pictures.</summary>
-    [ObservableProperty]
-    private int _gap;
-
-    [ObservableProperty]
-    private Color _backgroundColor = Colors.White;
-
-    /// <summary><see cref="BackgroundColor"/> as <c>#RRGGBB</c>, to type one (as on the Theme page).</summary>
-    [ObservableProperty]
-    private string _backgroundHex = "#FFFFFF";
-
-    partial void OnBackgroundColorChanged(Color value)
-    {
-        var hex = Hex(value);
-        if (!string.Equals(BackgroundHex, hex, StringComparison.OrdinalIgnoreCase))
-            BackgroundHex = hex;
-    }
-
-    partial void OnBackgroundHexChanged(string value)
-    {
-        if (Color.TryParse(value.Trim(), out var colour) && Color.FromRgb(colour.R, colour.G, colour.B) is var opaque && opaque != BackgroundColor)
-            BackgroundColor = opaque;
-    }
-
-    private static string Hex(Color colour) => $"#{colour.R:X2}{colour.G:X2}{colour.B:X2}";
-
-    /// <summary>A see-through background instead of <see cref="BackgroundColor"/> (in a format that holds one).</summary>
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(PicksColor))]
-    private bool _transparent;
-
-    public bool PicksColor => !Transparent;
-
-    /// <summary>Writes the layout chosen here into <paramref name="image"/>.</summary>
-    public void ApplyTo(ImageOptions image)
-    {
-        image.JoinDirection = SideBySide ? ImageJoinDirection.Horizontal : ImageJoinDirection.Vertical;
-        image.JoinFit = SameSize ? ImageJoinFit.SameSize : ImageJoinFit.Original;
-        image.JoinGap = Math.Clamp(Gap, 0, ImageOptions.MaxJoinGap);
-        image.JoinBackground = Transparent ? ImageOptions.TransparentJoin : Hex(BackgroundColor);
     }
 
     [ObservableProperty]

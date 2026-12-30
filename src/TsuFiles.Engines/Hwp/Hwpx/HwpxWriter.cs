@@ -123,7 +123,6 @@ internal sealed partial class HwpxWriter
                     {
                         // WEBP, TIFF, SVG, EMF, WMF ... → PNG, which 한글 always displays.
                         using var image = new MagickImage(path);
-                        DdsChannelOrder.Correct(path, image);
                         image.Write(target, MagickFormat.Png);
                     }
                 }
