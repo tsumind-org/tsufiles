@@ -10,7 +10,7 @@ const ngoai = { target: '_blank', rel: 'noopener noreferrer' };
 const HIEU_LUC = '31/12/2026';
 const ketNoi = [
   {
-    viec: 'Kiểm tra phiên bản tối thiểu an toàn (tự động khi mở ứng dụng và mỗi 6 giờ, không tắt được)',
+    viec: 'Kiểm tra phiên bản tối thiểu an toàn (tự động khi mở ứng dụng, mỗi 6 giờ và khi quay lại ứng dụng sau thời gian dài, không tắt được)',
     toi: 'tsumind.com (bản kê phiên bản có chữ ký); bản 2.4.x: files.tsumind.com/phien-ban.json',
     gui: 'Yêu cầu tải bản kê, kèm tên ứng dụng, số phiên bản, kênh cài và nền tảng (ví dụ "tsufiles/26.12.3101/github/windows"). Không gửi mã máy, tên tệp hay nội dung tệp.',
   },
@@ -21,7 +21,7 @@ const ketNoi = [
   },
   {
     viec: 'Tải bản cập nhật (khi bạn đồng ý cập nhật)',
-    toi: 'github.com (tệp đính kèm bản phát hành)',
+    toi: 'github.com (tệp đính kèm bản phát hành); bản cài bằng winget hoặc Scoop thì công cụ đó tự tải từ kho của nó',
     gui: 'Yêu cầu tải tệp. Tệp tải về được kiểm SHA-256 và chữ ký ECDSA trước khi cài.',
   },
   {
@@ -57,8 +57,9 @@ const ketNoi = [
           có quảng cáo hay công cụ theo dõi của bên thứ ba.</li>
         <li>TsuFiles <strong>không thu thập, không gửi dữ liệu người dùng</strong>. Mạng chỉ để kiểm tra phiên bản và tải bản
           cập nhật, cộng việc tải engine khi bạn tự bấm cài. Danh sách đủ ở mục <a href="#ket-noi-mang">Kết nối mạng</a>.</li>
-        <li>Liên kết ứng dụng mở trong trình duyệt (ví dụ trang báo lỗi, trang tải về, trang phông chữ, trang đề nghị định dạng) là trang cố định,
-          không kèm tên tệp, tên phông hay đuôi tệp của bạn.</li>
+        <li>Liên kết ứng dụng mở trong trình duyệt (ví dụ trang báo lỗi, trang tải về, trang đề nghị định dạng) là trang cố định,
+          không kèm tên tệp hay đuôi tệp của bạn. Riêng khi bạn bấm tìm phông còn thiếu, ứng dụng có thể mở trang của
+          chính phông đó (ví dụ trang Times New Roman của Microsoft).</li>
       </ul>
 
       <h2 id="pham-vi">Phạm vi</h2>

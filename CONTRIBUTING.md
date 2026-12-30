@@ -11,7 +11,7 @@ Thanks for helping! TsuFiles (a Vietnamese-first, offline file converter by [Tsu
    it also downloads LibreOffice (~350 MB), which only DOC and some scripts (Arabic, Hebrew, Thai, Indic) need. Engines in the
    repository's `engines/` folder are picked up by debug builds; users download the large ones from the app.
    TsuFiles can also discover supported engines on `PATH` and in their standard installation folders. The
-   Conversion tools page lets you choose a specific copy. Word and Excel are used for DOC and DOCX/XLSX → PDF when installed.
+   Conversion tools page lets you choose a specific copy. Word and Excel are used for DOC, and DOCX/XLSX/XLS → PDF when installed.
 4. `dotnet run --project src/TsuFiles.App`, `dotnet test`.
 
 To try a build next to the TsuFiles you use every day (testing, measuring memory), set `TSUFILES_DATA_DIR` to an empty

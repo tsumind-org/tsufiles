@@ -148,7 +148,8 @@ Bump `AppSettings.CurrentSchemaVersion` and add a step to `SettingsMigrations` w
   Tracked: the main window, the merge-order editor, the engine setup, LibreOffice options, close, open-external and
   update-progress windows, the forced-update dialog and `WindowService`'s message dialog. Not tracked, so at
   100 %: the donut (it has its own size), the toast and the corner notices (update, engine update, format
-  request, elevation), which are placed in a screen corner like system notifications. Drop-down lists, context menus and tooltips open in their own popup windows outside the
+  request, elevation), which are placed in a screen corner like system notifications. Drop-down lists, context
+  menus and tooltips open in their own popup windows outside the
   transform and stay at 100 % too. The size is `UiScale` in settings.json (1 when missing, so no schema step); it is
   written by `UserDataStore.SaveUiScale` 0.6 s after the last change (and on exit), without raising `SettingsChanged`.
 
