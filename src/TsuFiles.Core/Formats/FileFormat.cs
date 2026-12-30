@@ -18,7 +18,7 @@ public enum FormatCategory
 /// <param name="DisplayName">Short label shown in the UI (e.g. <c>"JPG"</c>).</param>
 /// <param name="Category">Format family.</param>
 /// <param name="Extensions">File extensions without the dot; the first one is used for output files.</param>
-/// <param name="Writable">False for formats TsuFiles only reads (camera RAW, Apple Pages, ...): not offered as a target.</param>
+/// <param name="Writable">False for formats TsuFiles only reads (pictures, DOC, XLS): not offered as a target.</param>
 public sealed record FileFormat(string Id, string DisplayName, FormatCategory Category, IReadOnlyList<string> Extensions, bool Writable = true)
 {
     /// <summary>Extension (without dot) used when writing a file of this format.</summary>

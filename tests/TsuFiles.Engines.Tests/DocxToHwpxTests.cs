@@ -237,6 +237,29 @@ public class DocxToHwpxTests(EngineFixture fx) : IClassFixture<EngineFixture>
         RenderWithRhwp(fx, hwpx, "docx-table");
     }
 
+    /// <summary>An ICO is not read (TG8c): the picture is left out, the text and the other pictures stay.</summary>
+    [Fact]
+    public async Task A_picture_of_a_type_not_read_is_left_out_and_the_document_goes_on()
+    {
+        // One blue pixel: file header, entry, bitmap header (twice the height, for the mask), the pixel, its mask.
+        byte[] ico =
+        [
+            0, 0, 1, 0, 1, 0,
+            1, 1, 0, 0, 1, 0, 32, 0, 48, 0, 0, 0, 22, 0, 0, 0,
+            40, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 1, 0, 32, 0, .. new byte[24],
+            255, 0, 0, 255, 0, 0, 0, 0,
+        ];
+        var docx = new DocxBuilder();
+        using var image = new MagickImage(MagickColors.MediumPurple, 120, 60);
+        docx.Paragraph(P(InlinePicture(docx.Image(ico, "ico"), 457200, 457200)))
+            .Paragraph(P(R("Text after the icon")))
+            .Paragraph(P(InlinePicture(docx.Image(image.ToByteArray(MagickFormat.Png)), 457200, 457200)));
+
+        var hwpx = await ConvertAsync(docx, "icon", expectImages: 1);
+
+        Assert.Contains("Text after the icon", Xml(hwpx).Value, StringComparison.Ordinal);
+    }
+
     [Fact]
     public async Task Text_boxes_shapes_and_floating_pictures()
     {

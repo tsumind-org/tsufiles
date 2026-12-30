@@ -22,6 +22,9 @@ go through Office itself first, so the PDF lays out exactly as Office prints it 
 decision 26/11/2026, phiếu TG1): macros never run, links are not updated, files open read-only, a password-protected file
 fails at once, and each conversion runs its own Office process that a timeout ends. What Office can't do goes on through
 LibreOffice or the built-in route. LibreOffice's costs are set so the built-in route always wins where one exists.
+A picture in the document of a type TsuFiles doesn't read (ICO, PSD, PCX, ...) is left out on the built-in route.
+
+A HEIC with several pictures becomes a PDF with a page for each; text recognition reads the first picture only.
 The formats TsuFiles takes and writes are fixed by ADR-0014.
 
 Except for text that needs shaping. rhwp draws one glyph per character from left to right without OpenType shaping,
