@@ -3,7 +3,6 @@
 
 using TsuFiles.Core.Conversion;
 using TsuFiles.Core.Localization;
-using TsuFiles.Core.Platform;
 using TsuFiles.Core.Settings;
 using TsuFiles.Engines;
 using TsuFiles.Engines.Infrastructure;
@@ -45,17 +44,9 @@ internal sealed class CliHost : IAsyncDisposable
         EngineEnvironment.LibreOfficeForSheets = store.Settings.LibreOfficeForSheets;
         var converters = EngineRegistry.CreateAll(new EngineEnvironment(store.Directory));
         var catalog = new ConverterCatalog(converters);
-        var queue = new JobQueue(catalog, EngineRegistry.FindPdfMerger(converters),
-            moveToTrash: Trash());
+        var queue = new JobQueue(catalog, EngineRegistry.FindPdfMerger(converters));
         return new CliHost(store, catalog, queue, engines);
     }
-
-    /// <summary>The system's Recycle Bin / Trash for "Replace the original", as in the app; none elsewhere.</summary>
-    private static Func<string, TrashRefusal?>? Trash() =>
-        OperatingSystem.IsWindows() ? new TsuFiles.Platform.Windows.WindowsPlatformServices().MoveToTrash
-        : OperatingSystem.IsMacOS() ? new TsuFiles.Platform.MacOS.MacOSPlatformServices().MoveToTrash
-        : OperatingSystem.IsLinux() ? new TsuFiles.Platform.Linux.LinuxPlatformServices().MoveToTrash
-        : null;
 
     public ValueTask DisposeAsync() => Queue.DisposeAsync();
 }

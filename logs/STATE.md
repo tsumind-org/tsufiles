@@ -42,8 +42,11 @@
       Rà sâu 26/12 còn 1 vi phạm: Pillow GHSA-rr9w-vmjp-9cg9 chưa có bản vá (THREAT_MODEL 6.1). Scoop: đổi `bucket/` xong phải chạy `python3 tools/catalog.py`.
 - [x] 30/12: **Phase TG8c XONG** (#451 đến #454, #459, #460, #462, #463): chỉ còn 12 định dạng của ADR-0014; số đo trước và sau ở PLAN TG8c. Bộ mẫu Windows giống 28/28 tệp.
       Đo CLI trên Windows PHẢI đặt `TSUFILES_DATA_DIR` riêng: 29/12 một lần đo quên đặt đã ghi lại `settings.json` thật của máy.
-      Khoá chuỗi `error.*`, `notice.*` không còn ai gọi vẫn giữ vì lịch sử của bản cũ dùng. Dọn build: 29/12 ~6,12 GB, 30/12 ~6,6 GB (worktree, bản dựng đo).
+      Khoá chuỗi `error.*` không còn ai gọi vẫn giữ vì lịch sử của bản cũ dùng (khoá `notice.*` không lưu trong lịch sử, xoá được). Dọn build: 29/12 ~6,12 GB, 30/12 ~6,6 GB (worktree, bản dựng đo).
 - [ ] ⚡ TIẾP THEO: **Phase TG8e** (PLAN): tài liệu, website, đo Setup/Portable, bản nháp phát hành. 👤 ký và Publish.
+      31/12: phần mã ở nhánh `fix/tg8e-bo-replace-original` (xoá `ReplaceOriginal`, dọn engine cũ, HD-0322). Website và README ở nhánh `docs/tg8e-website`:
+      `MUST NOT` gộp trước lúc phát hành (`website.yml` tự deploy khi gộp `main`, bản công khai còn là 26.12.2602). Ảnh chụp lấy từ CI Windows, không chụp trên Linux.
+      9 test App về cài engine đỏ trên Linux ở cả `main` (`engines.json` chỉ còn engine tải được cho Windows): không phải hồi quy, xem CI Windows.
 - [x] 31/12: **Phase TG8d XONG** (#467 và PR `fix/tg8d-scan-con-lai`): số đo ở PLAN TG8d. Đo CLI Windows: `tsft\do8d.ps1 <docx|xlsx> <ra> 'tệp|tệp'`.
       Đã gộp #456, #465, #466. #465 gộp thiếu `--ra-doc-lap` dù sửa `.github/dependabot.yml`; đã rà bù bằng subagent opus: ĐẠT, không hoàn tác.
       Hai vi phạm RQ còn lại (Pillow chưa có bản vá, độ trễ phát hành do #450) có lý do ở THREAT_MODEL 6.1; độ trễ đã gửi phiếu LO-0110 cho bộ quy ước.

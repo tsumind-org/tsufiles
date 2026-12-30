@@ -446,12 +446,12 @@ public class RenderTests
         var theme = new ThemeSettings { Mode = ThemeMode.Dark, Accent = "#1D9E75", CornerRadius = 22 };
         AppHost.Get<ThemeService>().Apply(theme, "en");
         using var vm = new MainWindowViewModel(AppHost.Services, AppHost.Get<TsuFiles.Core.Localization.ILocalizer>(), AppHost.Get<UpdateService>(), AppHost.Get<UserDataStore>());
-        vm.Navigate("toolbar");
+        vm.Navigate("general");
         var window = new MainWindow { DataContext = vm, Width = 1080, Height = 820 };
         window.Show();
         Pump();
 
-        Save(window, "page-toolbar-dark.png");
+        Save(window, "page-general-dark.png");
         window.Close();
         AppHost.Get<ThemeService>().Apply(new ThemeSettings(), "en");
     }

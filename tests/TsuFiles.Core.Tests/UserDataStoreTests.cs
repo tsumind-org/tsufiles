@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using TsuFiles.Core.Formats;
+using TsuFiles.Core.History;
 using TsuFiles.Core.Presets;
 using TsuFiles.Core.Profiles;
 using TsuFiles.Core.Settings;
@@ -116,6 +117,27 @@ public partial class UserDataStoreTests
         Assert.Equal("vi", reloaded.Settings.Language); // ADR-0021: lựa chọn "en" đã lưu mở bằng tiếng Việt
         Assert.True(reloaded.Settings.ShowInDock);
         Assert.True(reloaded.Settings.ShowMenuBarIcon);
+    }
+
+    [Fact]
+    public void History_of_a_conversion_that_replaced_the_original_still_loads()
+    {
+        using var dir = new TempDir();
+        var store = new UserDataStore(dir.Path);
+        store.Load();
+        store.AddHistory(new HistoryEntry { PresetName = "PNG", OriginalsInTrash = true, Preset = new Preset { TargetFormat = "png" } });
+        var path = Path.Combine(dir.Path, "history.json");
+        var json = JsonNode.Parse(File.ReadAllText(path))!;
+        var entry = (json as JsonArray ?? json.AsObject().First(p => p.Value is JsonArray).Value!.AsArray())[0]!;
+        entry["preset"]!["output"]!["replaceOriginal"] = true; // written by versions up to 26.12
+        File.WriteAllText(path, json.ToJsonString());
+
+        var reloaded = new UserDataStore(dir.Path);
+        reloaded.Load();
+
+        var read = Assert.Single(reloaded.History);
+        Assert.True(read.OriginalsInTrash);
+        Assert.Equal("png", read.Preset!.TargetFormat);
     }
 
     [Fact]

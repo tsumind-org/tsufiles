@@ -138,7 +138,7 @@ public sealed partial class HistoryItemViewModel : ObservableObject
     /// Moves the job's results to the Recycle Bin / Trash, off the UI thread (Windows' Recycle Bin takes a moment per
     /// file); the button is disabled meanwhile. Every result is checked first, so a changed one stops it with nothing
     /// moved. Each result moved is saved as such, so an Undo the Trash stops half-way can be tried again for the rest.
-    /// "Replace the original" sent the originals there already: they stay, and the card says so.
+    /// Originals an earlier version replaced are there already: they stay, and the card says so.
     /// </summary>
     [RelayCommand]
     private async Task UndoAsync()

@@ -261,6 +261,63 @@ public sealed class EngineInstallerTests : IDisposable
     }
 
     [Fact]
+    public void Engines_earlier_versions_downloaded_are_removed_and_nothing_else()
+    {
+        string Folder(string name, bool downloaded)
+        {
+            var folder = Directory.CreateDirectory(Path.Combine(_root, name)).FullName;
+            File.WriteAllText(Path.Combine(folder, "program.exe"), name);
+            if (downloaded)
+                File.WriteAllText(Path.Combine(folder, ".filee-component"), "hash");
+            return folder;
+        }
+        var ffmpeg = Folder("ffmpeg", downloaded: true);
+        var aside = Folder("~removed-calibre-0badf00d", downloaded: true);
+        var tesseract = Folder("tesseract", downloaded: true);
+        var usersOwn = Folder("exiftool", downloaded: false); // no marker: TsuFiles didn't put it there
+        var installer = Installer(new FakeServer(new()));
+
+        Assert.Equal(["ffmpeg", "calibre"], installer.RemoveRetired());
+
+        Assert.False(Directory.Exists(ffmpeg));
+        Assert.False(Directory.Exists(aside));
+        Assert.True(File.Exists(Path.Combine(tesseract, "program.exe")));
+        Assert.True(File.Exists(Path.Combine(usersOwn, "program.exe")));
+        Assert.Empty(installer.RemoveRetired());
+        Assert.DoesNotContain(EngineInstaller.RetiredComponents, EngineDownloads.Components.ContainsKey);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Upscaling_models_earlier_versions_downloaded_are_removed_but_not_the_users_own(bool withUsersOwn)
+    {
+        var models = Path.Combine(_root, "upscale-models");
+        var downloaded = Directory.CreateDirectory(Path.Combine(models, "4x_model")).FullName;
+        File.WriteAllText(Path.Combine(downloaded, "4x_model.bin"), "model");
+        File.WriteAllText(Path.Combine(downloaded, ".4x_model-bin"), "hash"); // as version 2.4.1 marked them
+        var half = Directory.CreateDirectory(Path.Combine(models, "2x_half")).FullName;
+        File.WriteAllText(Path.Combine(half, ".2x_half-param"), "hash"); // its download was cut short
+        var aside = Directory.CreateDirectory(Path.Combine(models, "~removed-3x_old-0badf00d")).FullName;
+        File.WriteAllText(Path.Combine(aside, "3x_old.bin"), "model");
+        Directory.CreateDirectory(Path.Combine(models, ".downloads", "locks"));
+        var usersOwn = Path.Combine(models, "mine", "mine.bin");
+        if (withUsersOwn)
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(usersOwn)!);
+            File.WriteAllText(usersOwn, "model");
+        }
+
+        Assert.Equal(withUsersOwn ? [] : ["upscale-models"], Installer(new FakeServer(new())).RemoveRetired());
+
+        Assert.False(Directory.Exists(downloaded));
+        Assert.False(Directory.Exists(half));
+        Assert.False(Directory.Exists(aside));
+        Assert.Equal(withUsersOwn, File.Exists(usersOwn));
+        Assert.Equal(withUsersOwn, Directory.Exists(models));
+    }
+
+    [Fact]
     public async Task What_a_cut_short_removal_left_aside_goes_with_the_next_install()
     {
         var archive = Zip(("tool.exe", "binary"));

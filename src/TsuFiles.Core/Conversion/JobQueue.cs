@@ -27,20 +27,13 @@ public sealed partial class JobQueue : IAsyncDisposable
     /// <summary>Output folders this queue made (a subfolder, a fixed folder that wasn't there): removed again when left empty.</summary>
     private readonly HashSet<string> _madeFolders = new(Platform.FileSystemPaths.Comparer);
     private readonly Task _worker;
-    private readonly Func<string, Platform.TrashRefusal?>? _moveToTrash;
     private int _busy;
 
     /// <param name="catalog">Converters and their rank.</param>
     /// <param name="pdfMerger">Used by "Merge into one PDF" presets.</param>
     /// <param name="log">Optional logger.</param>
-    /// <param name="moveToTrash">
-    /// Moves a file to the Recycle Bin / Trash for <see cref="OutputRule.ReplaceOriginal"/>: null when it worked, else
-    /// why not. Without it originals are always kept.
-    /// </param>
-    public JobQueue(ConverterCatalog catalog, IPdfMerger? pdfMerger = null, ILogger<JobQueue>? log = null,
-        Func<string, Platform.TrashRefusal?>? moveToTrash = null)
+    public JobQueue(ConverterCatalog catalog, IPdfMerger? pdfMerger = null, ILogger<JobQueue>? log = null)
     {
-        _moveToTrash = moveToTrash;
         _catalog = catalog;
         _pdfMerger = pdfMerger;
         _log = log ?? (ILogger)NullLogger.Instance;
@@ -467,12 +460,9 @@ public sealed partial class JobQueue : IAsyncDisposable
                 inputs = outputs;
             }
 
-            // The source's dates and Mark of the Web are read now: "Replace the original" may send it to the Trash below.
             var dates = finalOutput && runWith.Output.KeepDates ? DatesOf(file.SourcePath) : null;
             // A file converted from one that came from the internet still did (Office's macro block, SmartScreen).
             var mark = finalOutput ? Platform.MarkOfTheWeb.Read(file.SourcePath) : null;
-            if (finalOutput && inputs.Count == 1)
-                inputs = [ReplaceOriginal(job, file, source.Id, inputs[0])];
 
             // A name the engine took but wrote nothing to is free again.
             final?.Release(except: inputs);
@@ -592,98 +582,6 @@ public sealed partial class JobQueue : IAsyncDisposable
         _reservedOutputs[path] = new Reservation();
         return true;
     }
-
-    /// <summary>
-    /// "Replace the original" (<see cref="OutputRule.ReplaceOriginal"/>): the finished <paramref name="output"/> takes the
-    /// source's place and the source goes to the Recycle Bin / Trash. The path of the result is returned. The result is
-    /// first moved next to the source under a temporary name (a copy when it was saved on another drive), so a failure
-    /// there leaves the source alone; then the source goes to the Trash; then the result is renamed within the folder.
-    /// Anything that stops it keeps the source, with a note saying why.
-    /// </summary>
-    private string ReplaceOriginal(ConversionJob job, FileResult file, string sourceFormat, string output)
-    {
-        var source = file.SourcePath;
-        if (!job.Preset.Output.ReplaceOriginal || job.Fetcher is not null || !File.Exists(output)
-            || FormatRegistry.Detect(output) is not { } format || format.Id != sourceFormat
-            || string.Equals(Path.GetFullPath(output), Path.GetFullPath(source), Platform.FileSystemPaths.Comparison))
-            return output;
-        // The result takes the original's name: only the same extension, or another spelling of it (.jpeg / .jpg), replaces.
-        if (!SameKindOfFile(Path.GetExtension(output), Path.GetExtension(source)))
-            return output;
-        if (_moveToTrash is null)
-            return Kept(new Platform.TrashRefusal("trash.no_recycle_bin"), output);
-
-        var staged = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(source))!,
-            $".{Path.GetFileName(source)}.{Guid.NewGuid().ToString("N")[..8]}.tsufiles-tmp");
-        try
-        {
-            File.Move(output, staged);
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            _log.LogWarning(ex, "Could not move {Output} next to {Source}", output, source);
-            return Kept(new Platform.TrashRefusal("trash.cannot_place", ex.Message), output);
-        }
-
-        var refusal = _moveToTrash(source);
-        file.OriginalInTrash = refusal is null;
-        if (refusal is not null)
-        {
-            // The result goes back to where it was saved.
-            try
-            {
-                File.Move(staged, output);
-                return Kept(refusal, output);
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-            {
-                _log.LogWarning(ex, "Could not move {Staged} back to {Output}", staged, output);
-                return Kept(refusal, staged);
-            }
-        }
-        try
-        {
-            File.Move(staged, source);
-            return source;
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            // The original is in the Trash already: the result goes back to the name it was saved under.
-            _log.LogWarning(ex, "Could not rename {Staged} to {Source}", staged, source);
-            file.NoticeKey = "notice.original_in_trash";
-            file.NoticeReasonKey = "trash.cannot_place";
-            file.NoticeDetail = ex.Message;
-            try
-            {
-                File.Move(staged, output);
-                return output;
-            }
-            catch (Exception again) when (again is IOException or UnauthorizedAccessException)
-            {
-                _log.LogWarning(again, "Could not move {Staged} back to {Output}", staged, output);
-                return staged;
-            }
-        }
-
-        string Kept(Platform.TrashRefusal why, string result)
-        {
-            _log.LogInformation("Kept the original {Source}: {Reason} {Detail}", source, why.ReasonKey, why.Detail);
-            file.NoticeKey = "notice.original_kept";
-            file.NoticeReasonKey = why.ReasonKey;
-            file.NoticeDetail = why.Detail;
-            return result;
-        }
-    }
-
-    /// <summary>Extensions that only spell the same kind of file differently ("Replace the original" may swap them).</summary>
-    private static readonly string[][] Spellings =
-    [
-        [".jpg", ".jpeg", ".jpe", ".jfif"], [".tiff", ".tif"],
-    ];
-
-    private static bool SameKindOfFile(string a, string b) =>
-        string.Equals(a, b, StringComparison.OrdinalIgnoreCase)
-        || Spellings.Any(s => s.Contains(a, StringComparer.OrdinalIgnoreCase) && s.Contains(b, StringComparer.OrdinalIgnoreCase));
 
     /// <summary>Lets go of <paramref name="path"/> (under the lock): free once nobody holds it.</summary>
     private void Unreserve(string path)

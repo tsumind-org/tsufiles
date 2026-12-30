@@ -9,17 +9,13 @@
     <AssemblyName>tsufiles-cli</AssemblyName>
     <RootNamespace>TsuFiles.Cli</RootNamespace>
     <ApplicationIcon>..\TsuFiles.App\Assets\Icons\tsufiles.ico</ApplicationIcon>
-    <!-- The Recycle Bin is IFileOperation, a COM interface (TsuFiles.Platform.Windows). -->
+    <!-- Microsoft Office is driven through COM (MicrosoftOfficeConverter, TsuFiles.Engines). -->
     <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
   </PropertyGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\TsuFiles.Core\TsuFiles.Core.csproj" />
     <ProjectReference Include="..\TsuFiles.Engines\TsuFiles.Engines.csproj" />
-    <!-- "Replace the original" moves originals to the Recycle Bin / Trash (MoveToTrash), as the app does. -->
-    <ProjectReference Include="..\TsuFiles.Platform.Windows\TsuFiles.Platform.Windows.csproj" />
-    <ProjectReference Include="..\TsuFiles.Platform.Linux\TsuFiles.Platform.Linux.csproj" />
-    <ProjectReference Include="..\TsuFiles.Platform.MacOS\TsuFiles.Platform.MacOS.csproj" />
   </ItemGroup>
 
   <!-- Error messages and built-in preset names, in English (the app's translation file). -->

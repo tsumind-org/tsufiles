@@ -352,6 +352,20 @@ public sealed class EngineDownloadService
         });
     }
 
+    /// <summary>Frees the space of engines earlier versions downloaded and this one no longer uses, in the background.</summary>
+    public void RemoveRetiredInBackground() => _ = Task.Run(() =>
+    {
+        try
+        {
+            if (_installer.RemoveRetired() is { Count: > 0 } removed)
+                _logger.LogInformation("Removed retired engines: {Components}", string.Join(", ", removed));
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Removing retired engines failed");
+        }
+    });
+
     /// <summary>
     /// Removes a package. Returns null when it's gone, else the key of the reason: its files are in use (a conversion
     /// is running), or another TsuFiles is installing or removing it (#963).

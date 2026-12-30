@@ -1,4 +1,4 @@
-// Moving an original to the Recycle Bin / Trash for "Replace the original" (#332): it works where there is one, and
+// Moving a file to the Recycle Bin / Trash for Undo (#553): it works where there is one, and
 // anything else leaves the file where it is with a reason.
 
 using TsuFiles.Platform.Linux;

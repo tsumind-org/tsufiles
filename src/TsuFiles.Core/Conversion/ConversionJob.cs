@@ -61,17 +61,8 @@ public sealed class FileResult
     /// </summary>
     public string? NoticeKey { get; set; }
 
-    /// <summary>Why, after the notice in brackets: a localization key (why the original was kept), or null.</summary>
-    public string? NoticeReasonKey { get; set; }
-
-    /// <summary>The system's own words after <see cref="NoticeReasonKey"/> (not localized), or null.</summary>
-    public string? NoticeDetail { get; set; }
-
     /// <summary>There is a note to show: <see cref="NoticeKey"/>.</summary>
     public bool HasNotice => NoticeKey is not null;
-
-    /// <summary>"Replace the original" sent the source to the Recycle Bin / Trash (its path may now hold the result).</summary>
-    public bool OriginalInTrash { get; set; }
 
     /// <summary>
     /// Referenced document font families that weren't installed before rendering. Conversion still completes with the

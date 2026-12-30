@@ -70,7 +70,6 @@ public class HistoryEntryTests
 
         var result = Assert.Single(entry.Undoable);
         Assert.Equal(Assert.Single(job.Outputs), result.Path);
-        Assert.False(entry.OriginalsInTrash);
         Assert.False(entry.Undone);
         Assert.True(result.Unchanged());
 

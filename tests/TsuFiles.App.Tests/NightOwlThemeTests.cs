@@ -175,8 +175,8 @@ public class NightOwlThemeTests
     [AvaloniaTheory]
     [InlineData("home", "en")]
     [InlineData("home", "vi")]
-    [InlineData("toolbar", "en")]
-    [InlineData("toolbar", "vi")]
+    [InlineData("general", "en")]
+    [InlineData("general", "vi")]
     public void Main_window_renders_in_night_owl_dark_for_the_readme(string page, string language)
     {
         TestServices.EnsureInitialized(language);
