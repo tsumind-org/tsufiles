@@ -262,7 +262,7 @@ internal sealed partial class PdfDocumentReader
         public bool Scanned { get; set; }
         public string? ScanPath { get; set; }
 
-        /// <summary>A scanned page without print (<see cref="IsBlankScan"/>), left out of a recognized document.</summary>
+        /// <summary>A page without print (<see cref="IsBlankScan"/>, <see cref="IsEmptyPage"/>), left out of an editable document.</summary>
         public bool Blank { get; set; }
 
         /// <summary>Left edge of the running text of a recognized scan (<see cref="MarkScanBody"/>), when the page has some.</summary>
@@ -359,8 +359,9 @@ internal sealed partial class PdfDocumentReader
             // A scan, a page of drawings, or a page whose text runs sideways as shown (a portrait page turned by
             // /Rotate): the rendered page keeps everything.
             content.Scanned = true;
-            // An editable document made from a scan leaves out the blank back of a sheet (only print showing through).
-            if (_layout && _ocrLayer && IsBlankScan(page.Number - 1))
+            // An editable document leaves out the blank back of a scanned sheet (only print showing through) and, from
+            // any PDF, a page that shows nothing at all: it became a white picture as large as the page (TG8d).
+            if (_layout && (_ocrLayer ? IsBlankScan(page.Number - 1) : IsEmptyPage(page.Number - 1)))
                 content.Blank = true;
             else
                 content.ScanPath = RenderScan(page.Number - 1);

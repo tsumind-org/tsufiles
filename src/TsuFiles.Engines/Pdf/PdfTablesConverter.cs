@@ -162,6 +162,7 @@ public sealed partial class PdfTablesConverter : IConverter
             if (source.Height is { } height && height > 0)
                 sheet.RowHeights[row] = Math.Round(height / 100.0, 2);
             var column = 0;
+            var numbered = NumbersColumns(source);
             foreach (var cell in source.Cells)
             {
                 if (cell.Column >= 0)
@@ -170,7 +171,7 @@ public sealed partial class PdfTablesConverter : IConverter
                     column++;
                 var style = StyleOf(cell);
                 var text = Text(cell);
-                sheet.Set(row, column, Shown(text, style, grouping));
+                sheet.Set(row, column, numbered ? new SheetCell(text, style) : Shown(text, style, grouping));
                 var rows = Math.Max(1, cell.RowSpan);
                 var columns = Math.Max(1, cell.ColSpan);
                 for (var r = row; r < row + rows; r++)
@@ -188,6 +189,16 @@ public sealed partial class PdfTablesConverter : IConverter
             row++;
         }
         return Math.Max(row, taken.Count == 0 ? row : taken.Max(t => t.Item1) + 1);
+    }
+
+    /// <summary>
+    /// The row under a form's heading that numbers its columns, "(1) (2) (3) …": not the amounts -1, -2, -3 an accountant
+    /// writes that way.
+    /// </summary>
+    private static bool NumbersColumns(HRow row)
+    {
+        var texts = RowTexts(row).Where(t => t.Length > 0).ToList();
+        return texts.Count >= 2 && texts.Select((t, i) => t == $"({i + 1})").All(same => same);
     }
 
     private static CellStyle StyleOf(HCell cell) => new()

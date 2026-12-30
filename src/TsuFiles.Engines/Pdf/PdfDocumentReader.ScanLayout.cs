@@ -278,6 +278,16 @@ internal sealed partial class PdfDocumentReader
     }
 
     /// <summary>
+    /// A page that shows nothing, its annotations included: every pixel is paper white. Stricter than
+    /// <see cref="IsBlankScan"/>, as nothing was recognized here that could tell pale print from print showing through.
+    /// </summary>
+    private bool IsEmptyPage(int pageIndex)
+    {
+        using var bitmap = Render(pageIndex);
+        return ScanRules.IsWhite(bitmap);
+    }
+
+    /// <summary>
     /// A seal or signature cut out of the scan (PNG): its coloured ink and the dark ink of no recognized word (a black
     /// signature), on transparent paper. <paramref name="after"/> are the scan's pixels with the recognized words painted out:
     /// where they differ from <paramref name="source"/> in neutral ink, a black word was, which stays text.
@@ -354,18 +364,49 @@ internal sealed partial class PdfDocumentReader
             var dark = new bool[w * h];
             for (var i = 0; i < dark.Length; i++)
                 dark[i] = IsRuleInk(pixels[i]);
+            var (inkAcross, inkDown) = WithHairlines(pixels, dark, w, h);
             var scaleX = w / width;
             var scaleY = h / height;
             var result = new List<Rule>();
-            foreach (var (across, start, end, thickness, first, last) in Lines(dark, w, h, horizontal: true, (int)Math.Ceiling(MinLength * scaleX), MaxThickness * scaleY))
+            foreach (var (across, start, end, thickness, first, last) in Lines(inkAcross, w, h, horizontal: true, (int)Math.Ceiling(MinLength * scaleX), MaxThickness * scaleY))
             {
-                if (IsPrint(dark, w, h, start, end, first, last, thickness))
+                if (IsPrint(inkAcross, w, h, start, end, first, last, thickness))
                     continue;
                 result.Add(new Rule(true, height - (across + 0.5) / scaleY, start / scaleX, (end + 1) / scaleX, Math.Max(0.25, thickness / scaleY), "#000000", false));
             }
-            foreach (var (across, start, end, thickness, _, _) in Lines(dark, w, h, horizontal: false, (int)Math.Ceiling(MinLength * scaleY), MaxThickness * scaleX))
+            foreach (var (across, start, end, thickness, _, _) in Lines(inkDown, w, h, horizontal: false, (int)Math.Ceiling(MinLength * scaleY), MaxThickness * scaleX))
                 result.Add(new Rule(false, (across + 0.5) / scaleX, height - (end + 1) / scaleY, height - start / scaleY, Math.Max(0.25, thickness / scaleX), "#000000", false));
             return result;
+        }
+
+        /// <summary>Lightest ink of a hairline, and how much lighter the paper on both sides of it is.</summary>
+        private const float HairlineLuma = 230, HairlineContrast = 25;
+
+        /// <summary>
+        /// <paramref name="dark"/> with the hairlines across, and with those down the page. A rule one pixel wide in the
+        /// picture (a screenshot of a table) is half a pixel at the size rules are looked for: grey, not dark, and seven
+        /// of a schedule's thirteen columns were lost (TG8d). Such ink counts where the paper is clearly lighter two
+        /// pixels away on both sides.
+        /// </summary>
+        private static (bool[] Across, bool[] Down) WithHairlines(SKColor[] pixels, bool[] dark, int w, int h)
+        {
+            var luma = new float[pixels.Length];
+            for (var i = 0; i < luma.Length; i++)
+                luma[i] = (float)Luma(pixels[i]);
+            var (across, down) = ((bool[])dark.Clone(), (bool[])dark.Clone());
+            for (var y = 2; y < h - 2; y++)
+            {
+                for (var x = 2; x < w - 2; x++)
+                {
+                    var i = y * w + x;
+                    if (dark[i] || luma[i] >= HairlineLuma || IsColourInk(pixels[i]))
+                        continue;
+                    var paper = luma[i] + HairlineContrast;
+                    across[i] = luma[i - 2 * w] >= paper && luma[i + 2 * w] >= paper;
+                    down[i] = luma[i - 2] >= paper && luma[i + 2] >= paper;
+                }
+            }
+            return (across, down);
         }
 
         /// <summary>More than this share of a horizontal run with letters standing on it or hanging from it is print.</summary>
@@ -793,6 +834,10 @@ internal sealed partial class PdfDocumentReader
             }
             return print < BlankShare * pixels.Length;
         }
+
+        /// <summary>No pixel is darker than the paper, but for rounding.</summary>
+        public static bool IsWhite(SKBitmap bitmap) =>
+            bitmap.Pixels.All(c => Math.Min(c.Red, Math.Min(c.Green, c.Blue)) >= 252);
 
         private static int Luma(SKColor c) => (299 * c.Red + 587 * c.Green + 114 * c.Blue) / 1000;
 

@@ -209,24 +209,25 @@ internal sealed partial class PdfDocumentReader
 
     /// <summary>
     /// Bare numbers that count the pages ("2" on the second page) at one place at the top or the bottom of every page but
-    /// the first, which administrative documents leave without; null when a page has none or another.
+    /// the first, which administrative documents leave without; null when a page has none or another. The pages count as
+    /// they come out in the document, without the blank ones left out: Word's own number counts those pages.
     /// </summary>
     private static PageNumbers? FindPageNumbers(List<PageContent> pages)
     {
         if (pages.Count < 2 || pages.Any(p => p.Scanned))
             return null;
         var found = new List<(PageContent Page, Item Item, bool Top)>();
-        foreach (var page in pages)
+        foreach (var (position, page) in pages.Index())
         {
-            var number = (page.Index + 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
+            var number = (position + 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
             var item = page.Items.FirstOrDefault(i => !i.IsPicture && !i.IsTable && i.Lines.Count == 1 && i.Text == number
                                                       && (i.Top > page.Height * 0.9 || i.Bottom < page.Height * 0.1));
             if (item is not null)
                 found.Add((page, item, item.Top > page.Height / 2));
-            else if (page.Index > 0)
+            else if (position > 0)
                 return null;
         }
-        if (found.Count == 0 || pages[0].Index != 0 || found.Any(f => f.Top != found[0].Top))
+        if (found.Count == 0 || found.Any(f => f.Top != found[0].Top))
             return null;
         var baselines = found.Select(f => f.Top ? f.Page.Height - f.Item.Lines[0].Baseline : f.Item.Lines[0].Baseline).ToList();
         if (baselines.Max() - baselines.Min() > 15)
@@ -234,7 +235,7 @@ internal sealed partial class PdfDocumentReader
         var (sample, word) = (found[0], found[0].Item.Lines[0].Words[0]);
         var center = (sample.Item.Left + sample.Item.Right) / 2 / sample.Page.Width;
         return new PageNumbers(sample.Top, Median(baselines), word.Size, word.Format,
-            center < 0.4 ? HAlign.Left : center > 0.6 ? HAlign.Right : HAlign.Center, found[0].Page.Index == 0);
+            center < 0.4 ? HAlign.Left : center > 0.6 ? HAlign.Right : HAlign.Center, found[0].Page == pages[0]);
     }
 
     /// <summary>Distance (points) from the paper's edge to the line of the page number, and the height of that line.</summary>

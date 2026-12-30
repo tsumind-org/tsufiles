@@ -81,6 +81,43 @@ public class ScanTableOcrTests(EngineFixture fx) : IClassFixture<EngineFixture>
         Assert.InRange(page.Pixels.Count(c => c.Red < 128), 0, 60);
     }
 
+    /// <summary>A page at 300 dpi with a 3 × 4 table, its rules <paramref name="stroke"/> pixels wide.</summary>
+    private static SKBitmap Grid(int stroke, SKColor ink)
+    {
+        var bitmap = new SKBitmap(Px(400), Px(560));
+        using var canvas = new SKCanvas(bitmap);
+        canvas.Clear(SKColors.White);
+        using var paint = new SKPaint { Color = ink, IsAntialias = false };
+        foreach (var y in new[] { 200, 240, 280, 320 })
+            canvas.DrawRect(Px(60), Px(y), Px(280), stroke, paint);
+        foreach (var x in new[] { 60, 120, 201, 260, 340 })
+            canvas.DrawRect(Px(x), Px(200), stroke, Px(120), paint);
+        return bitmap;
+    }
+
+    [Fact]
+    public void Rules_one_pixel_wide_make_a_table()
+    {
+        // A screenshot of a table: grey at the size rules are looked for.
+        using var picture = Grid(1, new SKColor(46, 46, 46));
+
+        var cells = Assert.Single(PdfDocumentReader.ScanCells(picture, Dpi));
+        Assert.True(cells.Count == 12, string.Join(" ", cells));
+    }
+
+    [Fact]
+    public void A_streak_down_the_sheet_is_no_column()
+    {
+        using var picture = Grid(4, new SKColor(35, 35, 35));
+        using (var canvas = new SKCanvas(picture))
+        {
+            using var dirt = new SKPaint { Color = new SKColor(90, 90, 90), IsAntialias = false };
+            canvas.DrawRect(Px(160), 0, 3, picture.Height, dirt);
+        }
+
+        Assert.Equal(12, Assert.Single(PdfDocumentReader.ScanCells(picture, Dpi)).Count);
+    }
+
     [Fact]
     public void A_page_without_a_ruled_table_is_read_as_it_is()
     {

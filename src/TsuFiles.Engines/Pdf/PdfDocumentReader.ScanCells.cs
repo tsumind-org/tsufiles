@@ -25,7 +25,7 @@ internal sealed partial class PdfDocumentReader
             ? picture.Resize(new SKImageInfo(Math.Max(1, (int)Math.Round(picture.Width * scale)), Math.Max(1, (int)Math.Round(picture.Height * scale))),
                 new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.Linear))
             : null;
-        var rules = JoinRules(ScanRules.Find(smaller ?? picture, width, height));
+        var rules = WithoutStreaks(JoinRules(ScanRules.Find(smaller ?? picture, width, height)));
 
         var tables = new List<PdfRectangle>();
         var result = new List<List<SKRectI>>();
