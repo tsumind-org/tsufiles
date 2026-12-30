@@ -1163,7 +1163,10 @@ Nghiệm thu: build 0 cảnh báo; test Core, App, Cli xanh; `dotnet format`, i1
 ## Phase TG8d - Scan và ảnh sang Excel
 
 - [x] (30/12) PDF có chữ kèm trang trống sang Word: trang trống đang thành một ảnh trắng cả trang, nên bỏ
-- [ ] Đo và chỉnh bảng dựng từ PDF scan và ảnh trên bộ mẫu scan (đường nhận dạng đã nối ở TG8a, chưa đo trên tệp thật)
+- [x] (31/12) Đo và chỉnh bảng dựng từ PDF scan và ảnh trên bộ mẫu scan
+      Ảnh lịch họp: đủ 13 cột x 9 hàng (trước 6 cột). 30 (76 trang): 22 bảng; 30d: 8 bảng; y1: 32 x 3. 49/2026 và 64-l không có bảng nào trên trang, báo
+      "không có bảng" là đúng. Dấu của chữ bị đọc thành dòng riêng (`À`, `.Ẳ`) nay bị bỏ: 6 ô ở 30d, 8 ô ở 30, số bảng và số ô không đổi.
+      Còn sót: vài dấu lẻ (`Ñ` ở một ô), lỗi đọc chữ của Tesseract ở bản scan mờ ("Gôm", "điệm"). Scan sang Word (113, 64-l, y1): chữ, bảng, ô, hình không đổi
 
 ## Phase TG8e - Tài liệu, website, phát hành
 

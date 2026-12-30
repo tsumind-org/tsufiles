@@ -447,6 +447,35 @@ public class PdfScanLayoutTests(EngineFixture fx) : IClassFixture<EngineFixture>
         Assert.Contains("Nghi dinh nay", text);
     }
 
+    [Theory]
+    [InlineData("INTERNATIONAL", 80, 193, false)] // over the letters of the word: their accents, read once more
+    [InlineData("INTERNATIONAL", 250, 193, true)] // beside it: a word of its own
+    [InlineData("INTERNATIONAL", 80, 182, true)] // a line of small print above it
+    [InlineData("((((((((((((((((((((", 80, 193, true)] // filled in over a row without letters, as high as a word
+    public void A_short_word_a_bit_over_half_as_high_is_an_accent_only_within_a_longer_word(string line, int x, int baseline, bool kept)
+    {
+        var folder = fx.NewFolder();
+        using var bitmap = new SKBitmap(595 * Scale, 842 * Scale);
+        bitmap.Erase(new SKColor(250, 249, 245));
+        using (var canvas = new SKCanvas(bitmap))
+        {
+            using var black = new SKPaint { Color = SKColors.Black };
+            canvas.DrawRect(x * Scale, (baseline - 5) * Scale, 8 * Scale, 4 * Scale, black); // ink under the short word
+        }
+        var pdf = new PdfBuilder();
+        pdf.NewPage().Picture(SavePng(bitmap, folder, "marks.png"), 0, 0, 595, 842);
+        var font = pdf.Font();
+        for (var l = 0; l < 8; l++)
+            pdf.Invisible(line, 14, font, 60, 200 + l * 20);
+        pdf.Invisible("zz", 8, font, x, baseline); // no narrow letters: measured in Times it must stay over 0.55 of the line
+
+        var document = PdfDocumentReader.ReadWithOcrLayer(pdf.Save(Path.Combine(folder, "marks.pdf")), Path.Combine(folder, "media"), layout: true);
+
+        var text = Text(Assert.Single(document.Sections).Blocks);
+        Assert.Equal(kept, text.Contains("zz", StringComparison.Ordinal));
+        Assert.Contains(line, text);
+    }
+
     /// <summary>
     /// A PDF whose invisible line of text is drawn at <paramref name="degrees"/>, as Tesseract writes the lines of a
     /// slightly turned scan (written by hand: the test builder draws level text only).

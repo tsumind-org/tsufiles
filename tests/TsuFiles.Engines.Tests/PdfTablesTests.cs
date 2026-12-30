@@ -158,6 +158,23 @@ public class PdfTablesTests(EngineFixture fx) : IClassFixture<EngineFixture>
     }
 
     [Fact]
+    public async Task The_row_that_numbers_the_columns_stays_text()
+    {
+        var pdf = new PdfBuilder().NewPage();
+        Table(pdf, 110, [50, 200, 350, 545],
+        [
+            ["Item", "Amount", "Balance"],
+            ["(1)", "(2)", "(3)"],
+            ["Refund", "(2)", "(3)"],
+        ]);
+        var sheet = Assert.Single((await ConvertAsync(pdf.Save(Path.Combine(fx.NewFolder(), "form.pdf")))).Sheets);
+
+        Assert.Equal(["(1)", "(2)", "(3)"], Enumerable.Range(0, 3).Select(c => sheet.Get(1, c)!.Text));
+        Assert.All(Enumerable.Range(0, 3), c => Assert.Null(sheet.Get(1, c)!.Value));
+        Assert.Equal((-2d, -3d), (sheet.Get(2, 1)!.Value!.Value, sheet.Get(2, 2)!.Value!.Value)); // amounts in brackets
+    }
+
+    [Fact]
     public async Task Dots_between_the_thousands_are_no_decimal_points()
     {
         var pdf = new PdfBuilder().NewPage();

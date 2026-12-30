@@ -122,7 +122,13 @@ internal sealed partial class PdfDocumentReader
     {
         var word = words[index];
         var box = new PdfRectangle(word.Left, word.Bottom, word.Right, word.Top);
-        return words.Any(o => o.Recognized && word.Size <= 0.55 * o.Size && o.Text.Length > 1
+        // The size of a word of up to three characters is a guess from its width (".Ẳ" over "khoản"): where it stands
+        // within the width of one word at least as long, the heights of the boxes tell better. A number filled in over a
+        // row of dots is no accent: that row has no letters.
+        bool Smaller(TextWord o) => word.Size <= 0.55 * o.Size
+            || word.Text.Length <= 3 && word.Text.Length <= o.Text.Length && o.Text.Any(char.IsLetter) && word.Left >= o.Left - 1 && word.Right <= o.Right + 1
+               && box.Height <= 0.62 * (o.Top - o.Bottom);
+        return words.Any(o => o.Recognized && o.Text.Length > 1 && Smaller(o)
                               && Intersection(box, new PdfRectangle(o.Left, o.Baseline - 0.3 * o.Size, o.Right, o.Baseline + 1.05 * o.Size)) >= 0.4 * Area(box));
     }
 
