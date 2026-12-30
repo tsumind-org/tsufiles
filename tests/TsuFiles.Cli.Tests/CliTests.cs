@@ -342,7 +342,8 @@ public sealed class CliTests : IDisposable
         var png = Assert.Single(formats, f => f.GetProperty("id").GetString() == "png");
         Assert.Equal("image", png.GetProperty("category").GetString());
         Assert.Contains("png", png.GetProperty("extensions").EnumerateArray().Select(e => e.GetString()));
-        Assert.True(png.GetProperty("writable").GetBoolean());
+        Assert.False(png.GetProperty("writable").GetBoolean()); // read only: pictures become Word, Excel or PDF
+        Assert.True(Assert.Single(formats, f => f.GetProperty("id").GetString() == "pdf").GetProperty("writable").GetBoolean());
     }
 
     [Fact]

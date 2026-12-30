@@ -83,8 +83,16 @@ public class ImageAndPdfTests(EngineFixture fx) : IClassFixture<EngineFixture>
     public async Task A_photo_taken_sideways_stands_upright_in_the_pdf()
     {
         var source = Path.Combine(fx.NewFolder(), "phone.jpg");
-        using (var image = new MagickImage(MagickColors.Teal, 120, 80) { Orientation = Orientation.RightTop })
+        using (var image = new MagickImage(MagickColors.Teal, 120, 80))
+        {
+            var exif = new ExifProfile();
+            exif.SetValue(ExifTag.Orientation, (ushort)Orientation.RightTop);
+            image.SetProfile(exif);
+            image.Orientation = Orientation.RightTop; // Magick writes this over the tag in the profile
             image.Write(source, MagickFormat.Jpeg);
+        }
+        using (var written = new MagickImage(source))
+            Assert.Equal(Orientation.RightTop, written.Orientation);
 
         var job = await fx.ConvertAsync([source], new Preset { TargetFormat = "pdf" });
 

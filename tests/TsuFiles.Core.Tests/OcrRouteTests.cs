@@ -16,7 +16,7 @@ public class OcrRouteTests
 
     private static RoutePlanner Planner() => new([
         new FakeConverter("tesseract", OcrEdges),
-        new FakeConverter("magick", new ConversionEdge("heic", "png"), new ConversionEdge("png", "pdf"), new ConversionEdge("jpg", "pdf")),
+        new FakeConverter("magick", new ConversionEdge("png", "pdf"), new ConversionEdge("jpg", "pdf")),
         new FakeConverter("docx", new ConversionEdge("pdf", "docx")),
         new FakeConverter("tables", new ConversionEdge("pdf", "xlsx")),
     ]);
@@ -38,8 +38,6 @@ public class OcrRouteTests
         Assert.Equal("tesseract:jpg→pdf", Steps(planner.Plan("jpg", "pdf", ocr: true)));
         Assert.Equal("tesseract:pdf→pdf, docx:pdf→docx", Steps(planner.Plan("pdf", "docx", ocr: true)));
         Assert.Equal("tesseract:png→pdf, tables:pdf→xlsx", Steps(planner.Plan("png", "xlsx", ocr: true)));
-        // A picture Tesseract can't open becomes a PNG first.
-        Assert.Equal("magick:heic→png, tesseract:png→pdf, docx:pdf→docx", Steps(planner.Plan("heic", "docx", ocr: true)));
     }
 
     [Fact]
