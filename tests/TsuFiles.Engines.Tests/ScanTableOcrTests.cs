@@ -101,7 +101,8 @@ public class ScanTableOcrTests(EngineFixture fx) : IClassFixture<EngineFixture>
         // A screenshot of a table: grey at the size rules are looked for.
         using var picture = Grid(1, new SKColor(46, 46, 46));
 
-        Assert.Equal(12, Assert.Single(PdfDocumentReader.ScanCells(picture, Dpi)).Count);
+        var cells = Assert.Single(PdfDocumentReader.ScanCells(picture, Dpi));
+        Assert.True(cells.Count == 12, string.Join(" ", cells));
     }
 
     [Fact]

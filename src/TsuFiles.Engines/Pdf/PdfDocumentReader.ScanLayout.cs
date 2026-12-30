@@ -374,13 +374,13 @@ internal sealed partial class PdfDocumentReader
                     continue;
                 result.Add(new Rule(true, height - (across + 0.5) / scaleY, start / scaleX, (end + 1) / scaleX, Math.Max(0.25, thickness / scaleY), "#000000", false));
             }
-            foreach (var (across, start, end, thickness, _, _) in Lines(inkDown, w, h, horizontal: false,(int)Math.Ceiling(MinLength * scaleY), MaxThickness * scaleX))
+            foreach (var (across, start, end, thickness, _, _) in Lines(inkDown, w, h, horizontal: false, (int)Math.Ceiling(MinLength * scaleY), MaxThickness * scaleX))
                 result.Add(new Rule(false, (across + 0.5) / scaleX, height - (end + 1) / scaleY, height - start / scaleY, Math.Max(0.25, thickness / scaleX), "#000000", false));
             return result;
         }
 
         /// <summary>Lightest ink of a hairline, and how much lighter the paper on both sides of it is.</summary>
-        private const float HairlineLuma = 215, HairlineContrast = 45;
+        private const float HairlineLuma = 230, HairlineContrast = 25;
 
         /// <summary>
         /// <paramref name="dark"/> with the hairlines across, and with those down the page. A rule one pixel wide in the

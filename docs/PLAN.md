@@ -1162,7 +1162,7 @@ Nghiệm thu: build 0 cảnh báo; test Core, App, Cli xanh; `dotnet format`, i1
 
 ## Phase TG8d - Scan và ảnh sang Excel
 
-- [ ] PDF có chữ kèm trang trống sang Word: trang trống đang thành một ảnh trắng cả trang, nên bỏ
+- [x] (30/12) PDF có chữ kèm trang trống sang Word: trang trống đang thành một ảnh trắng cả trang, nên bỏ
 - [ ] Đo và chỉnh bảng dựng từ PDF scan và ảnh trên bộ mẫu scan (đường nhận dạng đã nối ở TG8a, chưa đo trên tệp thật)
 
 ## Phase TG8e - Tài liệu, website, phát hành

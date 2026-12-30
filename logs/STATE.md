@@ -43,16 +43,10 @@
 - [x] 30/12: **Phase TG8c XONG** (#451 đến #454, #459, #460, #462, #463): chỉ còn 12 định dạng của ADR-0014; số đo trước và sau ở PLAN TG8c. Bộ mẫu Windows giống 28/28 tệp.
       Đo CLI trên Windows PHẢI đặt `TSUFILES_DATA_DIR` riêng: 29/12 một lần đo quên đặt đã ghi lại `settings.json` thật của máy.
       Khoá chuỗi `error.*`, `notice.*` không còn ai gọi vẫn giữ vì lịch sử của bản cũ dùng. Dọn build: 29/12 ~6,12 GB, 30/12 ~6,6 GB (worktree, bản dựng đo).
-- [ ] ⏸ 30/12 22 giờ, dừng để khởi động lại máy. **TG8d dở** trên nhánh `feat/tg8d-trang-trong` (worktree `tg8d`, chưa mở PR):
-      - Đã viết: bỏ trang trống; dò nét kẻ mảnh 1 px (ảnh lịch họp 13 cột chỉ ra 6); bỏ vệt máy quét cắt ngang bảng; hàng `(1) (2) (3)` không thành số âm.
-      - **Mã dò nét kẻ, vệt quét, hàng số cột và 2 test mới trong `ScanTableOcrTests` CHƯA có kết quả test** (hết giờ trước khi chạy xong): chạy trước tiên.
-      - Còn: test cho hàng số cột trong `PdfTablesTests`; `dotnet format`; chạy đủ bộ Engines; dựng lại CLI Windows (lượt dựng cuối bị dừng, `tg8d-app` trong
-        `%TEMP%\tsft` không dùng được) rồi đo lại bằng `tg8d.ps1` với `tg8-anh.jpg`, `30d`, `y1`, `y2`, tối đa 3 tệp cùng lúc, xem bằng `~/.cache/tsufiles-do/xem8d.py`;
-        dòng rác do dấu chữ hoa bị đọc riêng trong ô (`À⏎À -`, `.Ẳ`); đo lại scan sang Word để chắc không lùi.
-      - `y3` và `113-ubnd-hp` báo "không có bảng" là đúng (chỉ có sơ đồ hoặc chữ).
-      - PR #465 (npm) và #466 (NuGet): đã đẩy, chờ check xanh rồi gộp; #465 cần rà lại phần lock vừa lùi `vfile`, `unist-util-is`. Engines của #466 đỏ 1 test đo
-        thời gian khi máy quá tải, chạy riêng thì đạt. Gộp xong thì #455, #457, #461, #464 đã được thay.
-      - Vi phạm RQ còn lại là độ trễ phát hành do #450 (không chạm sản phẩm): ghi lý do vào THREAT_MODEL, chạy lại rà, gửi phiếu cho bộ quy ước.
+- [ ] 30/12 23 giờ: **TG8d gần xong** trên nhánh `feat/tg8d-trang-trong` (PR mở): bỏ trang trống; dò nét kẻ mảnh 1 px (ảnh lịch họp 13 cột: trước 6 cột, nay đủ 13 cột x 9 hàng,
+      nội dung khớp ảnh); bỏ vệt máy quét cắt ngang bảng; hàng `(1) (2) (3)` giữ là chữ. Test lọc scan/bảng/ghi chú xanh, `dotnet format` sạch.
+      Còn: đo lại scan sang Word để chắc không lùi; đo 30.signed, 30c, 49/2026; ô còn rác ở bảng thể thức (`À⏎À -` do dấu chữ hoa đọc riêng).
+      PR #465, #466 chờ check xanh rồi gộp. Vi phạm RQ còn lại: độ trễ phát hành do #450, ghi lý do vào THREAT_MODEL + phiếu cho bộ quy ước.
 - [ ] ⚡ TIẾP THEO: **Phase TG8d** (PLAN): trang trống khi PDF sang Word, đo và chỉnh scan sang Excel. Trước đó xử lý 2 vi phạm RQ-dinh-ky (hook đầu phiên).
       Sau đó TG8e (tài liệu, website, phát hành). `MUST NOT` phát hành giữa chừng: chỉ ra bản khi TG8a đến TG8e xong (ADR-0014 mục 5).
 - [x] 29/12: **Phase TG8b** (#444, #445, #447, #448, #449): xoá chia sẻ, tải theo liên kết, trang chiếu "Có gì mới", mặt sau và nhóm của vòng chọn, lớp công cụ ở Core; dòng lệnh chỉ còn docx, xlsx, pdf.
