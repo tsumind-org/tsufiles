@@ -55,7 +55,10 @@ public class PdfPasswordPrivacyTests
     [InlineData("{\"resize\":\"LongEdge\"}", false)]
     [InlineData("{\"rotation\":\"Right90\"}", false)]
     [InlineData("{\"flip\":\"Horizontal\"}", false)]
-    [InlineData("{\"quality\":80,\"keepMetadata\":true,\"grayscale\":false,\"resize\":\"None\",\"rotation\":\"None\",\"flip\":\"None\",\"width\":1200}", true)]
+    [InlineData("{\"removeBackground\":true}", false)]
+    [InlineData("{\"resize\":\"None\",\"customSize\":{\"width\":800,\"height\":600}}", false)]
+    [InlineData("{\"resize\":\"None\",\"minShortEdge\":1200}", false)]
+    [InlineData("{\"quality\":80,\"keepMetadata\":true,\"grayscale\":false,\"resize\":\"None\",\"rotation\":\"None\",\"flip\":\"None\",\"width\":1200,\"removeBackground\":false,\"customSize\":null,\"minShortEdge\":null}", true)]
     public void A_preset_that_asked_to_change_the_pictures_is_not_run_without_it(string image, bool offered) =>
         Assert.Equal(offered, BuiltInData.Offers(Read("{}", $",\"image\":{image}")));
 

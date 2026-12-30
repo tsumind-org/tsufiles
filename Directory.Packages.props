@@ -40,7 +40,7 @@
     <PackageVersion Include="PDFtoImage" Version="5.2.1" />
     <PackageVersion Include="Markdig" Version="1.6.0" />
     <PackageVersion Include="ExcelNumberFormat" Version="1.2.0" />
-    <!-- Shapes text for the glyph outlines of stamps; the version Avalonia uses. -->
+    <!-- The version Avalonia uses. -->
     <PackageVersion Include="SkiaSharp" Version="3.119.4" />
     <PackageVersion Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="3.119.4" />
     <!-- Managed zstd / bzip2 for unpacking downloaded engines (conda packages). -->

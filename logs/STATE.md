@@ -40,12 +40,11 @@
 - [x] 27/12: **ĐÃ PHÁT HÀNH `26.12.2602`** (BuildNumber 11, `required`), PLAN R12. Chữ ký 2/2 hợp lệ theo khoá chính; bản kê `github` + `scoop` = 26.12.2602; `/download/` hiện đúng bản;
       thử thật từ 26.12.2601 qua modal bắt buộc ĐẠT (run 51981067003); phiếu WEB-0056. Dọn build: ~1,5 GB.
       Rà sâu 26/12 còn 1 vi phạm: Pillow GHSA-rr9w-vmjp-9cg9 chưa có bản vá (THREAT_MODEL 6.1). Scoop: đổi `bucket/` xong phải chạy `python3 tools/catalog.py`.
-- [ ] ⚡ TIẾP THEO: **Phase TG8c** (PLAN): xoá engine và định dạng ngoài phạm vi, kèm phép tính và tuỳ chọn chỉ engine đó dùng (`HideTool`, `ClipTool`, `ClipCutter`, `VideoCrop`, tuỳ chọn ảnh, media, archive của `Preset`).
-      Sau đó TG8d (đo scan sang Excel), TG8e (tài liệu, website, phát hành). `MUST NOT` phát hành giữa chừng: chỉ ra bản khi TG8a đến TG8e xong (ADR-0014 mục 5).
-      Đo trước khi xoá (PLAN TG8c): dòng mã, kích thước gói, thời gian CI. Khoá chuỗi `error.*`, `notice.*` không còn ai gọi vẫn giữ vì lịch sử của bản cũ dùng.
-      Phần 1 (29/12): email, P7M, dữ liệu, bản đồ. Còn: media + FFmpeg, metadata + ExifTool, phụ đề, nén, CAD, sách, vector, trang Công cụ chuyển đổi, đo sau.
+- [x] 30/12: **Phase TG8c XONG** (#451 đến #454, #459, #460, #462, #463): chỉ còn 12 định dạng của ADR-0014; số đo trước và sau ở PLAN TG8c. Bộ mẫu Windows giống 28/28 tệp.
       Đo CLI trên Windows PHẢI đặt `TSUFILES_DATA_DIR` riêng: 29/12 một lần đo quên đặt đã ghi lại `settings.json` thật của máy.
-      Dọn build 29/12: ~6,12 GB.
+      Khoá chuỗi `error.*`, `notice.*` không còn ai gọi vẫn giữ vì lịch sử của bản cũ dùng. Dọn build: 29/12 ~6,12 GB, 30/12 ~6,6 GB (worktree, bản dựng đo).
+- [ ] ⚡ TIẾP THEO: **Phase TG8d** (PLAN): trang trống khi PDF sang Word, đo và chỉnh scan sang Excel. Trước đó xử lý 2 vi phạm RQ-dinh-ky (hook đầu phiên).
+      Sau đó TG8e (tài liệu, website, phát hành). `MUST NOT` phát hành giữa chừng: chỉ ra bản khi TG8a đến TG8e xong (ADR-0014 mục 5).
 - [x] 29/12: **Phase TG8b** (#444, #445, #447, #448, #449): xoá chia sẻ, tải theo liên kết, trang chiếu "Có gì mới", mặt sau và nhóm của vòng chọn, lớp công cụ ở Core; dòng lệnh chỉ còn docx, xlsx, pdf.
       `/privacy/`, `/docs/`, `/cli/` trên website giữ theo bản đang phát hành, sửa ở TG8e. Chưa thử trên Windows thật (thử ở TG8e trước khi phát hành).
 - [x] 27/12: **Phase TG8a** (#439, #440, #442 và PR xoá mã mồ côi; tách 4 phần vì diff #438 vượt 20.000 dòng): chủ dự án yêu cầu tối giản, chỉ chuyển Word, Excel, PDF, scan, ảnh (ADR-0014). Còn 4 trang, 5 kiểu chuyển, bỏ mọi cửa sổ công cụ.

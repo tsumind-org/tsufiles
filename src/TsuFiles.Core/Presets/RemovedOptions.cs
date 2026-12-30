@@ -42,7 +42,10 @@ internal static class RemovedOptions
             switch (key.ToLowerInvariant())
             {
                 case "keepmetadata" when value.ValueKind == JsonValueKind.False:
-                case "grayscale" when value.ValueKind == JsonValueKind.True:
+                case "grayscale" or "removebackground" when value.ValueKind == JsonValueKind.True:
+                // Saved next to a resize of "None", so that one says nothing about these two.
+                case "customsize" when value.ValueKind == JsonValueKind.Object:
+                case "minshortedge" when value.ValueKind == JsonValueKind.Number && value.GetDouble() > 0:
                 case "resize" or "rotation" or "flip" when Chosen(value, "None"):
                     kept[key] = value;
                     break;
