@@ -46,7 +46,7 @@
 - [ ] ⚡ TIẾP THEO: **Phase TG8e** (PLAN): tài liệu, website, đo Setup/Portable, bản nháp phát hành. 👤 ký và Publish.
 - [x] 31/12: **Phase TG8d XONG** (#467 và PR `fix/tg8d-scan-con-lai`): số đo ở PLAN TG8d. Đo CLI Windows: `tsft\do8d.ps1 <docx|xlsx> <ra> 'tệp|tệp'`.
       Đã gộp #456, #465, #466. #465 gộp thiếu `--ra-doc-lap` dù sửa `.github/dependabot.yml`; đã rà bù bằng subagent opus: ĐẠT, không hoàn tác.
-      Hai vi phạm RQ còn lại (Pillow chưa có bản vá, độ trễ phát hành do #450) có lý do ở THREAT_MODEL 6.1.
+      Hai vi phạm RQ còn lại (Pillow chưa có bản vá, độ trễ phát hành do #450) có lý do ở THREAT_MODEL 6.1; độ trễ đã gửi phiếu LO-0110 cho bộ quy ước.
 - [x] 29/12: **Phase TG8b** (#444, #445, #447, #448, #449): xoá chia sẻ, tải theo liên kết, trang chiếu "Có gì mới", mặt sau và nhóm của vòng chọn, lớp công cụ ở Core; dòng lệnh chỉ còn docx, xlsx, pdf.
       `/privacy/`, `/docs/`, `/cli/` trên website giữ theo bản đang phát hành, sửa ở TG8e. Chưa thử trên Windows thật (thử ở TG8e trước khi phát hành).
 - [x] 27/12: **Phase TG8a** (#439, #440, #442 và PR xoá mã mồ côi; tách 4 phần vì diff #438 vượt 20.000 dòng): chủ dự án yêu cầu tối giản, chỉ chuyển Word, Excel, PDF, scan, ảnh (ADR-0014). Còn 4 trang, 5 kiểu chuyển, bỏ mọi cửa sổ công cụ.
