@@ -14,7 +14,14 @@ repeat; a language without lines shows the English ones):
 - `recommended`: bug fixes. The card shows once per version.
 - `optional`: new features only. No card, the sidebar button only.
 
-## Chưa phát hành
+## 26.12.3101
+
+<!-- update
+level: recommended
+vi: TsuFiles tập trung vào Word, Excel, PDF, PDF scan và ảnh; đã bỏ video, âm thanh, sách điện tử và các công cụ khác
+vi: PDF scan và ảnh chụp sang Word, Excel tốt hơn: bảng ra đúng hàng, cột hơn
+vi: Cửa sổ chính gọn còn bốn trang
+-->
 
 ### Chi tiết (tiếng Việt)
 
@@ -23,9 +30,12 @@ TsuFiles tập trung vào một việc: chuyển đổi đúng Word, Excel, PDF,
 - **Vòng chọn gọn hơn**: mỗi loại tệp chỉ còn các đích cần dùng (Word, Excel, PDF, PDF tìm kiếm được, Gộp thành một PDF).
 - **Ảnh chụp, ảnh scan sang Word và Excel luôn nhận dạng chữ**, không còn ra tệp Word chỉ chứa một tấm ảnh. Cần cài Tesseract ở trang Công cụ chuyển đổi.
 - **Cửa sổ chính còn bốn trang**: Trang chủ, Cài đặt, Công cụ chuyển đổi, Giới thiệu. Theo dõi thư mục và chọn giao diện sáng, tối nằm trong Cài đặt.
-- **Đã bỏ**: cắt, che, chú thích và sửa ảnh; cắt video; sửa metadata; sửa trang PDF; chỉnh trang in bảng tính; preset và vòng chọn tự tạo; chia sẻ với điện thoại, nút Gửi bằng Lotus Share và lệnh `tsufiles share`; đổi phím tắt và màu giao diện.
+- **Đã bỏ chuyển đổi** video, âm thanh, phụ đề, sách điện tử, email, tệp nén, PowerPoint, vector, CAD và dữ liệu.
+- **Đã bỏ công cụ**: cắt, che, chú thích và sửa ảnh; cắt video; sửa metadata; sửa trang PDF; chỉnh trang in bảng tính; preset và vòng chọn tự tạo; chia sẻ với điện thoại, nút Gửi bằng Lotus Share và lệnh `tsufiles share`; đổi phím tắt và màu giao diện.
 - **Ảnh là tệp đầu vào**: JPG, PNG, TIFF, BMP, WEBP, HEIC và GIF chuyển sang PDF, Word, Excel. Không còn chuyển ảnh sang định dạng ảnh khác, xuất trang PDF thành ảnh hay ghép nhiều ảnh thành một ảnh.
 - **Đã bỏ các tuỳ chọn PDF**: nén, xoay, nhiều trang trên một tờ, chữ mờ, đánh số trang, đặt và gỡ mật khẩu, tách trang, PDF/A; lệnh `tsufiles` không còn `--pages`.
+- **PDF scan sang Word, Excel tốt hơn**: trang trống không còn thành một ảnh trắng; bảng kẻ khung trong bản scan ra đúng hàng, cột hơn. Hãy đối chiếu số liệu với bản gốc.
+- **Trả lại dung lượng đĩa**: engine của bản cũ mà TsuFiles không còn dùng (FFmpeg, ExifTool...) được xoá khỏi thư mục của TsuFiles khi mở ứng dụng.
 - **Kéo liên kết từ trình duyệt**: TsuFiles không còn tải tệp từ địa chỉ web. Kéo ảnh vẫn dùng được khi trình duyệt đưa kèm ảnh; còn lại hãy lưu tệp trước rồi thả vào.
 - Khi cập nhật: lịch sử và nơi lưu tệp đã chuyển đổi giữ nguyên. Tệp kéo từ trình duyệt luôn lưu vào thư mục Tải xuống và giữ lại bản gốc. Giao diện về kiểu mặc định, vẫn giữ sáng hoặc tối đã chọn. Preset tự tạo không dùng được nữa, tệp cũ vẫn còn trên máy. Thư mục đang theo dõi bằng preset đã bỏ, hoặc preset có đặt mật khẩu PDF, sẽ bị tắt cho tới khi chọn đích mới. TsuFiles không còn đặt mật khẩu cho PDF.
 

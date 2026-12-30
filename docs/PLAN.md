@@ -1179,7 +1179,12 @@ Nghiệm thu: build 0 cảnh báo; test Core, App, Cli xanh; `dotnet format`, i1
       chỉ các thư mục có tên trong `RetiredComponents` và mô hình phóng ảnh `upscale-models` (tới 274 MB), trong thư mục engine do TsuFiles tải
 - [x] (31/12) Xoá tuỳ chọn `ReplaceOriginal` cùng mã và test (nợ TG8c, không còn nơi nào bật)
 - [ ] Đo Setup và Portable thật ở bản nháp phát hành, so với 107,8 MB và 119,2 MB (nợ TG8c)
-- [ ] Bản nháp phát hành; 👤 ký và Publish
+- [ ] Bản 26.12.3101 (BuildNumber 12, mức `recommended`: bỏ nhiều tính năng nên không ép cập nhật):
+  - [ ] PR chuẩn bị (phiên bản, CHANGELOG), rà độc lập
+  - [ ] Thẻ `v26.12.3101` ra bản nháp: đủ tệp, băm khớp, `gh attestation verify`, VirusTotal, chuyển thử bộ mẫu bằng bản di động, cài thử nâng cấp
+  - [ ] 👤 ký 2 tệp SHA256SUMS; kiểm chữ ký rồi Publish
+  - [ ] Cùng lúc Publish: gộp PR website; sau Publish: `phien-ban.json` (`moiNhat` 12), Scoop, bản kê github và scoop, `/download/`, phiếu `WEB`,
+        thử cập nhật từ 26.12.2602
 
 ## Phase chờ bên ngoài (giữ ở TM7b)
 
