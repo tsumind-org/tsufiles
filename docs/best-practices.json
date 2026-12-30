@@ -54,7 +54,7 @@
   ],
   "build": [
    "Met",
-   "dotnet build TsuFiles.slnx (SDK version pinned in global.json). Packaging scripts in build/; CI builds Windows, Linux and macOS."
+   "dotnet build TsuFiles.slnx (SDK version pinned in global.json). Packaging scripts in build/; CI builds and tests on Windows."
   ],
   "build_common_tools": [
    "Met",

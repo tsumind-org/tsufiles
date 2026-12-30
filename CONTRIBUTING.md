@@ -6,12 +6,12 @@ Thanks for helping! TsuFiles (a Vietnamese-first, offline file converter by [Tsu
 
 1. Install the .NET 10 SDK (the exact feature band is pinned in `global.json`, newer patches roll forward).
 2. `pwsh build/fetch-fonts.ps1` (optional, for the Noto Sans UI fonts).
-3. `pwsh build/fetch-engines.ps1 -Only rhwp,7zip` (optional: rhwp draws the PDFs of the built-in renderer - DOCX,
-   XLSX, CSV, PPTX, Markdown and the other documents → PDF; XLSX ↔ CSV and → DOCX work without it). Without `-Only`
-   it also downloads LibreOffice (~350 MB), which only older formats such as DOC, XLS and PPT need. Engines in the
+3. `pwsh build/fetch-engines.ps1 -Only rhwp,7zip` (optional: rhwp draws the PDFs of the built-in renderer - DOCX
+   and XLSX → PDF; → DOCX and → XLSX work without it). Without `-Only`
+   it also downloads LibreOffice (~350 MB), which only DOC and some scripts (Arabic, Hebrew, Thai, Indic) need. Engines in the
    repository's `engines/` folder are picked up by debug builds; users download the large ones from the app.
-   TsuFiles can also discover supported engines on `PATH` and in their standard installation folders. Settings >
-   Engines lets you choose a specific copy. Microsoft Office is not used.
+   TsuFiles can also discover supported engines on `PATH` and in their standard installation folders. The
+   Conversion tools page lets you choose a specific copy. Word and Excel are used for DOC and DOCX/XLSX → PDF when installed.
 4. `dotnet run --project src/TsuFiles.App`, `dotnet test`.
 
 To try a build next to the TsuFiles you use every day (testing, measuring memory), set `TSUFILES_DATA_DIR` to an empty

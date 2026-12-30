@@ -10,9 +10,14 @@ const ngoai = { target: '_blank', rel: 'noopener noreferrer' };
 const HIEU_LUC = '31/12/2026';
 const ketNoi = [
   {
-    viec: 'Kiểm tra bản mới (tự động, tắt được ở Cài đặt)',
-    toi: 'api.github.com (bản phát hành mới nhất) và files.tsumind.com/phien-ban.json (bản tối thiểu an toàn)',
-    gui: 'Yêu cầu tải thông tin phiên bản, kèm User-Agent "TsuFiles/<số bản dựng>". Không gửi mã máy, tên tệp hay nội dung tệp.',
+    viec: 'Kiểm tra phiên bản tối thiểu an toàn (tự động khi mở ứng dụng và mỗi 6 giờ, không tắt được)',
+    toi: 'tsumind.com (bản kê phiên bản có chữ ký); bản 2.4.x: files.tsumind.com/phien-ban.json',
+    gui: 'Yêu cầu tải bản kê, kèm tên ứng dụng, số phiên bản, kênh cài và nền tảng (ví dụ "tsufiles/26.12.3101/github/windows"). Không gửi mã máy, tên tệp hay nội dung tệp.',
+  },
+  {
+    viec: 'Tự động kiểm tra cập nhật (tắt được ở trang Giới thiệu của ứng dụng)',
+    toi: 'api.github.com (bản phát hành mới nhất)',
+    gui: 'Yêu cầu tải thông tin bản phát hành, kèm User-Agent "TsuFiles/<phiên bản>". Không gửi mã máy, tên tệp hay nội dung tệp.',
   },
   {
     viec: 'Tải bản cập nhật (khi bạn đồng ý cập nhật)',
@@ -21,7 +26,7 @@ const ketNoi = [
   },
   {
     viec: 'Tải engine tùy chọn (chỉ khi bạn bấm cài: LibreOffice, Tesseract và dữ liệu ngôn ngữ OCR)',
-    toi: 'Nơi phát hành chính thức của engine đó: GitHub, SourceForge, The Document Foundation, conda-forge',
+    toi: 'Nơi phát hành chính thức của engine đó: GitHub, The Document Foundation (kể cả máy chủ bản sao), conda-forge',
     gui: 'Yêu cầu tải tệp cài đặt của engine. Mỗi tệp được kiểm SHA-256 ghim sẵn trong ứng dụng đã ký trước khi dùng. Không gửi gì về tệp của bạn.',
   },
 ];
@@ -52,7 +57,7 @@ const ketNoi = [
           có quảng cáo hay công cụ theo dõi của bên thứ ba.</li>
         <li>TsuFiles <strong>không thu thập, không gửi dữ liệu người dùng</strong>. Mạng chỉ để kiểm tra phiên bản và tải bản
           cập nhật, cộng việc tải engine khi bạn tự bấm cài. Danh sách đủ ở mục <a href="#ket-noi-mang">Kết nối mạng</a>.</li>
-        <li>Liên kết ứng dụng mở trong trình duyệt (trang báo lỗi, trang tải về) là trang cố định,
+        <li>Liên kết ứng dụng mở trong trình duyệt (ví dụ trang báo lỗi, trang tải về, trang phông chữ, trang đề nghị định dạng) là trang cố định,
           không kèm tên tệp, tên phông hay đuôi tệp của bạn.</li>
       </ul>
 
@@ -79,7 +84,8 @@ const ketNoi = [
         được cập nhật trước khi tính năng đó phát hành.</p>
 
       <h2 id="ket-noi-mang">Kết nối mạng của ứng dụng</h2>
-      <p>Mọi kết nối ra internet đều qua HTTPS. Như mọi kết nối mạng, máy chủ nhận yêu cầu thấy địa chỉ IP của bạn và
+      <p>Mọi yêu cầu đều bắt đầu qua HTTPS. Riêng khi tải engine, nơi phát hành có thể chuyển hướng sang máy chủ bản sao
+        dùng HTTP thường; tệp nhận về vẫn phải khớp SHA-256 ghim sẵn mới được dùng. Như mọi kết nối mạng, máy chủ nhận yêu cầu thấy địa chỉ IP của bạn và
         thời điểm kết nối; GitHub, Cloudflare và các nơi phát hành engine xử lý thông tin đó theo chính sách của họ.
         TsuFiles không gửi kèm mã định danh máy, tên tệp hay nội dung tệp.</p>
       <div class="bang" tabindex="0" role="region" aria-label="Bảng kết nối mạng của ứng dụng">
@@ -92,8 +98,9 @@ const ketNoi = [
           </tbody>
         </table>
       </div>
-      <p>Tắt "Kiểm tra bản mới" trong Cài đặt thì ứng dụng không tự kết nối mạng nữa; khi đó bạn tự theo dõi bản vá bảo
-        mật ở trang <a href="/download/">Tải về</a>. Bản tới 26.12.2602 còn hai việc dùng mạng, nay đã
+      <p>Tắt "Tự động kiểm tra cập nhật" ở trang Giới thiệu thì ứng dụng không hỏi GitHub nữa, nhưng vẫn kiểm tra phiên bản
+        tối thiểu an toàn ở tsumind.com để chặn bản có lỗ hổng đã biết. Máy không có mạng thì ứng dụng vẫn chuyển đổi bình
+        thường. Bản tới 26.12.2602 còn hai việc dùng mạng, nay đã
         bỏ: tải tệp từ liên kết kéo vào (tắt mặc định) và chia sẻ tệp trong mạng nội bộ.</p>
 
       <h2 id="website">Website files.tsumind.com</h2>

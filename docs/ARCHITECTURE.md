@@ -145,11 +145,10 @@ Bump `AppSettings.CurrentSchemaVersion` and add a step to `SettingsMigrations` w
   have. Small wheel deltas (touchpads, smooth wheels, pinching on a Windows touchpad) add up to one step per whole notch.
   Windows that can't be resized grow with the zoom (their designed width × the zoom) up to their screen, cap their
   height to it and scroll; the engine setup keeps itself on screen and scrolls its own list (`fitsItself`).
-  Tracked: the main window, the preset, group, rename and merge-order editors, the engine setup, LibreOffice options,
-  close, what's new and update-progress windows and `WindowService`'s message dialog. Not tracked, so at
+  Tracked: the main window, the merge-order editor, the engine setup, LibreOffice options, close, open-external and
+  update-progress windows, the forced-update dialog and `WindowService`'s message dialog. Not tracked, so at
   100 %: the donut (it has its own size), the toast and the corner notices (update, engine update, format
-  request, elevation), which are placed in a screen corner like system notifications, and the crop overlay, whose
-  wheel zooms the crop. Drop-down lists, context menus and tooltips open in their own popup windows outside the
+  request, elevation), which are placed in a screen corner like system notifications. Drop-down lists, context menus and tooltips open in their own popup windows outside the
   transform and stay at 100 % too. The size is `UiScale` in settings.json (1 when missing, so no schema step); it is
   written by `UserDataStore.SaveUiScale` 0.6 s after the last change (and on exit), without raising `SettingsChanged`.
 

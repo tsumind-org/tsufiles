@@ -15,7 +15,7 @@ The command is `tsufiles`. If the shell can't find it, TsuFiles may be installed
 tsufiles version
 ```
 
-It prints something like `tsufiles 2.4.1` and exits with 0. If the command doesn't exist and you can't find the install, tell the user to download TsuFiles from https://files.tsumind.com/download/ and stop.
+It prints something like `tsufiles 26.12.3101` and exits with 0. If the command doesn't exist and you can't find the install, tell the user to download TsuFiles from https://files.tsumind.com/download/ and stop.
 
 ## 2. Check the conversion first
 

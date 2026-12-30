@@ -13,7 +13,7 @@
 Một sản phẩm của [TsuMIND](https://tsumind.com).
 
 **Hạng sản phẩm: C - Ngoại tuyến** (theo `.standards/docs/AUTH_AND_ACCOUNT.md` mục 1): mọi chức năng chuyển đổi chạy
-trọn vẹn không cần internet và không cần tài khoản; kiểm tra cập nhật là tùy chọn.
+trọn vẹn không cần internet và không cần tài khoản; mạng chỉ dùng để kiểm tra phiên bản và khi bạn bấm tải engine.
 
 Kéo tệp, thả vào một định dạng trên vòng "donut" mở ra ngay tại con trỏ chuột là xong. TsuFiles chuyển PDF, PDF scan,
 Word, Excel và ảnh (JPG, PNG, TIFF, BMP, WEBP, HEIC, GIF) sang Word, Excel hoặc PDF, và gộp nhiều tệp thành một PDF. Mọi xử lý
