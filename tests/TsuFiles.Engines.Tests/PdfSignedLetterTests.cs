@@ -256,6 +256,57 @@ public class PdfSignedLetterTests(EngineFixture fx) : IClassFixture<EngineFixtur
         Assert.Empty(Body(await ConvertAsync(path)).Descendants(W + "footerReference"));
     }
 
+    /// <summary>A page of text, a page with nothing or with <paramref name="faint"/> print, and a page of text with <paramref name="number"/>.</summary>
+    private string WithBlankPage(string? number = null, bool faint = false)
+    {
+        var pdf = new PdfBuilder().NewPage();
+        pdf.Paragraph($"Page one. {Text}", 12, pdf.Font(), 60, 80, 475, 16);
+        pdf.NewPage();
+        if (faint)
+        {
+            using var bitmap = new SkiaSharp.SKBitmap(300, 40);
+            bitmap.Erase(new SkiaSharp.SKColor(240, 240, 240));
+            var file = Path.Combine(fx.NewFolder(), "faint.png");
+            using (var data = bitmap.Encode(SkiaSharp.SKEncodedImageFormat.Png, 100))
+                File.WriteAllBytes(file, data.ToArray());
+            pdf.Picture(file, 100, 300, 300, 40);
+        }
+        pdf.NewPage();
+        if (number is not null)
+            Centred(pdf, number, 12, false, 297, 40);
+        pdf.Paragraph($"Page three. {Text}", 12, pdf.Font(), 60, 80, 475, 16);
+        return Save(pdf);
+    }
+
+    [Fact]
+    public void A_page_with_nothing_on_it_is_left_out()
+    {
+        var document = Read(WithBlankPage());
+
+        // It was a white picture as large as the page (TG8d).
+        Assert.Empty(All(document).SelectMany(p => p.Inlines).OfType<HImage>());
+        Assert.Single(All(document), p => p.PageBreakBefore);
+        Assert.StartsWith("Page three.", TextOf(All(document).Single(p => p.PageBreakBefore)), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_page_with_only_faint_print_stays()
+    {
+        var document = Read(WithBlankPage(faint: true));
+
+        Assert.Single(All(document).SelectMany(p => p.Inlines).OfType<HImage>());
+    }
+
+    [Theory]
+    [InlineData("2", true)]
+    [InlineData("3", false)] // Word would show 2 there.
+    public void The_automatic_number_counts_the_pages_without_the_blank_one(string number, bool automatic)
+    {
+        var document = Read(WithBlankPage(number));
+
+        Assert.Equal(automatic ? 1 : 0, document.Sections.Sum(s => s.Headers.Count));
+    }
+
     [Fact]
     public void A_first_page_with_text_where_the_others_have_their_number_is_a_section_of_its_own()
     {

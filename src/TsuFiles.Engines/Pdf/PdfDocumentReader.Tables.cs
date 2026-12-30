@@ -222,6 +222,32 @@ internal sealed partial class PdfDocumentReader
         return result;
     }
 
+    /// <summary>How far (points) a vertical line runs on past a table to be a streak of the scanner.</summary>
+    private const double StreakReach = 36;
+
+    /// <summary>
+    /// A scan's rules without the streaks dirt on the scanner's glass draws down the sheet: where one crosses a table it
+    /// became a column of its own (TG8d). A streak runs on past the last rule it crosses, where most of the table's
+    /// vertical rules end.
+    /// </summary>
+    private static List<Rule> WithoutStreaks(List<Rule> rules)
+    {
+        var streaks = new HashSet<Rule>();
+        foreach (var group in Grids(rules))
+        {
+            var horizontal = group.Where(r => r.Horizontal).ToList();
+            var past = group.Where(r => !r.Horizontal).Select(rule =>
+            {
+                var crossed = horizontal.Where(h => Touch(h, rule)).ToList();
+                return (Rule: rule, By: Math.Max(rule.End - crossed.Max(h => h.Position), crossed.Min(h => h.Position) - rule.Start));
+            }).ToList();
+            var ending = past.Count(p => p.By <= EdgeTolerance);
+            if (ending >= 2 && 2 * ending > past.Count)
+                streaks.UnionWith(past.Where(p => p.By > StreakReach).Select(p => p.Rule));
+        }
+        return streaks.Count == 0 ? rules : rules.Where(r => !streaks.Contains(r)).ToList();
+    }
+
     // ───────────────────────── Grids ─────────────────────────
 
     /// <summary>
@@ -233,7 +259,7 @@ internal sealed partial class PdfDocumentReader
         var (rules, shades) = PageRules(paths);
         // A scan's rules come from its pixels (ScanRules), joined like drawn ones: a scan breaks a printed line.
         if (scanRules is { Count: > 0 })
-            rules = JoinRules([.. rules, .. scanRules]);
+            rules = WithoutStreaks(JoinRules([.. rules, .. scanRules]));
         var tables = new List<RuledTable>();
         foreach (var group in Grids(rules).OrderByDescending(g => Area(Extent(g))))
         {
