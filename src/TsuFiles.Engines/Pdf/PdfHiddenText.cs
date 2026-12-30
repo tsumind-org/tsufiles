@@ -45,7 +45,7 @@ internal static class PdfHiddenText
     private static bool HidePageText(PdfDocument document, PdfPage page)
     {
         var parts = new List<byte[]>();
-        switch (PdfCompressor.Resolve(page.Elements["/Contents"]))
+        switch (PdfObjects.Resolve(page.Elements["/Contents"]))
         {
             case PdfDictionary { Stream: not null } single:
                 parts.Add(single.Stream.UnfilteredValue);
@@ -53,7 +53,7 @@ internal static class PdfHiddenText
             case PdfArray array:
                 foreach (var item in array.Elements)
                 {
-                    if (PdfCompressor.Resolve(item) is PdfDictionary { Stream: not null } part)
+                    if (PdfObjects.Resolve(item) is PdfDictionary { Stream: not null } part)
                         parts.Add(part.Stream.UnfilteredValue);
                 }
                 break;
@@ -83,9 +83,9 @@ internal static class PdfHiddenText
         PdfDictionary? node = page;
         for (var depth = 0; node is not null && depth < 64; depth++)
         {
-            if (PdfCompressor.Resolve(node.Elements["/Resources"]) is PdfDictionary resources)
+            if (PdfObjects.Resolve(node.Elements["/Resources"]) is PdfDictionary resources)
                 return resources;
-            node = PdfCompressor.Resolve(node.Elements["/Parent"]) as PdfDictionary;
+            node = PdfObjects.Resolve(node.Elements["/Parent"]) as PdfDictionary;
         }
         return null;
     }
@@ -93,11 +93,11 @@ internal static class PdfHiddenText
     private static void Forms(PdfDictionary? resources, HashSet<PdfDictionary> done, int depth)
     {
         if (resources is null || depth > MaxDepth
-            || PdfCompressor.Resolve(resources.Elements["/XObject"]) is not PdfDictionary xobjects)
+            || PdfObjects.Resolve(resources.Elements["/XObject"]) is not PdfDictionary xobjects)
             return;
         foreach (var key in xobjects.Elements.Keys.ToList())
         {
-            if (PdfCompressor.Resolve(xobjects.Elements[key]) is not PdfDictionary { Stream: not null } form
+            if (PdfObjects.Resolve(xobjects.Elements[key]) is not PdfDictionary { Stream: not null } form
                 || form.Elements.GetName("/Subtype") != "/Form" || !done.Add(form))
                 continue;
             var hidden = Hide(form.Stream.UnfilteredValue);
@@ -105,7 +105,7 @@ internal static class PdfHiddenText
             form.Elements.Remove("/DecodeParms");
             form.Stream.Value = hidden;
             form.Elements.SetInteger("/Length", hidden.Length);
-            Forms(PdfCompressor.Resolve(form.Elements["/Resources"]) as PdfDictionary, done, depth + 1);
+            Forms(PdfObjects.Resolve(form.Elements["/Resources"]) as PdfDictionary, done, depth + 1);
         }
     }
 

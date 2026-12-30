@@ -190,28 +190,11 @@ public class ImageAndPdfTests(EngineFixture fx) : IClassFixture<EngineFixture>
         var b = EngineFixture.MakeImage(dir, "2.png", MagickFormat.Png);
         var c = EngineFixture.MakeMultiPageTiff(dir, 2);
 
-        var job = await fx.ConvertAsync([a, b, c], new Preset { TargetFormat = "pdf", Pdf = { MergeIntoSingle = true, PageSize = PdfPageSize.A4, MarginMm = 10 }, Output = { FileNamePattern = "{name}_merged" } });
+        var job = await fx.ConvertAsync([a, b, c], new Preset { TargetFormat = "pdf", Pdf = { MergeIntoSingle = true }, Output = { FileNamePattern = "{name}_merged" } });
 
         AssertDone(job);
         using var pdf = PdfReader.Open(job.Outputs.Single(), PdfDocumentOpenMode.Import);
         Assert.Equal(4, pdf.PageCount);
         Assert.Equal("1_merged.pdf", Path.GetFileName(job.Outputs.Single()));
-    }
-
-    [Fact]
-    public async Task Split_pdf_by_page_range()
-    {
-        var dir = fx.NewFolder();
-        var pdf = (await fx.ConvertAsync([EngineFixture.MakeMultiPageTiff(dir, 4)], new Preset { TargetFormat = "pdf" })).Outputs.Single();
-
-        var job = await fx.ConvertAsync([pdf], new Preset
-        {
-            TargetFormat = "pdf",
-            Pdf = { SplitPages = true, PageRange = "2-3" },
-            Output = { Location = OutputLocation.Subfolder, SubfolderName = "{name}" },
-        });
-
-        AssertDone(job);
-        Assert.Equal(["pages_p2.pdf", "pages_p3.pdf"], job.Outputs.Select(Path.GetFileName).Order(StringComparer.Ordinal));
     }
 }

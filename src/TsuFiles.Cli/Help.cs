@@ -106,7 +106,6 @@ internal static class Help
                                  Khi sắp theo tên, tệp của mỗi thư mục đứng cạnh nhau, thư mục con trước. Tệp không có
                                  ngày tạo (một số hệ thống tệp Linux) thì created dùng ngày thay đổi hoặc ngày sửa
           -q, --quality <1-100>  Chất lượng ảnh JPG trong PDF tạo từ ảnh
-              --pages <khoảng>   Các trang PDF, ví dụ 13-55 hoặc 1-3,8,12-15 (mặc định: theo preset)
           --word-layout <bố cục>  PDF sang DOCX: flowing (đoạn văn và bảng Word thật, sửa như văn bản gõ tay;
                                  mặc định) hoặc exact (giữ nguyên trang để in: mỗi dòng chữ trong một khung riêng)
               --ocr <ngôn ngữ>   Nhận dạng chữ của PDF scan/ảnh chụp (Tesseract), ví dụ vie hoặc vie+eng; với
@@ -208,7 +207,6 @@ internal static class Help
                                  By name, each folder's files stay together, sub folders first. Where a file has
                                  no creation date (some Linux file systems), created uses its change or modified date
           -q, --quality <1-100>  Quality of the JPG pictures in a PDF made of images
-              --pages <range>    The pages of PDFs, e.g. 13-55 or 1-3,8,12-15 (default: the preset's)
           --word-layout <layout>  PDF to DOCX: flowing (real Word paragraphs and tables that edit like typed text;
                                  the default) or exact (keeps the pages for printing: each line of text in a box)
               --ocr <languages>  Recognize the text of scanned PDFs and photos (Tesseract), e.g. vie or vie+eng;

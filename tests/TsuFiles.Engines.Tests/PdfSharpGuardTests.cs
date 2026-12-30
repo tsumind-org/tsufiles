@@ -230,7 +230,6 @@ public class PdfSharpGuardTests
             await File.WriteAllBytesAsync(input, pdf, ct);
             Assert.Throws<PdfTooDeepException>(() => PdfSharpConverter.Open(input, PdfDocumentOpenMode.Import, ct));
             Assert.Throws<PdfTooDeepException>(() => PdfSharpConverter.OpenForChanges(input, ct));
-            Assert.Throws<PdfTooDeepException>(() => PdfSheets.Write(input, output, new PdfOptions { PagesPerSheet = 2 }, null, ct));
             Assert.Throws<PdfTooDeepException>(() => PdfBlankPages.Remove(input));
             Assert.Null(PdfHiddenText.Create(pdf));
             await Assert.ThrowsAsync<PdfTooDeepException>(() => new PdfSharpConverter().MergeAsync([input, input], output, ct));

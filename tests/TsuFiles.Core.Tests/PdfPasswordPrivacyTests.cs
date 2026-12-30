@@ -1,58 +1,86 @@
-// A preset's PDF password is left out of the history, and a retry from there never writes the PDF without it.
+// Presets saved by earlier versions could ask for a PDF password, watermark, page range and so on. TsuFiles no longer has
+// those options: the history says such a job can't be run again, and never keeps the password.
 
-using TsuFiles.Core.Conversion;
-using TsuFiles.Core.History;
+using System.Text.Json;
 using TsuFiles.Core.Presets;
+using TsuFiles.Core.Settings;
 
 namespace TsuFiles.Core.Tests;
 
 public class PdfPasswordPrivacyTests
 {
-    private static Preset Locked() => new() { Id = "locked", TargetFormat = "pdf", Pdf = { Password = "secret-1234" } };
+    private static Preset Read(string pdf, string more = "") => Assert.Single(JsonSerializer.Deserialize(
+        $$"""[{"id":"old","targetFormat":"pdf","pdf":{{pdf}}{{more}}}]""", TsuFilesJsonContext.Default.ListPreset)!);
+
+    private static string Write(Preset preset) => JsonSerializer.Serialize([preset], TsuFilesJsonContext.Default.ListPreset);
+
+    [Theory]
+    [InlineData("password")]
+    [InlineData("protectedPassword")]
+    public void An_old_password_is_dropped_but_the_preset_still_says_there_was_one(string key)
+    {
+        var preset = Read($$"""{"{{key}}":"not-a-real-one"}""");
+
+        Assert.False(BuiltInData.Offers(preset));
+        var saved = Write(preset);
+        Assert.DoesNotContain("not-a-real-one", saved);
+        var again = Assert.Single(JsonSerializer.Deserialize(saved, TsuFilesJsonContext.Default.ListPreset)!);
+        Assert.False(BuiltInData.Offers(again)); // and so after every restart
+        Assert.False(BuiltInData.Offers(again.Clone()));
+    }
+
+    [Theory]
+    [InlineData("""{"passwordLeftOut":true}""")]
+    [InlineData("""{"watermark":"DRAFT"}""")]
+    [InlineData("""{"pageRange":"2-3"}""")]
+    [InlineData("""{"pageNumbers":true}""")]
+    [InlineData("""{"splitPages":true}""")]
+    [InlineData("""{"removeMetadata":true}""")]
+    [InlineData("""{"compression":"Ebook"}""")]
+    [InlineData("""{"rotation":"Right90"}""")]
+    [InlineData("""{"pageSize":"A4"}""")]
+    [InlineData("""{"pagesPerSheet":2}""")]
+    public void A_preset_that_asked_for_a_removed_option_is_not_run_without_it(string pdf)
+    {
+        var preset = Read(pdf);
+
+        Assert.True(preset.AsksForRemovedOptions);
+        Assert.False(BuiltInData.Offers(preset));
+        Assert.False(BuiltInData.Offers(Assert.Single(JsonSerializer.Deserialize(Write(preset), TsuFilesJsonContext.Default.ListPreset)!)));
+    }
+
+    [Theory]
+    [InlineData("{\"keepMetadata\":false}", false)]
+    [InlineData("{\"grayscale\":true}", false)]
+    [InlineData("{\"resize\":\"LongEdge\"}", false)]
+    [InlineData("{\"rotation\":\"Right90\"}", false)]
+    [InlineData("{\"flip\":\"Horizontal\"}", false)]
+    [InlineData("{\"removeBackground\":true}", false)]
+    [InlineData("{\"resize\":\"None\",\"customSize\":{\"width\":800,\"height\":600}}", false)]
+    [InlineData("{\"resize\":\"None\",\"minShortEdge\":1200}", false)]
+    [InlineData("{\"quality\":80,\"keepMetadata\":true,\"grayscale\":false,\"resize\":\"None\",\"rotation\":\"None\",\"flip\":\"None\",\"width\":1200,\"removeBackground\":false,\"customSize\":null,\"minShortEdge\":null}", true)]
+    public void A_preset_that_asked_to_change_the_pictures_is_not_run_without_it(string image, bool offered) =>
+        Assert.Equal(offered, BuiltInData.Offers(Read("{}", $",\"image\":{image}")));
 
     [Fact]
-    public async Task History_keeps_no_password_but_remembers_one_was_there()
+    public void A_preset_that_asked_for_pdf_a_is_not_run_without_it()
     {
-        using var dir = new TempDir();
-        await using var queue = new JobQueue(new ConverterCatalog([new FakeConverter("magick", new ConversionEdge("jpg", "pdf")) { Throw = true }]));
-        var preset = Locked();
-        var job = new ConversionJob([dir.File("a.jpg")], preset, "Test");
-        await queue.RunAsync(job);
-
-        var entry = HistoryEntry.From(job);
-
-        Assert.Equal("", entry.Preset!.Pdf.Password);
-        Assert.True(entry.Preset.Pdf.PasswordLeftOut);
-        Assert.Equal("secret-1234", preset.Pdf.Password);
+        Assert.False(BuiltInData.Offers(Read("{}", ""","document":{"pdfA":true}""")));
+        Assert.True(BuiltInData.Offers(Read("{}", ""","document":{"pdfA":false}""")));
     }
 
     [Fact]
-    public async Task A_password_encrypted_elsewhere_refuses_the_job_and_says_why()
+    public void The_defaults_earlier_versions_wrote_change_nothing_and_are_not_written_again()
     {
-        using var dir = new TempDir();
-        await using var queue = new JobQueue(new ConverterCatalog([new FakeConverter("magick", new ConversionEdge("jpg", "pdf"))]));
-        var copied = new Preset { Id = "locked", TargetFormat = "pdf", Pdf = { ProtectedPassword = "fake:b:AAAA", PasswordLeftOut = true } };
-        var job = new ConversionJob([dir.File("a.jpg")], copied, "Test");
+        var preset = Read("""
+            {"mergeIntoSingle":true,"splitPages":false,"pageRange":"","compression":"None","rotation":"None","pageSize":"FitImage",
+             "marginMm":0,"pagesPerSheet":1,"watermark":"","pageNumbers":false,"password":"","passwordLeftOut":false,"removeMetadata":false}
+            """);
 
-        await queue.RunAsync(job);
-
-        Assert.Equal(JobState.Failed, job.State);
-        Assert.Equal("error.pdf_password_elsewhere", job.Files[0].ErrorKey);
-        Assert.False(File.Exists(Path.Combine(dir.Path, "a.pdf")));
-    }
-
-    [Fact]
-    public async Task A_retry_without_its_password_fails_and_writes_no_pdf()
-    {
-        using var dir = new TempDir();
-        await using var queue = new JobQueue(new ConverterCatalog([new FakeConverter("magick", new ConversionEdge("jpg", "pdf"))]));
-        var fromHistory = Locked().WithoutPassword(mark: true);
-        var job = new ConversionJob([dir.File("a.jpg")], fromHistory, "Test");
-
-        await queue.RunAsync(job);
-
-        Assert.Equal(JobState.Failed, job.State);
-        Assert.Equal("error.pdf_password_gone", job.Files[0].ErrorKey);
-        Assert.False(File.Exists(Path.Combine(dir.Path, "a.pdf")));
+        Assert.False(preset.AsksForRemovedOptions);
+        Assert.True(BuiltInData.Offers(preset));
+        Assert.True(preset.Pdf.MergeIntoSingle);
+        Assert.DoesNotContain("password", Write(preset), StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("watermark", Write(preset), StringComparison.OrdinalIgnoreCase);
     }
 }

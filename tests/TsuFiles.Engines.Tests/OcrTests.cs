@@ -440,32 +440,27 @@ public class OcrTests(EngineFixture fx) : IClassFixture<EngineFixture>
     }
 
     [Fact]
-    public async Task Removing_metadata_leaves_the_document_information_behind()
+    public async Task The_document_information_comes_along()
     {
         Assert.SkipUnless(Installed, Skip);
         var folder = fx.NewFolder();
         var scanPdf = (await fx.ConvertAsync([Scan(folder, "scan.png", "Private letter")], new Preset { TargetFormat = "pdf" })).Outputs.Single();
         using (var document = PdfReader.Open(scanPdf, PdfDocumentOpenMode.Modify))
         {
-            document.Info.Title = "Secret title";
+            document.Info.Title = "A title";
             document.Info.Author = "Someone";
             document.Save(scanPdf);
         }
         var keep = Ocr("pdf");
-        var remove = Ocr("pdf");
-        remove.Pdf.RemoveMetadata = true;
 
         var kept = (await fx.ConvertAsync([scanPdf], keep)).Outputs.Single();
-        var removed = (await fx.ConvertAsync([scanPdf], remove)).Outputs.Single();
 
         using (var document = PdfReader.Open(kept, PdfDocumentOpenMode.Import))
-            Assert.Equal("Secret title", document.Info.Title);
-        using (var document = PdfReader.Open(removed, PdfDocumentOpenMode.Import))
         {
-            Assert.Equal("", document.Info.Title);
-            Assert.Equal("", document.Info.Author);
+            Assert.Equal("A title", document.Info.Title);
+            Assert.Equal("Someone", document.Info.Author);
         }
-        Assert.Contains("Private", PageText(removed, 1));
+        Assert.Contains("Private", PageText(kept, 1));
     }
 
     [Fact]

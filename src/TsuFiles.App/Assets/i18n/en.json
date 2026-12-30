@@ -300,7 +300,7 @@
   "theme.mode.Dark": "Dark",
 
   "engines.title": "Conversion tools",
-  "engines.description": "Word, Excel, PDF and pictures convert right away, with nothing else to install.\nInstall the two tools below when you need them: TsuFiles keeps them when it updates and removes them when you uninstall it.",
+  "engines.description": "DOCX, XLSX, XLS, PDF and pictures convert right away, with nothing else to install.\nInstall the two tools below when you need them. Copies TsuFiles downloaded are kept when it updates and removed when you uninstall it.",
   "engines.recheck": "Check again",
   "engines.update": "Update",
   "engines.state.update_available": "New version {0}",

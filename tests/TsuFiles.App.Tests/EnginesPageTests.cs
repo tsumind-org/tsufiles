@@ -85,6 +85,7 @@ public class EnginesPageTests
             AppHost.Get<EngineDownloadService>());
         try
         {
+            Assert.Equal(["libreoffice", "tesseract"], vm.Packages.Select(p => p.Package.Id).Order(StringComparer.Ordinal));
             Assert.Equal(["libreoffice"], vm.Packages.Where(p => p.HasSettings).Select(p => p.Package.Id));
 
             var options = new LibreOfficeOptionsWindow { DataContext = vm };

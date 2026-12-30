@@ -1,6 +1,6 @@
 // PDFsharp's ContentReader parses the arrays and dictionaries of a content stream recursively, with no limit: a stream
 // of a million "[" (about a kilobyte deflated) overflows the stack, even a 64 MB one, and the process dies. Callers
-// that hand untrusted content to ContentReader (PdfPictureUses for Compress PDF, PdfBlankPages) scan it here first and
+// that hand untrusted content to ContentReader (PdfBlankPages) scan it here first and
 // treat a stream nested too deeply as one that can't be read.
 
 using PdfSharp.Pdf;
@@ -18,13 +18,13 @@ internal static class PdfContentNesting
     public static void Check(PdfPage page)
     {
         using var content = new MemoryStream();
-        switch (PdfCompressor.Resolve(page.Elements["/Contents"]))
+        switch (PdfObjects.Resolve(page.Elements["/Contents"]))
         {
             case PdfDictionary { Stream: not null } stream:
                 content.Write(stream.Stream.UnfilteredValue);
                 break;
             case PdfArray parts:
-                foreach (var part in parts.Elements.Select(PdfCompressor.Resolve).OfType<PdfDictionary>())
+                foreach (var part in parts.Elements.Select(PdfObjects.Resolve).OfType<PdfDictionary>())
                 {
                     if (part.Stream is not null)
                     {

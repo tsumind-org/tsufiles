@@ -6,7 +6,7 @@ TsuFiles chooses engines automatically; when two can do the same conversion at t
 | Engine | How it gets there | Handles |
 |---|---|---|
 | ImageMagick (Magick.NET) | built in (library) | reads JPG, PNG, WEBP, TIFF, BMP, GIF and HEIC for the engines below; converts nothing by itself |
-| PDFsharp | built in (library) | images → PDF (CMYK pictures stay CMYK), merge, split, page ranges, page organising, lossless rotate and crop-box edits, pages per sheet (N-up), spreadsheet print-studio assembly, **compression** (smaller PDFs, see below), PDFs without their metadata |
+| PDFsharp | built in (library) | images → PDF (CMYK pictures stay CMYK), merging PDFs; a PDF → PDF copy keeps its structure |
 | PDFium | built in (library) | draws PDF pages for previews, text recognition and PDF → Word; no route of its own |
 | Spreadsheets (ExcelDataReader for XLS) | built in (library) | **XLS → XLSX** |
 | **Built-in PDF renderer** (engine id `rhwp`: HWPX writer + rhwp) | built in + rhwp bundled with the installer (`engines/rhwp`, with the Microsoft C++ runtime, see below) | **DOCX, XLSX, XLS → PDF**; the HWPX it draws from stays in the job folder |
@@ -373,78 +373,6 @@ not found.
 - A PDF with no such table, or a scan (no text), fails with `error.pdf_no_tables` instead of writing an empty
   workbook. The edge is `DirectOnly`: the route planner uses it only for a PDF converted to XLSX, so a Word document never
   loses its text on the way through PDF to a spreadsheet.
-
-## PDF compression
-
-"Compress PDF" (and any PDF → PDF preset with *Compress* set, also with a page range or one file per page) makes a
-PDF smaller while it stays a PDF, for e-mail attachments and upload limits. `Pdf/PdfCompressor.cs` does it with
-PDFsharp and Magick.NET; nothing has to be installed.
-
-| Level | Pictures scaled down to | JPEG quality |
-|---|---|---|
-| Smallest (`Screen`) | 72 dpi | 55 |
-| Balanced (`Ebook`, the preset's) | 150 dpi | 65 |
-| High quality (`Print`) | 300 dpi | 85 |
-
-- **Pictures**: `Pdf/PdfPictureUses.cs` follows the content streams of the pages, of the forms they draw and of
-  annotation appearances (`q`/`Q`/`cm`/`Do`) to find the largest size each picture is drawn at. A picture drawn at more
-  than 1.5 × the level's resolution is scaled down to it (as common PDF optimisers do); a picture whose drawing can't be
-  followed is taken as large as the page holds it, so it is never scaled down too far. Photos are saved as JPEG at the
-  level's quality, pictures with up to 256 colours (charts, screenshots, logos) losslessly (Flate with PNG
-  prediction). A JPEG that keeps its size is encoded again only when that saves at least 10 %. A picture is replaced
-  only when the result is smaller.
-- **Which pictures**: 8 bits per component, gray, RGB (also ICC-based and calibrated) and CMYK, stored as JPEG, Flate
-  (with or without PNG prediction), RunLength or uncompressed. CMYK JPEGs, 1-bit pictures and masks, indexed
-  (palette) pictures, spot colours, JPEG 2000, JBIG2, CCITT and pictures with a colour-key mask stay as they are.
-- **Transparency**: a soft mask is scaled with its picture and kept lossless, so transparent parts stay transparent.
-- **Duplicates**: a picture stored more than once with the same data (a logo embedded again on every page) is kept once.
-- **Everything else**: every stream is deflated at the highest level when that's smaller; page thumbnails and other
-  applications' private data (`PieceInfo`, such as Illustrator's editing data) are removed, as are unused objects.
-  When the preset doesn't keep metadata, the XMP metadata of pages and pictures goes too. The document's own XMP is
-  written afresh from its document information by PDFsharp, as for every PDF it saves.
-- **Unchanged**: text, fonts, vector drawings, links, bookmarks and form fields. The whole file is compressed as it
-  is; a page range or single pages are first copied into new PDFs, as without compression (which leaves bookmarks and
-  form fields behind), and so is a PDF locked only against changes.
-- **Never bigger**: when nothing gets smaller (a PDF of text only, one compressed before), the PDF is written as it was
-  and the toast (and `tsufiles convert`) says that it couldn't be made smaller. Password-protected PDFs fail with the same
-  message as the other PDF conversions.
-- **Not done**: object streams (PDFsharp writes none), font subsetting or removal of unused glyphs, converting
-  colour to gray, flattening transparency or form fields, recompressing JBIG2/CCITT scans.
-
-## Pages per sheet (N-up)
-
-"Pages per sheet" (#737, `pdf-nup` group in the palette, `PdfOptions.PagesPerSheet` 2, 4, 6, 8 or 9;
-`Pdf/PdfSheets.cs`, PDFsharp only) puts several pages of a PDF on each sheet of a new PDF.
-
-- Each page goes in as a vector form (`XPdfForm`): text stays text, nothing is rasterised. It is placed by its crop
-  box and its `/Rotate`, as a viewer shows it, clipped to the crop box, as large as fits in its cell and centred; a
-  page that fits larger turned (a landscape page in a portrait cell) is turned a quarter to the left.
-- The sheet: A4, Letter, A3 or the size of the first page; portrait, landscape or (auto) whichever fits the first page
-  larger. The long side of the sheet takes more pages (4-up 2 × 2, 6-up 2 × 3, 8-up 2 × 4, 9-up 3 × 3).
-- Options: order (across then down, or down then across), margin and gap in mm (cut down when too large for the
-  sheet), a thin grey border around each page. The page range applies.
-- Only the page content comes along (as in any N-up): the values of filled form fields, link and comment
-  annotations and bookmarks of the source are not on the sheets.
-
-## PDF watermark, page numbers and password
-
-A preset that writes PDF can finish every PDF it makes (`PdfOptions.Watermark`, `PageNumbers`, `Password`;
-`Pdf/PdfFinishing.cs`, PDFsharp only). `JobQueue` runs it (`IPdfFinisher`) on each PDF a file became, whichever engine
-wrote it (PDFsharp, rhwp, LibreOffice …), and once on a merged PDF, so its pages are numbered through.
-
-- **Watermark**: the text in light grey (22 % opacity), bold, along the page's diagonal over the content, at 70 % of
-  the diagonal and at most a quarter of the short side high.
-- **Page numbers**: "3 / 10", 9 pt dark grey, centred 10 mm above the bottom edge.
-- Both go on the page as it is shown: centred in its crop box (the media box when it has none), the right way up
-  for its `/Rotate`. The page is drawn on unturned and its `/Rotate` put back.
-- Text is drawn as glyph outlines (`Vector/GlyphOutlines.cs`, HarfBuzz shaping). Any
-  script works with a font the PC has for it (Skia's font fallback, else Arial or the default face), and no font is
-  embedded, so the PDF grows by a few kilobytes. The text can't be selected or searched.
-- **Password**: opens the PDF (user and owner password are the same), AES-256 (`SetEncryptionToV5`). It is saved with
-  the preset in the settings file, but left out of a preset export and of the copy history keeps to convert failed
-  files again: a retry takes it from the preset again, and fails (`error.pdf_password_gone`) when the preset no
-  longer has one. The editor takes at most 127 UTF-8 bytes, all that AES-256 readers use, and turns the box off while
-  PDF/A is ticked, since PDF/A forbids encryption.
 
 ## rhwp (drawing the PDF)
 

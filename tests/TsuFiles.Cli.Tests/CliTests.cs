@@ -168,28 +168,6 @@ public sealed class CliTests : IDisposable
         Assert.EndsWith("a.pdf", file.GetProperty("outputs")[0].GetString());
     }
 
-    /// <summary>
-    /// --pages (#981): the range on the command line, over the preset's; Split PDF, which asks on the donut in a new
-    /// install, takes it here without asking.
-    /// </summary>
-    [Fact]
-    public async Task Pages_takes_the_range_of_a_pdf()
-    {
-        var source = Path.Combine(_folder, "book.pdf");
-        using (var document = new PdfSharp.Pdf.PdfDocument())
-        {
-            for (var i = 0; i < 6; i++)
-                document.AddPage();
-            document.Save(source);
-        }
-
-        var (code, _, errors) = await Run("convert", source, "--to", "pdf", "--pages", "4-", "-o", Path.Combine(_folder, "out"));
-        Assert.Equal(Cli.Success, code);
-        Assert.Equal("", errors);
-        using var extract = PdfSharp.Pdf.IO.PdfReader.Open(Path.Combine(_folder, "out", "book.pdf"), PdfSharp.Pdf.IO.PdfDocumentOpenMode.Import);
-        Assert.Equal(3, extract.PageCount);
-    }
-
     [Fact]
     public async Task A_folder_converts_the_files_tsufiles_knows()
     {
@@ -233,7 +211,7 @@ public sealed class CliTests : IDisposable
     [InlineData(new[] { "convert", "a.png", "--preset", "nosuchpreset" }, "no preset")]
     [InlineData(new[] { "convert", "--to", "pdf" }, "at least one file")]
     [InlineData(new[] { "convert", "a.png", "--to", "pdf", "--quality", "300" }, "--quality")]
-    [InlineData(new[] { "convert", "a.png", "--to", "pdf", "--pages", "1-x" }, "--pages")]
+    [InlineData(new[] { "convert", "a.png", "--to", "pdf", "--pages", "1-3" }, "'--pages' option is gone")]
     [InlineData(new[] { "frobnicate" }, "Unknown command")]
     [InlineData(new[] { "convert", "a.png", "--to", "pdf", "--zip" }, "'--zip' option is gone")]
     [InlineData(new[] { "share", "a.pdf" }, "'share' command is gone")]

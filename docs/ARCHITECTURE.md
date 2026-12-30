@@ -47,9 +47,7 @@
    Each name stays reserved while a conversion holds it. A conversion that fails or is cancelled deletes what it began
    writing, but only at a path that was its alone: nothing was there before and no other conversion was handed the
    same name ("Overwrite"). It frees its names and removes an output folder it made if that is left empty.
-   A PDF target's finishing (watermark, page numbers, password; `IPdfFinisher`) runs after the last step, on every
-   PDF a file became, and once on a merged PDF.
-   *Replace the original* (`OutputRule.ReplaceOriginal`, off by default) comes after that, for a finished result of
+   *Replace the original* (`OutputRule.ReplaceOriginal`, off by default) comes last, for a finished result of
    the source's own format and extension, or another spelling of it (`.jpeg` / `.jpg`). The result is first
    moved next to the source under a temporary name, then the source goes to the Recycle Bin / Trash
    (`IPlatformServices.MoveToTrash`, in the app and the command line), then the result takes its name. Windows only

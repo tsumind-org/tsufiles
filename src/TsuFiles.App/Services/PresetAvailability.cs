@@ -52,10 +52,9 @@ public sealed class PresetAvailability
             return new(PresetUse.Unusable, _loc["error.unsupported_source"]);
 
         var merge = preset.Pdf.MergeIntoSingle && preset.TargetFormat == "pdf";
-        string TargetFor(FileFormat f) => preset.TargetFormat != BuiltInData.SameAsSource ? preset.TargetFormat : f.Id;
         bool Possible(RoutePlanner planner) => formats.Any(f =>
             merge && f.Id == "pdf" && !preset.RecognizesTextOf(f.Id) // merged as it is
-            || planner.CanConvert(f.Id, TargetFor(f), ocr: preset.RecognizesTextOf(f.Id)));
+            || planner.CanConvert(f.Id, preset.TargetFormat, ocr: preset.RecognizesTextOf(f.Id)));
 
         if (Possible(installedPlanner()))
             return new(PresetUse.Usable, null);

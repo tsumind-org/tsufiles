@@ -19,7 +19,7 @@ public class LibreOfficeFormatTests(EngineFixture fx) : IClassFixture<EngineFixt
     [InlineData("xls", "pdf", "pdf:calc_pdf_Export")]
     [InlineData("xls", "xlsx", "xlsx:Calc MS Excel 2007 XML")]
     public void Filters_follow_the_application_that_opens_the_file(string from, string to, string expected) =>
-        Assert.Equal(expected, LibreOfficeConverter.FilterFor(from, to, pdfA: false));
+        Assert.Equal(expected, LibreOfficeConverter.FilterFor(from, to));
 
     [Fact]
     public void It_converts_word_and_excel_files_only()

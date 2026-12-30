@@ -17,9 +17,6 @@ public sealed class ConverterCatalog
     /// <summary>Every registered converter, available or not.</summary>
     public IReadOnlyList<IConverter> All => _all;
 
-    /// <summary>Raised after <see cref="Refresh"/>.</summary>
-    public event EventHandler? Changed;
-
     /// <summary>Cached availability of a converter.</summary>
     public EngineStatus StatusOf(IConverter converter) => Statuses()[converter.Id];
 
@@ -28,7 +25,6 @@ public sealed class ConverterCatalog
     {
         Interlocked.Increment(ref _generation);
         _statusCache = null;
-        Changed?.Invoke(this, EventArgs.Empty);
     }
 
     /// <summary>

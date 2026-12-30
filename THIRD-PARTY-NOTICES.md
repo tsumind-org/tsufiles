@@ -46,7 +46,6 @@ SOFTWARE.
 | PDFtoImage | MIT | https://github.com/sungaila/PDFtoImage |
 | PDFium (bblanchon.PDFium) | BSD-3-Clause / Apache-2.0 | https://pdfium.googlesource.com/pdfium |
 | SkiaSharp | MIT | https://github.com/mono/SkiaSharp |
-| Svg.Skia (source only: text shaping in `TsuFiles.Engines/Vector/GlyphOutlines.cs` is adapted from it) | MIT, Copyright (c) 2020 Wiesław Šoltés | https://github.com/wieslawsoltes/Svg.Skia |
 | HarfBuzzSharp | MIT | https://github.com/mono/SkiaSharp |
 | SharpCompress (zstd decompression for engine downloads, LZMA in Setup) | MIT | https://github.com/adamhathcock/sharpcompress |
 | Markdig | BSD-2-Clause | https://github.com/xoofx/markdig |

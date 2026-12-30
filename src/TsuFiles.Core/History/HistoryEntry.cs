@@ -30,8 +30,7 @@ public sealed class HistoryEntry
 
     /// <summary>
     /// The preset as the job ran it (save location already decided, a watch folder's output folder included), kept
-    /// when files failed: they can be converted again the same way even after the preset was changed or deleted. Its PDF
-    /// password is left out (<see cref="PdfOptions.PasswordLeftOut"/>).
+    /// when files failed: they can be converted again the same way even after the preset was changed or deleted.
     /// </summary>
     public Preset? Preset { get; set; }
 
@@ -66,15 +65,14 @@ public sealed class HistoryEntry
             Sources = [.. job.Sources],
             Outputs = [.. job.Outputs],
             Failures = failures,
-            // history.json isn't the place for a PDF password: a retry takes it from the preset again.
-            Preset = failures.Count > 0 ? job.Preset.Clone().WithoutPassword(mark: true) : null,
+            Preset = failures.Count > 0 ? job.Preset.Clone() : null,
             Undoable = UndoableOutputs(job),
             OriginalsInTrash = job.Files.Any(f => f.OriginalInTrash),
         };
     }
 
     /// <summary>
-    /// More results than this (a long PDF split into pages) get no Undo, so history.json stays
+    /// More results than this get no Undo, so history.json stays
     /// small and an Undo never takes minutes.
     /// </summary>
     public const int MaxUndoable = 500;
@@ -87,7 +85,7 @@ public sealed class HistoryEntry
         {
             foreach (var output in file.Outputs)
             {
-                // A source left as it was ("Only if smaller" with "Replace the original") is the user's file, not a result.
+                // Never the user's own file, only a result.
                 if (!file.OriginalInTrash && string.Equals(Path.GetFullPath(output), Path.GetFullPath(file.SourcePath), Platform.FileSystemPaths.Comparison))
                     continue;
                 // An output folder: Undo only moves files, so the whole job gets none rather than half of it.

@@ -13,15 +13,6 @@
           "MicroCom.Runtime": "0.11.7"
         }
       },
-      "Avalonia.Controls.ColorPicker": {
-        "type": "Direct",
-        "requested": "[12.2.0, )",
-        "resolved": "12.2.0",
-        "contentHash": "B6Xwidq2+m0WHE4KReMemtvjAc6vSAYZ0RLgYZFvBD9ZqyphqHwe4vrgbvL+E1OXbZDZ50VmT0beWRsBXaSyAw==",
-        "dependencies": {
-          "Avalonia": "12.2.0"
-        }
-      },
       "Avalonia.Desktop": {
         "type": "Direct",
         "requested": "[12.2.0, )",
@@ -192,6 +183,20 @@
         "resolved": "147.0.7690",
         "contentHash": "vPUlS9LklHm59lcBc9f6loggGgezogOoMdRYbUfTvum1Ndlr7u7KrAq3ZTuTdPF0ijHjhtfjNafZvyyTbmB4mg=="
       },
+      "HarfBuzzSharp": {
+        "type": "Transitive",
+        "resolved": "8.3.1.3",
+        "contentHash": "NGZ2+ZVNPM+NdHB/asW0/ykWngyHWwcqjrbN2nDeH1B/aptPGlCUl8wkQ2cSJxw5fdWgdmIPmNuTPWpLwNVXWg==",
+        "dependencies": {
+          "HarfBuzzSharp.NativeAssets.Win32": "8.3.1.3",
+          "HarfBuzzSharp.NativeAssets.macOS": "8.3.1.3"
+        }
+      },
+      "HarfBuzzSharp.NativeAssets.Linux": {
+        "type": "Transitive",
+        "resolved": "8.3.1.3",
+        "contentHash": "RI6A1LgmooU30+4QIyFt5rmBCzP0VzTR+587IJSGvYIsHHWlahFufihYxtraLfsIhW7I8dn6+xX+DZGygOPKWQ=="
+      },
       "HarfBuzzSharp.NativeAssets.macOS": {
         "type": "Transitive",
         "resolved": "8.3.1.3",
@@ -283,8 +288,6 @@
         "dependencies": {
           "ExcelDataReader": "[3.9.0, )",
           "ExcelNumberFormat": "[1.2.0, )",
-          "HarfBuzzSharp": "[8.3.1.3, )",
-          "HarfBuzzSharp.NativeAssets.Linux": "[8.3.1.3, )",
           "Magick.NET-Q8-AnyCPU": "[15.1.1, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.15, )",
           "PDFsharp": "[6.2.4, )",
@@ -332,22 +335,6 @@
         "requested": "[1.2.0, )",
         "resolved": "1.2.0",
         "contentHash": "13HfFpG3NBUHevDM5Z8BiMvE6BXJPYE54r9wbKTwa4kBJggSVtDDB73Mz0bGLmID1HgM/3lA1mssMqphdG0+9g=="
-      },
-      "HarfBuzzSharp": {
-        "type": "CentralTransitive",
-        "requested": "[8.3.1.3, )",
-        "resolved": "8.3.1.3",
-        "contentHash": "NGZ2+ZVNPM+NdHB/asW0/ykWngyHWwcqjrbN2nDeH1B/aptPGlCUl8wkQ2cSJxw5fdWgdmIPmNuTPWpLwNVXWg==",
-        "dependencies": {
-          "HarfBuzzSharp.NativeAssets.Win32": "8.3.1.3",
-          "HarfBuzzSharp.NativeAssets.macOS": "8.3.1.3"
-        }
-      },
-      "HarfBuzzSharp.NativeAssets.Linux": {
-        "type": "CentralTransitive",
-        "requested": "[8.3.1.3, )",
-        "resolved": "8.3.1.3",
-        "contentHash": "RI6A1LgmooU30+4QIyFt5rmBCzP0VzTR+587IJSGvYIsHHWlahFufihYxtraLfsIhW7I8dn6+xX+DZGygOPKWQ=="
       },
       "Magick.NET-Q8-AnyCPU": {
         "type": "CentralTransitive",

@@ -83,7 +83,6 @@ public sealed class MicrosoftOfficeConverter : IConverter, IGivesWay
             return [];
         progress?.Report(0.1);
         var input = Path.GetFullPath(step.InputPath);
-        var pdfA = step.Preset.Document.PdfA;
         // Office writes into a folder of its own first: Excel leaves mso*.tmp files beside what it exports.
         var scratch = Path.Combine(step.WorkDirectory, "office-" + Guid.NewGuid().ToString("N")[..8]);
         Directory.CreateDirectory(scratch);
@@ -92,7 +91,7 @@ public sealed class MicrosoftOfficeConverter : IConverter, IGivesWay
         {
 #pragma warning disable CA1416 // guarded by the OperatingSystem.IsWindows() check above; the analyzer does not see into lambdas
             using (ProgressEstimate.Start(progress, TimeSpan.FromSeconds(8)))
-                await RunAsync(app.Process, () => Convert(app.App, app.ProgId, input, written, step.To, pdfA), cancellationToken);
+                await RunAsync(app.Process, () => Convert(app.App, app.ProgId, input, written, step.To), cancellationToken);
 #pragma warning restore CA1416
             File.Move(written, output, overwrite: true);
         }
@@ -223,7 +222,7 @@ public sealed class MicrosoftOfficeConverter : IConverter, IGivesWay
     }
 
     [SupportedOSPlatform("windows")]
-    private static void Convert(App app, string progId, string input, string output, string to, bool pdfA)
+    private static void Convert(App app, string progId, string input, string output, string to)
     {
         var type = Type.GetTypeFromProgID(progId) ?? throw new InvalidOperationException($"{progId} is not installed.");
         dynamic? server = null;
@@ -246,7 +245,7 @@ public sealed class MicrosoftOfficeConverter : IConverter, IGivesWay
                         // wdExportFormatPDF, print quality, whole document, document with markup off, headings as bookmarks.
                         file.ExportAsFixedFormat(OutputFileName: output, ExportFormat: 17, OpenAfterExport: false, OptimizeFor: 0,
                             Range: 0, Item: 0, IncludeDocProps: true, KeepIRM: true, CreateBookmarks: 1, DocStructureTags: true,
-                            BitmapMissingFonts: true, UseISO19005_1: pdfA);
+                            BitmapMissingFonts: true, UseISO19005_1: false);
                     }
                     else
                     {
