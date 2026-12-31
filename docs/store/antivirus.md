@@ -59,6 +59,6 @@ Gói `.tar.gz` (Linux, macOS) chưa từng được gửi lên VirusTotal (API t
 3. Có cờ: nộp hồ sơ trong 48 giờ theo mục 3.1 của chuẩn. Mô tả dùng để nộp: "TsuFiles - open-source offline file converter
    (desktop app + command-line tool, .NET/Avalonia, MIT)"; chạy cục bộ, mạng chỉ dùng để kiểm tra cập nhật và tải engine tùy chọn
    khi người dùng bấm.
-4. Đo lại từ 3 đến 7 ngày sau khi công bố dù lúc phát hành sạch, và từ 3 đến 7 ngày sau khi nộp hồ sơ. Job xanh chỉ nghĩa là đo xong:
-   đọc bảng tóm tắt, ghi tên hãng và ngày phân tích vào sổ này.
+4. Đo lại từ 3 đến 7 ngày sau khi công bố dù lúc phát hành sạch, và từ 3 đến 7 ngày sau khi nộp hồ sơ. Job đỏ khi còn cờ
+   hoặc có tệp chưa đo được: đọc bảng tóm tắt, ghi tên hãng và ngày phân tích vào sổ này.
 5. Quá 7 ngày hãng chưa gỡ thì nộp lại một lần; vẫn chưa gỡ thì báo chủ dự án quyết.
