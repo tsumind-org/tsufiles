@@ -62,7 +62,7 @@
       Rà định kỳ: vi phạm còn lại vẫn là Pillow GHSA-rr9w-vmjp-9cg9, 26/12 chưa có bản vá (13.0.0 là bản mới nhất). Đo đối chứng: chép `tsft\app2401` rồi chỉ thay `TsuFiles.Engines.dll`
       (`tsft\app` còn `TsuFiles.Core` 26.12.2301, không chạy được với DLL mới).
 - [x] 24/12: **ĐÃ PHÁT HÀNH `26.12.2401`** (BuildNumber 9, `required`), PLAN R10. Chữ ký 2/2 hợp lệ theo khoá chính; bản kê `github` + `scoop` = 26.12.2401; `/download/` hiện đúng bản; thử thật từ 26.12.2301 qua modal bắt buộc ĐẠT (run 51435970381); phiếu WEB-0047. Dọn build: ~5,16 GB. Thẻ + bản nháp `v26.12.2302` bỏ: KHÔNG ký, không Publish.
-- [ ] 24/12: **Dời thư mục repo** (HD-0254): chờ 👤 đóng phiên tsufiles, phiên điều phối dời.
+- [x] 24/12: **Dời thư mục repo** (HD-0254): đã dời, kiểm 31/12, phiếu đóng.
 - [x] 23/12 (tối): **Phase URL1** (HD-0245): trang website dùng đường dẫn tiếng Anh, 20 dạng đường dẫn cũ 301 thẳng (nguồn `website/src/lib/duong-dan-cu.mjs`), `/bao-mat/` gộp vào `/security/`. App trỏ địa chỉ mới từ bản phát hành kế.
       GỘP #406, production ĐẠT. Trên Linux 13 test `SetupStartTests` đỏ sẵn vì dựng đường dẫn kiểu Windows (`app\...`): lấy `build-core` ở CI làm chuẩn.
       Nhãn app theo `ui-terms.vi.json` xong ở #409 (có cổng CI).
