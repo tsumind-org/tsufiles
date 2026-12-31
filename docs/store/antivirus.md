@@ -22,10 +22,11 @@ Cờ đi theo mã băm, nên mỗi bản có dòng riêng. "Ngày phân tích" l
 ### 1.2. Bản đã bị thay thế
 
 Các bản này không nộp hồ sơ nữa. Mã băm và liên kết báo cáo nằm trong ghi chú của từng Release.
+Các bản tới 26.12.2602 quét bằng workflow cũ, có thể báo sạch nhầm khi VirusTotal quá tải (HD-0322); chưa thấy số nào sai.
 
 | Bản | Kết quả lúc phát hành (bộ cài, bản di động) | Hãng gắn cờ |
 | --- | --- | --- |
-| 26.12.2301, 26.12.2302, 26.12.2401, 26.12.2601, 26.12.2602 | 0/74 | không |
+| 26.12.2301, 26.12.2302 (bản nháp, không phát hành), 26.12.2401, 26.12.2601, 26.12.2602 | 0/74 | không |
 | 26.12.1201, 26.12.1401, 26.12.1601, 26.12.1602 | 0/73 | không |
 | 26.12.1101 | bộ cài 1/73, bản di động 0/73 | Tamiza `ML:Win64/Generic.T5` (học máy); không nộp - bản bỏ |
 | 2.4.1-vn.1 | xem mục 1.3 | Microsoft `Trojan:Script/Wacatac.C!ml` (học máy), đã gỡ |
@@ -53,6 +54,7 @@ Gói `.tar.gz` (Linux, macOS) chưa từng được gửi lên VirusTotal (API t
 
 1. `release.yml` tạo Release nháp, job `virustotal` quét mọi gói và ghi bảng vào ghi chú. Có cờ, hoặc không đọc được số đếm, thì
    job đỏ và Release giữ ở nháp. Thêm dòng vào mục 1.1, chuyển bản cũ xuống mục 1.2.
+   Thiếu secret `VT_API_KEY` thì job bỏ qua mà vẫn xanh, nên phải thấy bảng trong ghi chú mới coi là đã quét.
 2. Tệp Windows ký sau (`build/sign-release.ps1`) đổi SHA-256 nên phải quét lại bằng tay trước khi công bố.
 3. Có cờ: nộp hồ sơ trong 48 giờ theo mục 3.1 của chuẩn. Mô tả dùng để nộp: "TsuFiles - open-source offline file converter
    (desktop app + command-line tool, .NET/Avalonia, MIT)"; chạy cục bộ, mạng chỉ dùng để kiểm tra cập nhật và tải engine tùy chọn
