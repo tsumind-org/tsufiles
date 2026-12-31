@@ -14,8 +14,9 @@ interface Props {
   tieuDe?: string;     // Tên trang; bỏ trống ở trang chủ
   moTa: string;        // 120-160 ký tự
   duongDan: string;    // ví dụ "/download/"
+  theoThietBi?: boolean; // trang chủ và Tải về: nạp public/thiet-bi.js (PACKAGING.md 8.2)
 }
-const { tieuDe, moTa, duongDan } = Astro.props;
+const { tieuDe, moTa, duongDan, theoThietBi = false } = Astro.props;
 const title = tieuDe ? `${tieuDe} - ${SAN_PHAM} | TsuMIND` : `${SAN_PHAM} | TsuMIND`;
 const ogTitle = tieuDe ? `${tieuDe} - ${SAN_PHAM}` : SAN_PHAM;
 const url = `${SITE}${duongDan}`;
@@ -46,6 +47,7 @@ const dangO = (href: string) => duongDan.startsWith(href);
     <meta name="color-scheme" content="dark light">
     <!-- Giao diện: chạy chặn, SAU meta theme-color và TRƯỚC stylesheet, để không nháy màu (public/theme.js; CSP script-src 'self') -->
     <script is:inline src="/theme.js"></script>
+    {theoThietBi && <script is:inline src="/thiet-bi.js" data-co-ban="windows"></script>}
     <!-- Font màn đầu nạp sớm (phiếu UI2 mục 0.2): thân Be Vietnam Pro 400 + tiêu đề Lexend 600, subset latin + vietnamese,
          để chữ không vẽ bằng font hệ thống rồi nhảy bề rộng khi tải lạnh -->
     <link rel="preload" href="/fonts/be-vietnam-pro-400-latin.woff2" as="font" type="font/woff2" crossorigin>

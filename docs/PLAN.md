@@ -1191,6 +1191,15 @@ Nghiệm thu: build 0 cảnh báo; test Core, App, Cli xanh; `dotnet format`, i1
   - [x] (31/12) Website #471, `phien-ban.json` #473, Scoop (scoop-bucket#96), bản kê `github` và `scoop`, `/download/` đều hiện 26.12.3101; thử thật
         từ 26.12.2602 qua modal bắt buộc ĐẠT (run 52867410126)
 
+## Phase TV1 - Trang Tải về theo thiết bị (HD-0290, `PACKAGING.md` 8.2)
+
+- [x] Một nút chính theo máy kèm phiên bản, dung lượng, 3 bước cài; phần còn lại trong `<details>`, neo cũ (`#kiem-tra`, `#cai-bang-lenh`...) tự mở.
+- [x] Trang chủ và `/download/` dùng chung `website/public/thiet-bi.js`; bài thử 30 ca chạy trong `npm run build` nên CI luôn chạy.
+- [x] Thử trình duyệt thật: Windows, Android, máy lạ, tắt JavaScript, khổ 320 và 1280 không tràn ngang; các cổng a11y, theme, redirects, perf đạt.
+- [ ] Gộp, kiểm `files.tsumind.com/download/` trên production.
+
+Điểm 6 đến 9 của mục 8.2 về Android (QR, APK, mở trong Zalo) không áp dụng: chưa có bản điện thoại để tải.
+
 ## Phase chờ bên ngoài (giữ ở TM7b)
 
 - TM7XR: đồng bộ bộ quy ước v10.10.0 khi `tsumind-standards` có tag.

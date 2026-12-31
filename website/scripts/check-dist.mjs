@@ -1,5 +1,5 @@
 // Kiểm tra bản build (ECOSYSTEM_IDENTITY mục 2.2 và 4): mọi trang có title đúng khuôn, og:site_name = TsuMIND, canonical
-// không www, description 120-160 ký tự, không CSS nội tuyến (CSP), script duy nhất là /theme.js nạp chặn trong <head>
+// không www, description 120-160 ký tự, không CSS nội tuyến (CSP), script chỉ có /theme.js (thêm /thiet-bi.js ở trang chủ, /download/) nạp chặn trong <head>
 // trước stylesheet và được CSP cho phép, liên kết mở tab mới có rel đủ,
 // chỉ dùng gạch ngang ngắn trong chữ hiển thị (AGENTS.md mục 7), liên kết nội bộ không gãy; chỉ tiếng Việt (không hreflang, /en/* 301), JSON-LD trang chủ,
 // sitemap đủ trang (PRODUCT_POLICY 5.1); không liên kết, địa chỉ tới GitHub của hệ (PRODUCT_POLICY 3.10 mục 7a, ADR-0036, HD-0220).
@@ -35,10 +35,12 @@ function kiemTra(tep, html) {
   // Script: đúng một thẻ <script src="/theme.js"></script> (không defer/async/module: phải chặn để không nháy màu),
   // nằm trong <head> và trước stylesheet đầu tiên. Script nội tuyến bị CSP chặn im lặng ở production.
   const theScript = [...html.matchAll(/<script(?![^>]*type="application\/ld\+json")[^>]*>/g)].map((m) => m[0]);
-  if (theScript.length !== 1 || theScript[0] !== '<script src="/theme.js">') loi.push(`${ten}: script phải đúng một <script src="/theme.js">: ${theScript.join(' ')}`);
-  const viTriScript = html.indexOf('<script src="/theme.js">');
+  // Trang chủ và Tải về thêm đúng một thiet-bi.js ngay sau đó (PACKAGING.md 8.2, HD-0290).
+  const canScript = ['<script src="/theme.js">', ...(['/index.html', '/download/index.html'].includes(ten) ? ['<script src="/thiet-bi.js" data-co-ban="windows">'] : [])];
+  if (theScript.join('') !== canScript.join('')) loi.push(`${ten}: script phải đúng ${canScript.join(' ')}, đang là ${theScript.join(' ')}`);
+  const viTriScript = html.indexOf(canScript.at(-1));
   const viTriCss = html.search(/<link[^>]*rel="stylesheet"/);
-  if (viTriScript < 0 || viTriScript > html.indexOf('</head>') || (viTriCss >= 0 && viTriScript > viTriCss)) loi.push(`${ten}: theme.js phải nằm trong <head>, trước stylesheet`);
+  if (viTriScript < 0 || viTriScript > html.indexOf('</head>') || (viTriCss >= 0 && viTriScript > viTriCss)) loi.push(`${ten}: script phải nằm trong <head>, trước stylesheet`);
   // Bộ chọn giao diện (phiếu 20261110-05): đúng ba lựa chọn, radiogroup, nằm ở chân trang; mặc định Tối.
   const luaChon = [...html.matchAll(/data-chon-giao-dien="([a-z]+)"/g)].map((m) => m[1]).join(',');
   if (luaChon !== 'light,dark,system') loi.push(`${ten}: bộ chọn giao diện cần đúng light,dark,system: ${luaChon}`);
