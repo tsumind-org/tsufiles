@@ -50,6 +50,7 @@
 - [x] 31/12: **Phase TV1 XONG** (#476): trang Tải về theo thiết bị, đã kiểm trên production.
       CI `main` đỏ ở `5692b244` do test `A_child_that_holds_the_output_ends_with_the_run` chập chờn (tiến trình con mở trước khi gán Job Object), sửa ở #477.
 - [ ] 📅 03/01 đến 07/01/2027: đo lại VirusTotal bản 26.12.3101 (`gh workflow run virustotal-do-lai.yml -f tag=v26.12.3101`), ghi vào `docs/store/antivirus.md` (HD-0322).
+      Còn cờ thì lượt chạy ĐỎ (LO-0122): đỏ không phải workflow hỏng, đọc bảng tóm tắt.
 - [x] 31/12: **Phase TG8d XONG** (#467 và PR `fix/tg8d-scan-con-lai`): số đo ở PLAN TG8d. Đo CLI Windows: `tsft\do8d.ps1 <docx|xlsx> <ra> 'tệp|tệp'`.
       Đã gộp #456, #465, #466. #465 gộp thiếu `--ra-doc-lap` dù sửa `.github/dependabot.yml`; đã rà bù bằng subagent opus: ĐẠT, không hoàn tác.
       Hai vi phạm RQ còn lại (Pillow chưa có bản vá, độ trễ phát hành do #450) có lý do ở THREAT_MODEL 6.1; độ trễ đã gửi phiếu LO-0110 cho bộ quy ước.
