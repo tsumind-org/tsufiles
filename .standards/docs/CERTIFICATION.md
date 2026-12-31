@@ -89,7 +89,7 @@ Trạng thái: `chưa` / `đang soạn` / `đã nộp <ngày>` / `đạt <mức>
    trên `main`; kênh khác: agent bấm chỉ khi miễn phí, sửa lại được và chủ dự án đã ủy quyền cho đúng repo/kênh, hoặc đã xem bản nháp; tuyên bố pháp lý, phí, danh tính, nhãn hiệu/bản quyền ⇒ 👤 bấm.
 6. **Gắn + ghi**: huy hiệu vào README; dòng sổ mục 6; trạng thái vào "Kế hoạch huy hiệu"; lý do từ chối chép nguyên văn + AKB `ISS`.
 
-**Công cụ OpenSSF** (máy agent, ngoài repo): `~/projects/logs/tools/bestpractices/` - `bp.cjs` (`inspect`/`new`/`fill` chạy thử/
+**Công cụ OpenSSF** (máy agent, ngoài repo): `~/.local/share/tsumind/luu-tru-projects-20261224/logs/tools/bestpractices/` - `bp.cjs` (`inspect`/`new`/`fill` chạy thử/
 `fill --submit`), `bp-url.cjs` (sửa URL sau đổi tên); trình duyệt Chromium của Playwright qua WSLg, hồ sơ đăng nhập
 `~/.config/tsumind/bp-profile` (700, chỉ một tiến trình một lúc). Chỉ bộ công cụ OpenSSF này còn dùng Chromium; mọi biểu mẫu khác mở trình duyệt theo
 `STORE_SUBMISSION.md` mục 2, `MUST NOT` dựng thêm cách mở thứ ba. Định dạng `<kenh>.json`:
@@ -127,3 +127,4 @@ Thư mục này không có ở mọi máy (máy `vp` không có). Khi đó dùng
 | `.github` | 17469 | passing (04/12/2026) |
 | `scoop-bucket` | 17475 | passing (04/12/2026) |
 | `tsumind-standards` | 17429 | passing (03/12/2026, `docs/certification/openssf-best-practices.md`) |
+| `tsuguard` | 18734 | passing (26/12/2026) |

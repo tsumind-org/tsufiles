@@ -16,9 +16,9 @@
 - [ADR-0008](adr/0008-du-lieu-tuyet-doi-o-thiet-bi.md) - **dữ liệu tuyệt đối ở thiết bị**: sản phẩm chỉ dùng mạng để kiểm phiên bản/tải gói
   đã ký (E1-E5); không tài khoản, telemetry, báo lỗi qua mạng; cổng `scripts/check-network-egress.sh` + `templates/network-egress.json`.
 - [ADR-0009](adr/0009-thu-tu-nen-tang-website-windows-android.md) - **thứ tự nền tảng tuyệt đối** Website → Windows → Android;
-  Linux/macOS/iOS dừng, chủ dự án ấn định thời gian (Lotus Share: Linux song song).
+  Linux/macOS/iOS dừng, chủ dự án ấn định thời gian (Lotus Share: Linux và iOS song song).
 - [ADR-0010](adr/0010-bo-cuc-projects-va-tang-dieu-huong-agent.md) - bố cục `~/projects` (**mục 3.1-3.4 do ADR-0049 thay**),
-  `.tsu/project.json`, 5 tầng điều hướng agent (L0 máy → L1 workspace → L1b org → L2 repo → L3 module). Chuẩn
+  `.tsu/project.json`, tầng điều hướng agent (L0 máy → L1 workspace → L2 repo → L3 vùng mã; L1b bỏ theo ADR-0061). Chuẩn
   [`PROJECTS_LAYOUT.md`](PROJECTS_LAYOUT.md), kế hoạch chuyển [`PROJECTS_MIGRATION.md`](PROJECTS_MIGRATION.md).
 - [ADR-0011](adr/0011-bat-buoc-nguoi-duyet-tren-main-moi-repo.md) - **bắt buộc 1 người duyệt trên nhánh mặc định MỌI repo** (0 bypass,
   bỏ duyệt cũ khi push mới, người duyệt khác người push cuối); Dependabot gom vào PR của máy; bảo mật chi phí 0 (không mua Secret Protection).
@@ -90,6 +90,12 @@
 - [ADR-0055](adr/0055-mot-repo-mot-may-co-phien-ghi.md) - **mỗi repo một lúc chỉ một máy có phiên ghi**, kiểm bản cũ bằng `kiem-mot-may.py` trước khi sửa
 - [ADR-0056](adr/0056-chan-dung-khi-bi-can-thiep.md) - **chặn dùng khi app bị can thiệp**: ĐỀ XUẤT, chờ chủ dự án chọn phương án
 - [ADR-0057](adr/0057-o-ban-do-tu-may-chu-rieng.md) - **ngoại lệ "ô bản đồ từ máy chủ riêng của hệ"**: La bàn tải bản đồ, máy chủ không lưu nhật ký; khối `map_tiles`, `v13.161.0`
+- [ADR-0059](adr/0059-kenh-phieu-chung-cho-moi-may.md) - **kênh phiếu chung cho mọi máy** trên Issues của repo riêng tư, công cụ `tsu-kenh`, `v13.168.0`
+- [ADR-0060](adr/0060-kho-khoa-ma-hoa-tren-onedrive.md) - **kho khoá ký, token, cấu hình mã hoá trên OneDrive**, agent tự cất và tự dùng qua `tsu-kho`, `v13.174.0`
+- [ADR-0062](adr/0062-khong-chu-dong-gui-ho-so-va-quyen-so-huu.md) - **không chủ động gửi hồ sơ cho cơ quan nhà nước**; nội dung, bản quyền thuộc TsuMIND (repo UBND: UBND xã Núi Cấm), `v13.177.0`
+- [ADR-0063](adr/0063-ten-environment-va-tach-buoc-ky.md) - **một bộ tên GitHub Environment** (`release` để ký, `production` để triển khai), tách job dựng khỏi job ký, `v13.178.0`
+- [ADR-0064](adr/0064-may-chay-ci-du-phong.md) - **máy chạy CI dự phòng** cho repo Private khi hết phút GitHub Actions; quyền agent tự khắc phục khi vướng giới hạn và điều không được làm, `v13.179.0`
+- [ADR-0061](adr/0061-claude-md-di-cung-repo-bo-tang-owner.md) - **`CLAUDE.md` đi cùng repo**, nhập `AGENTS.md`; bỏ tầng owner; cổng 5w, `v13.175.0`
 - [ADR-0058](adr/0058-agent-chi-dung-token-tu-kho.md) - **agent chỉ dùng token lấy từ kho Bitwarden**, ngoại lệ là danh sách đóng, cổng 5v, `v13.163.0`
 - Các ADR khác: [`adr/`](adr/) (0001-0007, 0013-0017).
 
@@ -224,9 +230,13 @@
 | `templates/gitignore/` | Bản `.gitignore` chuẩn theo nền tảng |
 | `templates/logs/` | Mẫu `STATE.md`, `LOCKS.md`, `handover/` |
 | `templates/AGENTS.downstream.md` | Mẫu `AGENTS.md` cho repo con |
+| `templates/CLAUDE.downstream.md` | Mẫu `CLAUDE.md` cho repo con: nhập `AGENTS.md`, mục nén ngữ cảnh (ADR-0061) |
+| `templates/trang-tai-ve/` | Trang Tải về hiện đúng nút cho máy đang mở: hàm nhận diện, CSS, HTML mẫu, bài thử (`PACKAGING.md` mục 8.2) |
 | `scripts/sync-standards.sh` | Đồng bộ quy ước xuống repo con |
 | `scripts/check-standards.sh` | Cổng kiểm quy ước |
+| `scripts/kho/` | `tsu-kho`: kho khoá ký, token, cấu hình mã hoá trên OneDrive (ADR-0060); cài, dùng, khôi phục ở `README.md` |
 | `scripts/sao-luu/` | Sao lưu máy agent lớp 1: mirror GitHub + timer systemd (ADR-0034 mục 3.5); `sao-luu-khoa-ky.sh`: sao lưu mã hoá khoá ký của máy (KN-0079) |
+| `scripts/trinh-duyet-nop/` | `tsb`: agent điều khiển Edge ở hồ sơ riêng để nộp duyệt, có rào chắn (`STORE_SUBMISSION.md` mục 2); cài, dùng ở `README.md` |
 | `scripts/build-tokens.mjs` | Sinh `tokens.css` từ JSON |
 | `scripts/check-contrast.mjs` | Cổng canh tương phản WCAG |
 | `proposals/` | Đề xuất đẩy ngược từ repo con |

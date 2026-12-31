@@ -43,7 +43,7 @@
 | Không packer/obfuscator/PyInstaller `--onefile`; bộ cài không tải thêm mã không ký | |
 | Kênh: GitHub Releases · winget · Scoop · Homebrew · APT/RPM `pkg.tsumind.com` · Microsoft Store · Google Play · Flathub | |
 
-## D. Hồ sơ nền tảng (STORE_SUBMISSION - agent điền, 👤 đăng nhập + bấm gửi)
+## D. Hồ sơ nền tảng (STORE_SUBMISSION - agent điền và gửi theo mục 3.2, 👤 đăng nhập)
 
 | Nền tảng | Tệp hồ sơ | Ngày nộp | Mã hồ sơ / link | Trạng thái | Lý do từ chối (nguyên văn) |
 | --- | --- | --- | --- | --- | --- |

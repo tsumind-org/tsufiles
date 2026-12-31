@@ -8,7 +8,8 @@ kể từ lúc GỘP vào nhánh mặc định:
   - người dùng thấy (feat, fix, perf, security, revert, nâng phụ thuộc chạy cùng sản phẩm): trần NGAY_TRE ngày (mặc định 7);
   - vá bảo mật (loại `security`/`sec`; có mã CVE/GHSA/RUSTSEC ở bất kỳ đâu trong thông điệp, dù loại commit là gì; hoặc `fix`/phụ thuộc có chữ
     "bảo mật", "lỗ hổng", "security" ở dòng đầu): trần GIO_TRE_BM giờ (mặc định 24).
-Bỏ qua phạm vi không nằm trong tệp cài (NGOAI). Commit không theo khuôn được đếm và in ra, không bỏ qua im lặng.
+Bỏ qua phạm vi không nằm trong tệp cài (NGOAI). Commit sắp làm quá trần thì đọc thêm danh sách tệp: MỌI tệp đều ngoài sản phẩm (TEP_NGOAI) thì
+không tính và in số commit đã bỏ; không đọc được, danh sách rỗng hoặc có thể bị cắt trang thì vẫn tính (LO-0110). Commit không theo khuôn được đếm và in ra, không bỏ qua im lặng.
 Repo mà Release không có tệp cài (thư viện, bộ quy ước): không áp dụng.
 Đóng băng: app-integrity.json có "release_freeze": {"reason": "<từ 15 ký tự>", "until": "YYYY-MM-DD"}, hạn không quá 90 ngày.
 
@@ -28,6 +29,10 @@ import urllib.parse
 NGOAI = re.compile(r"^(ci|cd|deploy|ios|macos|apple|docs?|readme|tests?|e2e|lint|build|dev|deps-dev|handover|bg|state|plan|standards|quy-uoc"
                    r"|website|site|scripts?|tools?|release|packaging|brand)$")
 NGOAI_BM = re.compile(r"^(ci|docs?|tests?|e2e|deps-dev|handover|state|plan|bg|website|site)$")  # có mã lỗ hổng vẫn không chạm tệp cài
+# Workflow và action không được miễn: bộ công cụ build ghim ở đó đi vào tệp cài (nâng Flutter vá CVE chỉ sửa release.yml).
+TEP_NGOAI = re.compile(r"(logs|docs|\.github(?!/(workflows|actions)/)|\.standards|tests)/.|(\.tsuguard\.toml|allowlist-[\w.-]+\.txt)\Z")  # tính từ gốc repo
+TEP_TOI_DA = 300  # GitHub trả tối đa 300 tệp mỗi trang: đủ 300 thì coi như bị cắt
+DOC_TOI_DA = 40  # số commit được đọc danh sách tệp, phần còn lại vẫn tính
 TEP_CAI = re.compile(r"\.(exe|msi|msix|msixbundle|appx|apk|aab|deb|rpm|appimage|flatpak|snap|dmg|pkg|zip|tar\.gz)$", re.I)
 KHUON = re.compile(r"^([a-z]+) ?(?:\(([^)]*)\))?!?:", re.I)
 MA_LO = re.compile(r"CVE-\d|GHSA-\w|RUSTSEC-\d", re.I)
@@ -91,6 +96,19 @@ def phan_loai(m):
     bm = bm and loai not in ("docs", "ci", "test") and not NGOAI_BM.match(pv)
     thay = loai in ("feat", "fix", "perf", "security", "revert") and not NGOAI.match(pv) or loai in ("chore", "build") and la_deps
     return thay or bm, bm, loai not in LOAI_BIET
+
+
+def ngoai_san_pham(repo, sha):
+    """True khi chắc chắn mọi tệp của commit nằm ngoài sản phẩm; không chắc thì False (vẫn tính)."""
+    try:
+        d = doc("repos/%s/commits/%s" % (repo, sha))
+    except ChuaRo:
+        return False
+    tep = d.get("files") if isinstance(d, dict) else None
+    if not isinstance(tep, list) or not 0 < len(tep) < TEP_TOI_DA or not all(isinstance(f, dict) for f in tep):
+        return False
+    ten = [f.get("filename") for f in tep] + [f["previous_filename"] for f in tep if "previous_filename" in f]  # tệp dời khỏi mã sản phẩm vẫn tính
+    return all(isinstance(t, str) and TEP_NGOAI.match(t) for t in ten)
 
 
 def luc_gop(cs):
@@ -174,16 +192,18 @@ def kiem(repo, bay, ngay_tre, gio_bm):
     if len(cs) < tong:
         raise ChuaRo("mới đọc được %d/%d commit sau %s" % (len(cs), tong, the))
     luc = luc_gop(cs) if cs else {}
-    thay, bm, la = [], [], 0
+    tinh, muc, la = [], {}, 0
     for c in cs:
         m = c["commit"]["message"]
         t, b, khong_khuon = phan_loai(m)
-        muc = (luc[c["sha"]], c["sha"][:9] + " " + re.sub(r"[\x00-\x1f\x7f]", " ", m.split("\n", 1)[0])[:100])
+        muc[c["sha"]] = (luc[c["sha"]], c["sha"][:9] + " " + re.sub(r"[\x00-\x1f\x7f]", " ", m.split("\n", 1)[0])[:100])
         la += khong_khuon
-        if t:
-            thay.append(muc)
-        if b:
-            bm.append(muc)
+        if t or b:
+            tinh.append((c["sha"], t, b))
+    qua = sorted({(luc[s], s) for s, t, b in tinh if t and bay - luc[s] > ngay_tre * 86400 or b and bay - luc[s] > gio_bm * 3600})
+    bo = {s for _, s in qua[:DOC_TOI_DA] if ngoai_san_pham(repo, s)}
+    thay = [muc[s] for s, t, _ in tinh if t and s not in bo]
+    bm = [muc[s] for s, _, b in tinh if b and s not in bo]
     loi = []
     if thay and bay - min(thay)[0] > ngay_tre * 86400:
         loi.append("%d thay đổi người dùng thấy chưa phát hành, cũ nhất %d ngày (trần %d): %s"
@@ -193,6 +213,7 @@ def kiem(repo, bay, ngay_tre, gio_bm):
                    % (len(bm), (bay - min(bm)[0]) // 3600, gio_bm, min(bm)[1]))
     them = "; %d commit không theo khuôn, tự xem" % la if la else ""
     them += "; thẻ %s không nằm trên nhánh mặc định, có thể đếm thừa" % the if sau else ""
+    them += "; bỏ %d commit chỉ chạm tệp ngoài sản phẩm" % len(bo) if bo else ""
     if not loi:
         return 0, goc + "ĐẠT - sau %s%s có %d commit, %d người dùng thấy%s" % (the, loai, tong, len(thay), them)
     bang, sai = dong_bang(repo, br, bay)

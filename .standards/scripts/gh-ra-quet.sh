@@ -46,7 +46,12 @@ THU_MUC="$(cd "$THU_MUC" 2>/dev/null && pwd)" || { echo "--thu-muc không tồn 
 [ "$GHI" = 1 ] && [ "$SAU" = 0 ] && { echo "--ghi-nhat-ky chỉ dùng cùng --sau (nhật ký ghi lần rà SÂU)"; exit 1; }
 command -v gh >/dev/null || { echo "Thiếu 'gh' (https://cli.github.com)"; exit 1; }
 command -v jq >/dev/null || { echo "Thiếu 'jq'"; exit 1; }
-gh auth status >/dev/null 2>&1 || { echo "Chưa đăng nhập: chạy 'gh auth login'"; exit 1; }
+if ! gh auth status >/dev/null 2>&1; then
+  if command -v curl >/dev/null && ! curl -sS -o /dev/null --max-time 10 https://api.github.com 2>/dev/null; then
+    echo "Không nối được GitHub (mất mạng), chưa phải hết đăng nhập: thử lại khi có mạng."; exit 3
+  fi
+  echo "Chưa đăng nhập: chạy 'gh auth login'"; exit 1
+fi
 
 [ -n "$R" ] || R="$(cd "$THU_MUC" 2>/dev/null && gh repo view --json nameWithOwner --jq .nameWithOwner 2>/dev/null)"
 case "$R" in

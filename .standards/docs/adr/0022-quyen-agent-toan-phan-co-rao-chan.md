@@ -10,7 +10,7 @@
 - **Thay**: ADR-0020 mục 3 ("khoá ký nằm sau Environment có người duyệt"), ADR-0003 tầng 0 ("required reviewer là chủ dự án" cho repo có
   dữ liệu cá nhân production - nay là người duyệt Environment, agent duyệt hộ qua công cụ của mục 2.2).
 - **Giữ nguyên**: ADR-0011 (mọi PR vào nhánh mặc định cần một lượt Approve), ADR-0020 (làn C, tài khoản ngoài máy thoát 4), Zero Secret
-  Exposure (12.1), D-06 (agent KHÔNG chạm khoá riêng, không tạo/xoay khoá ký phát hành, không minisign khoá ngoại tuyến), ADR-0005.
+  Exposure (12.1), D-06 (agent KHÔNG chạm khoá riêng, không tạo/xoay khoá ký phát hành, không minisign khoá ngoại tuyến; từ 27/12/2026 phần tạo và dùng khoá đổi theo [ADR-0060](0060-kho-khoa-ma-hoa-tren-onedrive.md)), ADR-0005.
 - **Liên quan**: `templates/claude-permissions.json`, `scripts/agent-hooks/ap-mau-quyen.py`, `scripts/agent-hooks/duyet-moi-truong.py`,
   `scripts/agent-hooks/duyet-pr.py`, `AGENT_PROTOCOL.md` 6.3.1, `templates/lien-tuc-khoa/README.md`, phiếu `HD-0015`/`HD-0016`/`HD-0017`.
 

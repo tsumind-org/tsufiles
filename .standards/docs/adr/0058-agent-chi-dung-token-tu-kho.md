@@ -1,8 +1,9 @@
 # ADR-0058: Agent chỉ dùng token lấy từ kho Bitwarden, ngoại lệ là danh sách đóng
 
 - **Trạng thái**: CHẤP NHẬN, áp dụng theo bước - phiên điều phối chọn phương án theo uỷ quyền làm liền mạch của chủ dự án (phiếu `HD-0286`), bộ quy ước `v13.163.0`.
-  Mục 5 còn hai điểm **chờ chủ dự án quyết**
+  Mục 5: chủ dự án quyết ngày 26/12/2026 (`v13.165.0`)
 - **Ngày**: 26/12/2026
+- **Thay một phần bởi**: [ADR-0060](0060-kho-khoa-ma-hoa-tren-onedrive.md) (27/12/2026): thêm kho mã hoá trên OneDrive cho khoá ký và làm nguồn dự phòng của token (mục 2 điểm 1, 5; mục 3 dòng 2)
 - **Thay**: [ADR-0007](0007-kho-bi-mat-cli-may-agent.md) mục 3 điểm 8, câu "Tệp `.env` cũ giữ nguyên tới lần xoay kế tiếp". Phần còn lại của ADR-0007 giữ nguyên
 - **Liên quan**: ADR-0003 (tầng token), ADR-0031 (token gốc), ADR-0052 (ba máy), ADR-0053 (lọc IP), `SECURITY_BASELINE.md` mục 12.6, 12.7
 
@@ -27,7 +28,7 @@ Mỗi tệp còn là một chỗ lộ, không thu hồi tập trung được và
 | --- | --- | --- |
 | 1 | Access token của machine account (`bws-*.env`) | Là chìa mở kho |
 | 2 | Khoá ký phát hành và mật khẩu của nó (updater, keystore, ký mã, GPG kho gói) | ADR-0007 mục 3 điểm 5 cấm đưa lên kho mà agent đọc được |
-| 3 | Khoá riêng của bản sao lưu, khoá ký cấu hình của app, passphrase của chúng | Như dòng 2, tới khi có quyết định ở mục 5 |
+| 3 | Khoá riêng của bản sao lưu, khoá ký cấu hình của app, passphrase của chúng | Như dòng 2; bản khôi phục theo mục 5 |
 | 4 | Secret của CI, Worker, Render, Vercel | Ở kho của nền tảng, ưu tiên OIDC; máy agent không đọc lại |
 | 5 | Phiên do công cụ tự quản (`gh`, Supabase CLI) | Công cụ tự giữ; `gh` chỉ dùng qua `GH_TOKEN=$(gh auth token --user ...)` |
 | 6 | Dự án của khách | Kho riêng của khách (ADR-0007 mục 3 điểm 9) |
@@ -41,11 +42,13 @@ Mỗi tệp còn là một chỗ lộ, không thu hồi tập trung được và
 4. **Hook** chặn nạp tệp token: làm sau khi các repo đã chuyển, cảnh báo trước rồi mới chặn. Bật sớm sẽ làm hỏng đường triển khai đang chạy.
 5. Mỗi máy một access token riêng: đã có ở ADR-0052 mục 2 điểm 2.
 
-## 5. Chờ chủ dự án quyết
+## 5. Kho của người là Bitwarden (chủ dự án 26/12/2026)
 
-1. **Bản khôi phục** của khoá ký, khoá sao lưu và passphrase có được để trong kho **cá nhân** của chủ dự án (Bitwarden Password Manager) không. Đề xuất: được, ở dạng tệp đã mã hoá
-   `age`; vẫn cấm đưa vào Secrets Manager. Tới khi quyết, ADR-0007 mục 3 điểm 5, 6 giữ nguyên.
-2. **Kho của người** là một nơi duy nhất: KeePassXC (hiện tại, ADR-0007 mục 3 điểm 6) hay Bitwarden Password Manager.
+1. Kho mật khẩu chính của chủ dự án là **Bitwarden Password Manager** (kho cá nhân, tách khỏi Secrets Manager). Thay ADR-0007 mục 3 điểm 6; KeePassXC thôi là kho chính.
+2. **Mật khẩu chính Bitwarden và mã khôi phục 2FA** `MUST` có bản giấy ngoài Bitwarden: để trong chính kho đó thì mất kho là không lấy lại được.
+3. **Khoá giải mã bản sao lưu** (`sao-luu-ngoai-may.key`) cất ở kho cá nhân, thêm một bản giấy. Tệp `.age` cất ở **nơi khác** (máy khác của hệ), `MUST NOT` cùng để trong Bitwarden: ai mở được
+   kho đó sẽ có toàn bộ khoá.
+4. **Khoá ký, khoá sao lưu và passphrase của chúng** khôi phục từ tệp `.age`, không chép rời vào Bitwarden. Chúng và khoá giải mã vẫn `MUST NOT` lên Secrets Manager. Agent vẫn không dùng `bw`, không giữ mật khẩu chính, không mở kho cá nhân.
 
 ## 6. Hệ quả
 

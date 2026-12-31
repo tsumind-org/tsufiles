@@ -1,8 +1,11 @@
 {
-  // Triển khai: npx wrangler deploy (đăng nhập OAuth). Một Worker cho mỗi tên miền.
+  // Một Worker cho mỗi tên miền. Triển khai trong thư mục này, KHÔNG wrangler login:
+  //   tsu-kv --tai-khoan may-agent-ghi chay cloudflare-tsumind-workers -- npx wrangler deploy
   "name": "tsudev-mta-sts",
+  "account_id": "9541f44e84433a32b013ec31bae14848",
   "main": "worker.js",
   "compatibility_date": "2026-11-01",
   "workers_dev": false,
+  "preview_urls": false,
   "routes": [{ "pattern": "mta-sts.tsudev.com", "custom_domain": true }]
 }

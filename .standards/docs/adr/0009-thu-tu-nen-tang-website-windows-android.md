@@ -29,7 +29,7 @@ mọi dự án đang có định hướng macOS/iOS **dừng ngay** để tiết
 | Công cụ dòng lệnh | Website (hoặc trang trong website hệ) → Windows | Bản Linux theo mục 2.4 |
 | Thư viện nội bộ, hạ tầng, kho gói | Không áp dụng | - |
 
-Ngoại lệ đã duyệt: **Lotus Share** (`tsumind-org/lotus-share`) làm **Linux song song** với Windows/Android; **TsuScan** là sản phẩm **chỉ Android**,
+Ngoại lệ đã duyệt: **Lotus Share** (`tsumind-org/lotus-share`) làm **Linux song song** với Windows/Android, và **iOS song song** từ 27/12/2026 (phiếu `HD-0289`); **TsuScan** là sản phẩm **chỉ Android**,
 bỏ hẳn Windows (mục 4). Ngoại lệ khác ⇒ chủ dự án quyết, ghi vào mục 4 của ADR này (sửa ADR, không ghi riêng ở repo).
 
 **Sản phẩm chỉ điện thoại** (từ `v13.93.0`, phiếu `XD-0064`): sản phẩm có luồng cốt lõi chỉ làm được trên điện thoại (camera, cảm biến,
@@ -89,7 +89,7 @@ cổng (trừ khi chủ dự án ấn định khác ở mục 4).
 
 ### 2.4. Linux, macOS, iOS: dừng ngay, chủ dự án ấn định thời gian
 
-1. Từ 02/12/2026 mọi repo (trừ Lotus Share với Linux) `MUST`: dừng dựng, ký, công chứng, kiểm thử, phát hành bản macOS/iOS/Linux; **gỡ
+1. Từ 02/12/2026 mọi repo (trừ Lotus Share với Linux, và với iOS từ 27/12/2026) `MUST`: dừng dựng, ký, công chứng, kiểm thử, phát hành bản macOS/iOS/Linux; **gỡ
    hoặc tắt** job CI macOS/iOS/Linux-đóng-gói (runner `macos-*` tính phút ×10). Job Linux chỉ dùng để chạy test/lint (runner mặc định của
    CI) KHÔNG phải nền tảng - giữ.
 2. **Không gỡ** bản đã phát hành, không xoá Release/gói trong kho APT/RPM/Homebrew; bản kê phiên bản đặt `paused: true` cho nền tảng đó
@@ -102,7 +102,8 @@ cổng (trừ khi chủ dự án ấn định khác ở mục 4).
    biểu tượng, modal, ghi chú, câu hỏi thường gặp hay nút tải của Linux/macOS/iOS đã dừng - kể cả dòng "Tạm dừng phát triển", "Sắp có",
    "Coming soon". Lý do: giao diện gọn, sạch, không nhắc tới thứ người dùng không dùng được. Chi tiết và cổng `check-nen-tang-dung.py`:
    `PRODUCT_POLICY.md` mục 5.1 điểm 4a. Giữ nguyên: bản kê `paused: true` (dữ liệu máy đọc, không phải giao diện), Release/gói cũ,
-   nhật ký phiên bản đã viết (lịch sử). Lotus Share làm Linux song song nên Linux của Lotus Share là nền tảng đang phát triển.
+   nhật ký phiên bản đã viết (lịch sử). Lotus Share làm Linux song song nên Linux của Lotus Share là nền tảng đang phát triển;
+   iOS của Lotus Share chỉ hiện khi người dùng đã tải được qua TestFlight hoặc App Store.
 3. Giữ **khả năng chuyển**: lõi không phụ thuộc nền tảng, định danh (`com.tsumind.<x>`, bundle id) chốt sẵn; mã `ios/`, `macos/`, `linux/`
    đã có `MAY` giữ trong repo nhưng không dựng.
 4. Khi tới lúc cần (Windows + Android đã đạt cổng, hoặc người dùng thật đề nghị) ⇒ agent **dừng và hỏi chủ dự án** (`AskUserQuestion`)
@@ -130,7 +131,8 @@ repo (`cargo clean` là mất, agent sửa repo là sửa luôn mã đang canh n
 
 - `scripts/check-standards.sh` (repo sản phẩm) mục 5f: workflow có `runs-on: macos-*` hoặc job tên/đích `ios`/`macos`/`apple` ⇒ TRƯỢT,
   trừ khi `docs/ARCHITECTURE.md` có dòng `Lịch nền tảng (ADR-0009): <nền tảng> từ <ngày>` và ngày đó đã tới. Linux đóng gói (`.deb`,
-  `.rpm`, `AppImage`, Flatpak) cảnh báo, Lotus Share được miễn.
+  `.rpm`, `AppImage`, Flatpak) cảnh báo, Lotus Share được miễn. iOS của Lotus Share không miễn sẵn trong cổng: repo khai dòng
+  `Lịch nền tảng (ADR-0009): iOS từ 27/12/2026`.
 - `check-standards.sh` mục 5j: kiến trúc phụ chỉ chạy tay (mục 2.2.1).
 - Phiếu con UT1 ở mọi repo trên máy; phiên điều phối theo dõi ở `logs/UT1_TRACKER.md`.
 
@@ -146,6 +148,7 @@ repo (`cargo clean` là mất, agent sửa repo là sửa luôn mã đang canh n
 | Sản phẩm | Nền tảng | Từ ngày | Ghi chú |
 | --- | --- | --- | --- |
 | Lotus Share | Linux | 02/12/2026 (song song) | Ngoại lệ trong yêu cầu gốc |
+| Lotus Share | iOS | 27/12/2026 (song song) | Chủ dự án chốt 27/12/2026, phiếu `HD-0289`. Chạy trên iPhone 8 trở lên. Dựng và thử trên máy của chủ dự án trước, đăng ký Apple Developer rồi mới phát hành qua TestFlight, App Store. Không phát tệp `.ipa` cho người khác (`APPLE_CICD.md` R6). macOS vẫn dừng |
 | TsuScan | **Chỉ Android** (bỏ Windows) | 14/12/2026 (chủ dự án quyết, phiếu `XD-0064`; thay dòng "chỉ bản thử nghiệm" 09/12/2026, `XD-0043`) | Sản phẩm chỉ điện thoại: bản ổn định Android + Google Play không chờ Windows. Luồng cốt lõi là camera điện thoại. ADR repo `tsuscan` `docs/adr/0017-chi-android-dung-windows.md`, `app-integrity.json` `platforms: ["android"]` |
 | TsuFiles | Linux | **DỪNG** (chủ dự án chốt 02/12/2026, thay MAC0 26/11) | Tắt dựng Linux trong `portable.yml`; giữ bản 2.4.x đã phát hành, bản kê `paused: true` |
 | TsuFiles | macOS | **DỪNG - chưa ấn định** (chủ dự án chốt 02/12/2026, bỏ mốc "quý 1/2027" của ADR-0005 repo tsufiles) | Giữ bản 2.4.1 đã phát hành, bản kê `paused`; website ghi "tạm dừng phát triển" |

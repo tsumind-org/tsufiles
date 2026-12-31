@@ -1,6 +1,6 @@
 # ~/projects - bản đồ workspace (L1, PROJECTS_LAYOUT.md mục 6)
 
-> Tệp này đặt ở `~/projects/AGENTS.md`; `~/projects/CLAUDE.md` chỉ chứa `@AGENTS.md`. Tối đa 40 dòng, không quy tắc kỹ thuật chi tiết.
+> Tệp này đặt ở `~/projects/CLAUDE.md`, ghi thẳng nội dung, không nhập tệp khác (ADR-0061). Tối đa 40 dòng, chỉ là bản đồ: worktree ở `~/worktrees` không nhận tệp này.
 
 - Bố cục (`MUST`, ADR-0049): `~/projects/<owner>/<repo>`, trùng từng ký tự với `owner/repo` trên GitHub. Một thư mục = một repo git.
 - Owner của TsuMIND: `tsumind-org`, `TsuGameLabs`, `TsuTmyLINK`. Owner khác: hệ khách hàng, dự án cá nhân, mã bên thứ ba; tài khoản và token tách riêng.
@@ -11,4 +11,4 @@
   Log/trạng thái: `~/.local/state/tsumind/`. Bí mật: token nền tảng lấy qua `tsu-kv` (ADR-0058), ngoại lệ ở `~/.config/tsumind/` - không bao giờ trong `~/projects`.
 - Dự án mới: tạo repo trên GitHub trước, rồi clone. Không `git init` ở đây.
 - Đổi tên/dời: chỉ bằng `scripts/projects-move.py`, không `mv` tay. Xoá: theo `PROJECTS_LAYOUT.md` mục 7.5, không chắc thì hỏi chủ dự án.
-- Trước khi sửa một dự án: đọc `AGENTS.md` của owner rồi của repo.
+- Trước khi sửa một dự án: đọc `AGENTS.md` của repo đó.

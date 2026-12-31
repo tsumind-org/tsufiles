@@ -1,7 +1,7 @@
 {
   "$schema": "./product.schema.json",
   "id": "tmylink",
-  "name": "Tsu Tmy LINK",
+  "name": "Tmy LINK",
   "repo": "TsuTmyLINK/tsutmylink",
   "seed": {
     "hex": "#1F6FEB",

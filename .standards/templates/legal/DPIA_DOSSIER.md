@@ -1,17 +1,18 @@
 # Mẫu hồ sơ đánh giá tác động xử lý dữ liệu cá nhân (Bộ Công an)
 
 > Mẫu **khung nội dung**, không thay biểu mẫu chính thức. Biểu mẫu thật: **Mẫu số 10** (báo cáo đánh giá tác động xử lý DLCN),
-> **Mẫu số 09** (chuyển xuyên biên giới), **Mẫu số 02a/02b** (thông báo gửi hồ sơ) tại Phụ lục NĐ 356/2025/NĐ-CP. Tải bản gốc ở
+> **Mẫu số 09** (chuyển xuyên biên giới), **Mẫu số 02a/02b** và **01a/01b** (thông báo gửi hai loại hồ sơ đó) tại Phụ lục NĐ 356/2025/NĐ-CP. Tải bản gốc ở
 > Cổng thông tin quốc gia về bảo vệ DLCN hoặc `vbpl.vn`; `MUST` dùng đúng biểu mẫu đó khi nộp.
-> Căn cứ: Luật 91/2025/QH15 Điều 21, 22 (và 20 cho xuyên biên giới); NĐ 356/2025 Điều 18, 19, 20.
+> Căn cứ: Luật 91/2025/QH15 Điều 21, 22 (và 20 cho xuyên biên giới); NĐ 356/2025 Điều 18, 19, 20, sửa bởi NĐ 392/2026 Điều 43, 44, 45 (từ 15/11/2026).
 > **[OWNER] quyết định có nộp hay không** theo `docs/LEGAL_COMPLIANCE.md` mục 5; tệp này luôn giữ riêng tư, không đăng công khai.
 
 ## Phần A. Hồ sơ đánh giá tác động xử lý DLCN (NĐ 356 Điều 19)
 
 Hồ sơ gồm: (a) Báo cáo Mẫu 10; (b) bản sao hợp đồng/thoả thuận xử lý dữ liệu với nhà cung cấp; (c) chính sách, quy trình, biểu mẫu
-về bảo vệ DLCN (dùng `PRIVACY_POLICY.md`, `DSR_PROCEDURE.md`, `SECURITY_POLICY.md`). Nộp 01 bản chính (trực tuyến, trực tiếp hoặc
-bưu chính) kèm Mẫu 02a (tổ chức) hoặc 02b (cá nhân) **trong 60 ngày** từ ngày bắt đầu xử lý. Cơ quan trả kết quả trong 15 ngày;
-yêu cầu hoàn thiện trong 30 ngày.
+về bảo vệ DLCN (dùng `PRIVACY_POLICY.md`, `DSR_PROCEDURE.md`, `SECURITY_POLICY.md`). Nộp 01 bản chính (Cổng dịch vụ công
+quốc gia, trực tiếp hoặc bưu chính) về cơ quan chuyên trách thuộc Bộ Công an, kèm Mẫu 02a (tổ chức) hoặc 02b (cá nhân), **trong 60 ngày**
+từ ngày bắt đầu xử lý. Bộ hoặc Công an cấp tỉnh trả kết quả trong **11 ngày làm việc**: đạt, đạt cần bổ sung, không đạt. Chưa đạt thì hoàn thiện
+trong 30 ngày. Hồ sơ `MUST` luôn có sẵn để kiểm tra.
 
 ### 1. Bên kiểm soát và liên hệ (điểm a, b)
 - Bên kiểm soát: [OWNER] · MST [OWNER] · địa chỉ [OWNER] · điện thoại, email [OWNER]
@@ -47,13 +48,15 @@ Biện pháp (mã hoá, phân quyền, nhật ký, sao lưu, ký bản phát hà
 | Nhà cung cấp lộ dữ liệu | [OWNER] | [OWNER] | hợp đồng xử lý dữ liệu, giảm tối thiểu dữ liệu gửi đi |
 
 ### 7. Cập nhật
-Cập nhật **mỗi 06 tháng khi có thay đổi**, và **ngay** khi tổ chức lại/chấm dứt, đổi bên cung cấp dịch vụ bảo vệ DLCN, hoặc đổi
-ngành nghề/dịch vụ liên quan (Luật 91/2025 Điều 22). Chuyển `tsudev.com` sang `tsumind.com` (TM10): cập nhật nếu hạ tầng đổi.
-Cập nhật trên Cổng thông tin quốc gia hoặc tại cơ quan chuyên trách.
+Cập nhật **định kỳ 06 tháng** khi thêm mục đích hoặc đổi các bên, và **trong 10 ngày** khi tổ chức lại/chấm dứt, đổi bên cung cấp dịch vụ bảo vệ DLCN, hoặc đổi
+ngành nghề/dịch vụ liên quan (Luật 91/2025 Điều 22; NĐ 356 Điều 20). Chuyển `tsudev.com` sang `tsumind.com` (TM10): cập nhật nếu hạ tầng đổi.
+Dùng Mẫu 03a/03b, nộp qua Cổng dịch vụ công quốc gia, trực tiếp hoặc bưu chính.
 
 ## Phần B. Hồ sơ đánh giá tác động chuyển DLCN xuyên biên giới (Mẫu 09; NĐ 356 Điều 17, 18)
 
-Chỉ lập nếu dữ liệu cá nhân của người dùng Việt Nam được chuyển, lưu hoặc xử lý ở nước ngoài.
+Chỉ lập nếu dữ liệu cá nhân của người dùng Việt Nam được chuyển, lưu hoặc xử lý ở nước ngoài. Nộp kèm Mẫu 01a/01b trong 60 ngày từ ngày bắt đầu
+chuyển; trả kết quả trong 11 ngày làm việc. Hộ kinh doanh, doanh nghiệp siêu nhỏ chỉ được miễn Phần A khi không
+kinh doanh dịch vụ xử lý dữ liệu, không trực tiếp xử lý dữ liệu nhạy cảm và dưới 100 nghìn chủ thể (NĐ 356 Điều 41); được miễn Phần A cũng **không** được miễn Phần B.
 
 | Mục | Nội dung |
 | --- | --- |
@@ -64,4 +67,4 @@ Chỉ lập nếu dữ liệu cá nhân của người dùng Việt Nam được
 | Đánh giá rủi ro | [OWNER] |
 
 ## Việc [OWNER]
-Quyết định nộp; ký; chọn kênh nộp; theo dõi kết quả 15 ngày; giữ bản lưu. Agent không ký, không nộp.
+Quyết định nộp; ký; chọn kênh nộp; theo dõi kết quả 11 ngày làm việc; giữ bản lưu. Agent không ký, không nộp.

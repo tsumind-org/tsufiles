@@ -3,6 +3,7 @@
 - **Trạng thái**: ĐÃ CHẤP NHẬN - chủ dự án chốt trực tiếp trong phiên máy chính ngày 24/12/2026. Việc dời thư mục thật vẫn qua cổng G1 (mục 4)
 - **Ngày**: 24/12/2026
 - **Thay thế**: [ADR-0010](0010-bo-cuc-projects-va-tang-dieu-huong-agent.md) mục 3.1, 3.2, 3.3, 3.4 và hàng L1b của mục 3.6 (thư mục theo owner GitHub, không theo org tự đặt)
+- **Sửa bởi** [ADR-0061](0061-claude-md-di-cung-repo-bo-tang-owner.md) (28/12/2026): bỏ mục 2 điểm 6 (tầng L1b ở thư mục owner)
 - **Giữ nguyên của ADR-0010**: tệp `.tsu/project.json`, 5 tầng điều hướng agent, dữ liệu ngoài cây dự án theo XDG, nguyên tắc đảo ngược được
 - **Liên quan**: [`PROJECTS_LAYOUT.md`](../PROJECTS_LAYOUT.md) (chuẩn), [`PROJECTS_MIGRATION.md`](../PROJECTS_MIGRATION.md) (kế hoạch dời), [ADR-0048](0048-lam-viec-tren-nhieu-may-va-kenh-phieu-thoi-gian-thuc.md), phiếu `HD-0254`
 

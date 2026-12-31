@@ -108,8 +108,7 @@ ADR-0008: sản phẩm dữ liệu-ở-thiết-bị KHÔNG có tài khoản/đă
 
 ## 7. Tồn đọng đã biết (09/12/2026)
 
-- `render.env`: Render API key phủ CẢ tài khoản, Render không có token phạm vi hẹp ⇒ coi như nhóm điều phối; chủ dự án chuyển vào kho
-  project `tsumind-dieu-phoi`.
+- `render.env`: đã vào kho 26/12/2026 (bó `render-tsumind-tao-token`, mục 8); tệp cũ xoá theo ADR-0058 sau khi script chạy qua kho.
 - Nhiều token còn ở tệp `.env` máy, chưa vào kho ⇒ chuyển theo `scripts/kv/README.md` (`tsu-kv tao-tep-nhap`).
 - Bó `cloudflare-tsumind-dns` đang ở project `tsumind-ghi` với ghi chú `han=2026-02-01` (sai) ⇒ chủ dự án sửa ghi chú + sổ hạn và chuyển sang
   `tsumind-dieu-phoi` theo mục 5.
@@ -127,7 +126,8 @@ mọi việc còn lại. Mẫu tạo token con không lộ giá trị: `scripts/
 | Cloudflare | Account API token, đúng một quyền `Account API Tokens: Edit` | `cloudflare-tsumind-tao-token` | Có, hạn 16/01/2027 (đọc từ Cloudflare 24/12/2026) |
 | GitHub | Fine-grained PAT, Resource owner `tsumind-org`, mọi repo; Secrets, Environments, Variables: Read and write (Administration CHỈ thêm khi cần ruleset/cài đặt repo) | `github-tsumind-tao-token` | Chưa - 👤 khi cần |
 | Vercel | Team token phạm vi đúng team TsuMIND (Vercel không có quyền hẹp hơn) | `vercel-tsumind-tao-token` | Chưa - 👤 khi cần |
-| Render | API key (phủ cả tài khoản - Render không có phạm vi hẹp, không đặt được hạn) | `render-tsumind-tao-token` | Chưa - 👤 khi cần |
+| Render | API key (phủ cả tài khoản - Render không có phạm vi hẹp, không đặt được hạn) | `render-tsumind-tao-token` | Có từ 26/12/2026, khoá tạo 23/12/2026; ghi chú ghi 23/03/2027, 👤 sửa thành 25/01/2027 |
+| Neon | API key của tổ chức (tạo khoá con theo project) | `neon-tsumind-tao-token` | Có, hạn nhân tạo 25/01/2027 |
 
 - GitHub fine-grained PAT không tạo được token khác qua API. Nó là token gốc theo nghĩa **quản lý tài nguyên** (secret, Environment,
   ruleset) cho mọi repo, thay cho từng PAT theo việc ở mục 3.1. Thao tác thường ngày vẫn dùng `gh` của tài khoản máy. `Administration`

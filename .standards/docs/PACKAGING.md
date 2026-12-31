@@ -1,4 +1,4 @@
-# PHÂN PHỐI VÀ CÀI ĐẶT BẰNG LỆNH (v1.10.0)
+# PHÂN PHỐI VÀ CÀI ĐẶT BẰNG LỆNH (v1.11.0)
 
 > Mọi app/tool TsuMIND có bản cài cho máy tính `SHOULD` cài được bằng **một lệnh terminal** qua trình quản lý gói
 > chính thống của từng hệ điều hành, với gói do chính TsuMIND đóng gói, ký và kiểm. Tài liệu này quy định kênh,
@@ -241,7 +241,7 @@ hành tệp vào repo `-releases` công khai (mục 3.1).
 
 ## 8. Trình bày trên website
 
-- Trang Tải về của mọi `*.tsumind.com` có phân phối `MUST` có khối **"Cài bằng lệnh"**: tab theo hệ điều hành
+- Trang Tải về của mọi `*.tsumind.com` có phân phối `MUST` có khối **"Cài bằng lệnh"**, nằm trong mục đóng sẵn của trang (mục 8.2): tab theo hệ điều hành
   (Windows: winget / Scoop · Linux: apt / dnf · macOS: brew), mỗi tab một khối mã có nút chép, chọn sẵn tab theo
   `navigator.userAgentData` / `userAgent`.
 - Trang `/apps` của tsumind.com liệt kê lệnh cài của mọi sản phẩm, vân tay khóa GPG và cách kiểm chứng.
@@ -284,6 +284,25 @@ hành tệp vào repo `-releases` công khai (mục 3.1).
 - Gói có `replacedBy` khác `null` **không** hiện lệnh; chỉ hiện gói tên mới (mục 2.2).
 - Cổng kiểm `SHOULD` đỏ khi website khai một hệ điều hành mà danh mục không có kênh lệnh nào cho nó (mẫu: `tsumind`
   `packages/ui/test/installChannels.test.ts`).
+
+### 8.2. Trang Tải về theo thiết bị (`MUST`, từ v1.11.0, phiếu `HD-0290`, chủ dự án 27/12/2026)
+
+Người dùng phổ thông mở trang là thấy ngay nút tải đúng cho máy mình. Áp cho trang Tải về của mọi sản phẩm, trang chủ của sản phẩm và `tsumind.com/apps`.
+
+1. **Một nút chính** cho máy đang mở trang, ghi tên hệ điều hành ("Tải cho Windows"), kèm phiên bản, dung lượng và 2-4 bước cài.
+2. **Phần còn lại nằm trong mục đóng sẵn** (`<details>`): cài bằng lệnh, mọi gói tải, bản di động, mã SHA-256, cách kiểm chữ ký, trợ giúp. `MUST NOT` bỏ phần kiểm chứng.
+   Liên kết trỏ tới nội dung bên trong thì mục đó tự mở.
+3. **Không dùng tên kỹ thuật làm nhãn** ("x64", "universal APK", "AppImage") ở nút và thẻ chọn.
+4. **Nhận diện ngay trong trình duyệt**, không gửi, không lưu. Chip ARM hỏi bằng `getHighEntropyValues(['architecture', 'bitness'])`.
+5. **Không chắc thì không đoán**: không có nút chính, chỉ hiện thẻ chọn máy.
+6. **Máy chưa có bản thì nói thẳng** và nêu các hệ đang có bản. Không nhắc nền tảng đã dừng (`PRODUCT_POLICY.md` mục 5.1 điểm 4a).
+7. **Luôn có lối đổi thiết bị.** Có bản cho điện thoại thì máy tính hiện thêm mã QR mở trang này.
+8. Android: nút chính là APK chạy được trên mọi loại chip; bản nhẹ theo chip là lựa chọn phụ.
+9. Mở trong Zalo, Facebook trên Android: nhắc mở bằng trình duyệt.
+10. **Tắt JavaScript vẫn chọn và tải được.** Trang chủ và trang Tải về dùng chung một hàm nhận diện.
+
+Mẫu dùng ngay, kèm bài thử cho iPad báo là Mac, Windows ARM, Chromebook, Android chế độ máy tính: [`templates/trang-tai-ve/`](../templates/trang-tai-ve/README.md). CI của repo website
+`MUST` chạy `test-thiet-bi.cjs` với tệp của mình.
 
 ## 9. Checklist trước khi công bố một kênh
 

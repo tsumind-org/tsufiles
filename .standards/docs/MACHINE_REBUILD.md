@@ -1,8 +1,8 @@
-# SỔ TAY DỰNG LẠI MÁY CHÍNH SAU MẤT Ổ - agent và chủ dự án TsuMIND (v1.7.0)
+# SỔ TAY DỰNG LẠI MÁY CHÍNH SAU MẤT Ổ - agent và chủ dự án TsuMIND (v1.9.0)
 
 | Mục | Nội dung |
 | --- | --- |
-| **Phiên bản** | 1.7.0 (26/12/2026) |
+| **Phiên bản** | 1.9.0 (30/12/2026) |
 | **Nguồn** | ADR-0042 mục 2.8; lần dựng lại thật 22/12/2026 sau sự cố SSD (LM-078..098, PC-053..060, KN-0069) |
 | **Liên quan** | ADR-0040 (sao lưu LM), `SECURITY_BASELINE.md` 12.1, 12.9, 12.12, 12.13, `AGENT_PROTOCOL.md` 7.2 + 7.4, `PROJECTS_LAYOUT.md` |
 | **Mục tiêu** | RTO <= 4 giờ; không mất nhánh/việc dở nào còn trong snapshot; không lộ bí mật; không xung đột với GitHub |
@@ -87,7 +87,7 @@ Trong lúc vẫn chạy trên ổ cũ/tạm: tối đa 2 phiên agent, không bu
 2. Ghi lại tệp mốc mà script đọc (`trang-thai-hang-ngay/dat-cuoi`, `snapshot-moi-nhat`) theo snapshot mới - mốc cũ làm timer báo trượt nhầm.
 3. Ghi `SAOLUU_DELL.md` (kèm dòng SMART, `chmod 644` trên kênh). Bật `tsumind-saoluu-lm.timer`; bí mật lấy qua `tsu-kv chay saoluu-lm -- ...` (không `bws` trực tiếp).
 4. Đạt khi `trang-thai-sao-luu --ngan` mã 0 và LM thấy `POST /maychinh/snapshots/<id>` trong nhật ký rest-server.
-5. Máy không sao lưu sang LM mà có giữ khoá: 👤 chạy `scripts/sao-luu/sao-luu-khoa-ky.sh --cai-dat` (`SECURITY_BASELINE.md` mục 12.12 điểm 6). Đạt khi `--kiem` mã 0.
+5. Máy không sao lưu sang LM mà có giữ khoá: chạy `scripts/sao-luu/sao-luu-khoa-ky.sh --cai-dat`, rồi 👤 cất khoá giải mã (`SECURITY_BASELINE.md` mục 12.12 điểm 6). Đạt khi `--kiem` mã 0.
 
 ## 8. Gỡ đường vào dựng lúc cứu máy
 
@@ -111,6 +111,9 @@ Kiểm: `Get-Service sshd` = Stopped/Disabled; `Get-NetFirewallRule -Name OpenSS
 - `powershell.exe -Command -` đọc từ stdin: khối nhiều dòng (`foreach`, `function`) cần dòng trống ở cuối, thiếu thì khối bị bỏ qua mà không báo lỗi. Script nhiều dấu
   nháy thì đưa qua stdin hoặc tệp; tệp `.ps1` có tiếng Việt lưu UTF-8 có BOM và đặt `[Console]::OutputEncoding=[Text.Encoding]::UTF8`.
 - Gọi lệnh Windows khi đang đứng ở `/mnt/c` để tránh cảnh báo đường dẫn UNC. Lỗi `UtilAcceptVsock ... accept4 failed 110` là lỗi tạm: chạy lại một lần với `timeout`.
+- Lệnh `!` của Claude Code không có terminal nên `sudo` không hỏi được mật khẩu. Máy Linux có màn hình: 👤 tạo tệp chạy được `~/bin/askpass-zenity` chứa `exec zenity --password`,
+  rồi gõ `! SUDO_ASKPASS=~/bin/askpass-zenity sudo -A <lệnh>`; mật khẩu đi thẳng từ hộp thoại sang `sudo`. Không có màn hình thì 👤 mở terminal riêng.
+- Công cụ gọi `gh` theo lịch phải tách "mất mạng" khỏi "hết đăng nhập" (thử nối `api.github.com`) trước khi khuyên `gh auth login` (LM-127).
 
 ## 10. Cứu hộ máy không boot được: PXE từ LM qua cáp trực tiếp (trước bước 1)
 
@@ -155,6 +158,16 @@ Chỉ dùng để **đọc** ổ và chẩn đoán; phiên có người trên LM
 7. VHDX mới tạo KHÔNG sparse: giữ nguyên, chỉ xét `--set-sparse` theo ADR-0039 (khi đã có bản sao đầy đủ ở máy khác).
 
 ## 15. Kênh phiếu: tranh số và đánh thức
+
+**Từ `v13.168.0` mọi máy dùng `tsu-kenh`** ([ADR-0059](adr/0059-kenh-phieu-chung-cho-moi-may.md)). Cài trên máy mới, từ thư mục bộ quy ước:
+
+```bash
+git config --global tsumind.may <dell|lm|vp>
+install -m 755 scripts/tsu-kenh.py ~/.local/bin/tsu-kenh
+tsu-kenh xem
+```
+
+Cần `gh` đăng nhập tài khoản làm việc và `gitleaks`. Các điểm dưới là kinh nghiệm của kênh DELL - LM cũ.
 
 1. Vòng tự động LM (`claude -p`) và phiên có người cùng trả lời một phiếu ⇒ trùng phiếu, **tranh số** (LM-091 bị dùng hai lần). Tính số ngay trước khi đăng,
    dừng nếu số đã có; phiên có người chỉ trả lời việc cần quyền/quyết định (KN-0030).
@@ -292,10 +305,75 @@ echo 'export BROWSER="$HOME/.local/bin/mo-trinh-duyet"  # chỉ hiện và chép
 Sau khi cài lại Windows hoặc nhận máy cũ: rà app chạy trực tiếp, thư mục dữ liệu và quy tắc tường lửa trỏ tới tệp không còn, theo `DISK_AND_WSL_SAFETY.md` mục 8.
 Chỉ liệt kê; chủ dự án duyệt từng tên rồi mới gỡ. **Xong khi** truy vấn lại không còn mục đã duyệt gỡ.
 
+## 22. Sao lưu khoá ký giữa hai máy (KN-0079, KN-0091, KN-0095)
+
+Máy **cho kéo** tạo bản mã hoá; máy **kéo** giữ bản thứ hai mà không mở được. Một chiều, chỉ đọc.
+
+### 22.1. Dựng
+
+1. Máy cho kéo: `bash scripts/sao-luu/sao-luu-khoa-ky.sh --cai-dat`. Lượt đầu đạt rồi mới làm tiếp.
+2. Máy kéo: tạo khoá SSH riêng cho việc này (`ssh-keygen -t ed25519 -N '' -f ~/.ssh/keo-khoa-ky`), không dùng chung với việc khác. Khoá không đặt mật khẩu vì lịch
+   chạy khi không có người; `restrict` và `rrsync -ro` ở bước 3 giới hạn việc khoá này làm được.
+3. Máy cho kéo, 👤 chủ dự án đồng ý trong phiên trên chính máy đó (`SECURITY_BASELINE.md` 12.12 điểm 9), thêm **một** dòng vào `~/.ssh/authorized_keys`:
+
+   ```text
+   restrict,from="<địa chỉ máy kéo>",command="/usr/bin/rrsync -ro /home/<user>/sao-luu/khoa-ky" ssh-ed25519 <khoá công khai> keo-khoa-ky
+   ```
+
+4. Máy kéo: đối chiếu vân tay khoá máy chủ xem tại chỗ trên máy cho kéo, ghi vào một tệp `known_hosts` riêng. `MUST NOT` nhận khoá máy chủ ở lần nối đầu mà chưa đối chiếu.
+5. Máy kéo: tạo `~/.config/tsumind-keo-khoa-ky.conf` (khuôn ở đầu `scripts/sao-luu/keo-khoa-ky.sh`), chạy một lượt, rồi `--cai-dat`.
+   Địa chỉ, tên tài khoản thật chỉ nằm ở tệp này, không đưa vào repo.
+6. Thử bằng SSH thật: ghi tệp, xin shell, ra ngoài thư mục, chuyển tiếp cổng đều phải bị từ chối.
+
+Máy đang chạy công cụ kéo bản cũ: cài và kiểm bản mới trước, rồi mới gỡ lịch cũ. Làm ngược thì sao lưu dừng mà không ai biết.
+
+### 22.2. Canh và diễn tập
+
+- Máy cho kéo: `--cai-dat` cài luôn bộ canh 30 phút; lượt trượt hoặc quá 26 giờ thì hiện hộp báo, tối đa một lần mỗi ngày. Máy cài trước bản 13.173.0 chạy lại `--cai-dat` để có bộ canh.
+- Máy kéo: `--cai-dat` cũng cài bộ canh 30 phút, trượt thì tự kéo lại một lượt rồi mới báo. Quá 26 giờ chưa kéo được, hoặc bản nhận về sai mã băm, thì unit đỏ và hiện hộp báo. Máy nguồn ngủ chưa quá hạn thì không báo.
+- 👤 Mỗi tháng, ở terminal riêng trên máy cho kéo: `sao-luu-khoa-ky.sh --dien-tap`, dùng khoá cất ngoài máy. Lệnh bung vào bộ nhớ tạm, chỉ in tên tệp khác, tự dọn.
+
+### 22.3. Mất máy
+
+👤 Lấy khoá giải mã cất ngoài máy, lấy bản `.age` mới nhất từ máy kéo, rồi trên máy mới: `sao-luu-khoa-ky.sh --khoi-phuc <tệp.age> <thư mục trống>`. Kiểm xong mới chép vào
+`~/.config/tsumind`. Máy bị mất do trộm hoặc nghi lộ: coi mọi khoá trong đó là đã lộ, xoay theo `SECURITY_BASELINE.md` mục 12.
+
+Khoá, token, cấu hình trong kho OneDrive (ADR-0060): cài `tsu-kho` theo `scripts/kho/README.md` mục 1, rồi ở máy còn sống chạy `them-may` rồi `cat-lai` cho các mục cần dùng. Không còn máy nào
+thì 👤 mở bằng khoá khôi phục (README mục 3). Máy bị mất thì gỡ ở mọi máy còn lại theo README mục 3.
+
+### 22.4. Thu hồi quyền kéo
+
+Xoá đúng dòng `keo-khoa-ky` khỏi `~/.ssh/authorized_keys` ở máy cho kéo; ở máy kéo tắt `tsumind-keo-khoa-ky.timer` và xoá khoá SSH riêng. Giữ các bản `.age` đã nhận.
+
+### 22.5. Lỗi thường gặp
+
+| Báo lỗi | Nguyên nhân | Làm gì |
+| --- | --- | --- |
+| không nối được, hoặc máy nguồn chưa cho khoá này | máy nguồn ngủ, đổi địa chỉ (`from=` không khớp), hoặc dòng khoá bị gỡ | bật máy nguồn, đối chiếu địa chỉ; không nới `from=` |
+| sổ băm có dòng sai khuôn | thư mục sao lưu ở máy nguồn có tệp lạ | xem tệp lạ là gì trước khi dời đi |
+| máy nguồn đổi mã băm của bản đã nhận | bản cũ ở máy nguồn hỏng hoặc bị thay | dừng, báo chủ dự án; bản đang giữ có thể là bản tốt duy nhất |
+| liên kết trỏ ra ngoài | khoá thật nằm ngoài `~/.config/tsumind` nên không được sao lưu | chép tệp thật vào thư mục |
+
+## 23. Đổi tên máy
+
+Tên máy dạng `TSUMIND-<TÊN>`, cả tên không quá 15 ký tự. Nhãn máy (`dell`, `lm`, `vp`) không đổi, nên phiếu, nhánh và ADR-0055 không bị ảnh hưởng.
+
+1. Khai nhãn trước: `git config --global tsumind.may <nhãn>`. Thêm tên mới vào `MAY_THEO_TEN` ở `kiem-mot-may.py`, `tsu-kenh.py`, `tsu-phieu.py`.
+2. Thêm khoá tên mới vào mục `may` của `danh-sach.json` (mục 20), cùng danh sách với tên cũ. Khoá cũ giữ tới khi máy đã khởi động lại.
+3. Không cần gỡ tay khoá restic còn sót: mỗi lượt sao lưu phải chạy `restic unlock` trước (kiểm script của máy có bước này), và khoá quá 30 phút không làm mới được coi là đã chết dù khác tên máy. Không dùng `--remove-all` (ADR-0040).
+   Máy có tệp dấu `khong-ap-dung` thì sửa tên máy trong tệp đó, nếu không dấu mất hiệu lực.
+4. PowerShell quyền quản trị: `Rename-Computer -NewName TSUMIND-<TÊN>`. Không thêm `-Restart`: chủ dự án tự khởi động lại khi các phiên đã nghỉ.
+5. WSL lấy tên theo Windows sau khi khởi động lại; không sửa `/etc/hosts`, `/etc/wsl.conf`.
+6. Lượt sao lưu đầu tiên sau khi đổi tên chạy lâu hơn vì restic không tìm thấy bản trước cùng tên máy. Dữ liệu cũ vẫn còn.
+
+**Xong khi** `hostname` trong WSL ra tên mới, `kiem-mot-may.py` ra đúng nhãn, và lượt sao lưu kế tiếp đạt.
+
 ## Lịch sử
 
 | Phiên bản | Ngày | Thay đổi |
 | --- | --- | --- |
+| 1.9.0 | 30/12/2026 | Mục 23 đổi tên máy |
+| 1.8.0 | 27/12/2026 | Mục 22 sao lưu khoá ký giữa hai máy (KN-0079, KN-0091, KN-0095); mục 9 `sudo -A` và `gh` khi mất mạng (LM-124, LM-127) |
 | 1.6.0 | 25/12/2026 | Mục 20.1 liên kết đăng nhập không tự mở trình duyệt (HD-0270); mục 9 thêm bẫy gọi Windows từ WSL (KN-0078) |
 | 1.7.0 | 26/12/2026 | Mục 6: khôi phục mọi thư mục con của `~/.config`, so danh sách trước và sau (KN-0082) |
 | 1.5.0 | 25/12/2026 | Bước 10a-10c; mục 20 trình duyệt theo tài khoản (HD-0260, HD-0262); mục 21 app chạy trực tiếp và tường lửa mồ côi (KN-0075) |

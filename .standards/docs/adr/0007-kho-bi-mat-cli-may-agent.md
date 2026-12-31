@@ -32,7 +32,7 @@ repo, nên 50+ repo vẫn chỉ cần 3 nhóm. Hạn mức kiểm lại lúc t�
 ## 3. Quyết định
 
 1. **Kho máy**: Bitwarden Secrets Manager, tổ chức **TsuMIND**, máy chủ **US** (`vault.bitwarden.com`), gói **Free**.
-2. **Ba project - ba machine account** (mỗi machine account chỉ quyền **Can read**, KHÔNG BAO GIỜ quyền ghi):
+2. **Ba project - ba machine account** (quyền **Can read**; ngoại lệ duy nhất ở điểm 10):
 
    | Project | Chứa | Machine account | Đọc được | Tệp access token trên máy |
    | --- | --- | --- | --- | --- |
@@ -53,16 +53,16 @@ repo, nên 50+ repo vẫn chỉ cần 3 nhóm. Hạn mức kiểm lại lúc t�
    - `tsu-kv so-sanh <bo> <tệp>`: báo khớp/không khớp từng biến (đối chiếu sau di chuyển), không in giá trị.
    - Mọi lệnh ghi một dòng nhật ký cục bộ `~/.local/state/tsumind/kv-nhat-ky.tsv` (giờ, lệnh, bó, thư mục, kết quả - không giá trị).
 5. **Ranh giới cứng**:
-   - Khoá ký phát hành (updater, keystore APK, code signing, GPG kho gói) KHÔNG lên kho đám mây - giữ chế độ `SECURITY_BASELINE` 12.2/12.3.
+   - Khoá ký phát hành (updater, keystore APK, code signing, GPG kho gói) KHÔNG lên kho Bitwarden. Từ 27/12/2026 cất ở kho mã hoá trên OneDrive ([ADR-0060](0060-kho-khoa-ma-hoa-tren-onedrive.md)).
    - Token ghi production của CI tầng 0 KHÔNG lấy từ kho này - giữ Environment secret từng repo + OIDC (tránh một khoá mở mọi repo).
    - Dự án tài khoản khách (`ubnd*`, `wedding-sumy`...) KHÔNG vào tổ chức TsuMIND - giữ tầng 2 tệp riêng hoặc tổ chức Free riêng của khách
      (điểm 9).
-   - Agent KHÔNG giữ mật khẩu chính Bitwarden, KHÔNG dùng `bw` (kho của người), KHÔNG có quyền ghi kho.
-6. **Kho của NGƯỜI**: chủ dự án giữ mật khẩu chính Bitwarden, mã khôi phục 2FA, mật khẩu tài khoản trong **KeePassXC** đã có (tệp `.kdbx`
+   - Agent KHÔNG giữ mật khẩu chính Bitwarden, KHÔNG dùng `bw` (kho của người). Ghi kho chỉ theo điểm 10.
+6. **Kho của NGƯỜI** (từ 26/12/2026 thay bằng [ADR-0058](0058-agent-chi-dung-token-tu-kho.md) mục 5: Bitwarden Password Manager; đoạn sau là quyết định cũ): chủ dự án giữ mật khẩu chính Bitwarden, mã khôi phục 2FA, mật khẩu tài khoản trong **KeePassXC** đã có (tệp `.kdbx`
    + mật khẩu chính mạnh + tệp khoá/YubiKey nếu có; bản sao `.kdbx` lên ổ ngoài là đủ - tệp đã mã hoá). Không cần Bitwarden Password Manager.
 7. **Access token của machine account** là bí mật gốc duy nhất trên máy cho kho: hạn <= 90 ngày, ghi sổ hạn (`so-han.py them`), tệp 600 trong
    thư mục 700 trên ổ Linux. Nghi lộ ⇒ thu hồi trên web (toàn bộ agent mất quyền ngay) + phiếu XK.
-8. **Chuyển dần**: token mới tạo/xoay ⇒ chủ dự án dán thẳng vào kho (giao diện web), agent `tsu-kv nap`/`chay`. Tệp `.env` cũ chuyển vào kho
+8. **Chuyển dần**: token mới tạo/xoay ⇒ agent ghi bằng `tsu-kv ghi` (điểm 10) hoặc chủ dự án dán thẳng vào kho (giao diện web), agent `tsu-kv nap`/`chay`. Tệp `.env` cũ chuyển vào kho
    rồi xoá theo [ADR-0058](0058-agent-chi-dung-token-tu-kho.md) (từ 26/12/2026, trước đó: giữ tới lần xoay kế tiếp). `tsu-nhan-bi-mat` (clipboard) đưa vào git làm đường dự phòng, chỉ dùng để nhận access token machine account lần đầu.
 9. **Kho của khách** (bổ sung 05/12/2026, phiếu XD-0012, chủ dự án chọn): khách có token nền tảng mà agent dự án dùng thường xuyên ⇒ một
    **tổ chức Bitwarden Free riêng của khách** (hạn mức gói Free tính theo tổ chức - không tốn tiền, không chiếm 3 project của TsuMIND),
@@ -75,6 +75,18 @@ repo, nên 50+ repo vẫn chỉ cần 3 nhóm. Hạn mức kiểm lại lúc t�
    | UBND (`xanuicam.vn`) | `UBND` (US) | `ubnd-ha-tang` | `may-ubnd` | `xanuicam/ubnd` |
 
    Thêm khách mới: PR sửa `TK_KHACH` + `PROJECT` trong `tsu-kv.py` + dòng bảng trên + test.
+
+10. **Agent ghi kho** (bổ sung 26/12/2026, chủ dự án cho phép): `may-agent-ghi` có quyền **Can read, write** ở đúng project `tsumind-ghi`; hai machine
+    account còn lại, hai project còn lại và kho của khách vẫn chỉ đọc. Ghi chỉ qua `tsu-kv ghi`:
+    - Tạo hoặc cập nhật một bí mật, ghi chú bắt buộc có `han=`, ghi xong đọc lại đối chiếu, có nhật ký. Không có lệnh xoá.
+    - Thay giá trị đang có phải thêm `--ghi-de`. Bó token gốc (`*-tao-token`) chỉ được tạo mới với một biến; sửa giá trị, ghi chú, thêm biến là việc của chủ dự án.
+    - Chỉ nhận tên biến dạng token (`*_API_KEY`, `*_TOKEN`, `*_SECRET`, `*_ACCOUNT_ID`, `*_PROJECT_ID`, `*_DATABASE_URL`). Từ chối khoá ký, khoá sao
+      lưu, bí mật của khách (điểm 5).
+    - `chay`, `nap`, `so-sanh` từ chối bó nằm ở hơn một project và biến điều khiển tiến trình (`BASH_ENV`, `PATH`, `NODE_OPTIONS`...), để biến ghi ở
+      `tsumind-ghi` không chạy được cạnh token của project khác. `bws secret` gọi trực tiếp vẫn cấm.
+    - **Rủi ro chấp nhận**: agent bị lừa hoặc sai có thể ghi đè token ở `tsumind-ghi`; Bitwarden cho phép cả xoá nên giới hạn "không xoá" nằm ở
+      công cụ, không ở quyền. `bws` chỉ nhận giá trị qua đối số, nên giá trị hiện trong `/proc` của máy khoảng một giây lúc ghi. Thu lại: đổi về
+      Can read trên web.
 
 ## 4. Hệ quả
 

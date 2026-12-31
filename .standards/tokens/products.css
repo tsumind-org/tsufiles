@@ -440,7 +440,7 @@
   --highlight: #A6CEFF;
 }
 
-/* Tsu Tmy LINK - TsuTmyLINK/tsutmylink | bố cục tai-lieu | bo góc chuan | hoạ tiết song-cheo | font mã Chivo Mono */
+/* Tmy LINK - TsuTmyLINK/tsutmylink | bố cục tai-lieu | bo góc chuan | hoạ tiết song-cheo | font mã Chivo Mono */
 :root[data-product="tmylink"] {
   --text-link: #0148CB;
   --primary: #0148CB;

@@ -6,7 +6,7 @@
 | Tệp | Vai trò |
 | --- | --- |
 | `ma-san-pham.json` | Mẫu tuyên bố (khoá GIẢ - thay hết). Kiểm: `python3 -I .standards/scripts/kiem-lien-tuc-khoa.py --nhap <tệp>` |
-| `ky-tuyen-bo-tauri.yml` | Mẫu workflow ký bằng khoá updater Tauri sẵn có (Environment `production`, chủ dự án duyệt) |
+| `ky-tuyen-bo-tauri.yml` | Mẫu workflow ký bằng khoá updater Tauri sẵn có (Environment `release`, chủ dự án duyệt) |
 
 ## Quy trình 5 bước
 
@@ -16,7 +16,7 @@
    dụng" vào phiếu (sản phẩm chỉ phát hành qua cửa hàng).
 2. `kiem-lien-tuc-khoa.py --nhap` thoát 3 (khuôn đạt, chưa ký) ⇒ gộp PR, **chốt SHA-256** của tệp vào phiếu. Từ đây
    KHÔNG sửa tệp (sửa một byte là mọi chữ ký phải làm lại).
-3. **Ký** bằng từng khoá, trong CI với Environment `production` (không ký trên máy agent, agent không chạm khoá riêng):
+3. **Ký** bằng từng khoá, trong CI với Environment `release` (không ký trên máy agent, agent không chạm khoá riêng):
    - Tauri: workflow từ `ky-tuyen-bo-tauri.yml`, nhập SHA-256 đã chốt; chữ ký in ở tóm tắt job.
    - minisign: `minisign -S -s <khoá> -m <ma>.json -x <ma>.json.<id>.sig` (chủ dự án chạy, khoá ngoại tuyến).
    - OpenPGP (kho gói): `gpg --armor --detach-sign -u <vân-tay> -o <ma>.json.<id>.sig <ma>.json`.

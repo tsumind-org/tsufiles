@@ -1,6 +1,9 @@
 # Mẫu: ký Tuyên bố liên tục khoá bằng khoá updater Tauri của repo (DISTRIBUTION_TRUST 2.1, P7-T03).
 # Chép vào `.github/workflows/ky-tuyen-bo-lien-tuc-khoa.yml`, sửa APP_DIR + MA. Chạy tay (workflow_dispatch), Environment
-# `production` (chủ dự án duyệt) - DÙNG LẠI secret updater sẵn có, KHÔNG tạo/xoay khoá (D-06).
+# `release` (chủ dự án duyệt, ADR-0063; repo còn giữ khoá ở nơi khác thì ghi đúng tên đó) - DÙNG LẠI secret updater sẵn có, KHÔNG tạo/xoay khoá (D-06).
+# TRƯỚC KHI CHÉP: chạy `cau-hinh-phat-hanh.py --ghi <owner/repo>`. Mẫu này chạy tay từ `main`, mà `--ghi` chỉ cho thẻ `v*`, nên
+# phải thêm nhánh `main` vào Environment `release` (Settings > Environments). `npm ci --ignore-scripts` dưới đây chỉ để lấy công cụ
+# ký đã ghim trong lockfile; khoá chỉ đưa vào bước ký.
 # Đầu ra là chữ ký CÔNG KHAI: in vào tóm tắt job để phiên website chép sang `tsumind.com/.well-known/tsumind/key-continuity/`.
 name: Ký tuyên bố liên tục khoá
 
@@ -22,7 +25,7 @@ jobs:
   ky:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    environment: production
+    environment: release
     env:
       APP_DIR: app            # thư mục có package.json chứa @tauri-apps/cli
       MA: ma-san-pham         # mã sản phẩm = tên tệp tuyên bố

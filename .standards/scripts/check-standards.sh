@@ -933,7 +933,7 @@ else
   fi
 fi
 
-# 5u. Hồ sơ cửa hàng khớp mã (STORE_SUBMISSION.md mục 3.1, HD-0271): tên gói, quyền, giới hạn ký tự. LƯU Ý tới hết 31/01/2027, TRƯỢT từ 01/02/2027.
+# 5u. Hồ sơ cửa hàng khớp mã (STORE_SUBMISSION.md mục 3.1, HD-0271): tên gói, quyền, giới hạn ký tự, tờ khai dữ liệu so network-egress.json. LƯU Ý tới hết 31/01/2027, TRƯỢT từ 01/02/2027.
 #     Phần cần mạng và ngày đối chiếu chính sách chỉ chạy lúc sắp gửi: check-store-declarations.py --truoc-khi-gui.
 echo
 echo "5u. Hồ sơ cửa hàng khớp mã (STORE_SUBMISSION.md mục 3.1)"
@@ -970,6 +970,35 @@ else
   else
     fail "đọc thẳng tệp token: $tk_tom"
   fi
+fi
+
+# 5w. CLAUDE.md nhập AGENTS.md (PROJECTS_LAYOUT.md mục 6, ADR-0061, KN-0099). LƯU Ý tới hết 31/01/2027, TRƯỢT từ 01/02/2027. Quá 200 dòng: luôn LƯU Ý.
+echo
+echo "5w. CLAUDE.md nhập AGENTS.md (PROJECTS_LAYOUT.md mục 6)"
+CM_GATE="$STD_DIR/scripts/check-claude-md.sh"
+[[ $IS_CENTRAL == 1 ]] && CM_GATE="scripts/check-claude-md.sh"
+if [[ ! -f "$CM_GATE" ]]; then
+  warn "thiếu $CM_GATE - nâng bộ quy ước lên >= 13.175.0 (./scripts/sync-standards.sh)"
+else
+  cm_rc=0; cm_out="$(bash "$CM_GATE" --root "$ROOT" 2>&1)" || cm_rc=$?
+  cm_tom="$(printf '%s\n' "$cm_out" | paste -sd ';' -)"
+  if [[ $cm_rc == 0 ]]; then pass "$cm_tom"
+  elif [[ $cm_rc == 3 ]]; then warn "$cm_tom"
+  elif [[ "$(date +%Y%m%d)" -lt 20270201 ]]; then warn "CLAUDE.md (hạn 01/02/2027, sau đó chặn merge): $cm_tom"
+  else fail "CLAUDE.md: $cm_tom"; fi
+fi
+
+# 5x. Tên GitHub Environment thuộc bộ chuẩn (NAMING_CONVENTION.md mục 20.1, ADR-0063, HD-0278). Chỉ LƯU Ý tới khi mọi repo đã đổi.
+echo
+echo "5x. Tên GitHub Environment (NAMING_CONVENTION.md mục 20.1)"
+MT_GATE="$STD_DIR/scripts/check-ten-moi-truong.py"
+[[ $IS_CENTRAL == 1 ]] && MT_GATE="scripts/check-ten-moi-truong.py"
+if [[ ! -f "$MT_GATE" ]]; then
+  warn "thiếu $MT_GATE - nâng bộ quy ước lên >= 13.178.0 (./scripts/sync-standards.sh)"
+elif mt_out="$(python3 -I -X utf8 "$MT_GATE" --root "$ROOT" 2>&1)"; then
+  pass "$mt_out"
+else
+  warn "$mt_out (đổi theo thứ tự ở ADR-0063 mục 2.3)"
 fi
 
 # 5o. Không dấu vết AI ở commit mới, mô tả PR, tệp công khai (AGENT_PROTOCOL.md 6.1 lớp 3, HD-0017 mục 2.3, Phase DV1). Commit mới
@@ -1313,6 +1342,24 @@ if [[ $IS_CENTRAL == 1 ]]; then
       warn "sao-luu-khoa-ky.sh: máy chưa có age nên bỏ qua kiểm thử"
     else
       pass "sao-luu-khoa-ky.sh: mã hoá, giải mã thử, khôi phục, dọn bản cũ - mọi ca đạt (KN-0079)"
+    fi
+  fi
+  if [[ -f scripts/kho/test-tsu-kho.py ]]; then
+    if ! kho_ra=$(python3 scripts/kho/test-tsu-kho.py 2>&1); then
+      fail "tsu-kho.py trượt kiểm thử - chạy: python3 scripts/kho/test-tsu-kho.py"
+    elif [[ "$kho_ra" == *"BỎ QUA"* ]]; then
+      warn "tsu-kho.py: máy chưa có age hoặc ssh-keygen nên bỏ qua kiểm thử"
+    else
+      pass "tsu-kho.py: mã hoá, chữ ký, chống lùi bản, không in giá trị, dọn bộ nhớ tạm - mọi ca đạt (ADR-0060)"
+    fi
+  fi
+  if [[ -f scripts/sao-luu/test-keo-khoa-ky.sh ]]; then
+    if ! kkk_ra=$(bash scripts/sao-luu/test-keo-khoa-ky.sh 2>&1); then
+      fail "keo-khoa-ky.sh trượt kiểm thử - chạy: bash scripts/sao-luu/test-keo-khoa-ky.sh"
+    elif [[ "$kkk_ra" == *"BỎ QUA"* ]]; then
+      warn "keo-khoa-ky.sh: máy chưa có rsync nên bỏ qua kiểm thử"
+    else
+      pass "keo-khoa-ky.sh: kéo một chiều, khớp mã băm mới nhận, chỉ thêm - mọi ca đạt (KN-0091)"
     fi
   fi
 

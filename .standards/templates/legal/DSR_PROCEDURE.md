@@ -17,7 +17,8 @@ thật cần; nếu bắt buộc, xoá ngay sau khi xác minh. Yêu cầu của 
 
 | Loại | Phản hồi | Thực hiện | Gia hạn (1 lần) |
 | --- | --- | --- | --- |
-| Rút đồng ý, hạn chế xử lý, phản đối, yêu cầu biện pháp bảo vệ | 2 ngày làm việc | 15 ngày | +15 ngày |
+| Rút đồng ý, hạn chế xử lý, phản đối | 2 ngày làm việc | 15 ngày (cần bên xử lý/bên thứ ba cùng ngừng: 20 ngày) | +15 ngày |
+| Yêu cầu biện pháp bảo vệ | 2 ngày làm việc | 15 ngày | +15 ngày |
 | Xem, sửa, cung cấp dữ liệu | 2 ngày làm việc | 10 ngày (nhờ bên xử lý/bên thứ ba sửa: 15 ngày) | +10 ngày |
 | Xoá | 2 ngày làm việc | 20 ngày (qua bên xử lý/bên thứ ba: 30 ngày) | +20 ngày |
 

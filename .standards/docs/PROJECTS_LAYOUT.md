@@ -1,9 +1,9 @@
-# PROJECTS_LAYOUT - Bố cục `~/projects`, vòng đời dự án và tầng điều hướng agent (v2.0.0)
+# PROJECTS_LAYOUT - Bố cục `~/projects`, vòng đời dự án và tầng điều hướng agent (v2.1.0)
 
 | Mục | Giá trị |
 | --- | --- |
-| Trạng thái | Bắt buộc (Normative). v2.0.0 (24/12/2026): bố cục `<owner>/<repo>` thay bố cục theo org và loại dự án. Dự án MỚI và máy dựng mới áp ngay; dự án đang có dời theo [`PROJECTS_MIGRATION.md`](PROJECTS_MIGRATION.md) |
-| Quyết định | [ADR-0049](adr/0049-bo-cuc-owner-repo-cho-moi-may.md) (bố cục, tên); [ADR-0010](adr/0010-bo-cuc-projects-va-tang-dieu-huong-agent.md) (tầng agent, `.tsu/project.json`) |
+| Trạng thái | Bắt buộc (Normative). v2.1.0 (28/12/2026, ADR-0061): bỏ tầng owner L1b, `CLAUDE.md` ở gốc repo là bắt buộc. v2.0.0 (24/12/2026): bố cục `<owner>/<repo>` thay bố cục theo org và loại dự án. Dự án MỚI và máy dựng mới áp ngay; dự án đang có dời theo [`PROJECTS_MIGRATION.md`](PROJECTS_MIGRATION.md) |
+| Quyết định | [ADR-0049](adr/0049-bo-cuc-owner-repo-cho-moi-may.md) (bố cục, tên); [ADR-0010](adr/0010-bo-cuc-projects-va-tang-dieu-huong-agent.md) (tầng agent, `.tsu/project.json`); [ADR-0061](adr/0061-claude-md-di-cung-repo-bo-tang-owner.md) (`CLAUDE.md` theo repo) |
 | Phạm vi | Mọi máy phát triển, mọi thư mục dưới `~/projects`, `~/worktrees`, `~/archive`; mọi lập trình viên và agent (Claude Code, subagent, `claude -p`) |
 | Không thay | Cây BÊN TRONG một repo: [`PROJECT_STRUCTURE.md`](PROJECT_STRUCTURE.md). Tên sản phẩm/định danh phân phối: [`NAMING_CONVENTION.md`](NAMING_CONVENTION.md) |
 
@@ -14,7 +14,7 @@
    `~/.local/state/tsumind/`.
 3. Tạo, đổi tên, chuyển chủ, dời, xoá dự án: CHỈ theo mục 7.
 4. Không biết dự án ở đâu ⇒ `scripts/projects-inventory.sh --tim <từ khoá>` (tra cả tên cũ). Không đoán.
-5. `CLAUDE.md` mọi tầng chỉ chứa `@AGENTS.md` (+ phần riêng Claude Code). Quy tắc dùng cho từ 2 repo trở lên ⇒ viết ở bộ quy ước, không chép.
+5. Repo có `AGENTS.md` thì phải có `CLAUDE.md` chứa dòng đứng riêng `@AGENTS.md` (+ phần riêng Claude Code), mẫu [`CLAUDE.downstream.md`](../templates/CLAUDE.downstream.md). Quy tắc dùng cho từ 2 repo trở lên ⇒ viết ở bộ quy ước, không chép.
 
 ## 1. Nguyên tắc
 
@@ -31,16 +31,15 @@
 
 ```text
 ~/projects/
-├── CLAUDE.md          @AGENTS.md (L1)
-├── AGENTS.md          quy tắc bố cục, bản đồ owner (<= 40 dòng)
+├── CLAUDE.md          bản đồ owner, quy tắc bố cục (L1, <= 40 dòng, không nhập tệp khác)
 ├── tsumind-org/       TsuMIND: sản phẩm, website, thư viện, hạ tầng, bộ quy ước
 ├── TsuGameLabs/       TsuMIND: trò chơi
-├── TsuTmyLINK/        TsuMIND: Tsu TmyLink
+├── TsuTmyLINK/        TsuMIND: Tmy LINK
 └── <owner khác>/      mỗi owner GitHub một thư mục (hệ khách hàng, dự án cá nhân, mã bên thứ ba)
 ```
 
 - Tên thư mục là tên owner trên GitHub, giữ nguyên hoa/thường. Danh sách không đóng: có owner mới thì có thư mục mới, không phải sửa ADR.
-- Trong thư mục owner chỉ có `CLAUDE.md`, `AGENTS.md` (L1b, mục 6) và các repo.
+- Trong thư mục owner chỉ có các repo, không có `CLAUDE.md` hay `AGENTS.md` (ADR-0061).
 - Repo bộ quy ước công khai: `MUST NOT` thêm tên owner hoặc repo riêng tư ngoài TsuMIND vào tài liệu, phiếu ở đây.
 
 ## 3. Cấp 2 - repo
@@ -117,19 +116,20 @@ Mã nguồn chỉ ở ext4 của WSL (`/home/...`), không ở `/mnt/c|d|e` ([`D
 | Tầng | Tệp | Chứa | Không chứa | Trần |
 | --- | --- | --- | --- | --- |
 | L0 | `~/.claude/CLAUDE.md` + `~/.claude/settings.json` + hook | Tiếng Việt, Zero Secret Exposure, chặn toàn cục, mô hình/Phase | Quy tắc riêng một owner | 120 dòng |
-| L1 | `~/projects/CLAUDE.md` → `@AGENTS.md` | Bản đồ owner, quy tắc bố cục, vị trí worktree/log | Quy tắc kỹ thuật chi tiết | 40 dòng |
-| L1b | `~/projects/<owner>/CLAUDE.md` → `@AGENTS.md`; của `TsuGameLabs`, `TsuTmyLINK` → `@../tsumind-org/AGENTS.md` | Tài khoản/token/chính sách của chủ thể | Nội dung chép từ bộ quy ước | 120 dòng |
-| L2 | `<repo>/CLAUDE.md` → `@AGENTS.md`; `<repo>/AGENTS.md` theo [`templates/AGENTS.downstream.md`](../templates/AGENTS.downstream.md) | Lệnh build/test, kiến trúc, ngoại lệ có hạn, trỏ `.standards/` | Bí mật, đường dẫn tuyệt đối, chép nguyên văn chuẩn | - |
-| L3 | `<repo>/<dir>/AGENTS.md` | Quy tắc riêng một vùng | - | 40 dòng |
+| L1 | `~/projects/CLAUDE.md`, ghi thẳng theo mẫu [`CLAUDE.workspace.md`](../templates/projects/CLAUDE.workspace.md) | Bản đồ owner, quy tắc bố cục, vị trí worktree/log | Quy tắc bắt buộc của repo; dòng nhập tệp khác | 40 dòng |
+| L2 | `<repo>/CLAUDE.md` → `@AGENTS.md`; `<repo>/AGENTS.md` theo [`templates/AGENTS.downstream.md`](../templates/AGENTS.downstream.md) | Lệnh build/test, kiến trúc, ngoại lệ có hạn, trỏ `.standards/` | Bí mật, đường dẫn tuyệt đối, chép nguyên văn chuẩn | 200 dòng |
+| L3 | `<repo>/.claude/rules/*.md` có `paths:` | Quy tắc riêng một vùng | - | 40 dòng |
 
 Quy tắc:
 
-- **Một quy tắc - một nơi**: dùng cho từ 2 repo ⇒ bộ quy ước (đồng bộ qua `.standards/`); dùng cho cả một owner ⇒ L1b; dùng cho mọi owner ⇒ L0.
+- **Một quy tắc - một nơi**: dùng cho từ 2 repo ⇒ bộ quy ước (đồng bộ qua `.standards/`); dùng cho mọi owner ⇒ L0. Không có tầng riêng cho owner (ADR-0061).
+- **`CLAUDE.md` là bắt buộc ở gốc repo có `AGENTS.md`** (`MUST`): Claude Code chỉ tự đọc `AGENTS.md` khi không có `CLAUDE.md` nào ở thư mục làm việc hoặc phía trên, nên thiếu tệp này thì
+  quy tắc của repo bị bỏ qua mà không có cảnh báo. Link Markdown không thay được dòng `@AGENTS.md`. Cổng 5w kiểm; `projects-inventory.sh` có cột `claude_nhap_agents`.
 - `.claude/` của repo: `settings.json` (commit - quyền, hook, mẫu [`claude-settings.repo.json`](../templates/projects/claude-settings.repo.json)),
   `settings.local.json` + `CLAUDE.local.md` (KHÔNG commit), `agents/`, `commands/`, `skills/`, `rules/` CHỈ thứ riêng dự án. Cấm transcript, token,
   đường dẫn tuyệt đối trong tệp commit.
-- Không tạo `CLAUDE.md`/`AGENTS.md`/`.claude/` ở `~/projects/<owner>/` hay `~/projects/` ngoài các tệp trên; không có `.claude/` ở `~/projects`.
-- Thứ tự ưu tiên khi xung đột: ADR-0010 mục 3.6. Mâu thuẫn ⇒ dừng, báo, sửa nguồn sai.
+- Không tạo `CLAUDE.md`/`AGENTS.md`/`.claude/` ở `~/projects/<owner>/` hay `~/projects/`, trừ `~/projects/CLAUDE.md`; không có `.claude/` ở `~/projects`.
+- Thứ tự ưu tiên khi xung đột: ADR-0010 mục 3.6 (không còn L1b). Mâu thuẫn ⇒ dừng, báo, sửa nguồn sai.
 
 ## 7. Vòng đời dự án: tạo, sửa, đổi tên, dời, xoá (`MUST`)
 
@@ -138,7 +138,7 @@ Quy tắc:
 1. Chọn owner và tên; `scripts/projects-inventory.sh --kiem-ten <owner>/<repo>` thoát 0; đối chiếu danh sách tên cũ bất khả xâm phạm.
 2. Tạo repo **Private** trên GitHub trước (ruleset, secret scanning theo `SECURITY_BASELINE.md`; khi chuyển Public thì tạo ngay ruleset thẻ `v*`, ADR-0050 mục 2.1.1). `MUST NOT` bắt đầu bằng `git init` trong `~/projects`.
 3. `git clone --filter=blob:none <url> ~/projects/<owner>/<repo>`; ghi `tsumind.repo-id`.
-4. Thêm `.tsu/project.json`, `AGENTS.md`, `CLAUDE.md` (`@AGENTS.md`), `.claude/settings.json`, `.gitignore` theo [`GITIGNORE_POLICY.md`](GITIGNORE_POLICY.md), đồng bộ
+4. Thêm `.tsu/project.json`, `AGENTS.md`, `CLAUDE.md` (mẫu `CLAUDE.downstream.md`), `.claude/settings.json`, `.gitignore` theo [`GITIGNORE_POLICY.md`](GITIGNORE_POLICY.md), đồng bộ
    `.standards/`.
 5. Có website ⇒ phiếu `WEB` tới repo website chính (`AGENT_PROTOCOL.md` 7.2).
 
@@ -171,6 +171,7 @@ tiến trình đang mở; dời kèm worktree và thư mục phiên Claude Code;
 | Kiểm | Công cụ | Mức |
 | --- | --- | --- |
 | Đường dẫn trùng remote, mục lạ trong `~/projects` | `scripts/projects-inventory.sh [--tom-tat]` | Thoát 1 khi còn mục sai |
+| Mọi repo trên máy đã mới bằng GitHub | `scripts/keo-moi-repo.sh [--thu]` | Chỉ tua nhanh; thoát 1 khi có repo cần xem |
 | Tên repo sắp tạo | `scripts/projects-inventory.sh --kiem-ten <owner>/<repo>` | Thoát 1 khi sai |
 | Kế hoạch dời, remote cũ sau đổi tên | `scripts/projects-move.py --kiem-github` | Chỉ đọc |
 | Repo hiện tại nằm sai chỗ trên máy | `check-standards.sh` mục 5t | `LƯU Ý`; bỏ qua trong CI |

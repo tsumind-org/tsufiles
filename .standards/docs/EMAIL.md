@@ -1,4 +1,4 @@
-# THƯ ĐIỆN TỬ `*@tsumind.com`, `*@tsudev.com` - nhận, gửi, DNS, danh mục địa chỉ (v1.3.0)
+# THƯ ĐIỆN TỬ `*@tsumind.com`, `*@tsudev.com` - nhận, gửi, DNS, danh mục địa chỉ (v1.4.0)
 
 > **Bất khả xâm phạm cho mọi project/tool/phần mềm TsuMIND.** Mọi địa chỉ `*@tsumind.com`, `*@tsudev.com` xuất hiện trong mã, tài liệu,
 > website, ứng dụng, hồ sơ cửa hàng, manifest gói `MUST` có trong danh mục mục 3 và `MUST` nhận được thư. Mọi thư gửi
@@ -140,7 +140,8 @@ làm Gmail trả `421 4.7.28 ... unusual rate of unsolicited mail ... temporaril
 - Xem DMARC Management **mỗi tháng** (phiên điều phối): nguồn gửi mới hợp lệ (dịch vụ mới) ⇒ cấu hình DKIM cho nó; nguồn
   lạ ⇒ đang có kẻ giả mạo, `p=reject` đã chặn, ghi AKB.
 - TLS-RPT: lượng nhỏ (vài thư/ngày) nên chuyển tiếp được; bộ lọc Gmail mục 6.1 gắn nhãn và bỏ qua hộp thư đến.
-- MTA-STS đang `mode: testing` (từ 25/11/2026). Báo cáo TLS-RPT sạch ≥ 14 ngày ⇒ chuyển `enforce`, `max_age: 1209600`.
+- MTA-STS chạy `mode: enforce`, `max_age: 1209600` ở cả `tsudev.com` và `tsumind.com` từ 31/12/2026 (trước đó `testing`). Máy gửi có hỗ trợ sẽ
+  không giao thư khi TLS hay chứng chỉ của máy nhận sai ⇒ đổi MX thì `MUST` sửa chính sách trước. Cần lùi: đặt `MODE = 'testing'`, triển khai Worker rồi tăng `id`.
 
 ## 6. Gửi thư
 
@@ -224,6 +225,7 @@ query($z:String!,$s:Time!,$e:Time!){viewer{zones(filter:{zoneTag:$z}){
 
 ## 10. Lịch sử
 
+- **v1.4.0 - 31/12/2026**: MTA-STS chuyển `enforce` ở hai tên miền.
 - **v1.2.0 - 16/12/2026** (LO-0044): địa chỉ công bố chuyển sang `@tsumind.com` (mục 3.1, đo luật + MX + nhật ký); `@tsudev.com` chỉ còn nhận
   thư cũ và gửi qua Resend; bộ lọc Gmail phủ `@tsumind.com`.
 - **v1.1.0 - 25/11/2026**: Cloudflare DMARC Management đã bật, `rua` chỉ còn địa chỉ Cloudflare; mục 6.1 bộ lọc Gmail

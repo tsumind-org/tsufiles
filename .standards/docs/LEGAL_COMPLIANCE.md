@@ -1,4 +1,4 @@
-# LEGAL_COMPLIANCE.md - Tuân thủ pháp lý hệ sinh thái TsuMIND (v1.0.0)
+# LEGAL_COMPLIANCE.md - Tuân thủ pháp lý hệ sinh thái TsuMIND (v1.2.0)
 
 > **Phạm vi:** nghĩa vụ pháp lý Việt Nam của website, ứng dụng và dịch vụ trong hệ sinh thái TsuMIND, và bộ mẫu tài liệu ở
 > [`../templates/legal/`](../templates/legal/README.md).
@@ -7,14 +7,17 @@
 > Chủ dự án `[OWNER]` tự ký, tự nộp, tự khai báo (kể cả MST, hồ sơ Bộ Công an, thông báo Bộ Công Thương). Trước khi công bố
 > hoặc nộp hồ sơ cho cơ quan nhà nước `SHOULD` nhờ luật sư rà soát.
 >
-> **Ngày tra:** 28/11/2026. Mọi trích dẫn dưới đây có số hiệu, ngày hiệu lực, điều khoản. Nơi nào ghi **cần xác minh** là chưa
+> **Không chủ động gửi hồ sơ** (`MUST`, từ v1.2.0, [ADR-0062](adr/0062-khong-chu-dong-gui-ho-so-va-quyen-so-huu.md), chủ dự án 25/12/2026): tài liệu này để tra cứu. Agent `MUST NOT` tự gửi, xếp thành việc chờ 👤 hay
+> điều kiện chặn Phase việc nộp hồ sơ, báo cáo, tờ trình, câu hỏi cho cơ quan nhà nước. Ngoại lệ: nhãn Tín nhiệm mạng, Chống lừa đảo, Bộ Công Thương. Mục 6 điểm 3 (sự cố) và điểm 4 (cơ quan yêu cầu) vẫn áp dụng.
+>
+> **Ngày tra:** 28/11/2026; V2, V3, V9 tra lại 27/12/2026 trên Công báo. Mọi trích dẫn dưới đây có số hiệu, ngày hiệu lực, điều khoản. Nơi nào ghi **cần xác minh** là chưa
 > đọc được văn bản gốc hoặc nguồn mâu thuẫn: `MUST NOT` coi là chắc chắn. Tra lại ở bước [mục 8](#8-lịch-rà-soát-pháp-lý).
 
 ## 1. Nguồn và mức tin cậy
 
 | Mức | Ý nghĩa |
 | --- | --- |
-| **A** | Đã đối chiếu trang văn bản của Cổng thông tin điện tử Chính phủ (`vanban.chinhphu.vn`). |
+| **A** | Đã đối chiếu trang văn bản của Cổng thông tin điện tử Chính phủ (`vanban.chinhphu.vn`), hoặc đọc điều khoản trong bản ký số ở Công báo (`congbao.chinhphu.vn`), `datafiles.chinhphu.vn`. |
 | **B** | Đã đọc toàn văn qua trang trích dẫn thứ cấp (`hethongphapluat.com`, `moit.gov.vn`); bản chính thức `vbpl.vn` là ứng dụng JavaScript, tệp PDF của Công báo là ảnh quét nên chưa trích máy được. Điều khoản ghi ở đây đã đọc nguyên văn. |
 | **C** | Chỉ có báo chí hoặc tóm tắt tư vấn; `MUST` đối chiếu bản gốc trước khi dựa vào. |
 
@@ -23,13 +26,14 @@
 | # | Văn bản | Ban hành / hiệu lực | Mức | Nguồn |
 | --- | --- | --- | --- | --- |
 | V1 | **Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15** | 26/06/2025 / **01/01/2026** (Điều 38) | B | <https://hethongphapluat.com/luat-bao-ve-du-lieu-ca-nhan-2025/dieu-38> |
-| V2 | **Nghị định 356/2025/NĐ-CP** (hướng dẫn V1) | 31/12/2025 / **01/01/2026**; **thay thế hoàn toàn NĐ 13/2023/NĐ-CP** (Điều 42 khoản 2) | B | <https://hethongphapluat.com/nghi-dinh-356-2025-nd-cp-huong-dan-luat-bao-ve-du-lieu-ca-nhan.html> |
-| V3 | **Nghị định 330/2026/NĐ-CP** (xử phạt an ninh mạng và dữ liệu cá nhân) | 19/08/2026 theo EY, PwC (không có thời gian chuyển tiếp). **Cần xác minh:** một nguồn nhắc thêm NĐ 363/2026/NĐ-CP (19/09/2026) cùng lĩnh vực | C | <https://www.pwc.com/vn/vn/publications/news-brief/260915-decree-330-pdpl-violations.html> |
+| V2 | **Nghị định 356/2025/NĐ-CP** (hướng dẫn V1) | 31/12/2025 / **01/01/2026**; **thay thế hoàn toàn NĐ 13/2023/NĐ-CP** (Điều 42 khoản 2). **Sửa bởi V9** từ 15/11/2026 | A (Điều 4, 5, 20, 41, 42) / B (còn lại) | <https://congbao.chinhphu.vn/van-ban/nghi-dinh-so-356-2025-nd-cp-468371.htm> ; <https://hethongphapluat.com/nghi-dinh-356-2025-nd-cp-huong-dan-luat-bao-ve-du-lieu-ca-nhan.html> |
+| V3 | **Nghị định 330/2026/NĐ-CP** (xử phạt an ninh mạng và dữ liệu cá nhân) | 19/08/2026 / **19/08/2026** (Điều 80). NĐ 363/2026/NĐ-CP (lĩnh vực dữ liệu, hiệu lực 11/11/2026) **không** điều chỉnh vi phạm thuộc nghị định này (NĐ 363 Điều 1 khoản 2) | A (Điều 7, 55, 56, 80, 81) | <https://congbao.chinhphu.vn/van-ban/nghi-dinh-so-330-2026-nd-cp-470339.htm> ; <https://congbao.chinhphu.vn/van-ban/nghi-dinh-so-363-2026-nd-cp-470550/68854.htm> |
 | V4 | **Luật Thương mại điện tử 122/2025/QH15** | 10/12/2025 / **01/07/2026** | B | <https://hethongphapluat.com/luat-thuong-mai-dien-tu-2025/dieu-21/khoan-1> |
 | V5 | **Nghị định 248/2026/NĐ-CP** (hướng dẫn V4) | 30/06/2026 / **01/07/2026**; **NĐ 52/2013 và NĐ 85/2021 hết hiệu lực** (Điều 52 khoản 3) | B | <https://hethongphapluat.com/nghi-dinh-248-2026-nd-cp-huong-dan-luat-thuong-mai-dien-tu.html> ; <https://moit.gov.vn/en/news/ministry-of-industry-and-trade-disseminates-the-law-on-e-commerce-and-government-decree-no.-248-2026-nd-cp.html> |
 | V6 | **Luật An ninh mạng 116/2025/QH15** | 10/12/2025 / **01/07/2026**; thay Luật An ninh mạng 2018 và Luật An toàn thông tin mạng 2015 (Điều 44) | A (số hiệu, ngày) / B (điều khoản) | <https://vanban.chinhphu.vn/?pageid=27160&docid=216499> ; <https://hethongphapluat.com/luat-an-ninh-mang-2025/dieu-44> |
 | V7 | Nghị định 147/2024/NĐ-CP (quản lý Internet, thông tin trên mạng) | **Cần xác minh** tình trạng sau 01/07/2026: một bài tháng 06/2026 còn dẫn là văn bản hướng dẫn, chưa thấy văn bản thay thế | C | <https://caselaw.vn/bai-viet/toan-canh-khung-phap-ly-ve-linh-vuc-cong-nghe-thong-tin-tai-viet-nam-giai-doan-2024-2026-va-luu-y-danh-cho-doanh-nghiep-co-von-dau-tu-nuoc-ngoai-phan-1-3> |
 | V8 | Luật Bảo vệ quyền lợi người tiêu dùng 2023; Luật Sở hữu trí tuệ; luật kế toán, thuế | **Cần xác minh** (chưa tra ở TM3; tra khi lập chính sách hoàn tiền và nộp nhãn hiệu) | - | - |
+| V9 | **Nghị định 392/2026/NĐ-CP** (sửa các nghị định về thủ tục hành chính, điều kiện kinh doanh lĩnh vực an ninh, trật tự); Chương VII, Điều 42 đến 47 sửa V2 ở Điều 17, 18, 19, 20, 25, 26 | 20/10/2026 / **15/11/2026** (Điều 48); hồ sơ đã được tiếp nhận trước ngày này làm theo V2 chưa sửa (Điều 49 khoản 3) | A (Điều 42 đến 50) | <https://congbao.chinhphu.vn/van-ban/nghi-dinh-so-392-2026-nd-cp-470847.htm> |
 
 Ghi chú tên văn bản đã hết hiệu lực: **không** dùng NĐ 13/2023 (V2), NĐ 52/2013 và NĐ 85/2021 (V5), Luật ATTT mạng 2015 và Luật An
 ninh mạng 2018 (V6) làm căn cứ trong tài liệu mới.
@@ -38,7 +42,7 @@ ninh mạng 2018 (V6) làm căn cứ trong tài liệu mới.
 
 | Việc | Cơ quan | Căn cứ |
 | --- | --- | --- |
-| Dữ liệu cá nhân: nhận hồ sơ đánh giá tác động, thông báo vi phạm, kiểm tra | **Bộ Công an**, cơ quan chuyên trách bảo vệ dữ liệu cá nhân (đơn vị thuộc Bộ; vận hành Cổng thông tin quốc gia về bảo vệ DLCN) | NĐ 356 Điều 34, 39 |
+| Dữ liệu cá nhân: nhận hồ sơ đánh giá tác động, thông báo vi phạm, kiểm tra | **Bộ Công an**, cơ quan chuyên trách bảo vệ dữ liệu cá nhân (đơn vị thuộc Bộ; vận hành Cổng thông tin quốc gia về bảo vệ DLCN) | NĐ 356 Điều 34, 39; từ 15/11/2026 **Công an cấp tỉnh** cũng đánh giá, trả kết quả và xử phạt hồ sơ được Bộ chuyển (V9 Điều 43, 44) |
 | Tiêu chuẩn kỹ thuật bảo vệ, khử nhận dạng dữ liệu | Bộ Khoa học và Công nghệ (phối hợp) | NĐ 356 Điều 36 |
 | Yêu cầu gỡ nội dung, cung cấp thông tin người dùng | Lực lượng chuyên trách bảo vệ an ninh mạng thuộc Bộ Công an | Luật ANM Điều 25 khoản 2 |
 | Thông báo nền tảng TMĐT kinh doanh trực tiếp có đặt hàng trực tuyến | **UBND cấp tỉnh xác nhận** qua Hệ thống quản lý hoạt động TMĐT (`online.gov.vn`) | NĐ 248 Điều 24 khoản 5 |
@@ -57,15 +61,16 @@ Mỗi dòng: nghĩa vụ, điều khoản, hành động của TsuMIND, mẫu li
 | --- | --- | --- | --- |
 | Thông báo xử lý, chính sách DLCN, đồng ý có thể kiểm chứng; `MUST NOT` mặc định đồng ý hoặc chỉ dẫn gây nhầm | V1 Điều 9; V2 Điều 6 (khoản 1: văn bản, ghi âm, tin nhắn, thư điện tử/website/ứng dụng có thiết lập kỹ thuật xin đồng ý; khoản 2: **bên kiểm soát lưu và chịu trách nhiệm chứng minh**; khoản 3: cấm mặc định) | Nút đồng ý không tích sẵn; ghi nhật ký đồng ý (ai, khi nào, nội dung) | `PRIVACY_POLICY.md` |
 | Quyền của chủ thể: biết, đồng ý/rút, xem, sửa, cung cấp, xoá, hạn chế, phản đối, khiếu nại | V1 Điều 4 khoản 1 | Kênh `privacy@`, biểu mẫu, quy trình DSR | `DSR_PROCEDURE.md` |
-| **Thời hạn xử lý yêu cầu** | V2 Điều 5: **phản hồi 2 ngày làm việc**; rút đồng ý/hạn chế/phản đối: thực hiện **15 ngày**; xem/sửa/cung cấp: **10 ngày** (bên thứ ba 15); xoá: **20 ngày** (bên thứ ba 30); gia hạn tối đa 1 lần (15/10/20 ngày) kèm thông báo lý do | Cam kết nội bộ `MUST` không dài hơn luật | `DSR_PROCEDURE.md` |
+| **Thời hạn xử lý yêu cầu** | V2 Điều 5: **phản hồi 2 ngày làm việc**; rút đồng ý/hạn chế/phản đối: thực hiện **15 ngày** (cần bên xử lý, bên thứ ba cùng ngừng: **20 ngày**); xem/sửa/cung cấp: **10 ngày** (sửa qua bên thứ ba: 15; yêu cầu bên thứ ba cung cấp, xoá, hạn chế: 30); xoá: **20 ngày** (bên thứ ba 30); gia hạn tối đa 1 lần (15/10/20 ngày) kèm thông báo lý do | Cam kết nội bộ `MUST` không dài hơn luật | `DSR_PROCEDURE.md` |
 | Trẻ em (đồng ý của người đại diện; trẻ từ đủ **7 tuổi** cùng đồng ý khi công bố/tiết lộ đời sống riêng tư) | V1 Điều 24 khoản 2 | Không hướng tới trẻ em; nếu có, quy trình riêng. Mốc "16 tuổi" của tệp đầu vào **không có** ở V1 Điều 24 và V2 (không có chữ "tuổi" trong V2); mốc 16 tuổi liên quan mạng xã hội là chủ đề khác, **cần xác minh** | `PRIVACY_POLICY.md` mục 8 |
-| Chuyển dữ liệu xuyên biên giới: hồ sơ đánh giá tác động (**Mẫu 09**) | V1 Điều 20, 22; V2 Điều 17, 18 | Lập khi lưu dữ liệu cá nhân ở máy chủ nước ngoài (Cloudflare, Resend...) | `DPIA_DOSSIER.md` phần B |
-| **Hồ sơ đánh giá tác động xử lý DLCN** (Báo cáo **Mẫu 10** + hợp đồng xử lý + chính sách/quy trình), nộp 01 bản chính kèm **Mẫu 02a/02b** cho Bộ Công an trong **60 ngày** kể từ ngày bắt đầu xử lý; cơ quan trả kết quả trong 15 ngày, yêu cầu hoàn thiện trong 30 ngày; cập nhật 06 tháng khi có thay đổi, cập nhật ngay khi đổi tổ chức/ngành nghề | V1 Điều 21, 22; V2 Điều 19, 20 | Xem [mục 5](#5-áp-dụng-cho-tsumind-chủ-sở-hữu-là-cá-nhân) | `DPIA_DOSSIER.md` |
+| Chuyển dữ liệu xuyên biên giới: hồ sơ đánh giá tác động (**Mẫu 09**) | V1 Điều 20, 22; V2 Điều 17, 18 (sửa bởi V9 Điều 42, 43): nộp kèm **Mẫu 01a/01b** trong 60 ngày kể từ ngày bắt đầu chuyển; trả kết quả trong 11 ngày làm việc | Lập khi lưu dữ liệu cá nhân ở máy chủ nước ngoài (Cloudflare, Resend...) | `DPIA_DOSSIER.md` phần B |
+| **Hồ sơ đánh giá tác động xử lý DLCN** (Báo cáo **Mẫu 10** + hợp đồng xử lý + chính sách/quy trình), nộp 01 bản chính kèm **Mẫu 02a/02b** cho Bộ Công an trong **60 ngày** kể từ ngày bắt đầu xử lý; nộp qua Cổng dịch vụ công quốc gia, trực tiếp hoặc bưu chính. Cơ quan trả kết quả trong **11 ngày làm việc**: đạt, đạt cần bổ sung, hoặc không đạt; chưa đạt thì hoàn thiện trong 30 ngày. Cập nhật định kỳ 06 tháng khi thêm mục đích hoặc đổi các bên; **trong 10 ngày** khi đổi tổ chức, đổi bên cung cấp dịch vụ bảo vệ DLCN, đổi ngành nghề liên quan (Mẫu 03a/03b) | V1 Điều 21, 22; V2 Điều 19, 20 (sửa bởi V9 Điều 44, 45) | Xem [mục 5](#5-áp-dụng-cho-tsumind-chủ-sở-hữu-là-cá-nhân) | `DPIA_DOSSIER.md` |
 | Nhân sự/bộ phận bảo vệ DLCN: chỉ định bằng văn bản; cao đẳng trở lên, 02 năm kinh nghiệm liên quan, đã được đào tạo; ký thoả thuận bảo mật | V1 Điều 33 khoản 2 (Điều 38 dẫn); V2 Điều 13, 14 | Xem mục 5 | `OWNER_INFO.md` |
 | **Thông báo vi phạm DLCN** cho cơ quan chuyên trách **chậm nhất 72 giờ** kể từ khi phát hiện (nếu có thể gây tổn hại an ninh, trật tự, tính mạng, sức khoẻ, danh dự, tài sản); lập biên bản; nội dung theo **Mẫu 08** | V1 Điều 23; V2 Điều 28 | Quy trình ứng phó sự cố | `SECURITY_POLICY.md` mục 5, `SECURITY_BASELINE.md` mục 9 |
-| Miễn/ân hạn đánh giá tác động và nhân sự DLCN | V1 Điều 38 khoản 2, 3; V2 Điều 41 | Xem mục 5 | - |
+| Miễn/ân hạn đánh giá tác động và nhân sự DLCN: chỉ gồm V1 Điều 21, 22 và khoản 2 Điều 33, **không gồm Điều 20** (chuyển xuyên biên giới). Mất quyền miễn khi trực tiếp xử lý dữ liệu nhạy cảm, kinh doanh dịch vụ xử lý dữ liệu, hoặc đạt 100 nghìn chủ thể | V1 Điều 38 khoản 2, 3; V2 Điều 41 | Xem mục 5 | - |
+| Dữ liệu nhạy cảm gồm cả dữ liệu theo dõi hành vi, hoạt động sử dụng mạng xã hội và **các dịch vụ khác trên không gian mạng** | V2 Điều 4 khoản 1 điểm l | Lịch sử đăng nhập, nhật ký hoạt động gắn với tài khoản: coi là nhạy cảm cho tới khi có hướng dẫn khác; giữ ngắn, nêu rõ trong chính sách | `PRIVACY_POLICY.md` mục 2 |
 | Chuyển tiếp: hồ sơ đã được cơ quan tiếp nhận theo NĐ 13 dùng tiếp; đồng ý đã có theo NĐ 13 không phải xin lại | V1 Điều 39 | TsuMIND chưa nộp hồ sơ nào theo NĐ 13 (**[OWNER] xác nhận**) | - |
-| Xử phạt | V3 (xem mục 2, mức C) | Rà theo bản gốc trước khi dẫn mức phạt cụ thể | - |
+| Xử phạt (mức cho **tổ chức**; cá nhân chịu **một nửa**). Hồ sơ đánh giá tác động xử lý, không lập, không nộp, không cập nhật: 20 đến 30 triệu đồng; cố tình làm giả số liệu, cung cấp sai lệch thông tin, hoặc từ chối hoàn thiện khi đã có văn bản yêu cầu khắc phục: 50 đến 100 triệu. Hồ sơ xuyên biên giới: 30 đến 50 triệu; thiếu hợp đồng chuyển giao, thiếu đồng ý hoặc thông báo, thiếu biện pháp bảo mật: 50 đến 100 triệu; tổ chức chuyển mà không lập hồ sơ, che giấu hoặc khai sai dòng dữ liệu **dẫn đến** lộ, mất dữ liệu của từ 10.000 công dân Việt Nam: 1% đến 5% doanh thu năm trước tại Việt Nam; không có doanh thu hoặc mức tính ra dưới 3 tỷ đồng thì 200 triệu đến 3 tỷ đồng. Khung này áp cả khi tiếp tục chuyển sau quyết định ngừng mà gây tổn hại quốc phòng, an ninh quốc gia | V3 Điều 7 khoản 1, Điều 55 khoản 1, 2, Điều 56 khoản 1, 2, 3, 4 | Có thể kèm buộc dừng xử lý hoặc dừng chuyển tới khi đủ hồ sơ | - |
 
 ### 4.2. Thương mại điện tử (V4, V5)
 
@@ -89,17 +94,19 @@ Mỗi dòng: nghĩa vụ, điều khoản, hành động của TsuMIND, mẫu li
 
 ## 5. Áp dụng cho TsuMIND (chủ sở hữu là cá nhân)
 
+Cột "Việc [OWNER]" dưới đây là thông tin để chủ dự án tự cân nhắc, agent không nhắc và không chờ (ADR-0062).
+
 **Dữ kiện (chủ dự án xác nhận 28/11/2026):** chủ sở hữu là **cá nhân, chưa đăng ký kinh doanh**, có cộng đồng lập trình viên
 đóng góp; hệ sinh thái **không bán gì** từ 10/12/2026 (ADR-0030, gỡ gói Pro) và **không nhận tiền ủng hộ** từ 23/12/2026 (ADR-0047).
 
 | Vấn đề | Kết luận làm việc | Việc [OWNER] |
 | --- | --- | --- |
-| Miễn/ân hạn đánh giá tác động (V1 Điều 38 khoản 2, 3) | Điều 38 chỉ nêu **doanh nghiệp nhỏ, khởi nghiệp, hộ kinh doanh, doanh nghiệp siêu nhỏ**. **Cá nhân không đăng ký kinh doanh không nằm trong danh sách miễn**, nên `MUST` coi là phải lập hồ sơ cho tới khi có ý kiến chính thức khác. Đây là điểm cần luật sư/Bộ Công an xác nhận (người đọc luật có thể suy ra khác) | Xin ý kiến bằng văn bản; quyết định có nộp Mẫu 02a/02b không |
+| Miễn/ân hạn đánh giá tác động (V1 Điều 38 khoản 2, 3) | Điều 38 chỉ nêu **doanh nghiệp nhỏ, khởi nghiệp, hộ kinh doanh, doanh nghiệp siêu nhỏ**. **Cá nhân không đăng ký kinh doanh không nằm trong danh sách miễn**, nên `MUST` coi là phải lập hồ sơ cho tới khi có ý kiến chính thức khác. Đăng ký hộ kinh doanh cũng **không** bỏ được hồ sơ chuyển xuyên biên giới (Mẫu 09), và **không** được miễn hồ sơ xử lý nếu trực tiếp xử lý dữ liệu nhạy cảm (V2 Điều 41 khoản 2). Tài liệu này coi lịch sử đăng nhập là dữ liệu nhạy cảm, nên theo cách hiểu đó TsuMIND vẫn phải lập cả hai hồ sơ. Đây là điểm cần luật sư/Bộ Công an xác nhận (người đọc luật có thể suy ra khác) | Xin ý kiến bằng văn bản; quyết định có nộp Mẫu 02a/02b không |
 | Nhân sự bảo vệ DLCN (Điều 33 khoản 2) | Chủ dự án tự đảm nhiệm là khả thi **nếu** đáp ứng V2 Điều 13 khoản 2 (cao đẳng, 02 năm, đã đào tạo); phải chỉ định bằng văn bản | Quyết định người đảm nhiệm, đào tạo, ký thoả thuận bảo mật |
 | Mức xử lý dữ liệu | Chính sách sản phẩm: **dữ liệu chỉ ở thiết bị** (`PRODUCT_POLICY.md`), không đồng bộ đám mây. Dữ liệu cá nhân phát sinh chủ yếu ở cổng tài khoản (`id.`), thanh toán, nhật ký an ninh. Phạm vi nhỏ nhưng **không loại trừ** nghĩa vụ | Liệt kê trong `DPIA_DOSSIER.md` mục 3 |
 | Thông báo Bộ Công Thương (V5 Điều 23) | Từng bán Pro qua web ⇒ đã coi là nền tảng kinh doanh trực tiếp có đặt hàng trực tuyến. Gỡ Pro (ADR-0030) ⇒ website không còn bán hàng hoá/dịch vụ; giữ, sửa đổi hay chấm dứt thông báo là việc [OWNER] xác minh với Sở Công Thương. Điều kiện chủ thể cá nhân: bài học DK2 (AKB `tsudev#LES-20261124-2353-23b4`) cho thấy cá nhân có MST vẫn nộp được qua `dichvucong.moit.gov.vn`; đó là kinh nghiệm theo NĐ cũ, **cần xác minh** theo V5. | Quyết giữ/sửa đổi/chấm dứt thông báo; cân nhắc **đăng ký hộ kinh doanh hoặc doanh nghiệp** trước khi mở rộng |
 | Cộng đồng đóng góp | Người đóng góp là chủ thể dữ liệu (tên, email trong lịch sử git, issue, PR). Cần giấy phép/CLA và đoạn thông báo DLCN cho người đóng góp | Chọn CLA hoặc DCO; ghi vào `CONTRIBUTING` của từng repo (việc TM7) |
-| Chuyển dữ liệu ra nước ngoài | Hạ tầng Cloudflare, Resend, GitHub nằm ngoài Việt Nam: cần Mẫu 09 nếu có dữ liệu cá nhân của người dùng Việt Nam đi qua | Chốt danh sách nhà cung cấp ở TM4 |
+| Chuyển dữ liệu ra nước ngoài | Hạ tầng Cloudflare, Resend, GitHub nằm ngoài Việt Nam: cần Mẫu 09, nộp kèm Mẫu 01a/01b, nếu có dữ liệu cá nhân của người dùng Việt Nam đi qua | Chốt danh sách nhà cung cấp ở TM4 |
 
 ## 6. Quy trình bắt buộc
 
@@ -110,7 +117,7 @@ Mỗi dòng: nghĩa vụ, điều khoản, hành động của TsuMIND, mẫu li
    khắc phục. Phối hợp `SECURITY_BASELINE.md` mục 9 và phiếu xoay khoá `XK` khi liên quan bí mật.
 4. **Yêu cầu pháp lý từ cơ quan:** đầu mối nhận yêu cầu, xử lý trong 24 giờ (khẩn cấp 3 giờ cung cấp thông tin, 6 giờ ngăn chặn);
    ghi nhật ký; không tự trả lời ngoài thẩm quyền, báo chủ dự án ngay.
-5. **Đổi tên miền/tên ứng dụng (TM10):** sửa đổi thông báo TMĐT trong 20 ngày làm việc; cập nhật chính sách, chân trang, hồ sơ
+5. **Đổi tên miền/tên ứng dụng (TM10):** sửa đổi thông báo TMĐT trong 20 ngày làm việc (chỉ khi chủ dự án giao, ADR-0062); cập nhật chính sách, chân trang, hồ sơ
    đánh giá tác động nếu hạ tầng đổi; cập nhật cửa hàng ứng dụng.
 6. **Quảng cáo, thông báo làm phiền:** vẫn theo `PRODUCT_POLICY.md` (không quảng cáo, không bán gì, không donate).
 
@@ -120,16 +127,16 @@ Mỗi dòng: nghĩa vụ, điều khoản, hành động của TsuMIND, mẫu li
 | --- | --- | --- |
 | O1 | Điền thông tin chủ sở hữu: họ tên, MST, địa chỉ liên hệ, điện thoại, người chịu trách nhiệm quản lý nội dung | `OWNER_INFO.md`; **không** đưa số CCCD hay địa chỉ nhà riêng vào repo công khai: dùng địa chỉ liên hệ công khai riêng nếu có |
 | O2 | Chỉ định nhân sự bảo vệ DLCN bằng văn bản | V2 Điều 13 |
-| O3 | Quyết định lập và nộp hồ sơ đánh giá tác động (Mẫu 02a/02b + 10), và Mẫu 09 nếu chuyển ra nước ngoài | Mục 5; hỏi ý kiến Bộ Công an/luật sư |
-| O4 | Thông báo website/ứng dụng với UBND cấp tỉnh (Mẫu 01 Phụ lục II) trước khi vận hành bán hàng trực tuyến | `ECOMMERCE_NOTICE.md` |
+| O3 | (Không xếp hàng chờ, ADR-0062) Quyết định lập và nộp hồ sơ đánh giá tác động (Mẫu 02a/02b + 10), và Mẫu 09 nếu chuyển ra nước ngoài | Mục 5; hỏi ý kiến Bộ Công an/luật sư |
+| O4 | (Không xếp hàng chờ, trừ khi làm nhãn Bộ Công Thương, ADR-0062) Thông báo website/ứng dụng với UBND cấp tỉnh (Mẫu 01 Phụ lục II) trước khi vận hành bán hàng trực tuyến | `ECOMMERCE_NOTICE.md` |
 | O5 | Nhãn hiệu `TsuMIND` (nhóm 9, 35, 42) và bản quyền logo | `BRAND_GUIDELINES.md` mục 9; dùng `™` tới khi có văn bằng |
-| O6 | Ký, đóng dấu (nếu có) và nộp mọi hồ sơ; giữ bản gốc | Agent không ký, không nộp, không khai MST thay |
+| O6 | (Chỉ với nhãn được phép ở ADR-0062) Ký, đóng dấu (nếu có) và nộp mọi hồ sơ; giữ bản gốc | Agent không ký, không nộp, không khai MST thay |
 | O7 | Rà soát bởi luật sư lần cuối trước khi công bố | Đặc biệt các điểm "cần xác minh" |
 
 ## 8. Lịch rà soát pháp lý
 
-- Mỗi 6 tháng và khi có văn bản mới: tra lại V1-V8; ghi ngày tra vào mục 2.
-- Mục "cần xác minh" `MUST` được đóng trước khi công bố chính thức bộ chính sách: V3 (xử phạt, số hiệu), V7 (NĐ 147), nghị định
+- Mỗi 6 tháng và khi có văn bản mới: tra lại V1-V9; ghi ngày tra vào mục 2.
+- Mục "cần xác minh" `MUST` được đóng trước khi công bố chính thức bộ chính sách: V7 (NĐ 147), nghị định
   hướng dẫn Luật ANM 2025 (thời hạn lưu trữ), nội dung từng khoản V5 Điều 4-16, V6 Điều 7.
 - Khi tra được bản chính thức (`vbpl.vn`, `congbao.chinhphu.vn`): nâng mức nguồn từ B/C lên A, ghi URL bản chính thức.
 
