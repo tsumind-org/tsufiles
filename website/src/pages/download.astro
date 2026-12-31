@@ -32,17 +32,19 @@ const sums = ban?.tepSums.some((s) => s.ten === TEP_SUMS) ? TEP_SUMS : 'tsudev-f
       <div id="may">
         <section class="may may--windows tai-ve__may" id="tai-windows" data-may="windows" aria-labelledby="ten-windows">
           <h2 id="ten-windows">TsuFiles cho Windows</h2>
-          {ban && boCai && (
+          {ban && boCai ? (
             <>
               <a class="nut nut--chinh nut--lon" href={boCai.url}>Tải cho Windows</a>
               <p class="tai-ve__phu">Phiên bản {ban.phienBan} · {mb(boCai.kichThuoc)} · phát hành {ban.ngay} · miễn phí · <a href="/changelog/">có gì mới</a></p>
+              <ol>
+                <li>Mở tệp vừa tải.</li>
+                <li>Nếu Windows hiện cảnh báo SmartScreen, <a href="#kiem-tra">kiểm tra tệp</a> rồi chọn <em>Thông tin thêm</em>, <em>Vẫn chạy</em>.</li>
+                <li>Bấm Cài đặt, xong thì kéo tệp vào cửa sổ TsuFiles.</li>
+              </ol>
             </>
+          ) : (
+            <p>Bộ cài chưa sẵn sàng. Xin quay lại sau ít phút, hoặc xem <a href="#chon-goi">mọi gói tải</a>.</p>
           )}
-          <ol>
-            <li>Mở tệp vừa tải.</li>
-            <li>Nếu Windows hiện cảnh báo SmartScreen, <a href="#kiem-tra">kiểm tra tệp</a> rồi chọn <em>Thông tin thêm</em>, <em>Vẫn chạy</em>.</li>
-            <li>Bấm Cài đặt, xong thì kéo tệp vào cửa sổ TsuFiles.</li>
-          </ol>
         </section>
         <section class="may may--khac tai-ve__may" id="tai-khac" data-may="khac" aria-labelledby="ten-khac">
           <h2 id="ten-khac">Chưa có bản cho máy này</h2>
@@ -57,7 +59,7 @@ const sums = ban?.tepSums.some((s) => s.ten === TEP_SUMS) ? TEP_SUMS : 'tsudev-f
         </ul>
       </section>
 
-      <h2>Trợ giúp và tuỳ chọn khác</h2>
+      <h2>Trợ giúp và tùy chọn khác</h2>
       <div class="hoi-dap">
         <details id="cai-bang-lenh">
           <summary>Cài bằng lệnh</summary>
@@ -84,6 +86,7 @@ const sums = ban?.tepSums.some((s) => s.ten === TEP_SUMS) ? TEP_SUMS : 'tsudev-f
         <details id="chon-goi">
           <summary>Mọi gói tải và bản di động</summary>
           <div class="tai-ve__muc">
+            {ban && <p>Mọi gói được GitHub Actions build từ mã nguồn công khai; nút Tải về lấy tệp gốc của bản phát hành, trang này không lưu bản sao.</p>}
             {theoNenTang.length > 0 ? (
               <div class="goi">
                 {theoNenTang.map((nt) => (
@@ -138,13 +141,14 @@ const sums = ban?.tepSums.some((s) => s.ten === TEP_SUMS) ? TEP_SUMS : 'tsudev-f
           </div>
         </details>
         <details id="windows">
-          <summary>Tuỳ chọn khi cài trên Windows</summary>
+          <summary>Tùy chọn khi cài trên Windows</summary>
           <div class="tai-ve__muc">
             <ol>
               <li>Chạy <code>{vd}</code>. Bộ cài bằng tiếng Việt, không cần cài thêm gì.</li>
               <li>Chọn các tùy chọn: menu chuột phải trong Explorer, chạy khi đăng nhập, lệnh <code>tsufiles</code>, engine tùy chọn.</li>
               <li>Hoặc dùng bản di động: giải nén <code>{vdDiDong}</code> vào một thư mục cố định rồi chạy <code>TsuFiles.exe</code>.</li>
             </ol>
+            <p>Windows 11 trên ARM dùng cùng bộ cài này, chạy qua giả lập và chưa có menu chuột phải trong Explorer.</p>
             {caiTheoNguoiDung && <p>Bộ cài mặc định <strong>cài cho riêng tài khoản đang dùng</strong> vào <code>%LOCALAPPDATA%\Programs\TsuMIND\TsuFiles</code>: không cần quyền quản trị, không hiện hộp UAC, và các lần cập nhật sau chạy ngầm. Cần cài cho mọi tài khoản trên máy (có menu chuột phải ở tầng trên của Windows 11) thì chạy bộ cài với tham số <code>/ALLUSERS</code> bằng quyền quản trị. Máy đã cài cho mọi tài khoản thì bản cập nhật giữ nguyên chế độ đó.</p>}
             <p>Cài im lặng cho nhiều máy: bộ cài nhận tham số của Inno Setup, ví dụ <code>/VERYSILENT /SUPPRESSMSGBOXES</code>.</p>
             <p>Ứng dụng không mở (không cửa sổ, không báo lỗi) trên Windows 10 lâu ngày chưa cập nhật? Xem <a href="/docs/#khong-mo-duoc-tren-windows">cách xử lý</a>.</p>
