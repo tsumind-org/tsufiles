@@ -20,8 +20,8 @@
 | `TERMS_OF_USE.md` | Điều khoản sử dụng | `/terms` |
 | `SECURITY_POLICY.md` | Chính sách an toàn thông tin, ứng phó sự cố, đầu mối yêu cầu pháp lý | `/security` |
 | `COOKIE_POLICY.md` | Cookie và công nghệ theo dõi | `/cookie` |
-| `DPIA_DOSSIER.md` | Hồ sơ đánh giá tác động xử lý DLCN (Mẫu 10) và chuyển xuyên biên giới (Mẫu 09) | Lưu riêng tư; nộp Bộ Công an |
-| `ECOMMERCE_NOTICE.md` | Chuẩn bị thông báo website TMĐT (Mẫu 01 Phụ lục II NĐ 248/2026) | Lưu riêng tư; nộp `online.gov.vn` |
+| `DPIA_DOSSIER.md` | Hồ sơ đánh giá tác động xử lý DLCN (Mẫu 10) và chuyển xuyên biên giới (Mẫu 09) | Lưu riêng tư; chỉ nộp khi chủ dự án giao (ADR-0062) |
+| `ECOMMERCE_NOTICE.md` | Chuẩn bị thông báo website TMĐT (Mẫu 01 Phụ lục II NĐ 248/2026) | Lưu riêng tư; chỉ nộp `online.gov.vn` khi chủ dự án giao (ADR-0062) |
 | `DSR_PROCEDURE.md` | Quy trình xử lý yêu cầu của chủ thể dữ liệu | Nội bộ + tóm tắt ở `/privacy` |
 | `BRAND_TRANSITION_NOTICE.md` | Thông báo chuyển TsuDEV sang TsuMIND | Banner/trang `/chuyen-doi-thuong-hieu` |
 

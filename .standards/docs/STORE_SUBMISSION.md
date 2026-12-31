@@ -1,4 +1,4 @@
-# NỘP DUYỆT CỬA HÀNG VÀ NỀN TẢNG - QUY TRÌNH AGENT ĐIỀN BIỂU MẪU (v1.8.0)
+# NỘP DUYỆT CỬA HÀNG VÀ NỀN TẢNG - QUY TRÌNH AGENT ĐIỀN BIỂU MẪU (v1.9.0)
 
 > Quyết định chủ dự án 19/11/2026: agent của từng dự án `MUST` có quy trình **đề xuất chủ dự án mở một phiên riêng**
 > trong đó agent **tự mở trình duyệt và tự điền** từng trường của các biểu mẫu nộp duyệt (Google Play Console,
@@ -21,8 +21,8 @@ Vì vậy trong mọi biểu mẫu, hồ sơ, mô tả cửa hàng, ghi chú ph�
 - Người khai / tác giả / nhà phát triển / người liên hệ là **chủ dự án** (lấy từ `docs/store/IDENTITY.md`). Agent điền
   như chính chủ dự án tự điền.
 - `MUST NOT` tự thêm câu chữ kiểu "do AI thực hiện", "AI-generated", "viết bởi Claude/agent" vào nội dung hồ sơ, mô tả, <!-- dau-vet-ai: trich-dan -->
-  ảnh, ghi chú phát hành; `MUST NOT` chọn lựa chọn kiểu "Biểu mẫu này do AI/công cụ tự động điền" khi người chịu trách
-  nhiệm và người bấm gửi là chủ dự án (mục 2 bước 5).
+  ảnh, ghi chú phát hành; không tự khai việc agent thao tác thay khi biểu mẫu
+  không hỏi. Biểu mẫu **hỏi thẳng** ai điền, ai gửi hay có dùng công cụ tự động không thì dừng, hỏi 👤; `MUST NOT` khai sai (từ `v13.165.0`: agent có thể là bên bấm gửi, mục 3.2).
 - Câu hỏi về **tính năng thật của app** (ví dụ app có tính năng AI tạo sinh, có tạo nội dung bằng AI cho người dùng
   không - chính sách nội dung do AI tạo của Google Play) thì trả lời **đúng hành vi thật của bản nộp**, đối chiếu mã như
   mọi trường khác (mục 0, mục 3). App không có tính năng đó ⇒ "Không", và có mã làm nguồn. Khai sai về tính năng là lý do
@@ -80,9 +80,8 @@ Lệch ⇒ sửa nguồn rồi mới điền.
 **Công cụ:** trình duyệt do agent điều khiển được (tiện ích Claude in Chrome, hoặc Playwright/Chrome DevTools MCP chạy
 hồ sơ trình duyệt riêng). Trên máy Windows + WSL của TsuMIND, trình duyệt mặc định cho phiên nộp là
 **Microsoft Edge** với **hồ sơ riêng** (`--user-data-dir` trỏ thư mục `edge-chu-so-huu` cho tài khoản chủ sở hữu, `edge-agent` cho tài khoản agent; hai cổng gỡ lỗi khác nhau, chỉ nghe `127.0.0.1`; không dùng hồ sơ cá
-nhân của 👤. Tên cũ `tsudev-edge-nop-duyet` không dùng nữa: máy còn thư mục này thì 👤 đăng xuất rồi xoá. Hai thư mục trên là ngoại lệ có điều kiện của `SECURITY_BASELINE.md` mục 12.14 điểm 3: nộp xong thì đăng xuất và xoá, trừ khi dùng tài khoản riêng của agent và đủ mọi điều kiện ở đó): agent mở Edge có cổng gỡ lỗi từ xa và điều khiển bằng Playwright `connectOverCDP` (hoặc Playwright
-`channel: "msedge"`). Cách nối đã kiểm chứng (cổng, chế độ mạng WSL) ghi vào AKB `dieu-phoi` ngay phiên đầu tiên làm
-được, các phiên sau `akb search "edge cdp"`. Phiên nộp chạy **một kênh, một sản phẩm** để vừa ngữ cảnh.
+nhân của 👤. Tên cũ `tsudev-edge-nop-duyet` không dùng nữa: máy còn thư mục này thì 👤 đăng xuất rồi xoá. Hai thư mục trên là ngoại lệ có điều kiện của `SECURITY_BASELINE.md` mục 12.14 điểm 3: nộp xong thì đăng xuất và xoá, trừ khi dùng tài khoản riêng của agent và đủ mọi điều kiện ở đó): agent mở và điều khiển Edge bằng công cụ [`scripts/trinh-duyet-nop/`](../scripts/trinh-duyet-nop/README.md)
+(`tsb.sh open|run|fields|close`): công cụ tự tách hồ sơ, chặn nút gửi, xoá, mời người dùng và tên miền lạ, `close` xoá hồ sơ. Phiên nộp chạy **một kênh, một sản phẩm** để vừa ngữ cảnh.
 
 1. **Chuẩn bị (trước khi mở trình duyệt):** agent dựng/cập nhật tệp hồ sơ `docs/store/<kenh>.md` trong repo - mỗi
    trường của biểu mẫu một dòng: tên trường đúng như trên trang, giá trị sẽ điền, nguồn (tệp/mã trong repo chứng minh
@@ -93,9 +92,8 @@ nhân của 👤. Tên cũ `tsudev-edge-nop-duyet` không dùng nữa: máy còn
    mỗi trang. Gặp trường không có trong hồ sơ ⇒ dừng, hỏi 👤, rồi ghi bổ sung vào tệp hồ sơ (lần sau tự điền được).
 4. **Tự kiểm:** trước nút gửi, agent đối chiếu lại toàn bộ trang tóm tắt với tệp hồ sơ và checklist mục 3, chụp màn
    hình trang tóm tắt (che thông tin cá nhân) lưu vào `logs/store/`.
-5. **Gửi:** các tuyên bố có giá trị pháp lý (cam kết thông tin đúng, điều khoản nhà phát triển, xác minh danh tính,
-   thanh toán) và nút **Gửi duyệt / Submit / Publish** do 👤 bấm, hoặc agent bấm sau khi 👤 xác nhận bằng một câu rõ
-   ràng trong chính phiên đó.
+5. **Gửi:** agent tự bấm **Gửi duyệt / Submit / Publish** theo phạm vi ở mục 3.2, không hỏi từng lần. Việc trong danh sách "vẫn hỏi" ở mục đó thì chờ 👤
+   đồng ý bằng một câu rõ ràng trong chính phiên đó.
 6. **Ghi lại:** ngày nộp, mã hồ sơ/phiên bản, trạng thái vào `logs/store/<kenh>.md`; lý do từ chối (nếu có) chép
    nguyên văn + cách sửa, để phiên sau không lặp lỗi.
 
@@ -116,20 +114,22 @@ Agent tự mở **hai hồ sơ Edge tách riêng**, 👤 đăng nhập vào từ
 | --- | --- |
 | Tạo app ứng với sản phẩm của repo; mời tài khoản agent và cấp quyền trên riêng app đó | Chủ sở hữu |
 | Chỉ xem vân tay khoá ký | Chủ sở hữu |
-| Đặt hay đổi khoá ký, tư cách người bán, hồ sơ nhà phát triển, xin phát hành công khai | Chủ sở hữu, 👤 đồng ý **từng lần** |
+| Xin quyền phát hành công khai (production access) | Chủ sở hữu, agent tự gửi theo mục 3.2 |
+| Phát hành bản cập nhật ra kênh công khai | Chủ sở hữu, agent tự gửi theo mục 3.2 |
+| Đặt hay đổi khoá ký, tư cách người bán, hồ sơ nhà phát triển | Chủ sở hữu, 👤 đồng ý **từng lần** |
 | Trang cửa hàng, ảnh, danh mục, liên hệ, tờ khai nội dung, An toàn dữ liệu, kênh thử, người thử, tải gói lên kênh thử | Agent |
 
 1. Mặc định dùng tài khoản agent. Chỉ sang tài khoản chủ sở hữu cho các dòng ghi "Chủ sở hữu", xong thì quay lại. Tài khoản agent bị từ chối quyền ở **bất kỳ việc nào khác** (kể cả khi quyền
    hết hạn) thì dừng, báo 👤; `MUST NOT` dùng tài khoản chủ sở hữu để đi vòng.
 2. Trước mỗi lần ghi, đọc trên trang để chắc đang ở đúng tài khoản, đúng nhà phát triển, đúng app. Không chép email vào repo, nhật ký hay ảnh chụp.
-3. Tạo app là đăng ký luôn mã gói, không đổi được về sau, và có ô cam kết pháp lý: nêu tên app, mã gói, loại, miễn phí, quyền sẽ cấp cho tài khoản agent rồi chờ 👤 đồng ý một câu.
-   Một câu đồng ý dùng được cho cả tạo app và cấp quyền đã nêu. Mọi việc ghi khác bằng tài khoản chủ sở hữu (trừ lưu nháp ở điểm 6), và các bước ở mục 2 bước 5, vẫn hỏi từng lần.
+3. Tạo app là đăng ký luôn mã gói, không đổi được về sau, và có ô cam kết pháp lý: agent tự tạo và cấp quyền theo điểm 4 khi tên và mã gói khớp `docs/store/IDENTITY.md` đã
+   gộp vào `main`, app miễn phí; chưa khớp thì dừng. Việc ghi khác bằng tài khoản chủ sở hữu theo mục 3.2.
 4. Quyền cấp cho tài khoản agent: chỉ theo app, tối đa 90 ngày, không quản trị, tài chính hay phát hành công khai (`SECURITY_BASELINE.md` mục 12.14).
 5. Làm hết phần việc của **chủ sở hữu** trước rồi mới điền bằng tài khoản agent; cần lại thì mở hồ sơ mới. Hồ sơ này chỉ sống trong phiên: xong phần việc thì 👤 đăng xuất, agent đóng Edge và xoá thư mục ngay, không giữ sang phiên sau. Hồ sơ của **agent** chỉ được giữ khi đủ
    mọi điều kiện ở mục 12.14.
 6. Chưa có tài khoản agent thì đề xuất 👤 tạo trước. Nền tảng không cho mời tài khoản phụ thì làm cả phiên bằng tài khoản chủ sở hữu theo điểm 5, giữ nguyên mọi bước phải hỏi, và ghi
    lý do vào `logs/store/<kenh>.md`. Trường thuộc dòng "Agent" ở bảng trên thì điền và **lưu nháp** không hỏi từng lần, kể cả khi làm bằng tài khoản
-   chủ sở hữu. Mời người thử, tải gói hay phát hành lên bất kỳ kênh nào, ô cam kết pháp lý và nút gửi vẫn hỏi từng lần.
+   chủ sở hữu. Tải gói, phát hành, ô cam kết và nút gửi theo mục 3.2.
 
 ## 3. Kiểm trước khi nộp (mọi kênh)
 
@@ -159,10 +159,23 @@ Thiếu một điều thì `MUST NOT` gửi:
 Mục tiêu là được duyệt mọi lần; thước đo là không còn lý do từ chối nào đã biết (mục 0). `MUST NOT` khai lệch sự thật để dễ được duyệt.
 Bị từ chối, hoặc tự phát hiện khai sai: sửa ngay, chép nguyên văn lý do, ghi AKB, gửi phiếu `KN`. Khai sai đã công khai thì báo chủ dự án trong ngày.
 
+## 3.2. Agent tự gửi tới đâu (MUST - chủ dự án 26/12/2026, HD-0269)
+
+Chủ dự án uỷ quyền agent tự bấm gửi duyệt ở mức tối đa, trên mọi cửa hàng, kho gói và cổng báo nhầm antivirus, cho sản phẩm của TsuMIND.
+Không gồm dự án của khách và hồ sơ chứng nhận, huy hiệu (`CERTIFICATION.md` mục 4 bước 5 giữ nguyên).
+
+- **Tự gửi, không hỏi**: tạo app, cấp quyền theo app cho tài khoản agent, tờ khai, trang cửa hàng, kênh thử, mời người thử đã có trong danh sách 👤 đưa, xin quyền phát hành công khai, gửi duyệt, phát hành
+  bản cập nhật, gửi lại sau khi bị từ chối, khiếu nại báo nhầm, và ô cam kết đi kèm các việc này khi nền tảng dùng điều khoản 👤 đã chấp nhận. Điều kiện: đạt **đủ** bảy điều ở mục 3.1 và cổng máy kiểm; thiếu một điều thì sửa trước, không gửi.
+- **Vẫn hỏi 👤 từng lần**: khoá ký; tiền, thuế, tài khoản ngân hàng, gói trả phí; giấy tờ và xác minh danh tính; điều khoản mới hoặc đổi nội dung mà 👤 chưa chấp nhận; xoá app,
+  gỡ bản đang phát hành; đổi chủ sở hữu, hồ sơ nhà phát triển hay quyền tài khoản (trừ quyền theo app ở mục 2.1 điểm 4); **lần đầu** đưa một sản phẩm ra công khai (gửi duyệt trước được khi kênh cho giữ lại, vd. "Phát hành có quản lý" của Play).
+- Mật khẩu, mã 2FA vẫn do 👤 tự nhập. Environment ký vẫn do 👤 duyệt.
+- Gửi xong báo 👤 một dòng: kênh, app, phiên bản, đã khai đổi gì. Ghi `logs/store/<kenh>.md`. Bị từ chối hai lần liền vì cùng một lý do thì dừng, báo 👤.
+
 **Cổng máy kiểm** cho hồ sơ Google Play: `.standards/scripts/check-store-declarations.py`.
 
 - Mỗi lượt CI (mục 5u của `check-standards.sh`): tên gói và mọi quyền trong mã phải được khai trong hồ sơ, tên và mô tả đúng giới hạn ký tự. Nhắc quyền ở câu
-  phủ định ("đã gỡ", "không xin") không tính là khai. LƯU Ý tới hết 31/01/2027, TRƯỢT từ 01/02/2027.
+  phủ định ("đã gỡ", "không xin") không tính là khai. Từ `v13.167.0`: `network-egress.json` có `map_tiles`, `org_workspace` hay `org_identity` thì bảng hồ sơ
+  phải trả lời câu "có thu thập hoặc chia sẻ dữ liệu", và không được trả lời "Không" (cổng chỉ đọc dòng bảng). LƯU Ý tới hết 31/01/2027, TRƯỢT từ 01/02/2027.
 - Ngay trước khi gửi, chạy thêm trên manifest đã gộp của gói (dạng XML: `bundletool dump manifest --bundle=<tệp.aab>` với `.aab`, `apkanalyzer manifest print` với `.apk`):
 
   ```bash
@@ -216,7 +229,7 @@ quyền truy cập cho người duyệt) sai với bản mới - gom một đợ
 **Quy trình** (bổ sung mục 2, áp từ 26/12/2026):
 
 1. **Báo trước** 👤 một tin tiếng Việt: app, phiên bản/thẻ, danh sách thay đổi trên Play (bản phát hành, An toàn dữ liệu, chính
-   sách, ảnh, mô tả, quyền...), thời lượng dự kiến. Chờ 👤 xác nhận sẵn sàng rồi mới mở trình duyệt.
+   sách, ảnh, mô tả, quyền...), thời lượng dự kiến. Cần 👤 đăng nhập thì chờ 👤 xác nhận sẵn sàng rồi mới mở trình duyệt; hồ sơ agent còn đăng nhập và đủ quyền thì làm luôn.
 2. **Chuẩn bị**: cập nhật `docs/store/google-play.md` (khuôn bảng mục 2) từ nguồn sự thật trong repo - `docs/store/IDENTITY.md`,
    `network-egress.json`, manifest gộp của bản release (vd. `processReleaseMainManifest`: không quyền `INTERNET` ⇒ An toàn dữ liệu
    "không thu thập, không chia sẻ"). Đọc trang trợ giúp chính thức của Google cho mỗi mục khai trong chính phiên đó, ghi ngày đọc
@@ -230,8 +243,8 @@ quyền truy cập cho người duyệt) sai với bản mới - gom một đợ
 3. **Mở trình duyệt** (mục 2 "Công cụ"): agent tự mở hai hồ sơ trình duyệt riêng, 👤 chỉ đăng nhập và nhập mã xác minh, agent tự chọn tài khoản theo mục 2.1. Agent `MUST NOT` lưu cookie/phiên/hồ sơ đăng nhập ra tệp trong repo hay
    ngoài hồ sơ trình duyệt riêng, không chụp màn hình có thông tin tài khoản vào repo.
 4. **Điền**: agent tự điền/sửa/xoá/thêm từng trường theo bảng bước 2; mỗi màn lưu xong thì đọc lại giá trị trên trang và đối chiếu.
-5. **Trước bước không đảo ngược** - "Gửi để xem xét"/"Phát hành", xoá bản phát hành hay kênh thử, đổi định danh gói, đổi giá/sản
-   phẩm trong ứng dụng, tuyên bố pháp lý: tóm tắt cho 👤 và chờ đồng ý bằng một câu rõ ràng trong chính phiên đó (mục 2 bước 5).
+5. **Gửi**: "Gửi để xem xét"/"Phát hành" theo mục 3.2. Xoá bản phát hành hay kênh thử, đổi định danh gói, đổi giá/sản phẩm trong ứng dụng, điều khoản mới:
+   tóm tắt cho 👤 và chờ đồng ý bằng một câu rõ ràng trong chính phiên đó.
 6. **Ghi lại**: `logs/store/google-play.md` (ngày, giá trị đã khai, mã bản, trạng thái duyệt) + `logs/STATE.md`; bị từ chối ⇒ chép
    nguyên văn lý do, sửa, AKB `issue` (tag `store-submission`) + phiếu `KN` cho bộ quy ước.
 

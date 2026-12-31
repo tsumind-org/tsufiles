@@ -6,7 +6,7 @@
   nang-latest:
     needs: [build, cong-bo]
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 25 # nâng (3 lần thử lại × 120 giây) + kiểm sau (5 × 60 giây) + chờ HTTP
     environment: versions
     permissions:
       contents: read

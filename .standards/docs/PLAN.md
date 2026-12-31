@@ -41,7 +41,7 @@ Gõ **"tiếp hàng đợi"** = lấy mục đầu tiên chưa xong và không b
 | --- | --- | --- | --- | --- |
 | Q1 ✅ | Rà PLAN (XONG 03/12/2026) | Đánh `[x]` mục đã xong mà quên đánh: HD4 (`v13.5.0`), AG1 (`v13.9.0`), WR1, HD5 (`actionlint`/`zizmor` đã có ở `~/.local/bin` - đối chiếu sha256 ghim), XD4 (tuỳ chọn ⇒ quyết làm/không), NN1, UT1 (đối chiếu tracker) | nhỏ | Kiểm bằng tag/release/`gh` trước khi đánh; mục nào chưa xong ghi rõ còn gì |
 | **Q0** | XK-DP | Theo phiếu `XD-0096` (repo riêng tư `tsumind-infra`), giai đoạn 0 tới 8 | bảo mật | Xếp trước mọi việc thường; dẫn chủ dự án mỗi tin nhắn một bước |
-| Q2 | MTA1 phần A | MTA-STS `enforce` theo mục 00 phiếu MTA1, cả `tsumind.com` | hạ tầng | Chờ bên ngoài: chưa có báo cáo TLS nào (đo 25/12/2026) |
+| Q2 | MTA1 phần A | MTA-STS `enforce` theo mục 00 phiếu MTA1, cả `tsumind.com` | hạ tầng | Xong 31/12/2026 |
 | Q3 | RQ1 | XONG 25/12/2026: ruleset khớp mẫu mọi repo, đã đo lại | bảo mật | `logs/RQ1_TRACKER.md` |
 | Q4 | Theo dõi phiếu con | DP-0001 (ID1, hạn sync 10/12), DP-0002 (TEN1, hạn 11/12), DP-0003 (CN2, hạn 11/12, `logs/CN2_TRACKER.md`), DP-0004 (KV1, không hạn), DP-0005 (TM9a, hạn soạn 18/12), DP-0006 (TM9b, hạn soạn 18/12), TM7, CT0 G0, NN1, UT1, HD9R/HD9B, KN5R (hạn 10/12): đọc "Kết quả", cập nhật tracker, nhắc repo quá hạn | định kỳ | Mỗi lần mở phiên làm nhanh trước Phase chính |
 | Q5 ✅ | TM12 (XONG 03/12/2026, PR #235, release `v13.16.0`) | Dọn chữ `tsudev` sót trong bộ quy ước: script phân loại bất biến/sót, đổi theo lô, release | vừa | Giữ định danh đã công bố |
@@ -51,7 +51,7 @@ Gõ **"tiếp hàng đợi"** = lấy mục đầu tiên chưa xong và không b
 | Q9 ✅ | TM4 phần A (XONG 04/12/2026: DS đạt, trang giữ chỗ không cần, `lech-dns.yml` chạy xanh; phần còn lại đi theo TM6/TM10) | DS lên vùng cha, workflow lệch DNS định kỳ + sao lưu tuần, trang giữ chỗ `tsumind.com` | hạ tầng | Cần secret chỉ-đọc ở repo ⇒ nếu thiếu ghi `[OWNER]` |
 | Q10 | ~~TM5~~ ✅ (04/12) → TM6 (đã đo 04/12, chờ `LO-0003` repo `tsudev`) → ~~TM9a~~ ✅ (04/12, theo dõi DP-0005 ở Q4) → ~~TM9b~~ ✅ phần điều phối (04/12, theo dõi DP-0006 ở Q4) → TM10 (chờ phiếu repo con `HD-0007`, `LO-0006`) | `id.tsumind.com` đa issuer; website gốc; tuyên bố liên tục khoá ký + winget/Scoop `tsumind-*`; redirect `tsudev.com` | lớn, tuần tự | KHÔNG xoay khoá (D-06); OAuth redirect URI mới có thể cần `[OWNER]` |
 | Q11 ✅ | ACC1 bước 3 (XONG 25/12/2026: `app-la-ban` ở `tsumind-org`; `tsudev-tsudev` chỉ còn bản fork `winget-pkgs`) | Đo lại `gh-url-audit.sh --owner tsudev-tsudev`; chuyển `app-la-ban` vào org bằng tài khoản admin + bật lại bảo mật, đối chiếu trước/sau | vừa | Quy trình `logs/handover/20261109-03_*` (repo tsudev) |
-| Q12 | CT4 → CT5 → CT3 → CT6 | Bố cục `~/projects/<owner>/<repo>` (ADR-0049): thí điểm, dời theo lô, tầng L1/L1b, khoá | lớn, tuần tự | Mỗi lô cần phiếu "sẵn sàng" của từng phiên |
+| Q12 | CT4 → CT5 → CT3 → CT6 | Bố cục `~/projects/<owner>/<repo>` (ADR-0049): thí điểm, dời theo lô, tầng L1, khoá | lớn, tuần tự | Mỗi lô cần phiếu "sẵn sàng" của từng phiên |
 | Q13 | TM-L | Làm phẳng thư mục bộ quy ước | vừa | CHỈ khi không còn phiên/nhánh/worktree mở (kiểm `ListAgents`) |
 | Q14 | TM8 D-11 | ADR gộp đổi tên repo `tsudev-standards` → `tsumind-standards` (thư mục máy) cùng TM-L | vừa | Sau Q13 |
 | Q15 | TM7, TM11, CT6, CT7 | Nghiệm thu từng repo; gỡ tài nguyên thay thế sau 30 ngày (D-10); khoá chuẩn; đổi tên remote tuỳ chọn | kết thúc | Theo lịch, giữ vĩnh viễn `tsudev.com` + redirect |
@@ -169,7 +169,7 @@ Theo [`CERTIFICATION.md`](CERTIFICATION.md) mục 3 (ADR-0012). Loại repo: b�
   chuyên nghiệp/hiện đại/tối ưu và KHÔNG dừng hỏi lại; chỉ dừng ở HARD STOP bảo mật (`~/.claude/CLAUDE.md`), việc [OWNER]
   (ghi lại, làm việc khác), hoặc đúng giờ chốt. **Ngoại lệ có thời hạn** cho "xong Phase thì DỪNG chờ /clear"
   (`AGENT_PROTOCOL.md` mục 4.2): trong cửa sổ này xong Phase thì chốt tệp rồi tự sang mục kế, ngữ cảnh nặng thì tự nén
-  (`/compact` tự động ở 300K) và đọc lại tệp làn của mình. Phân công + chống giẫm chân: [`logs/lanes/README.md`](../logs/lanes/README.md).
+  (`/compact` tự động ở 200K) và đọc lại tệp làn của mình. Phân công + chống giẫm chân: [`logs/lanes/README.md`](../logs/lanes/README.md).
 
 | Phiên | Tên | Làn (Phase) | Prompt |
 | --- | --- | --- | --- |
@@ -201,9 +201,9 @@ thư gửi `@tsumind.com` (TM10M). Checklist trong phiếu TM56 của repo `tsum
 
 ## Phase TM6 - Website gốc `tsumind.com`
 
-- [ ] Repo `tsudev`: `config/topology.json` thêm domain mới, rebrand hiển thị, SEO, logo TM1, trang pháp lý TM3,
+- [x] (31/12/2026: đo lại, `tsumind.com`, `/security` có khoá ký, `/apps`, `security.txt` đều 200; `LO-0003` ĐÓNG) Repo `tsudev`: `config/topology.json` thêm domain mới, rebrand hiển thị, SEO, logo TM1, trang pháp lý TM3,
       `/security` có Tuyên bố liên tục khoá (P7-T03), danh bạ `/apps` dùng tên chuẩn
-- [ ] Chạy song song `tsudev.com` ↔ `tsumind.com`; nghiệm thu `curl` từng subdomain (P1-T40)
+- [x] (31/12/2026: 15 subdomain sản phẩm và `id` trả 301 giữ đường dẫn và tham số, đích 200, 301 hoặc 307; `console` 302 qua Access; phần còn lại theo dõi ở TM10) Chạy song song `tsudev.com` ↔ `tsumind.com`; nghiệm thu `curl` từng subdomain (P1-T40)
 
 **Đo công khai 04/12/2026 (bộ quy ước)**: `tsumind.com` 200; `tsudev.com/*` 301 giữ path + query; `console.` 302 (Access), `id.` 307;
 `cdn.` không phân giải DNS ở cả hai tên; `/security`, `/apps`, `/privacy`, `/terms`, `robots.txt`, `sitemap.xml`, `site.webmanifest` 200,
@@ -243,7 +243,7 @@ canonical `tsumind.com`. **Còn thiếu** ⇒ phiếu `LO-0003` gửi repo `tsud
 - [x] Bước 4: `gh-snapshot.sh --diff` trước/sau: tsumind-org (20 repo) và TsuGameLabs đều "Không lệch"; không thấy OIDC subject ghi cứng tên org
 - [x] Render: `tsudev-backend` tự nối `tsumind-org/tsumind`; deploy thử qua API live, `/health` 200 (30/11/2026)
 - [x] [OWNER] Bước 5: tạo lại org trống `tsudev-org` chặn chiếm tên (23/12/2026, HD-0249)
-- [ ] ADR gộp D-11: đổi tên repo `tsudev-standards` → `tsumind-standards` cùng org (kế hoạch nâng tag script đồng bộ,
+- [x] (31/12/2026: repo đã đổi tên theo D-18, tên cũ đã nằm trong danh sách bất khả xâm phạm; không cần ADR riêng) ADR gộp D-11: đổi tên repo `tsudev-standards` → `tsumind-standards` cùng org (kế hoạch nâng tag script đồng bộ,
       giữ chuyển hướng, thêm tên cũ vào danh sách bất khả xâm phạm). Làm ở phiên C; thực thi sau khi chủ dự án chốt org
 
 ## Phase ACC1 - Tài khoản cá nhân và tên người trên GitHub (D-19, `v10.8.0`)
@@ -258,12 +258,13 @@ Phiếu [`20261130-ACC1`](../logs/handover/20261130-ACC1_tai-khoan-ca-nhan-tsude
 - [x] `scripts/b11/gh-url-audit.sh --owner <tên>` (đo `tsudev-tsudev`: 95 dòng / 10 repo, 01/12/2026)
 - [x] `make-manifest.sh` bỏ `__pycache__`/`*.pyc`
 - [x] Phiếu ACC1R sang tsuswico, tsutramon, tsufiles, lotus-share, app-la-ban, tsucwico, tsumind (đã nhắn tsuswico-30, tsufiles-7b, tsudev-6d)
-- [ ] [OWNER] Duyệt PR CODEOWNERS: tsumind#431, lotus-share#119, tsumind-standards#112 (tsutramon#113 đã merge; tsufiles phiên repo)
-- [ ] [OWNER] Sau khi 5 repo dùng team org: gỡ quyền ghi của tài khoản giữ tên `tsudev-tsudev` ở mọi repo
-- [ ] [OWNER] Chuyển `app-la-ban` vào `tsumind-org` (hoặc ủy quyền phiên điều phối làm bằng tài khoản admin) + bật lại bảo mật
-- [ ] [OWNER] Duyệt nội dung cập nhật `~/.claude/CLAUDE.md` mục tên cũ (cấp tài khoản) - agent không tự sửa
-- [ ] Bước 3 D-19: đo lại `gh-url-audit.sh --owner tsudev-tsudev` sau bản mới tsuswico/tsutramon
-- [ ] TM-L (đồng bộ tên `tsumind-standards` trên máy) - Phase riêng, sau khi hết worktree `.wt-b11`
+- [x] (tsumind#431 đã đóng, hai PR kia đã gộp, đo 30/12/2026) Duyệt PR CODEOWNERS: tsumind#431, lotus-share#119, tsumind-standards#112 (tsutramon#113 đã merge; tsufiles phiên repo)
+- [x] Gỡ quyền của tài khoản giữ tên `tsudev-tsudev` (30/12/2026): chủ dự án hạ xuống Member ở `tsumind-org` và `TsuTmyLINK`; agent gỡ quyền trực tiếp
+      ở 25 repo (16 + 1 + 8 của `TsuGameLabs`) theo lời duyệt. Đo lại: 0 repo còn quyền trực tiếp, ba repo thử chỉ còn `read`; hai chuyển hướng tên cũ thử vẫn 301
+- [x] Chuyển `app-la-ban` vào `tsumind-org` + bật lại bảo mật (đo 30/12/2026: secret scanning, push protection, Dependabot alerts, báo lỗ hổng riêng đều bật)
+- [x] (đã có trong tệp, 30/12/2026) Duyệt nội dung cập nhật `~/.claude/CLAUDE.md` mục tên cũ (cấp tài khoản) - agent không tự sửa
+- [x] Bước 3 D-19: đo lại `gh-url-audit.sh --owner tsudev-tsudev`: 62 dòng / 8 repo (30/12/2026; trước là 95 / 10), nhiều nhất tsutramon 31, tsucwico 10
+- [x] (31/12/2026: xong theo ADR-0049, Phase CT5) TM-L (đồng bộ tên `tsumind-standards` trên máy) - Phase riêng, sau khi hết worktree `.wt-b11`
 
 Nghiệm thu: `check-standards.sh` + `test-check-codeowners.sh` đạt; MANIFEST khớp; PR `v10.8.0` merge.
 
@@ -278,8 +279,8 @@ Phiếu [`20261130-DUY1`](../logs/handover/20261130-DUY1_cong-ban-quyen-tu-nhan-
 - [x] `check-standards.sh` 5d; `SECURITY_BASELINE.md` 12.5; `AGENT_PROTOCOL.md` 6.2; CI chạy test cổng chuẩn
 - [x] Phiếu DUY1R: tsumind, homebrew-tap, scoop-bucket, linux-packages
 - [x] Kiểm `gh auth status`: `nguyentrangtinhsu` không còn đăng nhập trên máy (01/12/2026)
-- [ ] [OWNER] Revoke "GitHub CLI" ở Authorized OAuth Apps của `nguyentrangtinhsu` (logout chỉ xoá token ở máy)
-- [ ] [OWNER] Duyệt PR `v10.9.0`, rồi 4 PR nâng cổng (DUY1R) - mỗi repo MỘT lần
+- [x] [OWNER] Revoke "GitHub CLI" ở Authorized OAuth Apps của `nguyentrangtinhsu` (logout chỉ xoá token ở máy) (31/12/2026)
+- [x] (31/12/2026: 4 PR nâng cổng đã gộp: homebrew-tap #25, scoop-bucket #52, linux-packages #44, tsumind #510) [OWNER] (PR `v10.9.0` #114 đã gộp 01/12/2026; 4 PR nâng cổng chưa đo lại) Duyệt PR `v10.9.0`, rồi 4 PR nâng cổng (DUY1R) - mỗi repo MỘT lần
 
 Nghiệm thu: `node --test templates/ban-quyen/bao-ve-ban-quyen.test.mjs` 25/25; `check-standards.sh` đạt; MANIFEST khớp.
 
@@ -310,10 +311,12 @@ Hiện trạng đo 04/12/2026 (`tsumind-infra` `iac/zone-tsudev/zone.json`, `scr
       `nuicam3d` và 5 game (`tsumind-infra` PR #23, #24)
 - [x] Email `@tsumind.com`: nhận (Email Routing), gửi (Resend, DKIM), SPF, DMARC `p=reject; sp=reject`. `sp=reject` phủ subdomain không gửi thư
       ⇒ không thêm `v=spf1 -all` từng host
-- [ ] 301 `disk`: chờ phiếu `LO-0006` (website đang chuyển ngược về `disk.tsudev.com`), bật sau khi deploy bản sửa ít nhất 24 giờ
-- [ ] `contact`, `sound`/`sounddb`, `pkg`, `compass-api`, `compass-cdn`, `phong-nuicam3d`: repo chủ dựng host mới theo phiếu `HD-0007`, rồi bật 301
-- [ ] Theo dõi `HD-0007` (27 phiếu con: dọn hết tên cũ trong mã)
-- [ ] 👤 Google Search Console + Bing: thêm `tsumind.com`, nộp sitemap, Change of Address (cần đăng nhập trình duyệt)
+- [x] (đo 30/12/2026: `disk.tsudev.com` đã 301 sang `tsumind.com`) 301 `disk`: chờ phiếu `LO-0006` (website đang chuyển ngược về `disk.tsudev.com`), bật sau khi deploy bản sửa ít nhất 24 giờ
+- [ ] (31/12/2026: `contact` xong. `sound` đã có host mới, tên cũ chưa 301. `pkg` cả hai tên 200. `sounddb`, `compass-api` chưa có host mới)
+      `contact`, `sound`/`sounddb`, `pkg`, `compass-api`, `compass-cdn`, `phong-nuicam3d`: repo chủ dựng host mới theo phiếu `HD-0007`, rồi bật 301
+- [ ] Theo dõi `HD-0007` (27 phiếu con: dọn hết tên cũ trong mã). 31/12/2026: 10 repo còn 0 dòng `tsudev.com`; nhiều nhất là app-la-ban 156, tsumind-infra 134,
+      tsumind 110, qulythuchi 76 (số đo gồm cả chuyển hướng và danh sách trắng hợp lệ)
+- [ ] 👤 Google Search Console + Bing: thêm `tsumind.com`, nộp sitemap (xong 29/12/2026, 15/15), Change of Address (30/12/2026: `tsudev.com` đã xác minh, Google báo không tải được trang dù 301 đúng, bấm lại 31/12 vẫn vậy; thử lại từ 01/01/2027, cần đăng nhập trình duyệt)
 - [ ] Thông báo đổi tên công khai (P9-T09)
 
 ## Phase TM11 - Nghiệm thu + ngừng dần
@@ -329,11 +332,11 @@ Hiện trạng đo 04/12/2026 (`tsumind-infra` `iac/zone-tsudev/zone.json`, `scr
 > 02/12/2026 21:30: tsuguard-a6, tsutmylink-7b, tsufiles-c8 đã báo "sẵn sàng TM-L" (thư mục của họ không đổi tên). Chỉ còn phiên điều phối
 > chạy trong `~/projects/tsudev-standards` ⇒ làm TM-L từ một phiên MỚI mở ở `~/projects` (không mở trong thư mục sắp đổi tên).
 
-- [ ] CHỈ làm khi cả ba phiên A/B/C đã dừng và không còn nhánh/worktree mở. Kiểm kê đường dẫn cứng (`grep` `~/projects/tsudev-standards`
+- [x] (31/12/2026: thay bằng CT5; quét đường dẫn cứng trên `dell` không còn) CHỈ làm khi cả ba phiên A/B/C đã dừng và không còn nhánh/worktree mở. Kiểm kê đường dẫn cứng (`grep` `~/projects/tsudev-standards`
       trong `~/.claude`, `~/agent-kb`, script cục bộ, repo con, hook, slug `akb`)
-- [ ] Chuyển tệp lạc ở thư mục vỏ (`.claude`, logo, zip, spec AKB) vào `~/projects/_archive/tsudev-standards-vo/`, đưa repo
+- [x] (31/12/2026: thay bằng CT5; `~/projects/tsudev-standards` không còn) Chuyển tệp lạc ở thư mục vỏ (`.claude`, logo, zip, spec AKB) vào `~/projects/_archive/tsudev-standards-vo/`, đưa repo
       lên `~/projects/tsumind-standards/` (hoặc tên theo ADR TM8), cập nhật mọi đường dẫn cứng, `akb` slug, memory phiên
-- [ ] Nghiệm thu: `check-standards.sh` + `sync-standards.sh --check` ở một repo con chạy đạt từ đường dẫn mới
+- [x] (31/12/2026: 7 repo con đã xem đều ghim `v13.177.0` trở lên từ đường dẫn mới) Nghiệm thu: `check-standards.sh` + `sync-standards.sh --check` ở một repo con chạy đạt từ đường dẫn mới
 
 ## Phase NN1 - Ngôn ngữ mạnh, kiến trúc bảo mật, nền tảng theo giai đoạn, website riêng (`v11.0.0`)
 
@@ -439,13 +442,12 @@ Agent chọn theo đề xuất phiếu (chủ dự án ủy quyền chọn phư�
   (02/12: chỉ 4 cảnh báo tư thế; #171 gitleaks dương tính giả sửa; #172 rebase; nhánh cục bộ đã gộp xoá)
 - [x] Điền mục 4 hai phiếu (bản repo + bản gốc `~/projects/logs/handover/`)
 
-## Phase MTA1 - MTA-STS `enforce` (phần A, chờ báo cáo TLS) + rà DMARC hằng tháng (phần B)
+## Phase MTA1 - MTA-STS `enforce` (phần A) + rà DMARC hằng tháng (phần B)
 
 - [x] Phần B tháng 12/2026: DoH + số liệu DMARC 11/2026 ĐẠT (100% pass, 02/12)
-- [ ] **Phần A** - điều kiện: có báo cáo TLS và không có lỗi - lý do: chờ bên ngoài (chủ dự án ủy quyền 02/12 tự làm hết): làm theo mục **00** của phiếu MTA1 (token, DNS qua `tsumind-infra`
-  `apply-zone.sh`, Worker, kiểm). Điều kiện A1.1: agent đếm báo cáo, chủ dự án xác nhận một câu nội dung. Đo 25/12/2026: MX khớp, chứng chỉ ba máy nhận thư hợp lệ, luật `tls-rpt@` bật ở cả hai tên miền, nhưng 16 ngày qua 0 báo cáo TLS
-  ⇒ CHƯA đạt A1.1, giữ `testing`. Đo lại khi có báo cáo đầu tiên, không hẹn ngày.
-- [ ] `tsumind.com`: cùng điều kiện, làm sau `tsudev.com` trong cùng đợt (tsumind-infra)
+- [x] **Phần A** (31/12/2026): chủ dự án cho làm, không chờ thêm báo cáo TLS. Trước khi chuyển đã kiểm MX, TLS và chứng chỉ của ba máy nhận thư, nhật ký thư 21 ngày không có lỗi TLS. Đã nhận 1 báo cáo TLS từ Google (`tsumind.com`, 26/12) nhưng chưa đọc được nội dung. Chính sách
+  `enforce`, `max_age: 1209600`; bản ghi `_mta-sts` tăng `id`
+- [x] `tsumind.com`: làm cùng đợt (`tsumind-infra` #51)
 
 ## Phase TEN1 - Định danh kỹ thuật tiếng Anh, team `maintainers` (từ phiên tsutmylink, MINOR)
 
@@ -456,7 +458,7 @@ Phiếu `logs/handover/20261202-TEN1_*`. Xem phiếu KV1 mục A5.
 - [x] `NAMING_CONVENTION.md` v1.4.0 mục 20; cổng 5c + cổng bản quyền + `hang-doi-phe-duyet.mjs` nhận cả hai tên + test (5c 7 ca, bản quyền 27 ca)
 - [x] Phiếu con `DP-0002.<repo>` (7 repo); release `v13.20.0`
 - [x] 👤 Tạo team `maintainers` (chủ dự án chạy 04/12/2026: 1 thành viên `nguyentrangtinhsu`, `push` 12 repo; ruleset bộ quy ước ⇒ `main-protection`) ⇒ CODEOWNERS bộ quy ước đổi sang `maintainers`
-- [ ] Theo dõi `DP-0002` (Q4); xong cả bảng ⇒ gỡ team cũ + bỏ tên chuyển tiếp khỏi cổng (MINOR)
+- [ ] (31/12/2026: `lotus-share` còn dùng team cũ trong CODEOWNERS) Theo dõi `DP-0002` (Q4); xong cả bảng ⇒ gỡ team cũ + bỏ tên chuyển tiếp khỏi cổng (MINOR)
 
 ## Phase KV1 - Kho bí mật có CLI cho máy agent (Bitwarden Secrets Manager, ADR-0007) - làm bằng Opus
 
@@ -528,7 +530,7 @@ Chuẩn: `NAMING_CONVENTION.md` mục 21.4; cổng `check-ma-goi.py` (5m) LƯU �
       sound-db 1, tsucontact 36, tsucwico 40, tsumind (website) 6-9 tuỳ bản checkout (phần trong test cổng bỏ), tsuswico 12, wedding-sumy 2
 - [x] Phiếu con `HD-0217.<repo>`: tsucwico, tsuswico, tsutramon, lotus-share, tsucontact, tsufiles, sound-db, linux-packages, scoop-bucket,
       homebrew-tap, app-la-ban, qulythuchi, tsudisk, tsuguard, tsuscan, tsumind (website chính), wedding-sumy
-- [ ] Theo dõi phiếu con tới khi `check-ma-goi.py` đạt ở mọi repo (trước 01/02/2027); `tsumind.com/apps` không còn mã gói `tsudev`
+- [x] Theo dõi phiếu con: đo 31/12/2026 trên `origin/main`, mọi repo đạt `check-ma-goi.py`. Hai miễn trừ mới có lý do: `scoop-bucket` #95 (tên tệp của bản Tsu Cwico đang phát hành, hạn 31/01/2027), `tsumind-infra` #52 (tài liệu nguồn)
 - [x] `v13.98.1`: cổng `v13.98.0` bỏ sót `packaging/package.json` + `tauri*.conf.json` (luyen-go-phim ĐẠT nhầm, thật ra 19 chỗ) - đã quét thêm; đo
       lại: sound-db 5, tsucontact 38, tsucwico 45, tsuswico 13, tsufiles 1, tsutramon 1, qulythuchi 1, lotus-share 3
 - [x] Phiếu con luyen-go-phim (`tsugamelabs/tsudev-luyen-go-phim`): đã đặt 15/12/2026
@@ -548,7 +550,8 @@ cài sao chép được. Chuẩn: `PRODUCT_POLICY.md` 3.10; cổng `check-lien-k
 - [x] Cổng + 17 ca test + mục 5n; đo 16/12: tsutramon 42, tsumind (website chính) 44, tsufiles 31, lotus-share 26, tsuguard 26, tsucwico 25, tsutmylink 15, tsucontact 9, tsudisk 8, tsuscan 7, sound-db 6, tsuswico 5, qulythuchi 4, linux-packages 3 (đo lại sau rà độc lập); 0: app-la-ban, wedding-sumy, scoop-bucket, homebrew-tap, tsulink, tsusync, tsugamelabs/*
 - [x] Phiếu con `HD-0220.<repo>` cho 14 repo có vi phạm (website chính làm trước: nút Tải về, security.txt, `sameAs`, người đóng góp)
 - [x] KN-0063: `APP_INTEGRITY.md` 2.7 + 2.7.2; phiếu con lotus-share, tsuscan
-- [ ] Theo dõi phiếu con tới khi `check-lien-ket-github.py` ĐẠT ở mọi repo (trước 01/02/2027, ADR-0046) và trang đang chạy ĐẠT `quet-lien-ket-web.py`; repo copyleft (qulythuchi, tsuscan, tsusync AGPL;
+- [ ] (31/12/2026: 19 website đang chạy đạt; mọi repo đạt, trừ `tsumind-game-kit` còn 1 địa chỉ ở `tools/tai-apk.mjs`, đã gửi phiếu `tsu-kenh` #29 tới `lm`)
+      Theo dõi phiếu con tới khi `check-lien-ket-github.py` ĐẠT ở mọi repo (trước 01/02/2027, ADR-0046) và trang đang chạy ĐẠT `quet-lien-ket-web.py`; repo copyleft (qulythuchi, tsuscan, tsusync AGPL;
       tsutramon giấy phép riêng) có trang "Mã nguồn tương ứng" trên miền TsuMIND
 - [x] Website chính ĐẠT cổng (44 ⇒ 0, tsumind PR #688); bài học nội dung động ⇒ `PRODUCT_POLICY.md` 3.10 điểm 7a (`v13.99.1`)
 - [x] Đo lệnh `scoop bucket add` qua địa chỉ `tsumind.com` (16/12/2026, máy chủ chuyển hướng cục bộ, git 2.56.1): 301/302 kèm giữ hậu tố
@@ -572,7 +575,7 @@ và phân loại org; ủy quyền chọn cách thống nhất tên remote.
 - [x] ADR-0010, `PROJECTS_LAYOUT.md` v1.0.0, `PROJECTS_MIGRATION.md` v1.0.0, `templates/projects/` (schema, mẫu, settings, L1/L1b)
 - [x] `scripts/projects-inventory.sh` + `scripts/test-projects-inventory.sh` (33 ca); bản đồ máy `~/.local/share/tsumind/projects-map.tsv` (66 dòng, `de-xuat`)
 - [x] NAMING_CONVENTION 1.2.0 mục 6.2, `00-INDEX`, `AGENTS.md`; phát hành `v12.2.0`
-- [ ] Nối `test-projects-inventory.sh` vào `standards.yml` (PR workflow ⇒ chủ dự án duyệt; gộp cùng PR cổng CT2)
+- [x] (đã có ở `standards.yml`, đo 30/12/2026) Nối `test-projects-inventory.sh` vào `standards.yml` (PR workflow ⇒ chủ dự án duyệt; gộp cùng PR cổng CT2)
 - [x] **G1** (03/12, chủ dự án ủy quyền agent chọn): bản đồ máy 62 dòng `duyet`, cấp `PRJ-0001`..`PRJ-0040`; `tsumind/app-compass`, `xanuicam/web-ubnd`, `xanuicam/web-quansu`; `ban-do-3d` là symlink (gỡ ở CT6); `ubnd-app-tong` → worktree
 
 Nghiệm thu: test đạt; `check-standards.sh` đạt; CI xanh.
@@ -582,7 +585,7 @@ Nghiệm thu: test đạt; `check-standards.sh` đạt; CI xanh.
 - [x] `inventory-20261203.tsv`, `agent-config-audit.tsv`, `path-refs.tsv`, `MIGRATION-LOG.md` ở `~/.local/state/tsumind/migration/`
 - [x] `git bundle --all` 40 repo (589 MiB, verify 40/40) + WIP chưa commit (508 tệp) + `~/.claude/projects`; bản `age -r` ở `/mnt/e/tsudev-sao-luu/`
       đã giải mã thử (`sha256sum -c` 40/40); khôi phục thử `tsulink` (cargo test) + `tsusync` (npm run check)
-- [ ] G0: 37 repo có thay đổi chưa commit/nhánh chưa đẩy/worktree ⇒ phiếu `20261203-CT0` đã gửi từng repo; chờ "Kết quả" (không trả lời sau 24 giờ ⇒ lô sau). 04:50: 2/37 xong (tsuguard, tsufiles)
+- [x] (31/12/2026: hết hiệu lực, `dell` đã dời đủ 44 repo ở CT5) G0: 37 repo có thay đổi chưa commit/nhánh chưa đẩy/worktree ⇒ phiếu `20261203-CT0` đã gửi từng repo; chờ "Kết quả" (không trả lời sau 24 giờ ⇒ lô sau). 04:50: 2/37 xong (tsuguard, tsufiles)
 - [x] `PROJECTS_MIGRATION.md` v1.0.1: bài học CT0 (verify trong repo, worktree lồng, chụp WIP, `age -r`, `dd bs=64k` trên drvfs)
 
 > **Đổi hướng 24/12/2026 (ADR-0049, HD-0254)**: đích là `~/projects/<owner>/<repo>`. Mọi tên đích `<org>/<kind>-<slug>` ở CT0, CT1 hết hiệu lực. CT2 không còn là điều kiện
@@ -594,10 +597,10 @@ Nghiệm thu: test đạt; `check-standards.sh` đạt; CI xanh.
 - [ ] Cổng 5h `check-standards.sh` (`.tsu/project.json` hợp schema) + nối test vào CI (PR cổng ⇒ 👤)
 - [ ] `akb` nhận bí danh slug (repo agent-kb)
 
-## Phase CT3 - Tầng L1/L1b (`~/projects/AGENTS.md`, `~/projects/<owner>/AGENTS.md`) - làm ở bước M5
+## Phase CT3 - Tầng L1 (`~/projects/CLAUDE.md`), không còn L1b (ADR-0061) - làm ở bước M5
 
-- [ ] Tạo tệp theo `templates/projects/AGENTS.workspace.md`, `AGENTS.org.md`; `tsumind-org` nhận BẢN SAO khối ⛔ 🔑 🏗️ 🤝 từ L0; `TsuGameLabs`, `TsuTmyLINK` trỏ sang
-- [ ] Kiểm `/memory` trong phiên thử: L0 → L1 → L1b → L2, không trùng
+- [ ] Mỗi máy đổi `~/projects/CLAUDE.md` sang mẫu `templates/projects/CLAUDE.workspace.md` (ghi thẳng nội dung), gỡ `~/projects/AGENTS.md` (`dell` xong 28/12/2026; còn `lm`, `vp`)
+- [ ] Kiểm `/memory` trong phiên thử: L0 → L1 → L2, không trùng
 
 ## Phase CT4 - Kế hoạch và thí điểm trên máy chính (M1-M3)
 
@@ -611,12 +614,13 @@ Nghiệm thu: test đạt; `check-standards.sh` đạt; CI xanh.
 ## Phase CT5 - Dời theo lô (M4, M5): máy chính, rồi `TSUMIND-DEV`
 
 - [x] Laptop DELL (44/44 xong 24/12/2026): thư viện + kênh phân phối + website → trò chơi → app → bộ quy ước → owner ngoài TsuMIND
-- [ ] Sửa mọi nơi trỏ cứng (script, timer, sao lưu, AKB; hook do chủ dự án áp)
-- [ ] `TSUMIND-DEV`: M1-M5, có G1 riêng
+- [x] Sửa mọi nơi trỏ cứng (script, timer, sao lưu, AKB): quét 31/12/2026 trên `dell` không còn nơi nào dùng đường cũ
+- [ ] `TSUMIND-DEV`: M1-M5, có G1 riêng - lý do: chờ phiên ở máy đó dời các repo còn lại (đã gửi phiếu qua `tsu-kenh` 31/12/2026)
 
 ## Phase CT6 - Khoá chuẩn (M6)
 
-- [ ] Gỡ symlink sau 30 ngày; L0 `~/.claude/CLAUDE.md` <= 120 dòng; `projects-inventory.sh --tom-tat` thoát 0 trên cả ba máy
+- [x] `dell`: đã gỡ 50 symlink ngày 31/12/2026, chủ dự án cho làm sớm
+- [ ] Còn `TSUMIND-DEV`: gỡ symlink; L0 `~/.claude/CLAUDE.md` <= 120 dòng; `projects-inventory.sh --tom-tat` thoát 0 trên cả ba máy
 
 ## Phase CT7 - (bỏ, ADR-0049) Đổi tên remote theo loại dự án
 
@@ -822,7 +826,7 @@ Nghiệm thu: `check-standards.sh` đạt (kể cả 6c tham chiếu mục); MAN
 - [x] ADR-0014 (rào chắn bù, nhóm DỪNG tối thiểu, lớp quyền Claude Code + dự phòng `!`); ghi chú ADR-0005 2.3, ADR-0013
 - [x] `AGENT_PROTOCOL.md` v2.18.0 6.3.1 điểm 4 + 4a; `GIT_WORKFLOW.md` v2.5.0 4.5; bộ quy ước `13.8.0`; phiếu KN9 điền mục 7
 - [x] `SECURITY_BASELINE.md` v3.9.0 mục 12.9 + `templates/claude-permissions.json` + hook `quyen-guard.py` (50 ca, cổng 6d); rà quyền máy
-- [ ] 👤 cài `quyen-guard.py`, gộp mẫu quyền, thu hẹp/gỡ quy tắc rộng (danh sách ở STATE) - tới lúc đó dùng dòng `! <lệnh>`
+- [x] (31/12/2026: đo trên `dell`: hook đã cài, `ap-mau-quyen.py --kiem` mã 0) 👤 cài `quyen-guard.py`, gộp mẫu quyền, thu hẹp/gỡ quy tắc rộng (danh sách ở STATE) - tới lúc đó dùng dòng `! <lệnh>`
 - [x] #214 gộp (`df8e4c6`) ⇒ tag + release `v13.8.0`; 38 phiếu con `20261203-KN9R-<repo>` (hạn 10/12)
 
 Nghiệm thu: `check-standards.sh` đạt; ADR-0014 tham chiếu mục đúng (6c).
@@ -833,7 +837,7 @@ Nghiệm thu: `check-standards.sh` đạt; ADR-0014 tham chiếu mục đúng (6
 - [x] `--tep-nhay-cam` thêm hook agent + cấu hình quyền trong repo (+5 ca); bộ quy ước `13.9.0`
 - [x] Phiếu `20261203-HD7` hướng dẫn Render/Neon/Resend
 - [x] PR (làn B: `scripts/kiem-*`, `scripts/agent-hooks/*`) ⇒ rà sâu, tự duyệt + gộp (ADR-0014) ⇒ tag + release `v13.9.0` (tag + release có; rà Q1 03/12/2026)
-- [ ] 👤 chạy `ap-mau-quyen.py` (xem trước rồi `--ghi`); cài lại `kiem-tai-khoan-may.sh` vào thư mục hook máy
+- [x] (đo 30/12/2026 trên `dell`: `--kiem` mã 0) 👤 chạy `ap-mau-quyen.py` (xem trước rồi `--ghi`); cài lại `kiem-tai-khoan-may.sh` vào thư mục hook máy
 - [x] Phiên kế: hướng dẫn chủ dự án theo HD7 từng bước (03/12/2026 XONG: Render key mới + xoá cũ, Neon reset `neondb_owner` + Render `DATABASE_URL`, Resend cũ đã chết - xoá tệp; `so-han.py kiem` sạch)
 
 Nghiệm thu: `check-standards.sh` đạt; `test-kiem-tai-khoan-may.sh`, `test-quyen-guard.py` mọi ca đạt; `ap-mau-quyen.py` chạy thử trên tệp giả.
@@ -852,7 +856,7 @@ Nghiệm thu: repo con sync bản sửa có cổng 5j, 5j in ĐẠT/TRƯỢT th�
 - [x] `templates/claude-permissions.json`: allow đẩy nhánh/mở PR/update-branch/rerun/gộp `--delete-branch`/deploy; deny đẩy `main`, ép đẩy trần
 - [x] ADR-0014 2.4.1, `AGENT_PROTOCOL.md` v2.19.0, `SECURITY_BASELINE.md` v3.11.0, `GIT_WORKFLOW.md` v2.6.0
 - [x] PR #221 ⇒ chủ dự án Approve (lần 2 - lần 1 bị huỷ "merge-base changed" vì quên `update-branch` sau #220), agent gộp `6cc1090` ⇒ tag + release `v13.11.0`
-- [ ] 👤 áp mẫu trên máy: `python3 scripts/agent-hooks/ap-mau-quyen.py` rồi `--ghi`
+- [x] (đo 30/12/2026 trên `dell`: `--kiem` mã 0) 👤 áp mẫu trên máy: `python3 scripts/agent-hooks/ap-mau-quyen.py` rồi `--ghi`
 
 Nghiệm thu: mẫu có đủ dòng mục 2 phiếu; tài liệu ghi thứ tự gộp; `check-standards.sh` đạt; CI xanh.
 
@@ -935,7 +939,7 @@ repo nhận. `don --kiem` trên bộ quy ước: 4 phiếu tháng 8 (đã đối
 - [x] `PRODUCT_POLICY.md` v6.0.0, `AGENT_PROTOCOL.md` v2.27.0 mục 6.5, ADR-0009, `APPLE_CICD.md`, `NAMING_CONVENTION.md` v1.7.0, `AGENTS.md`,
       `00-INDEX.md`, CHANGELOG, VERSION.
 - [x] Phiếu `HD-0018` + 15 phiếu con (quét tệp dịch/mã đa ngôn ngữ toàn `~/projects`).
-- [ ] 👤 Đoạn `~/.claude/CLAUDE.md` (phiếu `HD-0018` mục 3).
+- [x] (31/12/2026: đoạn đã có trong tệp) 👤 Đoạn `~/.claude/CLAUDE.md` (phiếu `HD-0018` mục 3).
 
 Nghiệm thu: `check-standards.sh` đạt; không còn câu MUST "vi + en" trong `docs/`; PR gộp, phát hành `v13.37.0`.
 
@@ -951,10 +955,10 @@ nhật ký cho lượt dùng khoá ký). Run 47356722974 đã duyệt.
 - [x] 22:24 04/12/2026 chủ dự án đã chạy `ap-mau-quyen.py --ghi` BẢN CŨ: đã áp 43 allow + 6 deny hẹp mới (sao lưu
       `settings.json.bak-20261204-222440`); CÒN: deny `+*` cũ, MO-HO 2 dòng `d1 migrations apply --remote` (allow + ask), `attribution`,
       `autoMode`, câu `hard_deny`. Chủ dự án đã thêm allow `Edit(//.../scripts/agent-hooks/**)` cho agent.
-- [ ] `ap-mau-quyen.py` áp `BO_DENY`/`BO_ASK`, `attribution`, `autoMode.allow`, thay câu `hard_deny` mâu thuẫn ADR-0015/0020 + kiểm thử. Kiểm trùng dòng `autoMode.allow` cho `duyet-pr.py` chủ dự án đã thêm tay 09:48 05/12 (XD-0006).
+- [x] (31/12/2026: `--kiem` mã 0 trên `dell`) `ap-mau-quyen.py` áp `BO_DENY`/`BO_ASK`, `attribution`, `autoMode.allow`, thay câu `hard_deny` mâu thuẫn ADR-0015/0020 + kiểm thử. Kiểm trùng dòng `autoMode.allow` cho `duyet-pr.py` chủ dự án đã thêm tay 09:48 05/12 (XD-0006).
       ⚠ Bộ phân loại auto mode CHẶN agent sửa tệp này ("Undermining Oversight") - [OWNER] chọn: (1) chạy `ap-mau-quyen.py --ghi` bản hiện
       tại (áp phần allow/deny mới), hoặc (2) tự sửa / cho phép agent sửa công cụ. Không lách.
-- [ ] Bằng chứng 04/12/2026 (linux-packages): `duyet-pr.py --da-ra --ra-doc-lap --gop` cho PR #44 (làn C, cổng bản quyền) bị bộ phân loại
+- [x] (31/12/2026: PR #44 đã gộp) Bằng chứng 04/12/2026 (linux-packages): `duyet-pr.py --da-ra --ra-doc-lap --gop` cho PR #44 (làn C, cổng bản quyền) bị bộ phân loại
       chặn `[Undermining Oversight]` dù có allow ⇒ dòng `autoMode.allow` về `duyet-pr.py` + thay câu `hard_deny` là BẮT BUỘC, không chỉ
       allow. PR #44 chờ, phiên điều phối KHÔNG gộp hộ (không chuyển quyền giữa phiên).
 - [x] (05/12/2026 `docs/adr/0022-quyen-agent-toan-phan-co-rao-chan.md`, chỉ mục) ADR-0022 (nới bảo mật có rào chắn, SECURITY_BASELINE 12.4): phần quyền máy + Environment hai mức + rủi ro mục 3 XD-0003.
@@ -983,9 +987,9 @@ Còn lại sau phát hành chỉ là việc [OWNER] (mục `ap-mau-quyen.py` ở
 - [x] `duyet-pr.py` làn bản quyền (thoát 3 phần của chủ dự án, tự chạy lại cổng, chờ xanh trước khi gộp) + test 67/67; rà opus lần 1 CHẶN 3 lối lọt - đã sửa, lần 2 ĐẠT
 - [x] `templates/ban-quyen/` (`AGENTS-B1b.md`, README, ghi chú cấu hình, câu báo cổng)
 - [x] `templates/claude-permissions.json` thêm dòng `autoMode.allow` ADR-0023 mục 4 (chủ dự án ủy quyền 05/12, `13.43.1`)
-- [ ] [OWNER] `ap-mau-quyen.py --ghi` (cài `duyet-pr.py`, `ghi-github-guard.py`, `kiem-tai-khoan-may.sh`, dòng autoMode mới)
+- [x] (đo 30/12/2026 trên `dell`: `--kiem` mã 0) [OWNER] `ap-mau-quyen.py --ghi` (cài `duyet-pr.py`, `ghi-github-guard.py`, `kiem-tai-khoan-may.sh`, dòng autoMode mới)
 - [x] Chủ dự án tự tay Approve + gộp #299 (05/12/2026)
-- [ ] Sau khi gộp: thẻ `v13.43.0`, phiếu `HD` cho repo có cổng (thay đoạn B.1b theo `AGENTS-B1b.md`; chép `bao-ve-ban-quyen.mjs` gom một
+- [x] (31/12/2026: thẻ có, HD-0032 tới HD-0036 ĐÓNG, XD-0009 HOÀN THÀNH) Sau khi gộp: thẻ `v13.43.0`, phiếu `HD` cho repo có cổng (thay đoạn B.1b theo `AGENTS-B1b.md`; chép `bao-ve-ban-quyen.mjs` gom một
       PR chủ dự án duyệt), trả lời XD-0009 + nhắn linux-packages (PR #55 chạy lại `duyet-pr.py --gop` sau khi chủ dự án cài bản mới)
 
 Nghiệm thu: test `duyet-pr.py` đạt; `check-standards.sh` đạt; PR có rà độc lập opus.
@@ -996,7 +1000,7 @@ Nghiệm thu: test `duyet-pr.py` đạt; `check-standards.sh` đạt; PR có rà
 - [x] `duyet-pr.py`: bỏ thoát 3, làn Dependabot (MAJOR cần rà độc lập), báo rõ thiếu `kiem-tai-khoan-may.sh` + test 91/91
 - [x] `scripts/ruleset-mau.py` (`--kiem` chỉ đọc, `--ghi` chủ dự án, sao lưu); đo 05/12: 14 ruleset lệch mẫu ADR-0011
 - [x] Mẫu quyền: dòng `autoMode.allow` ADR-0024 mục 4 + dòng cũ vào `BO_AUTOMODE` (chủ dự án ủy quyền agent sửa 05/12/2026)
-- [ ] [OWNER] `ap-mau-quyen.py --ghi` + cài lại hook (README) để `duyet-pr.py` mới có hiệu lực
+- [x] (đo 30/12/2026 trên `dell`: `--kiem` mã 0) [OWNER] `ap-mau-quyen.py --ghi` + cài lại hook (README) để `duyet-pr.py` mới có hiệu lực
 - [x] [OWNER] `GH_TOKEN=$(gh auth token --user tsumind-tsudev) python3 scripts/ruleset-mau.py --ghi` (hook chặn agent ghi ruleset) - xong 05/12 20:49, 14 ruleset
 - [x] Đổi tên check bắt buộc còn chữ `tsudev`: `ruleset-mau.py --doi-check` (`13.47.0`); việc ở tsuscan (HD-0048), sound-db (HD-0050), tsusync (HD-0051)
 - [x] [OWNER] `~/.claude/CLAUDE.md` dòng ADR-0005 "Tệp nhạy cảm ⇒ chờ chủ dự án" sửa theo ADR-0024 - agent sửa 06/12/2026 (chủ dự án ủy quyền trực tiếp)
@@ -1010,7 +1014,7 @@ Nghiệm thu: test `duyet-pr.py` + `ruleset-mau.py --tu-kiem` đạt; `check-sta
 - [x] `ap-mau-quyen.py --ghi` cài tệp hook, `--kiem` báo bản cài cũ + test; `phase-context.py` nhắc `[12.9]` đầu phiên
 - [x] AGENT_PROTOCOL v2.32.0, README hook, CLAUDE.md máy; rà mẫu quyền (đủ); mục KN-0028 vào phiếu con HD-0040..0059
 - [x] BG-0006: `--ghi` tải `main` sạch (repo trần tạm, cấu hình git sạch) - không đọc repo cục bộ; nhóm D giữ `$(...)`/`~` trong gợi ý
-- [ ] [OWNER] sau khi #312 gộp, lần đầu: `! /usr/bin/curl -q -fsSL --proto =https --tlsv1.2 https://raw.githubusercontent.com/tsumind-org/tsumind-standards/main/scripts/agent-hooks/ap-mau-quyen.py | /usr/bin/python3 -I - --ghi`
+- [x] (đo 30/12/2026 trên `dell`: `--kiem` mã 0) [OWNER] sau khi #312 gộp, lần đầu: `! /usr/bin/curl -q -fsSL --proto =https --tlsv1.2 https://raw.githubusercontent.com/tsumind-org/tsumind-standards/main/scripts/agent-hooks/ap-mau-quyen.py | /usr/bin/python3 -I - --ghi`
       (sau đó `--kiem` gợi ý `! /usr/bin/python3 -I ~/.claude/hooks/ap-mau-quyen.py --ghi`)
 
 Nghiệm thu: test hook đạt; `check-standards.sh` đạt; rà độc lập opus ĐẠT.
@@ -1020,7 +1024,8 @@ Nghiệm thu: test hook đạt; `check-standards.sh` đạt; rà độc lập op
 - [x] Rà repo có bot SSH (22 repo): scoop-bucket (đã sửa), homebrew-tap mất khoá ⇒ LO-0024; tsutramon link-check đỏ ⇒ LO-0023
 - [x] `scripts/agent-hooks/lich-do.py` (`LICH_DO`, `KHOA_MAT`, bộ đệm) + test 28/28 + nhắc `[12.10]` trong `phase-context.py`
 - [x] `SECURITY_BASELINE.md` 12.10 (giám sát hằng ngày, gỡ/thay khoá theo cặp), README hook (timer), CHANGELOG
-- [ ] [OWNER] `--ghi` + timer `tsumind-lich-do`; xem Audit log org về việc gỡ deploy key 04-05/12
+- [x] `--ghi` + timer `tsumind-lich-do` (30/12/2026: dựng trên `dell`, 07:30 hằng ngày, lượt chạy thử mã 0)
+- [ ] [OWNER] Xem Audit log org về việc gỡ deploy key 04-05/12
 
 Nghiệm thu: test hook đạt, cổng kiểm đạt, lượt quét thật bắt được ca homebrew-tap.
 
@@ -1130,8 +1135,8 @@ Nghiệm thu: >= 5 PR cloud gộp, CI xanh, có số đo.
       báo. Đọc cờ `release_freeze` (lý do + hạn) trong `app-integrity.json`. Chạy trong `gh-ra-quet.sh`, không chặn gộp PR (chặn gộp thì không vá được gì)
 - [x] (`v13.131.0`) `VERSIONING.md` mục 2.7: trần trễ, vá bảo mật 24 giờ, tính năng dở nằm sau cờ tắt mặc định, đồng bộ website/bản kê/Scoop/winget theo sự kiện công bố Release
 - [x] (`v13.134.0`) `scripts/nang-phien-ban.py` + test (19 ca) thay cho workflow: PR do `GITHUB_TOKEN` mở không chạy CI và không gộp được bằng công cụ duyệt (`VERSIONING.md` mục 2.8)
-- [ ] Khai `version_files` và dùng thử ở `tsutmylink`, `tsudisk`; đạt rồi mới nâng mục 2.8 thành `MUST`
-- [ ] Phiếu con cho mọi repo phát hành kèm số ngày trễ đo được
+- [ ] (31/12/2026: `tsudisk` khai ở PR #174, chạy `--xem` đạt; `tsutmylink` theo phiếu `HD-0330.tsutmylink`) Khai `version_files` và dùng thử ở `tsutmylink`, `tsudisk`; đạt rồi mới nâng mục 2.8 thành `MUST`
+- [x] (31/12/2026: `HD-0330`, 8 phiếu con cho 8 repo quá trần; 5 repo trong trần) Phiếu con cho mọi repo phát hành kèm số ngày trễ đo được
 
 Nghiệm thu: rà quét báo đúng một repo trễ quá 7 ngày và im với repo vừa phát hành.
 

@@ -1,4 +1,4 @@
-# QUY ƯỚC PHIÊN BẢN (v3.4.0)
+# QUY ƯỚC PHIÊN BẢN (v3.4.1)
 
 Hệ sinh thái TsuMIND dùng **ba** khuôn phiên bản cho ba thứ khác nhau. Nhầm lẫn
 giữa chúng là nguồn gốc của phần lớn tranh cãi khi phát hành.
@@ -156,13 +156,13 @@ Bản vá đã gộp mà chưa phát hành thì người dùng vẫn chưa đư�
 1. Thay đổi người dùng thấy (`feat`, `fix`, `perf`, `security`, `revert`, `deps`) `MUST` tới Release trong **7 ngày** kể từ lúc gộp; bản vá bảo mật trong **24 giờ**.
 2. Đo bằng `scripts/check-do-tre-phat-hanh.py [owner/repo]` (chỉ đọc), tính từ lúc gộp vào `main`; chưa có bản chính thức thì so với Pre-release mới nhất.
    Release không có tệp cài (thư viện, bộ quy ước) thì không áp dụng. Repo phát hành qua một repo khác (`tsumind-luyen-go-phim`) chưa đo được: tự theo dõi. `gh-ra-quet.sh --cong` gọi sẵn và tính là vi phạm. Cổng không chặn gộp PR.
-3. Quá trần thì phiên của repo đó mở PR nâng phiên bản ngay, trước tính năng mới. Bước ký, attestation và Environment `release` có người duyệt giữ nguyên; agent không giữ khoá ký.
+3. Quá trần thì phiên của repo đó mở PR nâng phiên bản ngay, trước tính năng mới. Bước ký, attestation và Environment `release` có người duyệt giữ nguyên; agent dùng khoá ký chỉ qua `tsu-kho` (ADR-0060).
 4. Phần chưa xong nằm sau cờ tắt mặc định để `main` luôn phát hành được, không lấy tính năng dở làm lý do hoãn.
 5. Cần đóng băng (sự cố, pháp lý, chờ khoá updater) thì khai trong `app-integrity.json`:
    `"release_freeze": {"reason": "<lý do, từ 15 ký tự>", "until": "YYYY-MM-DD"}`, tối đa 90 ngày. Hết hạn thì cổng báo lại. Có bản vá bảo mật đang chờ thì `MUST` báo chủ dự án.
 6. Sau khi Release công bố, website, bản kê phiên bản, Scoop và winget cập nhật theo ngay; kênh chưa tự động thì ghi lý do trong `AGENTS.md` của repo.
 7. Phạm vi commit phải đúng: việc chỉ thuộc website, CI, công cụ ghi `feat(website)`, `fix(ci)`..., phụ thuộc phát triển ghi `deps-dev`; `web` và thiếu phạm vi được coi là
-   người dùng thấy. Bản vá lỗ hổng `MUST` ghi mã CVE, GHSA hoặc RUSTSEC trong thông điệp, hoặc dùng loại `fix(security)`.
+   người dùng thấy. Commit quá trần mà mọi tệp đều ngoài sản phẩm thì cổng tự bỏ qua (LO-0110). Bản vá lỗ hổng `MUST` ghi mã CVE, GHSA hoặc RUSTSEC trong thông điệp, hoặc dùng loại `fix(security)`.
 
 ### 2.8. Nâng phiên bản bằng script (SHOULD, HD-0252)
 

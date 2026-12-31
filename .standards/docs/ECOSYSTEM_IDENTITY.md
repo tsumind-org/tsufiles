@@ -1,4 +1,4 @@
-# NHẬN DIỆN HỆ SINH THÁI TSUMIND (v4.6.0)
+# NHẬN DIỆN HỆ SINH THÁI TSUMIND (v4.7.0)
 
 > `https://tsumind.com` là nhà chung của mọi dịch vụ, sản phẩm và công cụ trong hệ
 > sinh thái. Tài liệu này quy định mọi project **tự khai mình thuộc về đâu** như
@@ -110,6 +110,9 @@ Bản quyền:      Copyright (c) {năm} TsuMIND
 ```
 
 Cùng dòng bản quyền đó cho `LICENSE` và `NOTICE`. Trường tác giả, repo fork, ngoại lệ repo UBND: [ADR-0043](adr/0043-danh-tinh-chu-so-huu-va-dong-ban-quyen.md).
+
+Cùng một chủ thể ở mọi chỗ hiển thị (`MUST`, từ v4.7.0, [ADR-0062](adr/0062-khong-chu-dong-gui-ho-so-va-quyen-so-huu.md)): mô tả sản phẩm, trang giới thiệu, siêu dữ liệu, chân trang, hồ sơ cửa hàng
+đều ghi `TsuMIND`; repo UBND ghi `UBND xã Núi Cấm`.
 
 Hộp thoại **Giới thiệu** `MUST` có dấu hiệu, tên sản phẩm, chuỗi phiên bản theo
 [`VERSIONING.md`](VERSIONING.md), và liên kết mở được tới `https://tsumind.com`.

@@ -41,9 +41,8 @@ Chỉ sản phẩm có `fcm` ở cột "Đẩy" mục 4, chỉ trên Android, ch
 
 Chấp nhận ADR này mở phần **mã và cấu hình**. Phát hành bản app có đăng nhập, hay đưa dữ liệu thật của đơn vị lên máy chủ, `MUST` chờ đủ:
 
-1. 👤 Xác minh quy định về nơi lưu dữ liệu áp cho đơn vị sử dụng (dữ liệu nằm trên hạ tầng nước ngoài). Bắt buộc lưu trong nước ⇒ dời máy chủ trước.
-2. 👤 Hợp đồng xử lý dữ liệu với đơn vị; hồ sơ đánh giá tác động và hồ sơ chuyển dữ liệu ra nước ngoài theo Luật 91/2025 và NĐ 356/2025
-   (`LEGAL_COMPLIANCE.md`; NĐ 13/2023 nêu trong phiếu đã được thay).
+1. Máy chủ production đã dựng xong. Chủ dự án đồng ý ngày 25/12/2026 đưa dữ liệu thật của đơn vị lên máy chủ Cloudflare do TsuMIND vận hành.
+2. 👤 Hợp đồng xử lý dữ liệu với đơn vị. Từ `v13.177.0` ([ADR-0062](0062-khong-chu-dong-gui-ho-so-va-quyen-so-huu.md)): xác minh nơi lưu dữ liệu, hồ sơ đánh giá tác động và hồ sơ chuyển dữ liệu không còn là điều kiện chặn.
 3. `/privacy`, `PRIVACY.md`, khai An toàn dữ liệu trên cửa hàng đã cập nhật.
 4. Rà độc lập W1-W8 theo mô hình đe doạ của repo, không còn phát hiện mức cao.
 

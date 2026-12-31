@@ -276,7 +276,7 @@ def so_hoac_dung(root: Path, loai: str) -> int:
 
 
 DU_MAY = {"vp": 1, "dell": 2, "lm": 3}  # số dư khi chia 4; dư 0 để dành cho máy thứ tư. MUST NOT đổi số của máy đã có
-MAY_THEO_TEN = {"tsumind-dev": "vp"}  # giữ khớp agent-hooks/kiem-mot-may.py
+MAY_THEO_TEN = {"tsumind-dev": "vp", "tsumind-dell": "dell"}  # giữ khớp agent-hooks/kiem-mot-may.py
 
 
 def nhan_may() -> str:
@@ -344,6 +344,13 @@ def goc_repo_nhan(p: str | None) -> Path:
     ten = p.lower()
     if not re.fullmatch(REPO_RE, ten):
         loi(f"tên repo '{p}' sai khuôn [a-z0-9-]")
+    # Đang đứng trong work tree của chính repo đó (kể cả worktree ngoài ~/projects): ghi ở đây, không ghi sang bản clone chính.
+    day = git(Path("."), "rev-parse", "--show-toplevel").strip()
+    url = git(Path(day), "remote", "get-url", "origin").strip() if day else ""
+    if url and ten_repo(Path(day)) == ten:
+        chu = re.split(r"[/:]", re.sub(r"\.git$", "", url.rstrip("/")))[-2:-1]
+        print(f"LƯU Ý: '{p}' là repo đang đứng ({'/'.join([*chu, ten])}); repo trùng tên của chủ khác thì truyền thư mục", file=sys.stderr)
+        return Path(day)
     thay = []
     for g in goc_quet():
         if not g.is_dir():
@@ -445,8 +452,13 @@ def lenh_moi(a: argparse.Namespace) -> int:
     return 0
 
 
-def dat_dong_ma(txt: str, ma: str) -> str:
+def dat_dong_ma(txt: str, ma: str, giu_duoi: bool = False) -> str:
+    """Đặt mã ở dòng **Mã phiếu**. `giu_duoi`: phiếu đã viết thì giữ phần sau dấu `·` (người gửi, ưu tiên... viết cùng dòng)."""
     if DONG_MA_RE.search(txt):  # thay CẢ dòng (dòng mẫu còn chú thích khuôn/hướng dẫn)
+        cu = DONG_MA_RE.search(txt).group(0)
+        if giu_duoi and "<" not in cu and "NNNN" not in cu:  # dòng mẫu chưa điền thì thay cả dòng
+            return re.sub(r"(?m)^(\s*[-*]?\s*\*\*Mã phiếu\*\*\s*:)[^·\n]*?([ \t]*·.*)?$",
+                          lambda m: f"{m.group(1)} {ma}{m.group(2) or ''}", txt, count=1)
         return re.sub(r"(?m)^(\s*[-*]?\s*\*\*Mã phiếu\*\*\s*:).*$", lambda m: f"{m.group(1)} {ma}", txt, count=1)
     lines = txt.splitlines(keepends=True)
     i = 1 if lines and lines[0].startswith("#") else 0
@@ -516,7 +528,7 @@ def lenh_chinh_thuc(a: argparse.Namespace) -> int:
                duong_dan=str(moi.relative_to(root)), chu_de=cd)
         so.ghi(kieu="bidanh", ma=ma, ngay=dt.date.today().isoformat(), repo=ten_repo(root),
                duong_dan=str(moi.relative_to(root)), ghi_chu=f"thay {cu_ma}")
-    f.write_text(dat_dong_ma(f.read_text(encoding="utf-8"), ma), encoding="utf-8")
+    f.write_text(dat_dong_ma(f.read_text(encoding="utf-8"), ma, giu_duoi=True), encoding="utf-8")
     doi_ten(root, f, moi)
     print(f"{cu_ma} ⇒ {ma}: {moi.relative_to(root)}")
     return 0
@@ -538,7 +550,7 @@ def bi_danh_trung(a: argparse.Namespace, root: Path, cu: str, loai: str) -> int:
         moi = f.with_name(f.name.replace(f"_{cu}_", f"_{ma}_", 1))
         so.ghi(kieu="bidanh", ma=ma, ngay=dt.date.today().isoformat(), repo=ten_repo(root),
                duong_dan=str(moi.relative_to(root.resolve())), ghi_chu=f"thay {cu} (trùng)")
-    txt = dat_dong_ma(f.read_text(encoding="utf-8"), ma)
+    txt = dat_dong_ma(f.read_text(encoding="utf-8"), ma, giu_duoi=True)
     lines = txt.splitlines(keepends=True)
     i = 1 if lines and lines[0].startswith("#") else 0
     lines.insert(i, f"\n> **Mã mới (ADR-0017, LO-0019)**: {ma} - thay mã trùng `{cu}`; gọi phiếu này bằng {ma}.\n")

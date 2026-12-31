@@ -48,6 +48,7 @@ riêng (website chính: `docs/adr/0010-duong-mang-cua-website-chinh.md`). Ngư�
 | `tsumind-org/tsumind` | `tsumind` | `www.googleapis.com` | server | đăng nhập Google: đổi mã, lấy khoá công khai và hồ sơ | 24/12/2026 |
 | `tsumind-org/tsumind` | `tsumind` | `github.com` | server+browser | đăng nhập GitHub do người dùng chọn | 24/12/2026 |
 | `tsumind-org/tsumind` | `tsumind` | `api.github.com` | server | lấy email đã xác minh, đọc bản thử nghiệm | 24/12/2026 |
+| `tsumind-org/tsumind` | `tsumind` | `token.actions.githubusercontent.com` | server | khoá công khai để kiểm token nâng bản kê, không gửi dữ liệu | 27/12/2026 |
 | `tsumind-org/tsumind` | `tsumind` | `api.pwnedpasswords.com` | server | kiểm mật khẩu đã lộ, chỉ gửi 5 ký tự đầu mã băm | 24/12/2026 |
 | `tsumind-org/tsumind` | `tsumind` | `api.telegram.org` | server | báo động cho chủ dự án, đã lọc dữ liệu cá nhân | 24/12/2026 |
 | `tsumind-org/tsumind` | `tsumind` | `api.cloudflare.com` | server | bí danh thư nội bộ | 24/12/2026 |

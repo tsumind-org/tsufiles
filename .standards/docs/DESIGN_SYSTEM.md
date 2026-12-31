@@ -146,7 +146,7 @@ sản phẩm `MUST` có ở thanh đầu, và đạt WCAG. Tệp khai:
 **Màu không chọn tay.** `node scripts/gen-product-palette.mjs <id>` sinh 14 vai trò nhấn cho hai chế độ từ `hue` và
 `chroma`: dò độ sáng OKLCH theo từng bước tới khi mọi cặp ở mục 1.1 đạt (Tối: nút sáng chữ mực đen ≥ 8:1; Sáng: nút
 đậm chữ trắng ≥ 5:1). Sửa tay `colors` sẽ đỏ cổng kiểm ("lệch bản sinh"). Ngoại lệ duy nhất: `"locked": true` cho bảng
-chủ dự án đã chốt tay (lớp cũ `tsudev` - `ECOSYSTEM_IDENTITY.md` mục 4.2; TsuFiles - mục 4.2.1; Tsu Tmy LINK - ADR-0033); cổng kiểm vẫn đo đủ.
+chủ dự án đã chốt tay (lớp cũ `tsudev` - `ECOSYSTEM_IDENTITY.md` mục 4.2; TsuFiles - mục 4.2.1; Tmy LINK - ADR-0033); cổng kiểm vẫn đo đủ.
 
 **Danh bạ bản sắc hiện hành** (nguồn: `tokens/products/`; mẫu màu là nút chính ở chế độ Tối / Sáng):
 
@@ -165,7 +165,7 @@ chủ dự án đã chốt tay (lớp cũ `tsudev` - `ECOSYSTEM_IDENTITY.md` m�
 | `guard` | Tsu Guard | 273 | `#8BA0FE` / `#4E5ECC` | cong-cu | sac | cham-luoi | Be Vietnam Pro | Chivo Mono |
 | `files` | TsuFiles | 293 | `#A970FF` / `#7C3AED` | cong-cu | mem | quy-dao | Lexend | Chivo Mono |
 | `scan` | TsuScan | 256.5 | `#67A8FF` / `#0166D0` | so-sanh | mem | tia-quet | Lexend | Chivo Mono |
-| `tmylink` | Tsu Tmy LINK | 262 | `#4785FF` / `#0148CB` | tai-lieu | chuan | song-cheo | Inter | Chivo Mono |
+| `tmylink` | Tmy LINK | 262 | `#4785FF` / `#0148CB` | tai-lieu | chuan | song-cheo | Inter | Chivo Mono |
 | `tsulich` | TsuLich | 6 | `#FF7C9D` / `#BF3160` | trinh-dien | chuan | vong-dong-tam | Be Vietnam Pro | JetBrains Mono |
 | `lotus` | Lotus Share | 320 | `#E47DFB` / `#A03BB6` | trinh-dien | tron | canh-sen | Quicksand | JetBrains Mono |
 
@@ -232,7 +232,7 @@ giữ nền tĩnh. Website sản phẩm `MUST NOT` dùng ngoại lệ này.
 `quang-sang` quầng sáng đỉnh trang · `luoi-quet` vạch quét ngang · `mach-in` đường mạch in · `the-xep` thẻ xếp chồng
 lệch · `quy-dao` vòng quỹ đạo · `canh-sen` cánh sen nối điểm · `duong-bieu-do` đường biểu đồ lưu lượng ·
 `cot-tang-truong` cột tăng dần · `khoi-phan-vung` thanh chia phân vùng · `song-am` sóng âm · `vong-dong-tam` vòng
-đồng tâm · `cham-luoi` lưới chấm (Tsu Guard) · `song-cheo` sọc chéo (Tsu Tmy LINK) · `tia-quet` một tia sáng dọc mảnh có quầng hai bên (TsuScan; khác `luoi-quet` là lưới vạch ngang). Thêm giá trị mới: sửa lược đồ + mục này trong cùng PR.
+đồng tâm · `cham-luoi` lưới chấm (Tsu Guard) · `song-cheo` sọc chéo (Tmy LINK) · `tia-quet` một tia sáng dọc mảnh có quầng hai bên (TsuScan; khác `luoi-quet` là lưới vạch ngang). Thêm giá trị mới: sửa lược đồ + mục này trong cùng PR.
 
 ### 1.3. (Bỏ từ v5.0.0) Chủ đề Pro
 

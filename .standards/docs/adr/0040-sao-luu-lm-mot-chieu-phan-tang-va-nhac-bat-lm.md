@@ -33,6 +33,19 @@
    máy hiện thông báo khi hết khung vẫn trượt, và chỉ phiên điều phối `tsumind-standards` nói với chủ dự án.
    Đánh đổi: phần không nằm trong git có thể mất tối đa 24 giờ, 48 giờ nếu một khung bị bỏ (máy tắt hoặc LM vắng). Mã nguồn vẫn theo nhịp đẩy 30 phút (ADR-0042 mục 2.2).
 
+7. **Mỗi loại dữ liệu một đường đi** (30/12/2026, chủ dự án giao tự chọn phương án). LM nay clone và kéo mọi repo từ GitHub mỗi ngày, nhưng việc đó không thay lượt sao lưu ở điểm 6: số đo 30/12 trên máy chính
+   còn khoảng 20 repo có tệp chưa commit, hơn 100 nhánh có commit chưa có trên GitHub (gồm cả nhánh đã gộp kiểu squash) và 9 tệp bí mật git bỏ qua. Hai việc không đụng nhau: bản restic là kho mã hoá riêng, không ghi vào `~/projects` của LM.
+
+   | Dữ liệu | Đường đi giữa các máy | Không được |
+   | --- | --- | --- |
+   | Mã nguồn | GitHub; mỗi repo một máy ghi (ADR-0055); kéo hằng ngày bằng `scripts/keo-moi-repo.sh` của repo này | Chép thư mục repo, kéo kiểu trộn, `reset --hard` |
+   | Token, khoá API | Bitwarden qua `tsu-kv` (ADR-0058) | Chép tệp token giữa hai máy |
+   | Khoá ký, `.env`, cấu hình có bí mật | `tsu-kho` (ADR-0060), chỉ khi máy kia thật sự cần cho repo nó đang làm | Đồng bộ cả thư mục bí mật, hai chiều hay một chiều |
+   | Mọi thứ, để cứu khi hỏng ổ hay xoá nhầm | Sao lưu restic 21:00 sang LM | Dùng kho sao lưu làm nơi lấy mã hằng ngày |
+
+   Đã loại: thu hẹp bản sao lưu chỉ còn bí mật. Lượt gia tăng chỉ mất khoảng 3 phút, bớt mã thì mất chỗ dự phòng cho phần chưa đẩy. Cũng loại `git pull` hàng loạt: rà độc lập 30/12 tái hiện được `git merge` mặc định ghi đè tệp bị `.gitignore` bỏ qua (kể cả `.env`)
+   khi GitHub thêm tệp cùng đường dẫn; công cụ dùng `--no-overwrite-ignore`, không chạy hook của repo.
+
 ## 3. Hệ quả
 
 - Mất dữ liệu tối đa 24 giờ với phần chỉ có trên máy (tầng nóng 2 giờ đã bỏ 23/12/2026); mã nguồn dựa vào đẩy nhánh 30 phút.

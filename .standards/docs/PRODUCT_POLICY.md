@@ -1,7 +1,8 @@
-# CHÍNH SÁCH SẢN PHẨM TOÀN HỆ TSUMIND (v8.2.0)
+# CHÍNH SÁCH SẢN PHẨM TOÀN HỆ TSUMIND (v8.3.0)
 
 > Áp dụng cho MỌI phần mềm / tool / app / trò chơi / website sản phẩm của hệ sinh thái TsuMIND, ở mọi giai đoạn xây
 > dựng và phát triển. Quyết định của chủ dự án ngày **19/11/2026**. Tài liệu này nói **sản phẩm phải như thế nào**;
+> **v8.3.0** (28/12/2026, bộ quy ước v13.177.0, chủ dự án chốt 27/12/2026, phiếu `HD-0289`): mục 2, 5.1 - Lotus Share làm iOS song song.
 > **v8.2.0** (26/12/2026, bộ quy ước v13.161.0, chủ dự án duyệt, [ADR-0057](adr/0057-o-ban-do-tu-may-chu-rieng.md)): mục 7 N2 - La bàn được tải ô bản đồ từ máy chủ riêng không lưu nhật ký.
 > **v8.1.0** (24/12/2026, bộ quy ước v13.143.0, chủ dự án, [ADR-0051](adr/0051-giao-dien-website-dung-chung.md)): mục 5.1 - website các sản phẩm được dùng chung một giao diện.
 > **v8.0.0** (23/12/2026, bộ quy ước v13.128.0, chủ dự án yêu cầu trực tiếp, phiếu `HD-0251`, [ADR-0047](adr/0047-khong-nhan-tien-ung-ho.md)): **gỡ mọi hình thức donate, ủng hộ,
@@ -117,7 +118,7 @@
 Mục tiêu cuối vẫn là cài được trên mọi hệ điều hành mà không bị cảnh báo, cách ly hay tự xoá tệp (`DISTRIBUTION_TRUST.md`), nhưng
 **thứ tự là tuyệt đối** (chủ dự án 02/12/2026): website giới thiệu riêng → Windows hoàn thiện (`.exe` cài theo người dùng + lệnh
 `winget`/`scoop`) → Android. **Linux, macOS, iOS dừng ngay** - chỉ làm khi chủ dự án ấn định thời gian; riêng **Lotus Share** làm
-Linux song song. Bảng theo loại sản phẩm, cổng Windows → Android và cách hỏi lịch: [`LANGUAGE_SELECTION.md`](LANGUAGE_SELECTION.md)
+Linux và iOS song song. Bảng theo loại sản phẩm, cổng Windows → Android và cách hỏi lịch: [`LANGUAGE_SELECTION.md`](LANGUAGE_SELECTION.md)
 mục 5.3 + ADR-0009.
 
 | Nền tảng | Trạng thái 02/12/2026 | Việc |
@@ -126,7 +127,7 @@ mục 5.3 + ADR-0009.
 | Windows | Microsoft Store cá nhân 0 đồng; winget/Scoop | Ưu tiên 1: `.exe` + winget/Scoop + (tuỳ chọn) MSIX Store. **Một target `x64`** - ARM64 chỉ khi ngoại lệ (driver, thành phần nạp vào tiến trình ARM64 gốc, tải nặng có số đo) + ADR repo + chủ dự án duyệt (ADR-0009 2.2.1) |
 | Android | Có **Google Play Console** | Ưu tiên 2, sau cổng Windows. Tài khoản cá nhân mới phải **thử nghiệm kín** trước bản chính thức (`STORE_SUBMISSION.md` 4.1) |
 | Linux | Có kho APT/RPM ký GPG | **Dừng** (trừ Lotus Share). Gói đã phát hành giữ, bản kê `paused: true` |
-| macOS, iOS | Chưa có Mac, chưa có Apple Developer Program | **Dừng ngay**: không dựng, không CI `macos-*`, không phát hành. Bản đã phát hành giữ, `paused: true` |
+| macOS, iOS | Chưa có Mac, chưa có Apple Developer Program | **Dừng ngay** (trừ iOS của Lotus Share, từ 27/12/2026): không dựng, không CI `macos-*`, không phát hành. Bản đã phát hành giữ, `paused: true` |
 
 ### 2.1. iOS/macOS khi chủ dự án ấn định thời gian
 
@@ -174,7 +175,7 @@ của Apple ở lõi. `MUST NOT` chứng chỉ doanh nghiệp, dịch vụ "ký 
 #### 3.7.5. Nghĩa vụ pháp lý (Việt Nam)
 
 - Hồ sơ thông báo website TMĐT với Bộ Công Thương (phiếu `20261124-DK2`) được lập vì `tsumind.com` từng bán Pro. Nay không bán, không nhận tiền: giữ, khai sửa đổi
-  hay thôi hồ sơ là việc chủ dự án quyết `[OWNER]` (`LEGAL_COMPLIANCE.md`); agent không tự kết luận. Trong lúc chờ, `tsumind.com` giữ các
+  hay thôi hồ sơ chỉ làm khi chủ dự án giao, không xếp thành việc chờ (ADR-0062, `LEGAL_COMPLIANCE.md`); agent không tự kết luận. Trong lúc chờ, `tsumind.com` giữ các
   trang `/terms`, `/privacy`, thông tin chủ sở hữu ở chân trang khớp hồ sơ đã nộp.
 - **Logo "Đã thông báo Bộ Công Thương"** chỉ hiện trên **đúng tên miền đã được duyệt**, bằng mã nhúng/liên kết do cổng
   cấp (trang xác minh trên online.gov.vn). Website khác của hệ `MUST NOT` hiện logo này (kể cả "cho đồng bộ"). Nhãn tin
@@ -342,7 +343,8 @@ nội bộ và repo hạ tầng không bắt buộc (giới thiệu trên trang 
 4a. **Không hiện nền tảng đã dừng** (`MUST`, từ v7.1.0, chủ dự án yêu cầu trực tiếp 10/12/2026, phiếu `HD-0151`, ADR-0009 mục 2.4
    điểm 2a). Áp cho website chính và website sản phẩm, giao diện app (Giới thiệu, Cài đặt, modal cập nhật/tải về), README, hồ sơ cửa hàng,
    ảnh chụp màn hình, ghi chú phát hành mới:
-   - chỉ liệt kê nền tảng đang phát triển hoặc đã có bản đang bảo trì (ADR-0009: Windows, Android; Linux riêng Lotus Share);
+   - chỉ liệt kê nền tảng đang phát triển hoặc đã có bản đang bảo trì (ADR-0009: Windows, Android; Linux riêng Lotus Share). iOS của Lotus Share chỉ hiện
+     khi đã có TestFlight hoặc App Store;
    - `MUST NOT` có thẻ, bảng, biểu tượng, modal, ghi chú, câu hỏi thường gặp, nút tải hay lệnh cài (`brew`, `apt`, `dnf`...) của
      Linux/macOS/iOS đã dừng - kể cả dòng "Tạm dừng phát triển", "Sắp có", "Coming soon" cho các nền tảng đó;
    - danh sách nền tảng là **một mảng trong mã** (một nguồn), chỉ thêm phần tử khi nền tảng bắt đầu được làm (ADR-0009 mục 2.4 điểm 4) -
@@ -350,7 +352,7 @@ nội bộ và repo hạ tầng không bắt buộc (giới thiệu trên trang 
    - giữ: bản kê phiên bản `paused: true` (dữ liệu máy đọc - `APP_INTEGRITY.md` 2.1.1), Release/gói đã phát hành (người dùng cũ tìm ở trang
      Releases GitHub, giao diện không dẫn tới), nhật ký phiên bản đã viết (lịch sử, không sửa);
    - **cổng**: repo có website/app `MUST` chạy trong CI `python3 -I .standards/scripts/check-nen-tang-dung.py <mã website> <tệp chuỗi app>
-     README.md` (Lotus Share thêm `--cho-phep linux`); ngoại lệ ⇒ `--bo-qua <glob>` kèm một dòng lý do trong README/ARCHITECTURE. Cổng dò
+     README.md` (Lotus Share thêm `--cho-phep linux`, và `--cho-phep ios` khi đã có TestFlight hoặc App Store); ngoại lệ ⇒ `--bo-qua <glob>` kèm một dòng lý do trong README/ARCHITECTURE. Cổng dò
      cụm "tạm dừng/ngừng phát triển" và tên Linux/macOS/iOS cùng dòng với "tạm dừng", "sắp có", "coming soon", "paused"; bỏ qua bản kê
      phiên bản, CHANGELOG, test, bộ đệm build. Chỉ truyền mã nguồn giao diện, tệp chuỗi, README (không `docs/`, ADR, `dist/` minified);
      ghi chú phát hành mới trong CHANGELOG rà bằng mắt.

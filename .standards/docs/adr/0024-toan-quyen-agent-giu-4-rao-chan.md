@@ -29,6 +29,7 @@ Phiên điều phối hỏi lại phạm vi; chủ dự án chọn **giữ cả 
 
 1. **Zero Secret Exposure** (`SECURITY_BASELINE.md` 12.1): không in/đọc giá trị bí mật; hook `noleak-guard` giữ nguyên.
 2. **Khoá ký phát hành + khoá updater**: agent không tạo, xoay, thay, đọc khoá riêng (ADR-0019 mục ngoài phạm vi).
+   **Từ 27/12/2026** ([ADR-0060](0060-kho-khoa-ma-hoa-tren-onedrive.md), chủ dự án): được tạo khoá mới và dùng khoá của repo mình qua `tsu-kho`. Không xoay, không thay khoá của sản phẩm đã phát hành, không in giá trị.
 3. **Không vượt ruleset**: không `--admin`, không bypass actor, không hạ `required_approving_review_count`/tắt check bắt buộc, không
    force-push nhánh mặc định, không xoá repo, không đổi tên/tạo repo trùng tên cũ bất khả xâm phạm; **PR vẫn phải CI xanh**.
 4. **Cảnh báo bảo mật**: agent sửa rồi đóng; chỉ đóng mà không sửa khi báo nhầm, kèm lý do có bằng chứng (`dismissed_comment`, và

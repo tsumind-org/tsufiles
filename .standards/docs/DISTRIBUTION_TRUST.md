@@ -1,4 +1,4 @@
-# PHÂN PHỐI TIN CẬY - CÀI ĐẶT KHÔNG BỊ CHẶN (v1.9.0)
+# PHÂN PHỐI TIN CẬY - CÀI ĐẶT KHÔNG BỊ CHẶN (v1.10.1)
 
 > Mọi sản phẩm TsuMIND phát hành thành tệp cài `MUST` đến tay người dùng qua kênh mà hệ điều hành, trình duyệt và
 > phần mềm diệt virus đã tin, với chữ ký và nguồn gốc kiểm chứng được. Tài liệu này quy định kênh theo từng nền tảng
@@ -40,7 +40,7 @@
    TRƯỚC khi tính `SHA256SUMS.txt`, có dấu thời gian (RFC 3161). Phương án theo thứ tự:
    - **SignPath Foundation** (0 đồng, chỉ mã nguồn mở thuần, không thành phần đóng; người phát hành hiển thị là
      "SignPath Foundation"; mọi thành viên bật MFA; trang chính sách ký mã công khai). Cần uy tín dự án - ngưỡng tự đặt
-     ở `~/projects/logs/handover/20261113-02_ke-hoach-uy-tin-he-sinh-thai.md` mục 5.
+     ở `~/.local/share/tsumind/luu-tru-projects-20261224/logs/handover/20261113-02_ke-hoach-uy-tin-he-sinh-thai.md` mục 5.
    - **Certum Open Source Code Signing** (cá nhân, khoảng 49-69 EUR/năm, khoá trên thẻ hoặc đám mây SimplySign) - khi
      chủ dự án duyệt chi (P3.1 của kế hoạch uy tín).
    - Azure Artifact Signing: KHÔNG dùng được - cá nhân chỉ ở Mỹ/Canada.
@@ -154,7 +154,7 @@ là của cùng chủ dự án (rủi ro RK-07), mỗi sản phẩm có khoá k�
    `type: tsumind-key-continuity`): tên cũ/mới, repo cũ/mới, ngày hiệu lực, câu tuyên bố, và MỌI khoá ký công khai
    đang dùng (`minisign` - updater Tauri, `ed25519` - khoá thô, `ecdsa-p256` - updater .NET ghim SubjectPublicKeyInfo P-256, XD-0045, `openpgp` - kho gói) kèm vân tay, `changed: false`.
 2. Tệp được ký bằng **chính từng khoá** nó liệt kê (chữ ký tách `<ma>.json.<id-khoá>.sig`), chạy trong CI với
-   Environment `production` (chủ dự án duyệt) hoặc do chủ dự án ký bằng khoá ngoại tuyến. Agent `MUST NOT` chạm khoá riêng.
+   Environment `release` (chủ dự án duyệt, ADR-0063) hoặc do chủ dự án ký bằng khoá ngoại tuyến. Agent `MUST NOT` chạm khoá riêng.
 3. Công bố tại `https://tsumind.com/.well-known/tsumind/key-continuity/` (tên cũ `tsudev.com` chuyển hướng 301 giữ đường
    dẫn - đăng song song G7) và tóm tắt vân tay + lệnh kiểm trên `/security` (phiếu `WEB` tới repo website chính).
 4. Cổng: `scripts/kiem-lien-tuc-khoa.py <tệp>` thoát 0 (khuôn, vân tay tính lại, không hai khoá trùng vân tay, mọi khoá phải ký
@@ -193,16 +193,39 @@ là của cùng chủ dự án (rủi ro RK-07), mỗi sản phẩm có khoá k�
 
 - Workflow phát hành `SHOULD` gửi mọi tệp lên **VirusTotal** (API miễn phí, bí mật `VT_API_KEY`), chờ kết quả, ghi link
   báo cáo vào Release notes. Có engine gắn cờ ⇒ Release giữ ở **nháp**, mở phiếu báo nhầm.
+- Dùng workflow chung `tsumind-org/.github/.github/workflows/virustotal.yml` (ghim SHA), không tự viết lại. Sổ `MUST` ghi **tên hãng** gắn cờ,
+  không chỉ số đếm: thiếu tên thì không biết nộp cho ai.
+- Tệp mà VirusTotal trả `404` là **chưa quét**, "File analysis failed" là **chưa có kết quả**. Cả hai đều không phải sạch.
 
-**Gỡ báo nhầm (người làm: agent soạn, 👤 nộp nếu cần tài khoản):**
+**Gỡ báo nhầm (người làm: agent soạn và nộp, 👤 đăng nhập nếu cần tài khoản):**
 
 | Bên | Nơi nộp |
 | --- | --- |
 | Microsoft Defender / SmartScreen | Microsoft Security Intelligence - Submit a file (chọn "Software developer") |
 | Google Chrome / Safe Browsing | Safe Browsing - báo trang bị gắn cờ nhầm; Search Console > Security issues |
-| Kaspersky, ESET, Bitdefender, Avast/AVG, Norton/Symantec, Trend Micro | Cổng báo nhầm (false positive) của từng hãng |
-| McAfee, Sophos, Malwarebytes, Dr.Web, Emsisoft, Fortinet, Quick Heal, Microsoft (engine VT) | Cổng báo nhầm của từng hãng - chỉ nộp cho hãng ĐANG gắn cờ |
-| Kết quả | Ghi vào `logs/store/antivirus.md` của repo: tệp, SHA-256, engine, ngày nộp, mã hồ sơ, ngày gỡ |
+| Kaspersky, ESET, Avast/AVG, Norton/Symantec, Trend Micro | Cổng báo nhầm (false positive) của từng hãng |
+| SecureAge (engine `APEX`) | Biểu mẫu `https://uav.secureage.com/falsepositive/index.php`: không cần tài khoản, tệp tối đa 30 MB, mô tả không có dấu nháy |
+| Deep Instinct | `vt-fps-requests@deepinstinct.com` |
+| Cylance (Arctic Wolf) | `virustotal@arcticwolf.com` |
+| Trapmine | `fp@trapmine.com` |
+| Skyhigh | `gatewayantimalwarefpsubmission@skyhighsecurity.com` |
+| CrowdStrike | `VTscanner@crowdstrike.com` |
+| VBA32 | `feedback@anti-virus.by` |
+| Bkav | `fpreport@bkav.com` |
+| Google | `google-at-virustotal@google.com` |
+| Ikarus | `fp@ikarus.at` |
+| Rising | `fp@rising.com.cn` |
+| BitDefender | `virus_submission@bitdefender.com` |
+| ALYac | `esrc@estsecurity.com` |
+| Arcabit | `vt.fp@arcabit.pl` |
+| Emsisoft | `fp@emsisoft.com` |
+| eScan | `samples@escanav.com` |
+| CTX | `root@malwares.com` |
+| AliCloud | `antivirus@alibabacloud.com` |
+| Palo Alto Networks | `vt-pan-false-positive@paloaltonetworks.com` |
+| Hãng khác | Tra danh bạ `https://docs.virustotal.com/docs/false-positive-contacts` ngay trước khi nộp, địa chỉ hay đổi |
+| McAfee, Sophos, Malwarebytes, Dr.Web, Fortinet, Quick Heal, Microsoft (engine VT) | Cổng báo nhầm của từng hãng - chỉ nộp cho hãng ĐANG gắn cờ |
+| Kết quả | Ghi vào `docs/store/antivirus.md` của repo (mục 3.2): tệp, SHA-256, engine, ngày nộp, mã hồ sơ, ngày gỡ |
 
 ### 3.1. Gói hồ sơ báo nhầm chuẩn và hạn xử lý
 
@@ -210,7 +233,23 @@ là của cùng chủ dự án (rủi ro RK-07), mỗi sản phẩm có khoá k�
   báo cáo VirusTotal, tên người ký trong chứng chỉ (khi có), link SBOM, mô tả mục đích + hành vi mạng thật (ví dụ
   "chạy hoàn toàn cục bộ, chỉ gọi tsumind.com để kiểm bản kê phiên bản"), link chính sách quyền riêng tư +
   `SECURITY.md`. Agent soạn sẵn trong `docs/store/antivirus.md` (mẫu `docs/templates/TRUST_TICKET.md` mục D).
+- Mô tả hành vi mạng phải đúng với **đúng phiên bản** trong hồ sơ, tính cả bộ cài: app Tauri để `webviewInstallMode` mặc định thì bộ cài tải
+  WebView2 từ Microsoft khi máy thiếu. Đối chiếu mã tại thẻ phát hành và rà độc lập thư **trước** khi gửi (KN-0102).
 - **Hạn nội bộ:** phát hiện cờ mới ⇒ nộp hồ sơ trong **≤ 48 giờ**; Release giữ ở nháp tới khi gỡ hoặc 👤 chấp nhận.
+- Thư gửi hãng: Gmail chặn đính kèm `.exe`. Gửi SHA-256, liên kết báo cáo VirusTotal và liên kết tải **công khai**; bản nháp thì hãng không tải được.
+- Gửi thư hay biểu mẫu ra ngoài: chủ dự án xác nhận tại phiên làm việc trước khi gửi, trừ khi đã uỷ quyền rõ cho đúng việc đó.
+
+### 3.2. Một sổ cho mỗi repo, đo lại theo lịch (từ `v13.182.0`, HD-0318)
+
+- Đo lại bằng workflow chung `tsumind-org/.github/.github/workflows/virustotal-do-lai.yml` (ghim SHA, từ `v13.182.2`): nhận thẻ phát hành, phân tích lại từng tệp,
+  đỏ khi còn cờ, khi chưa từng quét hoặc khi không có kết quả mới.
+- **Sổ duy nhất là `docs/store/antivirus.md`.** Repo còn `logs/store/antivirus.md` thì gộp nội dung sang rồi xoá tệp cũ trong cùng PR.
+- **Cờ đi theo mã băm.** Hãng gỡ cờ cho một tệp không có nghĩa tệp của bản sau cũng sạch. Mỗi bản phát hành quét lại từ đầu; engine cũ gắn cờ
+  tiếp thì nộp hồ sơ mới cho mã băm mới, dẫn lại mã hồ sơ cũ.
+- **Đo lại sau 3 đến 7 ngày** kể từ ngày nộp, và một lần trong 3 đến 7 ngày sau khi công bố dù lúc phát hành sạch. Đo lại phải yêu cầu
+  VirusTotal **phân tích lại**: chỉ đọc kết quả đã lưu thì có thể nhận số của nhiều tuần trước. Sổ ghi ngày phân tích, không chỉ ngày xem.
+- Hết 7 ngày hãng chưa gỡ ⇒ nộp lại một lần, ghi ngày. Vẫn chưa gỡ ⇒ báo chủ dự án quyết, không gửi lặp.
+- Bản đã bị thay thế thì không nộp nữa: ghi "không nộp - bản bỏ".
 
 ## 4. Kiến trúc bảo mật của sản phẩm phát hành
 
@@ -244,12 +283,12 @@ Bổ sung cho [`SECURITY_BASELINE.md`](SECURITY_BASELINE.md), áp cho mọi app/
 ## 5. Hồ sơ phải đăng ký
 
 Mọi hồ sơ dưới đây có biểu mẫu trên web: agent đề xuất và chạy phiên điền biểu mẫu theo
-[`STORE_SUBMISSION.md`](STORE_SUBMISSION.md) (👤 chỉ đăng nhập và bấm gửi).
+[`STORE_SUBMISSION.md`](STORE_SUBMISSION.md) (👤 chỉ đăng nhập, agent gửi theo mục 3.2).
 
 | Hồ sơ | Phạm vi | Ai làm | Chi phí | Ghi chú |
 | --- | --- | --- | --- | --- |
 | Microsoft Partner Center (Store, tài khoản cá nhân) | mọi app Windows | 👤 đăng ký, agent soạn mô tả/ảnh | 0 đồng | Xếp hạng tuổi IARC + URL chính sách quyền riêng tư |
-| winget-pkgs (PR theo từng bản) | app Windows | agent (komac/wingetcreate trong CI) | 0 đồng | Cần `WINGET_TOKEN` (👤 tạo) |
+| winget-pkgs (PR theo từng bản) | app Windows | agent (komac/wingetcreate, trong CI hoặc từ máy) | 0 đồng | Token trong CI chỉ để ở Environment `packages`, không ở secret cấp repo (LO-0053) |
 | SignPath Foundation | tệp Windows tải trực tiếp | 👤 | 0 đồng | Trang chính sách ký mã công khai; chứng thư có phí (Certum...) không áp dụng - nguyên tắc chi phí 0 (`CERTIFICATION.md` mục 1 điểm 5) |
 | Google Play Console + xác minh nhà phát triển | mọi app Android, mọi package name | 👤 (đã có tài khoản) | đã trả | An toàn dữ liệu, IARC, đối tượng, quyền truy cập app |
 | Apple Developer Program | macOS (notarize) + iOS (App Store) | 👤 | 99 USD/năm | **Đầu 2027** - một tài khoản cho cả hai nền tảng |

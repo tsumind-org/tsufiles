@@ -1,7 +1,7 @@
 # PHIẾU WEBSITE CHÍNH - <Tên sản phẩm>: <dựng mới | ra mắt | cập nhật | ngừng>
 
 <!-- Mẫu theo AGENT_PROTOCOL.md mục 7.2, mã WEB. Phiên SẢN PHẨM tạo tệp này ở logs/handover/ của repo website chính
-     tsumind-org/tsumind (thư mục máy ~/projects/tsudev, đổi thành ~/projects/tsumind), tên
+     tsumind-org/tsumind (thư mục máy ~/projects/tsumind-org/tsumind), tên
      YYYYMMDD_WEB-<NNNN>_<ten-san-pham>.md (mã cấp bằng `tsu-phieu moi WEB <ten-san-pham>`, ADR-0017), KHÔNG commit, KHÔNG sửa tệp nào khác của repo đó, rồi nhắn phiên website chính.
      Mọi số liệu phải khớp website sản phẩm và bản phát hành thật. Tiếng Việt có dấu (mục 6.4). Không bí mật/dữ liệu cá nhân. -->
 
@@ -36,6 +36,7 @@ Chỉ ghi nền tảng đang phát triển; KHÔNG thêm dòng Linux/macOS/iOS �
 ## 3. Việc cần làm trên `tsumind.com`
 
 - [ ] <thêm thẻ sản phẩm vào `/apps` | đổi trạng thái | cập nhật phiên bản trong nhật ký | ...>
+- [ ] Khi dựng mới, ra mắt hoặc đổi URL: gửi phiếu cho phiên điều phối nộp `https://<ten>.tsumind.com/sitemap.xml` (`CERTIFICATION.md` mục 2.2)
 
 ## 4. Ghi chú phát hành ngắn (nếu có phát hành)
 

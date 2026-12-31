@@ -45,7 +45,7 @@ ngoài phạm vi).
    ghi của nó); dùng tài khoản `dieuhanhcongviecxanuicam` cho repo TsuMIND; force-push nhánh mặc định.
 4. **Vẫn phải chủ dự án quyết định** (agent chuẩn bị PR, báo, không merge):
    - PR làm YẾU bảo mật (`SECURITY_BASELINE.md` 12.4): nới quyền, gỡ cổng/kiểm tra, mở công khai repo, đổi ruleset theo hướng lỏng.
-   - Khoá ký phát hành/updater, keystore, code signing: không tạo/xoay/thay (CLAUDE.md, 12.3).
+   - Khoá ký phát hành/updater, keystore, code signing: không xoay/thay (CLAUDE.md, 12.3); tạo và dùng khoá theo [ADR-0060](0060-kho-khoa-ma-hoa-tren-onedrive.md) từ 27/12/2026.
    - Cổng "Bảo vệ bản quyền" đòi duyệt của `nguyentrangtinhsu` (tài khoản không có trên máy): giữ nguyên - PR đổi tên đã được miễn
      trừ tất định (ADR-0001); PR chạm `LICENSE*`/`NOTICE*`/workflow cổng vẫn vào hàng đợi chủ dự án.
 5. **PR/đề nghị của tài khoản KHÁC** (người ngoài, cộng tác viên, bot như Dependabot/Renovate, tài khoản lạ): agent KHÔNG merge,

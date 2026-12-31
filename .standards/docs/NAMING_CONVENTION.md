@@ -592,7 +592,7 @@ hoá thông tin nội bộ (ngày giờ, người gửi, repo private). Chi ti�
 ### 19.3. Cách dùng nhanh
 
 ```bash
-tsu-phieu moi KN bay-wsl-cham --repo ~/projects/tsudev-standards/tsudev-standards --tao   # cấp KN-NNNN + tạo tệp
+tsu-phieu moi KN bay-wsl-cham --repo ~/projects/tsumind-org/tsumind-standards --tao   # cấp KN-NNNN + tạo tệp
 tsu-phieu moi DP quy-uoc-moi --con tsufiles,tsuguard                                      # phiếu cha + mã phiếu con
 tsu-phieu tam KN                     # máy không có sổ ⇒ mã tạm; về máy agent: tsu-phieu chinh-thuc <tệp>
 tsu-phieu kiem                       # cổng 5k tại repo hiện tại
@@ -624,7 +624,7 @@ hiển thị ra ngoài hoặc mã/cấu hình tham chiếu: team, ruleset, GitHu
 | Team theo sản phẩm | `<san-pham>-maintainers` (vd. `tsutmylink-maintainers`) | `<san-pham>-chu-so-huu` |
 | Team chuyên trách | `security`, `release-managers` | `bao-mat`, `nguoi-phat-hanh` |
 | Ruleset | `main-protection`, `release-tags`, `release-tags-admin-only` | `Bảo vệ main`, `main-bao-ve`, `Tag phát hành ...` |
-| GitHub Environment | `production`, `staging`, `preview` | `san-xuat`, `thu-nghiem` |
+| GitHub Environment ([ADR-0063](adr/0063-ten-environment-va-tach-buoc-ky.md)) | `release` (ký, phát hành), `release-<mục đích>`, `production` (triển khai), `versions`, `staging`, `preview` | `san-xuat`, `thu-nghiem`, `ky-android`, `ky-updater` |
 | Nhãn | `bug`, `security`, `dependencies`, `needs-owner`, `release` | `loi`, `can-chu-du-an` |
 
 ### 20.2. Đổi team `chu-so-huu` → `maintainers` (chuyển tiếp)

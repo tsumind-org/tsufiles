@@ -28,7 +28,7 @@ jobs:
   nang:
     if: github.event_name != 'release' || !github.event.release.prerelease
     runs-on: ubuntu-24.04
-    timeout-minutes: 30 # 3 kênh × (3 lần thử lại × 120 giây + chờ HTTP)
+    timeout-minutes: 50 # 3 kênh × (3 lần thử lại × 120 giây + chờ HTTP)
     environment: versions
     permissions:
       contents: read

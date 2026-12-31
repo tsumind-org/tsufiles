@@ -23,8 +23,8 @@
 | Máy | Trạng thái |
 | --- | --- |
 | Laptop LM | Đã đúng bố cục (45 repo, 23/12/2026) |
-| Máy chính DELL | 24/12/2026: đã dời đủ 44/44 repo, 0 lỗi; symlink giữ tới khoảng 23/01/2027 |
-| `TSUMIND-DEV` | Sau khi máy chính nghiệm thu xong |
+| Máy chính DELL | 24/12/2026: đã dời đủ 44/44 repo, 0 lỗi. 31/12/2026: đã gỡ hết 50 symlink (chủ dự án cho làm sớm), bản kê để dựng lại ở `~/.local/state/tsumind/migration/` |
+| `TSUMIND-DEV` | 27/12/2026: đã dời 34 repo không có phiên, 0 lỗi, symlink giữ tới khoảng 27/01/2027. Repo đang có phiên: phiên đó dời ở mốc dừng |
 
 ## 2. Các bước trên một máy
 
@@ -34,8 +34,8 @@
 | **M2** Dọn việc dở | Repo đang có phiên: phiếu tới phiên đó, chờ báo sẵn sàng. Repo không có phiên: phiên điều phối rà tệp chưa theo dõi và commit chưa đẩy | 0 tệp đang sửa |
 | **M3** Thí điểm | `tsusync` (đã ngừng), rồi `tsumind-infra` | Mục 4 đạt cho cả hai |
 | **M4** Theo lô 3-5 repo | Thư viện, kênh phân phối, website → trò chơi → app → bộ quy ước → owner ngoài TsuMIND | Mục 4 đạt cho từng repo |
-| **M5** Sửa nơi trỏ cứng | Script, timer, đường dẫn sao lưu, hook (chủ dự án áp phần hook), AKB, tài liệu; tạo tệp tầng L1, L1b theo mẫu | Chạy đúng khi tạm không có symlink |
-| **M6** Khoá | Sau 30 ngày: gỡ symlink không còn ai trỏ, dọn thư mục vỏ rỗng | `projects-inventory.sh --tom-tat` thoát 0 |
+| **M5** Sửa nơi trỏ cứng | Script, timer, đường dẫn sao lưu, hook (chủ dự án áp phần hook), AKB, tài liệu; tạo `~/projects/CLAUDE.md` theo mẫu (ADR-0061) | Chạy đúng khi tạm không có symlink |
+| **M6** Khoá | Sau 30 ngày, hoặc sớm hơn khi chủ dự án cho phép: gỡ symlink không còn ai trỏ, dọn thư mục vỏ rỗng | `projects-inventory.sh --tom-tat` thoát 0 |
 
 Bộ quy ước dời gần cuối vì hook và công cụ của máy trỏ vào đó; dời từ một phiên mở ở `~`, không phải từ trong repo.
 

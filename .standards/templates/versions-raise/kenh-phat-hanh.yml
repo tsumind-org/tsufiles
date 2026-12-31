@@ -27,7 +27,7 @@ concurrency:
 jobs:
   nang:
     runs-on: ubuntu-24.04
-    timeout-minutes: 40 # 3 kênh × (3 lần thử lại × 120 giây + chờ HTTP) + lượt latest_pre
+    timeout-minutes: 50 # 3 kênh × (3 lần thử lại × 120 giây + chờ HTTP) + lượt latest_pre
     environment: versions
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

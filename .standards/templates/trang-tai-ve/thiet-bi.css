@@ -1,0 +1,29 @@
+/* Trang Tải về theo thiết bị (PACKAGING.md mục 8.2). Chỉ chọn khối để hiện; màu, cỡ chữ, khoảng cách lấy từ token của website.
+   Tắt JavaScript: thẻ chọn máy mở khối bằng :target. */
+.may, .khi-may, .khi-trong-app { display: none; }
+html:not([data-thiet-bi]) .may:target,
+html[data-thiet-bi="windows"] .may--windows,
+html[data-thiet-bi="windows-arm"] .may--windows-arm,
+html[data-thiet-bi="android"] .may--android,
+html[data-thiet-bi="linux"] .may--linux,
+html[data-thiet-bi="linux-arm"] .may--linux-arm,
+html[data-thiet-bi="iphone"] .may--iphone,
+html[data-thiet-bi="mac"] .may--mac,
+html[data-thiet-bi="khac"] .may--khac { display: block; }
+
+/* Nhãn đổi theo máy, dùng ở nút trang chủ và tiêu đề nhóm thẻ chọn. */
+html[data-thiet-bi^="windows"] .khi-may--windows,
+html[data-thiet-bi="android"] .khi-may--android,
+html[data-thiet-bi^="linux"] .khi-may--linux,
+html[data-thiet-bi="iphone"] .khi-may--iphone,
+html[data-thiet-bi="mac"] .khi-may--mac { display: inline; }
+html[data-thiet-bi]:not([data-thiet-bi="khac"]):not([data-thiet-bi="khong-ro"]) .khi-may--da-ro { display: inline; }
+html[data-thiet-bi]:not([data-thiet-bi="khac"]):not([data-thiet-bi="khong-ro"]) .tru-may { display: none; }
+
+html[data-trong-app][data-may-that="android"] .khi-trong-app { display: block; }
+html[data-may-that="android"] .qua-dien-thoai,
+html[data-may-that="iphone"] .qua-dien-thoai { display: none; }
+
+.may { scroll-margin-top: 5.5rem; }
+.chon-may ul { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); gap: 0.75rem; }
+.chon-may a { display: flex; align-items: center; justify-content: center; min-height: 3rem; }

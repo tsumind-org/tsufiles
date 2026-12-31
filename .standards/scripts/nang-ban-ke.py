@@ -391,6 +391,15 @@ def resolve_channel_url(cfg, channel, version, gh_token="", http_fn=http):
     raise Loi(f"kênh không hỗ trợ: {channel}")
 
 
+# LO-0114: backend đang thức dậy thì lớp trước nó trả 429/502/503/504 không có trường `error` (route Next đổi thành `{}`).
+# Máy chủ tự từ chối (token sai, chưa cấu hình, hết hạn mức) luôn có `error` riêng ⇒ KHÔNG thử lại, báo ngay.
+MA_TAM = (429, 502, 503, 504)
+
+
+def loi_tam(st, b):
+    return st in MA_TAM and b.get("error") in (None, "", "upstream_unavailable")
+
+
 def raise_latest(cfg, channel, version, url, token, http_fn=http, retries=3, retry_delay=120.0, log=lambda m: None, sleep=time.sleep):
     """POST nâng. Trả ("raised", None) | ("higher", current). Ném Loi khi thất bại (sau khi hết lượt thử lại).
     Bản thử (-beta.N) gửi `latest_pre` (KHÔNG kèm `latest` - máy chủ trả 400 ambiguous_version), chỉ kênh github."""
@@ -411,17 +420,27 @@ def raise_latest(cfg, channel, version, url, token, http_fn=http, retries=3, ret
     while True:
         try:
             st, t = http_fn("POST", ep, {"x-versions-token": token, "content-type": "application/json"}, body)
-        except Loi as e:
-            raise Loi(che(str(e)))
+        except Loi as e:  # lỗi mạng/quá giờ: gửi lại an toàn, máy chủ ghi đè cùng giá trị
+            if attempt >= retries:
+                raise Loi(che(str(e)))
+            attempt += 1
+            log(che(f"{e} - thử lại sau {int(retry_delay)} giây ({attempt}/{retries})"))
+            sleep(retry_delay)
+            continue
         if 300 <= st < 400:
             raise Loi(f"POST {ep} -> {st} chuyển hướng (không theo)")
         if 200 <= st < 300:
             return "raised", None
         b = _json(t)
+        if not isinstance(b, dict):  # `null`, mảng, chuỗi vẫn là JSON hợp lệ
+            b = {}
         if st == 409 and b.get("error") == "version_not_newer":
-            return "higher", str(b.get("current", "?"))
-        msg = che(f"POST {ep} -> {st} {t[:300]}")
-        if st == 409 and b.get("error") == "download_unverified" and attempt < retries:
+            hien = str(b.get("current", "?"))
+            if attempt and hien == version:  # lượt trước đã ghi xong nhưng mất câu trả lời
+                return "raised", None
+            return "higher", hien
+        msg = f"POST {ep} -> {st} {che(t)[:300]}"  # che TRƯỚC khi cắt
+        if (loi_tam(st, b) or (st == 409 and b.get("error") == "download_unverified")) and attempt < retries:
             attempt += 1
             log(f"{msg} - thử lại sau {int(retry_delay)} giây ({attempt}/{retries})")
             sleep(retry_delay)

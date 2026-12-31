@@ -21,7 +21,7 @@
 > TLS của `reqwest`/rustls, tên tham số FFI trùng từ khoá Dart, quyền do plugin tự chèn vào manifest).
 >
 > **v4.0.0** (02/12/2026, bộ quy ước v12.0.0, ADR-0009, phiếu `UT1`): mục 5.3 viết lại - thứ tự TUYỆT ĐỐI Website → Windows →
-> Android; Linux/macOS/iOS **dừng ngay**, chỉ làm khi chủ dự án ấn định thời gian (riêng Lotus Share làm Linux song song).
+> Android; Linux/macOS/iOS **dừng ngay**, chỉ làm khi chủ dự án ấn định thời gian (riêng Lotus Share làm Linux và iOS song song).
 >
 > **v3.0.0** (02/12/2026, bộ quy ước v11.0.0, phiếu `NN1`): mục 5.2 ngôn ngữ mạnh theo định hướng sản phẩm + kiến trúc
 > bảo mật từ bản đầu; mục 5.3 thứ tự nền tảng theo giai đoạn (Web/Windows/Android → Linux → macOS/iOS); mục 6, 9 thêm bước.
@@ -271,7 +271,7 @@ Chủ dự án chốt 02/12/2026 (thay bản v3.0.0 "GĐ1 Web/Windows/Android �
 
 **Quy tắc:**
 
-1. **Linux, macOS, iOS dừng ngay từ 02/12/2026** (trừ Lotus Share - Linux song song): không dựng, ký, công chứng, kiểm thử trên thiết bị
+1. **Linux, macOS, iOS dừng ngay từ 02/12/2026** (trừ Lotus Share - Linux và iOS song song): không dựng, ký, công chứng, kiểm thử trên thiết bị
    hay phát hành; gỡ/tắt job CI macOS/iOS/đóng gói Linux (cổng `check-standards.sh` 5g). Job CI chạy test/lint trên runner Linux mặc
    định KHÔNG phải nền tảng - giữ.
 2. **Không gỡ bản đã phát hành**: Release/gói APT/RPM/Homebrew giữ; bản kê phiên bản đặt `paused: true` cho nền tảng đang dừng

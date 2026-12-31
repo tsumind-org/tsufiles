@@ -143,11 +143,20 @@ Bản thực thi chép tại `~/agent-kb/_protocol/AGENT_PROTOCOL.md`. Tóm tắ
 | Cuối phiên (cả khi bị cắt ngang) | điền `SES`, `akb close <SES-ID> "<tóm tắt>"`, `akb sync --project <slug>` |
 | Học chéo | chọn mục `resolved/validated` + `confidence` cao; đọc "Khi nào KHÔNG áp dụng"; kiểm chứng ở repo hiện tại; ghi `applied_from`; thất bại cũng ghi |
 | Bài học ≥ 2 dự án xác nhận | tạo `_global/lessons/GLS-*.md` (file mới, liệt kê `slug#LES-...`); muốn chỉnh ⇒ file mới `supersedes` |
-| **Nâng thành quy ước** (v1.1.0, phiếu `NN1`) | mọi cái hay (cách sửa, mẹo tối ưu, mẫu kiến trúc/bảo mật) ghi AKB ngay trong phiên; mục `GLS` hoặc mục có tác động toàn hệ (bảo mật, kiến trúc, cổng CI, chi phí) ⇒ agent viết phiếu `logs/handover/YYYYMMDD_KN-<NNNN>_*.md` (mã cấp bằng `tsu-phieu`, ADR-0017) vào **bộ quy ước** (phiên điều phối) kèm ID AKB + đề xuất tài liệu/mục cần sửa; phiên điều phối đưa vào bản quy ước kế tiếp hoặc ghi lý do không đưa |
+| **Nâng thành quy ước** (v1.1.0, phiếu `NN1`) | mọi cái hay (cách sửa, mẹo tối ưu, mẫu kiến trúc/bảo mật) ghi AKB ngay trong phiên; bài học dùng lại được, **kể cả đã tự sửa xong** (mục 7.1) ⇒ agent viết phiếu `logs/handover/YYYYMMDD_KN-<NNNN>_*.md` (mã cấp bằng `tsu-phieu`, ADR-0017) vào **bộ quy ước** (phiên điều phối) kèm ID AKB + đề xuất tài liệu/mục cần sửa; phiên điều phối đưa vào bản quy ước kế tiếp hoặc ghi lý do không đưa |
 
 Đưa AKB vào từng repo: mục "Kho tri thức (AKB)" trong `~/.claude/CLAUDE.md` của máy (áp cho mọi phiên ngay) +
 [`AGENT_PROTOCOL.md`](AGENT_PROTOCOL.md) mục 2 và 5 (repo nhận qua lần sync quy ước kế tiếp). Repo con **không** cần
 sửa `AGENTS.md` riêng.
+
+### 7.1. Gửi bài học về phiên điều phối (MUST - từ `v13.169.0`, LM-123, LM-134)
+
+Lỗi, xung đột, bẫy, mẹo hay cách xử lý mà dự án hoặc máy khác có thể gặp lại thì gửi, kể cả khi đã tự sửa xong. Không chắc thì gửi: phiên điều phối quyết có đưa vào quy ước hay không.
+Lỗi gõ nhầm hay chuyện chỉ có ở một tệp thì không cần.
+
+- **Đường gửi**: phiếu `KN` vào `logs/handover/` của bộ quy ước bằng PR. Chi tiết riêng tư thì gửi qua `tsu-kenh` và để ở AKB, vì bộ quy ước là repo công khai.
+- **Nội dung**: triệu chứng, cách nhận ra, nguyên nhân gốc, cách sửa, kiểm chứng, cách phòng, phạm vi, nguồn. Không ghi giá trị bí mật, IP thật hay dữ liệu khách.
+- Nhiều bài học nhỏ trong một phiên thì gom vào một phiếu.
 
 ## 8. CLI `akb`
 

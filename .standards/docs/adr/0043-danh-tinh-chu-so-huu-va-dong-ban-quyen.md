@@ -33,6 +33,8 @@ Rà 43 repo ngày 22/12/2026: hơn 20 biến thể tên tác giả trong lịch 
 
 ## 3. Ngoại lệ: repo của UBND
 
+Từ `v13.177.0` ([ADR-0062](0062-khong-chu-dong-gui-ho-so-va-quyen-so-huu.md)), quy tắc này áp cho mọi chỗ hiển thị, không chỉ dòng bản quyền.
+
 **Chủ dự án chốt 23/12/2026** (xác nhận trong phiên bộ quy ước), thay cho câu trả lời ngày 22/12 trong phiếu HD-0243:
 
 1. Repo của UBND (`xanuicam/*`, `dieuhanhcongviecxanuicam/*`) giữ dòng bản quyền `Copyright (c) <năm> UBND xã Núi Cấm`. `MUST NOT` thay bằng tên chủ dự án hay `TsuMIND`.

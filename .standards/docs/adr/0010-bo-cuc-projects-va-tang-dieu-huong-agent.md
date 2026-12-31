@@ -1,5 +1,6 @@
 # ADR-0010: Bố cục `~/projects/<org>/<kind>-<slug>`, tệp định danh `.tsu/project.json` và 5 tầng điều hướng agent
 
+- **Sửa bởi** [ADR-0061](0061-claude-md-di-cung-repo-bo-tang-owner.md) (28/12/2026): mục 3.6 bỏ tầng L1b, L1 ghi thẳng nội dung, `CLAUDE.md` ở gốc repo là bắt buộc
 - **Bị thay một phần** (24/12/2026): mục 3.1-3.4 và hàng L1b của mục 3.6 do [ADR-0049](0049-bo-cuc-owner-repo-cho-moi-may.md) thay bằng `~/projects/<owner>/<repo>`. Phần còn lại vẫn hiệu lực
 - **Trạng thái**: ĐÃ CHẤP NHẬN (bố cục, đặt tên, tầng agent) - 03/12/2026, chủ dự án chọn trực tiếp phương án "Lai: org/kind-slug" và
   phân loại chủ sở hữu (phiên điều phối `tsudev-standards-87`); ủy quyền agent chọn phương án thống nhất tên gọi, kể cả tên remote.
