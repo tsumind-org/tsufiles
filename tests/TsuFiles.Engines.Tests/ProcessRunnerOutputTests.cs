@@ -66,9 +66,15 @@ public sealed class ProcessRunnerOutputTests : IDisposable
     {
         Assert.SkipUnless(OperatingSystem.IsWindows(), "cmd.exe and a Job Object.");
         // The child writes its process id and waits a minute with the script's output pipes, which it inherits like
-        // soffice.bin; the script writes a complete PDF and exits.
+        // soffice.bin; the script writes a complete PDF and exits. It starts the child only after the first poll, when
+        // it is surely in the job: on a busy runner cmd.exe could otherwise start it before the job was assigned.
         var script = Script("""
             @echo off
+            :wait
+            if not exist "%~dp0go" (
+                ping -n 2 127.0.0.1 >nul
+                goto wait
+            )
             start /b %SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -NonInteractive -Command "[IO.File]::WriteAllText('%~dp0child.pid', $PID); Start-Sleep -Seconds 60"
             >"%~dp0out\out.pdf" echo %%PDF-1.4
             >>"%~dp0out\out.pdf" echo %%%%EOF
@@ -78,7 +84,11 @@ public sealed class ProcessRunnerOutputTests : IDisposable
         var started = Stopwatch.StartNew();
 
         var result = await ProcessRunner.RunAsync(Cmd, ["/c", script], TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken,
-            outputReady: () => File.Exists(pidFile) && complete());
+            outputReady: () =>
+            {
+                File.WriteAllText(Path.Combine(_root, "go"), "");
+                return File.Exists(pidFile) && complete();
+            });
 
         Assert.Equal(0, result.ExitCode);
         // Under the 30 s the rest of the output may take: the job ended the child, so the output ended too.
