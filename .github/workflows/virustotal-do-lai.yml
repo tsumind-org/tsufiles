@@ -1,0 +1,24 @@
+# TsuFiles (HD-0322, `.standards/docs/DISTRIBUTION_TRUST.md` mục 3.2): đo lại VirusTotal cho một bản đã phát hành. Chạy tay trong
+# 3 đến 7 ngày sau khi công bố, và 3 đến 7 ngày sau khi nộp hồ sơ báo nhầm. Workflow dùng chung yêu cầu phân tích lại, chỉ
+# đọc, không sửa Release. Ghi kết quả (tên hãng, ngày phân tích) vào `docs/store/antivirus.md`.
+name: VirusTotal đo lại
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Thẻ Release cần đo lại
+        required: true
+        type: string
+
+permissions: {}
+
+jobs:
+  do-lai:
+    permissions:
+      contents: read
+    uses: tsumind-org/.github/.github/workflows/virustotal-do-lai.yml@f212c03f972438a69f58081ec6ffa16956ce7ecd # main 30/12/2026
+    with:
+      tag: ${{ inputs.tag }}
+    secrets:
+      VT_API_KEY: ${{ secrets.VT_API_KEY }}

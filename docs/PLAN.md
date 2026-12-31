@@ -1196,7 +1196,7 @@ Nghiệm thu: build 0 cảnh báo; test Core, App, Cli xanh; `dotnet format`, i1
 - [x] Một nút chính theo máy kèm phiên bản, dung lượng, 3 bước cài; phần còn lại trong `<details>`, neo cũ (`#kiem-tra`, `#cai-bang-lenh`...) tự mở.
 - [x] Trang chủ và `/download/` dùng chung `website/public/thiet-bi.js`; bài thử 30 ca chạy trong `npm run build` nên CI luôn chạy.
 - [x] Thử trình duyệt thật: Windows, Android, máy lạ, tắt JavaScript, khổ 320 và 1280 không tràn ngang; các cổng a11y, theme, redirects, perf đạt.
-- [ ] Gộp, kiểm `files.tsumind.com/download/` trên production.
+- [x] (31/12) Gộp #476, deploy xong; thử trình duyệt trên `files.tsumind.com` (trang chủ, `/download/`, neo `#kiem-tra`, thẻ chọn máy): 20/20 ca đúng, không tràn ngang.
 
 Điểm 6 đến 9 của mục 8.2 về Android (QR, APK, mở trong Zalo) không áp dụng: chưa có bản điện thoại để tải.
 
