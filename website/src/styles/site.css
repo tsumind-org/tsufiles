@@ -277,3 +277,32 @@ kbd { border: 1px solid var(--border-strong); border-bottom-width: 2px; border-r
 /* Bảng bằng chứng của /security/: tên + ghi chú dài phải xuống dòng (ghi đè nowrap của .van-ban th[scope=row]) */
 .bang--bang-chung th[scope="row"] { white-space: normal; min-width: 14rem; }
 .bang--bang-chung td:nth-child(3), .bang--bang-chung td:nth-child(4) { white-space: nowrap; }
+
+/* Trang Tải về theo thiết bị (PACKAGING.md mục 8.2). Chỉ chọn khối để hiện; màu, cỡ chữ, khoảng cách lấy từ token của website.
+   Tắt JavaScript: thẻ chọn máy mở khối bằng :target. */
+.may, .khi-may { display: none; }
+html:not([data-thiet-bi]) .may:target,
+html[data-thiet-bi="windows"] .may--windows,
+html[data-thiet-bi="khac"] .may--khac { display: block; }
+
+/* Nhãn đổi theo máy, dùng ở nút trang chủ và tiêu đề nhóm thẻ chọn. */
+html[data-thiet-bi^="windows"] .khi-may--windows,
+html[data-thiet-bi]:not([data-thiet-bi="khac"]):not([data-thiet-bi="khong-ro"]) .khi-may--da-ro { display: inline; }
+html[data-thiet-bi]:not([data-thiet-bi="khac"]):not([data-thiet-bi="khong-ro"]) .tru-may { display: none; }
+
+.may { scroll-margin-top: 5.5rem; }
+.chon-may ul { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); gap: 0.75rem; }
+.van-ban .chon-may li { margin: 0; }
+.chon-may a { text-align: center; padding-inline: 0.5rem; display: flex; align-items: center; justify-content: center; min-height: 3rem; }
+/* Trang chủ: nút tải thẳng chỉ khi chắc là Windows, còn lại dẫn tới /download/. */
+.nut.khi-may--windows { display: none; }
+html[data-thiet-bi="windows"] .nut.khi-may--windows { display: inline-flex; }
+html[data-thiet-bi="windows"] .tru-windows { display: none; }
+.tai-ve { margin: 0 auto; padding: 3rem 0; }
+.tai-ve__may { background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 1.5rem; }
+.tai-ve__may h2 { margin-top: 0; }
+.tai-ve__phu { color: var(--text-muted); font-size: 0.95rem; }
+.hoi-dap .tai-ve__muc { padding: 0.85rem 1.1rem; min-width: 0; }
+.hoi-dap .tai-ve__muc p { padding: 0; margin: 0.6rem 0; }
+.hoi-dap summary { scroll-margin-top: 5.5rem; }
+.hoi-dap details { scroll-margin-top: 5.5rem; min-width: 0; }

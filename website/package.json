@@ -2,10 +2,11 @@
   "name": "tsufiles-website",
   "private": true,
   "type": "module",
-  "description": "Trang sản phẩm files.tsumind.com (Astro, trang tĩnh; JavaScript phía trình duyệt chỉ có public/theme.js)",
+  "description": "Trang sản phẩm files.tsumind.com (Astro, trang tĩnh; JavaScript phía trình duyệt chỉ có public/theme.js, public/thiet-bi.js)",
   "scripts": {
     "dev": "node scripts/cai-bang-lenh.mjs && astro dev",
-    "build": "node scripts/cai-bang-lenh.mjs && astro check && astro build && node scripts/check-dist.mjs",
+    "test:thiet-bi": "node ../.standards/templates/trang-tai-ve/test-thiet-bi.cjs public/thiet-bi.js",
+    "build": "npm run test:thiet-bi && node scripts/cai-bang-lenh.mjs && astro check && astro build && node scripts/check-dist.mjs",
     "preview": "astro preview",
     "deploy": "npm run build && wrangler deploy",
     "check:a11y": "node scripts/check-a11y.mjs",

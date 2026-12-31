@@ -74,7 +74,7 @@ const jsonLd = {
   publisher: { '@type': 'Organization', name: 'TsuMIND', url: 'https://tsumind.com' },
 };
 ---
-<Trang moTa="TsuFiles chuyển PDF, PDF scan, Word, Excel và ảnh sang Word, Excel, PDF bằng kéo thả. Miễn phí, mã nguồn mở, không tải tệp lên mạng." duongDan="/">
+<Trang moTa="TsuFiles chuyển PDF, PDF scan, Word, Excel và ảnh sang Word, Excel, PDF bằng kéo thả. Miễn phí, mã nguồn mở, không tải tệp lên mạng." duongDan="/" theoThietBi>
   <script type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} slot="head" />
   <section class="mo-dau mo-dau--cong-cu">
     <!-- Hoạ tiết chữ ký `quy-dao`: vòng quỹ đạo TĨNH quanh vùng thao tác, vẽ bằng --accent/--glow, phủ <= 15% (mục 1.2.4) -->
@@ -102,11 +102,8 @@ const jsonLd = {
           {viDu.map(([tu, sang]) => <li>{tu}<span aria-hidden="true"> → </span><span class="an-di"> sang </span><b>{sang}</b></li>)}
           <li class="thao-tac__them"><a href="/formats/">Xem mọi định dạng</a></li>
         </ul>
-        {setupWin ? (
-          <a class="nut nut--chinh nut--lon" href={setupWin.url}>Tải cho Windows <span class="nut__phu">bộ cài .exe · {mb(setupWin.kichThuoc)}</span></a>
-        ) : (
-          <a class="nut nut--chinh nut--lon" href="/download/">Tải TsuFiles</a>
-        )}
+        {setupWin && <a class="nut nut--chinh nut--lon khi-may khi-may--windows" href={setupWin.url}>Tải cho Windows <span class="nut__phu">bộ cài .exe · {mb(setupWin.kichThuoc)}</span></a>}
+        <a class={`nut nut--chinh nut--lon ${setupWin ? 'tru-windows' : ''}`} href="/download/">Tải TsuFiles</a>
         {lenhScoop && (
           <div class="thao-tac__lenh">
             <div class="lenh-cai__dau">
