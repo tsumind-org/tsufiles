@@ -1,10 +1,39 @@
 # Sổ báo nhầm antivirus - TsuFiles
 
-> Mẫu: `.standards/docs/templates/TRUST_TICKET.md` mục D; chuẩn `.standards/docs/DISTRIBUTION_TRUST.md` mục 3, 3.1.
-> Phiếu: `logs/handover/20261122-AV1_bao-nham-antivirus.md`. Đo bằng API VirusTotal v3 (`/api/v3/files/<sha256>`, khóa ở
-> `~/.config/tsumind/virustotal.env` (máy chưa chuyển: `~/.config/tsudev/`) <!-- TMNC-EXCEPTION: thư mục cũ --> - dạng `KEY=VALUE` (`VT_API_KEY`, kiểm 02/12/2026), nạp bằng `set -a; . <tệp>; set +a`, không in giá trị; tầng token: `AGENTS.md` B.1).
+> Sổ duy nhất của repo (`.standards/docs/DISTRIBUTION_TRUST.md` mục 3.2). Phiếu: `logs/handover/20261122-AV1_bao-nham-antivirus.md`,
+> `logs/handover/20261230_HD-0322.tsufiles_workflow-virustotal-va-so-bao-nham.md`.
+> Quét lúc phát hành: job `virustotal` của `release.yml`. Đo lại: chạy tay `virustotal-do-lai.yml`. Cả hai dùng secret repo
+> `VT_API_KEY`; tầng token: `AGENTS.md` B.1.
 
-## 1. Bản Latest `v2.4.1-vn.1`
+## 1. Kết quả theo bản
+
+Cờ đi theo mã băm, nên mỗi bản có dòng riêng. "Ngày phân tích" là ngày VirusTotal phân tích, không phải ngày xem. Tên cũ
+`tsudev-files-<ver>-win-Setup.exe`, `-win-Portable.zip` trùng mã băm với tên mới nên không ghi lại.
+
+### 1.1. Bản đang phát hành
+
+| Bản | Tệp | SHA-256 | Ngày phân tích | Kết quả | Hãng gắn cờ |
+| --- | --- | --- | --- | --- | --- |
+| 26.12.3101 | bộ cài | `2e0dc824258d257ff59978035f240622b6f6b4a7ff58e1a8af424297570d1262` | 31/12/2026 (lúc phát hành) | 0/61 | không |
+| 26.12.3101 | bản di động | `076167b10fd05d1106b0b5a47a8bfce9048d2a7ad4485d164a6946aff95da13f` | 31/12/2026 (lúc phát hành) | 0/64 | không |
+
+- [ ] Đo lại 26.12.3101 từ 03/01 đến 07/01/2027: `gh workflow run virustotal-do-lai.yml -f tag=v26.12.3101`, rồi thêm dòng vào bảng.
+
+### 1.2. Bản đã bị thay thế
+
+Các bản này không nộp hồ sơ nữa. Mã băm và liên kết báo cáo nằm trong ghi chú của từng Release.
+Các bản tới 26.12.2602 quét bằng workflow cũ, có thể báo sạch nhầm khi VirusTotal quá tải (HD-0322); chưa thấy số nào sai.
+
+| Bản | Kết quả lúc phát hành (bộ cài, bản di động) | Hãng gắn cờ |
+| --- | --- | --- |
+| 26.12.2301, 26.12.2302 (bản nháp, không phát hành), 26.12.2401, 26.12.2601, 26.12.2602 | 0/74 | không |
+| 26.12.1201, 26.12.1401, 26.12.1601, 26.12.1602 | 0/73 | không |
+| 26.12.1101 | bộ cài 1/73, bản di động 0/73 | Tamiza `ML:Win64/Generic.T5` (học máy); không nộp - bản bỏ |
+| 2.4.1-vn.1 | xem mục 1.3 | Microsoft `Trojan:Script/Wacatac.C!ml` (học máy), đã gỡ |
+
+26.12.1101: bộ cài `4959117d07d55af5f8aabf046bb51c2b80a30681fd69a52478b0710cab4e4d96`. Chủ dự án cho phát hành khi cờ còn (11/12/2026).
+
+### 1.3. Bản `v2.4.1-vn.1`
 
 | Tệp | SHA-256 | 22/11/2026 | 25/11/2026 (quét lại) |
 | --- | --- | --- | --- |
@@ -15,31 +44,21 @@
 
 Gói `.tar.gz` (Linux, macOS) chưa từng được gửi lên VirusTotal (API trả `NotFoundError`).
 
-## 1b. Bản `v26.12.1101` (REL1 R5, 11/12/2026)
-
-| Tệp | SHA-256 | 11/12/2026 |
-| --- | --- | --- |
-| `tsufiles_26.12.1101_windows-x64-setup.exe` (= `tsudev-files-26.12.1101-win-Setup.exe`) | `4959117d07d55af5f8aabf046bb51c2b80a30681fd69a52478b0710cab4e4d96` | CI: 1 engine độc hại → Release về nháp. Đọc báo cáo web: engine **Tamiza** `ML:Win64/Generic.T5` (học máy tổng quát); 68 engine còn lại (Microsoft, Kaspersky, ESET, Bitdefender, Avast, Sophos, McAfee, SentinelOne...) Undetected; trang đếm 0/69 |
-
-11/12 tối: chủ dự án ủy quyền phát hành khi cờ còn (chấp nhận báo nhầm). Cùng kiểu cờ học máy tự gỡ như `Wacatac.C!ml` ở mục 1. Tamiza là engine ít dùng; hồ sơ báo nhầm gửi hãng này nếu cờ còn sau 3-7 ngày.
-
-## 1c. Bản `v26.12.1201` (12/12/2026)
-
-CI VirusTotal: mọi gói 0/73 (setup `c02562c1...d333`, portable `f74702dd...46ec`). Không cần nộp báo nhầm.
-
 ## 2. Hồ sơ đã nộp
 
-| Hãng | Kênh | Ngày nộp | Mã hồ sơ | Kết quả |
-| --- | --- | --- | --- | --- |
-| Microsoft (WDSI) | wdsi/filesubmission | - | - | Không cần nộp: quét lại 25/11/2026 02:02 đã 0/74 (nhận diện học máy `!ml` tự gỡ) |
+| Hãng | Kênh | Bản, tệp | Ngày nộp | Mã hồ sơ | Ngày đo lại | Kết quả |
+| --- | --- | --- | --- | --- | --- | --- |
+| Microsoft (WDSI) | wdsi/filesubmission | 2.4.1-vn.1, `osx-arm64.dmg` | không nộp | - | 25/11/2026 | 0/74, cờ học máy `!ml` tự gỡ trước khi nộp |
 
-## 3. Quy trình cho bản phát hành sau
+## 3. Quy trình cho mỗi bản phát hành
 
-1. `release.yml` tạo Release NHÁP → job `virustotal` (workflow dùng chung `tsumind-org/.github`, ghim SHA) quét mọi gói,
-   ghi bảng vào notes; có cờ ⇒ giữ nháp + đỏ. Cần secret `VT_API_KEY` ở repo (chưa có ⇒ job ghi "bỏ qua").
-2. Tệp Windows ký sau (`build/sign-release.ps1`) đổi SHA-256 ⇒ quét lại bằng tay (`vt` API hoặc tải lên giao diện web)
-   trước khi công bố.
-3. Có cờ: hồ sơ trong ≤ 48 giờ theo DISTRIBUTION_TRUST 3.1 (mô tả: "TsuFiles - open-source offline file converter
-   (desktop app + command-line tool, .NET/Avalonia, MIT)"; chạy cục bộ, mạng chỉ dùng cho kiểm tra cập nhật và tải engine
-   tùy chọn khi người dùng bấm). Thư soạn sẵn: `~/projects/logs/handover/20261122-AV1_bao-nham-antivirus-toan-he.md` 3.9.
-4. Đo lại 3-7 ngày sau; hết cờ ⇒ ghi ngày gỡ vào bảng mục 1.
+1. `release.yml` tạo Release nháp, job `virustotal` quét mọi gói và ghi bảng vào ghi chú. Có cờ, hoặc không đọc được số đếm, thì
+   job đỏ và Release giữ ở nháp. Thêm dòng vào mục 1.1, chuyển bản cũ xuống mục 1.2.
+   Thiếu secret `VT_API_KEY` thì job bỏ qua mà vẫn xanh, nên phải thấy bảng trong ghi chú mới coi là đã quét.
+2. Tệp Windows ký sau (`build/sign-release.ps1`) đổi SHA-256 nên phải quét lại bằng tay trước khi công bố.
+3. Có cờ: nộp hồ sơ trong 48 giờ theo mục 3.1 của chuẩn. Mô tả dùng để nộp: "TsuFiles - open-source offline file converter
+   (desktop app + command-line tool, .NET/Avalonia, MIT)"; chạy cục bộ, mạng chỉ dùng để kiểm tra cập nhật và tải engine tùy chọn
+   khi người dùng bấm.
+4. Đo lại từ 3 đến 7 ngày sau khi công bố dù lúc phát hành sạch, và từ 3 đến 7 ngày sau khi nộp hồ sơ. Job xanh chỉ nghĩa là đo xong:
+   đọc bảng tóm tắt, ghi tên hãng và ngày phân tích vào sổ này.
+5. Quá 7 ngày hãng chưa gỡ thì nộp lại một lần; vẫn chưa gỡ thì báo chủ dự án quyết.

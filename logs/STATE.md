@@ -47,6 +47,9 @@
       thử thật từ 26.12.2602 qua modal bắt buộc ĐẠT (run 52867410126); phiếu WEB-0062. Dọn build: ~6,27 GB.
       Nâng bản kê lỗi `429 {}` ba lần khi backend Render của tsumind.com chưa thức: gọi `https://tsudev-backend.onrender.com/health` tới khi 200 rồi chạy lại `kenh-phat-hanh.yml` (phiếu LO-0114).
       9 test App về cài engine đỏ trên Linux ở cả `main` (`engines.json` chỉ còn engine tải được cho Windows): không phải hồi quy, xem CI Windows.
+- [x] 31/12: **Phase TV1 XONG** (#476): trang Tải về theo thiết bị, đã kiểm trên production.
+      CI `main` đỏ ở `5692b244` do test `A_child_that_holds_the_output_ends_with_the_run` chập chờn (tiến trình con mở trước khi gán Job Object), sửa ở #477.
+- [ ] 📅 03/01 đến 07/01/2027: đo lại VirusTotal bản 26.12.3101 (`gh workflow run virustotal-do-lai.yml -f tag=v26.12.3101`), ghi vào `docs/store/antivirus.md` (HD-0322).
 - [x] 31/12: **Phase TG8d XONG** (#467 và PR `fix/tg8d-scan-con-lai`): số đo ở PLAN TG8d. Đo CLI Windows: `tsft\do8d.ps1 <docx|xlsx> <ra> 'tệp|tệp'`.
       Đã gộp #456, #465, #466. #465 gộp thiếu `--ra-doc-lap` dù sửa `.github/dependabot.yml`; đã rà bù bằng subagent opus: ĐẠT, không hoàn tác.
       Hai vi phạm RQ còn lại (Pillow chưa có bản vá, độ trễ phát hành do #450) có lý do ở THREAT_MODEL 6.1; độ trễ đã gửi phiếu LO-0110 cho bộ quy ước.
@@ -197,7 +200,7 @@
       (`IPlatformServices.PrefersReducedTransparency`); không blur (giới hạn Avalonia). Còn: ảnh chụp Sáng/Tối + xem thật ở R4b.
 - [x] 11/12: **REL1 R5 ĐÃ PHÁT HÀNH `v26.12.1101`** (chủ dự án ủy quyền agent ký + Publish, chấp nhận cờ Tamiza): bản kê github + scoop = 26.12.1101,
       website + `phien-ban.json` (#283) đã lên, Scoop bucket #64, phiếu WEB-0027. CÒN: winget (thiếu `WINGET_TOKEN`); thử thật updater 2.4.1 + `scoop update` trên Windows;
-      quét lại cờ Tamiza sau 14/12 (`docs/store/antivirus.md` 1b), còn cờ thì nộp báo nhầm.
+      cờ Tamiza không nộp báo nhầm nữa vì bản đã bị thay thế (`docs/store/antivirus.md` mục 1.2).
 - [ ] ⚡⚡⚡ TIẾP THEO: mục còn của REL1 R5 (trên) và R4b (chủ dự án ngồi máy).
 - [ ] (11/12) **REL1 R4b** còn các mục cần chủ dự án ngồi máy (UAC, thao tác tay) - danh sách ở `docs/PLAN.md` mục R4 (11/12);
       phần agent tự kiểm đã xong, lỗi đè nút gộp #266. Không chờ được thì làm R2f trước. Giữ bộ thử `tsft`.
