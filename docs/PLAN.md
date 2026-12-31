@@ -224,7 +224,10 @@ Phiếu `logs/handover/20261202-NB1R_*.md` (bảng kiểm kê ở mục Kết qu
       `website/scripts/**`); cổng `check-network-egress.sh` ĐẠT
 - [x] `/privacy/` đúng câu chữ ADR-0008; ARCHITECTURE, THREAT_MODEL, CODE_SIGNING_POLICY, hướng dẫn website
 - [x] 👤 Chủ dự án duyệt ADR-0009 (E5) khi duyệt PR NB1R (#198 gộp 03/12/2026)
-- [ ] Test chế độ máy bay + đo proxy trên Windows trước phát hành (`docs/vi/PHAT-HANH.md` bước 1): 0 yêu cầu ngoài E1-E5
+- [x] Test mất mạng + đo proxy trên Windows (`docs/vi/PHAT-HANH.md` bước 1): 0 yêu cầu ngoài E1-E5
+      (31/12, bản di động 26.12.3101 qua proxy ghi nhật ký,
+      40 giây, mở app và chuyển 2 PDF sang DOCX: chỉ `api.github.com`, `tsumind.com`, 0 kết nối thẳng;
+      proxy từ chối mọi kết nối: app vẫn chạy, chuyển đủ 2/2)
 
 ## Phase CI1 - CI ngắn và bền khi GitHub sự cố (03/12/2026, chủ dự án uỷ quyền) - XONG 13/12
 
@@ -773,7 +776,7 @@ không cần bản cầu nối; Scoop qua phiếu HD-0063 ở `scoop-bucket`, á
       khác (`docs/key-continuity/README.md`); soạn `docs/key-continuity/tsufiles.json` từ khoá CÔNG KHAI, vân tay = SHA-256 SPKI DER
 - [x] (16/12: `--nhap` thoát 3, SHA-256 đã chốt trong DP-0005) Cổng bộ quy ước chỉ nhận minisign/ed25519/openpgp ⇒ phiếu XD-0045 (kèm bản vá thuần Python đã thử) gửi bộ quy ước; có tag ⇒
       sync, `kiem-lien-tuc-khoa.py --nhap` thoát 3 ⇒ chốt SHA-256 vào DP-0005
-- [ ] 👤 ký bằng hai khoá (`docs/key-continuity/README.md` mục Ký; agent không chạm khoá riêng) ⇒ PR thêm `.sig`, cổng thoát 0 ⇒ phiếu `WEB`
+- [x] (16/12, DP-0005, WEB-0042) 👤 ký bằng hai khoá (`docs/key-continuity/README.md` mục Ký; agent không chạm khoá riêng) ⇒ PR thêm `.sig`, cổng thoát 0 ⇒ phiếu `WEB`
 
 **R4 - Kiểm bản ứng viên trên Windows thật** (bộ nhớ agent "Windows test files"; `PHAT-HANH.md` mục 3 bước 1) - ĐANG LÀM 10/12: bản
 ứng viên `26.12.1001` dựng từ `52e873e6` bằng `build-installer.ps1` trên Windows 11 x64; bản giả lập (khoá thử, máy chủ 127.0.0.1) cho
@@ -792,7 +795,7 @@ bị ống lệnh từ chối ⇒ buộc dừng app; thẻ "Đã có bản mới
       gặp ở `tsufiles.ico` (đầu `tao-tai-san.py`). Trống ⇒ ghi lại lớp BMP ở PR riêng + phiếu `LO` gửi bộ quy ước (`ghep-huy-hieu.mjs`)
 - [ ] (10/12 ĐẠT: icon cửa sổ, thanh tác vụ, khay trên nền Tối. nút Ủng hộ (modal nguyên văn, focus "Đóng") + modal ra ngoài app (focus "Huỷ", Huỷ không mở trình duyệt). CÒN: nền Sáng, Setup, Lotus Share)
       Logo SVG mới: icon cửa sổ, thanh tác vụ, khay, Setup trên nền Sáng/Tối; "Gửi bằng Lotus Share" với bản cài theo người dùng (HD-0135)
-- [ ] (10/12 đo proxy ĐẠT: mở app, kiểm cập nhật, cài exiftool, chuyển md/csv ⇒ chỉ `tsumind.com`, `api.github.com`, `*.sourceforge.net`, 0 kết nối
+- [x] (31/12 đo lại đạt ở NB1R; kéo liên kết E5 đã gỡ ở TG8b) (10/12 đo proxy ĐẠT: mở app, kiểm cập nhật, cài exiftool, chuyển md/csv ⇒ chỉ `tsumind.com`, `api.github.com`, `*.sourceforge.net`, 0 kết nối
       thẳng. không mạng (proxy chặn hết) ĐẠT: chuyển md/csv được, cổng `Unknown` không khoá/không huy hiệu, kiểm cập nhật + tải engine chỉ báo lỗi.
       CÒN: kéo liên kết E5) Chế độ máy bay + đo proxy (NB1R): 0 yêu cầu ngoài E1-E5; ghi kết quả vào PR phát hành
 - [ ] (10/12 ĐẠT: Setup ngầm thành công; chữ ký sai ⇒ từ chối; tệp bị khoá ⇒ giữ + mở lại bản cũ, báo đúng câu. CÒN: Scoop)
@@ -862,8 +865,8 @@ bị ống lệnh từ chối ⇒ buộc dừng app; thẻ "Đã có bản mới
       định), tải engine (10/12 đã đo), tắt mạng thật bằng chế độ máy bay
 - [x] (16/12) Thẻ `v26.12.1601` (`fa9585ef`) ⇒ bản nháp đủ 9 tệp, băm khớp, `gh attestation verify` 4 gói (provenance, SBOM, bundle) ĐẠT, job VirusTotal xanh.
       Lượt đầu trượt ở cổng HD-0211 do hết giờ mạng khi đọc `versions.json`; chạy lại đạt, không bỏ cổng
-- [ ] 👤 ký 2 tệp SHA256SUMS + Publish (`docs/vi/PHAT-HANH.md` mục 3 bước 4-5)
-- [ ] Sau Publish: `phien-ban.json` (`moiNhat` 6), Scoop, `/tai-ve/`, phiếu `WEB`, thử modal "Cần cập nhật ứng dụng" từ 26.12.1401 (HD-0211), đóng LO-0040 + HD-0211
+- [x] 👤 ký 2 tệp SHA256SUMS + Publish (`docs/vi/PHAT-HANH.md` mục 3 bước 4-5)
+- [x] (WEB-0041) Sau Publish: `phien-ban.json` (`moiNhat` 6), Scoop, `/tai-ve/`, phiếu `WEB`, thử modal "Cần cập nhật ứng dụng" từ 26.12.1401 (HD-0211), đóng LO-0040 + HD-0211
 
 **R9 - Bản 26.12.2301** (vá YamlDotNet GHSA-r5w3-c3gf-w53h, TG5, TG6; 23/12/2026):
 - [x] PR chuẩn bị (BuildNumber 8, CHANGELOG mức `required`)
@@ -1170,7 +1173,7 @@ Nghiệm thu: build 0 cảnh báo; test Core, App, Cli xanh; `dotnet format`, i1
 
 ## Phase TG8e - Tài liệu, website, phát hành
 
-- [ ] README, website, ảnh chụp, hồ sơ cửa hàng, ghi chú phát hành nêu rõ phần đã bỏ; phiếu `WEB`
+- [x] (31/12, #471) README, website, ảnh chụp, hồ sơ cửa hàng, ghi chú phát hành nêu rõ phần đã bỏ; phiếu `WEB-0062`
       Chỗ còn nêu định dạng đã bỏ: `README.md`, `website/src/pages/` (`cli`, `docs`, `privacy`, `terms`, `index`, `formats`), `skills/tsufiles/SKILL.md`,
       `tools/signpath/don.json`, `.github/ISSUE_TEMPLATE/format_request.yml`
 - [x] (31/12) HD-0322: trước khi phát hành, nâng SHA ghim `virustotal.yml` trong `release.yml` từ `4c8e4229` (#24, đã ghim) lên
@@ -1179,14 +1182,14 @@ Nghiệm thu: build 0 cảnh báo; test Core, App, Cli xanh; `dotnet format`, i1
       chỉ các thư mục có tên trong `RetiredComponents` và mô hình phóng ảnh `upscale-models` (tới 274 MB), trong thư mục engine do TsuFiles tải
 - [x] (31/12) Xoá tuỳ chọn `ReplaceOriginal` cùng mã và test (nợ TG8c, không còn nơi nào bật)
 - [x] (31/12) Đo ở bản nháp `v26.12.3101`: Setup 107,8 còn 90,8 MB, Portable 119,2 còn 104,6 MB (nợ TG8c)
-- [ ] Bản 26.12.3101 (BuildNumber 12, mức `recommended`; mức này chỉ đổi nhãn, `ManifestGate.Decide` vẫn khoá mọi bản cũ
+- [x] (31/12) Bản 26.12.3101 (BuildNumber 12, mức `recommended`; mức này chỉ đổi nhãn, `ManifestGate.Decide` vẫn khoá mọi bản cũ
       hơn bản kê, nên người dùng bản cũ đều phải cập nhật):
   - [x] (31/12) PR chuẩn bị (#470: phiên bản, CHANGELOG), rà độc lập
   - [x] (31/12) Thẻ `v26.12.3101` ra bản nháp: đủ 9 tệp, băm khớp, `gh attestation verify`, VirusTotal 0 cờ, 11/11 mẫu PDF sang Word rồi PDF
         đúng số trang bằng bản di động, cài thử nâng cấp từ 26.12.2602 (dựng lại từ đúng commit của thẻ) đạt (run 52828751819)
-  - [ ] 👤 ký 2 tệp SHA256SUMS; kiểm chữ ký rồi Publish
-  - [ ] Cùng lúc Publish: gộp PR website; sau Publish: `phien-ban.json` (`moiNhat` 12), Scoop, bản kê github và scoop, `/download/`, phiếu `WEB`,
-        thử cập nhật từ 26.12.2602
+  - [x] (31/12) 👤 ký 2 tệp SHA256SUMS và Publish; agent kiểm chữ ký 2/2 hợp lệ theo khoá chính
+  - [x] (31/12) Website #471, `phien-ban.json` #473, Scoop (scoop-bucket#96), bản kê `github` và `scoop`, `/download/` đều hiện 26.12.3101; thử thật
+        từ 26.12.2602 qua modal bắt buộc ĐẠT (run 52867410126)
 
 ## Phase chờ bên ngoài (giữ ở TM7b)
 
