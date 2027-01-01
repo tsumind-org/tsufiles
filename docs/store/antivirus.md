@@ -56,7 +56,7 @@ Gói `.tar.gz` (Linux, macOS) chưa từng được gửi lên VirusTotal (API t
    job đỏ và Release giữ ở nháp. Thêm dòng vào mục 1.1, chuyển bản cũ xuống mục 1.2.
    Thiếu secret `VT_API_KEY` thì job bỏ qua mà vẫn xanh, nên phải thấy bảng trong ghi chú mới coi là đã quét.
 2. Tệp Windows ký sau (`build/sign-release.ps1`) đổi SHA-256 nên phải quét lại bằng tay trước khi công bố.
-3. Có cờ: nộp hồ sơ trong 48 giờ theo mục 3.1 của chuẩn. Mô tả dùng để nộp: "TsuFiles - open-source offline file converter
+3. Có cờ: nộp hồ sơ trong 48 giờ theo mục 3.1 của chuẩn. Mô tả dùng để nộp: "TsuFiles - offline file converter
    (desktop app + command-line tool, .NET/Avalonia, MIT)"; chạy cục bộ, mạng chỉ dùng để kiểm tra cập nhật và tải engine tùy chọn
    khi người dùng bấm.
 4. Đo lại từ 3 đến 7 ngày sau khi công bố dù lúc phát hành sạch, và từ 3 đến 7 ngày sau khi nộp hồ sơ. Job đỏ khi còn cờ

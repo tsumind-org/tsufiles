@@ -127,7 +127,7 @@
 - Điền `TsuFilesExpectedPublisher` / `TsuFilesExpectedIssuer` (của **chính** chứng thư đó) trong `Directory.Build.props`.
 - Đặt biến repo `TSUFILES_UNSIGNED_WINDOWS=false` và dùng `build/sign-release.ps1` (đã bỏ bước chép lên gương R2
   của upstream; `-NoMirror` không còn tác dụng).
-- Lựa chọn 0 đồng cho dự án mã nguồn mở: SignPath Foundation (cần duyệt hồ sơ).
+- Lựa chọn ký Authenticode: SignPath Foundation (cần duyệt hồ sơ).
 
 ## Dựng lại từng byte (C1 `build_repeatable`)
 

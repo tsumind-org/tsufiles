@@ -46,7 +46,6 @@ const nenTang = [
 ];
 // Câu hỏi thường gặp: <details> thuần HTML (không JS, đọc được bằng bàn phím và trình đọc màn hình).
 const hoiDap = [
-  { h: 'TsuFiles có miễn phí thật không?', d: 'Có. Miễn phí, không giới hạn tính năng, không quảng cáo, không bản trả phí. Mã nguồn mở theo giấy phép MIT.' },
   { h: 'Tệp của tôi có bị tải lên mạng không?', d: 'Không. Mọi chuyển đổi chạy trên máy bạn và vẫn chạy khi máy không có mạng. Ứng dụng chỉ kết nối mạng để kiểm tra phiên bản, tải bản cập nhật khi bạn đồng ý và khi bạn tự bấm tải engine; danh sách đủ ở trang Quyền riêng tư.' },
   { h: 'Có cần cài Microsoft Office không?', d: 'Không. DOCX, XLSX, XLS, PDF và ảnh chuyển bằng bộ đọc, bộ ghi có sẵn. Chỉ tệp DOC đời cũ cần Microsoft Office hoặc LibreOffice (tải về khi bạn cần).' },
   { h: 'Bản scan chuyển sang Word, Excel có chính xác không?', d: 'Tùy độ nét của bản scan. Chữ in rõ thường đọc tốt; dấu mộc, chữ viết tay và bản mờ dễ sai. Hãy đối chiếu số liệu với bản gốc trước khi dùng.' },
@@ -67,14 +66,12 @@ const jsonLd = {
   operatingSystem: 'Windows 10, Windows 11',
   inLanguage: 'vi',
   license: 'https://opensource.org/licenses/MIT',
-  isAccessibleForFree: true,
-  offers: { '@type': 'Offer', price: '0', priceCurrency: 'VND' },
   ...(ban ? { softwareVersion: ban.phienBan, downloadUrl: `${SITE}/download/` } : {}),
   image: `${SITE}/og-image.png`,
   publisher: { '@type': 'Organization', name: 'TsuMIND', url: 'https://tsumind.com' },
 };
 ---
-<Trang moTa="TsuFiles chuyển PDF, PDF scan, Word, Excel và ảnh sang Word, Excel, PDF bằng kéo thả. Miễn phí, mã nguồn mở, không tải tệp lên mạng." duongDan="/" theoThietBi>
+<Trang moTa="TsuFiles chuyển PDF, PDF scan, Word, Excel và ảnh sang Word, Excel, PDF bằng kéo thả. Tệp của bạn không bị tải lên mạng." duongDan="/" theoThietBi>
   <script type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} slot="head" />
   <section class="mo-dau mo-dau--cong-cu">
     <!-- Hoạ tiết chữ ký `quy-dao`: vòng quỹ đạo TĨNH quanh vùng thao tác, vẽ bằng --accent/--glow, phủ <= 15% (mục 1.2.4) -->
@@ -93,7 +90,7 @@ const jsonLd = {
       <div>
         <span class="nhan">{ban ? `Phiên bản ${ban.phienBan} · ${ban.ngay}` : 'Sắp có bản phát hành đầu tiên'}</span>
         <h1>Kéo, thả, xong. <span class="chu-tim">PDF, Word, Excel</span> ngay trên máy bạn</h1>
-        <p class="mo-dau__phu">TsuFiles chuyển PDF, bản scan và ảnh chụp thành Word, Excel sửa được, và ngược lại thành PDF, chỉ bằng một cú kéo thả. Miễn phí, mã nguồn mở, và tệp của bạn không bao giờ bị tải lên mạng.</p>
+        <p class="mo-dau__phu">TsuFiles chuyển PDF, bản scan và ảnh chụp thành Word, Excel sửa được, và ngược lại thành PDF, chỉ bằng một cú kéo thả. Tệp của bạn không bao giờ bị tải lên mạng.</p>
       </div>
 
       <div class="thao-tac" aria-labelledby="thao-tac-tieu-de">
@@ -217,7 +214,7 @@ const jsonLd = {
   <section class="muc" aria-labelledby="nguon-goc">
     <div class="khung">
       <h2 id="nguon-goc">Mã nguồn và ghi công</h2>
-      <p class="muc__dan">TsuFiles do TsuMIND xây dựng và phát triển độc lập tại Việt Nam, mã nguồn mở theo giấy phép MIT (thông báo bản quyền đầy đủ ở trang <a href="/license/">Bản quyền</a>).</p>
+      <p class="muc__dan">TsuFiles do TsuMIND xây dựng và phát triển độc lập tại Việt Nam, phát hành theo giấy phép MIT (thông báo bản quyền đầy đủ ở trang <a href="/license/">Bản quyền</a>).</p>
       <div class="mo-dau__nut">
         <a class="nut nut--phu" href="/license/">Bản quyền</a>
       </div>

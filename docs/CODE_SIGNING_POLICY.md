@@ -1,11 +1,11 @@
 # Code signing policy
 
-TsuFiles is free, open-source software (MIT) by [TsuMIND](https://tsumind.com): a desktop file converter for Windows,
+TsuFiles is software released under the MIT licence by [TsuMIND](https://tsumind.com): a desktop file converter for Windows,
 macOS and Linux. This page describes how its Windows release files are built and signed.
 
 ## Signing provider
 
-Status: the project intends to apply to the SignPath Foundation for free code signing; Windows release files are not
+Status: the project intends to apply to the SignPath Foundation for code signing; Windows release files are not
 Authenticode-signed yet (SmartScreen may warn on first run). Once the project is accepted, every Windows release will be
 signed and this section will read:
 

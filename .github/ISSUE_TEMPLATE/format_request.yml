@@ -43,7 +43,7 @@ body:
     id: details
     attributes:
       label: Anything else?
-      description: A sample file if you can share one, a link to the format's documentation, or an open-source tool that reads it.
+      description: A sample file if you can share one, a link to the format's documentation, or a tool that reads it.
   - type: checkboxes
     id: not-protected
     attributes:
