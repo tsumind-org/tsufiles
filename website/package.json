@@ -18,8 +18,8 @@
   "devDependencies": {
     "@astrojs/check": "0.9.12",
     "@axe-core/playwright": "4.14.1",
-    "astro": "7.5.3",
-    "marked": "18.4.4",
+    "astro": "7.5.4",
+    "marked": "18.4.5",
     "playwright": "1.66.1",
     "typescript": "6.0.3",
     "wrangler": "4.177.0"
