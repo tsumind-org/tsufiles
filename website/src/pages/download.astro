@@ -35,7 +35,7 @@ const sums = ban?.tepSums.some((s) => s.ten === TEP_SUMS) ? TEP_SUMS : 'tsudev-f
           {ban && boCai ? (
             <>
               <a class="nut nut--chinh nut--lon" href={boCai.url}>Tải cho Windows</a>
-              <p class="tai-ve__phu">Phiên bản {ban.phienBan} · {mb(boCai.kichThuoc)} · phát hành {ban.ngay} · miễn phí · <a href="/changelog/">có gì mới</a></p>
+              <p class="tai-ve__phu">Phiên bản {ban.phienBan} · {mb(boCai.kichThuoc)} · phát hành {ban.ngay} · <a href="/changelog/">có gì mới</a></p>
               <ol>
                 <li>Mở tệp vừa tải.</li>
                 <li>Nếu Windows hiện cảnh báo SmartScreen, <a href="#kiem-tra">kiểm tra tệp</a> rồi chọn <em>Thông tin thêm</em>, <em>Vẫn chạy</em>.</li>

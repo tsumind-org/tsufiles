@@ -8,7 +8,7 @@
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/tsumind-org/tsufiles/badge)](https://scorecard.dev/viewer/?uri=github.com/tsumind-org/tsufiles)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/16719/badge)](https://www.bestpractices.dev/projects/16719)
 
-**Trình chuyển đổi tệp ngoại tuyến, miễn phí, mã nguồn mở - tiếng Việt đầy đủ, gia cố bảo mật.**
+**Trình chuyển đổi tệp ngoại tuyến - tiếng Việt đầy đủ, gia cố bảo mật.**
 
 Một sản phẩm của [TsuMIND](https://tsumind.com).
 
