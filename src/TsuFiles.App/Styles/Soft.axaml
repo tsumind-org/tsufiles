@@ -512,7 +512,7 @@
     </Setter>
   </Style>
   <!-- A multi-select box must not look like a radio button: CheckBox.square keeps a square box with slightly rounded corners
-       (the squircle radius above is almost half the 20px box, i.e. a circle). More classes than the rule above, so it wins. -->
+       (the squircle radius above is almost half the 20px box, i.e. a circle). Avalonia has no specificity: this rule must stay AFTER the one above to win. -->
   <Style Selector="Window.material-you CheckBox.square /template/ Border#NormalRectangle">
     <Setter Property="CornerRadius" Value="4" />
   </Style>
