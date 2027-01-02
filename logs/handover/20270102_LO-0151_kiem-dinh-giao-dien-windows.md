@@ -3,7 +3,7 @@
 - **Mã phiếu**: LO-0151
 - **Từ**: tsumind-org/tsumind-kiem-dinh - **Đến**: tsumind-org/tsufiles
 - **Thời điểm**: 13:12 02/01/2027
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐANG LÀM
 - **Mức**: nhẹ
 - **Tiêu chí**: I3, U1, U2
 - **AKB**: không
@@ -51,6 +51,7 @@ nên phần đổi kiểu dáng chờ chuẩn mới, phần lỗi chức năng v
 
 ## 7. Kết quả (phiên nhận điền)
 
-- **Đã làm**:
-- **Ngày**:
+- **Đã làm**: PR #483 bỏ hộp chọn bộ xử lý ở lần mở đầu; ô chọn nhiều vẽ vuông, bo góc 4. Nền bộ cài phẳng làm ở lần phát hành kế, theo
+  kiểu phẳng chủ dự án đã chốt ngày 02/01/2027. Chưa nhìn lại trên Windows thật.
+- **Ngày**: 02/01/2027
 - **Kiểm định đo lại**:
