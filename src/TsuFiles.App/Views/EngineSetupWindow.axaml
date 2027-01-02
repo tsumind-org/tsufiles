@@ -28,7 +28,7 @@
             <Border Classes="card" Padding="14,12">
               <DockPanel>
                 <!-- Already installed packages cannot be ticked; ticking is locked once installation started. -->
-                <CheckBox DockPanel.Dock="Left" VerticalAlignment="Top" Margin="0,0,10,0"
+                <CheckBox Classes="square" DockPanel.Dock="Left" VerticalAlignment="Top" Margin="0,0,10,0"
                           IsChecked="{Binding Selected}" IsEnabled="{Binding CanInstall}"
                           IsVisible="{Binding !IsInstalled}" />
                 <PathIcon DockPanel.Dock="Left" VerticalAlignment="Top" Margin="2,3,14,0" Width="14" Height="14"
