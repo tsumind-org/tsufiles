@@ -22,7 +22,6 @@
           <SolidColorBrush x:Key="DangerFaintBrush" Color="#1AC73A39" />
           <SolidColorBrush x:Key="SuccessBrush" Color="#0F7A5A" />
           <SolidColorBrush x:Key="WarningBrush" Color="#9A5B0C" />
-          <BoxShadows x:Key="CardShadow">0 1 3 0 #12000000, 0 6 18 0 #0D000000</BoxShadows>
           <SolidColorBrush x:Key="AccentBrush" Color="#7F77DD" />
           <SolidColorBrush x:Key="AccentSoftBrush" Color="#2E7F77DD" />
           <SolidColorBrush x:Key="AccentFaintBrush" Color="#177F77DD" />
@@ -49,7 +48,6 @@
           <SolidColorBrush x:Key="DangerFaintBrush" Color="#26F09595" />
           <SolidColorBrush x:Key="SuccessBrush" Color="#5DCAA5" />
           <SolidColorBrush x:Key="WarningBrush" Color="#EF9F27" />
-          <BoxShadows x:Key="CardShadow">0 1 3 0 #40000000, 0 8 24 0 #33000000</BoxShadows>
           <SolidColorBrush x:Key="AccentBrush" Color="#7F77DD" />
           <SolidColorBrush x:Key="AccentSoftBrush" Color="#2E7F77DD" />
           <SolidColorBrush x:Key="AccentFaintBrush" Color="#177F77DD" />
@@ -130,7 +128,6 @@
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="CornerRadius" Value="{DynamicResource SoftRadius}" />
     <Setter Property="Padding" Value="18,16" />
-    <Setter Property="BoxShadow" Value="{DynamicResource CardShadow}" />
   </Style>
 
   <Style Selector="Border.chip">
@@ -306,16 +303,15 @@
     <Setter Property="CornerRadius" Value="{DynamicResource SoftRadius}" />
     <Setter Property="Padding" Value="6" />
   </Style>
-  <!-- Kính nhẹ (DESIGN_SYSTEM 5.1, R2h): chỉ menu thả và menu ngữ cảnh. GlassBrush/GlassBorderBrush do NightOwlPalette.ApplyGlass ghi
-       (nền đặc khi tương phản cao hoặc tắt hiệu ứng trong suốt); kiểu khác không có khoá nên giữ nguyên nền mặc định. -->
+  <!-- Kiểu phẳng (ADR-0074): menu thả và menu ngữ cảnh nền đặc, tách khỏi trang bằng viền mảnh. MenuBrush/MenuBorderBrush do
+       NightOwlPalette.ApplyMenu ghi; kiểu khác không có khoá nên giữ nguyên nền mặc định. -->
   <Style Selector="ComboBox /template/ Border#PopupBorder">
-    <Setter Property="Background" Value="{DynamicResource GlassBrush}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource GlassBorderBrush}" />
-    <Setter Property="BoxShadow" Value="{DynamicResource GlassShadow}" />
+    <Setter Property="Background" Value="{DynamicResource MenuBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource MenuBorderBrush}" />
   </Style>
   <Style Selector="ContextMenu, MenuFlyoutPresenter">
-    <Setter Property="Background" Value="{DynamicResource GlassBrush}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource GlassBorderBrush}" />
+    <Setter Property="Background" Value="{DynamicResource MenuBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource MenuBorderBrush}" />
     <Setter Property="CornerRadius" Value="{DynamicResource SoftRadius}" />
   </Style>
   <Style Selector="ComboBoxItem">
@@ -542,18 +538,6 @@
     <Setter Property="FontWeight" Value="Medium" />
   </Style>
 
-  <!-- Nút chính của Cú đêm (DESIGN_SYSTEM 5.1): bóng mềm primary-shadow; nhấn hoặc vô hiệu thì bỏ bóng.
-       Kiểu khác không khai PrimaryShadow nên không có bóng. -->
-  <Style Selector="Button.accent /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="BoxShadow" Value="{DynamicResource PrimaryShadow}" />
-  </Style>
-  <Style Selector="Button.accent:pressed /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="BoxShadow" Value="none" />
-  </Style>
-  <Style Selector="Button.accent:disabled /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="BoxShadow" Value="none" />
-  </Style>
-
   <!-- Chips & Badges: M3 rounded styling derived from SoftRadius -->
   <Style Selector="Window.material-you Border.chip">
     <Setter Property="CornerRadius" Value="{DynamicResource SoftRadiusPill}" />
@@ -587,7 +571,6 @@
     <Setter Property="BorderBrush" Value="{DynamicResource SubtleBorderBrush}" />
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="Padding" Value="6" />
-    <Setter Property="BoxShadow" Value="{DynamicResource CardShadow}" />
   </Style>
   <Style Selector="Window.material-you ComboBoxItem">
     <Setter Property="CornerRadius" Value="{DynamicResource SoftRadiusSmall}" />

@@ -270,9 +270,6 @@ public sealed partial class DonutMenu
         // Slices shrink towards the centre with a slight stagger ("sucked in").
         if (collapseAll < 1)
         {
-            using (context.PushOpacity(1 - collapseAll))
-                DrawSoftShadow(context, center, r2);
-
             for (var i = 0; i < n; i++)
             {
                 var t = Math.Clamp((_collapseClock - i * CollapseStagger) / CollapseSeconds, 0, 1);
@@ -319,7 +316,6 @@ public sealed partial class DonutMenu
         using var __ = context.PushOpacity(opacity);
 
         var plateRadius = RingRadius + RingStroke + 2;
-        DrawPlateShadow(context, center, plateRadius);
         context.DrawEllipse(CenterBrush, BorderPen(), center, plateRadius, plateRadius);
         context.DrawEllipse(null, new Pen(WithOpacity(SecondaryForeground, 0.22), RingStroke), center, RingRadius, RingRadius);
 
@@ -390,22 +386,6 @@ public sealed partial class DonutMenu
                      Matrix.CreateTranslation(at.X, at.Y);
         using (context.PushTransform(matrix))
             context.DrawGeometry(CenterBrush, null, CloseIcon);
-    }
-
-    private static void DrawPlateShadow(DrawingContext context, Point center, double radius)
-    {
-        var outer = radius + 10;
-        var brush = new RadialGradientBrush
-        {
-            GradientStops =
-            {
-                new GradientStop(Color.FromArgb(0, 0, 0, 0), 0),
-                new GradientStop(Color.FromArgb(0, 0, 0, 0), (radius - 8) / outer),
-                new GradientStop(Color.FromArgb(52, 0, 0, 0), radius / outer),
-                new GradientStop(Color.FromArgb(0, 0, 0, 0), 1),
-            },
-        };
-        context.DrawEllipse(brush, null, new Point(center.X, center.Y + 3), outer, outer);
     }
 
     /// <summary>Clockwise arc from 12 o'clock covering <paramref name="fraction"/> of the circle.</summary>
