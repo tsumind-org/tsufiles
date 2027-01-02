@@ -121,7 +121,7 @@ public class MaterialYouThemeTests
             [
                 "PageBrush", "SurfaceBrush", "SurfaceAltBrush", "SubtleBorderBrush",
                 "TextPrimaryBrush", "TextSecondaryBrush", "DangerBrush", "SuccessBrush", "WarningBrush",
-                "CardShadow", "AccentBrush", "AccentSoftBrush", "AccentFaintBrush", "AccentStrongBrush", "OnAccentBrush"
+                "AccentBrush", "AccentSoftBrush", "AccentFaintBrush", "AccentStrongBrush", "OnAccentBrush"
             ];
 
             foreach (var key in requiredKeys)

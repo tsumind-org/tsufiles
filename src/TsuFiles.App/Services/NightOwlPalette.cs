@@ -48,7 +48,7 @@ internal static class NightOwlPalette
     public static Color Accent(bool isDark) => StandardTokens.Color("primary", isDark);
 
     /// <summary>Ghi bề mặt + màu nhấn Cú đêm của một biến thể (sáng/tối) vào <paramref name="dictionary"/>.</summary>
-    public static void Apply(IResourceDictionary dictionary, bool isDark, bool solidGlass = false)
+    public static void Apply(IResourceDictionary dictionary, bool isDark, bool strongBorder = false)
     {
         foreach (var (key, role) in Surfaces)
             dictionary[key] = new SolidColorBrush(StandardTokens.Color(role, isDark));
@@ -56,64 +56,33 @@ internal static class NightOwlPalette
         var accent = Accent(isDark);
         SoftPalette.ApplyAccent(dictionary, accent);
         ApplyPrimaryButton(dictionary, isDark);
-        ApplyGlass(dictionary, isDark, solidGlass);
+        ApplyMenu(dictionary, isDark, strongBorder);
         // Chữ "màu nhấn đậm" (thẻ đang chọn, nhãn): token `accent` - đạt 4.5:1 trên cả 4 nền ở hai chế độ.
         dictionary["AccentStrongBrush"] = new SolidColorBrush(StandardTokens.Color("accent", isDark));
     }
 
     /// <summary>
-    /// Nút chính theo DESIGN_SYSTEM 5.1: gradient dọc <c>primary-from</c> → <c>primary-to</c> (giữ nguyên khi rê chuột, nhấn),
-    /// viền sáng trong 1px <c>app.button-edge</c>, bóng mềm <c>primary-shadow</c> (khoá <c>PrimaryShadow</c>, Soft.axaml dùng).
+    /// Nút chính theo DESIGN_SYSTEM 5.1, kiểu phẳng (ADR-0074): một màu <c>primary</c>, rê chuột và nhấn là <c>primary-hover</c>, viền
+    /// cùng màu. Không gradient, không bóng.
     /// </summary>
     internal static void ApplyPrimaryButton(IResourceDictionary dictionary, bool isDark)
     {
-        var gradient = new LinearGradientBrush
+        foreach (var (state, role) in new[] { ("", "primary"), ("PointerOver", "primary-hover"), ("Pressed", "primary-hover") })
         {
-            StartPoint = new RelativePoint(0.5, 0, RelativeUnit.Relative),
-            EndPoint = new RelativePoint(0.5, 1, RelativeUnit.Relative),
-            GradientStops =
-            {
-                new GradientStop(StandardTokens.Color("primary-from", isDark), 0),
-                new GradientStop(StandardTokens.Color("primary-to", isDark), 1),
-            },
-        };
-        var edge = new SolidColorBrush(StandardTokens.AppColor("button-edge", isDark));
-        foreach (var state in new[] { "", "PointerOver", "Pressed" })
-        {
-            dictionary["AccentButtonBackground" + state] = gradient;
-            dictionary["AccentButtonBorderBrush" + state] = edge;
+            var fill = new SolidColorBrush(StandardTokens.Color(role, isDark));
+            dictionary["AccentButtonBackground" + state] = fill;
+            dictionary["AccentButtonBorderBrush" + state] = fill;
         }
-        dictionary["PrimaryShadow"] = new BoxShadows(new BoxShadow
-        {
-            OffsetX = 0,
-            OffsetY = 6,
-            Blur = 14,
-            Spread = 0,
-            Color = StandardTokens.Color("primary-shadow", isDark),
-        });
     }
 
     /// <summary>
-    /// Kính nhẹ theo DESIGN_SYSTEM 5.1 - CHỈ menu thả và menu ngữ cảnh (Soft.axaml dùng <c>GlassBrush</c>, <c>GlassBorderBrush</c>).
-    /// Màu <c>app.glass</c> và <c>glass-border</c> (đã trong suốt 0.82); <paramref name="solid"/> (tương phản cao, tắt hiệu ứng
-    /// trong suốt của hệ điều hành) ⇒ nền đặc <c>bg-surface</c> + viền <c>border-control</c>. Avalonia không làm mờ nội dung phía sau
-    /// trong cùng cửa sổ nên chỉ có lớp phủ trong suốt + viền, không có blur (<c>glass-blur</c> chưa dùng).
+    /// Menu thả và menu ngữ cảnh: nền đặc <c>bg-surface</c>, viền <c>border</c>; <paramref name="strongBorder"/> (tương phản cao hoặc
+    /// tắt hiệu ứng trong suốt của hệ điều hành) ⇒ viền <c>border-control</c> rõ hơn.
     /// </summary>
-    internal static void ApplyGlass(IResourceDictionary dictionary, bool isDark, bool solid)
+    internal static void ApplyMenu(IResourceDictionary dictionary, bool isDark, bool strongBorder)
     {
-        dictionary["GlassBrush"] = new SolidColorBrush(solid
-            ? StandardTokens.Color("bg-surface", isDark)
-            : StandardTokens.AppColor("glass", isDark));
-        dictionary["GlassBorderBrush"] = new SolidColorBrush(solid
-            ? StandardTokens.Color("border-control", isDark)
-            : StandardTokens.AppColor("glass-border", isDark));
-        dictionary["GlassShadow"] = new BoxShadows(new BoxShadow
-        {
-            OffsetX = 0,
-            OffsetY = 8,
-            Blur = 24,
-            Color = Color.FromArgb(isDark ? (byte)0x99 : (byte)0x33, 0, 0, 0),
-        });
+        dictionary["MenuBrush"] = new SolidColorBrush(StandardTokens.Color("bg-surface", isDark));
+        dictionary["MenuBorderBrush"] = new SolidColorBrush(StandardTokens.Color(strongBorder ? "border-control" : "border", isDark));
     }
 
     /// <summary>Bo góc của app (DESIGN_SYSTEM 5.1, <c>app.radius</c>): nút và ô nhập 10, thẻ và hộp thoại 14; không theo độ mềm người dùng chọn.</summary>

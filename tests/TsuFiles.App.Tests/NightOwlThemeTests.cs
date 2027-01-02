@@ -216,11 +216,11 @@ public class NightOwlThemeTests
         return (hi + 0.05) / (lo + 0.05);
     }
 
-    // HD-0146 (DESIGN_SYSTEM 5.1): nút chính gradient dọc primary-from → primary-to, giữ nguyên khi rê/nhấn, chữ đọc được trên cả hai đầu.
+    // Kiểu phẳng (ADR-0074, DESIGN_SYSTEM 5.1): nút chính một màu, không gradient, không bóng; chữ đọc được cả khi rê chuột, nhấn.
     [AvaloniaTheory]
     [InlineData(false)]
     [InlineData(true)]
-    public void Night_owl_primary_button_is_the_token_gradient_with_edge_and_shadow(bool isDark)
+    public void Night_owl_primary_button_is_one_flat_colour(bool isDark)
     {
         TestServices.EnsureInitialized("en");
         var theme = AppHost.Get<ThemeService>();
@@ -229,26 +229,16 @@ public class NightOwlThemeTests
         {
             theme.Apply(new ThemeSettings { Style = ThemeStyle.NightOwl }, "en");
             var window = new Window();
-            var from = StandardTokens.Color("primary-from", isDark);
-            var to = StandardTokens.Color("primary-to", isDark);
-            foreach (var state in new[] { "", "PointerOver", "Pressed" })
+            var label = Resolve("OnAccentBrush", variant).Color;
+            foreach (var (state, role) in new[] { ("", "primary"), ("PointerOver", "primary-hover"), ("Pressed", "primary-hover") })
             {
                 Assert.True(window.TryFindResource("AccentButtonBackground" + state, variant, out var fill));
-                var gradient = Assert.IsType<LinearGradientBrush>(fill);
-                Assert.Equal(2, gradient.GradientStops.Count);
-                Assert.Equal(from, gradient.GradientStops[0].Color);
-                Assert.Equal(to, gradient.GradientStops[1].Color);
-                Assert.Equal(0, gradient.StartPoint.Point.X - gradient.EndPoint.Point.X);
+                var colour = Assert.IsType<SolidColorBrush>(fill).Color;
+                Assert.Equal(StandardTokens.Color(role, isDark), colour);
                 Assert.True(window.TryFindResource("AccentButtonBorderBrush" + state, variant, out var edge));
-                Assert.Equal(StandardTokens.AppColor("button-edge", isDark), Assert.IsType<SolidColorBrush>(edge).Color);
+                Assert.Equal(colour, Assert.IsType<SolidColorBrush>(edge).Color);
+                Assert.True(Contrast(label, colour) >= 4.5, $"chữ trên {role} {Contrast(label, colour):0.00}");
             }
-            var label = Resolve("OnAccentBrush", variant).Color;
-            Assert.True(Contrast(label, from) >= 4.5, $"chữ trên primary-from {Contrast(label, from):0.00}");
-            Assert.True(Contrast(label, to) >= 4.5, $"chữ trên primary-to {Contrast(label, to):0.00}");
-            Assert.True(window.TryFindResource("PrimaryShadow", variant, out var shadow));
-            var s = Assert.IsType<BoxShadows>(shadow)[0];
-            Assert.Equal((6, 14), (s.OffsetY, s.Blur));
-            Assert.Equal(StandardTokens.Color("primary-shadow", isDark), s.Color);
         }
         finally
         {

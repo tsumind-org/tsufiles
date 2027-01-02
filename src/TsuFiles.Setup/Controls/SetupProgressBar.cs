@@ -1,5 +1,4 @@
-// A thin rounded progress bar: the fill eases towards the value and a soft highlight sweeps across it while work goes
-// on (static without animations).
+// A thin rounded progress bar in one colour: the fill eases towards the value (static without animations).
 
 using Avalonia;
 using Avalonia.Controls;
@@ -7,35 +6,36 @@ using Avalonia.Media;
 
 namespace TsuFiles.Setup.Controls;
 
-public sealed class ShimmerBar : Control
+public sealed class SetupProgressBar : Control
 {
     public static readonly StyledProperty<double> ValueProperty =
-        AvaloniaProperty.Register<ShimmerBar, double>(nameof(Value));
+        AvaloniaProperty.Register<SetupProgressBar, double>(nameof(Value));
 
     public static readonly StyledProperty<IBrush?> TrackProperty =
-        AvaloniaProperty.Register<ShimmerBar, IBrush?>(nameof(Track));
+        AvaloniaProperty.Register<SetupProgressBar, IBrush?>(nameof(Track));
 
     public static readonly StyledProperty<IBrush?> FillProperty =
-        AvaloniaProperty.Register<ShimmerBar, IBrush?>(nameof(Fill));
+        AvaloniaProperty.Register<SetupProgressBar, IBrush?>(nameof(Fill));
 
     private readonly FrameLoop _loop;
     private double _shown;
-    private double _sweep;
 
-    static ShimmerBar()
+    static SetupProgressBar()
     {
-        AffectsRender<ShimmerBar>(TrackProperty, FillProperty);
+        AffectsRender<SetupProgressBar>(TrackProperty, FillProperty);
     }
 
-    public ShimmerBar()
+    public SetupProgressBar()
     {
         Height = 6;
-        _loop = new FrameLoop(this, elapsed =>
+        _loop = new FrameLoop(this, _ =>
         {
             _shown += (Value - _shown) * 0.12;
-            _sweep = elapsed.TotalSeconds / 1.6 % 1;
+            var settled = Math.Abs(Value - _shown) < 0.05;
+            if (settled)
+                _shown = Value;
             InvalidateVisual();
-            return true;
+            return !settled;
         });
     }
 
@@ -66,22 +66,5 @@ public sealed class ShimmerBar : Control
             return;
         var fill = new Rect(0, 0, Math.Max(bounds.Height, bounds.Width * value / 100), bounds.Height);
         context.DrawRectangle(Fill, null, fill, radius, radius);
-        if (!SetupMotion.Enabled || value >= 100)
-            return;
-        // The highlight: a short white gradient band moving left to right over the fill.
-        var band = Math.Max(40, fill.Width * 0.25);
-        var x = -band + (fill.Width + band) * _sweep;
-        var shine = new LinearGradientBrush
-        {
-            StartPoint = new RelativePoint(x, 0, RelativeUnit.Absolute),
-            EndPoint = new RelativePoint(x + band, 0, RelativeUnit.Absolute),
-            GradientStops =
-            {
-                new GradientStop(Color.FromArgb(0, 255, 255, 255), 0),
-                new GradientStop(Color.FromArgb(110, 255, 255, 255), 0.5),
-                new GradientStop(Color.FromArgb(0, 255, 255, 255), 1),
-            },
-        };
-        context.DrawRectangle(shine, null, fill, radius, radius);
     }
 }

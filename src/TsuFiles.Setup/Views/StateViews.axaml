@@ -44,7 +44,7 @@
           <TextBlock DockPanel.Dock="Right" Classes="caption" Margin="12,0,0,0" Text="{Binding Percent, StringFormat={}{0:0}%}" />
           <TextBlock Classes="muted" TextTrimming="CharacterEllipsis" Text="{Binding StatusText}" />
         </DockPanel>
-        <c:ShimmerBar x:Name="Bar" Value="{Binding Percent}" Track="{DynamicResource SurfaceAltBrush}" Fill="{DynamicResource AccentBrush}" />
+        <c:SetupProgressBar x:Name="Bar" Value="{Binding Percent}" Track="{DynamicResource SurfaceAltBrush}" Fill="{DynamicResource AccentBrush}" />
       </StackPanel>
     </Grid>
   </DataTemplate>

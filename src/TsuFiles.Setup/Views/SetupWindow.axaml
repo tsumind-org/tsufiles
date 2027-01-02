@@ -8,16 +8,14 @@
         x:DataType="vm:SetupViewModel"
         Title="{DynamicResource installer.title}"
         Icon="avares://TsuFiles.Setup/Assets/Icons/tsufiles.ico"
-        Width="664" Height="444"
+        Width="640" Height="420"
         CanResize="False"
         WindowDecorations="None"
         Background="Transparent"
         TransparencyLevelHint="Transparent"
         WindowStartupLocation="CenterScreen">
-  <Border x:Name="Card" Classes="setupcard" Margin="12">
+  <Border x:Name="Card" Classes="setupcard" Background="{DynamicResource PageBrush}">
     <Panel>
-      <c:SoftBackdrop x:Name="Backdrop" Background="{DynamicResource PageBrush}" Accent="{DynamicResource AccentColor}" />
-
       <DockPanel>
         <!-- Window bar: drag to move, minimize, close. -->
         <Grid x:Name="TitleBar" DockPanel.Dock="Top" Height="42" Background="Transparent" ColumnDefinitions="*,Auto,Auto">

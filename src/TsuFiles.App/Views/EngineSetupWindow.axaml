@@ -15,7 +15,7 @@
       <TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource setup.description}" />
     </StackPanel>
 
-    <!-- 4px above and below so the first and last cards keep their shadow. -->
+    <!-- 4px above and below so the first and last cards keep a little room. -->
     <ScrollViewer x:Name="PackageScroller" Grid.Row="1" Padding="26,4" HorizontalScrollBarVisibility="Disabled">
       <ItemsControl ItemsSource="{Binding Packages}">
         <ItemsControl.ItemsPanel>

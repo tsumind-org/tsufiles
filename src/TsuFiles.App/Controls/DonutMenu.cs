@@ -568,11 +568,9 @@ public sealed partial class DonutMenu : Control
         DrawCenter(context, center, r1, typeface, typefaceRegular);
     }
 
-    /// <summary>The shadow and the slices.</summary>
+    /// <summary>The slices.</summary>
     private void RenderRing(DrawingContext context, Point center, double r1, double r2, int n, Typeface typeface, Typeface typefaceRegular)
     {
-        DrawSoftShadow(context, center, r2);
-
         if (n == 0)
         {
             var ring = CreateRing(center, r1, r2);
@@ -614,25 +612,6 @@ public sealed partial class DonutMenu : Control
                 DrawLabel(context, item, Items!, center, (r1 + r2) / 2, mid, span * (r1 + r2) / 2 - 10, r2 - r1 - 16, typeface, typefaceRegular, hot);
             }
         }
-    }
-
-    private void DrawSoftShadow(DrawingContext context, Point center, double r2)
-    {
-        // A radial gradient ring fakes a soft drop shadow without blur effects (cheap on any GPU).
-        var shadowRadius = r2 + 14;
-        var brush = new RadialGradientBrush
-        {
-            GradientStops =
-            {
-                new GradientStop(Color.FromArgb(0, 0, 0, 0), 0),
-                new GradientStop(Color.FromArgb(0, 0, 0, 0), (r2 - 18) / shadowRadius),
-                new GradientStop(Color.FromArgb(46, 0, 0, 0), (r2 - 2) / shadowRadius),
-                new GradientStop(Color.FromArgb(0, 0, 0, 0), 1),
-            },
-        };
-        var opening = _open.Length == 0 ? 1 : Math.Clamp(_open.Average(), 0, 1);
-        using (context.PushOpacity(opening))
-            context.DrawEllipse(brush, null, new Point(center.X, center.Y + 4), shadowRadius, shadowRadius);
     }
 
     private void DrawCenter(DrawingContext context, Point center, double r1, Typeface bold, Typeface regular)

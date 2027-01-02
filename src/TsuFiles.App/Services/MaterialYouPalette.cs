@@ -20,7 +20,6 @@ public sealed class MaterialYouPalette
     public required Color Danger { get; init; }
     public required Color Success { get; init; }
     public required Color Warning { get; init; }
-    public required BoxShadows CardShadow { get; init; }
 
     public required Color Accent { get; init; }
     public required Color AccentSoft { get; init; }
@@ -42,7 +41,6 @@ public sealed class MaterialYouPalette
             ["DangerBrush"] = new SolidColorBrush(Danger),
             ["SuccessBrush"] = new SolidColorBrush(Success),
             ["WarningBrush"] = new SolidColorBrush(Warning),
-            ["CardShadow"] = CardShadow,
 
             ["AccentColor"] = Accent,
             ["AccentBrush"] = new SolidColorBrush(Accent),
@@ -177,7 +175,6 @@ public sealed class MaterialYouPalette
                 Danger = Color.Parse("#BA1A1A"),
                 Success = Color.Parse("#1B6D24"),
                 Warning = Color.Parse("#825500"),
-                CardShadow = BoxShadows.Parse("0 1 3 0 #12000000, 0 6 18 0 #0D000000"),
 
                 Accent = primary,
                 OnAccent = onPrimary,
@@ -204,7 +201,6 @@ public sealed class MaterialYouPalette
                 Danger = Color.Parse("#FFB4AB"),
                 Success = Color.Parse("#8CD692"),
                 Warning = Color.Parse("#FFBA2F"),
-                CardShadow = BoxShadows.Parse("0 1 3 0 #40000000, 0 8 24 0 #33000000"),
 
                 Accent = darkPrimary,
                 OnAccent = onPrimary,
@@ -231,7 +227,6 @@ public sealed class MaterialYouPalette
                 Danger = Color.Parse("#C73A39"),
                 Success = Color.Parse("#0F7A5A"),
                 Warning = Color.Parse("#9A5B0C"),
-                CardShadow = BoxShadows.Parse("0 1 3 0 #12000000, 0 6 18 0 #0D000000"),
 
                 Accent = accent,
                 OnAccent = Colors.White,
@@ -254,7 +249,6 @@ public sealed class MaterialYouPalette
                 Danger = Color.Parse("#F09595"),
                 Success = Color.Parse("#5DCAA5"),
                 Warning = Color.Parse("#EF9F27"),
-                CardShadow = BoxShadows.Parse("0 1 3 0 #40000000, 0 8 24 0 #33000000"),
 
                 Accent = accent,
                 OnAccent = Color.Parse("#1F1E1D"),

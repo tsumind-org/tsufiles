@@ -96,41 +96,34 @@ public class StandardTokensTests
         Assert.True(SoftPalette.ContrastRatio(StandardTokens.Color("text-secondary", isDark), StandardTokens.Color("bg-hover", isDark)) >= 4.5);
     }
 
-    // R2h (DESIGN_SYSTEM 5.1): kính = token app.glass; chữ text-primary/secondary trên kính, nền xấu nhất (trắng/đen tuyền), >= 4.5:1.
+    // Kiểu phẳng (ADR-0074): menu nền đặc, tách bằng viền; chữ trên menu >= 4.5:1.
     [AvaloniaTheory]
     [InlineData(false)]
     [InlineData(true)]
-    public void Glass_uses_tokens_and_text_stays_readable_on_it(bool isDark)
+    public void Menus_are_solid_and_text_stays_readable_on_them(bool isDark)
     {
         var dict = new Avalonia.Controls.ResourceDictionary();
         NightOwlPalette.Apply(dict, isDark);
-        var glass = Assert.IsType<SolidColorBrush>(dict["GlassBrush"]).Color;
-        Assert.Equal(StandardTokens.AppColor("glass", isDark), glass);
-        Assert.Equal(StandardTokens.AppColor("glass-border", isDark), Assert.IsType<SolidColorBrush>(dict["GlassBorderBrush"]).Color);
-        foreach (var under in new[] { Colors.White, Colors.Black })
-        {
-            var a = glass.A / 255.0;
-            var onGlass = Color.FromRgb(
-                (byte)Math.Round(glass.R * a + under.R * (1 - a)),
-                (byte)Math.Round(glass.G * a + under.G * (1 - a)),
-                (byte)Math.Round(glass.B * a + under.B * (1 - a)));
-            foreach (var role in new[] { "text-primary", "text-secondary" })
-                Assert.True(SoftPalette.ContrastRatio(StandardTokens.Color(role, isDark), onGlass) >= 4.5, $"{role} trên kính/{under}");
-        }
+        var menu = Assert.IsType<SolidColorBrush>(dict["MenuBrush"]).Color;
+        Assert.Equal(255, menu.A);
+        Assert.Equal(StandardTokens.Color("bg-surface", isDark), menu);
+        Assert.Equal(StandardTokens.Color("border", isDark), Assert.IsType<SolidColorBrush>(dict["MenuBorderBrush"]).Color);
+        foreach (var role in new[] { "text-primary", "text-secondary" })
+            Assert.True(SoftPalette.ContrastRatio(StandardTokens.Color(role, isDark), menu) >= 4.5, $"{role} trên menu");
     }
 
-    // Tương phản cao hoặc tắt hiệu ứng trong suốt của hệ điều hành ⇒ nền đặc.
+    // Tương phản cao hoặc tắt hiệu ứng trong suốt của hệ điều hành ⇒ viền menu rõ hơn.
     [AvaloniaTheory]
     [InlineData(false)]
     [InlineData(true)]
-    public void Glass_is_solid_when_transparency_is_off(bool isDark)
+    public void Menus_get_a_stronger_border_when_transparency_is_off(bool isDark)
     {
         var dict = new Avalonia.Controls.ResourceDictionary();
-        NightOwlPalette.Apply(dict, isDark, solidGlass: true);
-        var glass = Assert.IsType<SolidColorBrush>(dict["GlassBrush"]).Color;
-        Assert.Equal(255, glass.A);
-        Assert.Equal(StandardTokens.Color("bg-surface", isDark), glass);
-        Assert.Equal(StandardTokens.Color("border-control", isDark), Assert.IsType<SolidColorBrush>(dict["GlassBorderBrush"]).Color);
+        NightOwlPalette.Apply(dict, isDark, strongBorder: true);
+        var menu = Assert.IsType<SolidColorBrush>(dict["MenuBrush"]).Color;
+        Assert.Equal(255, menu.A);
+        Assert.Equal(StandardTokens.Color("bg-surface", isDark), menu);
+        Assert.Equal(StandardTokens.Color("border-control", isDark), Assert.IsType<SolidColorBrush>(dict["MenuBorderBrush"]).Color);
     }
 
     [AvaloniaTheory]

@@ -106,9 +106,9 @@ public sealed class ThemeService(IPlatformServices platform)
             // TsuFiles: bề mặt đen tuyền + tím con cú, màu nhấn cố định (NightOwlPalette); theme.json vẫn đè được.
             var lightDict = new ResourceDictionary();
             var darkDict = new ResourceDictionary();
-            var solidGlass = _platform.PrefersReducedTransparency || IsHighContrast(app);
-            NightOwlPalette.Apply(lightDict, isDark: false, solidGlass);
-            NightOwlPalette.Apply(darkDict, isDark: true, solidGlass);
+            var strongBorder = _platform.PrefersReducedTransparency || IsHighContrast(app);
+            NightOwlPalette.Apply(lightDict, isDark: false, strongBorder);
+            NightOwlPalette.Apply(darkDict, isDark: true, strongBorder);
             ApplyCustomOverrides(lightDict, custom?.Light);
             ApplyCustomOverrides(darkDict, custom?.Dark);
             res.ThemeDictionaries[ThemeVariant.Light] = lightDict;
